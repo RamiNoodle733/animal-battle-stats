@@ -39,7 +39,17 @@ export const SECTIONS = Object.freeze({
     })),
     // Somebody else's Roblox game whose own numbers we have: its five best.
     ...Object.fromEntries(ANIMAL_GAMES.map((game) => [game, gameRanking(game.animals, numbers[game.code])]).filter(([, ranked]) => ranked)
-        .map(([{ key, short }, ranked]) => [`tiers-${key}`, { title: `${short} tier list`, sub: 'Who wins a 1v1? By the game’s own numbers, and in real life.', chips: `${ranked.length} ANIMALS · S TO F`, cards: slugs(ranked, 5), layout: 'fan', tier: 's' }])),
+        .map(([{ key, short, look }, ranked]) => {
+            if (look === 'field-guide') {
+                const cards = ['elephant-seal', 'polar-bear'];
+                const badges = cards.map(slug => {
+                    const animal = ranked.find(a => a.slug === slug);
+                    return [animal.region, animal.class];
+                });
+                return [`tiers-${key}`, { title: short, layout: look, cards, badges }];
+            }
+            return [`tiers-${key}`, { title: `${short} tier list`, sub: 'Who wins a 1v1? By the game’s own numbers, and in real life.', chips: `${ranked.length} ANIMALS · S TO F`, cards: slugs(ranked, 5), layout: 'fan', tier: 's' }];
+        })),
     rankings: { title: 'Strongest animals ranked', sub: 'Power index leaderboards for every battle stat.', chips: 'THE TOP 3', cards: slugs(animals, 3), layout: 'podium', tier: 's' },
     ...Object.fromEntries(CATEGORIES.map((category) => {
         const list = leaderboard(category);
@@ -64,7 +74,9 @@ export function sectionPreview(id) {
     return `/images/og/section/${id}.jpg?v=${fileVersion(sectionJob(id))}`;
 }
 
-export const sectionAlt = (id) => `Animal Battle Stats battle cards: ${SECTIONS[id].title}`;
+export const sectionAlt = (id) => SECTIONS[id].layout === 'field-guide'
+    ? SECTIONS[id].title + ': ' + SECTIONS[id].cards.map(slug => getAnimal(slug).name).join(' vs ')
+    : `Animal Battle Stats battle cards: ${SECTIONS[id].title}`;
 
 // The Roblox game page's own preview (scripts/images/build-og.js draws it from data/og-jobs.json): the live game's words
 // (the game repo's docs/STORE_PAGE.md) and the game's own animal count, its address versioned like the sections' so a

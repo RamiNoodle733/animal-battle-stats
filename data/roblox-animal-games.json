@@ -4,6 +4,7 @@
     {
       "key": "feral-animal-survival",
       "code": "feral",
+      "look": "field-guide",
       "daily": true,
       "asked": [
         ["Does FERAL Animal Survival have codes?","We found no place to type a code in its menus on December 28, 2026. You get Amber for free by playing: one hour a day pays 760."],

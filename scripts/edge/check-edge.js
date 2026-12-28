@@ -13,6 +13,7 @@
 //                        allow 15 seconds for two consecutive matching reads,
 //                        up to 30 seconds total after a valid SHA mismatch.
 //   --backend-commit     separately selected Render commit, checked through the Worker
+//   --pictures-alone     require the pictures Worker marker on the site's favicon
 //   --no-backend-data    the backend has no database (local runs): skip the
 //                        checks that need stored data
 //
@@ -28,7 +29,7 @@ const backendCommit = option('backend-commit', '');
 const withData = !process.argv.includes('--no-backend-data');
 if (!/^https?:\/\//.test(base) || (process.argv.includes('--commit') && !/^[0-9a-f]{40}$/.test(commit || ''))
     || (process.argv.includes('--backend-commit') && !/^[0-9a-f]{40}$/.test(backendCommit || ''))) {
-    console.error('usage: check-edge.js --url <address> [--commit <sha>] [--backend-commit <sha>] [--no-backend-data]');
+    console.error('usage: check-edge.js --url <address> [--commit <sha>] [--backend-commit <sha>] [--pictures-alone] [--no-backend-data]');
     process.exit(2);
 }
 
@@ -153,6 +154,9 @@ async function main() {
         `http ${picture.status} ${picture.headers.get('content-type')}`);
     check('pictures are cached for a year', /max-age=31536000/.test(picture.headers.get('cache-control') || ''),
         String(picture.headers.get('cache-control')));
+    if (process.argv.includes('--pictures-alone')) {
+        check('pictures reach the pictures Worker', picture.headers.get('x-abs-pictures') === '1');
+    }
     const noPicture = await get('/images/animals/no-such-picture-for-the-check.webp', { method: 'HEAD' });
     check('a missing picture is not cached as missing', noPicture.status === 404 && !/immutable/.test(noPicture.headers.get('cache-control') || ''),
         `http ${noPicture.status} ${noPicture.headers.get('cache-control')}`);

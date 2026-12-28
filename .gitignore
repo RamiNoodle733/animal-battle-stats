@@ -72,6 +72,7 @@ sensitive-exports/
 
 # Generated deployment output
 dist/
+dist-pictures/
 
 # Local environment files may contain deployment credentials.
 .env*

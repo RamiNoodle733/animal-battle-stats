@@ -113,6 +113,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 ::selection { background: rgba(246, 180, 0, 0.35); color: #fff; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* A title that gets the focus for screen readers is nothing to press. */
+:is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: 0; }
 [hidden] { display: none !important; }
 
 .visually-hidden {

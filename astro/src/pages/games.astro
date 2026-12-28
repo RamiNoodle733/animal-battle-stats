@@ -135,6 +135,11 @@ const jsonLd = [
                     <i aria-hidden="true"><img src={getAnimal('grizzly-bear').img.thumb} width="76" height="54" alt="" /><img src={getAnimal('bengal-tiger').img.thumb} width="76" height="54" alt="" /></i>
                     <span><b>Animal Bracket</b><small>Who’s stronger?</small></span>
                 </a>
+                <a href="/make-a-round" class="gh-daily gh-bracket">
+                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
+                    <i aria-hidden="true"><img src={getAnimal('snow-leopard').img.thumb} width="76" height="54" alt="" />?</i>
+                    <span><b>Your own round</b><small>Pick 7 for friends</small></span>
+                </a>
                 <a href="/nfl-mascots" class="gh-daily gh-bracket">
                     <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
                     <i aria-hidden="true">{['bison', 'african-lion'].map(slug => <img src={getAnimal(slug).img.thumb} width="76" height="54" alt="" />)}</i>

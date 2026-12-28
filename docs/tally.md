@@ -52,6 +52,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     signup_google, signup_roblox             taps on the signup page
     offer_seen, offer_name, offer_login      game offer shown, name form opened, log in tapped
     offer_google, offer_roblox               provider taps inside the game offer
+    own_open, own_made                       opened the maker, created a link
+    own_play, own_finish                     started or completed a shared round
+    own_make_again                           tapped Make your own round at the end
     sign_up                                  a new account, however it was made
     lion_start, lion_finish, lion_open       Don't Wake the Lion: phones that began and ended a game, parties opened
     party_start, party_people, party_new …   counted by the parties themselves (docs/party.md)
@@ -60,7 +63,7 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     roblox_seen_filthy …                     the card under a finished round was on somebody's screen
     roblox_animals                           taps that open one of the two older animal games
 
-Each signup and offer step counts once per page view. No field values go to the counter.
+Shared round steps count once per device per Chicago day. Each signup and offer step counts once per page view. No field values go to the counter.
 
 Most games count rounds. The zoo examples keep their own marks on the device. Replace `potter_park` above with
 `sedgwick_county`, `milwaukee_county`, `brevard`, `hogle`, `akron`, `franklin_park`, `blank_park`, `fort_wayne` or `tulsa`.

@@ -36,6 +36,10 @@
       "destination": "/extreme-diff"
     },
     {
+      "source": "/round/:code",
+      "destination": "/round"
+    },
+    {
       "source": "/league/:code",
       "destination": "/extreme-diff"
     },

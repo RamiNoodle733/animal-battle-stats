@@ -62,6 +62,8 @@ async function proof() {
     step = 'simultaneous email requests';
     const add = (email) => call('add-email', { email }, signup.cookie);
     assert.equal((await add(before.email)).status, 400);
+    assert.equal((await add(address)).status, 403);
+    assert.equal((await call('allow-email', { emailAllowed: true }, signup.cookie)).status, 200);
     const results = await Promise.all([add(address), add('other-' + address)]);
     assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
     const after = await stored();
@@ -73,7 +75,8 @@ async function proof() {
     assert.equal(mail.length, 1);
     step = 'verification and login by email';
     const link = new URL(mail[0].text.match(/https?:\/\/\S+/)[0]);
-    const checked = await call('verify-email', { email: after.email, token: link.searchParams.get('token') });
+    assert.ok(!link.searchParams.has('email'));
+    const checked = await call('verify-email', { token: link.searchParams.get('token') });
     assert.equal(checked.status, 200);
     assert.equal((await stored()).emailVerified, true);
     assert.equal((await call('login', { login: after.email, password })).status, 200);

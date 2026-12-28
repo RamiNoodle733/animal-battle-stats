@@ -609,12 +609,16 @@ async function signedIn(who) {
     document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
     paintChip(user);
     paintAccountStreak(user.economy?.extreme);
-    if (user.needsPublicName && !['/vs-chat', '/rare-spawn/chat', '/common-spawn/chat', '/join'].includes(location.pathname.replace(/\/$/, ''))) {
+    if (user.needsPublicName && !(location.pathname === '/login' && new URLSearchParams(location.search).has('connect')) && !['/vs-chat', '/rare-spawn/chat', '/common-spawn/chat', '/join'].includes(location.pathname.replace(/\/$/, ''))) {
         const { chooseName } = await import('./choose-name.js').catch(() => ({}));
         if (chooseName && await chooseName(user, () => {
             document.dispatchEvent(new Event('abs:save-scores'));
             return Promise.allSettled([saveGames(user, true), savePicks(), ...savingScores]);
         })) return;
+    }
+    if (user.connectProvider && /^\/profile\/?$/.test(location.pathname)) {
+        const spot = document.querySelector('[data-p-show] .pf-xp');
+        if (spot) import('./connect-account.js').then(m => m.offerConnection(user, spot));
     }
     document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
 }
@@ -681,6 +685,7 @@ export async function whoNow() {
         location.reload();
         return null;
     }
+    if (!who.user.connectProvider) document.querySelector('[data-connect-account]')?.remove();
     window.ABS_TOKEN = who.token || null;
     paintChip(Object.assign(window.ABS_USER, who.user));
     paintAccountStreak(who.user.economy?.extreme);

@@ -1,5 +1,5 @@
-// "Remind me every day" next to the time of the next fights (lib/reminder.mjs), and whether it brings anybody back. One tap: the
-// browser asks, and from then on a short notification comes every day at this time, unless they have played (edge/remind.mjs).
+// "Remind me every day" next to the time of the next fights (lib/reminder.mjs), and whether it brings anybody back. First
+// the player answers a question, then the browser asks, and from then on a short notification comes every day at this time, unless they have played (edge/remind.mjs).
 // A browser that has no notifications, or was told no, puts an entry into a calendar instead.
 import { FILE, nextTime, reminderLink, reminderTime } from '../lib/reminder.mjs';
 import { insideApp } from '../lib/in-app.mjs';
@@ -73,7 +73,20 @@ export function makeReminder({ box, today, back, run }) {
         write(kept);
     }
 
+    let question;
+    let calendarOnly = false;
     tap.addEventListener('click', async () => {
+        if (read().at || question) return;
+        tap.hidden = true;
+        const [{ askFirst }, { accountWords }] = await Promise.all([import('../lib/visit.mjs'), import('./account-words.js')]);
+        const words = await accountWords(tongue()).catch(() => line => line);
+        question = askFirst(tap, words, subscribe, () => {
+            calendarOnly = true;
+            draw(true);
+        });
+        if (!question.hidden) question.querySelector('input').focus();
+    });
+    async function subscribe() {
         const next = box.closest('[data-next-opponent]');
         const played = !box.closest('.xd-guess');
         tap.disabled = true;
@@ -91,10 +104,11 @@ export function makeReminder({ box, today, back, run }) {
             failed = true;
         }
         clearTimeout(waiting);
+        question = null;
         tap.disabled = false;
         draw(true);
         (on.querySelector('button') || (calendar.hidden ? tap : calendar)).focus({ preventScroll: true });
-    });
+    }
     on.addEventListener('click', async (event) => {
         if (!event.target.closest('button')) return;
         forget();
@@ -107,6 +121,7 @@ export function makeReminder({ box, today, back, run }) {
     calendar.addEventListener('click', () => {
         calendar.href = reminderLink(navigator.userAgent, Date.now(), tongue());
         write({ ...read(), day: today });
+        if (calendarOnly) return;
         measure('reminder_add');
         if (box.closest('[data-next-opponent]')) measure('next_remind');
     });
@@ -135,16 +150,16 @@ export function makeReminder({ box, today, back, run }) {
             on.textContent = '';
             on.dataset.says = '';
         }
-        tap.hidden = !over || running || !notifies() || failed;
+        tap.hidden = !over || running || !notifies() || failed || calendarOnly || Boolean(question);
         // Whoever has the calendar's entry isn't asked again. After a tap that never led back here it returns in a week.
         const has = kept.used || (kept.day < today && today - kept.day < 7);
-        calendar.hidden = !over || running || !tap.hidden || has || !calendars;
+        calendar.hidden = !over || running || !tap.hidden || (!calendarOnly && (has || !calendars || (question && !failed)));
         const next = box.closest('[data-next-opponent]');
         for (const button of [tap, calendar]) button.classList.toggle('btn-gold', Boolean(next));
         tap.querySelector('span').textContent = say(next ? 'Tell me if I was right' : 'Remind me every day');
         if (next) next.closest('[data-screen]').querySelector('[data-share], [data-guess-play]').classList.toggle('btn-gold', tap.hidden && calendar.hidden);
         if (calendar.hidden) return;
-        calendar.querySelector('span').textContent = failed || globalThis.Notification?.permission === 'denied' ? say('Put it in my calendar') : say(next ? 'Tell me if I was right' : 'Remind me every day');
+        calendar.querySelector('span').textContent = calendarOnly || failed || globalThis.Notification?.permission === 'denied' ? say('Put it in my calendar') : say(next ? 'Tell me if I was right' : 'Remind me every day');
         calendar.href = reminderLink(navigator.userAgent, Date.now(), tongue());
         calendar.target = calendar.getAttribute('href').startsWith(FILE) ? '' : '_blank';
     }

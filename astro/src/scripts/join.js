@@ -2,7 +2,6 @@
 // counts how often people are asked and what they do then: offer_view, offer_click and offer_close (the page says where).
 import { insideApp } from '../lib/in-app.mjs';
 import { measure } from './analytics.js';
-import { oneTap, stopOneTap } from './one-tap.js';
 import { authApi } from './site.js';
 
 const ASKED = 'abs:asked';
@@ -36,8 +35,6 @@ export function offerJoin(panel, back) {
     try { sessionStorage.setItem(ASKED, '1'); } catch { /* storage is blocked */ }
     measure('offer_view');
     measure('offer_seen');
-    // Google's one tap comes a moment later: the first look belongs to what there is to keep.
-    signIns().then(({ googleId }) => setTimeout(oneTap, 1800, googleId, panel, back));
     panel.addEventListener('click', ({ target }) => {
         const choice = target.closest('[data-join-with], [data-join-email], [data-join-login]');
         if (!choice) return;
@@ -58,7 +55,6 @@ function offerName(panel, fallback, inside) {
     if (inside) panel.querySelector('[data-join-with="google"]').before(name);
     name.addEventListener('click', async () => {
         if (name.disabled) return;
-        stopOneTap(panel);
         name.disabled = true;
         try {
             const { openJoin } = await import('./join-form.js');

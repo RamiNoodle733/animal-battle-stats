@@ -53,9 +53,9 @@ const SECTIONS = [
         <h3>When you make an account</h3>
         <p>Notices in your bell tell you about replies, votes and game results, belong to your account and go away when you delete it.</p>
         <ul>
-            <li>Your username and display name. We store an email only if you add one or use a sign-in that shares one. If you set a password, we store only its bcrypt hash. Nobody, including us, can read it.</li>
-            <li><strong>Sign in with GitHub:</strong> your GitHub user id and verified email address. We request profile and email access only, never repository access. We do not store GitHub access tokens.</li>
-            <li><strong>Sign in with Google:</strong> your Google account id and email address. Google sends your name and picture with them, and we don't keep those. We never get your Google password. When we offer you an account, your browser may show your Google account in a small box (Google's one-tap sign-in). We hear from it only if you tap to continue.</li>
+            <li>Your username and display name. If you set a password, we store only its bcrypt hash. You can add an email for password resets. If you already have one, enter your username on the login page and tap Forgot password.</li>
+            <li>Google and GitHub sign-in use only your account id. If GitHub includes a public email, we ignore it. We never get your password for either service.</li>
+            <li>Signing in never changes your email here. An email you already had stays until you change or remove it.</li>
             <li><strong>Sign in with Roblox</strong> or connect Roblox: your Roblox user id, username and display name. Roblox doesn't share your email or password with us.</li>
             <li>When you joined and when you last logged in, and the usernames you've had here. If you replace an old automatically assigned trainer name, we keep it so your old profile links and login still work.</li>
             <li>The site owner can view your account email, notification choices, approximate location and recent activity together to support your account. Email updates are optional. You can change your choices under Profile → Settings → Account.</li>
@@ -104,7 +104,7 @@ const SECTIONS = [
     {import.meta.env.PUBLIC_ABS_VIP === 'on' && <section>
         <h2>VIP payments</h2>
         <p>Stripe handles the one-time payment for extra rounds, past days and a public gold name and number. We send an account identifier to credit the player. We keep the payment reference, offer, date, status and accounts using the places. Stripe handles your card. We can match a payment by the email used at checkout.</p>
-        <p>The person sharing places sees the public names of players who took them. A parent link shows the player’s public name and animal. Request a refund within 14 days. Deletion ends VIP and removes the account link from the payment record.</p>
+        <p>The person sharing places sees the public names of players who took them. A parent link shows the player’s public name and animal. A parent or guardian buys this for you if you're under 18. Ask within 14 days for your money back. We also refund a purchase when a parent asks. Deletion ends VIP and removes the account link from the payment record.</p>
     </section>}
 
     <section id="use">
@@ -112,7 +112,7 @@ const SECTIONS = [
         <ul>
             <li>To run your account and the site's features: votes, Versus, tournaments, cards, rewards, leaderboards and profiles.</li>
             <li>To keep the site safe and fair: rate limits, moderation, and stopping cheating and spam.</li>
-            <li>To understand what people use and enjoy, so we can make the site better.</li>
+            <li>We use visit and game counts to run the site and see how people use it. We never use them to contact you or for ads.</li>
             {sunday.on && <li>{privacy}</li>}
             <li>To send account emails (verifying your email, resetting your password). Notification emails go out only if you turn them on; they're all off by default.</li>
         </ul>
@@ -143,8 +143,7 @@ const SECTIONS = [
                     <tr><td>Render, Cloudflare, GitHub Pages</td><td>Hosting</td><td>Every request, including your IP address, to deliver pages and pictures and work out your approximate location</td></tr>
                     <tr><td>MongoDB Atlas</td><td>Database</td><td>The account and activity data described here</td></tr>
                     <tr><td>Google Analytics</td><td>Visit statistics</td><td>Pages viewed, device and approximate location, through its own cookies (<a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">how Google uses it</a>, <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">opt-out add-on</a>)</td></tr>
-                    <tr><td>Google, Roblox</td><td>Signing in</td><td>Only if you choose to sign in with them</td></tr>
-                    <tr><td>Google</td><td>One-tap sign-in, when we offer you an account</td><td>It comes from Google, so Google sees your IP address and that you are on our site</td></tr>
+                    <tr><td>Google, GitHub, Roblox</td><td>Signing in</td><td>Only if you choose to sign in with them</td></tr>
                     <tr><td>Roblox</td><td>The game link</td><td>A read request for your game save, if you connect Roblox</td></tr>
                     <tr><td>Google, Mozilla, Microsoft or Apple, whoever makes your browser</td><td>The daily reminder</td><td>Only if you turn it on: the notification, locked so that only your browser can read it</td></tr>
                     <tr><td>Discord</td><td>Extreme Diff in Discord servers</td><td>The board, with players' names and scores, in the server they played in</td></tr>
@@ -156,15 +155,14 @@ const SECTIONS = [
             </table>
         </div>
         <p>Until December 2026, our team's private activity feed on Discord and Slack also got a message for each site event (visits, sign-ups, votes, posts). Nothing is sent there now. Messages sent before then are still in that feed.</p>
-        <p>We may also share information if the law requires it, or to protect players and the site. These services may process data in the United States and other countries.</p>
+        <p>We may share information to protect players and the site. These services may process data in the United States and other countries.</p>
     </section>
 
     <section id="cookies">
         <h2>Cookies and storage</h2>
         <ul>
-            <li><strong>abs_auth_token</strong> keeps you signed in until you've been away for 7 days. It's HttpOnly, so page scripts can't read it.</li>
-            <li><strong>abs_google_oauth_state</strong> and <strong>abs_roblox_oauth</strong> last 10 minutes, only while you sign in with Google or Roblox.</li>
-            <li><strong>g_state</strong> is set by Google's one-tap sign-in, so that it stays away after you close it.</li>
+            <li><strong>abs_auth_token</strong> keeps you signed in for 7 days. A visit after the first day starts a new 7 days. Page scripts cannot read this cookie.</li>
+            <li>Google, GitHub and Roblox sign-in cookies last up to 10 minutes. They check that the same browser finishes signing in.</li>
             <li><strong>Google Analytics cookies</strong> (_ga and _ga_…) count visits.</li>
             <li><strong>Browser storage</strong> (not sent to us unless noted): your sound setting, the language you picked on You vs. your chat, guest votes and the fights you picked on Versus or in a tournament, waiting to be counted once you log in (up to 7 days), matchups you've already seen on Vote, your tournament setup and best streak, guests' show progress, the names of your rivals for Extreme Diff's start screen, the leagues you're in there and in Rare Spawn with the random key for your row (sent to show you their tables), the name and random key for rounds you make or play there (sent with them), the day and time of your daily reminder, your guess about Extreme Diff's next animal (sent to us once, without your name if you have no account, and we send back a code that shows it was made in time), whether you were logged in on your last visit, and your Extreme Diff, Mystery Fighter and Rare Spawn games and your animal brackets, which are saved to your account once you're signed in. When you finish a day of Extreme Diff, that day's animals and its random code are sent, with or without an account. Session storage holds the current visit's id, which is sent with page views, and a post you were writing on Community while you log in, which isn't sent.</li>
         </ul>
@@ -173,15 +171,21 @@ const SECTIONS = [
 
     <section id="keep">
         <h2>How long we keep it</h2>
-        <p>Every night we make an encrypted copy of our database in case something breaks. We keep copies for up to 30 days. If new copies fail, we keep the last good one until we can replace it. Nobody can read a copy without a key that isn't on any server.</p>
+        <p>We make encrypted backups. We keep some for up to 30 days. If backups fail, the last good one stays until another is ready.</p>
         <ul>
-            <li><strong>Your account:</strong> while you use it. We keep visit and activity records for site statistics. If you delete your account, the private copy described below lasts up to 30 days.</li>
-            <li><strong>Who's online:</strong> 2 minutes. <strong>Sign-in and rate-limit counters:</strong> up to 2 days. <strong>Tournaments nobody finished:</strong> 4 hours.</li>
-            <li><strong>Who finished a day of Extreme Diff, for the places:</strong> 8 days.</li>
+            <li>Accounts, saves and results have no time limit. Taking a break does not erase them.</li>
+            <li>When you connect an old account, the first profile disappears. Its records stay private without a time limit.</li>
+            <li>Visit and activity records have no set end date. When you delete your account, its activity goes with it.</li>
+            <li>If the delete box says we keep a private copy, the copy and its activity expire after 30 days.</li>
+            <li>Verification links work for 24 hours. Password reset links work for 1 hour. Each stops working after use or replacement.</li>
+            <li>Online status expires 2 minutes after the last check.</li>
+            <li>Sign-in and rate limits keep a counter for at most two counting periods, starting when the first period begins.</li>
+            <li>Unfinished tournaments expire after 4 hours. Finished tournaments have no time limit.</li>
+            <li>The list of players who finished Extreme Diff expires 8 days after that game day ends.</li>
             <li><strong>A round you made in Extreme Diff:</strong> without an account until 90 days after somebody last played it. With an account it stays, and when you delete the account, your name leaves it.</li>
             <li><strong>Your place in an Extreme Diff league:</strong> until you leave it, or whoever started it takes you out.</li>
-            <li><strong>Extreme Diff games played in Discord:</strong> 30 days.</li>
-            <li><strong>Your browser's address for the daily reminder:</strong> until you turn it off, or until five reminders in a row went by without a game.</li>
+            <li>Discord boards and games are cleared once they are more than 30 days old.</li>
+            <li>We remove a reminder address when you turn it off, when the browser service rejects it as invalid or after five unanswered reminders.</li>
             <li><strong>Deleted posts:</strong> a deleted comment leaves the site, but our activity log keeps its text. A deleted chat message is hidden from everyone but kept in our database.</li>
         </ul>
     </section>
@@ -195,16 +199,17 @@ const SECTIONS = [
             <li>Hide or show your Roblox name on your public profile.</li>
             <li>Delete your own comments and chat messages.</li>
             <li><strong>Delete your account</strong> under Profile → Settings → Account. Your profile, comments, chat messages and their replies, votes and places on tables, in leagues and in shared rounds disappear right away. Your rounds leave the public totals. Fight calls still count without a name, and messages already sent to our team's activity feed stay there.</li>
-            <li>When the delete box says we keep a copy, we keep a private copy of your account, sign-ins, email, saved games, reward claims and activity for 30 days. Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> during those 30 days to get your account back or have the copy deleted sooner. Comments, messages and votes don't come back. Our nightly copies don't hold any of it longer than that either. We can't bring back accounts deleted before we kept copies.</li>
-            <li>Once the copy is deleted, only numbers without a name remain. They tell us the days you joined and left, how you signed up, your level and how many rounds and days you played.</li>
+            <li>When the delete box says we keep a copy, we keep a private copy of your account, sign-ins, email, saved games, reward claims and activity for 30 days. Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> during those 30 days to get your account back or have the copy deleted sooner. Comments, messages and votes don't come back. We can't bring back accounts deleted before we kept copies.</li>
+            <li>We keep counts without a name after deletion. They tell us the days you joined and left, how you signed up, your level and how many rounds and days you played.</li>
             <li><strong>Get a copy of your data or correct it:</strong> email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> from your account's email address if you added one, or message us on <a href={discord} rel="noopener" target="_blank">Discord</a> so we can check it's you. We'll answer within 30 days.</li>
         </ul>
-        <p>Depending on where you live (for example the EU, the UK or California), you may have more rights over your data, such as objecting to how it's used or complaining to a data protection authority. Email us and we'll help.</p>
     </section>
 
     <section id="children">
         <h2>Children</h2>
-        <p>Anyone can use the site, and there's no minimum age for an account. A username and password are enough. You can add an email for password resets and any updates you choose. You can also sign in with Google, GitHub or Roblox. We never ask for a real name, birthday, photo or location. Children should ask a parent or guardian before making an account and never put personal details in their name, comments or chat. A parent or guardian can delete their child's account from the profile (Settings → Account → Delete account), or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we'll delete it.</p>
+        <p>Everyone can play and make an account without telling us a real name, age or email. Pick a username. Please leave out your real name. We do not publish posts with contact details.</p>
+        <p>We ask how old you are before you enter an email for your account or turn on a new browser reminder. The number stays on your device and is never saved. Your browser remembers the answer only for this visit. If you can add an email, your account can remember that permission.</p>
+        <p>A parent or guardian can ask us to delete an account, a post or other information by writing to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Tell us the username or where to find the post.</p>
     </section>
 
     <section id="security">

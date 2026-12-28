@@ -54,6 +54,13 @@ export async function chooseName(user, saveGames) {
         <div class="name-action"><button class="btn btn-gold" type="submit">That’s me</button></div>
     </form>`;
     const form = dialog.querySelector('form');
+    // Device scores that just arrived may have been the third round.
+    if (user.connectProvider) authApi('me', { token: null }).then(async ({ body }) => {
+        const current = body?.data?.user;
+        if (current?.id !== user.id || !current.connectProvider) return;
+        const { offerConnection } = await import('./connect-account.js');
+        await offerConnection(current, form.querySelector('.name-action'));
+    });
     const input = form.elements.handle;
     const error = form.querySelector('[role="alert"]');
     const [place, photo, name, xp] = form.querySelector('.name-preview').children;

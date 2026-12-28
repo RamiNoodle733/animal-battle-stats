@@ -1207,7 +1207,21 @@ const reminds = (posts, status = 200) => async (tab) => {
     });
 };
 
-test('the reminder as a notification: one tap, a time, and off again', ready, async () => {
+test('at twelve only a calendar is offered', ready, async () => {
+    const posts = [];
+    const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith() + NOTIFIES('granted'), route: reminds(posts) });
+    await phase(page, 'over');
+    await page.clock.runFor(2500);
+    await page.locator('[data-remind-tap]').tap();
+    await page.fill('[data-visit] input', '12');
+    await page.click('[data-visit] button');
+    assert.equal(await text(page, '[data-remind-calendar]'), 'Put it in my calendar');
+    assert.equal(await page.evaluate(() => window.asked.said), 0);
+    assert.equal(posts.length, 0);
+    await page.context().close();
+});
+
+test('the reminder as a notification: a question, a time, and off again', ready, async () => {
     const posts = [];
     const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith() + NOTIFIES('granted'), route: reminds(posts) });
     await phase(page, 'over');
@@ -1220,8 +1234,12 @@ test('the reminder as a notification: one tap, a time, and off again', ready, as
     assert.ok(button.y >= line.y + line.height - 1 && button.y - line.y - line.height < 30, 'right under the time of the next fights');
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/remind-button.png` });
     await tap.tap();
+    assert.equal(await page.evaluate(() => window.asked.said), 0);
+    await page.fill('[data-visit] input', '13');
+    await page.click('[data-visit] button');
     await page.waitForSelector('[data-remind-on] button');
     assert.deepEqual(await page.evaluate(() => [window.asked.said, window.asked.key, window.asked.all, window.asked.file]), [1, [4, 1, 2], true, '/sw.js']);
+    assert.equal(await page.locator('[data-visit]:visible').count(), 0);
     const { at, day, told } = await reminded(page);
     assert.match(at, /^(16:00|\d\d:[03]0)$/);
     assert.deepEqual([day, told], [undefined, '1.1']);
@@ -1260,6 +1278,8 @@ test('the reminder after a no, a question nobody sees and a service that is down
         await phase(page, 'over');
         await page.clock.runFor(2500);
         await page.locator('[data-remind-tap]').tap();
+        await page.fill('[data-visit] input', '13');
+        await page.click('[data-visit] button');
         await page.clock.runFor(9000);
         await page.waitForSelector('[data-remind-calendar]:not([hidden])');
         assert.equal(await text(page, '[data-remind-calendar]'), label, what);

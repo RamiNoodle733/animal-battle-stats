@@ -10,7 +10,6 @@ import { spotOf } from '../lib/extreme-world.mjs';
 import { count, say, speaks, tongue } from '../lib/tongue.mjs';
 import { learn, translate, chooser } from './tongue.js';
 import { insideApp } from '../lib/in-app.mjs';
-import { oneTap, stopOneTap } from './one-tap.js';
 import { firstCard } from '../lib/first-card.mjs';
 import { guestScene } from './ground.js';
 import { guestLevel } from '../lib/guest-level.mjs';
@@ -21,23 +20,9 @@ const form = root.querySelector('[data-form]');
 if (mode === 'signup') import('./name-field.js').then(({ nameField }) => nameField(form.elements.username));
 const submit = root.querySelector('[data-submit]');
 const note = root.querySelector('[data-note]');
-const optional = form.querySelector('[data-optional]');
-if (optional) {
-    const updates = form.querySelector('[data-updates]');
-    const sync = () => {
-        updates.hidden = !form.elements.email.value.trim();
-        form.querySelector('[data-sunday]').hidden = updates.hidden || !optional.hasAttribute('data-place');
-        if (updates.hidden) {
-            form.elements.updates.checked = false;
-            form.elements.sundayPlace.checked = false;
-        }
-    };
-    form.elements.email.addEventListener('input', sync);
-    optional.addEventListener('toggle', sync);
-    sync();
-}
 const params = new URLSearchParams(location.search);
 
+const connect = mode === 'login' && ['google', 'github', 'roblox'].includes(params.get('connect')) ? params.get('connect') : null;
 const returnTo = authReturn.safeReturnPath(params.get('returnTo'));
 
 // The player's own language, when we have the words (data/tongues/account).
@@ -45,8 +30,6 @@ const learned = learn(import.meta.glob('../../../data/tongues/account/??.json'))
 learned.then((reader) => {
     if (!reader) return;
     translate(root);
-    // The language chooser is also a details element, so translate() skips those by default.
-    if (optional) translate(optional);
 });
 chooser(root, learned);
 
@@ -94,11 +77,6 @@ const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'appl
     .then((response) => (response.ok ? response.json() : null))
     .then((body) => body?.data || null)
     .catch(() => null);
-if (optional) providers.then((ready) => {
-    if (!ready?.sundayMail) return;
-    optional.setAttribute('data-place', '');
-    form.querySelector('[data-sunday]').hidden = !form.elements.email.value.trim();
-});
 const providerRow = root.querySelector('[data-providers-row]');
 const guest = new Promise((known) => { if (window.ABS_AUTH === 'guest') known(); else document.addEventListener('abs:guest', known, { once: true }); });
 if (mode === 'signup') {
@@ -108,8 +86,11 @@ if (mode === 'signup') {
     });
     for (const by of ['google', 'roblox']) root.querySelector(`[data-${by}]`).addEventListener('click', () => measure(`signup_${by}`));
 }
-if (providerRow) {
-    form.addEventListener('input', () => stopOneTap(providerRow), { once: true });
+if (connect) {
+    learned.then(() => {
+        root.querySelector('.auth-sub').textContent = say('Log in to your old account. Then this button works for it, too.');
+    });
+} else if (providerRow) {
     const buttons = { google: root.querySelector('[data-google]'), roblox: root.querySelector('[data-roblox]'), github: root.querySelector('[data-github]') };
     if (!buttons.github) delete buttons.github;
     Object.entries(buttons).forEach(([name, button]) => { button.href = `/api/auth?action=${name}-start&returnTo=${encodeURIComponent(returnTo)}`; });
@@ -120,8 +101,7 @@ if (providerRow) {
         Object.entries(buttons).forEach(([name, button]) => { button.hidden = !data?.[name] || (refused && name === 'google'); });
         if (refused) form.after(providerRow);
         providerRow.hidden = false;
-        // Google's one tap only for a guest who hasn't begun to fill in the form.
-        guest.then(() => { if (![...form.elements].some((field) => /^(text|email|password)$/.test(field.type) && field.value)) oneTap(data?.googleId, providerRow, encodeURIComponent(returnTo), mode === 'login' ? 'signin' : 'signup'); });
+        if (mode === 'login') root.querySelector('[data-google-help]').hidden = buttons.google.hidden;
         const unavailable = Object.keys(buttons).filter((name) => !data?.[name]).map((name) => ({ google: 'Google', roblox: 'Roblox', github: 'GitHub' })[name]);
         const anyAvailable = Object.keys(buttons).some((name) => data?.[name]);
         const names = unavailable.join(', ');
@@ -133,11 +113,21 @@ if (providerRow) {
     });
 }
 
-// Until the site sends email, no reset link can arrive: say so rather than promise one.
-let emailOn = true;
+// A player with an address already on file can ask for a reset by username alone.
+if (mode === 'login') form.querySelector('a[href^="/forgot-password"]').addEventListener('click', async event => {
+    const username = form.elements.login.value.trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return;
+    event.preventDefault();
+    if ((await providers)?.email === false) return location.assign(form.querySelector('a[href^="/forgot-password"]').href);
+    const result = await post('forgot-password', { username });
+    show(result.ok ? say('If your account has an email, we sent a reset link.') : result.error, !result.ok);
+});
+if (mode === 'forgot') learned.then(async () => {
+    const { askFirst } = await import('../lib/visit.mjs');
+    askFirst(form, say, () => { form.hidden = false; });
+});
 providers.then((data) => {
     if (data?.email !== false) return;
-    emailOn = false;
     if (mode !== 'forgot') return;
     submit.disabled = true;
     const discord = Object.assign(document.createElement('a'), { className: 'link', href: root.dataset.discord || '/about', textContent: 'Discord', target: '_blank', rel: 'noopener' });
@@ -153,7 +143,7 @@ learned.then(() => {
         const told = params.get('message');
         if (params.get(key)) show(told && (tongue() === 'en' || speaks(told)) ? say(told) : say('{name} sign-in failed. Please try again.', { name }), true);
     }
-    if (mode === 'reset' && (!params.get('email') || !params.get('token'))) show(say('This reset link is incomplete. Request a new one from the forgot password page.'), true);
+    if (mode === 'reset' && !params.get('token')) show(say('This reset link is incomplete. Request a new one from the forgot password page.'), true);
 });
 root.querySelector('[data-show-password]')?.addEventListener('click', ({ currentTarget }) => {
     const reveal = currentTarget.getAttribute('aria-pressed') !== 'true';
@@ -161,12 +151,12 @@ root.querySelector('[data-show-password]')?.addEventListener('click', ({ current
     currentTarget.textContent = say(reveal ? 'Hide' : 'Show');
     for (const name of ['password', 'confirm']) if (form.elements[name]) form.elements[name].type = reveal ? 'text' : 'password';
 });
-// The link's email and token are read above; keep them out of the address bar and history.
+// The link's token is read above; keep it out of the address bar and history.
 if (mode === 'reset' && location.search) history.replaceState(null, '', location.pathname);
 
 // Already signed in: log in and sign up have nothing to do.
 document.addEventListener('abs:user', () => {
-    if (mode === 'login' || mode === 'signup') location.replace(returnTo === '/' ? '/profile' : returnTo);
+    if (!connect && (mode === 'login' || mode === 'signup')) location.replace(returnTo === '/' ? '/profile' : returnTo);
 });
 
 async function post(action, body) {
@@ -178,7 +168,7 @@ async function post(action, body) {
     }).catch(() => null);
     const data = await response?.json().catch(() => ({}));
     if (response?.status === 429) return { ok: false, error: say('Too many attempts. Wait a few minutes and try again.') };
-    return { ok: Boolean(response?.ok && data?.success), mailed: data?.data?.mailed !== false, error: data?.error ? say(data.error) : response ? say('Something went wrong. Please try again.') : say('You appear to be offline.'), about: FIELD_OF[data?.error], data };
+    return { ok: Boolean(response?.ok && data?.success), error: data?.error ? say(data.error) : response ? say('Something went wrong. Please try again.') : say('You appear to be offline.'), about: FIELD_OF[data?.error], data };
 }
 
 function fields() {
@@ -188,7 +178,6 @@ function fields() {
 // What went wrong stands where the player is looking: above the field it is about, above the one they are typing in, or
 // above the button. At the top of the page nobody on a phone saw it.
 function wrong(message, name) {
-    if (name === 'email' && optional) optional.open = true;
     const field = form.elements[name];
     const input = field || (document.activeElement?.closest('.fld') ? document.activeElement : null);
     (input?.closest('.fld') || submit).before(note);
@@ -224,7 +213,6 @@ function validate(values) {
     if (mode === 'signup') {
         if (!/^[A-Za-z0-9_]{3,20}$/.test(values.username || '')) return invalid('username', say('Usernames are 3 to 20 letters, numbers or underscores.'));
         if ((values.password || '').length < 8) return invalid('password', say('Passwords need at least 8 characters.'));
-        if (values.email && !validEmail(values.email)) return invalid('email', say('Enter a valid email address.'));
     }
     if (mode === 'forgot' && !validEmail(values.email)) return invalid('email', say('Enter a valid email address.'));
     if (mode === 'reset') {
@@ -237,16 +225,16 @@ function validate(values) {
 let submitting = false;
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (submitting || submit.disabled) return;
+    if (submitting || submit.disabled || form.hidden) return;
     const values = fields();
     if (!validate(values)) return;
     submitting = true; submit.disabled = true; form.setAttribute('aria-busy', 'true');
     show('');
     let result;
-    if (mode === 'login') result = await post('login', { login: values.login.trim(), password: values.password });
-    else if (mode === 'signup') result = await post('signup', { username: values.username.trim(), password: values.password, ...(values.email && { email: values.email.trim(), updates: values.updates === 'on', ...(values.sundayPlace === 'on' && { sundayPlace: true }) }) });
+    if (mode === 'login') result = await post('login', { login: values.login.trim(), password: values.password, ...(connect && { connect }) });
+    else if (mode === 'signup') result = await post('signup', { username: values.username.trim(), password: values.password });
     else if (mode === 'forgot') result = await post('forgot-password', { email: values.email.trim() });
-    else result = await post('reset-password', { email: params.get('email'), token: params.get('token'), password: values.password });
+    else result = await post('reset-password', { token: params.get('token'), password: values.password });
     submitting = false;
     submit.disabled = result.ok && ['login', 'signup'].includes(mode);
     form.removeAttribute('aria-busy');
@@ -261,10 +249,10 @@ form.addEventListener('submit', async (event) => {
     if (mode === 'login') {
         toast(say('Welcome back!'));
         measure('login', { method: 'password' });
-        location.href = returnTo;
+        location.href = connect ? `/api/auth?action=link-${connect}&connect=1` : returnTo;
     } else if (mode === 'signup') {
         measure('sign_up', { method: 'password' });
-        toast(say(values.email && emailOn && result.mailed ? 'Account created. Check your email to verify it.' : 'Account created.'));
+        toast(say('Account created.'));
         setTimeout(() => { location.href = returnTo === '/' ? '/collection' : returnTo; }, 900);
     } else if (mode === 'forgot') {
         form.reset();

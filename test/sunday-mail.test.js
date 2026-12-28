@@ -148,8 +148,9 @@ test('signed Sunday links work by GET and one-click POST without login, leaving 
     const message = buildMail(board, 0, board[0]);
     const token = new URL(message.headers['List-Unsubscribe'].slice(1, -1)).searchParams.get('token');
     assert.equal(verifyUnsubscribeToken(token).scope, 'sundayPlace');
+    assert.equal(verifyUnsubscribeToken(token).email, undefined);
     let user;
-    t.mock.method(User, 'findOne', async q => q.email === user.email && q._id === String(user._id) ? user : null);
+    t.mock.method(User, 'findOne', async q => q._id === String(user._id) ? user : null);
     for (const method of ['GET', 'POST']) {
         user = User.hydrate({ ...player(), emailNotifications: { ...prefs, newFeatures: true } });
         t.mock.method(user, 'save', async () => {});

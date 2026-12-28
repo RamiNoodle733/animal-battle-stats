@@ -1,7 +1,6 @@
 # The daily reminder
 
-"Remind me every day" on Extreme Diff's score screen. One tap, the browser's own question, and from then on one notification a
-day at the half hour somebody just played (four in the afternoon for whoever plays at night).
+"Remind me every day" on Extreme Diff's score screen. Before the browser asks for permission, a new subscriber answers a question on the device. Only the choice lasts for this visit. Under 13, only the calendar link appears. Nobody with a reminder is asked again. With permission, one notification a day at the half hour somebody just played (four in the afternoon for whoever plays at night).
 
 | File | What it is |
 |---|---|

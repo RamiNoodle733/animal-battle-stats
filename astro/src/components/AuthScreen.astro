@@ -1,5 +1,4 @@
 ---
-import { label as sundayLabel } from '../lib/sunday-mail.mjs';
 // Log in, sign up, forgot and reset password: one game-style screen, four modes.
 import Base from '../layouts/Base.astro';
 import Icon from './Icon.astro';
@@ -67,13 +66,14 @@ const PERKS = [
                     </a>
                     {mode === 'login' && <a class="btn provider" href="/api/auth?action=github-start" data-github hidden>Continue with GitHub</a>}
                     </div>
+                    {mode === 'login' && <p class="small muted" data-google-help hidden>Made your account with a password? Use your name and password here, then connect Google in your settings.</p>}
                     <p class="small muted" data-provider-status role="status"></p>
                     <div class="or"><span>{mode === 'signup' ? 'or just a name and a password' : 'or use email or username'}</span></div>
                     </div>
                 )}
 
                 {/* The button is off until auth.js listens, and a form that goes out without it never puts a password in the address. */}
-                <form class="auth-form" data-form method="post" novalidate>
+                <form class="auth-form" data-form hidden={mode === 'forgot'} method="post" novalidate>
                     {mode === 'login' && (
                         <label class="fld"><span>Email or username</span><input name="login" type="text" autocomplete="username" required maxlength="120" /></label>
                     )}
@@ -101,12 +101,6 @@ const PERKS = [
                         <Icon name={mode === 'signup' ? 'plus' : mode === 'login' ? 'arrow' : 'check'} size={26} />
                         <span>{mode === 'login' ? 'Log in' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Save password'}</span>
                     </button>
-                    {mode === 'signup' && <details class="optional" data-optional>
-                        <summary>Add an email (optional)</summary>
-                        <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="200" /><small>Only to get back in if you forget your password. Never shown to anyone.</small></label>
-                        <label class="small" data-updates hidden><input type="checkbox" name="updates" /> <span>Email me about new features and game updates. Optional, unsubscribe anytime.</span></label>
-                        <label class="small" data-sunday hidden><input type="checkbox" name="sundayPlace" /> <span>{sundayLabel}</span></label>
-                    </details>}
                 </form>
 
                 {(mode === 'login' || mode === 'signup') && (<>
@@ -154,14 +148,10 @@ const PERKS = [
     .fld input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(246, 180, 0, 0.18); }
     .fld input[aria-invalid="true"] { border-color: var(--red); }
     .fld small { font-size: 0.72rem; color: var(--dim); }
-    .fld, .fld input, .auth-form, .optional { min-width: 0; }
+    .fld, .fld input, .auth-form { min-width: 0; }
     .password { position: relative; }
     .password input { width: 100%; padding-right: 7rem; }
     .password button { position: absolute; inset: 0 0 0 auto; padding: 0 12px; background: none; border: 0; font-size: .82rem; cursor: pointer; }
-    .optional label.small:not([hidden]) { display: flex; gap: 8px; align-items: center; padding: 6px 0; font-size: .9rem; }
-    .optional label.small input { flex: none; width: 18px; height: 18px; accent-color: var(--gold); }
-    .optional summary { padding: 10px 0; font-size: .87rem; color: var(--text-2); cursor: pointer; }
-    .optional .fld { margin-bottom: 8px; }
     .or[hidden] { display: none; }
     .small { font-size: 0.8rem; }
     .auth-submit { width: 100%; margin-top: 4px; }

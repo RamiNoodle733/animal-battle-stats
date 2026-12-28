@@ -82,25 +82,12 @@ for (const [width, height] of [[375, 812], [320, 568]]) for (const on of [true, 
             }
         });
         await page.goto(origin + '/signup');
-        await page.locator('[data-optional] summary').click();
-        const signup = page.locator('[data-optional] [name=sundayPlace]');
-        assert.ok(await signup.isHidden());
+        assert.equal(await page.locator('[type="email"], [name=sundayPlace]').count(), 0);
         await page.fill('[data-form] [name=username]', 'TestCrow');
         await page.fill('[data-form] [name=password]', 'ExampleOnly123');
-        await page.fill('[data-optional] [name=email]', player.email);
-        await page.locator('[data-updates]').waitFor();
-        if (on) {
-            await fits(page.locator('[data-sunday]'), width);
-            assert.ok(!await signup.isChecked());
-            await signup.check();
-            await page.fill('[data-optional] [name=email]', '');
-            assert.ok(await signup.isHidden() && !await signup.isChecked());
-            await page.fill('[data-optional] [name=email]', player.email);
-            await signup.check();
-        } else assert.ok(await signup.isHidden());
         const posted = page.waitForRequest(req => req.url().endsWith('action=signup'));
         await page.click('[data-submit]');
-        assert.equal((await posted).postDataJSON().sundayPlace, on || undefined);
+        assert.deepEqual(Object.keys((await posted).postDataJSON()).sort(), ['password', 'username']);
         signedIn = true;
         player.emailVerified = false;
         await page.goto(origin + '/profile?tab=account');

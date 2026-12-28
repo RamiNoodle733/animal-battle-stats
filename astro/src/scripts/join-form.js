@@ -7,7 +7,6 @@ import { authApi, keepAsking } from './site.js';
 import { measure } from './analytics.js';
 import { accountWords } from './account-words.js';
 import { offerJoin } from './join.js';
-import { stopOneTap } from './one-tap.js';
 import authReturn from '../../../lib/auth-return.js';
 
 async function makeForm(button, joined, label, busy) {
@@ -87,7 +86,6 @@ export async function openLimit(card, wall, label, busy, joined) {
     panel.querySelector('[data-join-login]').textContent = card.querySelector('[data-limit-login]').textContent;
     panel.querySelector('.limit-options').before(form);
     form.addEventListener('input', () => {
-        stopOneTap(panel);
         measure('limit_typed');
     }, { once: true });
     offerJoin(panel, encodeURIComponent(wall.back));

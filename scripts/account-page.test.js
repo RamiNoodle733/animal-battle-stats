@@ -14,7 +14,8 @@ const root = path.join(__dirname, '..');
 const dist = path.join(root, 'dist');
 const words = path.join(root, 'data', 'tongues', 'account');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
-const NEW = { username: 'quiet_heron', email: 'quiet.heron@example.com', password: 'three-long-words' };
+const NEW = { username: 'quiet_heron', password: 'three-long-words' };
+const ADDRESS = 'quiet.heron@example.com';
 let server;
 let browser;
 let site;
@@ -54,7 +55,6 @@ async function visit(link, { answers = {}, on = { google: true, roblox: true, gi
     return page;
 }
 async function fill(page, values) {
-    if ('email' in values) await page.locator('details[data-optional]').evaluateAll((all) => all.forEach((node) => { node.open = true; }));
     for (const [name, value] of Object.entries(values)) await page.fill(`[name="${name}"]`, value);
 }
 // After a tap on a link the old page fades out on top of the new one for a moment, and takes the taps.
@@ -91,7 +91,6 @@ test('a new account: mistakes are said, the server gets what was typed, and the 
     assert.equal(await page.locator('#auth-title').textContent(), 'Start your collection');
     for (const [wrong, said] of [
         [{ ...NEW, username: 'ab' }, 'Usernames are 3 to 20 letters, numbers or underscores.'],
-        [{ ...NEW, email: 'quiet@heron' }, 'Enter a valid email address.'],
         [{ ...NEW, password: 'short' }, 'Passwords need at least 8 characters.']
     ]) {
         await fill(page, wrong);
@@ -108,7 +107,7 @@ test('a new account: mistakes are said, the server gets what was typed, and the 
     assert.equal(await page.getAttribute('[data-show-password]', 'aria-pressed'), 'true');
     await send(page);
     await page.waitForURL((url) => url.pathname === '/extreme-diff', { timeout: 15000 });
-    assert.deepEqual(page.sent, [['signup', { username: NEW.username, email: NEW.email, password: NEW.password, updates: false }]]);
+    assert.deepEqual(page.sent, [['signup', { username: NEW.username, password: NEW.password }]]);
     assert.match(await page.locator('body').innerHTML(), /data-extreme/);
     assert.deepEqual(page.broken, []);
     await page.context().close();
@@ -162,12 +161,14 @@ test('logging in, and a lost password', { timeout: 90000 }, async () => {
     await page.context().close();
 
     const lost = await visit('/forgot-password', { answers: { 'forgot-password': [200, { success: true, message: 'If an account matches that email, a password reset link has been sent.' }] } });
-    await fill(lost, { email: NEW.email });
+    await lost.fill('[data-visit] input', '13');
+    await lost.click('[data-visit] button');
+    await fill(lost, { email: ADDRESS });
     await send(lost);
     assert.equal(await note(lost), 'If an account matches that email, a password reset link has been sent.');
     await lost.context().close();
 
-    const reset = await visit('/reset-password?email=quiet.heron%40example.com&token=t0ken', { answers: { 'reset-password': [200, { success: true }] } });
+    const reset = await visit('/reset-password?token=t0ken', { answers: { 'reset-password': [200, { success: true }] } });
     assert.equal(new URL(reset.url()).search, '', 'the token is not left in the address');
     await fill(reset, { password: 'three-long-words', confirm: 'three-long-word' });
     await send(reset);
@@ -177,7 +178,7 @@ test('logging in, and a lost password', { timeout: 90000 }, async () => {
     await fill(reset, { confirm: 'three-long-words' });
     await send(reset);
     await reset.waitForURL((url) => url.pathname === '/login', { timeout: 15000 });
-    assert.deepEqual(reset.sent, [['reset-password', { email: 'quiet.heron@example.com', token: 't0ken', password: 'three-long-words' }]]);
+    assert.deepEqual(reset.sent, [['reset-password', { token: 't0ken', password: 'three-long-words' }]]);
     assert.deepEqual([...lost.broken, ...reset.broken], []);
     await reset.context().close();
 });
@@ -435,7 +436,6 @@ for (const [width, height] of [[390, 844], [360, 740]]) {
         await faded(page);
         assert.equal(await page.locator('[data-github]').count(), 0);
         assert.equal(await page.locator('[name=email]').isVisible(), false);
-        assert.equal(await page.locator('[name=email]').getAttribute('required'), null);
         assert.equal(await page.locator('[data-form] input:visible').count(), 2);
         const providers = await page.locator('.provider').evaluateAll((all) => all.map((node) => [node.innerText.trim(), node.ariaLabel, node.getBoundingClientRect().top]));
         assert.deepEqual(providers.map(([text, label]) => [text, label]), [['Roblox', 'Continue with Roblox'], ['Google', 'Continue with Google']]);
@@ -445,17 +445,7 @@ for (const [width, height] of [[390, 844], [360, 740]]) {
             return !scrollY && !button.closest('.auth-body').scrollTop && box.bottom <= innerHeight &&
                 [box.top + 3, box.bottom - 3].every((y) => button.contains(document.elementFromPoint(innerWidth / 2, y)));
         }));
-        await page.locator('[data-optional] summary').click();
-        assert.equal(await page.locator('[name=email]').isVisible(), true);
-        assert.equal(await page.locator('[name=updates]').isVisible(), false);
-        await fill(page, { ...NEW, email: 'invalid' });
-        assert.equal(await page.locator('[name=updates]').isVisible(), true);
-        await page.locator('[data-optional] summary').click();
-        await send(page);
-        assert.equal(await note(page), 'Enter a valid email address.');
-        assert.equal(await page.locator('[name=email]').isVisible(), true);
-        await page.locator('[name=email]').fill('');
-        assert.equal(await page.locator('[name=updates]').isVisible(), false);
+        await fill(page, NEW);
         await send(page);
         await page.waitForURL('**/games');
         assert.deepEqual(page.sent, [['signup', { username: NEW.username, password: NEW.password }]]);
@@ -464,19 +454,21 @@ for (const [width, height] of [[390, 844], [360, 740]]) {
 }
 
 test('an account with no email can add one from settings and still connect Google', async (t) => {
-    const page = await visit('/login', { answers: { 'add-email': [200, { success: true, data: { email: NEW.email, mailed: true } }] } });
+    const page = await visit('/login', { answers: { 'allow-email': [200, { success: true }], 'add-email': [200, { success: true, data: { email: ADDRESS, mailed: true } }] } });
     t.after(() => page.context().close());
     const user = { ...OTTER, hasEmail: false, email: null, titles: [], mains: [], collection: { best: [], count: 0 },
         extreme: { ...OTTER.economy.extreme, days: [], played: 0, best: 0 } };
     await page.route(/action=(me|profile)$/, (route) => route.fulfill({ json: { success: true, data: { user } } }));
     await page.goto(site + '/profile?tab=account');
+    await page.fill('[data-visit] input', '13');
+    await page.click('[data-visit] button');
     await page.locator('[data-add-email]').waitFor();
     assert.equal(await page.locator('[data-p-email]').textContent(), 'No email yet');
     assert.ok(await page.locator('[data-account-provider=google]').isVisible());
-    await page.locator('[data-add-email] input').fill(NEW.email);
+    await page.locator('[data-add-email] input').fill(ADDRESS);
     await page.locator('[data-add-email] button').click();
     await page.locator('[data-add-email]').waitFor({ state: 'hidden' });
-    assert.equal(await page.locator('[data-p-email]').textContent(), NEW.email);
+    assert.equal(await page.locator('[data-p-email]').textContent(), ADDRESS);
     assert.equal(await page.locator('[data-p-verified]').textContent(), 'Not verified');
-    assert.deepEqual(page.sent, [['add-email', { email: NEW.email }]]);
+    assert.deepEqual(page.sent, [['allow-email', { emailAllowed: true }], ['add-email', { email: ADDRESS }]]);
 });

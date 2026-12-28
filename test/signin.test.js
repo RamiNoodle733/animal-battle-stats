@@ -1,0 +1,167 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { decision } = require('../astro/src/lib/visit.mjs');
+const { connect, original, fewerThanThree } = require('../lib/connect-account');
+const User = require('../lib/models/User');
+
+test('only a whole age in range can close or open the question', () => {
+    for (const value of ['1', '12']) assert.equal(decision(value), 'closed');
+    for (const value of ['13', '17', '120']) assert.equal(decision(value), 'open');
+    for (const value of ['121', '0', '-1', '', 'abc', '13.5', '1e2']) assert.equal(decision(value), null);
+});
+
+test('only the original button can move a passwordless account', async () => {
+    for (const provider of ['google', 'github', 'roblox']) {
+        const user = new User({ username: 'Reef_34', email: 'test@no-email.invalid', authProviders: [{ provider, providerUserId: '42' }] });
+        await user.validate();
+        assert.ok(original(user, provider, '42'));
+        assert.ok(!original(user, provider, '43'));
+        user.password = 'changed-password';
+        assert.ok(!original(user, provider, '42'));
+    }
+    assert.equal(await connect({ id: 'target' }, 'github', '42'), false);
+    assert.equal(await connect({ id: 'target', connect: { from: 'source', provider: 'google', until: Date.now() + 1000 } }, 'github', '42'), false);
+    assert.equal(await connect({ id: 'target', connect: { from: 'source', provider: 'google', until: 1 } }, 'google', '42'), false);
+});
+
+test('the third round counts across games, without counting a daily replay twice', async t => {
+    let rows = [];
+    for (const name of ['GameRound', 'ExtremeRound', 'OwnRound']) {
+        t.mock.method(require('../lib/models/' + name), 'find', () => ({
+            limit() { return this; }, session() { return this; }, lean() { return name === 'GameRound' ? rows : name === 'ExtremeRound' ? [{ slot: 0 }] : []; }
+        }));
+    }
+    const user = { economy: { extreme: { played: 1 }, ton: { runs: 1 } } };
+    assert.equal(await fewerThanThree(user), true);
+    rows = [{ game: 'zoom', key: 'cabc', d: 1, v: { got: [100, 80, 60, 40, 20] } }];
+    assert.equal(await fewerThanThree(user), false);
+    rows = [];
+    user.economy.rounds = { played: 1 };
+    assert.equal(await fewerThanThree(user), false);
+});
+
+
+test('moving sign-in uses one transaction and a single grant, leaving cards and streaks behind', async t => {
+    const Claim = require('../lib/models/RewardClaim');
+    const mongoose = require('mongoose');
+    const session = { withTransaction: work => work(), endSession: async () => {} };
+    const user = new User({ username: 'Reef_42', email: 'old@no-email.invalid', password: 'test-only', lifetimeXp: 10, battlePoints: 6 });
+    const source = new User({ username: 'Reef_43', email: 'new@no-email.invalid', lifetimeXp: 31, battlePoints: 8,
+        authProviders: [{ provider: 'google', providerUserId: '42' }], economy: { extreme: { streak: 2, played: 2 } } });
+    await source.validate();
+    const from = String(source._id);
+    const actor = { id: String(user._id), connect: { from, provider: 'google', until: Date.now() + 60000 } };
+    const grants = [];
+    t.mock.method(mongoose, 'startSession', async () => session);
+    t.mock.method(Claim, 'init', async () => {});
+    t.mock.method(Claim, 'create', async (rows, opts) => {
+        assert.equal(opts.session, session);
+        grants.push(...rows);
+    });
+    let moved = false;
+    t.mock.method(User, 'findById', id => ({
+        select() { return this; },
+        session: async db => {
+            assert.equal(db, session);
+            return id === from ? (moved ? null : source) : user;
+        }
+    }));
+    const save = t.mock.method(user, 'save', async opts => assert.equal(opts.session, session));
+    t.mock.method(User, 'updateOne', async (filter, change, opts) => {
+        assert.equal(opts.session, session);
+        assert.equal(String(filter._id), from);
+        assert.equal(String(change.$set.movedTo), actor.id);
+        moved = true;
+        return { modifiedCount: 1 };
+    });
+    for (const name of ['GameRound', 'ExtremeRound', 'OwnRound']) t.mock.method(require('../lib/models/' + name), 'find', () => ({
+        limit() { return this; }, session() { return this; }, lean() { return []; }
+    }));
+    for (const name of ['ExtremeFinish', 'ExtremeRound', 'TonRun', 'LeagueMember', 'OwnRound', 'ChatMessage', 'Comment', 'Notice']) {
+        t.mock.method(require('../lib/models/' + name), 'updateMany', async (filter, change, opts) => assert.equal(opts.session, session));
+    }
+    const attach = target => target.authProviders.push({ provider: 'google', providerUserId: '42' });
+    assert.equal(await connect(actor, 'google', 'different', attach), false);
+    assert.equal(moved, false);
+    assert.ok(await connect(actor, 'google', '42', attach));
+    assert.ok(await connect(actor, 'google', '42', attach));
+    assert.equal(save.mock.callCount(), 1);
+    assert.deepEqual(grants.map(row => [row.xpAwarded, row.bpAwarded]), [[31, 8]]);
+    assert.equal(user.lifetimeXp, 41);
+    assert.equal(user.battlePoints, 14);
+    assert.equal(user.economy?.extreme, undefined);
+    assert.equal(source.economy.extreme.streak, 2);
+});
+
+test('return addresses keep age and email out of every provider redirect', () => {
+    const { safeReturnPath } = require('../lib/auth-return');
+    for (const address of ['/games?age=17', '/games?email=x', '/games?query=a%40b.test']) assert.equal(safeReturnPath(address), '/');
+    assert.equal(safeReturnPath('/one-ton#continue-1'), '/one-ton#continue-1');
+});
+
+test('back, another answer and a second tab keep a refusal, without keeping the number', async t => {
+    const saved = new Map();
+    const nodes = [];
+    const tabs = [];
+    function field() {
+        const parts = {};
+        return {
+            dataset: {}, value: '', hidden: false, textContent: '', before() {}, replaceWith() {},
+            querySelector(key) { return parts[key] ||= field(); },
+            addEventListener(name, fn) { this[name] = fn; }
+        };
+    }
+    const originals = new Map();
+    function stand(key, value) {
+        originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+        Object.defineProperty(globalThis, key, { configurable: true, value });
+    }
+    t.after(() => {
+        for (const [key, original] of originals) {
+            if (original) Object.defineProperty(globalThis, key, original);
+            else delete globalThis[key];
+        }
+    });
+    stand('sessionStorage', { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) });
+    stand('document', { createElement() { const node = field(); nodes.push(node); return node; } });
+    stand('addEventListener', () => {});
+    stand('BroadcastChannel', class {
+        constructor() { tabs.push(this); }
+        postMessage(data) { for (const tab of tabs) if (tab !== this) tab.onmessage({ data }); }
+    });
+    const first = await import('../astro/src/lib/visit.mjs?first');
+    const second = await import('../astro/src/lib/visit.mjs?second');
+    let opens = 0;
+    const ask = mod => mod.askFirst(field(), line => line, () => opens++);
+    const form = ask(first);
+    const enter = value => {
+        form.querySelector('input').value = value;
+        form.submit({ preventDefault() {} });
+    };
+    enter('12');
+    assert.deepEqual([...saved.values()], ['closed']);
+    enter('13');
+    assert.ok(ask(first).hidden);
+    saved.clear(); // a fresh tab has no session storage yet
+    assert.ok(ask(second).hidden);
+    assert.equal(opens, 0);
+    assert.ok(nodes.some(node => node.textContent.startsWith("You're all set.")));
+});
+
+test('moved accounts stay out of profiles, updates and tables', async t => {
+    const id = new User()._id;
+    const filters = [];
+    t.mock.method(User.collection, 'findOne', async filter => { filters.push(filter); return null; });
+    t.mock.method(User.collection, 'updateOne', async filter => { filters.push(filter); return { modifiedCount: 0 }; });
+    t.mock.method(User.collection, 'aggregate', async pipeline => {
+        filters.push(pipeline[0].$match);
+        return { toArray: async () => [] };
+    });
+    await User.findById(id);
+    await User.updateOne({ _id: id }, { $set: { battlePoints: 10 } });
+    await User.aggregate([{ $sort: { lifetimeXp: -1 } }]);
+    assert.equal(filters.length, 3);
+    for (const filter of filters) assert.deepEqual(filter.movedTo, { $exists: false });
+});

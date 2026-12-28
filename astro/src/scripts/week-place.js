@@ -9,7 +9,6 @@ import { began } from '../lib/week.mjs';
 import { measure } from './analytics.js';
 import { doneToday } from './daily-three.js';
 import { answerEarly } from './early-tap.js';
-import { stopOneTap } from './one-tap.js';
 import { person } from './person.js';
 import { rankedName, weekPlace } from './player-link.js';
 import { label as sundayLabel } from '../lib/sunday-mail.mjs';
@@ -66,7 +65,6 @@ export function makeWeek(root, signedIn) {
 
     async function join(button) {
         button.disabled = true;
-        root.querySelectorAll('[data-asked]').forEach(stopOneTap);
         try {
             const { openJoin } = await import('./join-form.js');
             if (!button.isConnected || box.hidden) return;

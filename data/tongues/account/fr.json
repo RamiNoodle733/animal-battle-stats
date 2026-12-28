@@ -30,7 +30,6 @@
   "Email": "E-mail",
   "At least 8 characters.": "Au moins 8 caractères.",
   "Repeat password": "Répète le mot de passe",
-  "Email me about new features and game updates. Optional, unsubscribe anytime.": "Envoyez-moi les nouveautés du jeu par e-mail. Facultatif, désinscription à tout moment.",
   "Create account": "Créer mon compte",
   "Send reset link": "Envoyer le lien",
   "Save password": "Enregistrer le mot de passe",
@@ -52,7 +51,6 @@
   "The two passwords do not match.": "Les deux mots de passe sont différents.",
   "Welcome back!": "Te revoilà !",
   "Account created.": "Compte créé.",
-  "Account created. Check your email to verify it.": "Compte créé. On t'a envoyé un e-mail pour le confirmer.",
   "If an account matches that email, a password reset link has been sent.": "Si un compte existe avec cet e-mail, le lien pour changer le mot de passe est parti.",
   "Password saved. Log in with your new password.": "Mot de passe enregistré. Tu peux te connecter avec.",
   "Unable to complete this request. Please check your details and try again later.": "Ça n'a pas marché. Vérifie tes infos et réessaie plus tard.",
@@ -72,7 +70,6 @@
   "3 to 20 letters, numbers or underscores. Everybody can see it, so don't use your real name.": "De 3 à 20 lettres, chiffres ou tirets bas. Tout le monde le voit, alors évite ton vrai nom.",
   "Show": "Afficher",
   "Hide": "Masquer",
-  "Add an email (optional)": "Ajouter un mail (facultatif)",
   "Only to get back in if you forget your password. Never shown to anyone.": "Juste pour te reconnecter si tu oublies ton mot de passe. Personne d’autre ne la voit.",
   "Use a name and password here to keep your score.": "Garde ton score ici avec un pseudo et un mot de passe.",
   "Other sign-ins could not load. Use a name and password.": "Les autres options ne chargent pas. Utilise un pseudo et un mot de passe.",
@@ -82,6 +79,18 @@
   "Add email": "Ajouter un mail",
   "You already have an email.": "Tu as déjà une adresse mail.",
   "Check your email to verify it.": "Regarde tes mails pour confirmer ton adresse.",
-  "Email saved. We could not send the link.": "Adresse enregistrée. Impossible d’envoyer le lien."
+  "Email saved. We could not send the link.": "Adresse enregistrée. Impossible d’envoyer le lien.",
+  "How old are you?": "Quel âge as-tu ?",
+  "Next": "Suivant",
+  "You're all set. Ask a parent to help if you forget your password.": "Tout est prêt. Si tu oublies ton mot de passe, demande de l’aide à un parent.",
+  "Type your age as a number.": "Écris ton âge en chiffres.",
+  "Played here before? Connect your old account.": "Tu as déjà joué ici ? Relie ton ancien compte.",
+  "Close": "Fermer",
+  "Log in to your old account. Then this button works for it, too.": "Connecte-toi à ton ancien compte. Ce bouton marchera aussi pour ce compte.",
+  "Made your account with a password? Use your name and password here, then connect Google in your settings.": "Tu as créé ton compte avec un mot de passe ? Utilise ici ton pseudo et ton mot de passe, puis relie Google dans les réglages.",
+  "Change email": "Modifier l’adresse",
+  "Remove email": "Retirer l’adresse",
+  "Remove your email?": "Retirer ton adresse ?",
+  "If your account has an email, we sent a reset link.": "Si ton compte a une adresse e-mail, nous avons envoyé un lien pour réinitialiser ton mot de passe."
  }
 }

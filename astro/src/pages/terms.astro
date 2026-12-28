@@ -33,11 +33,11 @@ const SECTIONS = [
         <h2>Accounts</h2>
         <ul>
             <li>You don't need an account to browse, compare animals or vote as a guest.</li>
-            <li>There's no minimum age. Younger players should ask a parent or guardian before making an account.</li>
+            <li>Anyone can play or make an account without giving a real name, age or email. Please pick a username that leaves out your real name.</li>
             <li>One account per person. Keep your password to yourself; you're responsible for what happens on your account.</li>
             <li>Usernames and display names have to follow the community rules. A name that breaks them is hidden from other players until it's changed.</li>
             {sunday.on && <li>{terms}</li>}
-            <li>You can make an account with a username and password. An email is optional and lets you reset your password. You can also sign in with Google, GitHub or Roblox and manage those connections from your profile.</li>
+            <li>You can make an account with a username and password. You can add an email later to reset your password. We ask your age on your device first and never keep the number. You can also sign in with Google, GitHub or Roblox and manage those connections from your profile.</li>
             <li>Choose Delete account under Profile → Settings → Account. Your profile, posts, messages, votes and places in the standings disappear right away.</li>
             <li>When the delete box says we keep a copy, we keep your account, sign-ins, email, save and activity private for 30 days. Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> within that time to get your account back or have the copy deleted sooner. Comments, messages and votes don't come back. We can't recover accounts deleted without a copy.</li>
             <li>After the copy is gone, only numbers without a name remain. We count the days you joined and left, how you signed up, your level, rounds and days played.</li>
@@ -60,7 +60,7 @@ const SECTIONS = [
 
     <section id="content">
         <h2>What you post</h2>
-        <p>Comments, chat messages, your username, display name, level and votes can be seen by everyone. You keep ownership of what you write, and you let us show it on the site (and in our community channels). We can remove anything that breaks these terms.</p>
+        <p>We do not publish posts with contact details. Comments, chat messages, your username, display name, level and votes can be seen by everyone. You keep ownership of what you write, and you let us show it on the site (and in our community channels). We can remove anything that breaks these terms.</p>
     </section>
 
     <section id="points">
@@ -75,9 +75,9 @@ const SECTIONS = [
 
     {import.meta.env.PUBLIC_ABS_VIP === 'on' && <section id="vip">
         <h2>VIP on animalbattlestats.com</h2>
-        <p>One payment through Stripe buys 30 days, forever, or forever with three places for friends. Nothing renews. Under 18? Ask a parent first.</p>
+        <p>One payment through Stripe buys 30 days, forever, or forever with three places for friends. Nothing renews. A parent or guardian buys this for you if you're under 18.</p>
         <p>VIP gives unlimited Extreme Diff and One Ton, past Extreme Diff days, a gold name and a number. Extra access earns no prizes. Gifts go to the player you choose. Anyone signed in with the friends link can take a remaining place.</p>
-        <p>Write to us within 14 days for your money back. Refunds and lost disputes remove access for everyone on that payment. Deleting your account ends your VIP and closes any unused places.</p>
+        <p>Write to us within 14 days for your money back. We also give the money back when a parent asks. Refunds and lost disputes remove access for everyone on that payment. Deleting your account ends your VIP and closes any unused places.</p>
     </section>}
 
     <section id="roblox">

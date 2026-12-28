@@ -123,6 +123,7 @@ const jsonLd = [
             )}
             <div class="board-scroll scroll">
                 {game && <p class="tl-game">{game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>}
+                {game && <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>}
                 <TierBoard list={list} full={!game} />
                 {game && (
                     <section class="tl-fights" aria-labelledby="tl-fights-title">
@@ -191,6 +192,7 @@ const jsonLd = [
     .tl-do img { flex: none; width: 44px; height: 38px; object-fit: contain; }
     .tl-do b { font: 900 1.12rem/1.02 var(--font-display); letter-spacing: .01em; }
     .tl-do .tl-make b { font-size: 1.4rem; }
+    .tl-round { grid-template-columns: minmax(0, 1fr); margin: 0 0 12px; }
     .tl-vote { flex: none; display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; background: linear-gradient(100deg, rgba(59, 214, 90, 0.14), rgba(9, 10, 12, 0.6) 50%, rgba(255, 65, 80, 0.12)); transition: filter 0.15s; }
     .tl-vote:hover { filter: brightness(1.15); }
     .tl-vote > span:last-child { display: grid; gap: 2px; }

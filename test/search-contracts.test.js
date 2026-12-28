@@ -19,6 +19,8 @@ const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/gu, '-').replace(/
 // A page with two addresses: [the second address, the one search engines keep]. The second is
 // built and linked, names the first as its canonical address, and stays out of the sitemap.
 const SECOND_ADDRESSES = new Map([['/rankings', '/stats']]);
+// Extreme Diff rounds we made ourselves and keep: /round/<code> is one page for all of them, outside Google.
+const ROUNDS = new Set(require('../data/own-rounds.json').kept.map((code) => `/round/${code}`));
 
 function fileFor(url) {
     const pathname = new URL(url).pathname;
@@ -87,7 +89,7 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
             return;
         }
         assert.ok(
-            sitemapPaths.has(link.pathname) || appRoutes.has(link.pathname) || SECOND_ADDRESSES.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || link.pathname.startsWith('/images/'),
+            sitemapPaths.has(link.pathname) || appRoutes.has(link.pathname) || SECOND_ADDRESSES.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || ROUNDS.has(link.pathname) || link.pathname.startsWith('/images/'),
             `unknown internal destination ${link.pathname} on ${url}`
         );
         // a versioned image (the battle card files) is one file, not a crawl trap

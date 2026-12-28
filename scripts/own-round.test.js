@@ -299,6 +299,28 @@ test('seven fights from a live link, one guest name, a plain share link and prac
     await fits(page);
 });
 
+test('a button on another page starts the first game by itself, and the stamp stays in one line', async t => {
+    for (const width of [320, 1366]) {
+        const { page, state } = await open(t, '/round/' + code + '#play', width);
+        await page.locator('[data-next]:visible, [data-own] [data-input]:visible').first().waitFor();
+        assert.match(await page.locator('[data-ask]').textContent(), /^Who barely beats an? .+\?$/);
+        assert.equal(await page.locator('[data-intro]').isVisible(), false);
+        await page.locator('[data-own] [data-input]').fill('bear');
+        await page.locator('[data-own] [data-list] li:not([aria-disabled])').first().click();
+        await page.locator('[data-own] [data-pit]').dispatchEvent('click');
+        await page.locator('[data-next]').waitFor();
+        assert.equal(await page.locator('[data-own] [data-stamp]').evaluate(node => {
+            const words = document.createRange();
+            words.selectNodeContents(node);
+            return words.getClientRects().length;
+        }), 1);
+        state.played = true;
+        await page.reload();
+        await page.locator('[data-play]').waitFor();
+        assert.equal(state.calls.filter(c => c.do === 'play').length, 1, 'whoever has played sees the start screen');
+    }
+});
+
 test('account maker needs no name, and an unknown code has both exits', async t => {
     const { page } = await open(t, '/make-a-round', 375, 'Gold Team');
     await page.locator('[data-surprise]').click();

@@ -83,6 +83,11 @@
       "permanent": false
     },
     {
+      "source": "/feral",
+      "destination": "/tier-list/feral-animal-survival?utm_source=video&utm_medium=short-address&utm_campaign=feral",
+      "permanent": false
+    },
+    {
       "source": "/battle",
       "destination": "/compare",
       "permanent": true

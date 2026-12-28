@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { games } = require('../data/roblox-animal-games.json');
+const rounds = require('../data/own-rounds.json');
 const { slugify } = require('../lib/animal-metrics');
 
 const dist = path.join(__dirname, '..', 'dist');
@@ -24,6 +25,7 @@ test('every game’s list is of animals we have, each once, and its fights are b
         for (const slug of game.added || []) assert.ok(game.animals.includes(slug), `${game.key}: ${slug} is new but not on the list`);
         for (const fight of game.fights) for (const side of fight.split('-vs-')) assert.ok(game.animals.includes(side), `${game.key}: ${fight}`);
         assert.equal(new Set(game.fights).size, game.fights.length, `${game.key}: a fight twice`);
+        assert.ok(rounds.kept.includes(game.round) && rounds.makers[game.round] === 'Animal Battle Stats', `${game.key}: its round stays and is ours`);
     }
 });
 
@@ -38,6 +40,7 @@ test('the pages say whose game it is and that the numbers are the real animals�
         assert.ok(text.includes('ranked by how strong the real ones are. Not the game’s damage numbers') && text.includes(`not a page by its makers, ${game.maker}`), game.key);
         assert.equal((html.match(/class="tchip/g) || []).length, game.animals.length, `${game.key}: one tile for each animal`);
         assert.doesNotMatch(text, /None in this group|undefined|NaN|[—–]/, game.key);
+        assert.ok(html.includes(`href="/round/${game.round}#play"`) && text.includes(`7 fights with ${game.short}’s animals`), `${game.key}: a round with its animals`);
         assert.equal((html.match(/data-roblox-place="tiers"/g) || []).length, 5, `${game.key}: our own five Roblox games`);
         for (const fight of game.fights) assert.ok(html.includes(`href="/compare/${fight}"`) && fs.existsSync(path.join(dist, 'compare', `${fight}.html`)), fight);
     }

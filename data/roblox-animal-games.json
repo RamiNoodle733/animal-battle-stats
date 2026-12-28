@@ -1,8 +1,9 @@
 {
-  "about": "Roblox games by other makers in which people play as real animals. \"animals\" are the ones the game itself names on its Roblox page or sells there, read on the day in \"read\". /tier-list/<key> ranks them by how strong the real animals are, never by their damage in the game. \"fights\" are matchup pages between them. Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there.",
+  "about": "Roblox games by other makers in which people play as real animals. \"animals\" are the ones the game itself names on its Roblox page or sells there, read on the day in \"read\". /tier-list/<key> ranks them by how strong the real animals are, never by their damage in the game. \"fights\" are matchup pages between them, \"round\" is the code of our own Extreme Diff round with seven of them (also in data/own-rounds.json, so it stays). Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there.",
   "games": [
     {
       "key": "feral-animal-survival",
+      "round": "pbf65qx",
       "name": "FERAL Animal Survival",
       "short": "FERAL",
       "maker": "Elasmonian Games",
@@ -12,10 +13,11 @@
       "except": null,
       "animals": ["african-elephant", "african-lion", "alligator", "bald-eagle", "bison", "black-panther", "cheetah", "cougar", "elephant-seal", "elk", "giant-otter", "gorilla", "gray-wolf", "grizzly-bear", "harpy-eagle", "hippopotamus", "honey-badger", "kangaroo", "king-cobra", "komodo-dragon", "orangutan", "otter", "peregrine-falcon", "polar-bear", "porcupine", "python", "red-deer", "red-fox", "red-panda", "rhinoceros", "salamander", "saltwater-crocodile", "siberian-tiger", "snapping-turtle", "vulture"],
       "added": ["cheetah", "elephant-seal", "harpy-eagle", "kangaroo", "porcupine", "salamander"],
-      "fights": ["polar-bear-vs-elephant-seal", "polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "black-panther-vs-cougar", "siberian-tiger-vs-gorilla", "grizzly-bear-vs-alligator", "gray-wolf-vs-african-lion", "otter-vs-honey-badger", "king-cobra-vs-snapping-turtle", "gray-wolf-vs-kangaroo", "honey-badger-vs-porcupine"]
+      "fights": ["polar-bear-vs-elephant-seal", "african-elephant-vs-polar-bear", "cougar-vs-cheetah", "polar-bear-vs-saltwater-crocodile", "african-lion-vs-python", "polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "black-panther-vs-cougar", "siberian-tiger-vs-gorilla", "grizzly-bear-vs-alligator", "gray-wolf-vs-african-lion", "otter-vs-honey-badger", "king-cobra-vs-snapping-turtle", "gray-wolf-vs-kangaroo", "honey-badger-vs-porcupine"]
     },
     {
       "key": "savannah-life",
+      "round": "mvd99zh",
       "name": "Savannah Life",
       "short": "Savannah Life",
       "maker": "NOYO Productions",
@@ -28,6 +30,7 @@
     },
     {
       "key": "pixel-savannah",
+      "round": "s5twfzf",
       "name": "Pixel Savannah",
       "short": "Pixel Savannah",
       "maker": "Pixel Savannah’s own group",

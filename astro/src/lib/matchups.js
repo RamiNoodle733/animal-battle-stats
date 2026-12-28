@@ -24,7 +24,9 @@ const CLASSICS = [
     ['grizzly-bear', 'black-bear'], ['african-lion', 'jaguar'], ['honey-badger', 'wolverine'], ['cassowary', 'kangaroo'],
     ['ostrich', 'cassowary'], ['octopus', 'mantis-shrimp'], ['piranha', 'electric-eel'], ['giant-squid', 'colossal-squid'],
     ['gila-monster', 'salamander'],
-    ['dumbo-octopus', 'vampire-squid']
+    ['dumbo-octopus', 'vampire-squid'],
+    // What players of FERAL Animal Survival watch most (/tier-list/feral-animal-survival).
+    ['african-elephant', 'polar-bear'], ['cougar', 'cheetah'], ['african-lion', 'python']
 ];
 
 // Extra questions for matchups people search in a particular way. Keyed by the

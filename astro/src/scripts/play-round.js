@@ -2,6 +2,7 @@ import { blocked, watch } from './check-field.js';
 import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, fight, rankFor, totalOf } from '../lib/extreme-diff.mjs';
 import { guestPlace, medalPlace, standingLine } from '../lib/own-round.mjs';
 import { guestLine } from '../lib/own-guest.mjs';
+import { askAbout } from '../lib/barely.mjs';
 import { PRIZE } from '../lib/prize.mjs';
 import { friendEffect, prepareFriendEnd } from './load-effects.js';
 import { escapeHtml as esc } from './site.js';
@@ -62,7 +63,7 @@ function turn() {
     arena.calm();
     arena.faceOff(null, foe);
     $('[data-progress]').textContent = (practice ? 'Practice · ' : '') + 'Fight ' + (picks.length + 1) + ' of ' + ROUNDS + ' · ' + totalOf(results) + ' points';
-    $('[data-ask]').textContent = 'Who barely beats ' + foe.n + (current.arena === 'water' ? ' underwater?' : '?');
+    $('[data-ask]').textContent = askAbout(foe.n, current.arena);
     next.hidden = true;
     $('[data-pick]').hidden = false;
     picker.toTop();
@@ -239,6 +240,8 @@ async function start() {
     $('[data-maker]').textContent = info.maker + ' made this round';
     $('[data-lead]').textContent = info.lead ? (info.lead.you ? 'You lead' : info.lead.name + ' leads') + ' with ' + info.lead.score + '.' : 'Nobody has played it yet';
     $('[data-scores]').hidden = !played && !info.made;
+    // A button that already said what this is (/tier-list/feral-animal-survival) starts the first game by itself.
+    if (location.hash === '#play' && !played) return play();
     intro.hidden = false;
 }
 

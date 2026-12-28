@@ -11,7 +11,8 @@
 .own .own-lead { color: #ffe2a0; font-weight: bold; }
 .own h1 { color: #ffc933; font: 900 clamp(2.1rem, 6vw, 4rem)/1.04 var(--font-display); text-wrap: balance; }
 .own h2 { font: 800 clamp(1.35rem, 4vw, 2rem)/1.1 var(--font-display); }
-.own p { line-height: 1.4; text-wrap: balance; }
+/* Not the arena's own words: balance also lets a line break, and "EXTREME DIFF" broke in the middle. */
+.own p:not([class^="xd-"]) { line-height: 1.4; text-wrap: balance; }
 .own button, .own a, .own input, .own summary { min-height: 44px; min-width: 44px; }
 .own .btn { max-width: 100%; white-space: normal; text-transform: none; }
 .own :focus-visible { outline: 3px solid white; outline-offset: 2px; }

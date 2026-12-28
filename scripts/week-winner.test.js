@@ -104,7 +104,7 @@ test('no winner before the first week ends', async t => {
     const page = await open(t, 320, 1, false);
     assert.equal(await page.locator('[data-week-winner]').isVisible(), false);
     assert.equal(await page.locator('.week-gold').count(), 0);
-    await page.goto(origin + '/extreme-diff#more');
+    await page.goto(origin + '/extreme-diff#winner');
     await page.waitForSelector('[data-play]:enabled');
     assert.equal(await page.locator('.week-credit').count(), 0);
 });

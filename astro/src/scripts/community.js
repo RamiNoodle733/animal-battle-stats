@@ -409,7 +409,7 @@ async function showWinner(table, winner, week) {
     honor.hidden = false;
     honor.innerHTML = '<div class="win-line">' +
         (photo ? '<img class="win-photo" alt="" width="48" height="48" src="' + escapeHtml(photo.i) + '">' : '') +
-        '<p>' + line + '</p>' + (foe ? '<a class="btn btn-sm btn-gold" href="/extreme-diff#more">Fight it</a>' : '') + '</div>';
+        '<p>' + line + '</p>' + (foe ? '<a class="btn btn-sm btn-gold" href="/extreme-diff#winner">Fight it</a>' : '') + '</div>';
     if (!winner.mine) return;
     const box = document.createElement('div');
     honor.append(box);

@@ -37,7 +37,9 @@ const resume = /^#continue-(\d{1,5})(?:-([\w-]+))?$/.exec(location.hash);
 const archive = import.meta.env.PUBLIC_ABS_VIP === 'on' && /^#past(\d*)$/.exec(location.hash);
 let made, wanted, sets; // Themed rounds and warm-ups only come from a link.
 const direct = location.hash === '#guess';
-const more = location.hash === '#more';
+// /extreme-diff#winner: straight to the animal last week's winner picked, also before today's round.
+const honor = location.hash === '#winner';
+const more = (honor || location.hash === '#more');
 const sent = /^#seven\/(\d{1,5})(?:\/([a-z0-9-]+))?$/.exec(location.hash);
 let startedExtra = false;
 const newDay = () => dayNumber(Date.now()) !== today;
@@ -972,7 +974,7 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
         startRound();
     } else if (resume) { wanted = false; extra(Boolean(made), Number(resume[1])); }
     else if (archive) { start(); calendar(archive[1] ? Number(archive[1]) : null); }
-    else if (more && (finishedOn(today) || window.ABS_WEEK_FIGHT)) extra();
+    else if (more && (finishedOn(today) || honor && window.ABS_WEEK_FIGHT)) extra();
     else if (foe) warm(foe, tapped); else start(direct);
     opponent?.load(roster, search, animals);
     delete root.dataset.direct;

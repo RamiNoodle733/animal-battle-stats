@@ -1,0 +1,112 @@
+{
+ "statcard": {
+  "size": 360,
+  "slice": [
+   42,
+   42,
+   42,
+   42
+  ],
+  "repeat": "stretch"
+ },
+ "gold": {
+  "size": 360,
+  "slice": [
+   54,
+   54,
+   54,
+   53
+  ],
+  "repeat": "stretch"
+ },
+ "frost": {
+  "size": 360,
+  "slice": [
+   52,
+   52,
+   52,
+   52
+  ],
+  "repeat": "stretch"
+ },
+ "lava": {
+  "size": 360,
+  "slice": [
+   57,
+   57,
+   58,
+   57
+  ],
+  "repeat": "stretch"
+ },
+ "prism": {
+  "size": 360,
+  "slice": [
+   57,
+   57,
+   57,
+   57
+  ],
+  "repeat": "stretch"
+ },
+ "oracle": {
+  "size": 360,
+  "slice": [
+   52,
+   52,
+   52,
+   52
+  ],
+  "repeat": "stretch"
+ },
+ "lowhp": {
+  "size": 360,
+  "slice": [
+   51,
+   51,
+   51,
+   51
+  ],
+  "repeat": "stretch"
+ },
+ "aurora": {
+  "size": 360,
+  "slice": [
+   50,
+   49,
+   49,
+   49
+  ],
+  "repeat": "stretch"
+ },
+ "clutch": {
+  "size": 360,
+  "slice": [
+   50,
+   50,
+   62,
+   50
+  ],
+  "repeat": "stretch"
+ },
+ "originals": {
+  "size": 360,
+  "slice": [
+   47,
+   46,
+   46,
+   46
+  ],
+  "repeat": "stretch"
+ },
+ "loyal": {
+  "size": 360,
+  "slice": [
+   66,
+   65,
+   65,
+   65
+  ],
+  "repeat": "round"
+ }
+}

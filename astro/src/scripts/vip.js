@@ -211,6 +211,11 @@ $('[data-take]').onclick = async () => {
     note(response.body.error || 'Could not take this place. Try again.');
 };
 
+// Back from the payment page the browser shows this one as it was left, with every button still off.
+addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) for (const button of root.querySelectorAll('button')) button.disabled = false;
+});
+
 visitor.then((user) => {
     me = user;
     measure('vip_open');

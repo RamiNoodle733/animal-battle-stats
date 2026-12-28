@@ -46,8 +46,10 @@
 .ton [data-insight] { font-size: 1.1rem; text-wrap: balance; }
 .ton [data-insight], .ton a, .ton [data-pay] { color: var(--gold-2); }
 .ton [data-table], .ton .ton-more { width: min(100%, 430px); }
-.ton [data-table] li { padding: 6px 10px; font-variant-numeric: tabular-nums; }
-.ton [data-table] b { margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Place, name, score: every row has the same three columns, with a medal or without. */
+.ton [data-table] li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; padding: 6px 10px; font-variant-numeric: tabular-nums; }
+.ton [data-table] .place-medal { margin: 0; }
+.ton [data-table] b { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ton [data-table] .is-me { --sign: currentColor; color: #171209; background: var(--gold); border-radius: 7px; }
 .ton [data-join] { border-radius: 7px; margin-top: 6px; color: white; background: #353940; }
 .ton .joining { display: none; }

@@ -352,4 +352,18 @@ for (const width of [320, 375]) {
         await page.waitForFunction(() => location.pathname === '/checkout-test');
         assert.equal(state.plans, 1);
     });
+
+    // The browser keeps the page while somebody is at the payment page, and shows it again as it was left.
+    test(width + ' back from the payment page every buy button works again', async t => {
+        const user = Object.assign(account(), { needsPassword: false, hasPassword: true });
+        const { page } = await phone(t, width, '/vip', { user });
+        const off = () => page.evaluate(() => document.querySelectorAll('[data-membership] button:disabled').length);
+        // An address on this very page stands in for the payment page: the shop stays as it was left.
+        await page.route('**/api/auth?action=vip&plan=*', route => route.fulfill({ json: { success: true, data: { link: '#paying' } } }));
+        await page.click('[data-offers] button');
+        await page.waitForFunction(() => location.hash === '#paying');
+        assert.ok(await off() > 2, 'nobody pays twice while the payment page loads');
+        await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+        assert.equal(await off(), 0);
+    });
 }

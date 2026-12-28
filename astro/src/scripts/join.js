@@ -62,7 +62,7 @@ export function offerName(panel, fallback, inside = false) {
     if (canQuick()) {
         name.removeAttribute('aria-expanded');
         name.textContent = 'Keep it';
-        name.classList.add('btn-gold');
+        name.classList.add('btn-gold', 'join-quick');
         // Reserve two lines even for the shortest suggestion. Neither row changes size.
         Object.assign(name.style, { width: '100%', flex: '1 0 100%', minWidth: '0', height: '52px', padding: '1px 4px',
             font: '700 14px/15px var(--font-body)', letterSpacing: 'normal', textTransform: 'none', whiteSpace: 'normal', overflowWrap: 'anywhere' });

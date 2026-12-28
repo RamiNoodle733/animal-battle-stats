@@ -395,6 +395,8 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
                 $('[data-pay-status]').before(join);
                 join.hidden = panel.dataset.pay !== 'guest';
             }
+            // The guess has its own gold button, and one is enough.
+            join.querySelector('.join-quick')?.classList.toggle('btn-gold', !join.closest('.xd-guess'));
         },
         more,
         hide() { week.hide(); open = false; hide(); },

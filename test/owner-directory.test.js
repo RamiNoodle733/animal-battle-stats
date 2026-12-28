@@ -72,6 +72,9 @@ test('only the verified owner gets the contact and event view', async (t) => {
     assert.equal(view.private.method, 'google', 'an account without a password came with its connected sign-in');
     assert.equal(view.private.first.from, 'google.com', 'the first visit of the same browser, before there was an account');
     assert.equal(visits[0].visitorHash, 'a-browser');
+    const passed = visits[0]['metadata.referrer'].$not;
+    for (const way of ['https://accounts.google.com/', 'https://authorize.roblox.com']) assert.match(way, passed, 'the way back from signing in');
+    for (const way of ['https://www.google.com/', 'https://www.roblox.com/', 'https://accounts.google.com.example/']) assert.doesNotMatch(way, passed);
     assert.equal(view.private.daysHere, 3);
     assert.equal(view.private.seen, event.occurredAt);
     assert.deepEqual(view.private.extreme, { rounds: 0, days: 0, average: 0, best: 0 });

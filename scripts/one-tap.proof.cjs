@@ -55,7 +55,7 @@ async function proof() {
     const sent = { day, picks };
     const checked = replay('feral', sent);
     const amount = dailyPay(checked.points, 1, 'points');
-    const username = 'Heron' + letters(8);
+    const username = 'Heron' + letters(6);
     const guest = await post('signup', null, { username, quick: true }, 201);
     const id = guest.user.id;
     assert.equal(guest.user.needsPassword, true);

@@ -5,6 +5,7 @@
 .safe-name input[name=password] { width: 100%; min-width: 0; padding: 8px; font-size: 16px; background: transparent; color: inherit; border: none; }
 .safe-name :is(button, a) { min-height: 44px; white-space: normal; line-height: 1.2; }
 .safe-name :is(button[type=button], a) { cursor: pointer; display: flex; justify-content: center; align-items: center; color: var(--gold-2); font: 700 14px/1.2 var(--font-body); padding: 0 9px; border: 0; background: none; }
+.safe-name > div button { flex: none; white-space: nowrap; overflow-wrap: normal; }
 .safe-name small { color: var(--text-2); font-weight: 400; }
 .safe-name strong { color: var(--red); }
 .safe-name strong:empty { display: none; }

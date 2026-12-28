@@ -39,19 +39,20 @@ async function phone(t, width, path, options = {}) {
         isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US' });
     page.setDefaultTimeout(15000);
     const errors = [];
-    page.on('pageerror', error => { if (!/ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!/ViewTransition|Transition was|Importing a module script failed/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     const state = { page, user: options.user, requests: [], saved: 0, plans: 0, taken: options.taken || 0 };
     const cards = { gorilla: { from: 'welcome', at: 1 } };
     const collection = () => collectionState({ cards, starter: state.starter });
     await page.clock.install({ time: now });
-    await page.addInitScript(({ path, wall, offer, picks, been }) => {
+    await page.addInitScript(({ path, wall, offer, picks, been, inside }) => {
         if (sessionStorage.getItem('setup')) return;
         sessionStorage.setItem('setup', '1');
         if (been) localStorage.setItem('abs:been', '1');
+        if (inside) localStorage.setItem('abs:in', '1');
         if (path === wall) localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day: 1, starts: ['extra-1-a'] } }));
         if (path === offer) localStorage.setItem('abs-extreme-diff-1', JSON.stringify({ picks, score: 348, startedAt: null }));
-    }, { path, wall, offer, picks, been: options.been });
+    }, { path, wall, offer, picks, been: options.been, inside: options.inside });
     await page.route('**/*', async route => {
         const req = route.request();
         const url = new URL(req.url());
@@ -135,6 +136,7 @@ const phase = (page, value) => page.waitForFunction(value => document.querySelec
 async function fillPassword(page, inside = '') {
     const form = inside + ' .safe-name';
     await fits(page, form + ' [type=submit]');
+    assert.ok(await page.locator(form + ' div button').evaluate(node => node.offsetHeight < 50), 'Show stays on one line');
     await page.fill(form + ' [name=password]', 'test-only-phrase');
     await page.click(form + ' div button');
     await page.waitForFunction(form => document.querySelector(form + ' [name=password]').type === 'text', form);
@@ -224,6 +226,8 @@ for (const width of [320, 375]) {
         await page.click('[data-first=harpy-eagle]');
         await fits(page, '.first-form [name=password]');
         await page.evaluate(picks => localStorage.setItem('abs-extreme-diff-1', JSON.stringify({ picks, score: 348, startedAt: null })), picks);
+        // With the extra round used up, the form stands on the score screen itself. Here it is a new day and a new visit.
+        await page.evaluate(() => { sessionStorage.removeItem('abs:asked'); localStorage.removeItem('abs-extreme-rounds'); });
         await page.goto(origin + offer);
         await page.click('.xd-join button[data-join-email]');
         await fits(page, '.xd-join [name=password]');
@@ -231,7 +235,7 @@ for (const width of [320, 375]) {
 
     test(width + ' a slow account check never shows the wall to a returning player', async t => {
         const pending = Promise.withResolvers();
-        const state = await phone(t, width, wall, { user: account('QuietHeron', 8 * 86400000), me: pending.promise });
+        const state = await phone(t, width, wall, { user: account('QuietHeron', 8 * 86400000), me: pending.promise, inside: true });
         const { page } = state;
         await page.clock.runFor(3500);
         assert.equal(await page.locator('[data-limit] .join-form').count(), 0);

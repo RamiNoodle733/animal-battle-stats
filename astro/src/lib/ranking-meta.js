@@ -116,7 +116,7 @@ function structuredData(path, heading, description, ranked, show, faq, numberOfI
                 name: heading,
                 numberOfItems: rows?.length || numberOfItems,
                 itemListOrder: 'https://schema.org/ItemListOrderDescending',
-                itemListElement: rows?.map(({ animal, name, value }, index) => ({ '@type': 'ListItem', position: index + 1, name: `${name} (${value})`, ...(animal && { url: absoluteUrl(`/stats/${animal}`) }) })) || ranked.map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${animal.name} (${show(animal)})`, url: absoluteUrl(`/stats/${animal.slug}`) }))
+                itemListElement: rows?.map(({ animal, name, value }, index) => ({ '@type': 'ListItem', position: index + 1, name: `${name} (${value})`, description: animal ? getAnimal(animal)?.labels?.speed : undefined, ...(animal && { url: absoluteUrl(`/stats/${animal}`) }) })) || ranked.map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${animal.name} (${show(animal)})`, description: animal.bite?.context, url: absoluteUrl(`/stats/${animal.slug}`) }))
             }
         },
         { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }

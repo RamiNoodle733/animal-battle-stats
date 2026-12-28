@@ -4,6 +4,7 @@
 // come from the model, and the gold button leads to You vs. the computer (/vs-chat?solo).
 import fs from 'node:fs';
 import path from 'node:path';
+import { speedKmh } from '../../lib/measurements.mjs';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
 import RareAbroadLink from '../../components/RareAbroadLink.astro';
@@ -61,7 +62,7 @@ const unit = (value, name, digits = 0) => value.toLocaleString(code, { style: 'u
 const facts = fight && [
     { row: 'weight', key: 'weight_kg', write: (kg) => unit(kg, 'kilogram') },
     { row: 'length', key: 'length_cm', write: (cm) => unit(cm / 100, 'meter', 2), note: ({ slug }) => said.measured[LENGTHS[slug]] },
-    { row: 'speed', key: 'speed_mps', write: (mps) => unit(mps * 3.6, 'kilometer-per-hour') }
+    { row: 'speed', key: 'speed_mps', write: (mps) => unit(speedKmh(mps), 'kilometer-per-hour', 1) }
 ].filter(({ key }) => known(fight.a, key) && known(fight.b, key));
 const ratings = STATS.map(({ key }) => ({ row: key, key, write: (score) => score.toLocaleString(code, { maximumFractionDigits: 1 }) }));
 

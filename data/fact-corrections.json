@@ -1498,6 +1498,23 @@
         "why": "'Varied' is a placeholder; sources give a specific temperate southeastern Australian range (open forest, heath, grassland, coastal scrub, 0-1800 m).",
         "source": "https://animaldiversity.org/accounts/Vombatus_ursinus/"
       }
+    ],
+    "Greyhound": [
+      {
+        "field": "battle_profile.strengths",
+        "from": [
+          "Measured sprint near 19.5 m/s",
+          "Holds speed through tight bends",
+          "Rapid acceleration"
+        ],
+        "set": [
+          "Sprint of about 72 km/h",
+          "Holds speed through tight bends",
+          "Rapid acceleration"
+        ],
+        "why": "Use the reported near 20 m/s gallop rather than the lower typical race estimate.",
+        "source": "https://doi.org/10.3390/ani11092687"
+      }
     ]
   }
 }

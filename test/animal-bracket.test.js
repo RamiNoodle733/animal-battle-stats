@@ -99,6 +99,8 @@ test('a question shows the weight and size of both animals, and speed only when 
     assert.deepEqual(factsOf([lion, gorilla]), [{ weight: '419 lb', size: '8.2 ft long', speed: '50 mph' }, { weight: '430 lb', size: '4.9 ft tall', speed: '25 mph' }]);
     assert.deepEqual(factsOf([lion, { w: 6, len: 360 }]).map(({ weight, speed }) => [weight, speed]), [['419 lb', ''], ['13 lb', '']]);
     // Two bugs are in grams, a small one next to a big animal in ounces.
+    const spans = [{ w: 0.15, len: 25, labels: { length: 'Leg span' } }, { w: 0.0005, len: 9.5, labels: { length: 'Wingspan' } }];
+    assert.deepEqual(factsOf(spans).map(({ size }) => size), ['9.8 in leg span', '3.7 in wingspan']);
     assert.deepEqual(factsOf([{ w: 0.15, len: 25 }, { w: 0.00007, len: 1.2 }]).map(({ weight, size }) => [weight, size]), [['150 g', '9.8 in long'], ['0.07 g', '0.5 in long']]);
     assert.equal(factsOf([{ w: 6, len: 360 }, { w: 0.004, len: 3.5 }])[1].weight, '0.14 oz');
     assert.deepEqual(factsOf([{ w: 0.03, len: 20 }, { w: 0.034, len: 7.8 }]).map(({ weight }) => weight), ['30 g', '34 g']);
@@ -111,7 +113,7 @@ test('every question has facts about both, and every fight says why it ended lik
         const { arena } = themes[theme];
         for (const fight of play(engine, models[arena], animals, arena)) {
             const [left, right] = factsOf(fight.pair.map((slug) => animalOf.get(slug)));
-            for (const { weight, size } of [left, right]) assert.ok(/^(0\.\d+|[1-9][\d.,]*) (lb|oz|g)$/.test(weight) && /^(0\.\d|[1-9][\d.,]*) (ft|in) (long|tall)$/.test(size), `No. ${index + 1}: ${fight.pair}: ${weight}, ${size}`);
+            for (const { weight, size } of [left, right]) assert.ok(/^(0\.\d+|[1-9][\d.,]*) (lb|oz|g)$/.test(weight) && /^(0\.\d|[1-9][\d.,]*) (ft|in) (long|tall|leg span|wingspan)$/.test(size), `No. ${index + 1}: ${fight.pair}: ${weight}, ${size}`);
             assert.equal(Boolean(left.speed), Boolean(right.speed));
             const why = whyOf(engine, models[arena], fight, arena);
             assert.ok(/^[A-Z].{8,130}\.$/.test(why) && !/undefined|NaN|Infinity|It’s .* is /.test(why), `No. ${index + 1}: ${fight.pair}: ${why}`);

@@ -17,7 +17,7 @@ import { getAnimal } from '../lib/catalog.js';
 const [first] = data.brackets;
 const { nfl } = Astro.props;
 const animals = nfl ? nfl.cards.map(card => ({ name: card.n, img: { thumb: card.i } })) : first.animals.map(getAnimal);
-const facts = nfl ? nfl.cards.slice(0, 2).map(card => ({ weight: card.label + ', ' + card.size })) : factsOf(animals.slice(0, 2).map((animal) => ({ w: animal.weight_kg, len: animal.length_cm, ht: animal.height_cm, v: animal.speed_mps })));
+const facts = nfl ? nfl.cards.slice(0, 2).map(card => ({ weight: card.label + ', ' + card.size })) : factsOf(animals.slice(0, 2).map((animal) => ({ w: animal.weight_kg, len: animal.length_cm, ht: animal.height_cm, v: animal.speed_mps, labels: animal.labels })));
 const HALVES = [
     { side: 'left', rounds: [[0, 8], [16, 20], [24, 26]] },
     { side: 'right', rounds: [[8, 16], [20, 24], [26, 28]] }

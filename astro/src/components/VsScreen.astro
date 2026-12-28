@@ -17,6 +17,7 @@ import WhoBarely from './WhoBarely.astro';
 import { barely, matchupBand, midnight } from '../lib/barely.js';
 import { stamped } from '../lib/games.js';
 import { STATS, BIOMES, fmtScore, fmtWeight, fmtSpeed, fmtBite } from '../lib/catalog.js';
+import { qualified } from '../lib/measurements.mjs';
 import { matchupFacts } from '../lib/matchup-units.mjs';
 import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
 import { inShort } from '../lib/tale.mjs';
@@ -60,7 +61,7 @@ const faq = [
     })(), more: ['heaviest', 'The heaviest animals in the world'] },
     { q: 'Which is faster?', a: (() => {
         const sa = Number(a.speed_mps) || 0; const sb = Number(b.speed_mps) || 0;
-        if (sa && sb) { const fast = sa >= sb ? a : b; return `The ${fast.name} is faster, with a top speed of ${fmtSpeed(fast.speed_mps).metric}.`; }
+        if (sa && sb) { const fast = sa >= sb ? a : b; return `The ${fast.name} is faster, at ${qualified(fmtSpeed(fast.speed_mps), fast.labels?.speed).metric}.`; }
         const agile = (a.agility || 0) >= (b.agility || 0) ? a : b;
         return `No reliable top speed exists for both, but the ${agile.name} is more agile (${fmtScore(agile.agility)} vs ${fmtScore((agile === a ? b : a).agility)}).`;
     })(), more: ['fastest', 'The fastest animals in the world'] }
@@ -80,7 +81,7 @@ const biteB = fmtBite(b.bite_force_n);
 if (analysis && biteA && biteB) {
     const strong = Number(a.bite_force_n) >= Number(b.bite_force_n) ? a : b;
     const other = strong === a ? b : a;
-    faq.push({ q: `Which has the stronger bite, the ${a.name} or the ${b.name}?`, a: Number(a.bite_force_n) === Number(b.bite_force_n) ? `They bite about equally hard: ${biteA.metric} each.` : `The ${strong.name}: about ${fmtBite(strong.bite_force_n).metric} against ${fmtBite(other.bite_force_n).metric} for the ${other.name}. Published bite forces come from different methods and teeth, so treat close numbers as a tie.`, more: ['strongest-bite', 'The strongest bite force in the world'] });
+    faq.push({ q: `Which has the stronger bite, the ${a.name} or the ${b.name}?`, a: Number(a.bite_force_n) === Number(b.bite_force_n) ? `They bite about equally hard: ${biteA.metric} each.` : `The ${strong.name}: about ${fmtBite(strong.bite_force_n).metric} against ${fmtBite(other.bite_force_n).metric} for the ${other.name}. ${a.profile?.measures?.bite?.context || b.profile?.measures?.bite?.context || 'Published bite forces come from different methods and teeth, so treat close numbers as a tie.'}`, more: ['strongest-bite', 'The strongest bite force in the world'] });
 }
 const homes = fighters.filter((item) => item.home);
 if (homes.length === 2 || (homes.length === 1 && fighters.length === 1)) {
@@ -186,10 +187,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 })}
                 <div class="measurements">
                     <button type="button" data-units>Switch to lb and mph</button>
-                    {facts.map(({ key, label, short, ta, tb, na, nb }) => {
+                    {facts.map(({ key, label, short, ta, tb, na, nb, qa, qb }) => {
                         const [pa, pb] = ratio(na, nb);
                         return (
-                            <div class="t-row fact" data-fact={key} data-a={na} data-b={nb}>
+                            <div class="t-row fact" data-fact={key} data-a={na} data-b={nb} data-qa={qa} data-qb={qb}>
                                 <b class={(Number(na) || 0) > (Number(nb) || 0) ? 'lead' : ''} data-va>{ta}</b>
                                 <span class="sbar rev ta" style={`--v:${pa}`} data-ba>{SEG.map((i) => <i style={`--i:${i}`}></i>)}</span>
                                 <span class="t-label"><span class="long">{label}</span><span class="short">{short}</span></span>

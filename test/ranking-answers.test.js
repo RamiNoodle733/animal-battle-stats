@@ -110,8 +110,10 @@ test('the ten fastest stand in order, in both units, and agree with the speeds o
     }
     const ours = (slug) => Math.round(getAnimal(slug).speed_mps * 3.6);
     for (const slug of ['gyrfalcon', 'northern-goshawk']) assert.equal(speed(rows.find(({ animal }) => animal === slug).value), ours(slug), slug);
-    assert.equal(ours('peregrine-falcon'), 184);
-    for (const text of [question('fastest', 'bird').a, words.fastest.all.note]) assert.ok(text.includes('184 km/h'));
+    // Sourced corrections of December 28: one number everywhere, and no number without a source.
+    const corrected = { 'peregrine-falcon': 320, cheetah: 104, greyhound: 72, coyote: 65, hyena: 60, 'blue-whale': 48, 'humpback-whale': 27, 'bowhead-whale': 21, raven: 0 };
+    for (const [slug, kmh] of Object.entries(corrected)) assert.equal(ours(slug), kmh, slug);
+    assert.ok(question('fastest', 'bird').a.includes('184 km/h'));
 });
 
 test('each reference is linked, each animal and game card exists, and every list photo has a credit', () => {

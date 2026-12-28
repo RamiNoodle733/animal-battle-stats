@@ -8,8 +8,8 @@ export function GET() {
     for (const animal of animals) {
         const profile = animal.profile || {};
         const facts = [
-            ['Weight', fmtWeight(animal.weight_kg)], ['Length', fmtLength(animal.length_cm)], ['Height', fmtLength(animal.height_cm)],
-            ['Top speed', fmtSpeed(animal.speed_mps)], ['Bite force', fmtBite(animal.bite_force_n)], ['Lifespan', fmtYears(animal.lifespan_years)]
+            ['Weight', fmtWeight(animal.weight_kg)], [animal.labels?.length || 'Length', fmtLength(animal.length_cm)], ['Height', fmtLength(animal.height_cm)],
+            [animal.labels?.speed || 'Top speed', fmtSpeed(animal.speed_mps)], [animal.labels?.bite || 'Bite force', fmtBite(animal.bite_force_n)], ['Lifespan', fmtYears(animal.lifespan_years)]
         ].filter(([key, value]) => value && !((profile.unverifiedFacts || []).includes({ Weight: 'weight_kg' }[key]))).map(([key, value]) => `${key} ${value.metric}${value.imperial ? ` (${value.imperial})` : ''}`);
         out.push(`## ${animal.name} (${animal.scientific_name})`);
         const card = cardFiles(animal);
@@ -18,6 +18,7 @@ export function GET() {
         out.push(`Rank #${animal.rank} of ${animals.length} | ${animal.tier} tier | power index ${fmtScore(animal.powerIndex)} | ${animal.type}, ${animal.class} | home biome: ${BIOMES[animal.biome]?.label || 'n/a'}${profile.conservationStatus ? ` | IUCN: ${profile.conservationStatus}` : ''}`);
         out.push(`Stats: ${STATS.map((stat) => `${stat.label} ${fmtScore(animal[stat.key])}`).join(', ')}`);
         if (facts.length) out.push(`Measurements: ${facts.join('; ')}`);
+        if (profile.measures?.bite?.context) out.push(profile.measures.bite.context);
         if (profile.specimen) out.push(`Rated specimen: ${profile.specimen.split(/(?<=[.!?])\s+(?=[A-Z])/)[0]}`);
         const abilities = (profile.abilities || []).map((item) => `${item.name}${item.description ? `: ${item.description}` : ''}`);
         if (abilities.length) out.push(`Abilities: ${abilities.join(' | ')}`);

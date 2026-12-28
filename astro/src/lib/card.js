@@ -42,9 +42,9 @@ export function cardData(animal) {
         stats: Object.fromEntries(STATS.map((stat) => [stat.key, Number(animal[stat.key]) || 0])),
         measures: [
             ['Weight', fact('weight_kg', fmtWeight)],
-            animal.length_cm ? ['Length', fact('length_cm', fmtLength)] : ['Height', fact('height_cm', fmtLength)],
-            ['Top speed', fact('speed_mps', fmtSpeed)],
-            bite ? ['Bite force', bite] : ['Lifespan', fact('lifespan_years', fmtYears)]
+            animal.length_cm ? [animal.labels?.length || 'Length', fact('length_cm', fmtLength)] : ['Height', fact('height_cm', fmtLength)],
+            [animal.labels?.speed || 'Top speed', fact('speed_mps', fmtSpeed)],
+            bite ? [animal.labels?.bite || 'Bite force', bite] : ['Lifespan', fact('lifespan_years', fmtYears)]
         ],
         moves,
         signature: lead ? { name: lead.name, text: cap(lead.description) || firstSentence(profile.summary || animal.description) } : null

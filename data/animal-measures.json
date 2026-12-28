@@ -438,6 +438,44 @@
         }
       }
     },
+    "blue-whale": {
+      "speed": {
+        "mps": 13.333333,
+        "value": 48,
+        "unit": "km/h",
+        "kind": "swimming when alarmed",
+        "basis": "reported",
+        "source": {
+          "title": "Balaenoptera musculus",
+          "authors": "Animal Diversity Web",
+          "url": "https://animaldiversity.org/accounts/Balaenoptera_musculus/"
+        }
+      },
+      "correction": {
+        "from": "27 km/h",
+        "set": "48 km/h",
+        "why": "The reported burst when alarmed exceeds the earlier racing estimate."
+      }
+    },
+    "bowhead-whale": {
+      "speed": {
+        "mps": 5.833333,
+        "value": 21,
+        "unit": "km/h",
+        "kind": "short swimming burst",
+        "basis": "reported",
+        "source": {
+          "title": "Bowhead Whale",
+          "authors": "Alaska Department of Fish and Game",
+          "url": "https://www.adfg.alaska.gov/static/education/wns/bowhead_whale.pdf"
+        }
+      },
+      "correction": {
+        "from": "10 km/h",
+        "set": "21 km/h",
+        "why": "The agency reports a faster burst than the earlier summary of escape speed."
+      }
+    },
     "budgerigar": {
       "bite": {
         "newtons": 12,
@@ -573,6 +611,24 @@
           "url": "https://zenodo.org/records/5428043",
           "doi": "10.1111/j.1096-3642.2007.00321.x"
         }
+      },
+      "speed": {
+        "mps": 28.888889,
+        "value": 104,
+        "unit": "km/h",
+        "kind": "average of three timed runs",
+        "basis": "measured",
+        "source": {
+          "title": "Sharp 1997, Journal of Zoology: Timed running speed of a cheetah",
+          "authors": "Sharp",
+          "year": 1997,
+          "url": "https://doi.org/10.1111/j.1469-7998.1997.tb04840.x"
+        }
+      },
+      "correction": {
+        "from": "93 km/h",
+        "set": "104 km/h",
+        "why": "Timed runs were faster than the earlier sample of hunts."
       }
     },
     "chimpanzee": {
@@ -750,6 +806,23 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
           "doi": "10.1098/rspb.2004.2986"
         }
+      },
+      "speed": {
+        "mps": 18.055556,
+        "value": 65,
+        "unit": "km/h",
+        "kind": "running",
+        "basis": "reported",
+        "source": {
+          "title": "Canis latrans",
+          "authors": "Animal Diversity Web",
+          "url": "https://animaldiversity.org/accounts/Canis_latrans/"
+        }
+      },
+      "correction": {
+        "from": "72 km/h",
+        "set": "65 km/h",
+        "why": "Use the running maximum in the species account."
       }
     },
     "cuttlefish": {
@@ -893,6 +966,26 @@
         }
       }
     },
+    "galapagos-tortoise": {
+      "speed": {
+        "mps": 0.072,
+        "value": 0.3,
+        "unit": "km/h",
+        "label": "Walking speed",
+        "kind": "typical walking pace",
+        "basis": "reported",
+        "source": {
+          "title": "Galápagos giant tortoise",
+          "authors": "San Diego Zoo",
+          "url": "https://animals.sandiegozoo.org/animals/galapagos-giant-tortoise"
+        }
+      },
+      "correction": {
+        "from": "0 km/h",
+        "set": "0.3 km/h",
+        "why": "San Diego Zoo gives 0.26 km/h for walking. Rounding to 0.1 m/s first gives 0.36 km/h."
+      }
+    },
     "german-shepherd": {
       "bite": {
         "newtons": 360,
@@ -999,6 +1092,41 @@
         }
       }
     },
+    "goldfish": {
+      "speed": {
+        "mps": 2,
+        "value": 7.2,
+        "unit": "km/h",
+        "kind": "burst swimming",
+        "basis": "measured",
+        "source": {
+          "title": "Maximum speed data, Carassius auratus",
+          "authors": "Bainbridge (1960), in Hirt et al.",
+          "year": 2017,
+          "url": "https://www.nature.com/articles/s41559-017-0241-4"
+        }
+      },
+      "correction": {
+        "from": "4 km/h",
+        "set": "7.2 km/h",
+        "why": "The speed table gives 2 m/s. The previous fast start was for small fish."
+      }
+    },
+    "goliath-birdeater": {
+      "span": {
+        "label": "Leg span",
+        "source": {
+          "title": "Goliath bird-eating tarantula",
+          "authors": "Smithsonian's National Zoo",
+          "url": "https://nationalzoo.si.edu/animals/goliath-bird-eating-tarantula"
+        }
+      },
+      "correction": {
+        "from": "Length",
+        "set": "Leg span",
+        "why": "The profile and scale photo use the distance across the legs."
+      }
+    },
     "gorilla": {
       "bite": {
         "newtons": 1693,
@@ -1046,18 +1174,42 @@
         "value": 18216,
         "unit": "N",
         "basis": "estimated",
-        "method": "estimated with a computer model of the jaws, for the largest white sharks",
-        "position": "not stated",
-        "specimen": "large white shark (model)",
-        "quote": "great white sharks have been predicted to be able to bite down with a force of 18,216N.",
+        "method": "estimated by computer for one of the largest great whites (6.4 m, 3,324 kg)",
+        "position": "back teeth",
+        "specimen": "6.4 m, 3,324 kg",
         "source": {
-          "title": "Megalodon: the truth about the largest shark that ever lived",
-          "authors": "Natural History Museum, London",
-          "authorsFull": "Josh Davis",
-          "organisation": "Natural History Museum, London",
-          "year": null,
-          "url": "https://www.nhm.ac.uk/discover/megalodon--the-truth-about-the-largest-shark-that-ever-lived.html"
+          "title": "Three-dimensional computer analysis of white shark jaw mechanics",
+          "authors": "Wroe et al.",
+          "year": 2008,
+          "url": "https://doi.org/10.1111/j.1469-7998.2008.00494.x"
+        },
+        "label": "Bite (model)",
+        "context": "Computer estimate for one of the largest great whites (6.4 m, 3,324 kg)."
+      },
+      "correction": {
+        "from": "18,216 N, size unspecified",
+        "set": "18,216 N, model of a 6.4 m, 3,324 kg shark",
+        "why": "The model describes a much larger shark than the 900 kg profile."
+      }
+    },
+    "greyhound": {
+      "speed": {
+        "mps": 20,
+        "value": 72,
+        "unit": "km/h",
+        "kind": "about 20 m/s on the track",
+        "basis": "reported",
+        "source": {
+          "title": "Eager and others 2021, Animals: racing greyhounds followed by a tracking system",
+          "authors": "Eager et al.",
+          "year": 2021,
+          "url": "https://doi.org/10.3390/ani11092687"
         }
+      },
+      "correction": {
+        "from": "68 km/h",
+        "set": "72 km/h",
+        "why": "Use the reported near 20 m/s gallop rather than the lower typical race estimate."
       }
     },
     "grizzly-bear": {
@@ -1134,7 +1286,8 @@
           "organisation": "Journal of Experimental Biology 201(13):2061-2070",
           "year": 1998,
           "url": "https://scholars.duke.edu/publication/842267"
-        }
+        },
+        "label": "Dive speed"
       }
     },
     "hornet": {
@@ -1202,19 +1355,21 @@
     },
     "humpback-whale": {
       "speed": {
-        "mps": 5.14,
-        "value": 18.5,
+        "mps": 7.5,
+        "value": 27,
         "unit": "km/h",
-        "kind": "swimming, fastest speed",
+        "kind": "swimming",
         "basis": "reported",
-        "quote": "Generally 3.5–5.0 knots or 6.5–9.2km/h (fastest speed 9–10 knots or 18.5km/h)",
         "source": {
-          "title": "Whales (Humpback)",
-          "authors": "Queensland Government (Department of Environment), qld.gov.au",
-          "organisation": "Queensland Government (Department of Environment), qld.gov.au",
-          "year": null,
-          "url": "https://www.qld.gov.au/environment/plants-animals/animals/discovering-wildlife/marine-mammals/whales"
+          "title": "Megaptera novaeangliae",
+          "authors": "Animal Diversity Web",
+          "url": "https://animaldiversity.org/accounts/Megaptera_novaeangliae/"
         }
+      },
+      "correction": {
+        "from": "18 km/h",
+        "set": "27 km/h",
+        "why": "The species account reports a higher swimming speed than the earlier regional guide."
       }
     },
     "hyacinth-macaw": {
@@ -1256,26 +1411,45 @@
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
           "doi": "10.1098/rspb.2004.2986"
         }
+      },
+      "speed": {
+        "mps": 16.666667,
+        "value": 60,
+        "unit": "km/h",
+        "kind": "chasing prey",
+        "basis": "reported",
+        "source": {
+          "title": "Crocuta crocuta",
+          "authors": "Animal Diversity Web",
+          "url": "https://animaldiversity.org/accounts/Crocuta_crocuta/"
+        }
+      },
+      "correction": {
+        "from": "50 km/h",
+        "set": "60 km/h",
+        "why": "Spotted hyenas can reach this speed during a chase."
       }
     },
     "jackal": {
       "bite": {
-        "newtons": 165,
-        "value": 165,
+        "newtons": 234,
+        "value": 234,
         "unit": "N",
         "basis": "estimated",
-        "method": "estimated from skull measurements",
+        "method": "estimated with a computer model as the jaws close",
         "position": "canine teeth",
-        "specimen": "skull sample with an estimated body mass of 7.7 kg",
-        "quote": "Table 1, canine bite force (CBS, N): 165 (estimated body mass 7.7 kg)",
+        "specimen": "black-backed jackal",
         "source": {
-          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
-          "authors": "Wroe, McHenry & Thomason",
-          "organisation": "Proceedings of the Royal Society B 272:619-625",
-          "year": 2005,
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
-          "doi": "10.1098/rspb.2004.2986"
+          "title": "Functional morphology of the jaw adductor muscles in the Canidae, Table 4",
+          "authors": "Penrose et al.",
+          "year": 2020,
+          "url": "https://eprints.whiterose.ac.uk/156281/1/Canid_paper_final.pdf"
         }
+      },
+      "correction": {
+        "from": "165 N",
+        "set": "234 N",
+        "why": "Use the black-backed jackal at canine occlusion. The earlier source covered the golden jackal."
       }
     },
     "jaguar": {
@@ -1552,6 +1726,21 @@
         }
       }
     },
+    "monarch-butterfly": {
+      "span": {
+        "label": "Wingspan",
+        "source": {
+          "title": "Danaus plexippus",
+          "authors": "Animal Diversity Web",
+          "url": "https://animaldiversity.org/accounts/Danaus_plexippus/"
+        }
+      },
+      "correction": {
+        "from": "Length",
+        "set": "Wingspan",
+        "why": "The profile and scale photo use the distance across the wings."
+      }
+    },
     "mountain-goat": {
       "speed": {
         "mps": 9.17,
@@ -1690,27 +1879,23 @@
     },
     "peregrine-falcon": {
       "speed": {
-        "mps": 51,
-        "value": 51,
-        "unit": "m/s",
-        "kind": "dive (stoop), measured by tracking radar",
-        "basis": "measured",
-        "quote": "Maximal air speeds of 36 and 51 m/s (130 and 184 km/h) were recorded.",
+        "mps": 88.888889,
+        "value": 320,
+        "unit": "km/h",
+        "kind": "dive, reported to exceed this speed",
+        "basis": "reported",
         "source": {
-          "title": "Sturzflüge von Wanderfalke Falco peregrinus und Wüstenfalke F. pelegrinoides",
-          "authors": "Peter & Kestenholz",
-          "organisation": "Der Ornithologische Beobachter 95:107-112",
-          "year": 1998,
-          "url": "https://www.ala-schweiz.ch/images/stories/pdf/ob/1998_95/OrnitholBeob_1998_95_107_Peter.pdf"
+          "title": "Ponitz and others 2014, PLoS ONE: Diving-flight aerodynamics of a peregrine falcon",
+          "authors": "Ponitz et al.",
+          "year": 2014,
+          "url": "https://doi.org/10.1371/journal.pone.0086506"
         },
-        "note": {
-          "text": "The often-quoted 389 km/h (242 mph) comes from experimental dives in 1999 by falconer Ken Franklin's trained falcon, measured with a skydiver's altimeter chip fastened to its tail feathers; the dives were filmed for a National Geographic Explorer documentary. Some ornithologists doubted the dives recreated natural conditions, as they started higher than peregrines normally dive from. The speeds shown on this site for the peregrine (184 km/h) and the gyrfalcon (209 km/h) are dives tracked by radar or optical instruments.",
-          "source": {
-            "title": "Fastest bird (diving)",
-            "organisation": "Guinness World Records",
-            "url": "https://www.guinnessworldrecords.com/world-records/70929-fastest-bird-diving"
-          }
-        }
+        "label": "Dive speed"
+      },
+      "correction": {
+        "from": "184 km/h",
+        "set": "320 km/h",
+        "why": "Use the published dive figure from the ranking. The older radar sample covered only some dives."
       }
     },
     "piranha": {
@@ -1832,6 +2017,20 @@
           "url": "https://par.nsf.gov/servlets/purl/10671965",
           "doi": "10.1002/ar.24233"
         }
+      }
+    },
+    "raven": {
+      "speedRemoved": "Tracking and mean flight speeds do not establish a maximum.",
+      "speedRemovedSource": {
+        "title": "Flight speeds among bird species",
+        "authors": "Alerstam et al.",
+        "year": 2007,
+        "url": "https://doi.org/10.1371/journal.pbio.0050197"
+      },
+      "correction": {
+        "from": "40 km/h",
+        "set": null,
+        "why": "The tracked movement rate is below the reported mean flight speed."
       }
     },
     "red-fox": {

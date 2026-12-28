@@ -244,6 +244,14 @@ function applyMeasures(record, profile, measure) {
     const next = { ...record };
     const nextProfile = { ...profile };
     const added = [];
+    if (measure.span) {
+        const { label, source } = measure.span;
+        added.push({ title: source.title, url: source.url, supports: label + ' ' + record.length_cm + ' cm' });
+    }
+    if (measure.speedRemovedSource) {
+        const { title, url } = measure.speedRemovedSource;
+        added.push({ title, url, supports: measure.speedRemoved });
+    }
     if (measure.bite) {
         // Small bites (insects, scorpions) keep one decimal so 0.6 N does not show as 1 N.
         next.bite_force_n = measure.bite.newtons < 10 ? Math.round(measure.bite.newtons * 10) / 10 : Math.round(measure.bite.newtons);
@@ -251,20 +259,22 @@ function applyMeasures(record, profile, measure) {
         added.push({
             title: measure.bite.source.title,
             url: measure.bite.source.url,
-            supports: `Bite force ${nf(measure.bite.newtons)} N${where}, ${measure.bite.basis}. ${citation(measure.bite.source)}`.trim()
+            supports: `Bite force ${nf(measure.bite.newtons)} N${where}, ${measure.bite.basis}. ${[measure.bite.context, citation(measure.bite.source)].filter(Boolean).join(' ')}`.trim()
         });
     }
     // A speed the spot-check could not source is taken off rather than kept.
     if (measure.speedRemoved) next.speed_mps = 0;
     if (measure.speed) {
-        next.speed_mps = round1(measure.speed.mps);
+        // A slow walk can lose a third of its precision before conversion to km/h.
+        next.speed_mps = measure.speed.mps < 0.1 ? measure.speed.mps : round1(measure.speed.mps);
         added.push({
             title: measure.speed.source.title,
             url: measure.speed.source.url,
-            supports: `Top speed ${measure.speed.value} ${measure.speed.unit}, ${measure.speed.kind}. ${citation(measure.speed.source)}`.trim()
+            supports: `${measure.speed.label || 'Top speed'} ${measure.speed.value} ${measure.speed.unit}, ${measure.speed.kind}. ${citation(measure.speed.source)}`.trim()
         });
     }
-    nextProfile.measures = measure;
+    nextProfile.measures = { ...measure };
+    delete nextProfile.measures.correction;
     if (measure.speedRemoved) {
         nextProfile.facts = { ...nextProfile.facts, speed_mps: 0 };
         nextProfile.unverifiedFacts = [...new Set([...(nextProfile.unverifiedFacts || []), 'speed_mps'])];

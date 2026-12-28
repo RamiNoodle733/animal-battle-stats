@@ -5,6 +5,8 @@ import { label as sundayLabel } from '../lib/sunday-mail.mjs';
 // then every day you played, the titles you earned, the animals you win with and your cards.
 import { rosterSize, animals } from '../lib/catalog.js';
 import { cardFiles } from '../lib/card.js';
+import VipCard from '../components/VipCard.astro';
+import PlatformIcon from '../components/PlatformIcon.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import PlayerStage from '../components/PlayerStage.astro';
@@ -31,7 +33,7 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                     <div class="pf-tag" data-p-number hidden></div>
                     <div class="pf-tools">
                         <button class="btn btn-sm" type="button" data-p-share hidden><UiIcon name="share" />Share</button>
-                        <button class="btn btn-sm" type="button" data-p-settings>Settings</button>
+                        <a class="btn btn-sm gear" href="/profile#settings" data-p-settings hidden>Settings</a>
                     </div>
                 </PlayerStage>
                 <div class="pf-xp"><span class="pf-bar" data-p-xpbar><i></i></span><span data-p-xptext></span></div>
@@ -43,11 +45,11 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                 </section>
                 <p class="pf-meta"><span data-p-meta></span><span class="pf-rbx" data-p-rbx hidden><RobloxMark size={11} />Roblox</span></p>
                 <div class="pf-now" data-p-now></div>
+                {import.meta.env.PUBLIC_ABS_VIP === 'on' && <section data-membership hidden><VipCard /><div data-seats></div></section>}
                 <div class="pf-versus" data-p-versus hidden></div>
             </section>
 
             <div class="pf-rest">
-                {import.meta.env.PUBLIC_ABS_VIP === 'on' && <section data-membership hidden></section>}
                 <section id="record" data-p-record data-roster={rosterSize} hidden></section>
                 <section class="pf-days" aria-labelledby="pf-days-title">
                     <div class="pf-top">
@@ -106,117 +108,143 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                 <h2 class="panel-title" id="pf-settings-title" tabindex="-1">Settings</h2>
                 <button class="btn btn-sm aside" type="button" data-p-back><UiIcon name="back" />Your profile</button>
             </div>
-            <div class="tabs" role="tablist">
-                <button type="button" role="tab" aria-selected="true" data-p-tab="edit"><Icon name="gear" size={20} />Name</button>
-                <button type="button" role="tab" aria-selected="false" data-p-tab="animal"><Icon name="paw" size={20} />Animal</button>
-                <button type="button" role="tab" aria-selected="false" data-p-tab="roblox" hidden><RobloxMark size={16} />Roblox</button>
-                <button type="button" role="tab" aria-selected="false" data-p-tab="account"><Icon name="lock" size={20} />Account</button>
-            </div>
-
-            <form class="p-pane" data-p-pane="edit" data-p-form>
-                <p class="p-flag" data-p-flag hidden>Your name needs a change before it can show on leaderboards. Pick a new one below.</p>
+            <div class="st">
+                <div class="st-top">
+                    <span class="portrait"></span><span><b data-current-name></b><small data-current-animal></small></span>
+                    <button type="button" class="st-btn" aria-controls="animal" aria-expanded="false" data-change-animal>Change</button>
+                </div>
+                <div class="p-pane p-animal" id="animal" hidden>
+                    <div class="p-collect-note"><p class="small muted" data-p-owned-count>Choose a card from your collection.</p><a class="btn btn-sm btn-gold" href="/collection">Collect more cards</a></div>
+                    <div class="field p-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input type="search" placeholder="Search your collected cards" aria-label="Search collected animals" data-p-q /></div>
+                    <div class="p-grid" data-p-grid aria-busy="true"></div>
+                </div>
+                <VipCard />
                 <a class="btn btn-gold btn-sm" href="/admin" data-p-admin hidden><img src="/images/ui/icons/shield.svg" alt="" width="22" height="22" />Admin tools</a>
-                <label class="fld"><span>Display name</span><input name="displayName" maxlength="30" autocomplete="nickname" /><small>Shown on leaderboards and posts. Change it any time.</small></label>
-                <label class="fld"><span>Username</span><input name="username" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" /><small data-p-rename>Your login name. 3 changes per week.</small></label>
-                <button class="btn btn-cyan" type="submit" data-p-save><Icon name="check" size={22} />Save profile</button>
-            </form>
-
-            <div class="p-pane p-animal" data-p-pane="animal" hidden>
-                <div class="p-collect-note"><p class="small muted" data-p-owned-count>Choose a card from your collection.</p><a class="btn btn-sm btn-gold" href="/collection">Collect more cards</a></div>
-                <div class="field p-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input type="search" placeholder="Search your collected cards" aria-label="Search collected animals" data-p-q /></div>
-                <div class="p-grid" data-p-grid aria-busy="true"></div>
-            </div>
-
-            <div class="p-pane scroll p-roblox" data-p-pane="roblox" hidden>
-                <div class="rb-linked" data-rb-linked hidden>
-                    <div class="rb-id">
-                        <span class="rb-head"><RobloxMark size={34} /><img alt="" width="150" height="150" data-rb-head hidden /></span>
-                        <span class="rb-names">
-                            <b data-rb-display>–</b>
-                            <span data-rb-user></span>
-                            <span class="chip chip-green"><Icon name="check" size={14} />Connected</span>
-                        </span>
+                <h3 id="edit" tabindex="-1">Your name</h3>
+                <p class="p-flag" data-p-flag hidden></p>
+                <form class="st-list" data-p-form>
+                    <div class="st-row"><span class="st-ic"><UiIcon name="nameplate" size={22} /></span><span><b>Display name</b><small data-value="displayName"></small></span><button class="st-btn" type="button" data-edit="displayName" aria-controls="displayName-editor" aria-label="Edit display name" aria-expanded="false">Edit</button></div>
+                    <div class="p-pane" id="displayName-editor" hidden>
+                        <label class="fld"><span>Display name</span><input name="displayName" maxlength="30" autocomplete="nickname" disabled /><small>Shown on leaderboards and posts. Change it any time.</small></label>
+                        <div class="btn-row"><button class="st-btn g" type="submit">Save</button><button class="st-btn" type="button" data-cancel>Cancel</button></div>
                     </div>
-                    <div class="rb-sync">
-                        <span class="small" data-rb-sync-note>{ROBLOX.live ? 'Bringing your game progress over…' : 'Your game progress shows up here once the game is live.'}</span>
-                        <button class="btn btn-sm" type="button" data-rb-sync hidden><Icon name="arrow" size={18} />Sync now</button>
+                    <div class="st-row"><span class="st-ic"><UiIcon name="at" size={22} /></span><span><b>Login name</b><small data-value="username"></small></span><button class="st-btn" type="button" data-edit="username" aria-controls="username-editor" aria-label="Edit login name" aria-expanded="false">Edit</button></div>
+                    <div class="p-pane" id="username-editor" hidden>
+                        <label class="fld"><span>Login name</span><input name="username" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" disabled /><small>Your username. 3 changes per week.</small></label>
+                        <div class="btn-row"><button class="st-btn g" type="submit">Save</button><button class="st-btn" type="button" data-cancel>Cancel</button></div>
                     </div>
-                    <div class="rb-trainer" data-rb-trainer aria-live="polite"></div>
-                    <p class="rb-fresh small" data-rb-fresh hidden></p>
-                    <h3 class="sub-h">On the global leaderboards</h3>
-                    <dl class="rb-stats">
-                        {RB_STATS.map(([id, label]) => <div><dt>{label}</dt><dd data-rb-stat={id}>–</dd></div>)}
-                    </dl>
-                    <p class="small rb-note" data-rb-note>{ROBLOX.live ? 'Loading your stats…' : 'Your stats show up here once the game is live.'}</p>
-                    <label class="rb-public"><input type="checkbox" data-rb-public /><span><b>Show my Roblox name on my public profile</b><small>Your game progress shows there either way, under your name here (never your Coins, or whether you're playing right now). Your Roblox avatar and id are never shown.</small></span></label>
-                    <div class="btn-row">
-                        {ROBLOX.live && <a class="btn btn-play btn-sm" href={ROBLOX.playUrl} rel="noopener" target="_blank"><RobloxMark size={18} />Play</a>}
-                        <a class="btn btn-gold btn-sm" href="/collection"><Icon name="cards" size={18} />My cards</a>
-                        <a class="btn btn-roblox btn-sm" href="https://www.roblox.com" rel="noopener" target="_blank" data-rb-profile><RobloxMark size={18} />Roblox profile</a>
-                        <button class="btn btn-sm" type="button" data-rb-unlink>Disconnect</button>
-                    </div>
-                </div>
-                <div class="rb-empty" data-rb-empty hidden>
-                    <span class="rb-tile" aria-hidden="true"><RobloxMark size={40} /></span>
-                    <h3 class="sub-h">Connect your Roblox account</h3>
-                    <p class="small">Your progress in the Roblox game shows up here: trainer level, team, animals, islands and trophies. Every animal you collect in the game joins your card collection on this site too. Roblox handles the sign-in, so we never see your password. Disconnect any time.</p>
-                    <a class="btn btn-roblox" href="/api/auth?action=link-roblox" aria-disabled="true" data-rb-link><RobloxMark size={20} />Connect Roblox</a>
-                    <p class="small rb-note" data-rb-off hidden>Roblox sign-in is not switched on yet.</p>
-                </div>
-            </div>
-
-            <div class="p-pane" data-p-pane="account" hidden>
-                <div class="p-row"><span><b>Email</b><span data-p-email>–</span></span><span class="chip" data-p-verified>–</span></div>
-                <div data-edit-email hidden>
-                    <button type="button" class="btn btn-sm" data-replace-email>Change email</button>
-                    <button type="button" class="btn btn-sm" data-remove-email>Remove email</button>
-                </div>
-                <form class="auth-form" data-add-email hidden method="post" novalidate>
-                    <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="200" required /><small>Only to get back in if you forget your password. Never shown to anyone.</small></label>
-                    <button class="btn btn-gold" type="submit" disabled>Add email</button>
                 </form>
-                <p class="small" data-email-note role="status" hidden></p>
-                <h3 class="sub-h" data-p-notify-head>Email notifications</h3>
-                <div class="p-toggles" data-p-notify>
-                    <label><input type="checkbox" data-n="enabled" /><span>Allow email notifications</span></label>
-                    <label><input type="checkbox" data-n="tournamentUpdates" /><span>Tournament updates</span></label>
-                    <label><input type="checkbox" data-n="newFeatures" /><span>New features and game updates</span></label>
-                    <label data-sunday hidden><input type="checkbox" data-n="sundayPlace" /><span>{sundayLabel}</span></label>
-                    <div data-confirm-first hidden>Confirm your email first <button class="btn" type="button" data-send-link>Send verification link</button></div>
-                </div>
-                <div class="p-google">
-                    <h3 class="sub-h">Connected accounts</h3>
-                    <p class="small">All your sign-in methods open this same profile and collection. Keep at least one sign-in method connected.</p>
-                    {['google', 'github'].map((name) => <div class="p-row" data-account-provider={name}><span><b>{name === 'google' ? 'Google' : 'GitHub'}</b><span data-provider-detail>Checking availability…</span></span><button class="btn btn-sm" type="button" data-provider-button disabled>Connect</button></div>)}
-                    <div class="p-row"><span><b>Roblox</b><span data-p-roblox-detail>Checking availability…</span></span><button class="btn btn-sm" type="button" data-p-roblox-account>Manage</button></div>
-                </div>
-                <details class="p-password">
-                    <summary class="sub-h" data-password-title>Password</summary>
-                    <form class="auth-form" data-password-form method="post" novalidate>
-                        <label class="fld" data-current-password><span>Current password</span><input name="currentPassword" type="password" autocomplete="current-password" maxlength="200" /></label>
-                        <label class="fld"><span>New password</span><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required /></label>
-                        <label class="fld"><span>Confirm new password</span><input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="200" required /></label>
-                        <p class="small" data-password-note role="status" hidden></p>
-                        <button class="btn btn-sm" type="submit" disabled>Save password</button>
-                    </form>
-                </details>
-                <div class="p-row p-prestige" data-p-prestige-row hidden><span><b>Prestige ready</b><span>Keep your level and claim a prestige star and bonus BattlePoints.</span></span><button class="btn btn-gold btn-sm" type="button" data-p-prestige-btn>Prestige</button></div>
-                <button class="btn btn-sm p-logout" type="button" data-p-logout><Icon name="close" size={20} />Log out</button>
-                <details class="p-delete" data-p-delete>
-                    <summary class="sub-h">Delete account</summary>
-                    <p class="small">Your profile, comments and votes disappear right away. We keep a private copy for 30 days in case it was a mistake, then that's deleted too.</p>
-                    {import.meta.env.PUBLIC_ABS_VIP === 'on' && <p>Deleting your account ends your VIP and closes any unclaimed places.</p>}
-                    <button class="btn btn-danger btn-sm p-delete-open" type="button" data-p-delete-open>Delete my account</button>
-                    <form class="p-delete-form" data-p-delete-form method="post" hidden novalidate>
-                        <label class="fld" data-p-delete-pass><span>Your password</span><input name="password" type="password" autocomplete="current-password" maxlength="200" /></label>
-                        <label class="fld" data-p-delete-name hidden><span>Type your username (<b data-p-delete-username></b>) to confirm</span><input name="confirm" type="text" autocomplete="off" maxlength="40" /></label>
-                        <p class="small p-delete-note" data-p-delete-note role="status" hidden></p>
-                        <div class="btn-row">
-                            <button class="btn btn-danger btn-sm p-delete-go" type="submit" data-p-delete-go>Delete my account</button>
-                            <button class="btn btn-sm" type="button" data-p-delete-cancel>Keep my account</button>
+                <h3 id="account" tabindex="-1">Sign in with</h3>
+                <div class="st-list">
+                    <div class="st-row" data-account-provider="google" hidden>
+                        <span class="st-ic w"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.560 12.250c0-.780-.070-1.530-.200-2.250H12v4.260h5.920a5.060 5.060 0 0 1-2.200 3.320v2.770h3.570c2.080-1.920 3.270-4.740 3.270-8.100z"/><path fill="#34A853" d="M12 23c2.970 0 5.460-.980 7.280-2.660l-3.570-2.770c-.980.660-2.230 1.060-3.710 1.060-2.860 0-5.290-1.930-6.160-4.530H2.180v2.840A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.840 14.090a6.600 6.600 0 0 1 0-4.180V7.070H2.180a11 11 0 0 0 0 9.860z"/><path fill="#EA4335" d="M12 5.380c1.620 0 3.060.560 4.210 1.640l3.150-3.150C17.450 2.090 14.970 1 12 1A11 11 0 0 0 2.180 7.070l3.660 2.840C6.710 7.310 9.140 5.380 12 5.380z"/></svg></span>
+                        <span><b>Google</b><small data-provider-detail></small></span>
+                        <button class="st-btn" type="button" data-provider-button disabled>Connect</button>
+                    </div>
+                    <div class="st-row" data-provider-roblox hidden>
+                        <span class="st-ic r"><RobloxMark size={22} /></span>
+                        <span><b>Roblox</b><small data-p-roblox-detail></small></span>
+                        <button class="st-btn" type="button" data-p-roblox-account aria-controls="roblox" aria-expanded="false">Manage</button>
+                    </div>
+                    <div class="p-pane" id="roblox" hidden>
+                        <div class="rb-linked" data-rb-linked hidden>
+                            <div class="rb-id">
+                                <span class="rb-head"><RobloxMark size={34} /><img alt="" width="150" height="150" data-rb-head hidden /></span>
+                                <span class="rb-names">
+                                    <b data-rb-display>–</b>
+                                    <span data-rb-user></span>
+                                    <span class="chip chip-green"><Icon name="check" size={14} />Connected</span>
+                                </span>
+                            </div>
+                            <div class="rb-sync">
+                                <span class="small" data-rb-sync-note>{ROBLOX.live ? 'Bringing your game progress over…' : 'Your game progress shows up here once the game is live.'}</span>
+                                <button class="btn btn-sm" type="button" data-rb-sync hidden><Icon name="arrow" size={18} />Sync now</button>
+                            </div>
+                            <div class="rb-trainer" data-rb-trainer aria-live="polite"></div>
+                            <p class="rb-fresh small" data-rb-fresh hidden></p>
+                            <h3 class="sub-h">On the global leaderboards</h3>
+                            <dl class="rb-stats">
+                                {RB_STATS.map(([id, label]) => <div><dt>{label}</dt><dd data-rb-stat={id}>–</dd></div>)}
+                            </dl>
+                            <p class="small rb-note" data-rb-note>{ROBLOX.live ? 'Loading your stats…' : 'Your stats show up here once the game is live.'}</p>
+                            <label class="rb-public"><input type="checkbox" data-rb-public /><span><b>Show my Roblox name on my public profile</b><small>Your game progress shows there either way, under your name here (never your Coins, or whether you're playing right now). Your Roblox avatar and id are never shown.</small></span></label>
+                            <div class="btn-row">
+                                {ROBLOX.live && <a class="btn btn-play btn-sm" href={ROBLOX.playUrl} rel="noopener" target="_blank"><RobloxMark size={18} />Play</a>}
+                                <a class="btn btn-gold btn-sm" href="/collection"><Icon name="cards" size={18} />My cards</a>
+                                <a class="btn btn-roblox btn-sm" href="https://www.roblox.com" rel="noopener" target="_blank" data-rb-profile><RobloxMark size={18} />Roblox profile</a>
+                                <button class="btn btn-sm" type="button" data-rb-unlink>Disconnect</button>
+                            </div>
                         </div>
+                        <div class="rb-empty" data-rb-empty hidden>
+                            <span class="rb-tile" aria-hidden="true"><RobloxMark size={40} /></span>
+                            <h3 class="sub-h">Connect your Roblox account</h3>
+                            <p class="small">Your progress in the Roblox game shows up here: trainer level, team, animals, islands and trophies. Every animal you collect in the game joins your card collection on this site too. Roblox handles the sign-in, so we never see your password. Disconnect any time.</p>
+                            <a class="btn btn-roblox" href="/api/auth?action=link-roblox" aria-disabled="true" data-rb-link><RobloxMark size={20} />Connect Roblox</a>
+                            <p class="small rb-note" data-rb-off hidden>Roblox sign-in is not switched on yet.</p>
+                        </div>
+                    </div>
+                    <div class="st-row" data-account-provider="github" hidden>
+                        <span class="st-ic r"><PlatformIcon name="github-mark" /></span>
+                        <span><b>GitHub</b><small data-provider-detail></small></span>
+                        <button class="st-btn" type="button" data-provider-button disabled>Connect</button>
+                    </div>
+                    <div class="st-row">
+                        <span class="st-ic"><UiIcon name="mail" size={22} /></span><span><b>Email</b><small data-p-email></small><small data-p-verified></small></span>
+                        <button type="button" class="st-btn" data-replace-email>Add</button>
+                    </div>
+                    <div class="p-pane" data-edit-email hidden>
+                        <div class="btn-row"><button type="button" class="st-btn" data-change-email>Change email</button><button type="button" class="st-btn" data-remove-email>Remove email</button></div>
+                    </div>
+                    <form class="auth-form" data-add-email hidden method="post" novalidate>
+                        <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="200" required /><small>Only to get back in if you forget your password. Never shown to anyone.</small></label>
+                        <button class="btn btn-gold" type="submit" disabled>Add email</button>
                     </form>
-                </details>
+                    <p class="small" data-email-note role="status" hidden></p>
+                    <details class="p-password">
+                        <summary class="st-row"><span class="st-ic"><UiIcon name="key" size={22} /></span><span><b>Password</b><small data-password-state></small></span><span class="st-btn" data-password-title></span></summary>
+                        <form class="auth-form" data-password-form method="post" novalidate>
+                            <label class="fld" data-current-password><span>Current password</span><input name="currentPassword" type="password" autocomplete="current-password" maxlength="200" /></label>
+                            <label class="fld"><span>New password</span><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required /></label>
+                            <label class="fld"><span>Confirm new password</span><input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="200" required /></label>
+                            <p class="small" data-password-note role="status" hidden></p>
+                            <button class="btn btn-sm" type="submit" disabled>Save password</button>
+                        </form>
+                    </details>
+                </div>
+                <p class="small">All your sign-in methods open this same profile and collection. Keep at least one sign-in method connected.</p>
+                <h3>Email me about</h3>
+                <div data-p-notify>
+                    <div class="st-list" data-switches hidden>
+                        <label class="st-row"><span class="st-ic"><UiIcon name="bell" size={22} /></span><span>Allow email notifications</span><input type="checkbox" role="switch" data-n="enabled" /></label>
+                        <label class="st-row"><span class="st-ic"><UiIcon name="star" size={22} /></span><span>New features and game updates</span><input type="checkbox" role="switch" data-n="newFeatures" /></label>
+                        <label class="st-row"><span class="st-ic"><UiIcon name="trophy" size={22} /></span><span>Tournament updates</span><input type="checkbox" role="switch" data-n="tournamentUpdates" /></label>
+                        <label class="st-row" data-sunday hidden><span class="st-ic"><UiIcon name="calendar" size={22} /></span><span>{sundayLabel}</span><input type="checkbox" role="switch" data-n="sundayPlace" /></label>
+                    </div>
+                    <div data-confirm-first><span data-email-hint></span> <button class="btn" type="button" data-send-link hidden>Send verification link</button></div>
+                </div>
+                <div class="st-row st-list" data-p-prestige-row hidden><span class="st-ic"><UiIcon name="trophy" size={22} /></span><span><b>Prestige ready</b><small>Keep your level and claim a prestige star and bonus BattlePoints.</small></span><button class="st-btn g" type="button" data-p-prestige-btn>Prestige</button></div>
+                <h3>This device</h3>
+                <div class="st-list">
+                    <button class="st-row" type="button" role="switch" aria-checked="true" data-sound-toggle><span class="st-ic"><UiIcon name="sound" size={22} /></span><b>Sound effects</b><span class="st-sw"></span></button>
+                    <button class="st-row" type="button" data-p-logout><span class="st-ic"><UiIcon name="logout" size={22} /></span><b>Log out</b><span class="st-btn" aria-hidden="true">Log out</span></button>
+                    <details class="p-delete" data-p-delete>
+                        <summary class="st-row"><span class="st-ic red"><UiIcon name="delete" size={22} /></span><span><b>Delete account</b><small>You have 30 days to change your mind.</small></span><span class="st-btn">Delete</span></summary>
+                        <div class="p-pane">
+                            <p class="small">Your profile, comments and votes disappear right away. We keep a private copy for 30 days in case it was a mistake, then that's deleted too.</p>
+                            {import.meta.env.PUBLIC_ABS_VIP === 'on' && <p>Deleting your account ends your VIP and closes any unclaimed places.</p>}
+                            <button class="btn btn-danger btn-sm p-delete-open" type="button" data-p-delete-open>Delete my account</button>
+                            <form class="p-delete-form" data-p-delete-form method="post" hidden novalidate>
+                                <label class="fld" data-p-delete-pass><span>Your password</span><input name="password" type="password" autocomplete="current-password" maxlength="200" /></label>
+                                <label class="fld" data-p-delete-name hidden><span>Type your username (<b data-p-delete-username></b>) to confirm</span><input name="confirm" type="text" autocomplete="off" maxlength="40" /></label>
+                                <p class="small p-delete-note" data-p-delete-note role="status" hidden></p>
+                                <div class="btn-row">
+                                    <button class="btn btn-danger btn-sm p-delete-go" type="submit" data-p-delete-go>Delete my account</button>
+                                    <button class="btn btn-sm" type="button" data-p-delete-cancel>Keep my account</button>
+                                </div>
+                            </form>
+                        </div>
+                    </details>
+                </div>
             </div>
         </section>
 
@@ -274,7 +302,6 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
     .rb-tile { display: grid; place-items: center; width: 72px; height: 72px; color: #fff; background: linear-gradient(160deg, #3a3d44, #0d0e10); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 18px; }
     .p-main { min-height: 0; }
     .p-pane { flex: 1; min-height: 0; padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
-    .p-main > .tabs button { min-width:0; padding-inline:clamp(5px, .8vw, 14px); }
     .p-pane[hidden] { display: none; }
     .fld { display: grid; gap: 4px; }
     .fld > span { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
@@ -289,33 +316,49 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
     .pf :global(.p-opt[hidden]) { display: none; }
     .pf :global(.p-opt .card) { pointer-events: none; }
     .pf :global(.p-opt[aria-pressed="true"] .card) { box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(255, 215, 0, 0.5); }
-    .p-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: rgba(9, 10, 12, 0.45); border: 1px solid var(--line); border-radius: 10px; }
-    .p-row > span { display: flex; flex-direction: column; min-width: 0; font-size: 0.84rem; color: var(--text-2); }
-    .p-row b { font-family: var(--font-display); font-size: 1rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
-    .p-toggles:not([hidden]) { display:grid; border:1px solid var(--line); background:#0a0e1380; border-radius:12px; overflow:hidden; }
-    .p-toggles label { min-height:42px; padding:5px 12px; }
-    .p-toggles label:first-child { background:#14303d96; font-weight:800; }
-    .p-toggles label + label { border-top:1px solid var(--line); }
-    .p-toggles label:has(:disabled) { color:var(--muted); }
-    .p-row span { overflow-wrap:anywhere; }
-    .p-password { padding:12px; border:1px solid var(--line); border-radius:10px; }
-    .p-main summary { cursor:pointer; }
-    .p-main details[open] > :not(summary) { margin-top:12px; }
-    .p-main details:not([open]) > :not(summary) { display:none; }
-    .p-main .fld input { min-width:0; width:100%; }
-    .p-toggles [data-confirm-first] { padding: 8px 12px; font-size: .9rem; }
-    .p-toggles label:not([hidden]) { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--text-2); cursor: pointer; }
-    .p-toggles input { width: 18px; height: 18px; accent-color: var(--cyan); }
-    .p-logout { justify-self: start; }
-    .p-delete { display: grid; gap: 8px; margin-top: 14px; padding: 12px; border: 1px solid rgba(255, 77, 77, 0.35); border-radius: 10px; background: rgba(255, 77, 77, 0.05); }
-    .p-delete .sub-h { color: #ff8a8a; }
+    .pf-settings .btn, .pf-tools .btn { min-height:44px; font-size:max(13px,.92rem); color:white; }
+    .st .p-pane { grid-template-columns:minmax(0,1fr); }
+    .pf-settings .btn-gold { color:#1a1204; }
+    .st { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding:12px; }
+    .st > h3 { margin:4px 2px -6px; font:900 1.02rem/1 var(--font-display); letter-spacing:.05em; color:var(--gold-2); text-transform:uppercase; }
+    .st-list, .st-top { border-radius:14px; background:#1c1d21; }
+    .st-row, .st-top { display:grid; grid-template-columns:40px minmax(0,1fr) auto; gap:12px; align-items:center; width:100%; min-height:62px; padding:9px 12px; color:white; font:700 1rem/1.2 var(--font-body); text-align:left; overflow-wrap:anywhere; }
+    .st-row { box-shadow:inset 0 -1px 0 #2b2d33; }
+    .st-top { grid-template-columns:78px minmax(0,1fr) auto; padding:12px; }
+    .st-top .portrait { width:78px; height:78px; }
+    .st-top b { font:900 1.65rem/1 var(--font-display); }
+    .st-ic { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:#2a2c32; color:#f6b400; }
+    .st-ic :global(svg) { width:22px; height:22px; }
+    .st-ic.w { background:white; }
+    .st-ic.r { background:#0b0c0e; color:white; }
+    .st-ic.red { color:#ff7a6e; }
+    .st small { display:block; font:500 14px/1.35 var(--font-body); color:var(--text-2); }
+    .st small:global(.ok) { color:#57c98a; }
+    .st-btn { display:inline-grid; place-items:center; min-height:44px; min-width:44px; padding:0 12px; border-radius:9px; background:#34373f; color:white; font:800 .9rem/1 var(--font-body); }
+    .st-btn:global(.g) { background:linear-gradient(#ffd95e,#f0a800); color:#1a1204; }
+    .st summary, .st label.st-row { cursor:pointer; }
+    .st summary::-webkit-details-marker { display:none; }
+    .st > p { margin:0; font-size:14px; color:var(--text-2); }
+    .st .auth-form, .st :global(.visit), .st [role=status] { padding:12px; }
+    .st [role=status] { margin:0; }
+    .st [id], .st button { scroll-margin-top:60px; }
+    .st .fld input { min-width:0; width:100%; font-size:16px; }
+    .st-row input, .st-sw { appearance:none; -webkit-appearance:none; position:relative; margin:0; width:50px; height:30px; background:#494d57; border:0; border-radius:99px; cursor:pointer; }
+    .st-row input::after, .st-sw::after { content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:white; }
+    .st-row input:checked, [aria-checked=true] .st-sw { background:#268452; }
+    .st-row input:checked::after, [aria-checked=true] .st-sw::after { left:23px; }
+    .st-row input:disabled { opacity:.55; cursor:default; }
+    .st :focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+    [data-p-logout], [data-sound-toggle] { border:0; background:none; }
+    [data-membership] { width:min(100% - 2 * var(--pad),420px); }
+    [data-seats]:not(:empty) { padding:12px; background:#2a200b; border-radius:14px; overflow-wrap:anywhere; }
+    [data-seats] :global(.btn) { margin:8px 0; min-height:44px; }
+    [data-seats] :global(input) { max-width:100%; }
     .p-delete p { margin: 0; color: var(--text-2); }
     .p-delete-open { justify-self: start; }
     .p-delete-form { display: grid; gap: 10px; }
     .p-delete-form[hidden] { display: none; }
     .p-delete .p-delete-note { color: #ff8a8a; }
-    .p-google { display: grid; gap: 12px; }
-    .p-google[hidden] { display: none; }
     .p-empty { grid-column: 1 / -1; max-width: 420px; padding: 28px; display: grid; justify-items: center; gap: 12px; text-align: center; }
     .p-empty[hidden] { display: none; }
     .p-game :global(h2) { align-items: center; }
@@ -323,8 +366,5 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
         .pf-settings { margin: 0; border-radius: 0; }
         .p-main .p-pane { padding: 14px 12px 24px; gap: 12px; }
         .p-main button, .p-main summary { touch-action: manipulation; }
-        .p-main > .tabs { gap: 3px; }
-        .p-main > .tabs button { flex: 1 1 auto; justify-content: center; min-height: 44px; padding: 10px 4px; }
-        .p-main > .tabs button :global(img), .p-main > .tabs button :global(.rbx-mark) { display: none; }
     }
 </style>

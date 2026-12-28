@@ -299,28 +299,40 @@ $('[data-p-show]').addEventListener('click', (event) => {
 
 async function openSettings(tab, { push = false } = {}) {
     const { makeSettings } = await import('./profile-settings.js');
-    settings ||= makeSettings({ root, player, reload: loadOwn, onChange(fields) { player = { ...player, ...fields }; paint(); } });
-    if (push) history.pushState({ settings: true }, '', location.pathname);
-    settings.show(tab);
+    settings ||= makeSettings({ root, player, reload: loadOwn, onChange(fields) {
+        player = { ...player, ...fields };
+        Object.assign(window.ABS_USER, { displayName: player.displayName, profileAnimal: player.profileAnimal });
+        paint();
+    } });
+    if (push) history.pushState({ settings: true }, '', tab === 'settings' ? '/profile#settings' : '/profile?tab=' + tab);
     $('[data-p-show]').hidden = true;
     $('[data-p-settings-view]').hidden = false;
     scrollTo(0, 0);
-    $('#pf-settings-title').focus({ preventScroll: true });
+    root.closest('main').scrollTop = 0;
+    settings.show(tab);
 }
 function closeSettings() {
     $('[data-p-settings-view]').hidden = true;
     $('[data-p-show]').hidden = false;
+    root.closest('main').scrollTop = 0;
     scrollTo(0, 0);
+    $('[data-p-settings]').focus({ preventScroll: true });
 }
 const TABS = ['edit', 'animal', 'roblox', 'account'];
-const tabInAddress = () => TABS.find((tab) => tab === new URLSearchParams(location.search).get('tab'));
-$('[data-p-settings]').addEventListener('click', () => openSettings('edit', { push: true }));
+const tabInAddress = () => location.hash === '#settings' ? 'settings' : TABS.find((tab) => tab === new URLSearchParams(location.search).get('tab'));
+if (own) $('[data-p-settings]').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    openSettings('settings', { push: true });
+});
 $('[data-p-back]').addEventListener('click', () => {
     if (history.state?.settings) return history.back();
     history.replaceState(null, '', '/profile');
     closeSettings();
 });
-if (own) window.addEventListener('popstate', () => (tabInAddress() ? openSettings(tabInAddress()) : closeSettings()));
+if (own) window.addEventListener('popstate', () => {
+    if (player) tabInAddress() ? openSettings(tabInAddress()) : closeSettings();
+});
 
 /* ---------------------------------------------------------------- loading */
 
@@ -410,6 +422,7 @@ async function loadPublic() {
     paintGame();
     const looking = await visitor;
     yours = looking?.username === player.username;
+    $('[data-p-settings]').hidden = !yours;
     loadRecord();
     const saved = looking?.economy?.extreme?.game;
     if (saved?.day === today) mine = saved.score;
@@ -457,7 +470,7 @@ async function loadOwn() {
     const welcome = params.get('roblox_welcome') === '1';
     if (welcome) toast('Welcome! Your account is ready. Pick a profile animal.');
     const tab = welcome ? 'animal' : tabInAddress() || (player.requiresUsernameChange ? 'edit' : null);
-    if (location.search && !requestedGame) history.replaceState(null, '', tab ? `/profile?tab=${tab}` : '/profile');
+    if (location.search && !requestedGame) history.replaceState(null, '', tab === 'settings' ? '/profile#settings' : tab ? `/profile?tab=${tab}` : '/profile');
     if (tab) openSettings(tab);
 }
 // Games finished before signing in are being saved while this page opens (site.js): draw it again with them.

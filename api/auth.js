@@ -1337,7 +1337,9 @@ async function fetchRobloxProfile(req, code, verifier) {
     });
 
     if (!tokenResponse.ok) {
-        throw new Error(`Roblox token exchange failed (${tokenResponse.status}).`);
+        // Roblox answers 401 for a bad code and for a bad secret alike: its error word tells which (invalid_grant, invalid_client).
+        const { error } = await tokenResponse.json().catch(() => ({}));
+        throw new Error(`Roblox token exchange failed (${tokenResponse.status}${/^[a-z_]{1,40}$/.test(error) ? ' ' + error : ''}).`);
     }
 
     const tokenPayload = await tokenResponse.json();

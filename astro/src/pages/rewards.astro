@@ -21,7 +21,6 @@ import '../styles/rewards.css';
 
 const { ACTIONS, ITEMS, QUEST_CHEST } = economy;
 const count = (value) => value.toLocaleString('en-US');
-const COIN = '/images/ui/icons/coin.svg';
 const art = (name) => `/images/games/extreme-diff/${name}.webp`;
 
 // What can be bought first, cheapest on top, then what is earned by playing. Season 1 looks (pass) can't be
@@ -55,7 +54,7 @@ const PAYS = [
     <div class="rw" data-rw data-state="loading" data-view="today">
         <div class="rw-top">
             <div class="rw-wallet" data-wallet>
-                <p class="rw-bp"><img src={COIN} width="38" height="38" alt="" /><b data-w-bp>0</b><span>BattlePoints</span></p>
+                <p class="rw-bp"><Icon name="coin" size={38} lazy /><b data-w-bp>0</b><span>BattlePoints</span></p>
                 <div class="rw-level"><span class="pf-level" data-w-level title="Level">1</span><span class="rw-xp"><span class="pf-bar" data-w-bar><i></i></span><small data-w-xp>&nbsp;</small></span></div>
             </div>
             <div class="rw-switch" role="group" aria-label="Rewards">

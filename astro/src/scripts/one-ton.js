@@ -1,3 +1,5 @@
+import { burst, preparePrizes } from './load-effects.js';
+import { medal } from '../lib/prize.mjs';
 import facing from '../../../data/art-facing.json';
 import { counts, startId } from '../../../lib/allowance.mjs';
 import { onThisDevice } from '../lib/extreme-diff-day.mjs';
@@ -62,7 +64,7 @@ function showLimit() {
 }
 const name = slug => called(land, slug);
 const photo = slug => '<img src="' + esc(animals.get(slug).i) + '" alt="">';
-const sync = () => syncTon(authApi, nowDay(), data => showReward(data, null, { quiet: true }));
+const sync = () => syncTon(authApi, nowDay(), data => showReward(data, null, { quiet: true, fly: false }));
 
 function save() {
     const book = readTon();
@@ -98,7 +100,7 @@ function draw(fresh = false) {
     $('[data-end]').hidden = !run.over;
     $('[data-left]').textContent = pounds(run.left);
     picker.toTop();
-    if (run.over) return finish(fight);
+    if (run.over) return finish(fight, fresh);
     $('[data-stage]').textContent = 'Fight ' + (run.n + 1);
     const lives = $('[data-lives]');
     lives.setAttribute('aria-label', run.lives + (run.lives === 1 ? ' life left' : ' lives left'));
@@ -137,6 +139,7 @@ async function send(slug) {
     run = game.send(run, slug);
     save();
     if (still.matches) return draw(true);
+    if (run.over) preparePrizes();
     const { end } = run.fights.at(-1);
     $('[data-stop]').hidden = true;
     $('[data-pick]').hidden = true;
@@ -180,11 +183,11 @@ $('[data-stop]').onclick = () => {
         picker.close();
         run.over = 'stop';
         save();
-        draw();
+        draw(true);
     }
 };
 
-function finish(fight) {
+function finish(fight, fresh) {
     const end = $('[data-end]');
     $('[data-total]').textContent = run.n;
     $('[data-last]').innerHTML = photo(fight.slug) + '<span>' + esc(resultLine(fight)) + '</span>' + photo(fight.foe);
@@ -201,34 +204,36 @@ function finish(fight) {
     timer = setInterval(tick, 30000);
     if (daily) {
         $('[data-pay]').textContent = 'Checking your run…';
-        auth.then(() => { if (daily) standings(); else if (user) sync(); });
+        auth.then(() => { if (daily) standings(fresh); else if (user) sync(); });
     } else {
         $('[data-table]').hidden = true;
         const savedId = id;
         const line = $('[data-pay]');
         line.textContent = 'Checking your run…';
         auth.then(async () => {
-            if (user) await sync();
+            const paid = user && await sync();
             if (id !== savedId) return;
             const row = previous();
             const pays = user ? row?.paid : attempt && run.picks.length >= 3 && extras.position() <= EXTRA.most;
             line.textContent = user && !row?.saved ? 'Run not saved. Reopen to retry.'
                 : pays ? (user ? '+' : 'Join to keep ') + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP'
                     : 'Extra run. No payout.';
+            if (fresh && pays && (!user || paid?.has(id))) burst($('[data-total]'), line);
         });
     }
 }
 
-async function standings() {
+async function standings(fresh = false) {
     request?.abort();
     request = new AbortController();
     const { signal } = request;
     const box = $('[data-table]');
     box.textContent = 'Finding your place…';
     const pay = $('[data-pay]');
+    let paid;
     if (user) {
         pay.textContent = 'Saving your run…';
-        await sync();
+        paid = await sync();
     }
     if (signal.aborted || !daily) return;
     const row = previous();
@@ -240,6 +245,7 @@ async function standings() {
     pay.textContent = other ? 'Your earlier run counts today.' : user && !saved ? 'Run not saved. Reopen to retry.'
         : !user && coins ? 'Join to keep ' + amount : amount;
     if (today !== nowDay()) { box.textContent = 'Today’s new run is open.'; return; }
+    if (fresh === true && coins && !other && (!user || paid?.has(id))) burst($('[data-total]'), pay);
     const timeout = setTimeout(() => { if (signal === request.signal) request.abort(); }, 7000);
     try {
         const headers = { Accept: 'application/json' };
@@ -251,7 +257,7 @@ async function standings() {
         const place = ordinal(Number(table.place));
         box.innerHTML = '<strong>' + (table.players === 1 ? "Nobody has run today yet. You’re first." :
             place + ' of ' + Number(table.players) + ' today') + '</strong><ol>' +
-            table.rows.map(one => '<li' + (one.you ? ' class="is-me"' : '') + '>' + Number(one.rank) + '<b>' +
+            table.rows.map(one => '<li' + (one.you ? ' class="is-me"' : '') + '>' + medal(Number(one.rank)) + '<b>' +
                 rankedName(one.you && user || one, one.you ? 'You' : esc(one.username)) + '</b>' + Number(one.n) + (one.n === 1 ? ' win · ' : ' wins · ') +
                 pounds(Number(one.left)) + '</li>').join('') + '</ol>';
         if (!user) {

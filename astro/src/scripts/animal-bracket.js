@@ -10,6 +10,7 @@ import { FIGHTS, MOST, ROUNDS, decode, encode, factsOf, pairOf, pick, play, read
 import { makeArena } from './extreme-diff-arena.js';
 import { still } from './extreme-diff-show.js';
 import { makeBracketPay } from './bracket-pay.js';
+import { preparePrizes } from './load-effects.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex } from './site.js';
 import { answerEarly } from './early-tap.js';
@@ -223,6 +224,7 @@ async function round() {
     toTop();
     for (let index = game.shown; index < to; index += 1) {
         at = index;
+        if (!game.watch && index === FIGHTS - 1) preparePrizes();
         const { pair, winner, hp, sentence } = fights[index];
         root.toggleAttribute('data-walkover', Boolean(sentence));
         const names = pair.map((slug) => animals.get(slug));

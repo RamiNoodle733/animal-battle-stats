@@ -218,6 +218,21 @@ test('blocked storage retains the guest run, retries failed saves and separates 
         ['ton-extra', { code: 'bcdfh', start: attempt, picks, stopped: true }]], 'the server hears of the start before it pays');
 });
 
+test('only a new coin award on the current run can trigger its flight', async () => {
+    writeTon({ runs: {
+        today: { ...daily, key: day, pending: true },
+        old: { ...daily, key: day - 1, pending: true },
+        extra: { key: 'bcdfh', picks, stopped: true, pending: true }
+    } });
+    const api = async (action, { body }) => ({ ok: true, body: { data: {
+        duplicate: body.day === day, coins: action === 'ton-extra' ? 0 : 160
+    } } });
+    const paid = await syncTon(api, day, () => {});
+    assert.deepEqual([...paid], ['old']);
+    assert.equal((await syncTon(api, day, () => {})).size, 0);
+    writeTon({});
+});
+
 test('guest preview and account places use score, pounds, then finish order without returning picks', async t => {
     const rows = [130, 90, 90, 20].map((left, i) => ({
         _id: String(i), d: day, slot: 0, n: 7, left, u: 'u' + i, at: new Date(now - 10 + i), p: picks

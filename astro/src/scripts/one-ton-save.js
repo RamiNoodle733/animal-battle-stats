@@ -14,6 +14,8 @@ export function writeTon(book) {
 let saving = Promise.resolve();
 export function syncTon(authApi, today, onSave) {
     saving = saving.then(async () => {
+        // A saved run can be a duplicate. Only celebrate a new payment for this run.
+        const paid = new Set();
         const pending = Object.entries(readTon().runs || {}).filter(([, row]) => row.pending)
             .sort(([, a], [, b]) => Number(b.key === today) - Number(a.key === today));
         for (const [id, row] of pending) {
@@ -33,8 +35,10 @@ export function syncTon(authApi, today, onSave) {
                 if (extra && data) book.runs[id].paid = Boolean(data.xp || (data.duplicate && row.paid));
                 writeTon(book);
             }
+            if (data?.coins > 0 && !data.duplicate) paid.add(id);
             if (data) onSave(data);
         }
+        return paid;
     }).catch(() => { /* offline, retry when the page opens again */ });
     return saving;
 }

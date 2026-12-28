@@ -16,6 +16,7 @@ import { heavy } from '../lib/tongue.mjs';
 import { makeArena } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
 import { makeMysteryPay } from './mystery-pay.js';
+import { preparePrizes } from './load-effects.js';
 import { still } from './extreme-diff-show.js';
 import { drawThree } from './daily-three.js';
 import { toModel } from './fighter.js';
@@ -199,6 +200,7 @@ async function send(slug) {
     const mine = animals.get(slug);
     if (!game.tries.length) measure('mystery_start', { game: game.kind });
     game.tries.push(slug);
+    if (game.kind === 'day' && over()) preparePrizes();
     if (game.kind === 'day') keepGame(game.day, game.tries, { over: over() }); else if (game.kind === 'run') keepTry(); else keepExtra();
     $('[data-pick]').hidden = picker.touch();
     $('[data-input]').value = '';

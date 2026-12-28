@@ -5,6 +5,7 @@ import { LISTS, PAY, POLL, SIZE, TIERS, between, isDone, judge, linkOf, readLink
 import { photoPlace, picture } from '../lib/size-html.mjs';
 import { measure } from './analytics.js';
 import { makeBracketPay } from './bracket-pay.js';
+import { preparePrizes } from './load-effects.js';
 import { answerEarly } from './early-tap.js';
 import { still } from './extreme-diff-show.js';
 import { sfx } from './sfx.js';
@@ -47,6 +48,7 @@ let run = 0; // counts up with every list on the screen, so nothing late from th
 const photoOf = (one) => picture(one, one.widths.find((width) => width >= 512) || one.widths.at(-1));
 const thumbOf = (one) => picture(one, one.widths[0]);
 function stand(one, walks = true) {
+    if (picks.length === SIZE - 1) preparePrizes();
     const pair = $('[data-pair]');
     pair.style.setProperty('--w', one.w);
     pair.style.setProperty('--h', one.h);

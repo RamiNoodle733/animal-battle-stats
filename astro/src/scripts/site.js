@@ -1,3 +1,5 @@
+import { burst } from './load-effects.js';
+import { PRIZE } from '../lib/prize.mjs';
 // Behaviour shared by every screen: HUD menus, quick search, sound effects,
 // 3D card tilt and the signed-in player chip. Plain DOM, no framework.
 import { sfx, isSoundOn, setSound } from './sfx.js';
@@ -250,8 +252,7 @@ if (dialog) {
 
 // ---------------------------------------------------------------- player chip + rewards
 
-const COIN = '/images/ui/icons/coin.svg';
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COIN = PRIZE.coin.small;
 const chip = document.querySelector('[data-player-chip]');
 const badge = document.querySelector('[data-rewards-badge]');
 
@@ -351,7 +352,7 @@ function paintGuestLevel(now = false, other) {
     try { if (level > 1) localStorage.setItem('abs:level', level); else localStorage.removeItem('abs:level'); } catch { /* storage is blocked */ }
     if (news && !matchMedia('(prefers-reduced-motion: reduce)').matches) node.animate([{ transform: 'scale(1.9) rotate(-8deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
 }
-document.addEventListener('abs:waiting', ({ detail }) => paintGuestLevel(true, detail || undefined));
+document.addEventListener('abs:waiting', ({ detail }) => paintGuestLevel(!document.querySelector('[data-extreme][data-phase="over"]'), detail || undefined));
 
 // "Player 37", one of the first 100 (lib/player-numbers.js), as an ear tag with the number on it.
 export const tagHtml = (number) => `<span class="p-tag" role="img" aria-label="Player ${number}"><small>Player</small><b>${number}</b></span>`;
@@ -409,37 +410,14 @@ function rectOf(from) {
     return document.querySelector('.screen').getBoundingClientRect();
 }
 
-function flyCoins(from, count) {
+function flyCoins(from) {
     const target = walletTarget();
-    if (!target || reduceMotion) return Promise.resolve();
-    const start = rectOf(from);
-    const end = target.getBoundingClientRect();
-    const sx = start.left + start.width / 2;
-    const sy = start.top + start.height / 2;
-    const ex = end.left + end.width / 2;
-    const ey = end.top + end.height / 2;
-    const flights = Array.from({ length: count }, (_, index) => new Promise((resolve) => {
-        const coin = document.createElement('img');
-        coin.src = COIN;
-        coin.alt = '';
-        coin.className = 'fly-coin';
-        coin.style.left = `${sx - 14}px`;
-        coin.style.top = `${sy - 14}px`;
-        document.body.appendChild(coin);
-        const spreadX = (Math.random() - 0.5) * 90;
-        const spreadY = -30 - Math.random() * 50;
-        const flight = coin.animate([
-            { transform: 'translate(0, 0) scale(0.6)', opacity: 0 },
-            { transform: `translate(${spreadX}px, ${spreadY}px) scale(1.15)`, opacity: 1, offset: 0.3 },
-            { transform: `translate(${ex - sx}px, ${ey - sy}px) scale(0.55)`, opacity: 0.9 }
-        ], { duration: 820 + index * 45, delay: index * 55, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' });
-        flight.onfinish = () => { coin.remove(); resolve(); };
-    }));
-    return flights[0].then(() => {
-        sfx.coin();
-        target.classList.remove('bump');
-        void target.offsetWidth;
-        target.classList.add('bump');
+    if (!target) return;
+    burst(rectOf(from), target.querySelector('img') || target, {
+        land() {
+            target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: .35 },
+                { transform: 'scale(1)' }], { duration: 120, easing: 'ease-out' });
+        }
     });
 }
 
@@ -457,7 +435,7 @@ export function rewardPill(from, text) {
 // Shows a reward from the API (lib/rewards.js payload): the gain above `from`,
 // BattlePoints flying into the counter, level-ups and new looks, and refreshes the HUD.
 // `quiet`: the page says it all itself, so only the coins fly and the HUD changes.
-export function showReward(reward, from = null, { quiet = false } = {}) {
+export function showReward(reward, from = null, { quiet = false, fly = true } = {}) {
     if (!reward) return;
     const user = window.ABS_USER;
     if (user) {
@@ -465,14 +443,14 @@ export function showReward(reward, from = null, { quiet = false } = {}) {
         if (reward.progression) Object.assign(user, { level: reward.progression.level, xp: reward.progression.xp, xpToNext: reward.progression.xpToNext, lifetimeXp: reward.progression.lifetimeXp ?? user.lifetimeXp });
         if (reward.economy) user.economy = reward.economy;
         paintChip(user);
-        paintAccountStreak(reward.economy?.extreme, reward.action === 'extreme_diff' && reward.coins > 0);
+        paintAccountStreak(reward.economy?.extreme, fly && reward.action === 'extreme_diff' && reward.coins > 0);
     }
     const parts = [];
     if (reward.coins) parts.push(`<b class="c"><img src="${COIN}" alt="" width="18" height="18">+${reward.coins}</b>`);
     if (reward.xp) parts.push(`<b class="x">+${reward.xp} XP</b>`);
     if (parts.length) {
         if (!quiet) rewardPill(from, parts.join(''));
-        flyCoins(from, Math.min(8, Math.max(2, Math.ceil((reward.coins || 0) / 12))));
+        if (fly && reward.coins > 0) flyCoins(from);
     } else if (reward.capped) {
         toast('Daily BattlePoints limit reached for that. It still counts for quests.');
     }

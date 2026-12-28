@@ -17,7 +17,7 @@ require('./card-font');
 const LAND = '/images/games/extreme-diff/land.webp';
 const WATER = '/images/games/extreme-diff/water.webp';
 const LOGO = '/images/games/extreme-diff/logo.webp';
-const LEVEL = '/images/ui/level.svg';
+const LEVEL = require('../astro/src/lib/prize.mjs').PRIZE.level.full;
 const SHIELD = '/images/ui/icons/shield.svg';
 const artwork = [LAND, WATER, LOGO, LEVEL, SHIELD];
 
@@ -82,7 +82,7 @@ async function findPlayer(username) {
 async function drawPlayer(root, player, animal, day = null) {
     const file = (asset) => path.join(root, asset);
     const [scene, logo, badge, shield, fighter] = await Promise.all([
-        loadImage(file(animal?.sea ? WATER : LAND)), loadImage(file(LOGO)), loadSvg(file(LEVEL)), loadSvg(file(SHIELD)),
+        loadImage(file(animal?.sea ? WATER : LAND)), loadImage(file(LOGO)), loadImage(file(LEVEL)), loadSvg(file(SHIELD)),
         animal ? loadImage(file(animal.image)) : null
     ]);
     const canvas = createCanvas(1200, 630);

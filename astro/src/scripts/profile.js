@@ -37,7 +37,7 @@ function paintWho() {
     drawStage(root, { name, title, frame, animal, place, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
     if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
         if (player.vip) {
-            $('[data-p-name]').style.color = 'var(--gold, #f6c660)';
+            $('[data-p-name]').classList.add('prize-name');
             const badge = $('[data-p-title]');
             badge.hidden = false;
             badge.textContent = 'VIP #' + player.vipNumber + (title ? ' · ' + title : '');

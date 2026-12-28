@@ -1,3 +1,4 @@
+import { burst } from './load-effects.js';
 import { showLevel } from './levels.js';
 // What a finished animal bracket pays (components/AnimalBracket.astro), and a finished list of animals somebody could beat
 // (components/BeatAnimals.astro): the same for everybody, right or wrong. The first one of a day pays, and each only once. A signed-in
@@ -50,7 +51,8 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         $('[data-pay-xp]').textContent = `${count(xp)} XP`;
         const total = $('[data-pay-coins]');
         total.textContent = count(coins);
-        if (!first || still) return;
+        if (!first || still || document.hidden) return;
+        if (action === 'bracket' && coins) burst(root.querySelector('[data-line]'), total);
         if (!rows.length) {
             total.textContent = '0';
             await pause(250);
@@ -100,7 +102,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         }
         markSaved(games.map(({ id }) => id));
         player.economy = reward.economy;
-        if (reward[action]) showReward(reward, open ? $('[data-pay-coins]') : null, { quiet: open });
+        if (reward[action]) showReward(reward, open ? $('[data-pay-coins]') : null, { quiet: open, fly: !open || action !== 'bracket' });
         if (!open) return;
         week.show(player);
         if (!reward[action]) return later();

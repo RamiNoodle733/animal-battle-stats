@@ -1,3 +1,4 @@
+import { PRIZE } from '../lib/prize.mjs';
 // What a guest's picks on Versus and in a tournament are worth (components/KeepOffer.astro). They wait on this device (votes.js) and go to the account the
 // player makes (savePicks in site.js), where each one pays like any other, right or wrong. Once a visit, when a few have added up, the
 // offer to make that account stands in the place of the next question. Loaded with the first pick.
@@ -7,7 +8,7 @@ import { loginHere, rewardPill, wayIn } from './site.js';
 import { keptPicks, rememberVote, samePair } from './votes.js';
 
 const ENOUGH = 2; // picks that are worth an offer
-const COIN = '<img src="/images/ui/icons/coin.svg" alt="" width="16" height="16">';
+const COIN = `<img src="${PRIZE.coin.small}" alt="" width="16" height="16">`;
 const cards = (count) => (count === 1 ? 'a card' : `${count} cards`);
 
 // `box`: the offer (KeepOffer.astro), which knows what a pick pays. `onOffer(open)`: it comes up or goes away.
@@ -42,7 +43,7 @@ export function makeKeep({ box, onOffer }) {
         // BattlePoints that wait on this device.
         coins: () => (window.ABS_UNSURE ? 0 : worth().coins),
         // What a pick brought, over the place it was made at.
-        pill: (from) => rewardPill(from, `<b class="c"><img src="/images/ui/icons/coin.svg" alt="" width="18" height="18">+${pay.coins}</b><b class="x">+${pay.xp} XP</b>`),
+        pill: (from) => rewardPill(from, `<b class="c"><img src="${PRIZE.coin.small}" alt="" width="18" height="18">+${pay.coins}</b><b class="x">+${pay.xp} XP</b>`),
         // A guest's pick, the moment it is made. The same two animals again don't pay twice.
         add(a, b, pick) {
             const before = keptPicks();

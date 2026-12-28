@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import WeekPlace from './WeekPlace.astro';
 // Mystery Fighter (/mystery-fighter): an animal hides in the arena, you send others at it, and every fight tells something about it.
 // scripts/mystery-fighter.js runs it and lib/mystery.mjs has the rules. The arena and the box to type in are the daily fights': same
@@ -48,7 +49,7 @@ const { endless = false } = Astro.props;
                 <p class="xd-say" data-pay-part="say" role="status" hidden></p>
                 <div class="xd-sum" data-pay-part="sum" hidden>
                     <ol class="xd-adds" data-pay-lines></ol>
-                    <p class="xd-purse"><img src="/images/ui/icons/coin.svg" width="34" height="34" alt="" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
+                    <p class="xd-purse"><Icon name="coin" size={34} lazy /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
                 </div>
                 <p class="xd-level" data-pay-part="levels" hidden><b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
                 <div class="xd-join" data-pay-part="join" hidden>

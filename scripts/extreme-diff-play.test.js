@@ -793,7 +793,7 @@ test('signed in, an extra round goes to the account by its number, and the sixth
     assert.match(start, /^extra-4711-[a-f0-9]{24}$/);
     assert.deepEqual(bodies, [{ games: [], rounds: [{ round: 4711, picks, start }] }], 'no score is ever sent');
     assert.deepEqual([await text(page, '[data-pay-lines]'), await text(page, '[data-pay-coins]'), await text(page, '[data-pay-xp]')], ['50Extra round', '50', '40 XP']);
-    assert.match(await text(page, '[data-pay-part="levels"]'), /^Level 310 \/ 30 XP20 XP to level 4: the forest$/);
+    assert.match(await text(page, '[data-pay-part="levels"]'), /^3\s*Level 310 \/ 30 XP20 XP to level 4: the forest$/);
     assert.deepEqual((await keptRounds(page)).wait, []);
     assert.equal(await text(page, '[data-again]'), 'Play 7 more fights');
     await another(page, 7, 12);

@@ -88,6 +88,28 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 export function buzz(pattern) { if (enabled && !still.matches && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern); }
 
 export const sfx = {
+    grain() { noise({ duration: .014, volume: .16, from: 5200, type: 'highpass', q: .7, attack: .002 }); },
+    knock() {
+        thump({ from: 200, to: 95, duration: .06, volume: .3 });
+        noise({ duration: .03, volume: .16, from: 1500, q: 1, attack: .002 });
+    },
+    pebble() {
+        noise({ duration: .03, volume: .3, from: 4300, q: 3, attack: .002 });
+        noise({ duration: .02, volume: .2, from: 7000, type: 'highpass', q: .7, attack: .002 });
+    },
+    drop() {
+        noise({ duration: .035, volume: .2, from: 2700, q: 2.4, attack: .002 });
+        thump({ from: 260, to: 140, duration: .04, volume: .12 });
+    },
+    prizeHit() {
+        thump({ from: 170, to: 50, duration: .16, volume: .55 });
+        noise({ duration: .09, volume: .32, from: 1700, type: 'lowpass', q: 1, attack: .002 });
+    },
+    slam() {
+        thump({ from: 115, to: 30, duration: .5, volume: .95 });
+        noise({ duration: .3, volume: .55, from: 1000, type: 'lowpass', q: 1, to: 120, attack: .002 });
+        noise({ duration: .03, volume: .3, from: 4200, type: 'highpass', q: 1, attack: .002 });
+    },
     // hover: a tiny dry click, like a twig
     tick() {
         const now = performance.now();

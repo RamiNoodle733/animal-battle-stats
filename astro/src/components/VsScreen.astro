@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 // Who would win: two fighters, the tale of the tape (all six battle stats and the
 // key measurements side by side), and the fight. The odds stay hidden until the
 // player fights or asks for them, so calling the winner means something.
@@ -248,7 +249,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <div class="call" data-call data-state={open ? 'open' : 'off'}>
                 <div class="call-head">
                     <b>Who wins?</b>
-                    <span class="call-pay"><img src="/images/ui/icons/coin.svg" alt="" width="16" height="16" />+{coins} BP<span class="call-card"> and its card</span></span>
+                    <span class="call-pay"><Icon name="coin" size={16} lazy />+{coins} BP<span class="call-card"> and its card</span></span>
                     <span class="call-streak" data-call-streak hidden></span>
                 </div>
                 <div class="call-picks">

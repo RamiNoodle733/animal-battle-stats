@@ -862,8 +862,9 @@ async function handleLeaderboard(req, res) {
     if (more) users.pop();
 
     const honors = require('../lib/week-winner');
-    const winner = await honors.current();
-    const feature = !start && winner && await honors.feature(winner, getAuthUser(req)?.id);
+    // The table stands without last week's winner, too, when the list of animals can't be read right now.
+    const winner = await honors.current().catch(() => null);
+    const feature = !start && winner && await honors.feature(winner, getAuthUser(req)?.id).catch(() => null);
     const data = users.map((user, index) => {
         const rank = start + index + 1;
         if (weekly) return rankedRow(user, rank, user.week.xp, winner);

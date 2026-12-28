@@ -85,7 +85,7 @@ const names = [
     'leo11', 'kik_boxer', 'kickboxer12', 'telegram99', 'zoom_zoom', 'epic', 'steamroller22', 'ThomasTheTank1', 'twitterbird22', 'psn', 'scorpion99',
     'scar_12', 'disco22', 'tiktoker', 'tik_tac_toe', 'facebook', 'agent007', 'area51', 'route66', 'call_me_lion', 'YouTube chat', "Mr. Lee's class",
     '3rd grade science', 'Room 12', 'Period 3', 'Ms. Park 4th period', 'The makers', 'snapfinch22', '123456789', 'lion1234567', 'oh_snap', 'discord_mod',
-    'tiktok_fan'
+    'tiktok_fan', 'leo2012tiger2015', 'Lion2012Bear2013', 'xX_2010_Xx_2011', 'B0bTh3B34r2009', 'heron_b256307d08'
 ];
 const real = [
     'my snap is jenny07', 'snap: jenny07', 'add me on snap jenny07', 'my insta is its_jenny', 'ig its_jenny_x', 'whats ur snap',
@@ -103,6 +103,7 @@ test('whatever is unclear passes', () => {
     for (const line of talk) assert.equal(contactIn(line), null, line);
     for (const name of names) assert.equal(contactIn(name, { name: true }), null, name);
     for (const line of real) assert.ok(contactIn(line), line);
+    for (const name of ['leo3125550188', 'leo_312_555_0188', '5550188leo', 'leo5o55o188', 'leo5550188max']) assert.equal(contactIn(name, { name: true }), 'phone', name);
 });
 
 test('posts and ordinary game talk', () => {
@@ -114,7 +115,7 @@ test('posts and ordinary game talk', () => {
 });
 
 test('chosen names and every animal with and without a number', () => {
-    for (const name of ['snap_finch22', 'snapchatfinch22', 'insta.finch', 'dc: fin', 'fin@', 'fin555a0137', 'example.net']) {
+    for (const name of ['snap_finch22', 'snapchatfinch22', 'insta.finch', 'dc: fin', 'fin@', 'fin555_0137', 'example.net']) {
         assert.ok(contactIn(name, { name: true }), name);
     }
     const animals = [...listAnimals().map(a => a.name), ...require('../data/known-animals.json'),

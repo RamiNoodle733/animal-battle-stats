@@ -11,6 +11,7 @@ if (!/^mongodb:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/[\w-]+-test(?:\?replicaS
     process.exit(1);
 }
 const fresh = () => randomBytes(8).toString('hex');
+const letters = (n) => randomBytes(n).toString('hex').replace(/./g, (c) => 'bcdfghjkmnpqrtvw'[parseInt(c, 16)]); // digits could look like a phone number
 process.env.MONGODB_URI = uri;
 process.env.JWT_SECRET = fresh() + fresh();
 for (const provider of ['GOOGLE', 'GITHUB', 'ROBLOX']) {
@@ -92,11 +93,11 @@ async function run() {
     process.env.SITE_ORIGIN = process.env.APP_URL = origin;
     const other = await signIn('google');
     await signIn('github');
-    await signIn('roblox', 'Fox' + providerId());
+    await signIn('roblox', 'FoxTrot' + randomInt(10, 99));
     await signIn('roblox', 'trainer_8765');
     step = 'password signup';
     const password = fresh();
-    const signup = await call('auth?action=signup', '', { username: 'Rift' + providerId(), password });
+    const signup = await call('auth?action=signup', '', { username: 'Rift' + letters(4), password });
     assert.equal(signup.status, 201);
     const { data: { user } } = await signup.json();
     assert.equal(user.needsPublicName, false);
@@ -158,14 +159,14 @@ async function run() {
     assert.equal((await call('auth?action=profile', other, { username: shown }, 'PUT')).status, 400);
     await User.collection.updateOne({ _id: id }, { $set: { profileAnimal: 'Snow Leopard' } });
     visible(await ask('auth?action=user&username=' + shown), 'SnowLeopard' + digits);
-    const chosen = 'Peak' + providerId() + providerId().slice(0, 7);
+    const chosen = 'Peak' + letters(8);
     assert.equal(chosen.length, 20);
     assert.equal(await check(chosen, session), true);
     const choice = { firstChoice: true, username: chosen, displayName: chosen };
     const again = await ask('auth?action=profile', session, choice, 'PUT');
     assert.equal(again.user.usernameChangesRemaining, 3);
     assert.equal(again.user.needsPublicName, false);
-    assert.equal((await call('auth?action=profile', session, { ...choice, username: 'Peak' + fresh() }, 'PUT')).status, 409);
+    assert.equal((await call('auth?action=profile', session, { ...choice, username: 'Peak' + letters(8) }, 'PUT')).status, 409);
     assert.equal((await read()).startedAs, old);
     assert.equal(await check(chosen.toLowerCase(), other), false);
     for (const name of [old, shown, chosen.toLowerCase()]) {
@@ -186,12 +187,12 @@ async function run() {
     const newcomer = await signIn('google');
     const { user: start } = await ask('auth?action=me', newcomer);
     assert.equal((await view(start.username)).person.id, start.id);
-    const firstPick = 'Dune' + providerId();
+    const firstPick = 'Dune' + letters(5);
     await ask('auth?action=profile', newcomer, { firstChoice: true, username: firstPick }, 'PUT');
     assert.equal((await view(start.username)).person.username, firstPick);
-    const later = 'Moss' + providerId();
+    const later = 'Moss' + letters(5);
     await ask('auth?action=profile', newcomer, { username: later }, 'PUT');
-    const admin = 'Reef' + providerId();
+    const admin = 'Reef' + letters(5);
     assert.equal((await view(firstPick)).person.username, later);
     await ask('auth?action=admin', session, { op: 'rename', userId: start.id, username: admin });
     // Somebody else takes the first name, and an old event knows only a name.

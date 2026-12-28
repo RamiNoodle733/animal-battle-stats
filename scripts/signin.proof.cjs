@@ -9,6 +9,7 @@ if (!/^mongodb:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/[\w-]+-test(?:\?replicaS
     throw new Error('Provide a local replica set database ending in -test.');
 }
 const fresh = () => randomBytes(8).toString('hex');
+const letters = (n) => randomBytes(n).toString('hex').replace(/./g, (c) => 'bcdfghjkmnpqrtvw'[parseInt(c, 16)]); // digits could look like a phone number
 process.env.MONGODB_URI = uri;
 process.env.JWT_SECRET = fresh() + fresh();
 process.env.GOOGLE_CLIENT_ID = fresh();
@@ -51,7 +52,7 @@ async function run() {
     for (const model of [User, Claim, Game]) await model.init();
     assert.equal(await User.countDocuments(), 0, 'Use an empty test database.');
     const password = fresh();
-    const base = () => ({ username: 'R' + fresh(), email: fresh() + '@no-email.invalid' });
+    const base = () => ({ username: 'R' + letters(6), email: fresh() + '@no-email.invalid' });
     const old = await User.create({ ...base(), password, lifetimeXp: 5, xp: 5, battlePoints: 40 });
     step = 'first button';
     sub = fresh();

@@ -5,7 +5,6 @@ import HoloCard from '../components/HoloCard.astro';
 import AnimalImage from '../components/AnimalImage.astro';
 import MoreToDo from '../components/MoreToDo.astro';
 import RobloxMark from '../components/RobloxMark.astro';
-import RobloxMatchup from '../components/RobloxMatchup.astro';
 import HomeGames from '../components/HomeGames.astro';
 import DailyGame from '../components/DailyGame.astro';
 import LiveNow from '../components/LiveNow.astro';
@@ -13,7 +12,7 @@ import midAward from '../../../data/most-mid.json';
 import { stamped } from '../lib/games.js';
 import { animals, getAnimal, researchedCount, sourceCount } from '../lib/catalog.js';
 import { PAIRS } from '../lib/matchups.js';
-import { TODAY, todaysPair, ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
+import { TODAY, todaysPair } from '../lib/roblox-matchups.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { FIVE, TILE } from '../lib/five.mjs';
@@ -167,7 +166,6 @@ const jsonLd = [
                         <span>or</span>
                         <a class="btn btn-gold" href={`${today.href}#${today.b.slug}`} data-daily-side="b">{today.b.name}</a>
                     </div>
-                    {ROBLOX_MATCHUPS.live && <div class="daily-rbx"><RobloxMatchup a={today.a} b={today.b} /></div>}
                 </div>
                 <a class="tile panel hot mid" href="/most-mid">
                     <span class="tile-k"><Icon name="medal" size={16} />Most mid animal of {midAward.year}</span>
@@ -195,8 +193,7 @@ const jsonLd = [
     import { measure } from '../scripts/analytics.js';
     import { startWeekHome } from '../scripts/watch-week.js';
     import { mirrorArt } from '../../../lib/challenge.mjs';
-    import { setRobloxButton } from '../scripts/roblox-matchup.js';
-    import { matchupUrl, pairForDay, pairHref } from '../lib/matchup-link.js';
+    import { pairForDay, pairHref } from '../lib/matchup-link.js';
 
     startWeekHome(visitor, waitingSaved, measure);
 
@@ -325,13 +322,6 @@ const jsonLd = [
                 pick.textContent = animal.n;
             }
             daily.querySelector('[data-daily-title]').textContent = `${a.n} vs ${b.n}`;
-            const button = daily.querySelector('[data-rbx-play]');
-            if (button) {
-                // (the famous pairs are the game's own, so both animals are in it)
-                const game = { place: today.place, most: today.most, ids: new Set([a.s, b.s]) };
-                button.dataset.pair = `${a.s}~${b.s}`;
-                setRobloxButton(button, matchupUrl(game, a.s, b.s), a.n);
-            }
         }
     });
 </script>
@@ -429,13 +419,10 @@ const jsonLd = [
     .tile-k { display: flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan-2); }
     .tile strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
     .tile small { font-size: 0.78rem; color: var(--text-2); }
-    /* TODAY'S MATCHUP: the two in the arena, one tap on a name picks it and starts the fight; PLAY THIS MATCHUP IN ROBLOX
-       sits at the tile's foot. */
+    /* One tap on a name picks it and starts the fight. */
     .daily-go { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: inherit; }
     .daily-pick { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; color: var(--text-2); font-size: 0.8rem; font-weight: 700; }
     .daily-pick .btn { min-width: 0; min-height: 44px; padding: 0 8px; line-height: 1; text-align: center; white-space: normal; }
-    .daily-rbx { display: flex; margin-top: auto; }
-    .daily-rbx :global(.rbx-play) { min-height: 46px; padding: 4px 12px; white-space: normal; }
     .daily-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
     .dart { height: 64px; display: grid; place-items: center; container-type: size; }
     .daily-row :global(img) { --fit: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }

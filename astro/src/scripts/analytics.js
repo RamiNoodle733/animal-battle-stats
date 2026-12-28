@@ -16,6 +16,7 @@ export function measure(name, parameters = {}) {
 document.addEventListener('click', (event) => {
     const link = event.target.closest?.('a[href]');
     if (!link) return;
+    if (link.matches('[data-vs-band]')) measure('vs_band');
     let url;
     try { url = new URL(link.href); } catch { return; }
     const socials = { 'youtube.com': 'youtube', 'www.youtube.com': 'youtube', 'www.tiktok.com': 'tiktok', 'www.instagram.com': 'instagram', 'www.facebook.com': 'facebook', 'x.com': 'x', 'www.linkedin.com': 'linkedin', 'discord.gg': 'discord', 'www.reddit.com': 'reddit', 'github.com': 'github' };
@@ -23,8 +24,7 @@ document.addEventListener('click', (event) => {
     if (url.hostname === 'www.roblox.com' && url.pathname.startsWith('/games/')) {
         // Count the click once. This cannot tell us whether the player joined Roblox.
         const { robloxPlace, robloxGame } = link.dataset || {};
-        const entry = robloxPlace || (link.matches('.result-quiz') ? 'result_quiz' : link.matches('[data-rbx-play]') ? 'matchup' : 'other');
-        measure('roblox_play_click', { page_path: pagePath, entry_point: entry, ...(robloxGame && { game: robloxGame }) });
+        measure('roblox_play_click', { page_path: pagePath, entry_point: robloxPlace || 'other', ...(robloxGame && { game: robloxGame }) });
     }
     if (url.origin === location.origin && ['/roblox', '/roblox-games'].includes(url.pathname)) measure('roblox_interest', { page_path: pagePath, entry_point: link.dataset.robloxPlace || 'other' });
     if (url.origin === location.origin && link.dataset.discovery === 'collection' && /^[a-z0-9-]{1,80}$/.test(link.dataset.animalSlug || '')) {

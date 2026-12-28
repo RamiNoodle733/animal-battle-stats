@@ -1018,14 +1018,6 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
 
 .faq details { border-bottom: 1px solid var(--line); }
 
-/* An animal's role in an ABS Originals show (animal pages). */
-.stars-in { --show: var(--orange); display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; color: inherit; text-decoration: none; background: linear-gradient(90deg, color-mix(in srgb, var(--show) 18%, transparent), rgba(9, 10, 12, 0.4)); border: 1px solid color-mix(in srgb, var(--show) 55%, transparent); transition: filter 0.15s, transform 0.15s var(--ease); }
-.stars-in:hover { filter: brightness(1.15); transform: translateY(-1px); }
-.stars-in img { flex: none; width: 120px; height: auto; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6)); }
-.stars-in > span { display: grid; gap: 1px; min-width: 0; }
-.stars-in small { font-size: 0.66rem; font-weight: 850; letter-spacing: 0.16em; text-transform: uppercase; color: color-mix(in srgb, var(--show) 70%, #fff); }
-.stars-in b { font-size: 0.98rem; }
-.stars-in span span { font-size: 0.8rem; color: var(--text-2); }
 .faq summary { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; font-weight: 750; font-size: 0.92rem; cursor: pointer; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: "+"; font-family: var(--font-display); font-size: 1.3rem; line-height: 1; color: var(--cyan); }
@@ -1271,9 +1263,6 @@ dialog:popover-open::before { content: ''; position: fixed; inset: 0; z-index: -
     .look-frame { animation: none !important; }
     .rw-badge { animation: none; }
 }
-/* An animal page's "In the Roblox game" strip (stats/[slug].astro), styled like .stars-in. */
-.stars-in.in-game .in-game-mark { flex: none; display: grid; place-items: center; width: 52px; height: 52px; color: #fff; background: linear-gradient(160deg, #3a3d44, #0d0e10); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; }
-
 /* An iPhone zooms in when a field with letters under 16px is tapped, and the right side of the page with its button is cut off. */
 @supports (-webkit-touch-callout: none) {
     .fld input, .cm-compose textarea, .count input, .db-sort select, .ev-select, .field { font-size: 16px !important; }

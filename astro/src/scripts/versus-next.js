@@ -6,7 +6,7 @@ import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import names from '../../../data/known-animals.json';
 import facing from '../../../data/art-facing.json';
-import { arenaOf, askAbout, three } from '../lib/barely.mjs';
+import { arenaOf, askAbout, bandFor, three } from '../lib/barely.mjs';
 import { ROUNDS, canFight, dayNumber, deal, warmUp } from '../lib/extreme-diff.mjs';
 import { finished, knowsIt, savedGame } from '../lib/extreme-diff-day.mjs';
 import { toModel } from './fighter.js';
@@ -15,6 +15,8 @@ import { artVars, escapeHtml as esc } from './site.js';
 const engine = engineModule || globalThis.ABSBattleEngine;
 const known = new Set(names);
 let models = null;
+
+export const matchupBand = (a, b) => bandFor([a, b], pools, dayNumber(Date.now()));
 
 // { slug, arena, picks } for the first of them that can be asked about today, or null.
 function question(animals, watched, today) {
@@ -55,7 +57,8 @@ export function paintNext(link, box, animals, watched = []) {
         return;
     }
     const here = savedGame(today);
-    const fought = finished(here) ? 0 : here?.picks.length || 0;
+    if (finished(here)) return; // Keep the general invitation once the day's fights are over.
+    const fought = here?.picks.length || 0;
     const { slug, arena } = deal(today, pools)[fought];
     const animal = animals.get(slug);
     if (!animal) return;

@@ -12,17 +12,15 @@ import KeepOffer from './KeepOffer.astro';
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import MoreToDo from './MoreToDo.astro';
-import RobloxMatchup from './RobloxMatchup.astro';
 import LiveNow from './LiveNow.astro';
 import WhoBarely from './WhoBarely.astro';
-import { barely } from '../lib/barely.js';
-import { getGame, stamped } from '../lib/games.js';
+import { barely, matchupBand, midnight } from '../lib/barely.js';
+import { stamped } from '../lib/games.js';
 import { STATS, BIOMES, fmtScore, fmtWeight, fmtSpeed, fmtBite } from '../lib/catalog.js';
 import { matchupFacts } from '../lib/matchup-units.mjs';
 import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
 import { inShort } from '../lib/tale.mjs';
 import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
-import { ROBLOX_MATCHUPS, robloxMatchupUrl } from '../lib/roblox-matchups.js';
 import { mathHtml } from '../scripts/fighter.js';
 import { mirrorArt } from '../../../lib/challenge.mjs';
 import economy from '../../../lib/economy.js';
@@ -31,12 +29,7 @@ const { coins } = economy.ACTIONS.matchup_call;
 
 // followed: the page puts a section of its own under the fight screen (the list of all matchups on /compare).
 const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null, followed = false } = Astro.props;
-// PLAY THIS MATCHUP IN ROBLOX, under the console (a row of its own on phones). Not on the Human's pages: the game has
-// animals only.
-const roblox = ROBLOX_MATCHUPS.live && !a.human && !b.human;
-// The quiz starts its own rounds. Only RobloxMatchup can launch a specific pair.
-const quiz = getGame('who-would-win-animal-quiz');
-const quizUrl = quiz?.status === 'live' && quiz.playUrl;
+const band = matchupBand(a, b);
 // Behind the way into Extreme Diff, like the card on the home page.
 const arena = `--arena:url(${stamped('/images/games/extreme-diff/land-800.webp')})`;
 const ring = `${arena};--water:url(${stamped('/images/games/extreme-diff/water-800.webp')})`;
@@ -112,7 +105,7 @@ const classics = PAIRS.filter((pair) => pair.classic).slice(0, 30);
 const SEG = Array.from({ length: 10 }, (_, index) => index);
 ---
 
-<div class:list={['vs is-sealed', { 'with-rbx': roblox, 'no-rbx': roblox && !robloxMatchupUrl(a.slug, b.slug), 'has-more': hasMore }]} data-vs data-a={a.slug} data-b={b.slug}>
+<div class:list={['vs is-sealed', { 'has-more': hasMore }]} data-vs data-a={a.slug} data-b={b.slug}>
     {/* The arena a phone fights in (.in-ring below). */}
     <div class="ring" style={ring} aria-hidden="true"></div>
     {[['a', a], ['b', b]].map(([side, animal]) => (
@@ -238,7 +231,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <button class="rehide-btn" type="button" data-hide-chance>Hide</button>
         </div>
 
-        <div class:list={['c-actions', { 'with-quiz': quizUrl }]}>
+        <div class="c-actions">
             <div class="friend-picks" data-friend-round hidden>
                 <button type="button" class="call-pick pa" data-friend-side="a"></button>
                 <button type="button" class="call-pick pb" data-friend-side="b"></button>
@@ -262,19 +255,11 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 <button class="btn next-btn" type="button" data-pick-next hidden>Next matchup</button>
             </div>
             <KeepOffer next="Next matchup" />
-            {/* What comes after a fight: somebody new is asked who barely beats the winner, everybody else goes on to
-                today's Extreme Diff until it is played, then to the quiz (scripts/versus-next.js). */}
             <div class="wb wb-vs" style={arena} data-next-three hidden></div>
             <a class="btn result-next result-daily" href="/extreme-diff" style={arena} data-next-daily>
                 <img width="128" height="128" alt="" hidden />
                 <span><b>Your turn</b><small>Name an animal that barely wins</small></span>
             </a>
-            {quizUrl && (
-                <a class="btn result-next result-quiz" href={quizUrl} target="_blank" rel="noopener noreferrer" title={quiz.name}>
-                    {quiz.icon && <img src={quiz.icon.src} srcset={quiz.icon.srcset} sizes="32px" width="32" height="32" alt="" loading="lazy" />}
-                    <span>Play Animal Quiz<small>7 rounds on Roblox</small></span>
-                </a>
-            )}
             <button class="btn send-btn" type="button" aria-live="polite" data-send hidden><UiIcon name="share" size={18} /><span>Ask a friend</span></button>
             <button class="btn btn-gold fight-btn" type="button" data-fight data-early><UiIcon name="vs" size={20} class="fight-icon" /><span class="fight-say">Fight</span><span class="ff"><UiIcon name="fast" size={16} /><span class="ff-slow">Hold to speed up</span><span class="ff-fast">{'4× speed'}</span></span></button>
             <button class="btn btn-gold friend-next" type="button" data-friend-next hidden>Next matchup</button>
@@ -282,7 +267,23 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <div class="announcer" data-announcer aria-live="assertive"></div>
         </div>
     </section>
-    {roblox && <div class="vs-rbx"><RobloxMatchup a={a} b={b} /><LiveNow look="button" /></div>}
+    <div class="vs-band">
+        <a class="btn band-play" href={band.href} data-vs-band>
+            <UiIcon name="attack" size={22} />
+            <span><b>{band.ask}</b><small>Play Extreme Diff</small></span>
+        </a>
+        {band.hide && (
+            <script is:inline define:vars={{ midnight, hide: band.hide }}>
+                const link = document.currentScript.previousElementSibling;
+                const day = Math.floor((Date.now() - midnight) / 86400000);
+                if (hide.includes(day)) {
+                    link.href = '/extreme-diff';
+                    link.querySelector('b').textContent = 'Name an animal that barely wins';
+                }
+            </script>
+        )}
+        <LiveNow look="button" />
+    </div>
 
     <dialog class="picker" data-picker aria-labelledby="picker-title">
         <div class="pk-head">
@@ -347,8 +348,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         min-height: 0;
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(380px, 460px) minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr);
-        gap: 14px;
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 8px 14px;
         max-width: 1560px;
         margin: 0 auto;
     }
@@ -361,24 +362,22 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         background: radial-gradient(120% 90% at 50% 60%, transparent 55%, rgba(0, 0, 0, 0.55)), url("/images/ui/stage.webp") center 62% / cover no-repeat;
         pointer-events: none;
     }
-    .side-a { grid-column: 1; grid-row: 1; }
+    .side-a { grid-column: 1; grid-row: 1 / -1; }
     .console { grid-column: 2; grid-row: 1; }
-    .side-b { grid-column: 3; grid-row: 1; }
-    /* PLAY THIS MATCHUP IN ROBLOX: a band of its own under the console, in line with the fighters' feet. Its room is
-       always kept (hidden, not removed, when the game lacks an animal), so the console never jumps. */
-    .vs.with-rbx { grid-template-rows: minmax(0, 1fr) auto; }
-    .vs.with-rbx .side-a, .vs.with-rbx .side-b { grid-row: 1 / -1; }
-    .vs-rbx { grid-column: 2; grid-row: 2; min-width: 0; display: flex; }
-    /* While our own stream is on, its button stands here, as tall as the one it stands for. */
-    .vs-rbx :global(.is-button) { min-height: 50px; }
-    :global(.is-live-now) .vs-rbx :global(.rbx-play) { display: none; }
-    /* The band takes about 54px from the console, so the tape's rows sit a little closer to keep the whole tape in view
-       (measured from 1280x720 to 1920x1080; the short-window rule below closes them further). */
+    .side-b { grid-column: 3; grid-row: 1 / -1; }
+    .vs-band { grid-column: 2; grid-row: 2; min-width: 0; display: flex; }
+    .band-play { width: 100%; padding: 0 8px; white-space: normal; letter-spacing: .015em; }
+    .band-play :global(.ui-icon) { flex: none; color: var(--gold); }
+    .band-play span { display: grid; min-width: 0; text-align: left; gap: 1px; }
+    .band-play b { font-size: clamp(.9rem, 4vw, .975rem); font-weight: 900; line-height: 1; text-wrap: balance; }
+    .band-play small { font: 700 .7rem/1 var(--font-body); text-transform: none; color: var(--gold-2); }
+    .band-play, .vs-band :global(.is-button) { min-height: 50px; }
+    :global(.is-live-now) .band-play, :global(html:not(.is-live-now)) .vs.has-fought .vs-band { display: none; }
     @media (min-width: 901px) {
-        .vs.with-rbx { row-gap: 8px; }
-        .vs-rbx :global(.rbx-play), .vs-rbx :global(.is-button) { min-height: 46px; }
-        .vs.with-rbx .tape { gap: clamp(4px, 0.8vh, 10px); }
-        .vs.with-rbx .c-pane[data-cpane="tape"] { justify-content: safe center; }
+        .band-play, .vs-band :global(.is-button) { min-height: 46px; }
+        :global(html:not(.is-live-now)) .vs.has-fought { grid-template-rows: minmax(0, 1fr); }
+        .vs .tape { gap: clamp(4px, 0.8vh, 10px); }
+        .vs .c-pane[data-cpane="tape"] { justify-content: safe center; }
     }
 
     /* ---------------------------------------------------------------- fighters */
@@ -731,9 +730,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     @media (max-height: 820px) and (min-width: 901px) {
         .vs-head { padding: 8px 14px 0; }
         .c-pane { padding: 6px 12px 4px; }
-        .tape { gap: 4px; }
-        .vs.with-rbx .tape { gap: 2px; }
-        .vs-rbx :global(.rbx-play), .vs-rbx :global(.is-button) { min-height: 44px; }
+        .vs .tape { gap: 2px; }
+        .band-play, .vs-band :global(.is-button) { min-height: 44px; }
+        .band-play b { font-size: .9rem; }
         .t-row b { font-size: 1.1rem; }
         .t-row.fact { font-size: 0.8rem; }
         .call-note { display: none; }
@@ -749,15 +748,13 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     @media (max-width: 900px) {
         /* One screen on phones: the two fighters side by side on top, the whole
            tape below them, the call and the Fight button at the foot. */
-        .vs { height: auto; min-height: 100%; grid-template-columns: 1fr 1fr; grid-template-rows: clamp(150px, 25vh, 250px) auto; gap: 8px; }
-        .side-a { grid-column: 1; grid-row: 1; }
-        .side-b { grid-column: 2; grid-row: 1; }
-        .console { grid-column: 1 / -1; grid-row: 2; }
-        /* Phones: PLAY THIS MATCHUP IN ROBLOX right under the two animals, above the stats. */
-        .vs.with-rbx { grid-template-rows: clamp(150px, 25vh, 250px) auto auto; }
-        .vs.with-rbx .side-a, .vs.with-rbx .side-b { grid-row: 1; }
-        .vs-rbx { grid-column: 1 / -1; grid-row: 2; }
-        .vs.with-rbx .console { grid-row: 3; }
+        .vs { --row: clamp(150px, 25vh, 250px); height: auto; min-height: 100%; grid-template-columns: 1fr 1fr; grid-template-rows: var(--row) auto auto; gap: 8px; }
+        .side-a, .side-b { grid-row: 1; }
+        .side-b { grid-column: 2; }
+        .vs-band { grid-column: 1 / -1; grid-row: 2; }
+        .console { grid-column: 1 / -1; grid-row: 3; }
+        :global(html:not(.is-live-now)) .vs.has-fought { --under: 158px; grid-template-rows: var(--row) auto; }
+        :global(html:not(.is-live-now)) .vs.has-fought .console { grid-row: 2; }
         .fighter { gap: 4px; }
         .f-head { gap: 6px; }
         .f-head .tier-badge { width: 24px; height: 29px; }
@@ -881,8 +878,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     }
     /* Tall tablets in portrait: bigger fighters, so the stage is not half empty. */
     @media (max-width: 900px) and (min-height: 960px) {
-        .vs { grid-template-rows: clamp(250px, 34vh, 420px) auto; }
-        .vs.with-rbx { grid-template-rows: clamp(250px, 34vh, 420px) auto auto; }
+        .vs { --row: clamp(250px, 34vh, 420px); }
         .f-name { font-size: 1.5rem; }
         .t-row b { font-size: 1.3rem; }
         .t-row .sbar { height: 14px; }
@@ -890,8 +886,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .tape { gap: 12px; }
     }
     @media (max-width: 900px) and (max-height: 700px) {
-        .vs { grid-template-rows: clamp(120px, 22vh, 180px) auto; }
-        .vs.with-rbx { grid-template-rows: clamp(120px, 22vh, 180px) auto auto; }
+        .vs { --row: clamp(120px, 22vh, 180px); }
     }
 
     /* Phones and upright tablets: the arena lies behind the two from the header down, and they stand in it big. Before the fight
@@ -908,37 +903,27 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .vs {
             --page: 88vh;
             --edge: clamp(8px, 1.4vw, 18px); /* what the page leaves free around the screen */
-            --under: 158px; /* the question, and the first line of the stats */
+            --under: 216px; /* the band, the question and the first line of the stats */
             --first: clamp(150px, calc(var(--page) - var(--hud-h) - var(--dock-h) - var(--under)), calc(var(--page) * .54));
             --then: clamp(120px, calc(var(--page) - var(--hud-h) - var(--dock-h) - var(--under) - 180px), calc(var(--page) * .46));
-            grid-template-rows: var(--first) auto;
+            --row: var(--first);
         }
-        .vs.with-rbx { --under: 216px; grid-template-rows: var(--first) auto auto; }
-        .vs.has-fought { grid-template-rows: var(--then) auto; }
-        .vs.with-rbx.has-fought { grid-template-rows: var(--then) auto auto; }
-        /* A fight the Roblox game can't play (a crowd, the Human): the arena takes the room of its button, and the rest stays put. */
-        .vs.no-rbx { grid-template-rows: calc(var(--first) + 50px) auto auto; }
-        .vs.no-rbx.has-fought { grid-template-rows: calc(var(--then) + 50px) auto auto; }
-        .vs.no-rbx .vs-rbx { display: none; }
-        .ring, .f-stage { --more: 0px; }
-        .vs.no-rbx .ring, .vs.no-rbx .f-stage { --more: 50px; }
+        .vs.has-fought { --row: var(--then); }
         .ring {
-            --room: calc(var(--first) + var(--more) + 4px);
+            --room: calc(var(--row) + 4px);
             position: absolute; z-index: 0; inset: calc(-1 * var(--edge)) calc(-1 * var(--edge)) auto; height: calc(var(--room) + var(--edge)); display: block;
             background: linear-gradient(180deg, rgba(8, 6, 4, .86), rgba(8, 6, 4, .1) 34%, transparent 72%, rgba(8, 6, 4, .7)), var(--arena) 50% 100% / auto 185%, #1a120b;
             transition: height .35s var(--ease);
         }
-        .vs.has-fought .ring { --room: calc(var(--then) + var(--more) + 4px); }
         .vs.in-water .ring { background-image: linear-gradient(180deg, rgba(3, 10, 14, .8), transparent 34%, transparent 72%, rgba(3, 10, 14, .6)), var(--water); }
         .f-head, .hp, .f-foot { position: relative; z-index: 3; }
         .count { background: rgba(14, 10, 7, .82); }
         .f-stage {
-            --room: calc(var(--first) + var(--more)); --rest: calc(var(--room) - 36px); --fight: calc(var(--ring, 0px) - 40px); --aside: 0px; --size: .9;
+            --room: var(--row); --rest: calc(var(--room) - 36px); --fight: calc(var(--ring, 0px) - 40px); --aside: 0px; --size: .9;
             position: absolute; z-index: 2; left: 0; top: calc(34px + (var(--room) - 70px) * .46); width: min(66vw, 460px); height: calc((var(--room) - 70px) * .54);
             padding: 0; transform-origin: 50% 100%;
         }
         .side-b .f-stage { --rest: calc((var(--room) - 70px) * .54 + 34px); --fight: calc((var(--ring, 0px) - 104px) * .54 + 44px); z-index: 1; left: auto; right: 0; top: 34px; }
-        .vs.has-fought .f-stage { --room: calc(var(--then) + var(--more)); }
         .f-platform { left: 8%; right: 8%; bottom: -5%; height: 16%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); transform: none; }
         /* What a friend asks comes before the names of the tabs, so it is seen. */
         .vs.friend-round .challenge-note { order: -1; }
@@ -974,7 +959,6 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
        .daily-new (scripts/site.js): today's Extreme Diff is still to play. */
     .result-next { display: none; min-width: 0; padding: 0 4px; gap: 6px; line-height: 1.05; letter-spacing: .03em; }
     .result-next small { display: block; margin-top: 2px; font: 700 .69rem/1.1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--gold-2); }
-    .result-quiz img { width: 32px; height: 32px; margin: 0; border-radius: 5px; }
     .result-daily {
         justify-content: flex-start; padding: 3px 8px 3px 5px; white-space: normal; text-shadow: 0 1px 4px #000;
         background: radial-gradient(44px 30px at 33px 66%, rgba(255, 205, 110, .5), transparent), linear-gradient(90deg, rgba(12, 8, 5, .2), rgba(12, 8, 5, .86) 40%), var(--arena) 50% 82% / cover;
@@ -992,22 +976,21 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-foot[data-reading] .wb-vs:not([hidden]) { display: none; }
     /* Written out one by one: with :is() here every tap on Fight would restyle the whole screen. */
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .wb-vs, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-foot:not([data-now="seen"]) .has-three > .fight-btn { grid-column: 1 / -1; }
-    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-daily, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-quiz { display: none; }
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-daily { display: none; }
     /* The same fight again is the smaller offer now. */
     :global(.daily-new) .vs.has-fought:not(.is-sealed, .is-fighting) .has-three > .fight-btn { --plate: var(--plate-steel); --fg: #fff; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
     :global(.vs-under) { max-width: 1560px; margin: 14px auto 0; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting):has(.has-three) ~ :global(.vs-under) { display: none; }
     @keyframes up-next { from { opacity: 0; transform: translateY(45%) scale(.6); } }
-    .vs:not(.is-sealed, .is-fighting) .result-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-daily { display: inline-flex; }
-    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-quiz { display: none; }
-    .vs:not(.is-sealed, .is-fighting) .with-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-actions { grid-template-columns: minmax(0, 1fr) 40%; }
-    .vs:not(.is-sealed, .is-fighting) .with-quiz .friend-picks, .vs:not(.is-sealed, .is-fighting) .with-quiz .call, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .friend-picks, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .call { grid-column: 1 / -1; }
+    .vs:not(.is-sealed, .is-fighting) .result-daily { display: inline-flex; }
+    .vs:not(.is-sealed, .is-fighting) .c-actions { grid-template-columns: minmax(0, 1fr) 40%; }
+    .vs:not(.is-sealed, .is-fighting) .friend-picks, .vs:not(.is-sealed, .is-fighting) .call { grid-column: 1 / -1; }
     /* Once it is over, the last row is for a friend and the same fight again. After a friend's own round it is for that and the next one. */
     .send-btn, .friend-next { min-height: 44px; padding: 0 6px; font-size: 1.1rem; white-space: nowrap; }
     .c-foot[data-now="told"] .c-actions.c-actions, .c-foot[data-now="seen"] .c-actions.c-actions, .c-foot[data-now="answered"] .c-actions.c-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .c-foot[data-now="told"] .result-next, .c-foot[data-now="seen"] .result-next, .c-foot[data-now="answered"] .result-next, .c-foot[data-now="answered"] .friend-picks { grid-column: 1 / -1; }
     .c-foot[data-now="told"] .fight-btn, .c-foot[data-now="seen"] .fight-btn, .c-foot[data-now="answered"] .fight-btn { --plate: var(--plate-steel); --fg: #fff; grid-column: auto !important; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
-    .vs:not(.is-sealed, .is-fighting) .with-quiz .fight-btn, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .fight-btn { grid-column: auto; padding-inline: 4px; }
+    .vs:not(.is-sealed, .is-fighting) .fight-btn { grid-column: auto; padding-inline: 4px; }
     @media (max-width: 380px) {
         .vs:not(.is-sealed, .is-fighting) .fight-btn, .send-btn, .friend-next { gap: 4px; font-size: .96rem; }
         .result-daily img { width: 44px; }

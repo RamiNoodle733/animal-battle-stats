@@ -26,12 +26,22 @@ async function observe({ hostname = 'animalbattlestats.com', webdriver = false }
     return { click, counted, measure: page.measure };
 }
 
-test('Roblox click sources stay distinct and send no match choices or launch data', async () => {
-    const { click } = await observe();
-    for (const [selector, entry] of [['.result-quiz', 'result_quiz'], ['[data-rbx-play]', 'matchup'], ['other', 'other']]) {
-        assert.deepEqual(click(selector), [['event', 'roblox_play_click', { page_path: '/compare', entry_point: entry }]]);
+test('a band tap counts once per page, separately from the Extreme Diff round', async () => {
+    const href = 'https://animalbattlestats.com/extreme-diff';
+    for (let view = 0; view < 2; view++) {
+        const { click, counted, measure } = await observe();
+        assert.deepEqual(click('other', href), []);
+        assert.deepEqual(click('[data-vs-band]', href + '#siberian-tiger'), [['event', 'vs_band', {}]]);
+        assert.deepEqual(click('[data-vs-band]', href), []);
+        measure('puzzle_start', { mode: 'daily' });
+        assert.deepEqual(counted, [['/api/tally', 'vs_band'], ['/api/tally', 'puzzle_start']]);
     }
-    assert.deepEqual(click('.result-quiz', 'https://example.org/games/start'), []);
+});
+
+test('older Roblox links send no match choices or launch data', async () => {
+    const { click } = await observe();
+    assert.deepEqual(click('other'), [['event', 'roblox_play_click', { page_path: '/compare', entry_point: 'other' }]]);
+    assert.deepEqual(click('other', 'https://example.org/games/start'), []);
 });
 
 test('a tap on one of the five says which game and where it stood, and our own counter hears both', async () => {
@@ -39,7 +49,7 @@ test('a tap on one of the five says which game and where it stood, and our own c
     const place = (robloxPlace, robloxGame) => ({ robloxPlace, robloxGame });
     assert.deepEqual(click('', 'https://www.roblox.com/games/133772144387693', place('round', 'filthy')), [['event', 'roblox_play_click', { page_path: '/compare', entry_point: 'round', game: 'filthy' }]]);
     assert.deepEqual(click('', 'https://animalbattlestats.com/roblox-games', place('top')), [['event', 'roblox_interest', { page_path: '/compare', entry_point: 'top' }]]);
-    click('.result-quiz');
+    click('other');
     assert.deepEqual(counted, [['/api/tally', 'roblox_round_filthy'], ['/api/tally', 'roblox_top'], ['/api/tally', 'roblox_animals']]);
 });
 
@@ -47,7 +57,8 @@ test('Local previews and automated tests never record Roblox clicks, and are nev
     for (const where of [{ hostname: 'localhost' }, { webdriver: true }]) {
         const page = await observe(where);
         page.measure('rare_start', { game: 'day' });
-        assert.deepEqual([page.click('.result-quiz'), page.counted], [[], []]);
+        assert.deepEqual(page.click('[data-vs-band]', 'https://animalbattlestats.com/extreme-diff'), []);
+        assert.deepEqual([page.click('other'), page.counted], [[], []]);
     }
 });
 

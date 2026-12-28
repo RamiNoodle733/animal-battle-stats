@@ -8,11 +8,9 @@ import QuickFacts from '../../components/QuickFacts.astro';
 import Meters from '../../components/Meters.astro';
 import Radar from '../../components/Radar.astro';
 import UiIcon from '../../components/UiIcon.astro';
-import RobloxMark from '../../components/RobloxMark.astro';
-import gameData from '../../../../data/roblox-game-data.json';
 import midAward from '../../../../data/most-mid.json';
 import {
-    animals, gameAnimals, STATS, SUBSTATS, GROUPS, BIOMES, groupRank, statRank, rivals, tierInfo,
+    animals, STATS, SUBSTATS, GROUPS, BIOMES, groupRank, statRank, rivals, tierInfo,
     fmtWeight, fmtLength, fmtSpeed, fmtYears, fmtBite, fmtScore, ordinal, article
 } from '../../lib/catalog.js';
 import { verdict, matchupHref, pairsFor } from '../../lib/matchups.js';
@@ -20,7 +18,7 @@ import { animalSeo } from '../../lib/seo.js';
 import { ranksOf } from '../../lib/categories.js';
 import { HUMAN_OPPONENTS, humanPairSlug, humansWin } from '../../lib/human.js';
 import { creditFor } from '../../lib/credits.js';
-import { SITE, ROBLOX, absoluteUrl } from '../../lib/site.js';
+import { SITE, absoluteUrl } from '../../lib/site.js';
 import { cardJson, cardFiles, cardAlt, CARD_FILE } from '../../lib/card.js';
 import { vitals } from '../../lib/body.js';
 import { animalSizePicture } from '../../lib/sizes.js';
@@ -45,19 +43,6 @@ const cardFile = cardFiles(animal);
 // Size & speed: the measurements next to everyday things, and the animal next to a person, to scale.
 const bodyTiles = vitals(animal);
 const beside = animalSizePicture(animal);
-// The animal in the Roblox game: whether the live game has it (its newest export: catalog.js gameAnimals) and, from
-// the game's own data (data/roblox-game-data.json), how rare it is in the wild there, its home island, whether it is an
-// island's guardian or a starter, and its ultimate, which the game names after the animal's first ability (the game
-// repo's Duel/Rules.ultName). (The old game's families and its two-move kit are not shown: the duel has neither.)
-const inGame = gameAnimals.some((item) => item.slug === animal.slug) ? gameData.animals.find((item) => item.id === animal.slug) || null : null;
-const game = inGame && {
-    rarity: gameData.rarities.find((item) => item.id === inGame.rarity),
-    island: gameData.biomes.find((item) => item.id === inGame.biome),
-    guardianOf: gameData.biomes.find((item) => item.boss === animal.slug),
-    starter: gameData.starters.includes(animal.slug),
-    ultimate: inGame.abilities?.[0]?.name || null
-};
-
 const sortedStats = [...STATS].sort((a, b) => (animal[b.key] || 0) - (animal[a.key] || 0));
 const best = sortedStats[0];
 const worst = sortedStats[sortedStats.length - 1];
@@ -308,16 +293,6 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                             ))}
                         </div>
                     </section>
-                )}
-                {game && (
-                    <a class="stars-in in-game" href={ROBLOX.playUrl || '/roblox'} rel={ROBLOX.playUrl ? 'noopener' : undefined} target={ROBLOX.playUrl ? '_blank' : undefined} style={`--show:${game.rarity?.color || '#00d4ff'}`} data-in-game>
-                        <span class="in-game-mark"><RobloxMark size={34} /></span>
-                        <span>
-                            <small>In the Roblox game</small>
-                            <b>{game.guardianOf ? `The ${game.guardianOf.name} island's guardian` : `${game.rarity?.name || ''} on the ${game.island?.name || ''} island`}{game.starter ? ' · a starter' : ''}</b>
-                            <span>{game.ultimate ? `Its ultimate: ${game.ultimate}. ` : ''}{ROBLOX.live ? 'Collect it free →' : 'Coming soon →'}</span>
-                        </span>
-                    </a>
                 )}
                 <p class="summary">{summary}</p>
                 <h2 class="pane-h">Detailed ratings</h2>

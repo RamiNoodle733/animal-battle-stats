@@ -48,7 +48,7 @@ const look = (page) => page.evaluate(() => {
     const over = (selector) => { const box = at(selector); return Boolean(document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2)?.closest(selector)); };
     const [hp, foot] = [at('.side-a [data-hp]'), at('[data-foot]')];
     return {
-        a: at('.side-a [data-f-stage]'), b: at('.side-b [data-f-stage]'), ring: at('.ring'), hp, foot, head: at('.side-a .f-head'), count: at('.side-a [data-count-box]'), roblox: at('.vs-rbx'),
+        a: at('.side-a [data-f-stage]'), b: at('.side-b [data-f-stage]'), ring: at('.ring'), hp, foot, head: at('.side-a .f-head'), count: at('.side-a [data-count-box]'), band: at('.vs-band'),
         // Its size without the jumps of the fight.
         wide: document.querySelector('.side-a [data-f-art] img').offsetWidth,
         middle: Boolean(document.elementFromPoint(innerWidth / 2, (hp.bottom + foot.top) / 2)?.closest('.console')),
@@ -84,7 +84,7 @@ for (const [width, height] of [[390, 664], [375, 553], [320, 568], [768, 954]]) 
         assert.ok(before.wide > Math.min(width, 700) * 0.4, `the bear is ${before.wide} wide on the first screen`);
         assert.ok(before.b.top >= before.hp.bottom - 1 && Math.max(before.a.bottom, before.b.bottom) <= before.count.top, 'an animal covers the bars or the numbers');
         assert.ok(before.ring.top < before.head.top && before.ring.left <= 0 && before.ring.right >= width && before.ring.bottom >= before.count.bottom, 'the arena leaves something out');
-        assert.ok(before.roblox.bottom <= before.foot.top, 'the question covers the Roblox button');
+        assert.ok(before.band.bottom <= before.foot.top, 'the question covers the Extreme Diff band');
         if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-before-${safari ? 'safari-' : ''}${width}.png`) });
         // Somebody reads the stats and taps the button that stays in sight.
         await page.evaluate(() => document.querySelector('[data-fact="weight"], .t-row.fact').scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -99,6 +99,9 @@ for (const [width, height] of [[390, 664], [375, 553], [320, 568], [768, 954]]) 
         await over(page);
         const done = await look(page);
         assert.doesNotMatch(done.state, /in-ring/);
+        assert.equal(done.band.bottom, 0, 'the band leaves with the fight');
+        const gap = await page.locator('.console').evaluate(node => node.getBoundingClientRect().top) - done.ring.bottom;
+        assert.ok(gap >= 0 && gap <= 5, 'no empty row after the fight');
         assert.equal(done.counts, true, 'the count can’t be tapped after the fight');
         await page.locator('[data-send]').waitFor();
         assert.deepEqual(await under(page), [], 'the bottom bar covers what comes after a fight');
@@ -174,19 +177,19 @@ test('twenty wolves are twenty wolves: all of them in the arena, before, during 
         assert.equal(await page.locator('.side-b [data-f-art] img').count(), Math.min(many, 30));
         assert.equal(await page.locator('.side-b [data-crowd]').evaluate((node) => (node.hidden ? '' : node.textContent)), badge);
     }
-    // The Roblox game plays one against one. In any other fight its button leaves its room to the arena, and nothing below moves.
+    // A crowd keeps the same band and the same room as a single fighter.
     const band = () => page.evaluate(() => {
         const [arena, below] = ['.ring', '.console'].map((name) => document.querySelector(name).getBoundingClientRect());
-        return { button: document.querySelector('.vs-rbx').offsetHeight, empty: Math.round(below.top - arena.bottom), below: Math.round(below.top) };
+        return { button: document.querySelector('.vs-band').offsetHeight, empty: Math.round(below.top - arena.bottom), below: Math.round(below.top) };
     });
     const still = () => page.waitForFunction(() => document.querySelector('.ring').getAnimations().every((each) => each.playState === 'finished'));
     await still();
     const crowd = await band();
-    assert.equal(crowd.button, 0);
-    assert.ok(crowd.empty < 20, `${crowd.empty} empty`);
+    assert.equal(crowd.button, 50);
+    assert.ok(crowd.empty >= crowd.button);
     await page.locator('[data-count=a]').fill('1');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => document.querySelector('.vs-rbx').offsetHeight > 40);
+    await page.waitForFunction(() => document.querySelector('.vs-band').offsetHeight > 40);
     await still();
     assert.equal((await band()).below, crowd.below);
     await page.locator('[data-count=a]').fill('20');

@@ -24,7 +24,6 @@ import { measure } from './analytics.js';
 import { trackFight } from './track.js';
 import { HUMAN } from './human.js';
 import { toModel, mathHtml } from './fighter.js';
-import { paintRobloxMatchup, setRobloxButton } from './roblox-matchup.js';
 import { MAX_COUNT, matchupParams, readMatchup, cardPath, mirrorArt } from '../../../lib/challenge.mjs';
 import { crowd } from '../../../lib/crowd.mjs';
 import { mountUnits } from '../lib/matchup-units.mjs';
@@ -66,7 +65,8 @@ const sendButton = root.querySelector('[data-send]');
 const friendNext = root.querySelector('[data-friend-next]');
 const foot = root.querySelector('[data-foot]');
 const keepBox = root.querySelector('[data-keep]');
-const robloxButton = root.querySelector('[data-rbx-play]');
+const band = root.querySelector('[data-vs-band]');
+let bandPair = [root.dataset.a, root.dataset.b];
 const CALL_NOTE = 'Pick who wins, then watch the fight.';
 
 const label = (animal, count) => (count > 1 ? `${num(count)} ${plural(animal.n)}` : animal.n);
@@ -279,6 +279,24 @@ function glide(bar, value) {
     waiting.set(bar, value);
 }
 
+// The built pair already has its question. A custom link starts with the daily game, and its question comes
+// once the fighters stand there. Never leave a stale link in place.
+function paintBand(a, b) {
+    if (bandPair[0] === a.s && bandPair[1] === b.s) return;
+    bandPair = [a.s, b.s];
+    const question = band.querySelector('b');
+    band.href = '/extreme-diff';
+    question.textContent = 'Name an animal that barely wins';
+    const ask = () => import('./versus-next.js').then(({ matchupBand }) => {
+        if (state.a !== a.s || state.b !== b.s) return;
+        const { ask: text, href } = matchupBand(a, b);
+        question.textContent = text;
+        band.href = href;
+    }).catch(() => {});
+    if (opening && !opening.hidden) setTimeout(ask, 1000);
+    else ask();
+}
+
 function paintMatchup() {
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
@@ -402,11 +420,7 @@ function paintMatchup() {
     if ((location.pathname === '/compare' || !ownPage) && location.search !== `?${params}`) history.replaceState(null, '', `/compare?${params}`);
     // While the page shows its own matchup it keeps the title it was built with (the one written for search results).
     document.title = ownPage ? builtTitle : `${label(a, state.na)} vs ${label(b, state.nb)}: Who Would Win? | Animal Battle Stats`;
-    // The Roblox game plays one animal against one, so a crowd or the Human hides PLAY THIS MATCHUP IN ROBLOX.
-    const oneOnOne = state.na === 1 && state.nb === 1 && !a.h && !b.h;
-    const swap = () => { if (robloxButton) root.classList.toggle('no-rbx', robloxButton.classList.contains('is-off')); };
-    paintRobloxMatchup(robloxButton, oneOnOne ? a : null, oneOnOne ? b : null).then(swap);
-    if (!oneOnOne) swap();
+    paintBand(a, b);
     loadFanVotes(a, b);
     document.dispatchEvent(new CustomEvent('abs:matchup'));
 }
@@ -1306,11 +1320,6 @@ const start = () => loadAnimalIndex().then((list) => {
     grid.removeAttribute('aria-busy');
     const params = new URLSearchParams(location.search);
     const wantA = params.get('a') || params.get('animal');
-    // Game IDs load separately. Leave no old destination while they do.
-    if (opening && !opening.hidden && robloxButton) {
-        setRobloxButton(robloxButton, null);
-        robloxButton.dataset.pair = '';
-    }
     if (opening && (params.has('challenge') || params.has('b'))) {
         // Use exactly the preview's bounds and roster rules, including duplicate fields.
         const round = readMatchup(params, state.index);

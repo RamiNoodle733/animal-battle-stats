@@ -1,7 +1,7 @@
 // "Who barely beats an African Lion?" on the animal pages, the tier list, the rankings and Versus: three animals to tap,
 // and that fight plays at once in the daily game, as a warm-up that doesn't count (/extreme-diff#african-lion/grizzly-bear).
 // Pure rules: lib/barely.js asks them while the site is built, scripts/versus-next.js after a fight.
-import { NEVER_OURS, bothNames, closest, fight, random, shuffled } from './extreme-diff.mjs';
+import { NEVER_OURS, bothNames, closest, fight, random, secretOn, shuffled } from './extreme-diff.mjs';
 
 // No pigs, and nobody whose only picture is a drawing.
 const NEVER = new Set([...NEVER_OURS, 'megalodon']);
@@ -44,3 +44,15 @@ export function three(engine, models, slug, arena, known) {
 
 export const withArticle = (name) => `${/^(?!eu)[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
 export const askAbout = (name, arena) => `Who barely beats ${withArticle(name)}${arena === 'water' ? ' underwater' : ''}?`;
+
+// Only the daily pools qualify for the band (the d flag in random-animals.js).
+// Pick the fighter before checking the date. A secret first fighter means the daily link.
+export function bandFor(fighters, pools, today) {
+    for (const { s, n } of fighters) {
+        const arena = ARENAS.find((place) => pools[place].includes(s));
+        if (!arena) continue;
+        if (today != null && secretOn(today, pools).has(s)) break;
+        return { slug: s, ask: askAbout(n, arena), href: `/extreme-diff#${s}` };
+    }
+    return { ask: 'Name an animal that barely wins', href: '/extreme-diff' };
+}

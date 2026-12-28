@@ -1,8 +1,6 @@
 'use strict';
 
-// The Roblox game's matchup links (data/roblox-matchups.json, astro/src/lib/matchup-link.js): the link format and the
-// daily rule must stay the game's own (the game repo's docs/MATCHUP_LINKS.md and Shared Game/Matchups), and the pages
-// must link only fights the game can open. Page checks skip without a build.
+// The home page keeps the game's daily pair. Matchups lead to Extreme Diff.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -17,7 +15,12 @@ const loadLink = () => import(`data:text/javascript;base64,${Buffer.from(linkSou
 const dist = path.join(root, 'dist');
 const built = fs.existsSync(path.join(dist, 'compare', 'siberian-tiger-vs-african-lion.html'));
 const read = (file) => fs.readFileSync(path.join(dist, file), 'utf8');
-const game = () => ({ place: data.place, most: data.most, ids: new Set(data.ids) });
+const pools = require('../data/extreme-diff-fighters.json');
+const tiger = { s: 'siberian-tiger', n: 'Siberian Tiger' };
+const lion = { s: 'african-lion', n: 'African Lion' };
+const human = { s: 'human', n: 'Human' };
+const elephant = { s: 'african-elephant', n: 'African Elephant' };
+const daily = { ask: 'Name an animal that barely wins', href: '/extreme-diff' };
 
 test('the matchup data is the game\'s: its place, site animals only, each famous pair two of them', () => {
     assert.equal(data.place, place, 'the same place as data/roblox-game.json');
@@ -32,17 +35,39 @@ test('the matchup data is the game\'s: its place, site animals only, each famous
     for (const gone of ['warthog', 'wild-boar', 'giant-forest-hog', 'aardvark']) assert.ok(!ids.has(gone), gone);
 });
 
-test('a matchup link is the game\'s one strict form, and only for two different animals the game has', async () => {
-    const { matchupUrl } = await loadLink();
-    // docs/MATCHUP_LINKS.md section 1, word for word
-    assert.equal(matchupUrl(game(), 'african-lion', 'bengal-tiger'), 'https://www.roblox.com/games/start?placeId=118592355937726&launchData=m%3Dafrican-lion~bengal-tiger');
-    // the first animal is the one the player fights as: the order is kept
-    assert.match(matchupUrl(game(), 'bengal-tiger', 'african-lion'), /launchData=m%3Dbengal-tiger~african-lion$/);
-    assert.equal(matchupUrl(game(), 'african-lion', 'african-lion'), null, 'the same animal twice');
-    assert.equal(matchupUrl(game(), 'warthog', 'african-lion'), null, 'an animal the game does not have');
-    assert.equal(matchupUrl(game(), 'human', 'gorilla'), null, 'the Human');
-    assert.equal(matchupUrl({ ...game(), place: null }, 'african-lion', 'bengal-tiger'), null, 'no place');
-    assert.equal(matchupUrl({ ...game(), most: 20 }, 'african-lion', 'bengal-tiger'), null, 'launch data past the limit');
+test('the band asks about the first daily fighter, with the exact game link and arena', async () => {
+    const { bandFor } = await import('../astro/src/lib/barely.mjs');
+    assert.deepEqual(bandFor([tiger, lion], pools), { slug: tiger.s, ask: 'Who barely beats a Siberian Tiger?', href: '/extreme-diff#siberian-tiger' });
+    for (const first of [human, elephant]) {
+        assert.deepEqual(bandFor([first, lion], pools), { slug: lion.s, ask: 'Who barely beats an African Lion?', href: '/extreme-diff#african-lion' });
+    }
+    const eel = { n: 'Electric Eel', s: 'electric-eel' };
+    assert.deepEqual(bandFor([eel, tiger], pools), { slug: eel.s, ask: 'Who barely beats an Electric Eel underwater?', href: '/extreme-diff#electric-eel' });
+    assert.deepEqual(bandFor([human, elephant], pools), daily);
+    assert.deepEqual(bandFor([elephant, { s: 'saltwater-crocodile' }], pools), daily);
+});
+
+test('a secret fighter leads to the daily round even when the other fighter could be named', async () => {
+    const { bandFor } = await import('../astro/src/lib/barely.mjs');
+    const { deal, secretOn, warmUp } = await import('../astro/src/lib/extreme-diff.mjs');
+    const day = 42;
+    const safe = [tiger, lion].find(({ s }) => !secretOn(day, pools).has(s));
+    assert.ok(safe);
+    for (const when of [day, day + 1]) {
+        for (const { slug } of deal(when, pools)) {
+            assert.deepEqual(bandFor([{ s: slug }, safe], pools, day), daily);
+            assert.deepEqual(bandFor([human, { s: slug }], pools, day), daily);
+        }
+    }
+    for (const s of new Set([...pools.land, ...pools.water])) {
+        const foe = warmUp(s, day, pools);
+        const result = bandFor([{ s, n: 'Example' }, human], pools, day);
+        if (!foe) assert.deepEqual(result, daily);
+        else {
+            assert.equal(result.href, '/extreme-diff#' + foe.slug);
+            assert.equal(result.ask.endsWith(' underwater?'), foe.arena === 'water');
+        }
+    }
 });
 
 test('TODAY\'S MATCHUP counts the days as the game does', async () => {
@@ -57,34 +82,20 @@ test('TODAY\'S MATCHUP counts the days as the game does', async () => {
     assert.equal(pairHref(['peregrine-falcon', 'golden-eagle', 0]), '/compare?a=peregrine-falcon&b=golden-eagle');
 });
 
-test('matchup pages link the fight in Roblox only when the game has both animals', { skip: !built && 'dist/ not built' }, () => {
-    const lionTiger = read('compare/siberian-tiger-vs-african-lion.html');
-    assert.match(lionTiger, /class="vs[^"]*with-rbx/);
-    assert.ok(lionTiger.includes('href="https://www.roblox.com/games/start?placeId=118592355937726&amp;launchData=m%3Dsiberian-tiger~african-lion"'), 'the page\'s own pair, its first animal first');
-    assert.match(lionTiger, /You fight as the <span data-rbx-as[^>]*>Siberian Tiger<\/span>/);
-    assert.match(lionTiger, /Play this matchup in Roblox/);
-    // an animal the game does not have: the button keeps its room, hidden, with no link
-    const aardvark = read('compare/aardvark-vs-capybara.html');
-    assert.match(aardvark, /class="btn rbx-play is-off[^"]*"[^>]*data-rbx-play/);
-    assert.doesNotMatch(aardvark, /launchData=m%3D/);
-    // the Human's pages have no button at all
-    const human = fs.readdirSync(path.join(dist, 'compare')).find((file) => file.startsWith('human-vs-'));
-    if (human) assert.doesNotMatch(read(`compare/${human}`), /data-rbx-play/);
-});
-
-test('Compare results offer a separate live Animal Quiz, never a fabricated quiz matchup', { skip: !built && 'dist/ not built' }, () => {
-    const quiz = require('../data/games/who-would-win-animal-quiz.json');
-    for (const file of ['compare.html', 'compare/siberian-tiger-vs-african-lion.html', 'compare/aardvark-vs-capybara.html']) {
-        const links = read(file).match(/<a [^>]*class="[^"]*\bresult-quiz\b[^"]*"[^>]*>.*?<\/a>/gs) || [];
-        if (quiz.status !== 'live' || !quiz.placeId) {
-            assert.equal(links.length, 0, file);
-            continue;
-        }
-        assert.equal(links.length, 1, file);
-        assert.equal(links[0].match(/href="([^"]+)"/)[1], `https://www.roblox.com/games/start?placeId=${quiz.placeId}`);
-        assert.match(links[0], /Play Animal Quiz/);
-        assert.match(links[0], /7 rounds on Roblox/);
-        assert.doesNotMatch(links[0], /data-rbx-play|launchData|this matchup/i);
+test('built matchups have a same-tab question beside the live alternative, with no Roblox quiz', { skip: !built && 'dist/ not built' }, () => {
+    for (const [file, ask, slug] of [
+        ['siberian-tiger-vs-african-lion', 'Who barely beats a Siberian Tiger?', 'siberian-tiger'],
+        ['aardvark-vs-capybara', 'Who barely beats an Aardvark?', 'aardvark'],
+        ['human-vs-gorilla', 'Who barely beats a Gorilla?', 'gorilla'],
+        ['human-vs-african-elephant', daily.ask, '']
+    ]) {
+        const html = read('compare/' + file + '.html');
+        const band = html.match(/<a [^>]*data-vs-band[^>]*>.*?<\/a>/s)?.[0];
+        assert.ok(band && band.includes(ask) && band.includes('Play Extreme Diff'), file);
+        assert.equal(band.match(/href="([^"]+)"/)[1], '/extreme-diff' + (slug ? '#' + slug : ''));
+        assert.doesNotMatch(band, /target=/);
+        assert.match(html, /class="live-now is-button btn"[^>]*data-live-now/);
+        assert.doesNotMatch(html, /data-rbx-play|launchData=m%3D|result-quiz|Play Animal Quiz/);
     }
 });
 
@@ -97,15 +108,26 @@ test('Compare results offer today\'s Extreme Diff too', { skip: !built && 'dist/
     }
 });
 
-test('the home shows TODAY\'S MATCHUP with the game\'s pairs and the same button', { skip: !built && 'dist/ not built' }, () => {
+test('the home shows TODAY\'S MATCHUP with the game\'s pairs and just the two votes under them', { skip: !built && 'dist/ not built' }, () => {
     const home = read('index.html');
     assert.match(home, /Today's matchup/);
     assert.match(home, /data-daily data-pair="[a-z0-9-]+~[a-z0-9-]+"/);
-    assert.match(home, /launchData=m%3D[a-z0-9-]+~[a-z0-9-]+"/);
+    const tile = home.slice(home.indexOf('data-daily data-pair='), home.indexOf('class="tile panel hot mid"'));
+    assert.deepEqual([...tile.matchAll(/data-daily-side="(.)"/g)].map(match => match[1]), ['a', 'b']);
+    assert.doesNotMatch(tile, /roblox|data-rbx-play|launchData/i);
     const json = home.match(/<script type="application\/json" id="home-data">(.*?)<\/script>/s);
     assert.ok(json, 'home-data');
     const today = JSON.parse(json[1]).today;
     assert.equal(today.step, data.step);
-    assert.equal(today.place, data.place);
+    assert.ok(!Object.hasOwn(today, 'place'));
     assert.deepEqual(today.pairs.map(([a, b]) => [a, b]), data.pairs, 'every famous pair, in the game\'s order');
+});
+
+test('the daily votes and individual animal pages have no old game button', () => {
+    const source = file => fs.readFileSync(path.join(root, 'astro/src/pages', file), 'utf8');
+    const home = source('index.astro');
+    const dailyBox = home.slice(home.indexOf('data-daily data-pair='), home.indexOf('class="tile panel hot mid"'));
+    assert.match(dailyBox, /data-daily-side="a".*data-daily-side="b"/s);
+    assert.doesNotMatch(dailyBox, /roblox|data-rbx-play|launchData/i);
+    assert.doesNotMatch(source('stats/[slug].astro'), /data-in-game|Collect it free|roblox-game-data/);
 });

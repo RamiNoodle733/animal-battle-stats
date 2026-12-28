@@ -1,0 +1,104 @@
+---
+import AnimalImage from './AnimalImage.astro';
+import { animalWords, format, photoNote } from '../lib/game-fight.mjs';
+
+const { game, ranked, looksLeft, buys, currency, faq } = Astro.props;
+const real = new Map(game.animals.map(animal => [animal.slug, animal]));
+const columns = ['Animal', 'Wins', 'Health', 'Damage', 'Bites a second', 'Damage a second', 'Speed', 'Stamina', 'Class'];
+if (buys.length) columns.push(currency);
+const note = photoNote(ranked);
+---
+{buys.length > 0 && (
+    <section class="gn gn-buys" aria-labelledby="gn-buys">
+        <h2 id="gn-buys">Best animal for your {currency}</h2>
+        <p>The strongest animal you can get for what you have.{buys[0].price === 0 && ` Everybody starts with the ${buys[0].name}.`}</p>
+        <div class="gn-scroll" tabindex="0" role="region" aria-labelledby="gn-buys">
+            <table>
+                <thead><tr>{[currency, 'Animal', 'Wins', 'Speed'].map(name => <th scope="col">{name}</th>)}</tr></thead>
+                <tbody>
+                    {buys.map(animal => (
+                        <tr>
+                            <td>{animal.price === 0 ? 'Free' : format(animal.price)}</td>
+                            <th scope="row"><a href={'#' + animal.slug}><AnimalImage animal={animal} sizes="32px" alt="" />{animal.name}</a></th>
+                            <td>{animal.wins}</td><td>{format(animal.speed)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    </section>
+)}
+<section class="gn" aria-labelledby="gn-title">
+    <h2 id="gn-title">Every animal in {game.short}</h2>
+    <div class="gn-scroll" tabindex="0" role="region" aria-labelledby="gn-title">
+        <table data-stats>
+            <thead><tr>{columns.map(name => <th scope="col" aria-sort={name === 'Wins' ? 'descending' : undefined}><button>{name}</button></th>)}</tr></thead>
+            <tbody>
+                {ranked.map(({ slug, name, health, damage, bites, armor, first, last, under, rage, dps, speed, stamina, wins, class: kind, price }, index) => (
+                    <tr data-animal={JSON.stringify({ slug, name, health, damage, bites, armor, first, last, under, rage, left: looksLeft(ranked[index]) })}>
+                        <th scope="row"><a href={'#' + slug}><AnimalImage animal={ranked[index]} sizes="32px" alt="" />{name}</a></th>
+                        {[wins, health, damage, bites, dps, speed, stamina, kind].map(value => <td>{format(value)}</td>)}
+                        {buys.length > 0 && <td>{format(price)}</td>}
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
+    {note && <p><small>{note}</small></p>}
+    {ranked.map((animal, index) => (
+        <details id={animal.slug}>
+            <summary>{index + 1}. {animal.name}: {animal.tier} tier, beats {animal.wins} of {ranked.length - 1}</summary>
+            <p>{animalWords(animal, currency)}</p>
+            {[['beats', animal.beats], ['loses to', animal.losesTo], ['draws with', animal.ties]].filter(([verb, group]) => group.length || verb !== 'draws with').map(([verb, group]) => (
+                <p>It {verb} {ranked.filter(({ slug }) => group.some(other => other.slug === slug)).map(({ name }) => name).join(', ') || 'no other animal'}.</p>
+            ))}
+            <p><a href={'/stats/' + animal.slug}>The real {real.get(animal.slug).name}</a></p>
+        </details>
+    ))}
+</section>
+<section class="gn faq" aria-labelledby="gn-questions">
+    <h2 id="gn-questions">{game.short} questions</h2>
+    {faq.map((item, index) => (
+        <details open={index === 0}><summary>{item.q}</summary><p>{item.a}</p>{item.real && <a href="#real-animals">See the real animals</a>}</details>
+    ))}
+</section>
+<style is:inline>
+    [data-numbers] .top-wrap img { width: 100%; height: 100px; object-fit: contain; }
+    [data-numbers] .runners a { gap: 4px; font-size: .8rem; }
+    [data-numbers] .runners span { white-space: nowrap; }
+    [data-numbers] .gr-tabs { display: flex; gap: 4px; }
+    [data-numbers] .gr-tabs > * { flex: 1; }
+    [data-numbers] .gr-tabs .gr-views { grid-template-columns: 1fr; }
+    [data-numbers] .gr-tabs button { background: #292b30; color: white; }
+    [data-numbers] .gr .gr-tabs button[aria-pressed="true"] { background: #393c42; color: var(--gold-2); }
+    @media (max-width: 1000px) {
+        .tiers[data-numbers] .side { display: flex; flex-direction: column; }
+        .tiers[data-numbers] .top-body { grid-template-columns: minmax(86px, 36%) 1fr; gap: 6px; }
+        .tiers[data-numbers] .top-wrap { width: auto; }
+    }
+    @media (min-width: 761px) and (max-width: 1000px) {
+        .tiers[data-numbers] { height: auto; }
+    }
+    .gn { margin-top: 24px; }
+    .gn h2 { font: 900 1.5rem/1.1 var(--font-display); margin: 0 0 10px; }
+    .gn-scroll { overflow-x: auto; margin-bottom: 12px; }
+    .gn table { border-spacing: 0; width: 100%; font-size: .85rem; text-align: right; font-variant-numeric: tabular-nums; }
+    .gn th, .gn td { padding: 4px 8px; border-bottom: 1px solid var(--line); }
+    .gn [data-stats] th:first-child { position: sticky; left: 0; background: #1c1e24; text-align: left; }
+    .gn-buys th:nth-child(2) { text-align: left; }
+    .gn button { min-height: 44px; width: 100%; border: 0; padding: 0; background: none; font: inherit; color: var(--gold-2); text-align: inherit; cursor: pointer; }
+    .gn [aria-sort="descending"] button::after { content: " ↓"; }
+    .gn [aria-sort="ascending"] button::after { content: " ↑"; }
+    .gn th a { display: flex; align-items: center; gap: 4px; width: 176px; min-height: 44px; }
+    .gn th img { flex: none; width: 32px; height: 32px; object-fit: contain; }
+    @media (max-width: 640px) {
+        .gn th, .gn td { padding: 4px; }
+        .gn th a { width: 142px; font-size: .8rem; overflow-wrap: normal; }
+        .gn-buys table { font-size: .77rem; }
+        .gn-buys th, .gn-buys td { padding: 4px 2px; }
+    }
+    .gn details { scroll-margin-top: calc(var(--hud-h) + 8px); border-bottom: 1px solid var(--line); }
+    .gn summary { font-weight: 700; padding: 12px 0; cursor: pointer; }
+    .gn p { margin: 0 0 10px; line-height: 1.55; font-size: .92rem; }
+    .gn p a { color: var(--gold-2); text-decoration: underline; }
+</style>

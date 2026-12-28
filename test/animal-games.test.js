@@ -7,6 +7,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { games } = require('../data/roblox-animal-games.json');
+const numbers = require('../data/game-numbers.json');
+const { gameRanking } = require('../astro/src/lib/game-fight.mjs');
 const rounds = require('../data/own-rounds.json');
 const { slugify } = require('../lib/animal-metrics');
 
@@ -29,7 +31,7 @@ test('every game’s list is of animals we have, each once, and its fights are b
     }
 });
 
-test('the pages say whose game it is and that the numbers are the real animals’', { skip }, () => {
+test('the pages say whose game it is and which numbers decide', { skip }, () => {
     const list = read('tier-list.html');
     for (const game of games) {
         const html = read(`tier-list/${game.key}.html`);
@@ -37,10 +39,20 @@ test('the pages say whose game it is and that the numbers are the real animals�
         assert.ok(list.includes(`href="/tier-list/${game.key}"`), `${game.key}: the tier list leads there`);
         const title = html.match(/<title>([^<]*)<\/title>/)[1];
         assert.ok(title.startsWith(`${game.name} Tier List`) && title.length <= 65, title);
-        assert.ok(text.includes('ranked by how strong the real ones are. Not the game’s damage numbers') && text.includes(`not a page by its makers, ${game.maker}`), game.key);
-        assert.equal((html.match(/class="tchip/g) || []).length, game.animals.length, `${game.key}: one tile for each animal`);
+        const ranked = gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]);
+        if (ranked) {
+            assert.ok(text.includes(`by ${game.short}’s own numbers`) && text.includes(`not connected with its makers, ${game.maker}`), game.key);
+            assert.equal((html.match(/data-animal="/g) || []).length, ranked.length);
+            assert.match(html, /data-game-board/);
+            assert.ok(text.includes(`Who wins a 1v1 in ${game.short}?`));
+            for (const a of ranked) assert.ok(html.includes(`<details id="${a.slug}"`), a.slug);
+        } else {
+            assert.ok(text.includes('ranked by how strong the real ones are. Not the game’s damage numbers') && text.includes(`not a page by its makers, ${game.maker}`), game.key);
+            assert.doesNotMatch(html, /data-game-fight|data-game-board|GameFight\.astro/);
+        }
+        assert.equal((html.match(/class="tchip/g) || []).length, game.animals.length * (ranked ? 2 : 1), `${game.key}: one tile per board for each animal`);
         assert.doesNotMatch(text, /None in this group|undefined|NaN|[—–]/, game.key);
-        assert.ok(html.includes(`href="/round/${game.round}#play"`) && text.includes(`7 fights with ${game.short}’s animals`), `${game.key}: a round with its animals`);
+        assert.ok(html.includes(`href="/round/${game.round}#play"`) && text.includes(ranked ? '7 fights with the real animals' : `7 fights with ${game.short}’s animals`), `${game.key}: a round with its animals`);
         assert.equal((html.match(/data-roblox-place="tiers"/g) || []).length, 5, `${game.key}: our own five Roblox games`);
         for (const fight of game.fights) assert.ok(html.includes(`href="/compare/${fight}"`) && fs.existsSync(path.join(dist, 'compare', `${fight}.html`)), fight);
     }

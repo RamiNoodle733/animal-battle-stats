@@ -1,0 +1,200 @@
+import { closePairs, fight, fullHealth, otherPairs, resultWords, shown, startHealth } from '../lib/game-fight.mjs';
+import { COUNTED } from '../lib/counted.mjs';
+import { measure, visitStep } from './analytics.js';
+import { shareGame } from './share-game.js';
+import { sfx } from './sfx.js';
+
+const root = document.querySelector('[data-game-fight]');
+const $ = selector => root.querySelector(selector);
+const table = document.querySelector('.gn [data-stats]');
+const animals = new Map([...table.tBodies[0].rows].map(row => {
+    const animal = JSON.parse(row.dataset.animal);
+    return [animal.slug, { ...animal, image: row.querySelector('img') }];
+}));
+const cards = [...root.querySelectorAll('.gf-card')];
+const picks = cards.map(card => card.querySelector('select'));
+const button = $('[data-fight]');
+const outcome = $('[data-outcome]');
+const next = $('[data-next]');
+let pairs;
+let choices;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const eventName = 'fight_' + root.dataset.gameFight;
+COUNTED.add(eventName);
+COUNTED.add(eventName + '_send');
+for (const code of root.dataset.codes.split(' ')) COUNTED.add('came_' + code + '_fight');
+let frame;
+let share;
+
+function bar(index, left, ready = false) {
+    const health = cards[index].querySelector('.gf-health');
+    const animal = animals.get(picks[index].value);
+    health.querySelector('i').style.transform = `scaleX(${left / fullHealth(animal)})`;
+    health.querySelector('span').textContent = ready ? startHealth(animal) : shown(left);
+}
+
+function reset() {
+    cancelAnimationFrame(frame);
+    root.style.paddingTop = '';
+    button.disabled = button.hidden = false;
+    outcome.hidden = true;
+    $('[data-copied]').textContent = '';
+    cards.forEach((card, i) => {
+        const animal = animals.get(picks[i].value);
+        const photo = card.querySelector('.gf-photo');
+        const img = animal.image.cloneNode();
+        img.sizes = photo.firstElementChild.sizes;
+        img.loading = 'eager';
+        photo.replaceChildren(img);
+        photo.classList.toggle('flip', animal.left !== Boolean(i));
+        card.querySelector('b span').textContent = animal.name;
+        card.querySelector('.gf-art').getAnimations().forEach(animation => animation.cancel());
+        card.classList.remove('lost');
+        bar(i, fullHealth(animal), true);
+    });
+}
+
+function start() {
+    if (button.disabled) return;
+    button.disabled = true;
+    measure(eventName);
+    visitStep('fight');
+    const [a, b] = picks.map(pick => animals.get(pick.value));
+    const result = fight(a, b);
+    const words = resultWords(result, root.dataset.short);
+    const hash = '#' + a.slug + '/' + b.slug;
+    function finish() {
+        result.sides.forEach((side, i) => {
+            bar(i, side.left);
+            cards[i].classList.toggle('lost', !side.left);
+        });
+        $('h3').textContent = words.title;
+        $('[data-outcome] p').textContent = words.detail;
+        $('[data-compare]').href = `/compare?a=${a.slug}&b=${b.slug}`;
+        history.replaceState(history.state, '', hash); // the address itself can be sent, too
+        share = () => shareGame(words.share, location.origin + location.pathname + hash, 'game_fight', $('[data-copied]'));
+        root.style.paddingTop = '';
+        button.hidden = true;
+        outcome.hidden = false;
+        pairs ??= closePairs([...animals.values()]);
+        choices = otherPairs(pairs, a.slug, b.slug);
+        next.hidden = !choices.length;
+    }
+    if (reduced.matches) return finish();
+    const began = performance.now();
+    const hits = [0, 0];
+    function tick(now) {
+        const elapsed = now - began;
+        if (reduced.matches) return finish();
+        result.sides.forEach((side, i) => {
+            for (let hit; (hit = side.hits[hits[i]]) && elapsed >= 100 + (result.time ? hit.at / result.time : 0) * 1300; hits[i]++) {
+                const art = cards[i].querySelector('.gf-art');
+                art.animate([{ transform: 'none' }, { transform: `translateX(${i ? -14 : 14}%) scale(1.07)`, offset: .3 },
+                    { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+                bar(1 - i, hit.left);
+                sfx.hit();
+            }
+        });
+        if (elapsed >= 1600) finish();
+        else frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+}
+
+button.addEventListener('click', start);
+next.addEventListener('click', () => {
+    const pair = choices[Math.floor(Math.random() * choices.length)];
+    const top = next.getBoundingClientRect().top;
+    picks.forEach((pick, i) => { pick.value = pair[i]; });
+    reset();
+    // The board scrolls on desktop and the page scrolls on phones. At the very
+    // top, make up the remaining distance above the pair until the result lands.
+    const board = root.closest('.board-scroll');
+    const scroller = board.scrollHeight > board.clientHeight + 1 ? board : document.scrollingElement;
+    scroller.scrollTop += button.getBoundingClientRect().top - top;
+    root.style.paddingTop = Math.max(0, top - button.getBoundingClientRect().top) + 'px';
+    button.focus({ preventScroll: true });
+});
+$('[data-send]').addEventListener('click', () => {
+    measure(eventName + '_send');
+    share();
+});
+for (const pick of picks) pick.addEventListener('change', reset);
+
+// Keep the two rating views together. game-rate.js still owns the vote counts and switches between them.
+const gameBoard = document.querySelector('[data-game-board]');
+const others = document.querySelector('[data-other-boards]');
+// The shared ratings script clones the real board on each refresh. Keep its
+// vote links, but copy the game tile's spelling and font sizing on this page.
+new MutationObserver(() => {
+    for (const tile of others.querySelectorAll('[data-player-board] .tchip')) {
+        const slug = tile.getAttribute('href').split('/').pop();
+        const label = gameBoard.querySelector(`a[href="#${slug}"] .tl-name`);
+        if (label) tile.querySelector('.tl-name').replaceWith(label.cloneNode(true));
+    }
+}).observe(others, { childList: true });
+const inGame = document.querySelector('[data-in-game]');
+const real = document.querySelector('[data-real]');
+const progress = document.querySelector('[data-game-rate] [data-progress]');
+function explainBoard() {
+    if (!progress.firstChild) return;
+    const count = progress.textContent.split('.')[0];
+    const basis = gameBoard.hidden ? 'how strong the real animals are' : 'the game’s own numbers';
+    progress.firstChild.data = count + '. Until then the list below goes by ' + basis + '.';
+}
+new MutationObserver(explainBoard).observe(progress, { childList: true });
+document.querySelector('.gr-tabs').addEventListener('click', event => {
+    if (!event.target.closest('button')) return;
+    const game = event.target === inGame;
+    if (game) {
+        real.click();
+        real.setAttribute('aria-pressed', 'false');
+    }
+    gameBoard.hidden = !game;
+    others.hidden = game;
+    inGame.setAttribute('aria-pressed', String(game));
+    explainBoard();
+});
+
+function follow() {
+    const key = location.hash.slice(1);
+    const pair = key.split('/');
+    if (pair.length === 2 && pair.every(slug => animals.has(slug))) {
+        picks.forEach((pick, i) => { pick.value = pair[i]; });
+        reset();
+        root.scrollIntoView({ block: 'center' });
+    } else if (animals.has(key)) {
+        const detail = document.getElementById(key);
+        detail.open = true;
+        detail.scrollIntoView();
+    } else if (key === 'real-animals') {
+        real.click();
+        real.scrollIntoView({ block: 'center' });
+    }
+}
+window.addEventListener('hashchange', follow);
+document.addEventListener('click', event => {
+    const link = event.target.closest('[data-numbers] a');
+    if (link?.hash && link.hash === location.hash) {
+        event.preventDefault();
+        follow();
+    }
+});
+document.addEventListener('DOMContentLoaded', follow);
+
+const heads = [...table.tHead.rows[0].cells];
+heads.forEach((head, index) => head.querySelector('button').addEventListener('click', () => {
+    const current = head.getAttribute('aria-sort');
+    const words = index === 0 || head.textContent.trim() === 'Class';
+    const asc = current ? current === 'descending' : words;
+    for (const cell of heads) cell.removeAttribute('aria-sort');
+    head.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+    const body = table.tBodies[0];
+    const rows = [...body.rows].sort((a, b) => {
+        const x = a.cells[index].textContent;
+        const y = b.cells[index].textContent;
+        if (x === 'N/A' || y === 'N/A') return Number(x === 'N/A') - Number(y === 'N/A');
+        return (asc ? 1 : -1) * (words ? x.localeCompare(y, 'en') : Number(x.replaceAll(',', '')) - Number(y.replaceAll(',', '')));
+    });
+    body.append(...rows);
+}));

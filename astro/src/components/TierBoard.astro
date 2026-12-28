@@ -7,24 +7,24 @@ import { onTile } from '../lib/tiers-abroad.mjs';
 
 // `full` shows a tier nobody of the list is in, too. `words` are another language's (pages/[tongue]/tier-list.astro): there a
 // tap asks who barely beats the animal, because its own page is only in English.
-const { list, full = true, words = null } = Astro.props;
+const { list, full = true, words = null, inGame = false } = Astro.props;
 const nameOf = words?.nameOf || (({ name }) => name);
 const score = words?.score || fmtScore;
-const about = (animal) => `${nameOf(animal)}: ${words ? '' : 'power '}${score(animal.powerIndex)} (#${animal.rank})`;
+const about = (animal) => inGame ? `${animal.name}: ${animal.record}` : `${nameOf(animal)}: ${words ? '' : 'power '}${score(animal.powerIndex)} (#${animal.rank})`;
 const tileOf = words?.onTile || (({ name }) => onTile('en', name));
-const hrefOf = ({ slug }) => (words && barely(slug) ? `${words.game}#${slug}` : `/stats/${slug}`);
+const hrefOf = ({ slug }) => inGame ? '#' + slug : (words && barely(slug) ? `${words.game}#${slug}` : `/stats/${slug}`);
 const tiers = TIERS.map((tier, index) => ({ ...tier, name: words?.tiers[index] || tier.name, animals: list.filter((animal) => animal.tier === tier.id) })).filter((tier) => full || tier.animals.length);
 // After a tier: who barely beats one of the last animals in it? A short tier leaves the question to the next one.
 let seen = 0;
 for (const tier of tiers) {
     seen += tier.animals.length;
-    tier.ask = seen >= 12 ? tier.animals.findLast((animal) => barely(animal.slug)) : null;
+    tier.ask = !inGame && seen >= 12 ? tier.animals.findLast((animal) => barely(animal.slug)) : null;
     if (tier.ask) seen = 0;
 }
 ---
-<div class="tier-board">
+<div class="tier-board" data-game-board={inGame || undefined}>
     {tiers.map((tier) => (<>
-        <section class={`tier-row tier-${tier.id.toLowerCase()}`} id={`tier-${tier.id.toLowerCase()}`} aria-label={`${tier.id}${words ? '' : ' tier'}: ${tier.name}`}>
+        <section class={`tier-row tier-${tier.id.toLowerCase()}`} id={`${inGame ? 'game-' : ''}tier-${tier.id.toLowerCase()}`} aria-label={`${tier.id}${words ? '' : ' tier'}: ${tier.name}`}>
             <header class="tier-label">
                 <i class={`tier-badge lg tier-${tier.id.toLowerCase()}`}>{tier.id}</i>
                 <span>{tier.name}</span>
@@ -37,7 +37,7 @@ for (const tier of tiers) {
                             <a class={`tchip bio-${animal.biome}`} href={hrefOf(animal)} title={about(animal)} data-sfx>
                                 <span class="tart"><AnimalImage animal={animal} sizes="(max-width: 760px) 66px, 80px" alt="" class="animal-art" /></span>
                                 <span class="tl-name" style={`--letters:${letters}`}>{name}</span>
-                                <span class="tl-score">{score(animal.powerIndex)}</span>
+                                <span class="tl-score">{inGame ? animal.record : score(animal.powerIndex)}</span>
                             </a>
                         </li>
                     ))}

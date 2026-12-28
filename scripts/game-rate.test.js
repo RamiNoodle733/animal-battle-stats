@@ -26,7 +26,7 @@ async function open(t, width, offline = false) {
     page.on('pageerror', error => errors.push(error.message));
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     const totals = { people: 19, animals: {
-        cheetah: [0, 2, 1, 0, 0, 0], 'african-elephant': [0, 0, 0, 0, 0, 4], 'red-panda': [0, 0, 1, 0, 0, 0]
+        cheetah: [0, 2, 1, 0, 0, 0], rhinoceros: [0, 0, 0, 0, 0, 4], 'red-panda': [0, 0, 1, 0, 0, 0]
     } };
     if (offline) await page.addInitScript(() => {
         Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage unavailable'); } });
@@ -65,18 +65,20 @@ async function fits(page, box) {
 for (const width of [320, 375, 1366]) test(`ratings, reload and player board at ${width}px`, async t => {
     const { page, box, totals } = await open(t, width);
     const name = box.locator('[data-name]');
-    const players = box.getByRole('button', { name: 'What players say' });
-    const real = page.locator('.tier-board:not([data-player-board])');
+    const players = box.locator('[data-players]');
+    const real = page.locator('.tier-board:not([data-player-board]):not([data-game-board])');
+    const numbers = await box.locator('[data-in-game]').count();
+    const initial = numbers ? page.locator('[data-game-board]') : real;
     const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('abs-rated-feral')));
     await box.getByText(/19 of 20/).waitFor();
     assert.equal(await players.isVisible(), false);
-    assert.ok((await box.boundingBox()).height <= 192);
+    assert.ok((await box.boundingBox()).height <= (numbers ? 240 : 192));
     assert.equal(await box.locator('[data-tier]').count(), 6);
     await fits(page, box);
     const rated = [];
     for (const tier of ['S', 'B', 'F']) {
         const animal = await name.textContent();
-        assert.ok(!rated.includes(animal) && animal !== 'African Elephant');
+        assert.ok(!rated.includes(animal) && animal !== 'White Rhino');
         rated.push(animal);
         const button = box.getByRole('button', { name: tier + ' tier for ' + animal, exact: true });
         if (rated.length === 1) await button.dblclick();
@@ -87,7 +89,7 @@ for (const width of [320, 375, 1366]) test(`ratings, reload and player board at 
         if (rated.length > 1) assert.ok(await box.locator(`[data-tier="${tier}"]`).evaluate(el => document.activeElement === el));
     }
     await players.waitFor();
-    assert.ok(await real.isVisible());
+    assert.ok(await initial.isVisible());
     const next = await name.textContent();
     const marks = await saved();
     totals.people = 20;
@@ -97,21 +99,30 @@ for (const width of [320, 375, 1366]) test(`ratings, reload and player board at 
     assert.deepEqual(await saved(), marks);
     assert.equal(await name.textContent(), next);
     assert.ok(!rated.includes(next));
-    assert.ok(await real.isVisible());
+    assert.ok(await initial.isVisible());
     await fits(page, box);
     await players.click();
     const board = page.locator('[data-player-board]');
     await board.waitFor();
     assert.equal(await real.isVisible(), false);
+    assert.equal(await initial.isVisible(), false);
     assert.match(await box.locator('[data-credit]').textContent(), /Rated by 20 players/);
     assert.equal(await board.locator('.tier-a .tl-score').textContent(), '3 votes');
     assert.equal(await board.locator('.tier-f .tl-score').textContent(), '4 votes');
+    assert.equal(await board.locator('.tier-f .tl-name').textContent(), 'White Rhino');
+    assert.equal(await board.locator('.tier-f .tchip').getAttribute('href'), '/stats/rhinoceros');
     assert.equal(await board.locator('.tchip').count(), 2);
     assert.match(await board.locator('p').textContent(), /Not enough votes yet: .*Red Panda/);
     await fits(page, box);
-    await box.getByRole('button', { name: 'Real strength' }).click();
+    await box.locator('[data-real]').click();
     assert.ok(await real.isVisible());
-    assert.equal(await real.locator('.tchip').count(), 35);
+    assert.equal(await real.locator('.tchip').count(), 33);
+    assert.equal(await real.locator('[href="/stats/rhinoceros"] .tl-name').textContent(), 'Rhinoceros');
+    if (numbers) {
+        await box.locator('[data-in-game]').click();
+        assert.ok(await initial.isVisible());
+        assert.equal(await real.isVisible(), false);
+    }
 });
 
 test('the deciding rating counts in the result and immediately puts the animal on the player board', async t => {
@@ -139,8 +150,8 @@ test('blocked storage and unavailable counts still allow instant rating and skip
     assert.notEqual(await name.textContent(), first);
     assert.equal(await box.locator('[data-result]').textContent(), '');
     await box.evaluate(root => {
-        for (let i = 0; i < 34; i++) root.querySelector('[data-skip]').click();
+        for (let i = 0; i < 32; i++) root.querySelector('[data-skip]').click();
     });
-    await box.getByText('That’s all 35. Thanks!').waitFor();
+    await box.getByText('That’s all 33. Thanks!').waitFor();
     assert.equal(await box.locator('a').getAttribute('href'), await page.locator('.tl-round a').getAttribute('href'));
 });

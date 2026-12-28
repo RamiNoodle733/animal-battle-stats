@@ -1,5 +1,5 @@
 {
-  "about": "Roblox games by other makers in which people play as real animals. \"animals\" are the ones the game itself names on its Roblox page or sells there, read on the day in \"read\". /tier-list/<key> ranks them by how strong the real animals are, never by their damage in the game. \"fights\" are matchup pages between them, \"round\" is the code of our own Extreme Diff round with seven of them (also in data/own-rounds.json, so it stays), \"code\" its short word in our counter (docs/tally.md). Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there. `node scripts/roblox-new-games.mjs` looks for the next game worth a page.",
+  "about": "Roblox games by other makers in which people play as real animals. For games with numbers in data/game-numbers.json, \"animals\" come from the game's own cards and /tier-list/<key> ranks them by 1v1 wins. Otherwise the animals come from the game's Roblox page or its store on the day in \"read\" and are ranked by real strength. \"fights\" are matchup pages between them, \"round\" is the code of our own Extreme Diff round with seven of them (also in data/own-rounds.json, so it stays), \"code\" its short word in our counter (docs/tally.md). Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there. `node scripts/roblox-new-games.mjs` looks for the next game worth a page.",
   "games": [
     {
       "key": "feral-animal-survival",
@@ -9,12 +9,12 @@
       "short": "FERAL",
       "maker": "Elasmonian Games",
       "universeId": 10771881861,
-      "read": "2026-12-27",
-      "listed": 35,
+      "read": "2026-12-28",
+      "listed": 33,
       "except": null,
-      "animals": ["african-elephant", "african-lion", "alligator", "bald-eagle", "bison", "black-panther", "cheetah", "cougar", "elephant-seal", "elk", "giant-otter", "gorilla", "gray-wolf", "grizzly-bear", "harpy-eagle", "hippopotamus", "honey-badger", "kangaroo", "king-cobra", "komodo-dragon", "orangutan", "otter", "peregrine-falcon", "polar-bear", "porcupine", "python", "red-deer", "red-fox", "red-panda", "rhinoceros", "salamander", "saltwater-crocodile", "siberian-tiger", "snapping-turtle", "vulture"],
-      "added": ["cheetah", "elephant-seal", "harpy-eagle", "kangaroo", "porcupine", "salamander"],
-      "fights": ["polar-bear-vs-elephant-seal", "african-elephant-vs-polar-bear", "cougar-vs-cheetah", "polar-bear-vs-saltwater-crocodile", "african-lion-vs-python", "polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "black-panther-vs-cougar", "siberian-tiger-vs-gorilla", "grizzly-bear-vs-alligator", "gray-wolf-vs-african-lion", "otter-vs-honey-badger", "king-cobra-vs-snapping-turtle", "gray-wolf-vs-kangaroo", "honey-badger-vs-porcupine"]
+      "animals": ["african-lion", "alligator", "alligator-snapping-turtle", "asian-elephant", "bald-eagle", "bison", "cheetah", "cougar", "elephant-seal", "elk", "gorilla", "gray-wolf", "grizzly-bear", "harpy-eagle", "hellbender", "hippopotamus", "honey-badger", "kangaroo", "king-cobra", "komodo-dragon", "orangutan", "otter", "peregrine-falcon", "polar-bear", "porcupine", "red-deer", "red-fox", "red-panda", "reticulated-python", "rhinoceros", "saltwater-crocodile", "siberian-tiger", "vulture"],
+      "added": ["cheetah", "harpy-eagle", "kangaroo", "porcupine", "hellbender", "elephant-seal"],
+      "fights": ["polar-bear-vs-elephant-seal", "asian-elephant-vs-polar-bear", "cougar-vs-cheetah", "polar-bear-vs-saltwater-crocodile", "polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "siberian-tiger-vs-gorilla", "gray-wolf-vs-african-lion", "reticulated-python-vs-komodo-dragon"]
     },
     {
       "key": "savannah-life",

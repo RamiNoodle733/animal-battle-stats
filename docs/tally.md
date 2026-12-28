@@ -64,6 +64,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     came_feral                              visit started on the FERAL tier list, once per device and local day
     came_feral_play                         first game start, shared round (own_play) or matchup fight (matchup_play) in that visit
     came_feral_rate                         first animal rated in that visit
+    came_feral_fight                        first tier list 1v1 started in that visit
+    fight_feral                             each press that starts a 1v1 with FERAL’s numbers
+    fight_feral_send                        each tap on Send this fight, even if sharing is canceled
     tier_feral_people                       first rating on this game’s list, once per device
     tier_feral_cheetah_b                    one B for Cheetah, once per device and animal across all six tiers
     sign_up                                  a new account, however it was made
@@ -97,6 +100,17 @@ Most games count rounds. The zoo examples keep their own marks on the device. Re
 An open needs an interaction or five visible seconds. Visiting any example with `#us` excludes the device across all ten.
 Automated browsers and devices that cannot store marks send nothing. Only the event name goes to the counter.
 
+## Roblox animal cards
+
+For FERAL, open All animals and read Overview and Combat for every grown animal.
+Read each card twice independently and compare every field. Recheck any mismatch in the game.
+Keep the card name under the real animal’s slug in `data/game-numbers.json`, with class rules,
+prices (0 for a starter), health letter cutoffs and any substitute photo in `photoOf`.
+Describe abilities in our own words. Match the slugs and count in `data/roblox-animal-games.json`.
+Record the reading date in `read` and the Roblox update timestamp in `updated`.
+Run `node scripts/roblox-animal-games.mjs` daily. If it says CHANGED, read all cards twice again.
+Run `node --test test/game-fight.test.js` before releasing.
+
 ## Try it here
 
     npx --yes wrangler@4.172.1 dev --config edge/party.wrangler.jsonc --port 8798
@@ -107,4 +121,4 @@ Automated browsers and devices that cannot store marks send nothing. Only the ev
 
 Nothing, on Cloudflare's free plan. Every event is one request and one row written, out of 100,000 of each a day that the whole site and the
 rooms share. After 500 events in an hour most events are sampled, one in ten written as ten.
-Ratings, player totals and the `came_` steps always count exactly, as do shared rounds, team picks and completed purchases.
+Ratings, player totals and the `came_` and `fight_` steps always count exactly, as do shared rounds, team picks and completed purchases.

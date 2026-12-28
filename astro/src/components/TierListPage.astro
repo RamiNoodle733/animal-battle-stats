@@ -2,6 +2,10 @@
 import Base from '../layouts/Base.astro';
 import TierBoard from './TierBoard.astro';
 import GameRate from './GameRate.astro';
+import GameFight from './GameFight.astro';
+import GameNumbers from './GameNumbers.astro';
+import numbers from '../../../data/game-numbers.json';
+import { bestBuys, gameQuestions, gameRanking, thresholds, winCount } from '../lib/game-fight.mjs';
 import Icon from './Icon.astro';
 import HoloCard from './HoloCard.astro';
 import AnimalImage from './AnimalImage.astro';
@@ -21,35 +25,49 @@ import facing from '../../../data/art-facing.json';
 // A tier list is of all the animals, of one group, or of the animals in somebody else's Roblox game.
 const { group = null, game = null } = Astro.props;
 const list = game ? game.animals : group ? animals.filter((animal) => animal.group === group.key) : animals;
+const ranked = game && gameRanking(list, numbers[game.code]);
+const cards = ranked && numbers[game.code];
+const buys = ranked && bestBuys(ranked);
+const ratingGame = ranked ? { ...game, animals: list.map(a => ({ ...a, name: cards.animals[a.slug].name || a.name })) } : game;
+const date = ranked && new Date(numbers[game.code].read + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const order = ranked || list;
+const section = group || ranked ? `tiers-${(group || game).key}` : 'tiers'; // the link picture
 const path = game || group ? `/tier-list/${(game || group).key}` : '/tier-list';
 const home = !game && !group; // this one is in eight more languages, too (/pt/tier-list …)
 const own = home && Object.fromEntries(Object.entries(TIER_WORDS).map(([code, { heading }]) => [code, [tierPath(code), heading]]));
 const year = new Date().getFullYear();
 const heading = game ? `${game.name} tier list` : group ? `${group.label} tier list` : 'Animal tier list';
-const title = game
+const title = ranked
+    ? fitTitle(`${game.name} Tier List: Best Animals & All Stats`)
+    : game
     ? fitTitle(`${game.name} Tier List: Best Animals by Real Strength`)
     : group
     ? `${group.label} Tier List ${year}: Strongest ${group.label} Ranked S to F | ${SITE.name}`
     : `Animal Tier List ${year}: ${animals.length} Animals Ranked S to F + Tier List Maker`;
-const top = list.slice(0, 5);
+const top = order.slice(0, 5);
 const sTier = list.filter((animal) => animal.tier === 'S');
 const looksLeft = (animal) => facing.left.includes(animal.slug); // in a fight the two look at each other
 const names = (some) => some.map((animal) => animal.name).join(', ');
-const description = game
+const description = ranked
+    ? fitDescription([`Health, damage, speed and price of ${game.except ? '' : 'all '}${list.length} ${game.short} animals, read in the game on ${date}.`, 'Pick two and see who wins a 1v1.'])
+    : game
     ? fitDescription([`${list.length} animals from ${game.name} on Roblox, ranked S to F by how strong the real ones are: ${names(top.slice(0, 3))} on top.`, 'Then see who wins any fight.'])
     : group
     ? `All ${group.label.toLowerCase()} on Animal Battle Stats ranked from S tier to F tier by research-backed fighting power. Top ${group.label.toLowerCase()}: ${top.map((animal) => animal.name).join(', ')}.`
     : fitDescription([`${animals.length} real animals ranked from S tier to F tier by research-backed fighting power. S tier: ${names(sTier.slice(0, 3))}.`, 'Or make your own animal tier list.']);
-const counts = Object.fromEntries(TIERS.map((tier) => [tier.id, list.filter((animal) => animal.tier === tier.id).length]));
+const counts = Object.fromEntries(TIERS.map((tier) => [tier.id, order.filter((animal) => animal.tier === tier.id).length]));
 const pct = (value) => `${Math.round(value * 100)}%`;
 
 // The best one of each group beside the winner's own: "Among the birds it’s the Harpy Eagle, …"
 const bestOf = game && GROUPS.filter(({ key }) => key !== top[0].group).map(({ key, label }) => [label.toLowerCase(), list.find((animal) => animal.group === key)]).filter(([, animal]) => animal)
     .map(([label, animal], i) => `${i ? 'a' : 'A'}mong the ${label} ${i ? '' : 'it’s '}the ${animal.name}`);
-const faq = game ? [
-    { q: `What is the best animal in ${game.short}?`, a: `If real strength decides, the ${top[0].name}. ${bestOf.length > 1 ? `${bestOf.slice(0, -1).join(', ')} and ${bestOf.at(-1)}` : bestOf}. How well each one does inside the game is up to its makers.` },
+const rosterQuestions = game && !ranked && [
     { q: `What animals are in ${game.short}?`, a: `${list.map((animal) => animal.name).sort((a, b) => a.localeCompare(b)).join(', ')}. That’s ${game.except ? `${list.length} of the ${game.listed}` : `all ${game.listed}`} names on its Roblox page.` },
     ...(game.added ? [{ q: `What’s new in ${game.short}?`, a: `When we looked on ${game.day}, ${game.added.length === 1 ? 'one name was' : `${game.added.length} names were`} new on its page: ${new Intl.ListFormat('en-GB').format(game.added.map((slug) => getAnimal(slug).name))}.` }] : []),
+];
+const faq = ranked ? gameQuestions(game, ranked, date, cards, buys) : game ? [
+    { q: `What is the best animal in ${game.short}?`, a: `If real strength decides, the ${top[0].name}. ${bestOf.length > 1 ? `${bestOf.slice(0, -1).join(', ')} and ${bestOf.at(-1)}` : bestOf}. How well each one does inside the game is up to its makers.` },
+    ...rosterQuestions,
     { q: `What is the strongest animal in ${game.short}, in real life?`, a: `The ${top[0].name}, with a power index of ${fmtScore(top[0].powerIndex)} out of 100. Next come ${names(top.slice(1, 4))}.` },
     { q: `Is this ${game.short}’s own ranking?`, a: `No. In the game every animal has health and damage of its own, and those can be different. This page looks at the real animals: six researched ratings each, from 0 to 100. ${game.maker} makes ${game.short} and has nothing to do with this page.` },
     { q: `Where does the list of animals come from?`, a: `From ${game.short}’s page on Roblox, read on ${game.day}.${game.except ? ` It names ${game.listed}, and all but ${game.except} are here.` : ''} Where the game only says a short name, like rhino or elephant, this is the one we have the numbers for.` },
@@ -74,7 +92,7 @@ const jsonLd = [
             name: heading,
             numberOfItems: list.length,
             itemListOrder: 'https://schema.org/ItemListOrderDescending',
-            itemListElement: list.slice(0, 60).map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${animal.name} (${animal.tier} tier)`, url: absoluteUrl(`/stats/${animal.slug}`) }))
+            itemListElement: order.slice(0, 60).map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${animal.name} (${animal.tier} tier)`, url: absoluteUrl(ranked ? path + '#' + animal.slug : `/stats/${animal.slug}`) }))
         }
     },
     { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
@@ -89,12 +107,12 @@ const jsonLd = [
 ];
 ---
 
-<Base title={title} description={description} path={path} image={sectionPreview(group ? `tiers-${group.key}` : 'tiers')} imageAlt={sectionAlt(group ? `tiers-${group.key}` : 'tiers')} jsonLd={jsonLd} active="tiers" biome={group?.key === 'sea' ? 'ocean' : group?.key === 'birds' ? 'mountains' : group?.key === 'bugs' ? 'jungle' : group?.key === 'reptiles' ? 'desert' : group?.key === 'amphibians' ? 'wetlands' : 'savanna'}>
+<Base title={title} description={description} path={path} image={sectionPreview(section)} imageAlt={sectionAlt(section)} jsonLd={jsonLd} active="tiers" biome={group?.key === 'sea' ? 'ocean' : group?.key === 'birds' ? 'mountains' : group?.key === 'bugs' ? 'jungle' : group?.key === 'reptiles' ? 'desert' : group?.key === 'amphibians' ? 'wetlands' : 'savanna'}>
     <Fragment slot="head">
         {home && versions.map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
     </Fragment>
     {home && <TierMaker />}
-    <div class="tiers screen-grid">
+    <div class="tiers screen-grid" data-numbers={ranked ? true : undefined}>
         <section class="panel board" aria-labelledby="tl-title">
             <div class="panel-head">
                 <Icon name="crown" size={30} />
@@ -123,10 +141,20 @@ const jsonLd = [
                 </script>
             )}
             <div class="board-scroll scroll">
-                {game && <p class="tl-game">{game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>}
-                {game && <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>}
-                {game && <GameRate game={game} />}
-                <TierBoard list={list} full={!game} />
+                {ranked ? (<>
+                    <p class="tl-game">{game.except ? 'These' : 'All'} {list.length} animals by {game.short}’s own numbers, read in the game on {date}. We’re not connected with its makers, {game.maker}.</p>
+                    <GameFight game={game} ranked={ranked} looksLeft={looksLeft} />
+                </>) : game && (<>
+                    <p class="tl-game">{game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
+                    <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>
+                </>)}
+                {game && <GameRate game={ratingGame} numbers={Boolean(ranked)} />}
+                {ranked ? (<>
+                    <div data-other-boards hidden><TierBoard list={list} full={false} /></div>
+                    <TierBoard list={ranked.map(a => ({ ...a, record: winCount(a) }))} full={false} inGame />
+                    <p class="tl-do tl-round"><a href={`/round/${game.round}#play`} data-sfx><b>7 fights with the real animals</b></a></p>
+                    <GameNumbers game={game} ranked={ranked} looksLeft={looksLeft} buys={buys} currency={cards.currency} faq={faq} />
+                </>) : <TierBoard list={list} full={!game} />}
                 {game && (
                     <section class="tl-fights" aria-labelledby="tl-fights-title">
                         <h2 id="tl-fights-title">Who’d really win?</h2>
@@ -159,9 +187,9 @@ const jsonLd = [
             <section class="panel gold top-card">
                 <div class="panel-head"><Icon name="trophy" size={28} /><h2 class="panel-title">#1 {game ? `in ${game.short}` : group ? group.label.replace(/s$/, '') : 'overall'}</h2></div>
                 <div class="panel-body top-body">
-                    <div class="top-wrap"><HoloCard animal={top[0]} rank priority sizes="200px" /></div>
+                    <div class="top-wrap">{ranked ? <a href={'#' + top[0].slug}><AnimalImage animal={top[0]} sizes="130px" alt="" /><b>{top[0].name} · {winCount(top[0])}</b></a> : <HoloCard animal={top[0]} rank priority sizes="200px" />}</div>
                     <ol class="runners">
-                        {top.slice(1, 5).map((animal, index) => <li><a href={`/stats/${animal.slug}`}><b>{index + 2}</b>{animal.name}<span>{fmtScore(animal.powerIndex)}</span></a></li>)}
+                        {top.slice(1, 5).map((animal, index) => <li><a href={ranked ? '#' + animal.slug : `/stats/${animal.slug}`}><b>{index + 2}</b>{animal.name}<span>{ranked ? winCount(animal) : fmtScore(animal.powerIndex)}</span></a></li>)}
                     </ol>
                 </div>
             </section>
@@ -174,10 +202,11 @@ const jsonLd = [
             <section class="panel info">
                 <div class="panel-head"><Icon name="book" size={28} /><h2 class="panel-title">How tiers work</h2></div>
                 <div class="panel-body scroll">
+                    {ranked && <p>Each animal fights every other one. A draw counts as half a win for its tier. We sort by wins, then health times damage a second.</p>}
                     <div class="tier-key">
-                        {TIERS.map((tier) => <span class={`tier-${tier.id.toLowerCase()}`}><i class={`tier-badge tier-${tier.id.toLowerCase()}`}>{tier.id}</i>{tier.name}<em>{tier.id === 'F' ? `< ${TIERS[4].min}` : `${tier.min}+`} · {counts[tier.id]}</em></span>)}
+                        {TIERS.map((tier) => <span class={`tier-${tier.id.toLowerCase()}`}><i class={`tier-badge tier-${tier.id.toLowerCase()}`}>{tier.id}</i>{tier.name}<em>{ranked ? (tier.id === 'F' ? '< 12%' : thresholds[tier.id] + '%+') : tier.id === 'F' ? `< ${TIERS[4].min}` : `${tier.min}+`} · {counts[tier.id]}</em></span>)}
                     </div>
-                    <div class="faq">{faq.map((item, index) => <details open={index === 0}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+                    {!ranked && <div class="faq">{faq.map((item, index) => <details open={index === 0}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>}
                 </div>
             </section>
         </aside>

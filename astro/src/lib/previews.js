@@ -7,6 +7,9 @@ import { animals, gameAnimals, getAnimal, GROUPS, sourceCount } from './catalog.
 import { CATEGORIES, leaderboard } from './categories.js';
 import { cardData, fileVersion } from './card.js';
 import { ROBLOX } from './site.js';
+import { ANIMAL_GAMES } from './animal-games.js';
+import { gameRanking } from './game-fight.mjs';
+import numbers from '../../../data/game-numbers.json';
 
 const n = animals.length;
 const slugs = (list, count) => list.slice(0, count).map((animal) => animal.slug);
@@ -34,6 +37,9 @@ export const SECTIONS = Object.freeze({
         const list = animals.filter((animal) => animal.group === group.key);
         return [`tiers-${group.key}`, { title: `${group.label} tier list`, sub: `All ${list.length} ${group.label.toLowerCase()} ranked S to F.`, chips: `${list.length} ${group.label.toUpperCase()}`, cards: slugs(list, 5), layout: 'fan', tier: (list[0]?.tier || 'a').toLowerCase() }];
     })),
+    // Somebody else's Roblox game whose own numbers we have: its five best.
+    ...Object.fromEntries(ANIMAL_GAMES.map((game) => [game, gameRanking(game.animals, numbers[game.code])]).filter(([, ranked]) => ranked)
+        .map(([{ key, short }, ranked]) => [`tiers-${key}`, { title: `${short} tier list`, sub: 'Who wins a 1v1? By the game’s own numbers, and in real life.', chips: `${ranked.length} ANIMALS · S TO F`, cards: slugs(ranked, 5), layout: 'fan', tier: 's' }])),
     rankings: { title: 'Strongest animals ranked', sub: 'Power index leaderboards for every battle stat.', chips: 'THE TOP 3', cards: slugs(animals, 3), layout: 'podium', tier: 's' },
     ...Object.fromEntries(CATEGORIES.map((category) => {
         const list = leaderboard(category);

@@ -2,7 +2,7 @@
 import AnimalImage from './AnimalImage.astro';
 import { TIERS } from '../lib/catalog.js';
 
-const { game } = Astro.props;
+const { game, numbers = false } = Astro.props;
 const first = game.animals[0];
 ---
 <section class="gr" data-game-rate={game.code} data-roster={JSON.stringify(game.animals.map(({ slug, name }) => [slug, name]))} aria-labelledby="gr-title">
@@ -25,15 +25,23 @@ const first = game.animals[0];
     </div>
     <div class="gr-done" hidden>
         <b>That’s all {game.animals.length}. Thanks!</b>
-        <a class="btn btn-gold" href={`/round/${game.round}#play`} data-sfx>7 fights with {game.short}’s animals</a>
+        <a class={numbers ? 'btn' : 'btn btn-gold'} href={`/round/${game.round}#play`} data-sfx>7 fights with {numbers ? 'the real animals' : game.short + '’s animals'}</a>
     </div>
     <p role="status" aria-live="polite" data-result></p>
     <div class="gr-summary">
         <p data-progress></p>
-        <div class="gr-views" hidden>
-            <button type="button" aria-pressed="true" data-real>Real strength</button>
-            <button type="button" aria-pressed="false" data-players>What players say</button>
-        </div>
+        {numbers ? (
+            <div class="gr-tabs">
+                <button type="button" aria-pressed="true" data-in-game>In the game</button>
+                <div class="gr-views" hidden><button type="button" aria-pressed="false" data-players>Players say</button></div>
+                <button type="button" aria-pressed="false" data-real id="real-animals">Real animals</button>
+            </div>
+        ) : (
+            <div class="gr-views" hidden>
+                <button type="button" aria-pressed="true" data-real>Real strength</button>
+                <button type="button" aria-pressed="false" data-players>What players say</button>
+            </div>
+        )}
     </div>
     <p data-credit hidden></p>
 </section>
@@ -54,7 +62,7 @@ const first = game.animals[0];
     .gr-done a { white-space: normal; }
     .gr [data-result] { min-height: 20px; line-height: 20px; color: var(--gold-2); }
     .gr-summary { min-height: 48px; display: grid; align-items: center; }
-    .gr-views { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .gr-views { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; }
     .gr-views button { background: #292b30; color: #fff; }
     .gr-views [aria-pressed="true"] { color: #17110a; background: var(--gold); }
     .gr [data-credit] { margin: 6px 0; }

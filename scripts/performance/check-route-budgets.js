@@ -31,6 +31,7 @@ const SCREENS = [
     ['versus', 'compare.html'],
     ['matchup', firstMatchup && `compare/${firstMatchup}`],
     ['tier list', 'tier-list.html'],
+    ...require('../../data/roblox-animal-games.json').games.map(game => [game.short, `tier-list/${game.key}.html`]),
     ['rankings', 'rankings.html'],
     ['roblox', 'roblox.html'],
     ['community', 'community.html'],

@@ -1,0 +1,73 @@
+---
+import AnimalImage from './AnimalImage.astro';
+import { ANIMAL_GAMES } from '../lib/animal-games.js';
+import { firstPair, startHealth, rules } from '../lib/game-fight.mjs';
+
+const { game, ranked, looksLeft } = Astro.props;
+const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en'));
+---
+<section class="gf" data-game-fight={game.code} data-codes={ANIMAL_GAMES.map(g => g.code).join(' ')} data-short={game.short} aria-labelledby="gf-title">
+    <h2 id="gf-title">Who wins a 1v1 in {game.short}?</h2>
+    <div class="gf-pair">
+        {firstPair(ranked, game.added).map((animal, index) => (<>
+            {index === 1 && <strong aria-hidden="true">VS</strong>}
+            <div class="gf-card">
+                <div class="gf-art"><div class:list={['gf-photo', looksLeft(animal) !== Boolean(index) && 'flip']}>
+                    <AnimalImage animal={animal} sizes="(max-width: 520px) 42vw, 240px" alt="" priority />
+                </div></div>
+                <b><span>{animal.name}</span> <small aria-hidden="true">▼</small></b>
+                <div class="gf-health"><i></i><span>{startHealth(animal)}</span></div>
+                <select autocomplete="off" aria-label={index ? 'Second animal' : 'First animal'}>
+                    {choices.map(({ slug, name }) => <option value={slug} selected={slug === animal.slug}>{name}</option>)}
+                </select>
+            </div>
+        </>))}
+    </div>
+    <button class="btn btn-gold" data-fight>Fight</button>
+    <div role="status">
+        <div data-outcome hidden>
+            <h3></h3>
+            <p></p>
+            <div class="gf-actions">
+                <button class="btn btn-gold" data-send>Send this fight</button>
+                <button class="btn" data-next>Next fight</button>
+            </div>
+            <a data-compare>And the real animals?</a>
+            <p data-copied></p>
+        </div>
+    </div>
+    <p class="gf-rules">{rules}</p>
+</section>
+<style is:inline>
+    .gf { max-width: 580px; margin: 0 auto 14px; text-align: center; scroll-margin-top: calc(var(--hud-h) + 10px); }
+    .gf h2, .gf h3 { margin: 0 0 10px; font: 900 clamp(1.35rem, 5vw, 1.8rem)/1.05 var(--font-display); }
+    .gf-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; margin-bottom: 12px; }
+    .gf-pair strong { color: var(--gold); font: 900 1.2rem var(--font-display); }
+    .gf-card { position: relative; background: #24262c; padding: 6px; border-radius: 12px; }
+    .gf-card:focus-within { outline: 2px solid var(--gold); }
+    .gf-card select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+    .gf-art { height: clamp(100px, 31vw, 170px); }
+    .gf-photo, .gf-photo img { display: block; height: 100%; width: 100%; object-fit: contain; }
+    .gf-photo.flip { transform: scaleX(-1); }
+    .gf-card.lost .gf-art { filter: grayscale(1); transform: translateY(10%) rotate(-65deg) scale(.66); opacity: .65; }
+    .gf-card:last-child.lost .gf-art { transform: translateY(10%) rotate(65deg) scale(.66); }
+    @media (prefers-reduced-motion: no-preference) {
+        .lost .gf-art { transition: transform .24s ease-in, filter .2s; }
+    }
+    .gf-card b { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 2.3em; font: 900 clamp(1rem, 4.5vw, 1.28rem)/1 var(--font-display); overflow-wrap: anywhere; }
+    .gf-card small { font-size: .65rem; color: var(--gold-2); }
+    .gf-health { position: relative; background: #111; border-radius: 6px; overflow: hidden; font: 800 .9rem/22px system-ui, sans-serif; }
+    .gf-health i { position: absolute; inset: 0; background: #187544; transform-origin: left; }
+    .gf-health span { position: relative; color: white; }
+    .gf .btn { min-height: 48px; width: min(100%, 300px); touch-action: manipulation; }
+    .gf-actions { display: flex; gap: 6px; width: min(100%, 300px); margin: auto; }
+    .gf-actions .btn { width: auto; flex: 1 0 auto; padding: 0 7px; font-size: .92rem; letter-spacing: .02em; }
+    @media (max-width: 360px) { .gf-health { font-size: .77rem; } }
+    .gf p, .gf a { font-size: .9rem; line-height: 1.35; margin: 6px 0 10px; overflow-wrap: anywhere; }
+    .gf a { display: block; text-decoration: underline; }
+    .gf .gf-rules { color: var(--text-2); font-size: .8rem; }
+    .gf h3 { color: var(--gold-2); margin-bottom: 0; }
+</style>
+<script>
+    import '../scripts/game-fight.js';
+</script>

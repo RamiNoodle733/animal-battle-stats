@@ -14,6 +14,7 @@
         "animal": "african-elephant",
         "name": "African elephant",
         "says": "About 5.5 tonnes. No land animal is heavier.",
+        "us": "About 6.1 US tons. No land animal is heavier.",
         "href": "#land"
       },
       {
@@ -53,6 +54,10 @@
         "tiger-shark": "In one study about a fifth of what was in their stomachs was grown sea turtle.",
         "black-rhinoceros": "More than a tonne, and it can still sprint as fast as a car in town for a short burst."
       },
+      "us": {
+        "african-elephant": "The heaviest animal on land. In a test a female lifted a 132-pound barbell with nothing but her trunk, the heaviest one they tried.",
+        "black-rhinoceros": "More than a US ton, and it can still sprint as fast as a car in town for a short burst."
+      },
       "extinct": "The megalodon would be first with 100, but it’s extinct."
     },
     "ask": "orca",
@@ -61,6 +66,7 @@
         "id": "land",
         "q": "What is the strongest animal on land?",
         "a": "The African elephant, by weight and by our rating. After it come the hippopotamus, the Asian elephant and the rhinos. How much an elephant can really lift is less clear than you’d think: at Zoo Atlanta a female lifted barbells of up to 60 kg with her trunk, and that was the heaviest one they tried. National Geographic says 270 kg, without saying who measured it.",
+        "us": "The African elephant, by weight and by our rating. After it come the hippopotamus, the Asian elephant and the rhinos. How much an elephant can really lift is less clear than you’d think: at Zoo Atlanta a female lifted barbells of up to 132 pounds with her trunk, and that was the heaviest one they tried. National Geographic says about 600 pounds, without saying who measured it.",
         "animals": [
           "african-elephant",
           "hippopotamus",
@@ -77,6 +83,7 @@
         "id": "ocean",
         "q": "What is the strongest animal in the ocean?",
         "a": "Among living animals it’s the orca in our ranking, ahead of the sperm whale and the great white shark. By sheer power it’s the big whales: researchers worked out that a 46-tonne humpback leaping out of the water puts out about 300 kilowatts for 8.5 seconds. They compare that with 25 draft horses.",
+        "us": "Among living animals it’s the orca in our ranking, ahead of the sperm whale and the great white shark. By sheer power it’s the big whales: researchers worked out that a 51-ton humpback leaping out of the water puts out about 300 kilowatts for 8.5 seconds. They compare that with 25 draft horses.",
         "animals": [
           "orca",
           "sperm-whale",

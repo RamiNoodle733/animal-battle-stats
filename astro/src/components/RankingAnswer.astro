@@ -45,7 +45,7 @@ const ten = top?.rows
     : top && living.slice(0, 10).map((animal) => {
         const pair = weight(animal);
         const score = metric(animal);
-        return { animal, name: animal.name, facts: `${pair?.metric} · ${score}`, us: pair && `${pair.imperial} · ${score}`, says: top.says[animal.slug] };
+        return { animal, name: animal.name, facts: `${pair?.metric} · ${score}`, us: pair && `${pair.imperial} · ${score}`, says: top.says[animal.slug], saysUs: top.us?.[animal.slug] };
     });
 for (const { photo, name } of top?.rows || []) if (photo) photos.set(photo, name);
 
@@ -73,7 +73,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
         <h1>{h1}</h1>
         <p class="ra-lead">{lead}</p>
         <div class="ra-tiles">
-            {tiles.map(({ href, label, animal, arena, photo, name, says }) => {
+            {tiles.map(({ href, label, animal, arena, photo, name, says, us }) => {
                 const Tile = href ? 'a' : 'div';
                 return (
                     <Tile href={href}>
@@ -84,7 +84,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
                         </div>
                         <span>{label}</span>
                         <b>{name}</b>
-                        <p>{says}</p>
+                        <p data-us={us}>{says}</p>
                     </Tile>
                 );
             })}
@@ -96,7 +96,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
             <h2>{top.heading}</h2>
             <p>{top.note}</p>
             <ol class="ra-top">
-                {ten.map(({ animal, photo, name, facts, us, says, sources }, index) => (
+                {ten.map(({ animal, photo, name, facts, us, says, saysUs, sources }, index) => (
                     <li>
                         <strong>{index + 1}</strong>
                         {animal
@@ -105,7 +105,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
                         <div>
                             <h3>{animal ? <a href={`/stats/${animal.slug}`}>{name}</a> : name}</h3>
                             <small class:list={{ 'ra-number': sources }} data-us={us}>{facts}</small>
-                            <p>{says}</p>
+                            <p data-us={saysUs}>{says}</p>
                             {sources && <div class="ra-sources">{sources.map(source).map(({ name, href }) => <a href={href} rel="noopener">{name}</a>)}</div>}
                         </div>
                     </li>
@@ -143,10 +143,10 @@ const [before, after] = claims?.foot.split('Write to us') || [];
     <WhoBarely animal={getAnimal(ask)} namePhotos />
 
     <div class="ra-questions">
-        {questions.map(({ id, q, a, pictures, more, sources }) => (
+        {questions.map(({ id, q, a, us, pictures, more, sources }) => (
             <section>
                 <h2 id={id}>{q}</h2>
-                <p>{a}</p>
+                <p data-us={us}>{a}</p>
                 {pictures.length > 0 && (
                     <div class="ra-pictures">
                         {pictures.map(({ animal, name, photo }) => {

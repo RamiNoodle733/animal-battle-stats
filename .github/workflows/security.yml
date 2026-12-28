@@ -120,7 +120,8 @@ jobs:
           EXPECTED_COMMIT: ${{ github.sha }}
         shell: bash
         run: |
-          for attempt in $(seq 1 60); do
+          # A release takes 10 to 18 minutes from the push to the new version.
+          for attempt in $(seq 1 180); do
             payload="$(curl --fail --silent --show-error --max-time 10 "https://animalbattlestats.com/version.json?commit=$EXPECTED_COMMIT" || true)"
             deployed_commit="$(node -e "try { const value=JSON.parse(process.argv[1]); process.stdout.write(value.commit || '') } catch {}" "$payload")"
             if [[ "$deployed_commit" == "$EXPECTED_COMMIT" ]]; then
@@ -129,7 +130,7 @@ jobs:
             fi
             sleep 10
           done
-          echo "Production did not publish the expected commit within ten minutes."
+          echo "Production did not publish the expected commit within thirty minutes."
           exit 1
 
       - name: Smoke test recovery API

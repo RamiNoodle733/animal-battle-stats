@@ -37,6 +37,8 @@ const resume = /^#continue-(\d{1,5})(?:-([\w-]+))?$/.exec(location.hash);
 const archive = import.meta.env.PUBLIC_ABS_VIP === 'on' && /^#past(\d*)$/.exec(location.hash);
 let made, wanted, sets; // Themed rounds and warm-ups only come from a link.
 const direct = location.hash === '#guess';
+// /extreme-diff#play: Play was tapped on another page already, so today's round opens at once.
+const go = location.hash === '#play';
 // /extreme-diff#winner: straight to the animal last week's winner picked, also before today's round.
 const honor = location.hash === '#winner';
 const more = (honor || location.hash === '#more');
@@ -941,8 +943,8 @@ if (questions) chooser(questions, learned);
 // A player's guess or score can be from another device. Guests don't wait, and a stalled lookup still lets them play.
 let member = false;
 try { member = Boolean(localStorage.getItem('abs:in')); } catch { /* storage is blocked */ }
-const accountReady = resume ? gamesSaved.then(extras.refresh) : (direct && member || more) && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
-const theme = location.hash && !sent && !direct && !more && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
+const accountReady = resume ? gamesSaved.then(extras.refresh) : ((direct || go) && member || more) && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
+const theme = location.hash && !sent && !direct && !more && !go && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
 let inLeague = location.pathname.startsWith('/league/') || location.hash === '#league';
 try { inLeague ||= Boolean(localStorage.getItem('abs:leagues')); } catch { /* storage is blocked */ }
 let met = inLeague || /^\/(beat|score)\//.test(location.pathname) || new URLSearchParams(location.search).has('beat');
@@ -971,11 +973,11 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
     // #komodo-dragon, or another name that means one animal for sure. #komodo-dragon/leopard: the leopard has been sent.
     // #league: somebody wants to start one (pages/games-like-krillion.astro).
     const together = location.hash === '#league';
-    const [asked, tapped] = sent || made || together || direct || more ? [] : location.hash.slice(1).toLowerCase().split('/');
+    const [asked, tapped] = sent || made || together || direct || more || go ? [] : location.hash.slice(1).toLowerCase().split('/');
     const slug = asked && (animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s);
     const foe = slug && warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
     delete root.dataset.coming;
-    if (more || resume || archive) history.replaceState(null, '', location.pathname + location.search);
+    if (more || resume || archive || go) history.replaceState(null, '', location.pathname + location.search);
     if (rivals?.extra) {
         // No daily picks or running clock on the invitation, even if an account arrives late.
         game = { practice: true, sent: true, picks: [] };
@@ -985,6 +987,8 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
     else if (archive) { start(); calendar(archive[1] ? Number(archive[1]) : null); }
     else if (more && (finishedOn(today) || honor && window.ABS_WEEK_FIGHT)) extra();
     else if (foe) warm(foe, tapped); else start(direct);
+    // Somebody new to the game reads the start screen first, because the clock runs from the first fight on.
+    if (go && root.dataset.phase === 'intro' && (returning || game.startedAt || game.picks.length)) goOn();
     opponent?.load(roster, search, animals);
     delete root.dataset.direct;
     if (together) {

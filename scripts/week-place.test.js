@@ -377,6 +377,29 @@ test('an empty week leads to today’s seven', async (t) => {
     assert.equal(await page.locator('[data-week-empty] a').getAttribute('href'), '/extreme-diff');
 });
 
+test('the ranking leads into today’s round while it’s open', async (t) => {
+    const button = '[data-rank-play]';
+    // Whoever has played before is in the first fight at once, a newcomer reads the start screen first.
+    for (const [store, phase] of [[{}, 'intro'], [{ ['abs-extreme-diff-' + (day - 1)]: { ...game, day: day - 1 } }, 'pick']]) {
+        const { page, go, errors } = await visit(t, { width: 320, height: 568, store, week: rows, all: lifetime });
+        await go('/community#players');
+        await page.locator(table + ' .player').first().waitFor();
+        await page.locator(button).scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => window.counts.includes('week_play_seen'));
+        await page.evaluate((button) => document.querySelector(button).addEventListener('click', (event) => event.preventDefault(), { once: true }), button);
+        await page.locator(button).click();
+        await page.waitForFunction(() => window.counts.includes('week_play'));
+        await page.locator(button).click();
+        await page.locator('[data-extreme][data-phase="' + phase + '"]:not([data-coming])').waitFor();
+        assert.equal(new URL(page.url()).hash, '');
+        assert.deepEqual(errors, []);
+    }
+    const { page, go } = await visit(t, { week: rows, all: lifetime });
+    await go('/community#players');
+    await page.locator(table + ' .player').first().waitFor();
+    assert.equal(await page.locator(button).isVisible(), false);
+});
+
 test('a guest finishes seven extra fights and sees the new total without a second impression', async (t) => {
     const state = await visit(t);
     const { page } = state;

@@ -395,6 +395,13 @@ const playerCount = hub.querySelector('[data-player-count]');
 const border = hub.querySelector('[data-week-border]');
 const emptyWeek = hub.querySelector('[data-week-empty]');
 const head = hub.querySelector('[data-xp-head]');
+const rankPlay = hub.querySelector('[data-rank-play]');
+rankPlay.addEventListener('click', () => measure('week_play'));
+if ('IntersectionObserver' in window) new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    measure('week_play_seen');
+}).observe(rankPlay);
 const mine = (row) => Boolean(window.ABS_USER?.username && row?.profileUrl?.toLowerCase() === '/profile/' + window.ABS_USER.username.toLowerCase());
 const leaders = (table, offset) => getJson(`/api/community?action=leaderboard&board=${table.name}&limit=30&offset=${offset}`, table.controller.signal);
 

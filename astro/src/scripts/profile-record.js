@@ -13,7 +13,7 @@ function weekLine(week) {
     if (!week?.extreme) return '';
     const n = week.place;
     const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
-    return `${count(week.extreme)} in daily fights this week${n ? `, ${format.format(n)}${suffix} most of everybody` : ''}`;
+    return `${count(week.extreme)} in daily fights this week${n ? `, ${n === 1 ? 'the' : format.format(n) + suffix} most of everybody` : ''}`;
 }
 
 function photo(animal, left) {

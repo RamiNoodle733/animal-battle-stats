@@ -86,6 +86,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                         <span class="muted small" data-player-count role="status"></span>
                         <button type="button" class="btn btn-sm" data-player-more>Load more players</button>
                     </div>
+                    <p class="rank-play"><a class="btn btn-gold" href="/extreme-diff#play" data-rank-play>Play today’s 7 fights</a></p>
                     <p class="small muted">Extreme Diff pays up to {payFor(MAX_SCORE, STREAK.days + 1).xp} XP a day and {EXTRA.xp} XP for each of the first {EXTRA.most} extra rounds.</p>
                 </div>
             </section>
@@ -408,6 +409,9 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .mid > .tabs :global(img) { display: none; }
     .week-border, .week-empty { margin: 0 0 12px; text-align: center; }
     .week-empty .btn { margin-top: 10px; }
+    /* Only while today's round is still open (scripts/site.js). An empty week has a button of its own. */
+    .rank-play { display: none; margin: 0 0 12px; text-align: center; }
+    :global(.daily-new) .week-empty[hidden] ~ .rank-play { display: block; }
     .hub :global(.player-gap) { text-align: center; color: var(--muted); }
     .hub :global(.player .pass) { grid-column: 2 / -1; font-size: .82rem; font-weight: 700; overflow-wrap: anywhere; }
     .hub :global(.player .take) { grid-column: 2 / -1; background: #16171b; color: white; text-align: center; padding: 8px; border-radius: 6px; font-weight: 800; }

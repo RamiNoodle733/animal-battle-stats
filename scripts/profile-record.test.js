@@ -110,6 +110,13 @@ test('public profile, one extreme diff, no place, skips omitted and motion runs 
     await fits(page);
 });
 
+test('the most extreme diffs of the week', async t => {
+    const page = await visit(t, '/profile/TestEmu#record', { record: { ...stats, week: { extreme: 4, place: 1 } } });
+    const box = page.locator('[data-p-record]');
+    await box.waitFor();
+    assert.match(await box.textContent(), /4 in daily fights this week, the most of everybody/);
+});
+
 test('guest can keep device rounds in place', async t => {
     const page = await visit(t, '/profile', { rows: [row] });
     await page.getByText('Your stats on this device').waitFor();

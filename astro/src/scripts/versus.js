@@ -751,11 +751,14 @@ function onSession() {
 }
 document.addEventListener('abs:user', onSession);
 document.addEventListener('abs:guest', onSession);
-// The picks from before the account have been paid (site.js): the screen says so itself.
+// The picks from before the account have been paid (site.js): the screen says so itself. That can be before the animals
+// are here, and the first look at a matchup clears the foot of the screen, so it waits for them.
+let started;
+const onScreen = new Promise((resolve) => { started = resolve; });
 document.addEventListener('abs:picks', (event) => {
     if (state.fighting || challengeKey) return;
     event.preventDefault();
-    keeping().then((kept) => kept?.arrived(event.detail));
+    Promise.all([keeping(), onScreen]).then(([kept]) => { if (!challengeKey) kept?.arrived(event.detail); });
     onSession(); // one of them may be the fight on screen
 });
 
@@ -1333,10 +1336,11 @@ const start = () => loadAnimalIndex().then((list) => {
             state.b = rival.s;
         }
     }
-    if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); return answerEarly(root); }
+    if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); started(); return answerEarly(root); }
     paintFighter('a', state.index.get(state.a));
     paintFighter('b', state.index.get(state.b));
     paintMatchup();
+    started();
     answerEarly(root);
     startPicked();
 }).catch(error => {

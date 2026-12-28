@@ -136,6 +136,10 @@ test('an account without a limit fights at once, and the server hears of the rou
     assert.equal(new Set(asked).size, 1);
     await game.extras.told();
     assert.equal(asked.length, calls, 'and only until it arrived');
+    const older = { start: allowance.startId('extra', 4711), picks: [null, 'owl'] };
+    await game.extras.told([older]);
+    await game.extras.told([older]);
+    assert.deepEqual(asked.slice(calls), [older.start], 'a round from an earlier page is told once too');
 });
 
 test('the last account start elsewhere closes One Ton, while daily and sent fights remain open', async t => {

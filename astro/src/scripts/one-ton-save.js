@@ -21,6 +21,8 @@ export function syncTon(authApi, today, onSave) {
             const extra = row.archive || typeof key === 'string';
             if (!extra && key < today - 7) continue;
             const body = { ...(row.archive ? { friendDay: key } : extra ? { code: key, ...(row.attempt && { start: row.attempt }) } : { day: key }), picks, stopped };
+            // The server pays only a run it knows the start of, and it may have been away when this one began.
+            if (body.start) await authApi('allowance', { method: 'POST', body: { round: body.start, day: today, first: picks[0] } });
             const result = await authApi(extra ? 'ton-extra' : 'ton', { method: 'POST', body });
             const data = result.ok && result.body.data;
             if (!data && result.status !== 400) break;

@@ -74,7 +74,9 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
         return left === null ? '' : say('{n} left today', { n: left });
     }
 
-    // Without a limit nobody waits for the server before a first fight. It only has to hear of the round before it pays.
+    // Without a limit nobody waits for the server before a first fight. It only has to hear of the round before it pays,
+    // and it may have been away when an older one that still waits here began.
+    const known = new Set();
     const untold = new Map();
     let telling = null;
     async function tell() {
@@ -82,9 +84,13 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
             const { ok, status } = await authApi('allowance', { method: 'POST', body: { round, day: today, first } });
             if (!ok && status !== 400) return;
             untold.delete(round);
+            known.add(round);
         }
     }
-    const told = () => (telling ||= tell().finally(() => { telling = null; }));
+    function told(rounds = []) {
+        for (const { start, picks } of rounds) if (start && !known.has(start)) untold.set(start, picks.find(Boolean));
+        return (telling ||= tell().finally(() => { telling = null; }));
+    }
 
     async function start(id, first) {
         await ready;

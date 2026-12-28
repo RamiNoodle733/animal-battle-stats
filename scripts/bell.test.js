@@ -52,7 +52,7 @@ for (const width of [375, 320]) test(`${width}px · a reply rings the bell, one 
                     { kind: 'line', words: 'Something new for everybody', href: '/rewards', createdAt: at, unseen: true }
                 ]);
             }
-            case 'report': reports.push(request.postDataJSON()); return ok({});
+            case 'report': case 'unreport': reports.push({ action: url.searchParams.get('action'), ...request.postDataJSON() }); return ok({});
             default: return ok([]);
         }
     });
@@ -77,8 +77,18 @@ for (const width of [375, 320]) test(`${width}px · a reply rings the bell, one 
         return height && top >= 0 && bottom <= innerHeight;
     }), answer);
     await fits('the thread');
-    await reply.locator('[data-report]').click();
-    await page.getByText("Thanks. We'll look at it.").waitFor();
-    assert.deepEqual(reports, [{ type: 'comment', id: answer }]);
+    assert.equal(await reply.locator('footer [data-report], footer [data-delete]').count(), 0);
+    const dots = reply.locator('[data-options]');
+    await dots.click();
+    await page.locator('dialog[open] [data-report]').click();
+    assert.equal(await page.locator('[data-cancel]:focus').count(), 1);
+    assert.deepEqual(reports, []);
+    await page.keyboard.press('Escape');
+    await dots.click();
+    await page.locator('dialog[open] [data-report]').click();
+    await page.locator('[data-confirm-report]').click();
+    await reply.getByRole('button', { name: 'Undo' }).click();
+    await reply.getByText('Report taken back').waitFor();
+    assert.deepEqual(reports, ['report', 'unreport'].map(action => ({ action, type: 'comment', id: answer })));
     assert.deepEqual(errors, []);
 });

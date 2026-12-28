@@ -110,7 +110,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
     const about = (row, which) => (which === 'today' ? (row.today ? strip(game.looks(row.today.grades)) : '')
         : which === 'week' ? strip(Array.from({ length: 7 }, (_, day) => (row.on & (1 << day) ? 'g-extreme' : 'xl-off')))
         : `${say('Days played')}: ${row.played}`);
-    const nameField = () => `<input name="name" value="${esc(typed)}" aria-label="${say('Your name')}" placeholder="${say('Your name')}" maxlength="${LONG.name}" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" required />`;
+    const nameField = () => `<input name="name" value="${esc(typed)}" aria-label="${say('Nickname')}" placeholder="${say('Nickname')}" maxlength="${LONG.name}" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" required />`;
     const faceButton = () => `<button class="xl-face" type="button" data-league-face aria-label="${say('Change your animal')}" title="${say('Change your animal')}">${face({ animal: chosen() })}</button>`;
     function rowHtml(row, table, which) {
         const you = row.id === table.you;
@@ -188,7 +188,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
             + (rows.length > shown.length ? `<li><button class="xd-link" type="button" data-league-every>${say('See {n} more', { n: rows.length - shown.length })}</button></li>` : '');
         const best = table.last?.names.join(', ');
         const link_ = (name, words) => `<button class="xd-link" type="button" data-league-${name}>${words}</button>`;
-        $('[data-league-foot]').innerHTML = joining ? `<p>${say('Type your name and you’re in.')} ${say('A nickname is enough. Everyone with the link can see it.')}</p><p class="xl-say" role="status" data-league-say></p><button class="btn btn-gold btn-lg" type="submit">${say('Join {league}', { league: esc(table.name) })}</button>`
+        $('[data-league-foot]').innerHTML = joining ? `<p>${say('A nickname is enough. Everyone with the link can see it.')}</p><p class="xl-say" role="status" data-league-say></p><button class="btn btn-gold btn-lg" type="submit">${say('Join {league}', { league: esc(table.name) })}</button>`
             : leaving ? `<p>${say('Leave this league? Your points in it are gone then.')}</p><p>${link_('leave', say('Leave'))}${link_('stay', say('Not now'))}</p>`
             : (table.last && view === 'week' ? `<p>${say('Last week {name} won with {n} points.', { name: esc(best), n: table.last.points })}</p>` : '')
             + `<button class="btn btn-gold btn-lg" type="button" data-league-send>${table.count > 1 ? say('Send it to your league') : say('Send the link to your friends')}</button>`
@@ -221,7 +221,9 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
 
     /* ---------------------------------------------------------------- starting one */
 
+    const label = sheet.getAttribute('aria-labelledby');
     function starting() {
+        sheet.setAttribute('aria-labelledby', label);
         $('[data-league-ready]').hidden = true;
         const form = $('[data-league-make]');
         form.hidden = false;
@@ -235,7 +237,10 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
     function ready(table) {
         $('[data-league-make]').hidden = true;
         $('[data-league-ready]').hidden = false;
-        $('[data-league-ready-name]').textContent = table.name;
+        const heading = $('[data-league-ready-name]');
+        heading.textContent = table.name;
+        heading.id = label + '-ready';
+        sheet.setAttribute('aria-labelledby', heading.id);
         $('[data-league-link]').textContent = address(table).replace(/^https?:\/\//, '');
         if (!sheet.open) sheet.showModal();
     }
@@ -325,6 +330,17 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
     return {
         intro: drawIntro,
         start: starting,
+        async open() {
+            if (running) await running;
+            const table = league();
+            if (!table) return starting();
+            ready(table);
+            const scores = document.createElement('ol');
+            scores.className = 'rv-list';
+            scores.innerHTML = inView(table.rows, 'today').map(row => rowHtml(row, table, 'today')).join('');
+            $('[data-league-ready-name]').after(scores);
+            sheet.addEventListener('close', () => scores.remove(), { once: true });
+        },
         // The score screen is up, with today's game or an extra round (which counts for nothing). The tables may not have it yet.
         over(todays) {
             counted = todays;

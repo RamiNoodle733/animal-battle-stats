@@ -130,5 +130,5 @@ test('the home page and the menu of every page lead to it', { skip: !built && 'd
     assert.match(read(`stats/${award.winner.slug}.html`), said);
     assert.doesNotMatch(read('stats/african-lion.html'), said);
     assert.match(read('rankings/strongest.html'), /<a href="\/most-mid"[^>]*>The most mid animal<\/a>/);
-    for (const file of ['index.html', 'about.html', 'extreme-diff.html', 'stats/alpaca.html', 'compare/siberian-tiger-vs-african-lion.html', 'tier-list.html', 'rankings/strongest.html']) assert.match(read(file), /class="sheet-link" href="\/most-mid"/, file);
+    for (const file of ['index.html', 'about.html', 'extreme-diff.html', 'stats/alpaca.html', 'compare/siberian-tiger-vs-african-lion.html', 'tier-list.html', 'rankings/strongest.html']) assert.match(read(file), /class="sheet-row"[\s\S]*?href="\/most-mid"/, file);
 });

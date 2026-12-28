@@ -1001,10 +1001,14 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
     if (go && root.dataset.phase === 'intro' && (returning || game.startedAt || game.picks.length)) goOn();
     opponent?.load(roster, search, animals);
     delete root.dataset.direct;
-    if (together) {
+    async function openLeague() {
+        if (location.hash !== '#league') return;
         history.replaceState(null, '', location.pathname + location.search);
-        league.start();
+        await prepareLeague();
+        await league.open();
     }
+    window.addEventListener('hashchange', () => openLeague().catch(retry));
+    if (together) return openLeague();
 }).catch(retry);
 
 // A page left open past midnight UTC opens on the new day, or offers it under the score. The start screen also

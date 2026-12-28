@@ -36,19 +36,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         <div class="hub-arena" data-view-pane="arena">
             <section class="panel talk" data-col="talk" aria-labelledby="talk-title">
                 <div class="panel-head"><Icon name="friends" size={28} /><h2 id="talk-title" class="panel-title">Arena talk</h2><a class="aside talk-goal" href="/rewards">Today’s quests ›</a></div>
-                <form class="composer" data-composer>
-                    <label class="visually-hidden" for="msg">Your message</label>
-                    <textarea id="msg" maxlength="500" rows="2" placeholder="Who wins, and what changes your pick?" data-msg></textarea>
-                    <div class="composer-row"><label class="cm-anonymous"><input type="checkbox" data-talk-anonymous /> Post anonymously</label><button class="cm-link" type="button" data-talk-cancel hidden>Cancel reply</button></div>
-                    <small class="cm-hint">Other players won’t see your name or avatar. Moderators can identify your account.</small>
-                    <div class="composer-row">
-                        <span class="small muted" data-composer-note>Be kind. 500 characters max.</span>
-                        <button class="btn btn-cyan btn-sm" type="submit" data-post><Icon name="arrow" size={20} />Post</button>
-                    </div>
-                </form>
-                <div class="feed scroll" data-talk-feed aria-live="polite">
-                    {Array.from({ length: 5 }, () => <div class="msg skeleton-msg"><span></span><p></p></div>)}
-                </div>
+                <div data-talk-feed><p class="muted small">Loading comments…</p></div>
             </section>
 
             <section class="panel mid" aria-label="Players and animal rankings">
@@ -68,6 +56,11 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                     <div class="leaders" data-leaders><p class="muted small">Loading animal records…</p></div>
                 </div>
                 <div class="mid-pane scroll" data-mid="players" data-col="players">
+                    <section class="my-league" data-own-league aria-label="Leagues">
+                        <Icon name="trophy" size={36} /><div><b>Leagues</b><p>Play the same seven fights with your friends, on your own table.</p></div>
+                        <button class="btn btn-gold btn-sm" type="button" data-league-invite hidden>Invite friends</button>
+                        <a class="btn btn-gold btn-sm" href="/extreme-diff#league">Start a league</a>
+                    </section>
                     <div data-week-winner hidden aria-live="polite"></div>
                     <template data-win-form>
                         <h3 id="win-title">You won the week</h3>
@@ -97,7 +90,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                     <button type="button" role="tab" aria-selected="false" data-side-tab="roblox"><RobloxMark size={16} />Roblox</button>
                 </div>
                 <div class="mid-pane scroll" data-side="comments">
-                    <div class="thread-head"><h2 class="sub-h">Animal discussions</h2><button type="button" class="link-btn" data-reload-comments>Refresh</button></div>
+                    <div class="thread-head"><h2 class="sub-h">Newest comments</h2><button type="button" aria-label="Refresh comments" data-reload-comments><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg></button></div>
                     <div class="feed" data-comment-feed><p class="muted small">Loading comments…</p></div>
                     <button class="btn btn-sm more-btn" type="button" data-comments-more hidden>Load more</button>
                 </div>
@@ -390,19 +383,20 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub-arena[hidden], .stats-view[hidden] { display: none; }
     .talk, .mid, .discussions { min-height: 0; min-width: 0; }
     .talk .talk-goal { color:var(--gold-2); font-weight:800; text-decoration:none; }
-    .composer:not(:has([data-talk-anonymous]:checked)) .cm-hint { display:none; }
+    [data-talk-feed] { display:flex; flex-direction:column; min-height:0; flex:1; padding:0 12px; }
+    @media (min-width:761px) { [data-talk-feed] :global(.cm-list) { flex:1; min-height:0; overflow-y:auto; } }
+    @media (max-width:760px) { [data-talk-feed] { flex:auto; } }
+    [data-reload-comments] { width:44px; height:44px; border:0; background:none; color:var(--muted); cursor:pointer; }
+    .my-league { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; background:#252426; padding:12px; margin-bottom:14px; border-radius:14px; }
+    .my-league b { color:var(--gold-2); font:900 1.35rem/1.2 var(--font-display); overflow-wrap:anywhere; }
+    .my-league p { margin:3px 0 0; font-size:.9rem; line-height:1.4; }
+    .my-league :is(a, button) { grid-column:1/-1; min-height:44px; }
     .thread-head, .player-key { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:0 0 10px; }
     .thread-head h2 { margin:0; }
     .player-key { color:var(--muted); text-transform:uppercase; font-weight:850; letter-spacing:.06em; font-size:.66rem; padding-inline:10px; gap:18px; }
     .player-key span:first-child { flex:1; }
     .discussions .side { flex:1; padding:8px; overflow-y:auto; }
     .discussions [hidden], .mid [hidden] { display:none; }
-    .discussions .mid-pane .feed { gap:10px; }
-    .discussions :global(.thread-link) { display:block; overflow-wrap:anywhere; }
-    .discussions :global(.thread-link:hover p) { color:var(--cyan-2); }
-    .discussions :global(.msg header) { flex-wrap:wrap; }
-    .discussions :global(.msg header .chip) { white-space:normal; }
-    .discussions :global(.thread-link .chip) { font-size:.72rem; }
     .hub :global(.player:nth-child(-n+3)) { background:linear-gradient(100deg,rgba(246,180,0,.11),rgba(10,12,16,.52)); border-color:rgba(246,180,0,.3); }
     .mid > .tabs { flex-wrap: nowrap; padding-inline: 4px; gap: 2px; }
     .mid > .tabs button { flex: 1 0 auto; min-width: 0; padding-inline: 3px; font-size: .94rem; letter-spacing: 0; white-space: nowrap; }
@@ -415,11 +409,6 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.player-gap) { text-align: center; color: var(--muted); }
     .hub :global(.player .pass) { grid-column: 2 / -1; font-size: .82rem; font-weight: 700; overflow-wrap: anywhere; }
     .hub :global(.player .take) { grid-column: 2 / -1; background: #16171b; color: white; text-align: center; padding: 8px; border-radius: 6px; font-weight: 800; }
-    .composer { padding: 10px 14px; border-bottom: 1px solid var(--line); }
-    .composer textarea { width: 100%; resize: none; padding: 10px 12px; background: rgba(9, 10, 12, 0.6); border: 1px solid var(--line-2); border-radius: 10px; color: var(--text); font: inherit; }
-    .composer textarea:focus { outline: none; border-color: var(--cyan); }
-    .composer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-    .hub :global(.msg.reply .msg.reply) { margin-left: 0; }
     .feed { flex: 1; min-height: 0; padding: 10px 14px; display: grid; gap: 8px; align-content: start; }
     .mid-pane { flex: 1; min-height: 0; padding: 12px 14px; }
     [data-week-winner] { margin: 0 0 16px; overflow-wrap: anywhere; }
@@ -684,30 +673,12 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         .hv small { display: none; }
     }
 
-    .skeleton-msg { height: 64px; border-radius: 10px; background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.07), rgba(255,255,255,0.03)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
-    @keyframes shimmer { to { background-position: -200% 0; } }
-
-    /* content rendered by community.js */
     .hub :global(.small) { font-size: 0.8rem; }
     .hub :global(.muted) { color: var(--muted); }
-    .hub :global(.msg:not(.skeleton-msg)) { padding: 10px 12px; background: rgba(9, 10, 12, 0.45); border: 1px solid var(--line); border-radius: 10px; animation: msg-in 0.28s var(--ease) both; }
-    .hub :global(.msg header) { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .hub :global(.msg header b) { font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hub :global(.msg time) { flex: none; font-size: 0.72rem; color: var(--dim); }
-    .hub :global(.msg header .chip) { margin-left: auto; flex: none; }
-    .hub :global(.msg p) { margin: 4px 0 0 44px; color: var(--text-2); font-size: 0.9rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
-    .hub :global(.msg footer) { display: flex; align-items: center; gap: 6px; margin: 6px 0 0 44px; }
-    .hub :global(.msg .msg) { margin: 8px 0 0 30px; background: rgba(255, 255, 255, 0.03); }
     .hub :global(.av) { width: 36px; height: 36px; flex: none; border-radius: 50%; object-fit: contain; background: radial-gradient(circle at 50% 35%, #2e3137, #17181c 70%); border: 2px solid var(--line-2); }
-    .hub :global(.vote) { width: 28px; height: 24px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 0.66rem; cursor: pointer; }
-    .hub :global(.vote:hover) { color: #fff; border-color: var(--line-2); }
-    .hub :global(.vote.up.on) { color: var(--green); border-color: rgba(53, 220, 143, 0.5); background: rgba(53, 220, 143, 0.1); }
-    .hub :global(.vote.down.on) { color: var(--red); border-color: rgba(255, 77, 94, 0.5); background: rgba(255, 77, 94, 0.1); }
-    .hub :global(.score) { min-width: 22px; text-align: center; font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; }
     .hub :global(.link-btn) { margin-left: 6px; padding: 2px 4px; background: none; border: 0; color: var(--cyan-2); font: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .hub :global(.link-btn:hover) { text-decoration: underline; }
     @media (pointer: coarse) {
-        .hub :global(.vote) { width: 34px; height: 30px; }
         .hub :global(.link-btn) { min-height: 30px; padding: 4px 8px; }
     }
     .hub :global(.fav), .hub :global(.player) { display: grid; align-items: center; gap: 10px; padding: 6px 10px; background: rgba(9, 10, 12, 0.45); border: 1px solid var(--line); border-radius: 8px; }
@@ -731,8 +702,6 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.board ol) { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 0.84rem; }
     .hub :global(.board li) { display: flex; justify-content: space-between; gap: 8px; }
     .hub :global(.board li b) { font-family: var(--font-display); font-weight: 900; color: var(--gold-2); }
-    @keyframes msg-in { from { opacity: 0; transform: translateY(6px); } }
-    @media (prefers-reduced-motion: reduce) { .hub :global(.msg) { animation: none !important; } .skeleton-msg { animation: none; } }
     @media (max-width: 1100px) {
         .hub { gap: 6px; }
         .hub-views { display: none; }
@@ -781,9 +750,6 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         .hub-tabs button { flex:1 0 auto; padding: 9px 5px; font-size:clamp(.78rem,3.65vw,1rem); }
         .hub-tabs { gap:1px; }
         .mid > .tabs button { font-size:clamp(.8rem,3.8vw,1rem); }
-        .composer { padding:8px 10px; }
-        .composer textarea { padding:8px 10px; font-size:16px; }
-        .composer-row .small { font-size:.74rem; flex:1; }
         .feed, .mid-pane { padding:10px; }
     }
 </style>

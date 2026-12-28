@@ -125,7 +125,7 @@ test('built Rare animals has one play button, visible answers in schema order, l
     assert.ok(gzipSync(body).length < 70 * 1024);
     assert.equal((body.match(/data-letter-play/g) || []).length, 1);
     assert.match(body, /850 look-ups in a month\. The lion had 91,102\./);
-    assert.match(body, /href="\/rare-animals">Rare animals<\/a>\s*<a class="sheet-link" href="\/animals-a-to-z"/);
+    assert.match(body, /href="\/rare-animals">Rare animals<\/a>\s*<a href="\/animals-a-to-z"/);
     const graph = JSON.parse(body.match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])['@graph'];
     const find = (type) => graph.find((entry) => entry['@type'] === type);
     const items = find('CollectionPage').mainEntity;

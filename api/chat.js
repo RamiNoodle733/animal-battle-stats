@@ -18,14 +18,14 @@ const { getCanonicalAnimalImage } = require('../lib/animal-images');
 const { getAuthUser, authorizeRequest } = require('../lib/auth');
 const { recordSiteEvent } = require('../lib/site-events');
 const { maskBlockedTerms, publicName } = require('../lib/moderation');
-const { isMuted } = require('../lib/admin');
+const { isMuted, isStaff } = require('../lib/admin');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
 const { dayIndex, qualifiesForReplyGoal } = require('../lib/economy');
 const { awardUserReward } = require('../lib/rewards');
 const mongoose = require('mongoose');
 const { buildAtomicVotePipeline } = require('../lib/atomic-vote');
-const { publicPosts, serializeCommunityItem, PERSON_FIELDS, publicPerson } = require('../lib/community-serializer');
+const { reportSession, publicPosts, serializeCommunityItem, PERSON_FIELDS, publicPerson } = require('../lib/community-serializer');
 const threads = require('../lib/threads');
 const { tell } = require('../lib/news');
 const { enforceRequestSecurity } = require('../lib/request-security');
@@ -87,7 +87,7 @@ async function handleGetFeed(req, res) {
     const skip = boundedInteger(req.query.skip, 0, 0, 10000);
     if (limit === null || skip === null) return res.status(400).json({ success: false, error: 'Invalid pagination' });
     const selected = await threads.roots(Comment, {}, { limit, skip });
-    const data = await threads.discussion(Comment, selected, getAuthUser(req)?.id);
+    const data = await threads.discussion(Comment, selected, getAuthUser(req)?.id, {}, reportSession(req));
     for (const row of data) {
         row.animalImage = row.animalName ? getCanonicalAnimalImage(row.animalName, findAnimal(row.animalName)?.image || null) : null;
     }
@@ -106,7 +106,7 @@ async function handleGet(req, res) {
     const selected = thread ? page.path.slice(-1)
         : await threads.roots(ChatMessage, {}, { limit, before: cursor });
     if (thread && !selected.length) return res.status(404).json({ success: false, error: 'Post unavailable' });
-    const data = await threads.discussion(ChatMessage, selected, getAuthUser(req)?.id, page);
+    const data = await threads.discussion(ChatMessage, selected, getAuthUser(req)?.id, page, reportSession(req));
     return res.status(200).json({ success: true, count: data.length, data, truncated: Boolean(page.truncated) });
 }
 
@@ -267,7 +267,7 @@ async function handleDelete(req, res) {
 
     // Check if user owns the message or is admin/mod
     const isOwner = message.authorId?.toString() === user.id;
-    const isAdminOrMod = authorization.user.role === 'admin' || authorization.user.role === 'moderator';
+    const isAdminOrMod = isStaff(authorization.user);
 
     if (!isOwner && !isAdminOrMod) {
         return res.status(403).json({ success: false, error: 'Not authorized to delete this message' });

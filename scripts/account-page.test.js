@@ -300,13 +300,13 @@ test('what a guest writes is still there after logging in: the words, the reply 
     await page.route('**/api/chat**', (route) => route.fulfill({ json: talk }));
     await page.goto(`${site}/community`);
     await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 15000 });
-    await page.locator('.msg [data-reply]').first().click();
+    await page.locator('[data-talk-feed] [data-reply]').first().click();
     await page.fill('[data-msg]', 'not on land it does not');
     await page.locator('[data-talk-anonymous]').check({ force: true });
     await page.locator('[data-composer] [data-post]').click();
     await page.waitForURL((url) => url.pathname === '/signup');
-    const now = () => page.evaluate(() => [document.querySelector('[data-msg]').value, document.querySelector('[data-talk-anonymous]').checked, document.querySelector('[data-msg]').placeholder, document.querySelector('[data-talk-cancel]').hidden]);
-    const kept = ['not on land it does not', true, 'Reply to Heron…', false];
+    const now = () => page.evaluate(() => [document.querySelector('[data-msg]').value, document.querySelector('[data-talk-anonymous]').checked, document.querySelector('[data-composer] .cm-to').textContent, document.querySelector('[data-composer] .cm-tools').hidden]);
+    const kept = ['not on land it does not', true, '@Heron', false];
     await page.goto(`${site}/community`);
     assert.deepEqual(await now(), kept);
     await signedIn(page);

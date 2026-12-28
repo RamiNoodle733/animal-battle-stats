@@ -14,12 +14,13 @@ const colors = {
 export function person(data, size = 'small', src) {
     const player = data?.isAnonymous ? {} : data || {};
     if (src === undefined && player.profileAnimal) {
-        photos ||= loadAnimalIndex().then(list => new Map(list.map(a => [a.n.toLowerCase(), a.i]))).catch(() => new Map());
+        photos ||= loadAnimalIndex().then(list => new Map(list.flatMap(a => [[a.n.toLowerCase(), a.i], [a.s, a.i]]))).catch(() => new Map());
         return photos.then(index => person(player, size, index.get(player.profileAnimal.toLowerCase()) || ''));
     }
     const bg = player.place ? shade(player.place) : '';
     const image = src ? `src="${escapeHtml(src)}" alt="" loading="lazy"` : '';
     const photo = image ? `<img ${image}${bg}>` : '';
+    if (size === 'portrait') return photo;
     if (size === 'table' || size === 'week') {
         const avatar = size === 'week' ? `<span${bg}>${image ? `<img ${image}>` : ''}</span>`
             : image ? `<img class="av" ${image} width="36" height="36"${bg}>` : `<span class="av av-blank"${bg}></span>`;
@@ -33,6 +34,11 @@ export function person(data, size = 'small', src) {
     const url = player.profileUrl;
     const linked = typeof url === 'string' && /^\/profile\/[^/?#]+$/.test(url);
     const tag = linked ? 'a' : 'span';
+    if (size === 'comment') {
+        const name = escapeHtml(player.authorUsername || 'Somebody');
+        const title = player.title ? '<small>' + escapeHtml(player.title) + '</small>' : '';
+        return `<span class="cm-face">${photo}</span><${tag} data-name="${name}" ${linked ? 'href="' + escapeHtml(url) + '"' : ''} style="color:${color}">${rankedName(player, name)}</${tag}>${title}`;
+    }
     return '<' + tag + (linked ? ' href="' + escapeHtml(url) + '"' : '') + ' class="person person-' + (size === 'row' ? 'row' : 'small') + '">' +
         photo + '<span><b style="color:' + color + '">' + rankedName(player, escapeHtml(player.authorUsername || 'Somebody')) + '</b>' +
         (player.title ? '<small>' + escapeHtml(player.title) + '</small>' : '') + '</span></' + tag + '>';

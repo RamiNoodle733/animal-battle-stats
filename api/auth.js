@@ -356,7 +356,7 @@ module.exports = async function handler(req, res) {
 
     const settings = req.query?.action === 'vip' && vip.vipSettings();
     const publicMutationActions = new Set([
-        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'own-round', 'beat-count', 'next-guess', 'report'
+        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'own-round', 'beat-count', 'next-guess', 'report', 'unreport'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
@@ -399,6 +399,7 @@ module.exports = async function handler(req, res) {
 
         switch (action) {
             case 'report':
+            case 'unreport':
             case 'reported':
             case 'review':
             case 'week-pick':
@@ -407,7 +408,7 @@ module.exports = async function handler(req, res) {
                 const token = getRequestToken(req);
                 const decoded = token && verifyToken(token);
                 const actor = decoded && await User.findById(decoded.id);
-                if ((action !== 'report' && !actor) || (token && (!actor || (actor.passwordChangedAt && signedBefore(token, actor.passwordChangedAt))))) {
+                if ((!['report', 'unreport'].includes(action) && !actor) || (token && (!actor || (actor.passwordChangedAt && signedBefore(token, actor.passwordChangedAt))))) {
                     return res.status(401).json({ success: false, error: 'Log in again.' });
                 }
                 if (action === 'week-pick') {

@@ -16,6 +16,7 @@ import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { remember } from './extreme-record.js';
 import { makeWorld } from './extreme-diff-world.js';
 import { extraRounds } from './extra-rounds.js';
+import { preparePrizes } from './load-effects.js';
 import { counts, startId } from '../../../lib/allowance.mjs';
 import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
@@ -160,7 +161,10 @@ function drawScore() {
     $('[data-chase]').classList.toggle('chase', Boolean(chase));
 }
 
+let ending;
 function screen(name, phase = name) {
+    ending?.stop();
+    ending = null;
     for (const node of root.querySelectorAll('[data-screen]')) node.hidden = node.dataset.screen !== name;
     root.dataset.phase = phase;
     opponent?.screen(name === 'over' && !game.practice && game.day === today);
@@ -182,6 +186,7 @@ function drawGround() {
 function startRound() {
     prepareFinish().catch(() => { loadingFinish = null; });
     const at = game.picks.length;
+    if (at === ROUNDS - 1) preparePrizes(true);
     const round = game.rounds[at];
     const them = animals.get(round.slug);
     const wet = round.arena === 'water';
@@ -548,7 +553,8 @@ function over({ replay = false } = {}) {
         return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></a></li>`;
     }).join('');
     finish.drawThree();
-    world.over(game.practice ? null : { day: game.day, picks: game.picks });
+    ending = finish.roundEnd(root, score, replay || still);
+    world.over(game.practice ? null : { day: game.day, picks: game.picks }, ending);
     league.over(!game.practice);
     rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) });
     $('[data-status]').textContent = '';
@@ -563,22 +569,8 @@ function over({ replay = false } = {}) {
         import('./past-days.js').then(({ savePast }) => savePast(day, picks, score));
     }
     if (game.themed || game.past) pay.hide();
-    else if (game.practice) pay.extra({ round: game.day, picks: game.picks, score, start: game.start, pays: game.pays }, !replay);
-    else pay.show(!replay);
-    const number = $('[data-total]');
-    if (still || replay) number.textContent = score;
-    else {
-        const from = performance.now();
-        const counting = game;
-        const frame = (now) => {
-            if (game !== counting) return; // the game on their account came in and has the screen now
-            const t = Math.min(1, (now - from) / 900);
-            number.textContent = Math.round(score * (1 - (1 - t) ** 3));
-            if (t < 1) requestAnimationFrame(frame);
-        };
-        requestAnimationFrame(frame);
-        if (score >= 420) { sfx.win(); sfx.roar(); } else sfx.impact();
-    }
+    else if (game.practice) pay.extra({ round: game.day, picks: game.picks, score, start: game.start, pays: game.pays }, ending);
+    else pay.show(ending);
     if (!replay || held) $('[data-title]').focus({ preventScroll: true });
 }
 
@@ -782,7 +774,6 @@ function prepareFinish() {
             told: extras.told,
             root,
             today,
-            still,
             scored,
             friendName: rivals.friendName,
             restart,

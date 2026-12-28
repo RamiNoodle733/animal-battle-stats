@@ -113,6 +113,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 ::selection { background: rgba(246, 180, 0, 0.35); color: #fff; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* A title that gets the focus for screen readers is nothing to press. */
+:is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: 0; }
 [hidden] { display: none !important; }
 
 .visually-hidden {
@@ -257,14 +259,14 @@ body.game {
 }
 .player-chip:not(.signed-in) { justify-content: center; }
 .player-chip.is-asking .who { visibility: hidden; }
-/* Player level: the gold hex emblem (images/ui/level.svg) with the number on it. */
+/* Player level: the gold hex emblem with the number on it. */
 .player-chip .lvl {
     display: grid; place-items: center;
     width: 34px; height: 34px;
     font-family: var(--font-display); font-size: 1.05rem; font-weight: 900;
     color: #fff;
     text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.6);
-    background: url("/images/ui/level.svg") center / contain no-repeat;
+    background: var(--level-small) center / contain no-repeat;
 }
 .player-chip .who { display: flex; flex: 1; min-width: 0; flex-direction: column; line-height: 1.05; }
 .player-chip:not(.signed-in) .who { flex: none; } /* "Sign up" in the middle, with or without a level */
@@ -1198,9 +1200,9 @@ dialog:popover-open::before { content: ''; position: fixed; inset: 0; z-index: -
 .bump { animation: bump 0.35s var(--spring); }
 @keyframes bump { 50% { transform: scale(1.25); } }
 
-.fly-coin {
-    position: fixed; z-index: 200; width: 28px; height: 28px;
-    pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+.prize-coins {
+    position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%;
+    pointer-events: none;
 }
 .reward-pill {
     position: fixed; z-index: 190; transform: translate(-50%, -100%);
@@ -1273,4 +1275,12 @@ dialog:popover-open::before { content: ''; position: fixed; inset: 0; z-index: -
 /* An iPhone zooms in when a field with letters under 16px is tapped, and the right side of the page with its button is cut off. */
 @supports (-webkit-touch-callout: none) {
     .fld input, .cm-compose textarea, .count input, .db-sort select, .ev-select, .field { font-size: 16px !important; }
+}
+
+.place-medal { display: block; width: 34px; max-width: 100%; height: 34px; object-fit: contain; margin: auto; }
+.prize-name { display: inline-block; max-width: 100%; padding: 5px 14px; color: var(--gold); border: 1px solid transparent; border-image: var(--name-plate) 62 fill / 17px / 1px stretch; vertical-align: middle; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn.btn-gold { transition: transform .07s, filter .15s; }
+    .btn.btn-gold:is(:active, .is-pressed) { transform: translateY(4px) scale(.985); }
 }

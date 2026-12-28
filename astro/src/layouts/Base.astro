@@ -1,4 +1,5 @@
 ---
+import { PRIZE } from '../lib/prize.mjs';
 import { rosterSize } from '../lib/catalog.js';
 // Static weights, not the variable fonts: Safari (WebKit) drew the variable
 // display face at its thinnest weight.
@@ -110,7 +111,12 @@ const year = new Date().getFullYear();
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} style={{
+    '--level-small': `url(${PRIZE.level.small})`,
+    '--level-large': `url(${PRIZE.level.full})`,
+    '--name-plate': import.meta.env.PUBLIC_ABS_VIP === 'on' ? `url(${PRIZE.plate.full})` : undefined,
+    ...Object.fromEntries([1, 2, 3].map(n => ['--medal-' + n, `url(${PRIZE['medal-' + n].small})`]))
+}}>
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

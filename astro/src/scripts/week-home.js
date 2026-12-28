@@ -1,3 +1,4 @@
+import { PRIZE } from '../lib/prize.mjs';
 import { count } from '../lib/tongue.mjs';
 import { began, weekOf } from '../lib/week.mjs';
 import { behind, heading, passLine } from '../lib/week-standing.mjs';
@@ -47,6 +48,10 @@ export function weekLink(place, signedIn) {
         const names = document.createElement('span');
         for (const row of place.rows) {
             const pair = document.createElement('span');
+            const art = PRIZE['medal-' + row.rank];
+            if (art) pair.append(Object.assign(document.createElement('img'), {
+                src: art.small, width: 24, height: 24, loading: 'lazy', alt: String(row.rank)
+            }));
             pair.append(playerName(row.username, row), ` ${count(row.rankedXp)} XP`);
             names.append(pair);
         }

@@ -238,6 +238,7 @@ export async function handle(request, env) {
     const url = new URL(request.url);
     const { pathname, search } = url;
     const read = isRead(request.method);
+    if (/^\/api\/sunday-mail(\/|$)/.test(pathname)) return new Response(null, { status: 404 });
     if (pathname === '/api/backup-stream' || pathname.startsWith('/api/backup-stream/')) {
         return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
     }
@@ -272,7 +273,7 @@ export async function handle(request, env) {
         const headers = { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="extreme-diff.ics"', 'X-Robots-Tag': 'noindex' };
         return finish(new Response(request.method === 'HEAD' ? null : file, { headers }), url, { cacheControl: 'private, no-store' });
     }
-    if (/^\/(api|matchup-card|player-card|league-card)\//.test(pathname)) return toBackend(request, env, url);
+    if (/^\/(api|matchup-card|player-card|league-card|round-card)\//.test(pathname)) return toBackend(request, env, url);
     if (pathname === '/compare' && read) return compare(request, env, url);
     const playerPage = players.pageFor(pathname);
     if ((pathname === '/clip-quiz' || playerPage) && read) {

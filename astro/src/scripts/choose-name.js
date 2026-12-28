@@ -1,3 +1,4 @@
+import { label as sundayLabel } from '../lib/sunday-mail.mjs';
 import { authApi, escapeHtml, loadAnimalIndex } from './site.js';
 import { measure } from './analytics.js';
 import { nameField } from './name-field.js';
@@ -38,6 +39,7 @@ export async function chooseName(user, saveGames) {
     dialog.className = 'name-dialog';
     dialog.setAttribute('aria-labelledby', 'name-title');
     const offer = user.hasEmail && !user.emailNotifications?.enabled && !user.emailNotifications?.unsubscribedAt;
+    const sunday = user.sundayMail && user.hasEmail && !user.emailNotifications?.sundayPlace && !user.emailNotifications?.unsubscribedAt;
     dialog.innerHTML = `<form>
         <h2 class="screen-title" id="name-title">Pick your name</h2>
         <p class="small">${user.hasStandIn ? `You’re ${escapeHtml(user.username)} right now. ` : ''}Everybody sees it next to your score. Don’t use your real name.</p>
@@ -47,6 +49,7 @@ export async function chooseName(user, saveGames) {
         </label>
         <div class="name-preview"><span hidden></span><img width="34" height="34" alt="" hidden /><b></b><strong></strong></div>
         ${offer ? '<label class="small"><input type="checkbox" name="updates" /> Email me about new features and game updates. Optional, unsubscribe anytime.</label>' : ''}
+        ${sunday ? '<label class="small"><input type="checkbox" name="sundayPlace" /> ' + sundayLabel + '</label>' : ''}
         <p role="alert" class="small" hidden></p>
         <div class="name-action"><button class="btn btn-gold" type="submit">That’s me</button></div>
     </form>`;
@@ -74,6 +77,7 @@ export async function chooseName(user, saveGames) {
         input.readOnly = true;
         const username = input.value.trim();
         const body = { username, firstChoice: true };
+        if (form.elements.sundayPlace?.checked) body.sundayPlace = true;
         if (form.elements.updates?.checked) body.updates = true;
         for (const button of form.querySelectorAll('button')) button.disabled = true;
         const result = await authApi('profile', { method: 'PUT', body });

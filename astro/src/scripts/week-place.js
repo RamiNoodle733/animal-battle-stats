@@ -1,3 +1,4 @@
+import { medal } from '../lib/prize.mjs';
 import { EXTRA, FINISH } from '../../../lib/extreme-pay.mjs';
 import { THREE } from '../lib/daily-three.mjs';
 import { dayNumber, keptRounds } from '../lib/extreme-diff-day.mjs';
@@ -11,7 +12,8 @@ import { answerEarly } from './early-tap.js';
 import { stopOneTap } from './one-tap.js';
 import { person } from './person.js';
 import { rankedName, weekPlace } from './player-link.js';
-import { escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
+import { label as sundayLabel } from '../lib/sunday-mail.mjs';
+import { authApi, escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
 
 function hint(place) {
     if (place.next) return passLine(place.missing, place.next.username);
@@ -41,14 +43,16 @@ export function makeWeek(root, signedIn) {
     const box = root.querySelector('[data-week-place]');
     const back = () => root.dataset.resume || location.pathname + location.search;
     const again = root.matches('[data-extreme]') && root.querySelector('[data-again]');
-    let request, timer, seen, sent;
+    let request, timer, seen, sent, ending;
     function hide() {
         clearTimeout(timer);
         request?.abort();
         seen?.disconnect();
+        box?.querySelector('[data-sunday-offer]')?.remove();
         if (box) box.hidden = true;
     }
-    function wait() {
+    function wait(round) {
+        ending = round;
         hide();
         if (!box || !began(Date.now())) return;
         request = new AbortController();
@@ -79,6 +83,29 @@ export function makeWeek(root, signedIn) {
         }
     }
 
+    async function offerSunday(list, signal) {
+        const save = body => authApi('notification-preferences', { method: 'PUT', body });
+        const reply = await save({ sundayPrompt: 'show' });
+        if (!reply.ok || !reply.body.data?.show || signal.aborted) return;
+        const line = document.createElement('div');
+        line.className = 'small';
+        line.dataset.sundayOffer = '';
+        line.innerHTML = '<label><input type="checkbox" name="sundayPlace"> ' + sundayLabel +
+            '</label> <button type="button" aria-label="Do not ask again">×</button><span role="status"></span>';
+        list.after(line);
+        const check = line.querySelector('input');
+        const close = line.querySelector('button');
+        async function decide(body) {
+            check.disabled = close.disabled = true;
+            const result = await save(body);
+            if (result.ok) return line.remove();
+            check.checked = check.disabled = close.disabled = false;
+            line.querySelector('span').textContent = 'Could not save. Try again.';
+        }
+        check.addEventListener('change', () => decide({ sundayPlace: true }));
+        close.addEventListener('click', () => decide({ sundayPrompt: 'dismiss' }));
+    }
+
     function render(place, user) {
         const n = position(place.place);
         const next = play(user, again);
@@ -91,9 +118,12 @@ export function makeWeek(root, signedIn) {
             const drawn = person(row, 'week', '');
             const name = row.you ? `<b>${esc(say('You'))}</b>` : drawn.name;
             const level = row.you && !user ? levelOf(place.xp) : Number(row.level) || 1;
-            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b>${drawn.avatar}${rankedName(row, name)}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
+            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${medal(row.rank, count(row.rank))}</b>${drawn.avatar}${rankedName(row, name)}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
                 (row.you ? `<div class="wp-hint">${esc(hint(place))}</div><div class="wp-actions">${take}${button}</div>` : '') + '</li>';
         }).join('');
+        if (user?.sundayOffer && user.emailVerified && !user.emailNotifications?.sundayPlace && !user.emailNotifications?.unsubscribedAt) {
+            offerSunday(list, request.signal).catch(() => {});
+        }
         const slots = list.querySelectorAll('.wp-line > span:first-of-type');
         loadAnimalIndex().then((animals) => place.rows.forEach((row, index) => {
             const { profileAnimal } = row;
@@ -106,6 +136,7 @@ export function makeWeek(root, signedIn) {
             location.assign(next.href);
         });
         box.setAttribute('aria-busy', 'false');
+        ending?.rows(list);
         answerEarly(box);
         if ('IntersectionObserver' in window) {
             seen = new IntersectionObserver(([entry], observer) => {

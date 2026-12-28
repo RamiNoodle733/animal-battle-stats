@@ -51,6 +51,22 @@ async function fits(page, selector) {
     assert.deepEqual(bounds, { overflow: false, bad: [] });
 }
 
+test('a link to one team opens its season, and that is nobody\'s pick', async t => {
+    const page = await open(t, '?team=Bills', 99, 'no-preference');
+    await page.locator('[data-finish]').first().waitFor();
+    assert.equal(await page.locator('[data-name]').textContent(), 'Buffalo Bills');
+    assert.equal(await page.locator('[data-score]').textContent(), '15-0');
+    assert.ok(await page.locator('[data-chooser]').isHidden());
+    assert.equal(await page.evaluate(() => localStorage.getItem('abs-nfl-day')), null);
+    await page.locator('[data-again]').click();
+    assert.ok(await page.locator('[data-chooser]').isVisible());
+    assert.doesNotMatch(await page.locator('[data-intro]').textContent(), /sent you/);
+    await page.locator('[data-team=lions]').click();
+    assert.notEqual(await page.evaluate(() => localStorage.getItem('abs-nfl-day')), null);
+    const other = await open(t, '?team=cowboys');
+    assert.ok(await other.locator('[data-chooser]').isVisible());
+});
+
 test('all 16 fit, a shared link asks for a team, and a second season starts clean', async t => {
     const page = await open(t, '#lions');
     const text = selector => page.locator(selector).textContent();

@@ -42,6 +42,7 @@ const RUNTIME_FILES = [
     'astro/src/lib/extreme-diff-day.mjs',
     'astro/src/lib/next-pay.mjs',
     'astro/src/lib/week.mjs',
+    'astro/src/lib/prize.mjs',
     // The same for Mystery Fighter (lib/mystery.js).
     'astro/src/lib/mystery.mjs',
     // And for Rare Spawn (lib/rare.js).
@@ -60,6 +61,7 @@ const RUNTIME_FILES = [
     'astro/src/lib/nfl.mjs',
     // The tables of friends who play Extreme Diff together (lib/leagues.js).
     'astro/src/lib/league.mjs',
+    'astro/src/lib/own-round.mjs',
     // And for the animals somebody could beat (lib/beat.js).
     'astro/src/lib/beat.mjs',
     'astro/src/scripts/fighter.js',

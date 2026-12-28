@@ -1,0 +1,28 @@
+// The coins and medals are a separate download, asked for when the last fight begins.
+// A slow phone has that whole fight to get them. Whatever isn't here when a round ends is left out:
+// the finished screen stands at once, and nothing celebrates late.
+const LATE = 500;
+let loading, prizes;
+function load() {
+    if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    return loading ||= import('./round-end.js').then(module => prizes = module, () => { loading = null; });
+}
+
+export function preparePrizes(full = false) {
+    load()?.then(module => module?.warmEnd(full));
+}
+
+// Away from a game the first actual award starts the download.
+export function burst(...args) {
+    if (prizes) return void prizes.burst(...args);
+    const asked = performance.now();
+    load()?.then(module => { if (performance.now() - asked < LATE) module?.burst(...args); });
+}
+
+// Results, payment and standings are synchronous even if the last fight was skipped.
+export function roundEnd(root, score, instant) {
+    if (prizes && !instant) return prizes.roundEnd(root, score, instant);
+    root.querySelector('[data-total]').textContent = score;
+    root.dataset.prize = 'done';
+    return { stop() {}, rows() {}, pay() {} };
+}

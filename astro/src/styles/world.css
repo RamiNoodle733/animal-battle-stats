@@ -2,10 +2,9 @@
 /* The two lines have their room from the start, so the Play button doesn't move when they arrive. */
 .xd-world { display: grid; align-content: center; min-height: 2.9em; font-size: .95rem; font-weight: 600; line-height: 1.4; text-shadow: 0 1px 4px #000; }
 .xd-world .xd-link { min-height: 0; padding: 0 2px; font-size: inherit; line-height: inherit; }
-.xd-place { display: grid; align-content: center; gap: 3px; min-height: 49px; }
+.xd-place { display: grid; align-content: center; gap: 3px; min-height: calc(108px + 2em + 1.5rem + 6px); width: 100%; justify-items: center; }
 .xd-place b { font: 900 clamp(1.75rem, 7.7vw, 2.1rem)/1 var(--font-display); letter-spacing: .01em; text-transform: uppercase; }
-.xd-place:not(:empty) { animation: xd-place .32s cubic-bezier(.2, 1.5, .4, 1); }
-@keyframes xd-place { from { transform: scale(1.35); opacity: 0; } }
+.xd-place img { height: 108px; width: 108px; object-fit: contain; }
 /* The staff's words and those for a big day are longer. */
 .xd-place.long b { font-size: clamp(1.5rem, 6.8vw, 1.9rem); }
 .xd-place small { font-size: .88rem; color: var(--text-2); }
@@ -35,4 +34,3 @@
 /* The place takes the room of the day's number, and on a laptop also that of the title's second line. */
 .xd-result:has(.xd-place:not([hidden])) [data-kind] { display: none; }
 @media (min-width: 761px) and (max-height: 860px) { .xd-result:has(.xd-place:not([hidden])) h2 { font-size: 2.6rem; } }
-@media (prefers-reduced-motion: reduce) { .xd-place { animation: none !important; } }

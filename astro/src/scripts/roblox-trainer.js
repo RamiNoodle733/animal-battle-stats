@@ -1,3 +1,4 @@
+import { PRIZE } from '../lib/prize.mjs';
 // The trainer card: a linked player's progress in the Roblox game (lib/roblox-save.js parseSave,
 // sent by /api/auth?action=roblox-player or the public profile), drawn with the game's own names
 // from /data/roblox-lite.json. Used by the profile (yours and other players') and the binder.
@@ -26,7 +27,7 @@ export function loadGame() {
 }
 
 const fmt = (value) => Number(value || 0).toLocaleString('en-US');
-const icon = (name, size = 18) => `<img src="/images/ui/icons/${name}.svg" width="${size}" height="${size}" alt="" loading="lazy" decoding="async" />`;
+const icon = (name, size = 18) => `<img src="${name === 'fire' ? PRIZE.flame.small : name === 'coin' ? PRIZE.coin.small : `/images/ui/icons/${name}.svg`}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async" />`;
 const short = (name) => String(name || '').split(/[\s&]/)[0];
 
 // "just now", "5 min ago", "3 h ago", "2 days ago"

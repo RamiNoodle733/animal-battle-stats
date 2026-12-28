@@ -1,3 +1,4 @@
+import { medal, PRIZE } from '../lib/prize.mjs';
 import { rankedName } from './player-link.js';
 // Where you stand in Extreme Diff among everybody who finished today (components/ExtremeDiff.astro, lib/world.js): how
 // many have and the score to beat on the start screen, your place and the ten best on the score screen. When the
@@ -21,6 +22,7 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
     let before = null; // how many were ahead when this score was new
     let own = null; // this player's number, which the save may bring after the ten best are up
     let asked = 0;
+    let ending;
 
     line.hidden = !open;
 
@@ -40,7 +42,7 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
         const guest = you && window.ABS_AUTH !== 'user';
         const tag = you ? number || own : number;
         const who = rankedName(data, guest ? say('You, no name yet') : you ? say('You') : esc(name || ''));
-        return `<li class="${you ? 'is-me' : ''}"><i>${at}</i>${guest ? '' : face(animal, player)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="${signup()}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
+        return `<li class="${you ? 'is-me' : ''}"><i>${medal(at)}</i>${guest ? '' : face(animal, player)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="${signup()}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
     }
     const signup = () => `/signup?returnTo=${encodeURIComponent(location.pathname + location.search)}`;
     const rows = () => world.top.map(row).join('');
@@ -56,10 +58,13 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
             const [where, among] = placeWords(world, before);
             if (mine.guest) keepSpot({ day: world.day, score: mine.score, words: where });
             place.classList.toggle('long', where.length > 26);
-            place.innerHTML = `<b>${where}</b><small>${mine.guest ? `<a class="xd-link" href="${signup()}">${among}</a>` : among}</small>`;
+            const prize = PRIZE['medal-' + mine.place];
+            const badge = prize ? `<img src="${prize.full}" width="108" height="108" alt="">` : '';
+            place.innerHTML = `${badge}<b>${where}</b><small>${mine.guest ? `<a class="xd-link" href="${signup()}">${among}</a>` : among}</small>`;
         }
         $('[data-best]').hidden = !world.top.length;
         $('[data-best-rows]').innerHTML = rows();
+        ending.rows($('[data-best-rows]'));
     }
 
     root.addEventListener('click', (event) => {
@@ -82,7 +87,8 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
             drawStart();
         },
         // game: today's { day, picks }, or null after an extra round, which counts for nothing.
-        async over(game) {
+        async over(game, round) {
+            ending = round;
             const turn = asked += 1;
             place.hidden = !game || !open;
             $('[data-best]').hidden = true;
@@ -104,7 +110,10 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
         // Their number, as soon as the save has answered.
         numbered(number) {
             own = number;
-            if (world) $('[data-best-rows]').innerHTML = rows();
+            if (world) {
+                $('[data-best-rows]').innerHTML = rows();
+                ending?.rows($('[data-best-rows]'));
+            }
         },
         // What goes on top of a shared score.
         line: () => { const words = shareWords(world); return words && `${words}\n`; }

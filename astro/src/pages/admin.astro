@@ -1,4 +1,6 @@
 ---
+import sunday from '../../../data/sunday-mail.json';
+import { label } from '../lib/sunday-mail.mjs';
 // /admin: owner and moderator tools (never indexed). Everything here is loaded
 // from /api/auth?action=admin after the page checks the signed-in role, so the
 // static page holds no player data.
@@ -55,7 +57,7 @@ import { SITE } from '../lib/site.js';
                 <div class="adm-audience" data-audience hidden>
                     <select class="field" data-topic aria-label="Email topic">
                         <option value="newFeatures">Features and game updates</option>
-                        <option value="weeklyDigest">Weekly digest</option>
+                        {sunday.on && <option value="sundayPlace">{label}</option>}
                         <option value="tournamentUpdates">Tournament updates</option>
                     </select>
                     <p class="small" data-mail-info></p>

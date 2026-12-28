@@ -1,3 +1,4 @@
+import { medal } from '../lib/prize.mjs';
 // Community hub. Arena view: discussion, fan favorites, animal records, the
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
@@ -446,7 +447,7 @@ async function drawPlayers(table) {
         const rank = row.rank + (guest && !own && row.rank >= you?.rank ? 1 : 0);
         const drawn = await person(own && guest ? { ...row, place: highest(levelOf(row.rankedXp))?.slug } : row, 'table');
         return `<li class="player${own ? ' is-me' : ''}">
-            <b class="pos">${fmt(rank)}</b>${drawn.avatar}
+            <b class="pos">${medal(rank, fmt(rank))}</b>${drawn.avatar}
             <span class="pname">${rankedName(row, own ? '<strong>You</strong>' : drawn.name)}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
             <span class="lvl" title="Level">${own && guest ? levelOf(row.rankedXp) : Number(row.level) || 1}</span>
             <span class="rank-xp">${fmt(row.rankedXp)} XP</span>

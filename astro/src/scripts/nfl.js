@@ -21,7 +21,7 @@ function greet() {
 greet();
 window.addEventListener('hashchange', greet);
 
-function play(button) {
+function play(button, own = true) {
     selected = button;
     const { team, city, photo, facts, place, recap, ocean } = button.dataset;
     $('[data-chooser]').hidden = true;
@@ -63,8 +63,8 @@ function play(button) {
         tile.style.visibility = '';
         $('[data-score]').textContent = running;
         if (!skip) {
-            if (end === 'win') sfx.hit();
-            if (end === 'loss') sfx.error();
+            if (own && end === 'win') sfx.hit();
+            if (own && end === 'loss') sfx.error();
             tile.animate([{ transform: 'scale(.72)' }, { transform: 'scale(1)' }], { duration: 120, easing: 'ease-out' });
         }
         if (done === games.length) {
@@ -79,7 +79,7 @@ function play(button) {
         while (done < games.length) step(true);
     };
     if (motion.matches) finish(); else step();
-    countFirst(team);
+    if (own) countFirst(team);
 }
 
 document.addEventListener('click', event => {
@@ -143,3 +143,7 @@ async function standings() {
 }
 answerEarly(root);
 standings();
+
+// /nfl-mascots?team=bills opens that team's season, for anybody who writes about it. Nobody picked it: no sound, not counted.
+const linked = buttons.get(new URLSearchParams(location.search).get('team')?.toLowerCase());
+if (linked) play(linked, false);

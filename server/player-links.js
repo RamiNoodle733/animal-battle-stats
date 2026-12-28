@@ -11,6 +11,8 @@ const SITE = 'https://animalbattlestats.com';
 const LINK = /^\/(profile|beat)\/([A-Za-z0-9_]{3,20})$/;
 const PICTURE = /^\/player-card\/([A-Za-z0-9_]{3,20})(?:\/([1-9]\d{0,4}))?\.jpg$/;
 const CODE = '([2-9b-df-hjkmnp-tv-xz]{7})'; // as in astro/src/lib/league.mjs
+const ROUND = /^\/round\/[^/]+$/;
+const ROUND_PICTURE = new RegExp(`^/round-card/${CODE}\\.jpg$`);
 const LEAGUE = new RegExp(`^/league/${CODE}$`, 'i');
 const RARE = new RegExp(`^/rare-spawn/${CODE}$`, 'i');
 const LEAGUE_PICTURE = new RegExp(`^/league-card/${CODE}\\.jpg$`);
@@ -22,8 +24,9 @@ const WORDS = {
 };
 
 // The built page such a link opens, or null when it isn't one.
-const pageFor = (pathname) => PAGES[LINK.exec(pathname)?.[1]] || (LEAGUE.test(pathname) ? PAGES.beat : RARE.test(pathname) ? '/rare-spawn' : null);
+const pageFor = (pathname) => PAGES[LINK.exec(pathname)?.[1]] || (ROUND.test(pathname) ? '/round' : LEAGUE.test(pathname) ? PAGES.beat : RARE.test(pathname) ? '/rare-spawn' : null);
 // The league whose picture this is, or null.
+const roundOf = pathname => ROUND_PICTURE.exec(pathname)?.[1] || null;
 const leagueOf = (pathname) => LEAGUE_PICTURE.exec(pathname)?.[1] || null;
 
 // { username, day }: whose picture it is, and the day of the score to beat (0 is the first), or null for all of it.
@@ -36,6 +39,15 @@ function pictureOf(pathname) {
 // fetches a new one when there is one.
 function linkPreview(html, pathname, params) {
     const [, kind, name] = LINK.exec(pathname) || [];
+    if (ROUND.test(pathname)) {
+        const code = pathname.slice(7).toLowerCase();
+        if (!new RegExp('^' + CODE + '$').test(code)) return html;
+        return withHead(html, {
+            title: 'Can you beat these 7 animals?', alt: 'Seven fights. Win, but only barely.',
+            description: 'Beat them, but only barely.', url: SITE + '/round/' + code,
+            image: SITE + '/round-card/' + code + '.jpg'
+        });
+    }
     const rare = RARE.exec(pathname)?.[1].toLowerCase();
     if (rare) return withHead(html, {
         title: 'Can you beat us?', alt: 'Rare Spawn: name an animal nobody else thinks of',
@@ -63,4 +75,4 @@ function linkPreview(html, pathname, params) {
     });
 }
 
-module.exports = { leagueOf, linkPreview, pageFor, pictureOf };
+module.exports = { roundOf, leagueOf, linkPreview, pageFor, pictureOf };

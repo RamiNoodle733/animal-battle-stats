@@ -5,3 +5,4 @@ export { showRoundRecord } from './round-record.js';
 export { makeReminder } from './extreme-diff-remind.js';
 export { makeNext } from './next-opponent.js';
 export { drawThree } from './daily-three.js';
+export { roundEnd } from './load-effects.js';

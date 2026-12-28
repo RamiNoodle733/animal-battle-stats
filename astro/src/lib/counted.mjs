@@ -14,6 +14,8 @@ export const ONCE = new Set([
     'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen'
 ]);
 export const COUNTED = new Set([
+    // Only the two shared-round pages register their steps in the browser.
+    ...(!import.meta.env ? ['own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again'] : []),
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', ...NFL.map(team => `nfl_${team}`),
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'vip_open', 'vip_parent', 'vip_gift',

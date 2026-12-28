@@ -67,6 +67,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     came_feral_fight                        first tier list 1v1 started in that visit
     fight_feral                             each press that starts a 1v1 with FERAL’s numbers
     fight_feral_send                        each tap on Send this fight, even if sharing is canceled
+    came_savannah_fight                     first 1v1 started in a visit that began on Savannah Life
+    fight_savannah                          each press that starts a Savannah Life 1v1
+    fight_savannah_send                     each tap on Send this fight on Savannah Life
     tier_feral_people                       first rating on this game’s list, once per device
     tier_feral_cheetah_b                    one B for Cheetah, once per device and animal across all six tiers
     sign_up                                  a new account, however it was made
@@ -103,6 +106,9 @@ Automated browsers and devices that cannot store marks send nothing. Only the ev
 ## Roblox animal cards
 
 For FERAL, open All animals and read Overview and Combat for every grown animal.
+For Savannah Life, choose each animal and set the Growth slider to 100%. Read the stats there.
+Record sprint speed, swimming and fast flight where shown. Omit special damage for N/A.
+Attack speed isn’t shown, so leave it out. Both animals hit equally often in the comparison.
 Read each card twice independently and compare every field. Recheck any mismatch in the game.
 Keep the card name under the real animal’s slug in `data/game-numbers.json`, with class rules,
 prices (0 for a starter), health letter cutoffs and any substitute photo in `photoOf`.

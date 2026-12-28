@@ -193,8 +193,9 @@ heads.forEach((head, index) => head.querySelector('button').addEventListener('cl
     const rows = [...body.rows].sort((a, b) => {
         const x = a.cells[index].textContent;
         const y = b.cells[index].textContent;
-        if (x === 'N/A' || y === 'N/A') return Number(x === 'N/A') - Number(y === 'N/A');
-        return (asc ? 1 : -1) * (words ? x.localeCompare(y, 'en') : Number(x.replaceAll(',', '')) - Number(y.replaceAll(',', '')));
+        const none = ['N/A', '–'];
+        if (none.includes(x) || none.includes(y)) return Number(none.includes(x)) - Number(none.includes(y));
+        return (asc ? 1 : -1) * (words ? x.localeCompare(y, 'en') : parseFloat(x.replaceAll(',', '')) - parseFloat(y.replaceAll(',', '')));
     });
     body.append(...rows);
 }));

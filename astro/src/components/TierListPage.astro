@@ -27,6 +27,7 @@ const { group = null, game = null } = Astro.props;
 const list = game ? game.animals : group ? animals.filter((animal) => animal.group === group.key) : animals;
 const ranked = game && gameRanking(list, numbers[game.code]);
 const cards = ranked && numbers[game.code];
+const growth = ranked?.[0]?.grow != null;
 const buys = ranked && bestBuys(ranked);
 const ratingGame = ranked ? { ...game, animals: list.map(a => ({ ...a, name: cards.animals[a.slug].name || a.name })) } : game;
 const date = ranked && new Date(numbers[game.code].read + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
@@ -49,7 +50,7 @@ const sTier = list.filter((animal) => animal.tier === 'S');
 const looksLeft = (animal) => facing.left.includes(animal.slug); // in a fight the two look at each other
 const names = (some) => some.map((animal) => animal.name).join(', ');
 const description = ranked
-    ? fitDescription([`Health, damage, speed and price of ${game.except ? '' : 'all '}${list.length} ${game.short} animals, read in the game on ${date}.`, 'Pick two and see who wins a 1v1.'])
+    ? fitDescription([`Health, damage, speed and ${growth ? 'growth time' : 'price'} of ${game.except ? '' : 'all '}${list.length} ${game.short} animals, read in the game on ${date}.`, 'Pick two and see who wins a 1v1.'])
     : game
     ? fitDescription([`${list.length} animals from ${game.name} on Roblox, ranked S to F by how strong the real ones are: ${names(top.slice(0, 3))} on top.`, 'Then see who wins any fight.'])
     : group
@@ -142,7 +143,7 @@ const jsonLd = [
             )}
             <div class="board-scroll scroll">
                 {ranked ? (<>
-                    <p class="tl-game">{game.except ? 'These' : 'All'} {list.length} animals by {game.short}’s own numbers, read in the game on {date}. We’re not connected with its makers, {game.maker}.</p>
+                    <p class="tl-game">{game.except ? `${list.length} of the ${game.listed}` : `All ${list.length}`} animals by {game.short}’s own numbers, read in the game on {date}. We’re not connected with its makers, {game.maker}.</p>
                     <GameFight game={game} ranked={ranked} looksLeft={looksLeft} />
                 </>) : game && (<>
                     <p class="tl-game">{game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
@@ -202,7 +203,7 @@ const jsonLd = [
             <section class="panel info">
                 <div class="panel-head"><Icon name="book" size={28} /><h2 class="panel-title">How tiers work</h2></div>
                 <div class="panel-body scroll">
-                    {ranked && <p>Each animal fights every other one. A draw counts as half a win for its tier. We sort by wins, then health times damage a second.</p>}
+                    {ranked && <p>Each animal fights every other one. A draw counts as half a win for its tier. We sort by wins, then health times damage a {growth ? 'hit' : 'second'}.</p>}
                     <div class="tier-key">
                         {TIERS.map((tier) => <span class={`tier-${tier.id.toLowerCase()}`}><i class={`tier-badge tier-${tier.id.toLowerCase()}`}>{tier.id}</i>{tier.name}<em>{ranked ? (tier.id === 'F' ? '< 12%' : thresholds[tier.id] + '%+') : tier.id === 'F' ? `< ${TIERS[4].min}` : `${tier.min}+`} · {counts[tier.id]}</em></span>)}
                     </div>

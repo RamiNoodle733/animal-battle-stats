@@ -9,7 +9,7 @@ const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')
 <section class="gf" data-game-fight={game.code} data-codes={ANIMAL_GAMES.map(g => g.code).join(' ')} data-short={game.short} aria-labelledby="gf-title">
     <h2 id="gf-title">Who wins a 1v1 in {game.short}?</h2>
     <div class="gf-pair">
-        {firstPair(ranked, game.added).map((animal, index) => (<>
+        {firstPair(ranked, game.added, game.first).map((animal, index) => (<>
             {index === 1 && <strong aria-hidden="true">VS</strong>}
             <div class="gf-card">
                 <div class="gf-art"><div class:list={['gf-photo', looksLeft(animal) !== Boolean(index) && 'flip']}>
@@ -36,7 +36,7 @@ const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')
             <p data-copied></p>
         </div>
     </div>
-    <p class="gf-rules">{rules}</p>
+    <p class="gf-rules">{game.rule || rules}</p>
 </section>
 <style is:inline>
     .gf { max-width: 580px; margin: 0 auto 14px; text-align: center; scroll-margin-top: calc(var(--hud-h) + 10px); }

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
-const { gameRanking, fight, fullHealth, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
+const { gameRanking, fight, firstPair, closePairs, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
 const ready = games.filter(game => gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]));
 let browser, server, origin;
 
@@ -58,7 +58,10 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         const ranked = gameRanking(game.animals.map(slug => ({ slug })), cards);
         const animal = slug => ranked.find(entry => entry.slug === slug);
         for (const entry of ranked) assert.equal(names.get(entry.slug), entry.name);
-        const [a, b] = game.code === 'feral' ? ['elephant-seal', 'polar-bear'].map(animal) : ranked.slice(0, 2);
+        const [a, b] = firstPair(ranked, game.added, game.first);
+        assert.deepEqual(await picks.evaluateAll(list => list.map(el => el.value)), [a.slug, b.slug]);
+        const pool = closePairs(ranked);
+        if (a.grow != null) assert.doesNotMatch((await page.locator('.gf, .gn').allTextContents()).join(' ').replace('in 6 seconds', ''), /bite|second|amber|stamina/i);
         const result = fight(a, b);
         const words = resultWords(result, game.short);
         const bars = () => box.locator('.gf-health span').allTextContents();
@@ -106,8 +109,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
             assert.notDeepEqual([...pair].sort(), [...previous].sort());
             const fighters = pair.map(animal);
             assert.ok(fighters.every(entry => ranked.indexOf(entry) < 25));
-            const { winner } = fight(...fighters);
-            assert.ok(winner && winner.left < fullHealth(winner.animal) * .15);
+            assert.ok(fight(...fighters).winner && pool.some(([x, y]) => x === pair[0] && y === pair[1]));
             assert.deepEqual(await bars(), fighters.map(startHealth));
             assert.ok(await button.isEnabled());
             await button.click();
@@ -118,22 +120,30 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         assert.deepEqual(await bars(), [startHealth(a), startHealth(a)]);
         await button.click();
         assert.match(await box.locator('h3').textContent(), /draw/);
+        assert.equal(await box.locator('[data-outcome] p').first().textContent(), resultWords(fight(a, a), game.short).detail);
         await page.goto('about:blank');
         await page.goto(url);
         assert.deepEqual(await picks.evaluateAll(list => list.map(el => el.value)), [a.slug, b.slug]);
         assert.ok(await button.isEnabled() && await button.isVisible());
         assert.ok(await button.evaluate(el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight));
         const table = page.locator('table[data-stats]');
-        for (const [header, key, column] of [['Health', 'health', 3], [cards.currency, 'price', 10]]) {
+        const columns = a.grow != null ? [['Wins', 'wins', 2], ['Damage', 'damage', 4], ['Special', 'special', 5],
+            ['Speed', 'speed', 6], ['Swimming', 'swim', 7], ['Grown up in', 'grow', 8]] : [[cards.currency, 'price', 10]];
+        for (const [header, key, column] of [['Health', 'health', 3], ...columns]) {
             if (!header) continue;
             const sort = table.getByRole('button', { name: header, exact: true });
             const values = () => table.locator(`tbody td:nth-child(${column})`).allTextContents();
-            const sorted = ranked.map(entry => entry[key]).sort((x, y) => y - x).map(format);
+            const sorted = ranked.map(entry => entry[key]).filter(Number.isFinite).sort((x, y) => y - x)
+                .map(value => key === 'grow' ? value + ' min' : format(value));
+            const missing = Array(ranked.length - sorted.length).fill('–');
             await sort.click();
-            assert.deepEqual(await values(), sorted);
+            assert.deepEqual(await values(), sorted.concat(missing));
             await sort.click();
-            assert.deepEqual(await values(), sorted.reverse());
+            assert.deepEqual(await values(), sorted.reverse().concat(missing));
         }
+        const byName = table.getByRole('button', { name: 'Animal', exact: true });
+        await byName.click();
+        assert.deepEqual(await table.locator('tbody th').allTextContents(), options);
         assert.deepEqual(await page.locator('.gn-buys tbody a').allTextContents(), bestBuys(ranked).map(entry => entry.name));
         if (width <= 375) assert.equal((await table.locator('tbody th').first().boundingBox()).width, 150);
         assert.equal(await page.locator('.board-scroll .faq details[open]').count(), 1);

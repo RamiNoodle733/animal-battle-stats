@@ -4,21 +4,23 @@ import { animalWords, format, photoNote } from '../lib/game-fight.mjs';
 
 const { game, ranked, looksLeft, buys, currency, faq } = Astro.props;
 const real = new Map(game.animals.map(animal => [animal.slug, animal]));
-const columns = ['Animal', 'Wins', 'Health', 'Damage', 'Bites a second', 'Damage a second', 'Speed', 'Stamina', 'Class'];
-if (buys.length) columns.push(currency);
+const growth = ranked[0].grow != null;
+const columns = growth ? ['Animal', 'Wins', 'Health', 'Damage', 'Special', 'Speed', 'Swimming', 'Grown up in']
+    : ['Animal', 'Wins', 'Health', 'Damage', 'Bites a second', 'Damage a second', 'Speed', 'Stamina', 'Class'];
+if (!growth && buys.length) columns.push(currency);
 const note = photoNote(ranked);
 ---
 {buys.length > 0 && (
     <section class="gn gn-buys" aria-labelledby="gn-buys">
-        <h2 id="gn-buys">Best animal for your {currency}</h2>
-        <p>The strongest animal you can get for what you have.{buys[0].price === 0 && ` Everybody starts with the ${buys[0].name}.`}</p>
+        <h2 id="gn-buys">Best animal for your {growth ? 'time' : currency}</h2>
+        <p>{growth ? 'The strongest animal you can grow up in the time you have.' : 'The strongest animal you can get for what you have.'}{buys[0].price === 0 && ` Everybody starts with the ${buys[0].name}.`}</p>
         <div class="gn-scroll" tabindex="0" role="region" aria-labelledby="gn-buys">
             <table>
-                <thead><tr>{[currency, 'Animal', 'Wins', 'Speed'].map(name => <th scope="col">{name}</th>)}</tr></thead>
+                <thead><tr>{[growth ? 'Grown up in' : currency, 'Animal', 'Wins', 'Speed'].map(name => <th scope="col">{name}</th>)}</tr></thead>
                 <tbody>
                     {buys.map(animal => (
                         <tr>
-                            <td>{animal.price === 0 ? 'Free' : format(animal.price)}</td>
+                            <td>{growth ? `${animal.grow} min` : animal.price === 0 ? 'Free' : format(animal.price)}</td>
                             <th scope="row"><a href={'#' + animal.slug}><AnimalImage animal={animal} sizes="32px" alt="" />{animal.name}</a></th>
                             <td>{animal.wins}</td><td>{format(animal.speed)}</td>
                         </tr>
@@ -34,11 +36,11 @@ const note = photoNote(ranked);
         <table data-stats>
             <thead><tr>{columns.map(name => <th scope="col" aria-sort={name === 'Wins' ? 'descending' : undefined}><button>{name}</button></th>)}</tr></thead>
             <tbody>
-                {ranked.map(({ slug, name, health, damage, bites, armor, first, last, under, rage, dps, speed, stamina, wins, class: kind, price }, index) => (
+                {ranked.map(({ slug, name, health, damage, bites, armor, first, last, under, rage, dps, speed, stamina, wins, class: kind, price, special, swim, grow }, index) => (
                     <tr data-animal={JSON.stringify({ slug, name, health, damage, bites, armor, first, last, under, rage, left: looksLeft(ranked[index]) })}>
                         <th scope="row"><a href={'#' + slug}><AnimalImage animal={ranked[index]} sizes="32px" alt="" />{name}</a></th>
-                        {[wins, health, damage, bites, dps, speed, stamina, kind].map(value => <td>{format(value)}</td>)}
-                        {buys.length > 0 && <td>{format(price)}</td>}
+                        {(growth ? [wins, health, damage, special ?? '–', speed, swim, `${grow} min`] : [wins, health, damage, bites, dps, speed, stamina, kind]).map(value => <td>{format(value)}</td>)}
+                        {!growth && buys.length > 0 && <td>{format(price)}</td>}
                     </tr>
                 ))}
             </tbody>

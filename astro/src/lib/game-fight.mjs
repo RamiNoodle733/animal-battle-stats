@@ -4,7 +4,8 @@ export const fullHealth = animal => clean(animal.health * (1 + (animal.armor || 
 
 // One bite, as the cards say it: a predator's first one is harder, a scavenger's are harder on an animal that's nearly down.
 const bite = (animal, other, left, nth) => clean(animal.damage * (nth ? 1 : 1 + (animal.first || 0)) * (left < other.health * (animal.under || 0) ? 1 + animal.last : 1));
-const wait = ({ bites, rage, health }, left) => 1 / (bites * (rage && left < health * rage.under ? 1 + rage.faster : 1));
+// A game that doesn’t show how fast an animal attacks has no bites a second: then both hit equally often.
+const wait = ({ bites = 1, rage, health }, left) => 1 / (bites * (rage && left < health * rage.under ? 1 + rage.faster : 1));
 
 // How many bites it takes when the other one never bites back.
 function bitesNeeded(animal, other) {
@@ -49,23 +50,30 @@ export function standing(animals) {
             group.push({ slug: other.slug, name: other.name });
         }
         const wins = beats.length;
-        const dps = clean(animal.damage * animal.bites);
+        const dps = animal.bites == null ? undefined : clean(animal.damage * animal.bites);
         return {
             ...animal, wins, draws: ties.length, losses: losesTo.length, beats, ties, losesTo, dps,
             tier: tierFor(wins, ties.length, animals.length - 1)
         };
-    }).sort((a, b) => b.wins - a.wins || clean(b.health * b.dps) - clean(a.health * a.dps));
+    }).sort((a, b) => b.wins - a.wins || clean(b.health * (b.dps ?? b.damage)) - clean(a.health * (a.dps ?? a.damage)));
 }
 
 export function gameRanking(roster, numbers) {
-    if (!numbers || !roster.every(({ slug }) => ['health', 'damage', 'bites'].every(key => {
+    if (!numbers) return null;
+    const timed = roster.some(({ slug }) => 'bites' in (numbers.animals[slug] || {}));
+    const required = timed ? ['health', 'damage', 'bites'] : ['health', 'damage', 'grow', 'speed', 'swim'];
+    if (!roster.every(({ slug }) => required.every(key => {
         const value = numbers.animals[slug]?.[key];
         return Number.isFinite(value) && value > 0;
     }))) return null;
     return standing(roster.map(({ slug, name, img, biome }) => { const card = numbers.animals[slug]; return { name, ...numbers.classes?.[card.class], ...card, slug, img, biome }; }));
 }
 
-export function firstPair(ranked, added) {
+export function firstPair(ranked, added, first) {
+    if (first?.length === 2) {
+        const pair = first.map(slug => ranked.find(a => a.slug === slug));
+        if (pair.every(Boolean)) return pair;
+    }
     const newest = ranked.find(a => a.slug === added?.at(-1));
     const bear = ranked.find(a => a.slug === 'polar-bear');
     return newest && bear && newest !== bear ? [newest, bear] : ranked.slice(0, 2);
@@ -76,22 +84,27 @@ export const winCount = a => count(a.wins, 'win');
 export const rules = 'Worked out from the animals’ own cards: health, damage, bites a second and class. Abilities (F), bleeding, venom and running away aren’t in it.';
 export const startHealth = a => a.armor ? `${a.health} + ${clean(fullHealth(a) - a.health)} armor` : String(a.health);
 
+// For "Next fight": the close ones among the best 25. In a game where a few hits decide there are hardly any, then the 30 closest.
 export function closePairs(ranked) {
     const top = ranked.slice(0, 25);
-    return top.flatMap((a, i) => top.slice(i + 1).flatMap(b => {
+    const pairs = top.flatMap((a, i) => top.slice(i + 1).flatMap(b => {
         const { winner } = fight(a, b);
-        return winner && winner.left < fullHealth(winner.animal) * .15 ? [[a.slug, b.slug]] : [];
-    }));
+        return winner ? [{ pair: [a.slug, b.slug], margin: winner.left / fullHealth(winner.animal) }] : [];
+    })).sort((a, b) => a.margin - b.margin);
+    const close = pairs.filter(({ margin }) => margin < .15);
+    return (close.length < 30 ? pairs.slice(0, 30) : close).map(({ pair }, i) => i % 2 ? pair.reverse() : pair);
 }
 
 export function otherPairs(pairs, a, b) {
     return pairs.filter(([x, y]) => !(x === a && y === b || x === b && y === a));
 }
 
-// Keep only the strongest at a price, and only if it improves on every lower price.
+// Only show an upgrade when it beats every cheaper or quicker option by wins.
 export function bestBuys(ranked) {
     const buys = [];
-    for (const a of ranked.filter(a => Number.isFinite(a.price)).sort((a, b) => a.price - b.price || b.wins - a.wins)) {
+    const key = ranked[0]?.grow != null ? 'grow' : 'price';
+    const choices = ranked.filter(a => Number.isFinite(a[key]) && (key === 'price' || a.wins > 0));
+    for (const a of choices.sort((a, b) => a[key] - b[key] || b.wins - a.wins)) {
         if (!buys.length || a.wins > buys.at(-1).wins) buys.push(a);
     }
     return buys;
@@ -99,17 +112,20 @@ export function bestBuys(ranked) {
 
 export function resultWords({ sides, winner, time }, game) {
     const [a, b] = sides;
+    const timed = a.animal.bites != null;
     const seconds = count(time > 0 && time < 1 ? Number(time.toPrecision(2)) : Math.round(time), 'second');
     if (!winner) return {
         title: 'It’s a draw',
-        detail: `Both reach zero health in ${seconds}. ${a.animal.name} lands ${count(a.needed, 'bite')} and ${b.animal.name} lands ${count(b.needed, 'bite')}.`,
+        detail: timed ? `Both reach zero health in ${seconds}. ${a.animal.name} lands ${count(a.needed, 'bite')} and ${b.animal.name} lands ${count(b.needed, 'bite')}.`
+            : `Both reach zero health after ${count(a.needed, 'hit')}.`,
         share: `${a.animal.name} and ${b.animal.name} draw in ${game}. Can your animal beat them?`
     };
     const loser = winner === a ? b : a;
     const left = `with ${shown(winner.left)} health left`;
     return {
         title: `${winner.animal.name} wins ${left}`,
-        detail: `It needs ${count(winner.needed, 'bite')}, ${seconds}. The ${loser.animal.name} would need ${count(loser.needed, 'bite')}.`,
+        detail: timed ? `It needs ${count(winner.needed, 'bite')}, ${seconds}. The ${loser.animal.name} would need ${count(loser.needed, 'bite')}.`
+            : `It needs ${count(winner.needed, 'hit')}. The ${loser.animal.name} would need ${loser.needed}.`,
         share: `${winner.animal.name} beats ${loser.animal.name} in ${game} ${left}. Can your animal beat it?`
     };
 }
@@ -121,6 +137,8 @@ const price = (a, currency) => `${format(a.price)} ${currency}`;
 const cost = (a, currency) => a.price === 0 ? 'Everybody starts with it.' : a.price != null ? `It costs ${price(a, currency)}.` : '';
 const stats = a => `${format(a.health)} health, ${a.damage} damage and ${count(a.bites, 'bite')} a second`;
 const lastBites = a => `${pct(a.last)} more damage on animals under ${pct(a.under)} health`;
+const grown = a => `It’s grown up after ${count(a.grow, 'minute')}.`;
+const food = { Carnivore: 'meat', Herbivore: 'plants', Omnivore: 'plants and meat' };
 
 function classRule(rule) {
     if (rule.first) return `${pct(rule.first)} more damage with the first attack`;
@@ -130,6 +148,14 @@ function classRule(rule) {
 }
 
 export function animalWords(a, currency) {
+    if (a.grow != null) return [
+        `The ${a.name} has ${format(a.health)} health and does ${a.damage} damage with a hit.`,
+        a.special != null && `Its special attack does ${a.special}.`,
+        `It sprints at ${a.speed} and swims at ${a.swim}.`,
+        a.fly != null && `It flies at ${a.fly}.`,
+        grown(a), food[a.diet] && `It eats ${food[a.diet]}.`,
+        a.extra
+    ].filter(Boolean).join(' ');
     return [
         `The ${a.name} has ${stats(a)}. That’s ${a.dps} damage a second.`,
         a.first && `As a ${a.class} it does ${pct(a.first)} more damage with its first attack.`,
@@ -172,50 +198,66 @@ export function gameQuestions(game, ranked, date, cards, buys = bestBuys(ranked)
     const { short, maker } = game;
     const { currency, letters, classes, older, young } = cards;
     const best = ranked[0];
+    const growth = best.grow != null;
     const others = ranked.length - 1;
     const most = (key, unit) => {
         const max = Math.max(...ranked.map(a => a[key] ?? -Infinity));
         if (!Number.isFinite(max)) return '';
         const names = ranked.filter(a => a[key] === max).map((a, i) => (i ? 'the ' : 'The ') + a.name);
-        const value = key === 'speed' ? `speed ${max}` : `${format(max)} ${unit}`;
+        const value = key === 'speed' && !unit ? `speed ${max}` : `${format(max)} ${unit}`;
         return `${list(names)} ${names.length > 1 ? 'share first place' : 'leads'} at ${value}.`;
     };
     const questions = [];
     const add = (q, a) => { if (a) questions.push({ q, a }); };
     const next = ranked.slice(1, 3).map((a, i) => `the ${a.name} with ${i ? a.wins : winCount(a)}`);
     const wins = best.wins === others ? `all ${others} others` : `${best.wins} of the other ${others}`;
-    add(`What is the best animal in ${game.name}?`, `The ${best.name}. It beats ${wins} in a 1v1 where both stand still and bite, with ${stats(best)}. Next come ${list(next)}.`);
+    const basis = growth ? `hit equally often, with ${format(best.health)} health and ${best.damage} damage a hit` : `stand still and bite, with ${stats(best)}`;
+    add(`What is the best animal in ${game.name}?`, `The ${best.name}. It beats ${wins} in a 1v1 where both ${basis}. Next come ${list(next)}.`);
     const top = ranked.slice(0, 5).map((a, i) => `${i + 1}. ${a.name}`);
     add(`What are the top ${top.length} animals in ${short}?`, `${top.join(', ')}, by how many of the other ${others} they beat in a 1v1.`);
     if (buys.length > 1 && buys[0].price === 0) add(`What should I get first in ${short}?`, buyingSteps(buys, currency));
+    for (const [question, answer] of game.asked || []) add(question, answer);
     const bySlug = new Map(ranked.map(a => [a.slug, a]));
-    for (const [left, right, question] of matchups) {
+    const health = a => growth ? format(a.health) : a.health;
+    for (const [left, right, question] of game.matchups || matchups) {
         const a = bySlug.get(left), b = bySlug.get(right);
         if (!a || !b) continue;
         const result = fight(a, b);
         const winner = result.winner?.animal;
         const loser = winner === a ? b : a;
         add(`${question} in ${short}?`, winner
-            ? `The ${winner.name}, with ${shown(result.winner.left)} health left. It has ${winner.health} health and ${winner.damage} damage a bite. The ${loser.name} has ${loser.health} and ${loser.damage}.`
-            : `It’s a draw. Both reach 0 health at the same time.`);
+            ? `The ${winner.name}, with ${shown(result.winner.left)} health left. It has ${health(winner)} health and ${winner.damage} damage a ${growth ? 'hit' : 'bite'}. The ${loser.name} has ${health(loser)} and ${loser.damage}.`
+            : growth ? `It’s a draw. ${resultWords(result, short).detail}` : 'It’s a draw. Both reach 0 health at the same time.');
     }
-    for (const [slug, name] of profiles) {
+    for (const [slug, name] of game.profiles || profiles) {
         const a = bySlug.get(slug);
         if (!a) continue;
         const losses = ranked.filter(other => a.losesTo.some(l => l.slug === other.slug)).map(other => 'the ' + other.name);
-        add(`Is the ${name} good in ${short}?`, `It’s number ${ranked.indexOf(a) + 1} of ${ranked.length}. It beats ${count(a.wins, 'animal')} and loses to ${losses.length > 8 ? losses.length : list(losses) || 'none'}. ${cost(a, currency)}`.trim());
+        add(`Is the ${name} good in ${short}?`, `It’s number ${ranked.indexOf(a) + 1} of ${ranked.length}. It beats ${count(a.wins, 'animal')} and loses to ${losses.length > 8 ? losses.length : list(losses) || 'none'}. ${growth ? grown(a) : cost(a, currency)}`.trim());
+    }
+    if (growth) {
+        const times = ranked.slice().sort((a, b) => a.grow - b.grow);
+        const fast = times[0], slow = times.at(-1);
+        add(`Which animal grows up fastest in ${short}?`, `The ${fast.name}, in ${count(fast.grow, 'minute')}. The ${slow.name} takes longest: ${count(slow.grow, 'minute')}.`);
     }
     add(`Which animal has the most health in ${short}?`, most('health', 'health'));
-    add(`Which animal does the most damage in ${short}?`, most('dps', 'damage a second') + ' ' + most('damage', 'damage in one bite'));
-    add(`What is the fastest animal in ${short}?`, most('speed'));
+    add(`Which animal does the most damage in ${short}?`, growth
+        ? [most('damage', 'damage with one hit'), most('special', 'damage with a special attack')].filter(Boolean).join(' ')
+        : most('dps', 'damage a second') + ' ' + most('damage', 'damage in one bite'));
+    add(`What is the fastest animal in ${short}?`, growth
+        ? [most('speed', 'in a sprint'), most('fly', 'in the air')].filter(Boolean).join(' ') : most('speed'));
+    add(`Which animal is the best swimmer in ${short}?`, most('swim', 'in the water'));
     if (letters) {
         const [first, ...rest] = Object.keys(letters);
         const levels = Object.entries(letters).map(([letter, value], i) => `${letter}${i ? '' : ' begins'} at ${value}`);
         add(`What does the C on a card in ${short} mean?`, `Each number on a card has a letter: ${first} is the best, then ${list([...rest, 'D'])}. For health ${list(levels)}.`);
     }
     if (classes) add(`What do the classes do in ${short}?`, Object.entries(classes).map(([name, rule]) => `${name}: ${classRule(rule)}.`).join(' '));
-    add(`What animals are in ${short}?`, `${ranked.map(a => a.name).sort((a, b) => a.localeCompare(b, 'en')).join(', ')}. That’s ${ranked.length} on its cards.`);
-    add('Where do the numbers come from?', `From each animal’s own card in the game (All animals, then Combat), read on ${date}. ${older || 'An update can change them.'} The makers, ${maker}, have nothing to do with this page.`);
+    const total = game.except ? `The game has ${game.listed}: we left out ${game.except}.` : `That’s ${ranked.length} on its cards.`;
+    add(`What animals are in ${short}?`, `${ranked.map(a => a.name).sort((a, b) => a.localeCompare(b, 'en')).join(', ')}. ${total}`);
+    const source = growth ? 'stats when you choose one, at 100% growth' : 'own card in the game (All animals, then Combat)';
+    add('Where do the numbers come from?', `From each animal’s ${source}, read on ${date}. ${older || 'An update can change them.'} The makers, ${maker}, have nothing to do with this page.`);
+    if (game.omitted) add('What isn’t in the numbers?', game.omitted);
     if (young) add('What isn’t in the numbers?', `Abilities (F), bleeding, venom, injuries, healing, size and running away. ${young}`);
     questions.push({ q: 'And in real life?', a: `The ${game.animals[0].name} ranks first out of ${ranked.length} by real strength.`, real: true });
     return questions;

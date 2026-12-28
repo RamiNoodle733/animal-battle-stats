@@ -11,12 +11,12 @@ const { qualifiesForReplyGoal } = require('../lib/economy');
 const { awardUserReward } = require('../lib/rewards');
 const { recordSiteEvent } = require('../lib/site-events');
 const { maskBlockedTerms, publicName } = require('../lib/moderation');
-const { isMuted } = require('../lib/admin');
+const { isMuted, isStaff } = require('../lib/admin');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
 const mongoose = require('mongoose');
 const { buildAtomicVotePipeline } = require('../lib/atomic-vote');
-const { publicPosts, serializeCommunityItem, PERSON_FIELDS, publicPerson } = require('../lib/community-serializer');
+const { reportSession, publicPosts, serializeCommunityItem, PERSON_FIELDS, publicPerson } = require('../lib/community-serializer');
 const threads = require('../lib/threads');
 const { tell } = require('../lib/news');
 const { enforceRequestSecurity } = require('../lib/request-security');
@@ -97,7 +97,7 @@ async function handleGet(req, res) {
         const selected = thread ? page.path.slice(-1)
             : await threads.roots(Comment, query, { limit });
         if (thread && !selected.length) return res.status(404).json({ success: false, error: 'This thread is no longer available.' });
-        const data = await threads.discussion(Comment, selected, getAuthUser(req)?.id, page);
+        const data = await threads.discussion(Comment, selected, getAuthUser(req)?.id, page, reportSession(req));
         const count = thread ? data[0].replyCount + 1 : await Comment.countDocuments(query);
         return res.status(200).json({ success: true, count, data, truncated: Boolean(page.truncated) });
     } catch (error) {
@@ -270,7 +270,7 @@ async function handleDelete(req, res) {
     }
 
     const isOwner = comment.authorId?.toString() === user.id;
-    const isModerator = ['admin', 'moderator'].includes(authorization.user.role);
+    const isModerator = isStaff(authorization.user);
     if (!isOwner && !isModerator) {
         return res.status(403).json({ success: false, error: 'Not authorized to delete this comment' });
     }

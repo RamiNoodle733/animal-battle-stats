@@ -1,15 +1,13 @@
-import { blocked, watch } from './check-field.js';
 import { medal } from '../lib/prize.mjs';
 // Community hub. Arena view: discussion, fan favorites, animal records, the
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
 // the site's activity in depth. All user text is escaped.
-import { authApi, draft, visitor, waitingSaved, loadAnimalIndex, escapeHtml, loginHere, toast, showReward, wayIn } from './site.js';
+import { authApi, visitor, waitingSaved, loadAnimalIndex, escapeHtml, toast } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { mountStats } from './community-stats.js';
 import { person } from './person.js';
-import { dates, focusReply, replies, reportButton } from './discussion.js';
 import { mountComments } from './comments.js';
 import { guestLevel, levelOf } from '../lib/guest-level.mjs';
 import { FIRST, began, weekOf, weekEnd } from '../lib/week.mjs';
@@ -72,6 +70,7 @@ function showMid(name) {
     hub.querySelectorAll('[data-mid-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.midTab === name)));
     const players = name === 'all' || name === 'week';
     hub.querySelectorAll('[data-mid]').forEach((pane) => { pane.hidden = pane.dataset.mid !== (players ? 'players' : name); });
+    if (players && !board) showLeague();
     if (players && board?.name !== name) openBoard(name);
     if (!visited.has(name) && name === 'trending') loadFavorites();
     if (!visited.has(name) && name === 'leaders') loadLeaders();
@@ -110,202 +109,17 @@ smallScreen.addEventListener('change', () => {
 
 // ---------------------------------------------------------------- arena discussion
 
-const talkFeed = hub.querySelector('[data-talk-feed]');
-const composer = hub.querySelector('[data-composer]');
-const textarea = hub.querySelector('[data-msg]');
-watch(textarea);
-let replyTo = null;
-let postingTalk = false;
-let talkLoad = 0;
-const cancelTalk = hub.querySelector('[data-talk-cancel]');
-function resetTalkReply() { replyTo = null; cancelTalk.hidden = true; textarea.placeholder = 'Who wins, and what changes your pick?'; }
-cancelTalk.addEventListener('click', resetTalkReply);
-const unnamed = composer.querySelector('[data-talk-anonymous]');
-function replyIn(id, name) {
-    replyTo = id;
-    cancelTalk.hidden = false;
-    textarea.placeholder = `Reply to ${name}…`;
-}
-const before = draft('talk');
-if (before.kept) {
-    textarea.value ||= before.kept.text;
-    unnamed.checked = before.kept.anonymous;
-    if (before.kept.replyTo) replyIn(before.kept.replyTo, before.kept.to);
-}
-
-async function messageHtml(message, depth = 0) {
-    return `<article class="msg${depth ? ' reply' : ''}" data-id="${escapeHtml(message._id)}">
-        <header>${await person(message)}${dates(message)}</header>
-        <p>${depth && message.parentUsername ? '<span class="answer-to">To ' + escapeHtml(message.parentUsername) + ' · </span>' : ''}${escapeHtml(message.content)}</p>
-        <footer>
-            <button type="button" class="vote up${message.userVote === 'up' ? ' on' : ''}" data-vote="up" aria-label="Upvote" aria-pressed="${message.userVote === 'up'}">▲</button>
-            <span class="score">${Number(message.score) || 0}</span>
-            <button type="button" class="vote down${message.userVote === 'down' ? ' on' : ''}" data-vote="down" aria-label="Downvote" aria-pressed="${message.userVote === 'down'}">▼</button>
-            <button type="button" class="link-btn" data-reply>Reply</button>
-            ${reportButton(message, 'chat')}
-            ${message.canDelete === true ? '<button type="button" class="link-btn" data-talk-delete>Delete</button>' : ''}
-        </footer>
-        ${depth ? '' : await replies(message, row => messageHtml(row, 1))}
-    </article>`;
-}
-
-async function loadTalk() {
-    const request = ++talkLoad;
-    try {
-        const target = new URLSearchParams(location.search).get('talk');
-        const body = await getJson('/api/chat?limit=40');
-        if (target && /^[a-f0-9]{24}$/i.test(target)) {
-            const linked = await getJson('/api/chat?thread=' + target).catch(() => null);
-            const root = linked?.data?.[0];
-            if (root) {
-                const index = body.data.findIndex(row => row._id === root._id);
-                if (index < 0) body.data.unshift(root);
-                else body.data[index] = root;
-            }
-            if (!root) toast('This post is no longer available.');
-        }
-        const items = await Promise.all((body.data || []).map((message) => messageHtml(message)));
-        if (request !== talkLoad) return;
-        talkFeed.innerHTML = items.length ? items.join('') : '<p class="empty-state">No posts yet. Start the first debate.</p>';
-        focusReply(talkFeed);
-    } catch {
-        if (request !== talkLoad) return;
-        talkFeed.innerHTML = '<p class="empty-state">The arena is quiet right now. Try again in a moment.</p>';
-    }
-}
-
-composer.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (postingTalk || await blocked(textarea) || postingTalk) return;
-    if (!window.ABS_USER) {
-        const text = textarea.value.trim();
-        const kept = before.keep({ text, anonymous: unnamed.checked, replyTo, to: textarea.placeholder.replace(/^Reply to |…$/g, '') });
-        if (text && !kept) return toast(`${wayIn()} to post. Copy your words first, this browser can’t keep them.`);
-        toast(`${wayIn()} to post${text ? '. Your words will be here' : ''}`);
-        setTimeout(() => { location.href = loginHere(); }, 800);
-        return;
-    }
-    const content = textarea.value.trim();
-    if (!content) return;
-    postingTalk = true; composer.querySelector('[data-post]').disabled = true;
-    const response = await fetch('/api/chat', { method: 'POST', credentials: 'same-origin', headers: headers(true), body: JSON.stringify({ content, ...(replyTo ? { parentId: replyTo } : {}), isAnonymous: unnamed.checked }) }).catch(() => null);
-    const body = await response?.json().catch(() => ({}));
-    postingTalk = false; composer.querySelector('[data-post]').disabled = false;
-    if (!response?.ok || !body?.success) { sfx.error(); toast(body?.error || 'Could not post. Try again.'); return; }
-    sfx.coin();
-    measure('community_post', { post_type: replyTo ? 'reply' : 'topic' });
-    if (body.reward) showReward(body.reward, composer.querySelector('[data-post]'));
-    textarea.value = '';
-    resetTalkReply();
-    loadTalk();
+mountComments(hub.querySelector('[data-talk-feed]'), {
+    chat: true,
+    onPost: reply => measure('community_post', { post_type: reply ? 'reply' : 'topic' })
 });
 
-talkFeed.addEventListener('click', async (event) => {
-    const post = event.target.closest('.msg');
-    if (!post) return;
-    const deleteButton = event.target.closest('[data-talk-delete]');
-    if (deleteButton) {
-        if (!confirm('Delete this post? Any replies to it will also be deleted.')) return;
-        const id = post.dataset.id;
-        deleteButton.disabled = true;
-        const response = await fetch(`/api/chat?messageId=${encodeURIComponent(id)}`, {
-            method: 'DELETE',
-            credentials: 'same-origin',
-            headers: headers()
-        }).catch(() => null);
-        const body = await response?.json().catch(() => ({}));
-        if (!response?.ok || !body?.success) {
-            deleteButton.disabled = false;
-            sfx.error();
-            toast(body?.error || 'Could not delete. Try again.');
-            return;
-        }
-        if (replyTo === id) resetTalkReply();
-        post.remove();
-        toast('Post deleted');
-        loadTalk();
-        return;
-    }
-    if (event.target.closest('[data-reply]')) {
-        replyIn(post.dataset.id, post.querySelector('b').textContent);
-        textarea.focus();
-        return;
-    }
-    const vote = event.target.closest('[data-vote]');
-    if (!vote) return;
-    if (!window.ABS_USER) { toast('Log in to vote'); return; }
-    const footer = vote.parentElement;
-    if (footer.getAttribute('aria-busy') === 'true') return;
-    footer.setAttribute('aria-busy', 'true');
-    footer.querySelectorAll('[data-vote]').forEach((button) => { button.disabled = true; });
-    const voteType = vote.classList.contains('on') ? 'clear' : vote.dataset.vote;
-    const response = await fetch('/api/chat', { method: 'PATCH', credentials: 'same-origin', headers: headers(true), body: JSON.stringify({ messageId: post.dataset.id, voteType }) }).catch(() => null);
-    const body = await response?.json().catch(() => ({}));
-    footer.removeAttribute('aria-busy');
-    footer.querySelectorAll('[data-vote]').forEach((button) => { button.disabled = false; });
-    if (!response?.ok || !body?.success) { sfx.error(); toast(body?.error || 'Could not vote. Try again.'); return; }
-    sfx.tick();
-    footer.querySelector('.score').textContent = body.data.score;
-    footer.querySelectorAll('[data-vote]').forEach((button) => {
-        const selected = body.data.userVote === button.dataset.vote;
-        button.classList.toggle('on', selected);
-        button.setAttribute('aria-pressed', String(selected));
+function loadComments() {
+    mountComments(hub.querySelector('[data-comment-feed]'), {
+        feed: true, animals: animalsPromise,
+        refresh: hub.querySelector('[data-reload-comments]'), more: hub.querySelector('[data-comments-more]')
     });
-});
-
-// ---------------------------------------------------------------- animal comments feed
-
-const refreshComments = hub.querySelector('[data-reload-comments]');
-refreshComments.addEventListener('click', () => {
-    commentsLoaded = false;
-    commentsSkip = 0;
-    loadComments();
-});
-let commentsLoaded = false;
-let commentsSkip = 0;
-const COMMENTS_PAGE = 20;
-async function loadComments(more = false) {
-    if (refreshComments.disabled || (commentsLoaded && !more)) return;
-    refreshComments.disabled = true;
-    commentsLoaded = true;
-    const box = hub.querySelector('[data-comment-feed]');
-    const moreButton = hub.querySelector('[data-comments-more]');
-    moreButton.disabled = true;
-    try {
-        const [body, animals] = await Promise.all([getJson(`/api/chat?feed=true&limit=${COMMENTS_PAGE}&skip=${commentsSkip}`), animalsPromise]);
-        const items = await Promise.all((body.data || []).map(async (comment) => {
-            const animal = comment.animalName ? animals.get(comment.animalName.toLowerCase()) : null;
-            const tag = animal ? `<a class="chip chip-cyan" href="/stats/${animal.s}"><img src="${animal.i}" alt="" width="16" height="16">${escapeHtml(animal.n)}</a>` : comment.comparisonKey ? `<span class="chip">${escapeHtml(comment.comparisonKey.replace(/[-_]+/g, ' '))}</span>` : '';
-            const answers = await replies(comment, async row => `
-                <article class="msg reply">
-                    <header>${await person(row)}${dates(row)}</header>
-                    <a class="thread-link" href="/community?thread=${encodeURIComponent(row._id)}&reply=${encodeURIComponent(row._id)}">
-                        <p>${escapeHtml(row.content)}</p>
-                    </a>
-                    ${reportButton(row, 'comment')}
-                </article>`);
-            return `<article class="msg">
-                <header>${await person(comment)}${dates(comment)}${tag}</header>
-                <a class="thread-link" href="/community?thread=${encodeURIComponent(comment._id)}">
-                    <p>${escapeHtml(comment.content)}</p>
-                    <span class="chip chip-cyan">Open thread · ${Number(comment.replyCount) || 0} ${Number(comment.replyCount) === 1 ? 'reply' : 'replies'}</span>
-                </a>
-                ${reportButton(comment, 'comment')}${answers}
-            </article>`;
-        }));
-        if (!more) box.innerHTML = items.length ? items.join('') : '<p class="empty-state">No comments yet.</p>';
-        else box.insertAdjacentHTML('beforeend', items.join(''));
-        commentsSkip += items.length;
-        moreButton.hidden = !body.hasMore;
-        moreButton.textContent = body.total ? `Load more (${fmt(Math.max(0, body.total - commentsSkip))} left)` : 'Load more';
-    } catch {
-        commentsLoaded = false;
-        if (!more) box.innerHTML = '<p class="empty-state">Comments are unavailable right now.</p>';
-    }
-    refreshComments.disabled = false;
-    moreButton.disabled = false;
 }
-hub.querySelector('[data-comments-more]').addEventListener('click', () => loadComments(true));
 
 // A real URL makes threads shareable and usable without selecting feed tabs.
 const threadDialog = document.createElement('dialog');
@@ -324,14 +138,6 @@ function openThread(id) {
     measure('discussion_open');
     if (!threadDialog.open) threadDialog.showModal();
 }
-hub.querySelector('[data-comment-feed]').addEventListener('click', (event) => {
-    const link = event.target.closest('.thread-link');
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    history.replaceState(null, '', link.href);
-    openThread(new URL(link.href).searchParams.get('thread'));
-});
-
 // ---------------------------------------------------------------- fan favorites and players
 
 let rankingsPromise;
@@ -387,6 +193,40 @@ async function loadLeaders() {
     } catch {
         box.innerHTML = '<p class="empty-state">Animal records are unavailable right now.</p>';
     }
+}
+
+async function showLeague() {
+    const user = await visitor;
+    let kept;
+    try { kept = JSON.parse(localStorage.getItem('abs:leagues')); } catch { /* private browsing */ }
+    if (!user && !kept?.codes?.length) return;
+    const result = await authApi('league', { method: 'POST', body: { codes: kept?.codes || [], key: kept?.key } });
+    const tables = result.body.data?.leagues;
+    const table = tables?.find(row => row.code === kept?.open) || tables?.[0];
+    if (!table) return;
+    const card = hub.querySelector('[data-own-league]');
+    const rank = table.rows.find(row => row.id === table.you)?.place?.today;
+    card.querySelector('b').textContent = table.name;
+    card.querySelector('p').textContent = rank ? ordinal(rank) + ' today' : 'No score today';
+    const open = card.querySelector('a');
+    open.textContent = 'Open';
+    open.classList.remove('btn-gold');
+    // A league with one person is no league: the gold button brings the others.
+    const invite = card.querySelector('[data-league-invite]');
+    invite.hidden = false;
+    invite.onclick = async () => {
+        const text = 'Seven animal fights a day, the same for all of us. Get into “' + table.name + '” and beat me.';
+        const url = location.origin + '/league/' + table.code;
+        try {
+            const native = navigator.share && matchMedia('(pointer: coarse)').matches;
+            if (native) await navigator.share({ text, url });
+            else await navigator.clipboard.writeText(text + '\n' + url);
+            measure('share', { method: native ? 'native' : 'copy', content_type: 'league' });
+            if (!native) toast('Copied. Paste it into your group chat.');
+        } catch (error) {
+            if (error?.name !== 'AbortError') open.click();
+        }
+    };
 }
 
 const playerList = hub.querySelector('[data-players]');
@@ -664,15 +504,6 @@ setInterval(() => {
     getJson('/api/community?action=presence').then((body) => paintOnline(body.count)).catch(() => {});
 }, 30000);
 
-function signedIn() {
-    hub.querySelector('[data-composer-note]').textContent = `Posting as ${window.ABS_USER.displayName || window.ABS_USER.username}. Be kind.`;
-    loadTalk();
-}
-if (window.ABS_USER) signedIn();
-else {
-    document.addEventListener('abs:user', signedIn);
-    loadTalk();
-}
 function openLocation() {
     const name = location.hash.slice(1);
     const legacy = location.pathname.split('/')[2];

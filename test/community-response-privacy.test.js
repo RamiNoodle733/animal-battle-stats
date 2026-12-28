@@ -103,7 +103,7 @@ test('public community clients and endpoints do not depend on leaked account IDs
     const root = path.resolve(__dirname, '..');
     const communityApi = fs.readFileSync(path.join(root, 'api/community.js'), 'utf8');
     const scripts = path.join(root, 'astro/src/scripts');
-    const community = fs.readFileSync(path.join(scripts, 'community.js'), 'utf8');
+    const discussion = fs.readFileSync(path.join(scripts, 'discussion.js'), 'utf8');
     const comments = fs.readFileSync(path.join(scripts, 'comments.js'), 'utf8');
 
     assert.doesNotMatch(communityApi, /\bodId\s*:/);
@@ -111,11 +111,9 @@ test('public community clients and endpoints do not depend on leaked account IDs
         const source = fs.readFileSync(path.join(scripts, name), 'utf8');
         assert.doesNotMatch(source, /authorId|data-user-id|\.upvotes\?\.|\.downvotes\?\./, name);
     }
-    assert.match(community, /message\.userVote === 'up'/);
-    assert.match(comments, /comment\.userVote === 'up'/);
-    // Delete is offered from the server's canDelete flag, never from author IDs.
-    assert.match(comments, /comment\.canDelete \?/);
-    assert.match(comments, /method: 'DELETE'/);
+    assert.match(discussion, /row\.userVote === direction/);
+    assert.match(discussion, /row\.canDelete \?/);
+    assert.match(comments, /request\(api .*'DELETE'/);
 });
 
 test('who is online shows one of the site’s own pages, never whatever a browser sent', async () => {

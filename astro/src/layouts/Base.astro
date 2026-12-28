@@ -65,30 +65,46 @@ const MENU = [
 // Five direct destinations plus the full menu.
 const DOCK = ['animals', 'compare', 'extreme-diff', 'vote', 'community'].map((key) => MENU.find((item) => item.key === key));
 const vip = import.meta.env.PUBLIC_ABS_VIP === 'on';
-// Tiles follow the order in menu-tiles.webp. The social marks follow SOCIAL.
+// Tile numbers are rows in menu-tiles.webp. Social marks start at row 16.
+const words = {
+    en: ['Play','Yours','Look up','All games','My cards','Leagues','Rewards and shop','Make your own round','Rankings','Tier list','Size comparison','How ratings work','Roblox games'],
+    de: ['Spielen','Für dich','Nachschlagen','Alle Spiele','Meine Karten','Ligen','Belohnungen und Shop','Eigene Runde erstellen','Ranglisten','Tierliste','Größenvergleich','So funktionieren die Wertungen','Roblox-Spiele'],
+    es: ['Jugar','Para ti','Consultar','Todos los juegos','Mis cartas','Ligas','Premios y tienda','Crea tu ronda','Clasificaciones','Lista por niveles','Comparar tamaños','Cómo se puntúa','Juegos de Roblox'],
+    fr: ['Jouer','Pour toi','Explorer','Tous les jeux','Mes cartes','Ligues','Récompenses et boutique','Crée ta manche','Classements','Liste par niveau','Comparer les tailles','Comprendre les notes','Jeux Roblox'],
+    it: ['Gioca','Per te','Consulta','Tutti i giochi','Le mie carte','Leghe','Premi e negozio','Crea un turno','Classifiche','Lista livelli','Confronta le dimensioni','Come si valuta','Giochi Roblox'],
+    pl: ['Graj','Dla ciebie','Sprawdź','Wszystkie gry','Moje karty','Ligi','Nagrody i sklep','Utwórz rundę','Rankingi','Lista poziomów','Porównaj rozmiary','Jak oceniamy','Gry Roblox'],
+    pt: ['Jogar','Para você','Consultar','Todos os jogos','Minhas cartas','Ligas','Prêmios e loja','Crie sua rodada','Classificações','Lista de níveis','Comparar tamanhos','Como avaliamos','Jogos do Roblox'],
+    ru: ['Играть','Для тебя','Справка','Все игры','Мои карты','Лиги','Награды и магазин','Создать раунд','Рейтинги','Список уровней','Сравнить размеры','Как мы оцениваем','Игры Roblox'],
+    ja: ['遊ぶ','マイページ','調べる','すべてのゲーム','マイカード','リーグ','報酬とショップ','ラウンドを作る','ランキング','ティアリスト','大きさ比較','評価の仕組み','Robloxのゲーム'],
+    tr: ['Oyna','Sana özel','İncele','Tüm oyunlar','Kartlarım','Ligler','Ödüller ve mağaza','Kendi turunu oluştur','Sıralamalar','Kademe listesi','Boyutları karşılaştır','Puanlama sistemi','Roblox oyunları'],
+    nl: ['Spelen','Voor jou','Opzoeken','Alle spellen','Mijn kaarten','Competities','Beloningen en winkel','Maak een ronde','Ranglijsten','Niveaulijst','Grootte vergelijken','Hoe we beoordelen','Roblox-spellen'],
+    sv: ['Spela','För dig','Slå upp','Alla spel','Mina kort','Ligor','Belöningar och butik','Skapa en omgång','Rankningar','Nivålista','Jämför storlek','Så bedömer vi','Roblox-spel'],
+    id: ['Main','Untukmu','Cari tahu','Semua permainan','Kartuku','Liga','Hadiah dan toko','Buat ronde sendiri','Peringkat','Daftar tingkat','Bandingkan ukuran','Cara penilaian','Permainan Roblox']
+};
+const w = words[lang] || words.en;
 const groups = [
-    ['Play', [
-        ['/extreme-diff', 'Extreme Diff', 'extreme-diff'],
-        ['/rare-spawn', 'Rare Spawn', 'rare-spawn'],
-        ['/one-ton', 'One Ton', 'one-ton'],
-        ['/dont-wake-the-lion', 'Don’t Wake the Lion', 'lion'],
-        ['/rare-spawn/unlimited', 'Rare Spawn Unlimited', 'rare-unlimited'],
-        ['/games', 'All our games', 'games']
+    [w[0], [
+        ['/extreme-diff', 'Extreme Diff', 'extreme-diff', 0],
+        ['/one-ton', 'One Ton', 'one-ton', 2],
+        ['/rare-spawn', 'Rare Spawn', 'rare-spawn', 1],
+        ['/mystery-fighter', 'Mystery Fighter', 'mystery-fighter', 4, 'Mystery Fighter: guess the animal'],
+        ['/dont-wake-the-lion', 'Don’t Wake the Lion', 'lion', 3],
+        ['/animal-bracket', 'Animal Bracket', 'bracket', 10, 'Animal Bracket: play or print'],
+        ['/games', w[3], 'games', 5, 'All our games']
     ]],
-    ['Animals', [
-        ['/stats', 'Animals & rankings', 'animals'],
-        ['/compare', 'Who would win?', 'compare'],
-        ['/tier-list', 'Tier list', 'tiers'],
-        ['/vote', 'Vote', 'vote'],
-        ['/tournament', 'Tournament', 'tournament'],
-        ['/collection', 'My card collection', 'collection']
+    [w[1], [
+        ['/collection', w[4], 'collection', 11, 'My card collection'],
+        ['/extreme-diff#league', w[5], 'league', 9],
+        ['/rewards', w[6], 'rewards', 12, 'Rewards & shop'],
+        ['/make-a-round', w[7], 'round', 7]
     ]],
-    ['You and others', [
-        ['/rewards', 'Rewards & shop', 'rewards'],
-        ['/community', 'Community', 'community'],
-        ['/roblox-games', 'Roblox games', 'roblox'],
-        ['/about', 'How ratings work', 'about']
-    ]]
+    [w[2], [
+        ['/rankings', w[8], 'rankings', 13],
+        ['/tier-list', w[9], 'tiers', 8],
+        ['/animal-size-comparison', w[10], 'size', 6, 'Animal size comparison'],
+        ['/about', w[11], 'about', 15]
+    ]],
+    ['', [['/roblox-games', w[12], 'roblox', 14]]]
 ];
 const graph = [
     {
@@ -305,9 +321,9 @@ const year = new Date().getFullYear();
             </div>
             <VipCard />
             {groups.map(([title, pages]) => <>
-                <h3>{title}</h3>
-                <nav class="sheet-grid" aria-label={title}>
-                    {pages.map(([href, label, key]) => <a href={href} aria-current={active === key ? 'page' : undefined} data-roblox-place={key === 'roblox' ? 'menu' : undefined}>{label}</a>)}
+                {title && <h3 lang={lang}>{title}</h3>}
+                <nav class="sheet-grid" lang={lang} aria-label={title || w[12]}>
+                    {pages.map(([href, label, key, tile, old]) => <a style={tile ? `--tile:${tile}` : undefined} title={old} href={href} aria-current={active === key ? 'page' : undefined} data-roblox-place={key === 'roblox' ? 'menu' : undefined}>{label}</a>)}
                 </nav>
             </>)}
             <div class="socials">
@@ -316,33 +332,37 @@ const year = new Date().getFullYear();
             <details>
                 <summary>More pages</summary>
                 <nav class="sheet-row" aria-label="More pages">
-                    <a class="sheet-link" href="/">Home</a>
-                    <a class="sheet-link" href="/social">Social media</a>
-                    <a class="sheet-link" href="/games-like-krillion">Games like Krillion</a>
-                    <a class="sheet-link" href="/games-like-krillion/unlimited">Free games like Krillion Unlimited</a>
-                    <a class="sheet-link" href="/powerscaling">Animal powerscaling guide</a>
-                    <a class="sheet-link" href="/rankings/strongest">Strongest animals</a>
-                    <a class="sheet-link" href="/rankings/fastest">Fastest animals</a>
-                    <a class="sheet-link" href="/rankings/strongest-bite">Strongest bite force</a>
-                    <a class="sheet-link" href="/most-mid">The most mid animal</a>
-                    <a class="sheet-link" href="/teachers">For teachers: free class kit</a>
-                    <a class="sheet-link" href="/animal-wheel">Animal wheel</a>
-                    <a class="sheet-link" href="/common-spawn">Common Spawn: the ten everybody knows</a>
-                    <a class="sheet-link" href="/mystery-fighter">Mystery Fighter: guess the animal</a>
-                    <a class="sheet-link" href="/mystery-fighter/unlimited">Guess the animal, unlimited</a>
-                    <a class="sheet-link" href="/guess-the-animal">Way Too Close: guess it zoomed in</a>
-                    <a class="sheet-link" href="/wrong-size">Wrong Size: fix the animal</a>
-                    <a class="sheet-link" href="/animals-i-could-beat-in-a-fight">Animals I could beat in a fight</a>
-                    <a class="sheet-link" href="/animal-bracket">Animal Bracket: play or print</a>
-                    <a class="sheet-link" href="/rare-animals">Rare animals</a>
-                    <a class="sheet-link" href="/animals-a-to-z">Animals A to Z</a>
-                    <a class="sheet-link" href="/animal-of-the-day">Animal of the day</a>
-                    <a class="sheet-link" href="/random-animal-generator">Random animal generator</a>
-                    <a class="sheet-link" href="/animal-size-comparison">Animal size comparison</a>
-                    <a class="sheet-link" href="/credits">Sources &amp; photo credits</a>
-                    <a class="sheet-link" href="/llms.txt">Data for AI assistants</a>
-                    <a class="sheet-link" href="/admin" data-staff-link hidden>Admin · manage players</a>
-                    <a class="sheet-link" href="/community#events" data-owner-link hidden>Admin · activity &amp; analytics</a>
+                    <a href="/">Home</a>
+                    <a href="/stats">Animals &amp; rankings</a>
+                    <a href="/compare">Who would win?</a>
+                    <a href="/extreme-diff">Extreme Diff</a>
+                    <a href="/vote">Vote</a>
+                    <a href="/community">Community</a>
+                    <a href="/rare-spawn/unlimited">Rare Spawn Unlimited</a>
+                    <a href="/tournament">Tournament</a>
+                    <a href="/social">Social media</a>
+                    <a href="/games-like-krillion">Games like Krillion</a>
+                    <a href="/games-like-krillion/unlimited">Free games like Krillion Unlimited</a>
+                    <a href="/powerscaling">Animal powerscaling guide</a>
+                    <a href="/rankings/strongest">Strongest animals</a>
+                    <a href="/rankings/fastest">Fastest animals</a>
+                    <a href="/rankings/strongest-bite">Strongest bite force</a>
+                    <a href="/most-mid">The most mid animal</a>
+                    <a href="/teachers">For teachers: free class kit</a>
+                    <a href="/animal-wheel">Animal wheel</a>
+                    <a href="/common-spawn">Common Spawn: the ten everybody knows</a>
+                    <a href="/mystery-fighter/unlimited">Guess the animal, unlimited</a>
+                    <a href="/guess-the-animal">Way Too Close: guess it zoomed in</a>
+                    <a href="/wrong-size">Wrong Size: fix the animal</a>
+                    <a href="/animals-i-could-beat-in-a-fight">Animals I could beat in a fight</a>
+                    <a href="/rare-animals">Rare animals</a>
+                    <a href="/animals-a-to-z">Animals A to Z</a>
+                    <a href="/animal-of-the-day">Animal of the day</a>
+                    <a href="/random-animal-generator">Random animal generator</a>
+                    <a href="/credits">Sources &amp; photo credits</a>
+                    <a href="/llms.txt">Data for AI assistants</a>
+                    <a href="/admin" data-staff-link hidden>Admin · manage players</a>
+                    <a href="/community#events" data-owner-link hidden>Admin · activity &amp; analytics</a>
                 </nav>
             </details>
             <button class="sheet-sound" type="button" data-sound-toggle aria-pressed="true"><UiIcon name="sound" /><span data-sound-text>Sound effects: on</span></button>

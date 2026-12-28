@@ -95,7 +95,8 @@ function buttonFor(offer, name) {
     button.type = 'button';
     button.className = 'btn offer' + (offer.plan === 'forever' ? ' btn-gold' : '');
     const title = document.createElement('strong');
-    title.textContent = labels[offer.plan] + ' · ' + offer.price;
+    // Never a line that begins with the dot.
+    title.textContent = labels[offer.plan] + '\u00a0·\u00a0' + offer.price;
     const detail = document.createElement('small');
     detail.textContent = offer.plan === 'month' ? "Doesn't renew by itself." : offer.plan === 'forever' ? 'Best deal for one player' : offer.each + ' per person';
     button.append(title, detail);

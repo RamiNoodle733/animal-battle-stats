@@ -107,10 +107,11 @@ async function stop(page, yes = true) {
     if (yes) await page.locator('[data-total]:visible').waitFor();
 }
 async function fits(page, selectors) {
-    assert.ok(await page.evaluate(selectors => selectors.every(s => {
+    // A screen that has just changed may still be finding its place.
+    await page.waitForFunction(selectors => selectors.every(s => {
         const rect = document.querySelector(s).getBoundingClientRect();
         return rect.top >= 0 && rect.bottom <= innerHeight && rect.height && rect.width;
-    }) && document.documentElement.scrollWidth <= innerWidth, selectors));
+    }) && document.documentElement.scrollWidth <= innerWidth, selectors, { timeout: 5000 });
 }
 
 for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {

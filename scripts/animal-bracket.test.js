@@ -308,14 +308,16 @@ test('the paper: one page, words only, with the names of the bracket on screen',
 
 test('a tap from before the page is ready counts, but only for the animal it was on', async (t) => {
     const page = await open(t, { early: '[data-side-pick="1"]' });
+    // The kept tap counts a moment after the page is ready.
+    const second = (one) => one.waitForFunction(() => document.querySelector('[data-where]').textContent.trim() === 'Round 1, fight 2 of 8');
     await phase(page, 'pick');
-    assert.equal(await text(page, '[data-where]'), 'Round 1, fight 2 of 8');
+    await second(page);
     assert.equal(await text(page, '[data-place="16"]'), await text(page, '[data-place="1"]'));
     assert.equal(await page.locator('.is-waiting').count(), 0);
     // The small pictures of the bracket are buttons too.
     const tree = await open(t, { early: '[data-place="1"]' });
     await phase(tree, 'pick');
-    assert.equal(await text(tree, '[data-where]'), 'Round 1, fight 2 of 8');
+    await second(tree);
     // The page is built with No. 1 on screen. Whoever comes for No. 2 hasn't seen its animals yet.
     for (const early of ['[data-side-pick="1"]', '[data-place="1"]']) {
         const other = await open(t, { hash: '#2', early });

@@ -1,0 +1,12 @@
+---
+import { GROUPS } from '../lib/catalog.js';
+import { ANIMAL_GAMES } from '../lib/animal-games.js';
+import RobloxMark from './RobloxMark.astro';
+
+const { game, group } = Astro.props;
+---
+<nav class="tabs" aria-label="Tier list by group">
+    <a href="/tier-list" aria-current={!group && !game ? 'page' : undefined}>All</a>
+    {GROUPS.map((item) => <a href={`/tier-list/${item.key}`} aria-current={group?.key === item.key ? 'page' : undefined}>{item.label}</a>)}
+    {ANIMAL_GAMES.map((item) => <a href={`/tier-list/${item.key}`} title={`The animals of ${item.name} on Roblox`} aria-current={game?.key === item.key ? 'page' : undefined}><RobloxMark size={13} />{item.short}</a>)}
+</nav>

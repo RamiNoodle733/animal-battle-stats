@@ -90,6 +90,25 @@ test('results, animal facts and questions come from the same fights and cards', 
 });
 
 const cards = numbers.feral;
+
+test('only FERAL uses the field guide and both grades match all 33 cards read December 28, 2026', () => {
+    const { grade } = require('../astro/src/lib/field-guide.mjs');
+    assert.deepEqual(games.filter(game => game.look === 'field-guide').map(game => game.code), ['feral']);
+    const expected = {
+        'Cougar': 'CB', 'Griffon Vulture': 'DB', 'Cheetah': 'CB', 'Bald Eagle': 'DA',
+        'Orangutan': 'BB', 'King Cobra': 'BC', 'American Alligator': 'AC', 'Silverback Gorilla': 'AC',
+        'Komodo Dragon': 'BC', 'Hippopotamus': 'SC', 'African Lion': 'BB', 'White Rhino': 'AC',
+        'Siberian Tiger': 'BB', 'Grizzly Bear': 'BB', 'Saltwater Crocodile': 'SD', 'Polar Bear': 'AC',
+        'Elephant Seal': 'SC', 'Asian Elephant': 'SC', 'Peregrine Falcon': 'DS', 'Giant Salamander': 'CC',
+        'Red Kangaroo': 'CB', 'Alligator Snapping Turtle': 'AD', 'Honey Badger': 'CB', 'Elk': 'CB',
+        'Gray Wolf': 'CA', 'Red Fox': 'DS', 'River Otter': 'DS', 'Porcupine': 'DA', 'Red Panda': 'DS',
+        'White-Tailed Deer': 'DB', 'Reticulated Python': 'CC', 'American Bison': 'BC', 'Harpy Eagle': 'CA'
+    };
+    const actual = Object.values(cards.animals).map(a => [a.name,
+        grade(cards.letters.damage, a.damage) + grade(cards.letters.bites, a.bites)]);
+    assert.deepEqual(Object.fromEntries(actual), expected);
+});
+
 const feral = games.find(g => g.code === 'feral');
 const roster = feral.animals.map(slug => ({ slug, name: 'Real name' }));
 const ranked = gameRanking(roster, cards);

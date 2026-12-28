@@ -1,4 +1,5 @@
 import { closePairs, fight, fullHealth, otherPairs, resultWords, shown, startHealth } from '../lib/game-fight.mjs';
+import { guideStats } from '../lib/field-guide.mjs';
 import { COUNTED } from '../lib/counted.mjs';
 import { measure, visitStep } from './analytics.js';
 import { shareGame } from './share-game.js';
@@ -6,6 +7,7 @@ import { sfx } from './sfx.js';
 import { dayNumber, dayStart, untilNext } from '../lib/extreme-diff-day.mjs';
 
 const root = document.querySelector('[data-game-fight]');
+const letters = root.dataset.letters && JSON.parse(root.dataset.letters);
 const $ = selector => root.querySelector(selector);
 const table = document.querySelector('.gn [data-stats]');
 const animals = new Map([...table.tBodies[0].rows].map(row => {
@@ -51,7 +53,8 @@ function reset() {
         card.querySelector('b span').textContent = animal.name;
         card.querySelector('.gf-art').getAnimations().forEach(animation => animation.cancel());
         card.classList.remove('lost');
-        bar(i, fullHealth(animal), true);
+        if (letters) card.querySelector('.fg-stats').innerHTML = guideStats(animal, letters, startHealth(animal));
+        else bar(i, fullHealth(animal), true);
     });
 }
 
@@ -154,6 +157,8 @@ document.querySelector('.gr-tabs').addEventListener('click', event => {
     gameBoard.hidden = !game;
     others.hidden = game;
     inGame.setAttribute('aria-pressed', String(game));
+    const ranking = document.querySelector('.fg-ranking');
+    if (ranking) ranking.hidden = !game;
     explainBoard();
 });
 
@@ -253,7 +258,7 @@ if (daily) {
             if (button.disabled && !button.hidden) reset();
             root.hidden = true;
             box.hidden = false;
-            close = startDay({ box, code, title: root.dataset.short, day, plan, animals, read, write, back, count, refresh, joined,
+            close = startDay({ box, letters, code, title: root.dataset.short, day, plan, animals, read, write, back, count, refresh, joined,
                 newDay: () => { back(); open(false); } });
         } catch (error) {
             back();

@@ -83,7 +83,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          build="$(cat edge/remind.mjs edge/push.mjs edge/remind.wrangler.jsonc astro/src/lib/reminder.mjs astro/src/lib/extreme-diff-day.mjs lib/extreme-pay.mjs | sha256sum | cut -c1-12)"
+          build="$(cat edge/remind.mjs edge/push.mjs edge/remind.wrangler.jsonc astro/src/lib/reminder.mjs astro/src/lib/extreme-diff-day.mjs lib/extreme-pay.mjs lib/game-day.mjs | sha256sum | cut -c1-12)"
           if curl -s -m 10 https://animalbattlestats.com/api/remind | grep -q "\"build\":\"$build\""; then
             echo "The reminder didn't change, so it stays as it is ($build)." >> "$GITHUB_STEP_SUMMARY"
             exit 0

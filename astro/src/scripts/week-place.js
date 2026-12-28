@@ -59,6 +59,7 @@ export function makeWeek(root, signedIn) {
         box.setAttribute('aria-busy', 'true');
         box.querySelector('h3').textContent = '';
         box.querySelector('ol').innerHTML = '<li aria-hidden="true"></li>'.repeat(3);
+        box.lastElementChild.textContent = say('Win the week and everybody fights the animal you pick.');
         box.hidden = false;
         timer = setTimeout(hide, 6000);
     }

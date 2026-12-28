@@ -100,6 +100,9 @@ function showEnd() {
 
 function drawTable({ rows, needsName }) {
     form.hidden = !needsName;
+    // One gold button at a time: first the name, then a round of their own.
+    $('[data-again]').classList.toggle('btn-gold', !needsName);
+    $('[data-again]').classList.toggle('btn-white', needsName);
     $('table').hidden = !rows.length;
     const more = $('[data-more]');
     const draw = all => {

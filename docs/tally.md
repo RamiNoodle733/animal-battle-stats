@@ -47,8 +47,7 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     next_open, next_right, next_wrong       A guess revealed and its result, once per guess
     week_seen                               weekly place in view after a round, once per page view
     week_home_seen                          weekly link in view on the home page, once per page view
-    week_home_tap                           tap anywhere on the weekly box or its button
-    week_home_play                          tap on the weekly box button to play today's fights
+    week_home_tap                           tap on that link
     week_play_seen                          today's fights offered under the ranking, in view once per page view
     week_play                               tap on that button
     week_more                               One more round tapped in the weekly place

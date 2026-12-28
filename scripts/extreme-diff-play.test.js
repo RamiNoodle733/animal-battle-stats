@@ -87,7 +87,8 @@ async function idle(page, fights) {
         await page.clock.fastForward(31000);
         await page.clock.runFor(1500);
         await phase(page, 'verdict');
-        await page.locator('[data-next]').tap();
+        // Only the way to the next fight: a tap aimed at a button that is still coming in missed it once on a slow machine.
+        await page.locator('[data-next]').evaluate((button) => button.click());
     }
     await page.clock.runFor(1500);
 }

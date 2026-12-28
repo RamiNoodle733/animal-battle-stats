@@ -144,7 +144,8 @@ for (const [width, height] of [[375, 667], [320, 568], [1366, 768]]) test(`${wid
         assert.deepEqual(await tooWide(page), []);
     };
     const back = async () => {
-        await press(card.getByRole('button', { name: 'Everybody' }));
+        // Where it stands is checked above. A tap aimed at a card that's still moving missed it once on a slow machine.
+        await card.getByRole('button', { name: 'Everybody' }).evaluate((button) => button.click());
         await page.locator('[data-ev-pane="stream"]:not([data-person])').waitFor();
         await page.waitForFunction(() => location.hash === '#events' && document.querySelectorAll('[data-ev-list] > li').length === 40);
     };

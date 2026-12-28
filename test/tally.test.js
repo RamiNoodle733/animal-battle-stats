@@ -262,7 +262,7 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('zoom_start', { game: 'friend' }), 'zoom_start');
     assert.equal(countedAs('sign_up', { method: 'google' }), 'sign_up');
-    for (const name of ['quick_made', 'quick_password', 'quick_back', 'quick_kept', 'guest_limit', 'limit_typed', 'limit_join', 'trial_seen', 'trial_tap', 'card_pick', 'card_join', 'week_home_play']) {
+    for (const name of ['quick_made', 'quick_password', 'quick_back', 'quick_kept', 'guest_limit', 'limit_typed', 'limit_join', 'trial_seen', 'trial_tap', 'card_pick', 'card_join']) {
         assert.equal(countedAs(name), name);
         assert.ok(read('docs/tally.md').includes(name));
     }
@@ -324,7 +324,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
             navigator: { webdriver, sendBeacon: (to, name) => sent.push([to, name]) },
             location: { hostname: 'animalbattlestats.com', pathname: '/signup', search: '' }
         });
-        const taps = ['week_home_tap', 'week_home_tap', 'week_home_play', 'week_home_play', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
+        const taps = ['week_home_tap', 'week_home_tap', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
         taps.push('home_tap', 'home_tap', 'home_add', 'home_no', 'trial_tap', 'trial_tap');
         for (const name of [...names, ...names, ...taps]) measure(name);
         assert.deepEqual(sent, webdriver ? [] : [...names, ...taps].map((name) => ['/api/tally', name]));

@@ -10,15 +10,14 @@ const { homePlace, weekLink, showWeekLink } = require('../astro/src/scripts/week
 const { PENDING, PICK } = require('../astro/src/lib/guest-level.mjs');
 
 const built = path.join(__dirname, '..', 'dist', 'index.html');
-test('the built page keeps eight crawlable animal links after More to do and both week slots', { skip: !fs.existsSync(built) && 'dist/ not built' }, () => {
+test('the built page keeps eight crawlable animal links after More to do, and the line for whoever has a place', { skip: !fs.existsSync(built) && 'dist/ not built' }, () => {
     const html = fs.readFileSync(built, 'utf8');
     const daily = html.indexOf('data-daily-game');
     const mine = html.indexOf('data-week-mine');
-    const strip = html.indexOf('data-week-strip');
     const more = html.indexOf('More to do with animals');
-    assert.ok(daily > 0 && daily < mine && mine < strip && strip < more);
+    assert.ok(daily > 0 && daily < mine && mine < more);
     assert.doesNotMatch(html, /Just researched|class="ticker/);
-    assert.match(html.slice(strip), /^data-week-strip[^>]*>\s*<a href="\/community#players"/);
+    assert.doesNotMatch(html, /data-week-strip|leading this week/);
     const fresh = html.slice(more).match(/New animals: ([\s\S]*?)<\/p>/)?.[1];
     assert.ok(fresh);
     assert.equal(new Set([...fresh.matchAll(/href="(\/stats\/[^"]+)"/g)].map(m => m[1])).size, 8);
@@ -47,9 +46,9 @@ class Element extends EventTarget {
 
 function page(t, now = FIRST) {
     const store = new Map();
-    const mine = new Element('div'), strip = new Element('div');
+    const mine = Object.assign(new Element('div'), { hidden: true });
     const observers = [], calls = [], events = [];
-    const state = { now, mine, strip, observers, calls, events };
+    const state = { now, mine, observers, calls, events };
     t.mock.method(Date, 'now', () => state.now);
     class Observer {
         constructor(callback, options) { Object.assign(this, { callback, options }); observers.push(this); }
@@ -60,7 +59,7 @@ function page(t, now = FIRST) {
     const storage = { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
     const document = Object.assign(new EventTarget(), {
         readyState: 'complete', createElement: tag => new Element(tag),
-        querySelector: selector => selector === '[data-week-mine]' ? mine : strip
+        querySelector: () => mine
     });
     const window = Object.assign(new EventTarget(), { IntersectionObserver: Observer });
     const fetch = async (url, options) => {
@@ -78,47 +77,6 @@ function page(t, now = FIRST) {
     state.start = (user = null, saved) => startWeekHome(user, saved, name => events.push(name));
     return state;
 }
-
-test('a stranger gets up to three medals, names and scores, or the new-week line', t => {
-    page(t);
-    for (const n of [4, 3, 2, 1, 0]) {
-        const link = weekLink(board([...leaders, row(4, 'D', 20)].slice(0, n)));
-        assert.equal(link.href, '/community#players');
-        if (!n) assert.equal(link.textContent, 'New week, everybody is at 0. Nobody is first yet.');
-        else {
-            const [label, names] = link.children;
-            assert.equal(label.textContent, 'This week');
-            for (const [i, pair] of names.children.entries()) {
-                assert.equal(pair.children[0].alt, String(i + 1));
-                assert.equal(pair.children[1].tag, 'b');
-                assert.equal(pair.children.at(-1).tag, 'strong');
-            }
-            assert.deepEqual(names.children.map(child => child.textContent), ['A<em> 1,240 XP', 'B 1,000 XP', 'C 1,000 XP'].slice(0, n));
-        }
-    }
-});
-
-test('the weekly action sits beside the link even in a new week and only play adds a play tap', async t => {
-    const p = page(t);
-    for (const rows of [leaders, []]) {
-        const stop = showWeekLink(p.strip, board(rows), false, name => p.events.push(name));
-        const [box, play, all] = p.strip.children;
-        assert.deepEqual(p.strip.children.map(child => child.tag), ['a', 'a', 'a']);
-        assert.equal(box.href, '/community#players');
-        assert.equal(play.href, '/extreme-diff#play');
-        assert.equal(play.className, 'btn btn-gold btn-sm week-play');
-        assert.equal(play.textContent, 'Play today’s 7 fights');
-        assert.equal(all.href, '/community#players');
-        assert.equal(all.className, 'btn btn-gold btn-sm week-all');
-        assert.equal(all.textContent, 'See everybody');
-        for (const button of [box, play, all]) button.dispatchEvent(new Event('click'));
-        await new Promise(resolve => setImmediate(resolve));
-        assert.deepEqual(p.events.splice(0), ['week_home_tap', 'week_home_tap', 'week_home_play', 'week_home_tap']);
-        stop();
-    }
-    showWeekLink(p.mine, ranked(1, 100, []), true, name => p.events.push(name));
-    assert.equal(p.mine.children.length, 1);
-});
 
 test('the signed-in place uses the server order and the one extra XP that breaks a tie', t => {
     page(t);
@@ -138,25 +96,31 @@ test('the signed-in place uses the server order and the one extra XP that breaks
     }
 });
 
-test('no request until load and proximity, no view until actually visible, taps still count', async t => {
+test('somebody without a place asks nothing and sees nothing, before and after the page has loaded', async t => {
     const p = page(t);
     document.readyState = 'loading';
     const ready = p.start();
-    assert.equal(p.observers.length, 0);
     window.dispatchEvent(new Event('load'));
     await ready;
-    const [near] = p.observers;
-    assert.equal(near.target, p.strip);
-    near.show(0);
-    assert.equal(p.calls.length, 0);
-    await near.show(1);
-    near.show(1);
-    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(p.calls.length + p.observers.length + p.mine.children.length, 0);
+    assert.equal(p.mine.hidden, true);
+});
+
+test('an account that did nothing this week sees nothing either', async t => {
+    const p = page(t);
+    await p.start({ id: 'a' });
     assert.equal(p.calls.length, 1);
-    assert.equal(p.mine.children.length, 0);
-    const [link] = p.strip.children;
-    const seen = p.observers[1];
-    assert.equal(seen.target, p.strip);
+    assert.equal(p.mine.children.length + p.observers.length, 0);
+    assert.equal(p.mine.hidden, true);
+});
+
+test('no view until the line is really in sight, and a tap on it counts', async t => {
+    const p = page(t);
+    p.data = ranked(2, 1000, [leaders[0]]);
+    await p.start({ id: 'a' });
+    const [seen] = p.observers;
+    assert.equal(seen.target, p.mine);
+    assert.deepEqual(p.mine.children.map(({ href }) => href), ['/community#players']);
     seen.show(0.1);
     document.hidden = true;
     seen.show(1);
@@ -164,12 +128,11 @@ test('no request until load and proximity, no view until actually visible, taps 
     document.hidden = false;
     document.dispatchEvent(new Event('visibilitychange'));
     seen.show(1);
-    link.dispatchEvent(new Event('click'));
-    await new Promise(resolve => setImmediate(resolve));
+    p.mine.children[0].dispatchEvent(new Event('click'));
     assert.deepEqual(p.events, ['week_home_seen', 'week_home_tap']);
 });
 
-test('device picks go into the guest place and only the top link appears', async t => {
+test('device picks give a guest the place they would have', async t => {
     const p = page(t);
     localStorage.setItem(PENDING, JSON.stringify([{ kind: 'fight', at: FIRST }]));
     p.data = ranked(1, PICK.xp, []);
@@ -177,7 +140,7 @@ test('device picks go into the guest place and only the top link appears', async
     assert.equal(p.calls.length, 1);
     assert.match(p.calls[0], new RegExp('&xp=' + PICK.xp + '$'));
     assert.equal(p.mine.textContent, 'You’d be 1st this week.');
-    assert.equal(p.strip.children.length, 0);
+    assert.equal(p.mine.hidden, false);
 });
 
 test('an account waits for saves, never borrows device XP, and clears stale place at rollover', async t => {
@@ -197,18 +160,15 @@ test('an account waits for saves, never borrows device XP, and clears stale plac
     t.mock.timers.tick(1);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(p.mine.textContent, '');
-    assert.equal(p.strip.children[0].href, '/community#players');
-    assert.equal(p.strip.children[1].href, '/extreme-diff#play');
+    assert.equal(p.mine.hidden, true);
     assert.equal(p.calls.length, 2);
 });
 
-test('the link the page came with stays until there is something better to say', async t => {
+test('no answer, no line: it comes with the next week that has one', async t => {
     const p = page(t);
-    const usual = new Element('a');
-    p.strip.append(usual);
     p.offline = true;
     await p.start({ id: 'a' });
-    assert.deepEqual(p.strip.children, [usual]);
+    assert.equal(p.mine.hidden, true);
     p.offline = false;
     p.data = ranked(2, 1000, [leaders[0]]);
     p.now += WEEK;
@@ -216,7 +176,7 @@ test('the link the page came with stays until there is something better to say',
     p.data.week.n = weekOf(p.now);
     await new Promise(resolve => setImmediate(resolve));
     assert.match(p.mine.textContent, /2nd/);
-    assert.deepEqual(p.strip.children, [usual]);
+    assert.equal(p.mine.hidden, false);
 });
 
 test('a tab caches only one minute for the same player, XP and week', async t => {
@@ -236,7 +196,7 @@ test('a tab caches only one minute for the same player, XP and week', async t =>
     assert.equal(p.calls.length, 5);
 });
 
-test('before launch, offline, stale responses and timeouts leave both slots empty', async t => {
+test('before launch, offline, stale responses and timeouts leave the line away', async t => {
     const p = page(t, FIRST - 1);
     p.offline = true;
     await p.start({ id: 'a' });
@@ -245,7 +205,8 @@ test('before launch, offline, stale responses and timeouts leave both slots empt
     t.mock.timers.tick(1);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(p.calls.length, 1);
-    assert.equal(p.mine.textContent + p.strip.textContent, '');
+    assert.equal(p.mine.textContent, '');
+    assert.equal(p.mine.hidden, true);
     p.offline = false;
     p.data = board(leaders);
     p.now += WEEK;

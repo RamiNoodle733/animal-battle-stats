@@ -176,7 +176,6 @@ const jsonLd = [
                 </a>
             </div>
 
-            <div class="week-strip" data-week-strip><a href="/community#players">Who’s leading this week?</a></div>
             <HomeGames />
         </section>
     </div>
@@ -437,38 +436,13 @@ const jsonLd = [
     .mid-pic :global(img) { --fit: 1.1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
 
     .week-mine { grid-column: 1 / -1; min-width: 0; height: 44px; }
-    .week-strip {
-        position: relative; min-width: 0; height: 184px; flex: none; container-type: inline-size;
-        display: flex; flex-direction: column; align-items: center; padding: 8px 12px; gap: 6px;
-        background: rgba(9, 10, 12, 0.65); border: 1px solid var(--line); border-radius: 10px;
-    }
-    .week-mine :global(a), .week-strip :global(a:first-child) {
+    .week-mine :global(a) {
         display: flex; align-items: center; justify-content: center; height: 100%; text-align: center;
         font: 700 clamp(0.9rem, 4.6cqw, 1.08rem)/1.12 var(--font-display); color: var(--gold-2);
     }
-    .week-mine :global(b), .week-strip :global(b) { font: 700 0.83rem/1.1 var(--font-body); color: var(--text); }
+    .week-mine :global(b) { font: 700 0.83rem/1.1 var(--font-body); color: var(--text); }
     .week-mine :global(span) { min-width: 0; overflow-wrap: anywhere; }
-    .week-mine :global(a:hover), .week-strip :global(a:first-child:hover), .new-animals a:hover { text-decoration: underline; }
-    .week-strip :global(a:first-child) { flex: 1; width: 100%; min-width: 0; }
-    .week-strip :global(a:first-child::after) { content: ""; position: absolute; inset: 0; }
-    .week-strip :global(.btn) { flex: none; z-index: 1; }
-    :global(html.daily-new) .week-strip :global(.week-all),
-    :global(html:not(.daily-new)) .week-strip :global(.week-play) { display: none; }
-    .week-strip :global(a.leaders) { flex-direction: column; align-items: flex-start; gap: 5px; }
-    .week-strip :global(.leaders > span:first-child) { flex: none; font: 900 1.12rem/1.1 var(--font-display); text-transform: uppercase; }
-    .week-strip :global(.leaders > span:last-child) { display: grid; gap: 4px; width: 100%; }
-    .week-strip :global(.leaders > span:last-child > span) { display: flex; align-items: center; gap: 7px; height: 28px; white-space: nowrap; min-width: 0; }
-    .week-strip :global(.leaders b) { overflow: hidden; text-overflow: ellipsis; font-size: .94rem; }
-    .week-strip :global(.leaders strong) { margin-left: auto; font: 900 1.18rem/1 var(--font-display); }
-    /* A wide screen shows the home page as one screen, so there the label and the names share a line. */
-    @media (min-width: 901px) {
-        .week-strip { height: 40px; flex-direction: row; padding: 0 3px 0 12px; }
-        .week-strip :global(a.leaders) { flex-direction: row; align-items: center; gap: 14px; }
-        .week-strip :global(.leaders > span:last-child) { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; column-gap: 18px; height: 28px; overflow: hidden; }
-        .week-strip :global(.leaders > span:last-child > span) { flex: none; max-width: 100%; gap: 5px; }
-        .week-strip :global(.leaders b) { font-size: .83rem; }
-        .week-strip :global(.leaders strong) { font-size: 1rem; }
-    }
+    .week-mine :global(a:hover), .new-animals a:hover { text-decoration: underline; }
     .new-animals { margin: 8px auto; max-width: 1500px; overflow-x: auto; white-space: nowrap; font-size: 0.8rem; line-height: 1.6; color: var(--muted); }
     .new-animals a { color: var(--text-2); }
 

@@ -1,8 +1,6 @@
 ---
-// The card says VIP itself. Another sign may need the word next to it.
-const showVipWord = false;
 const { image = '/images/ui/vip-sign-small.webp', background = false } = Astro.props;
 ---
 {import.meta.env.PUBLIC_ABS_VIP === 'on' && <a class="hud-vip" href="/vip" aria-label="VIP">{background
     ? <span style={{ backgroundImage: `url(${image})` }}></span>
-    : <img src={image} width="44" height="31" alt="" />}{showVipWord && <b>VIP</b>}</a>}
+    : <img src={image} width="34" height="30" alt="" />}<b>VIP</b></a>}

@@ -365,8 +365,8 @@ body.game {
 
 /* Header actions keep their touch area when the labels fold away. */
 .hud .hud-btn, .sheet .hud-btn, .hud .play-btn, .hud .player-chip, .hud .hud-streak { min-width:44px; min-height:44px; }
-.hud-vip { display:inline-flex; flex:none; align-items:center; justify-content:center; gap:5px; height:44px; padding:0 5px; border-radius:10px; border:1px solid #8a660f; background:linear-gradient(#3a2c0b,#1d160a); color:#ffd34d; font:900 1.12rem/1 var(--font-display); }
-.hud-vip img { width:44px; height:31px; object-fit:contain; }
+.hud-vip { display:inline-flex; flex:none; align-items:center; justify-content:center; gap:4px; height:44px; padding:0 8px 0 6px; border-radius:10px; border:1px solid #8a660f; background:linear-gradient(#3a2c0b,#1d160a); color:#ffd34d; font:900 1.12rem/1 var(--font-display); }
+.hud-vip img { width:34px; height:30px; object-fit:contain; }
 @media (min-width: 761px) {
     .menu { flex:0 1 auto; min-width:0; margin-left:0; }
     .menu a { flex:0 1 auto; min-width:44px; justify-content:center; }
@@ -389,23 +389,24 @@ body.game {
 @media (max-width:480px) {
     .hud, .hud-right { gap:4px; }
     .hud .hud-streak:not([hidden]) ~ .play-btn { display:none; }
-    .hud .hud-streak:not([hidden]) ~ .hud-vip b { display:none; }
-    .hud .hud-streak:not([hidden]) ~ .hud-vip { width:44px; padding:0; }
-    .hud .hud-streak:not([hidden]) ~ .hud-vip img { width:40px; height:28px; }
+    .hud .hud-streak:not([hidden]) ~ .hud-vip { flex-direction:column; gap:0; width:44px; padding:0; font-size:.82rem; }
+    .hud .hud-streak:not([hidden]) ~ .hud-vip img { width:29px; height:26px; }
     .hud .hud-streak:not([hidden]) ~ .player-chip.has-level:not(.signed-in) .lvl { display:none; }
 }
 @media (max-width:420px) {
     .hud .player-chip.has-level:not(.signed-in) .lvl { display:none; }
 }
 @media (max-width:389px), (min-width:761px) and (max-width:960px) {
-    .hud-vip { width:44px; padding:0; }
-    .hud-vip img { width:40px; height:28px; }
-    .hud-vip b { display:none; }
+    .hud-vip { flex-direction:column; gap:0; width:44px; padding:0; font-size:.82rem; }
+    .hud-vip img { width:29px; height:26px; }
 }
 @media (max-width:380px) {
     .hud .player-chip:not(.signed-in) { padding:0 6px; }
     .hud .hud-streak:not([hidden]) ~ .player-chip:not(.signed-in) { padding:0 4px; font-size:13px; }
     .hud .hud-streak { font-size:1.15rem; padding:0; }
+}
+@media (max-width:340px) {
+    .hud .hud-streak:not([hidden]) ~ .rewards-btn { display:none; }
 }
 
 /* Social media: its own HUD button on phones. */

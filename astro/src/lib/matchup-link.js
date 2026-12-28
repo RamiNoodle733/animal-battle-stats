@@ -1,20 +1,3 @@
-// A Roblox matchup link (the game repo's docs/MATCHUP_LINKS.md): the game opens on one "who would win?" fight, the
-// player fighting as the first animal. The launch data is one strict form, m=<first>~<second>, each the animal's id in
-// the game (the same as its slug here). Roblox decodes launchData once, so "=" travels as %3D; "~" and "-" need nothing.
-// No imports, so the pages (astro/src/lib/roblox-matchups.js), the client (scripts/roblox-matchup.js) and the tests share
-// one copy of the rules.
-
-// `game`: { place, ids: Set of the game's animal ids, most: the longest launch data it reads }.
-// The link, or null when the game could not open that fight: no place, the same animal twice, an animal the game does
-// not have, or launch data too long.
-export function matchupUrl(game, a, b) {
-    if (!game?.place || !game.ids || !a || !b || a === b) return null;
-    if (!game.ids.has(a) || !game.ids.has(b)) return null;
-    const launch = `m=${a}~${b}`;
-    if (launch.length > (game.most || 96)) return null;
-    return `https://www.roblox.com/games/start?placeId=${game.place}&launchData=${encodeURIComponent(launch)}`;
-}
-
 // The UTC day the game counts in: floor(unix seconds / 86400).
 export const utcDay = (ms = Date.now()) => Math.floor(ms / 86400000);
 

@@ -466,7 +466,8 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
         gate.resolve();
         await find('[data-fight]').waitFor();
         assert.deepEqual(await find('[data-count]').evaluateAll(nodes => nodes.map(n => n.value)), ['1', '2']);
-        assert.equal(await find('[data-rbx-play]').isVisible(), false);
+        assert.equal(await find('[data-vs-band]').isVisible(), true);
+        assert.equal(await find('[data-vs-band]').getAttribute('href'), '/extreme-diff');
         assert.equal(await find('[data-vs].is-sealed').count(), 1);
         await find('[data-share-open]').click();
         await find('[data-ss-pick="b"]').click();
@@ -487,10 +488,11 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
         await friend.locator('[data-friend-side=a]').click();
         await friend.locator('[data-add-one]').waitFor();
         await friend.locator('.wb-vs, .result-daily').filter({ hasText: /Who barely beats an? .+\?/, visible: true }).first().waitFor();
-        assert.equal(await friend.locator('.result-quiz').isVisible(), false);
+        assert.equal(await friend.locator('.result-quiz').count(), 0);
+        assert.equal(await friend.locator('[data-vs-band]').isVisible(), false);
         await friend.evaluate(() => document.documentElement.classList.remove('daily-new')); // today's is played
-        await friend.locator('.result-quiz').waitFor();
-        assert.equal(await friend.locator('.wb-vs, .result-daily').filter({ visible: true }).count(), 0);
+        await friend.locator('.result-daily').waitFor();
+        assert.equal(await friend.locator('.wb-vs').isVisible(), false);
         await shot(friend, 'result-' + width);
         await friend.locator('[data-reply]').click();
         assert.equal(await friend.evaluate(() => window.copied), base + link + '&challenge=1&pick=a');
@@ -524,25 +526,14 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
     }
 
     const page = await guest(390);
-    // The game link resolves after the roster. Hold the separate ID chunk.
-    const ids = Promise.withResolvers();
-    await page.route('**/roblox-matchups.*.js', async route => { await ids.promise; await route.continue(); });
     await page.goto(base + pair, { waitUntil: 'domcontentloaded' });
     await page.locator('[data-fight]').waitFor();
-    const play = page.locator('[data-rbx-play]');
-    const supportsGame = await play.count();
-    if (supportsGame) {
-        assert.equal(await play.isVisible(), false);
-        assert.equal(await play.getAttribute('href'), null);
-    }
-    ids.resolve();
-    if (supportsGame) {
-        await play.waitFor();
-        assert.equal(await play.locator('[data-rbx-as]').textContent(), 'Grizzly Bear');
-        assert.match(await play.getAttribute('href'), /launchData=m%3Dgrizzly-bear~gorilla$/);
-    }
+    const play = page.locator('[data-vs-band]');
+    assert.equal(await play.locator('b').textContent(), 'Name an animal that barely wins');
+    assert.equal(await play.getAttribute('href'), '/extreme-diff');
     await page.locator('[data-fight]').click();
     await page.locator('[data-fight]').filter({ hasText: 'Fight again' }).waitFor();
+    assert.equal(await play.isVisible(), false);
     await page.locator('[data-share-open]').click();
     await page.locator('[data-ss-copy]').click();
     assert.equal(await page.evaluate(() => window.copied), base + pair + '&challenge=1');
@@ -558,6 +549,7 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
     await page.keyboard.press('Escape');
     await page.locator('[data-count-box=b] [data-count-step="1"]').click();
     assert.equal(page.url(), base + link);
+    assert.equal(await play.isVisible(), true);
     assert.equal(await page.locator('[data-friend-round]').isVisible(), false);
     await page.locator('[data-reveal-btn]').waitFor();
     for (const invalid of [link + '&challenge=1&pick=x', pair + '&nb=1000001', pair + '&na=0', link + '&nb=4', '/compare?a=missing&b=gorilla']) {
@@ -787,4 +779,77 @@ test('the result line never runs under Hide', async t => {
         }
         await context.close();
     }));
+});
+
+test('the Extreme Diff band fits, follows the fighter and keeps both secret days out of the link', async t => {
+    const { base, guest } = await guests(t);
+    const { dayNumber, dayStart, deal, secretOn } = await import('../astro/src/lib/extreme-diff.mjs');
+    const pools = require('../data/extreme-diff-fighters.json');
+    const route = '/compare/siberian-tiger-vs-african-lion';
+    const html = await (await fetch(base + route)).text();
+    const built = dayNumber(Number(html.match(/midnight\s*=\s*(\d+)/)[1]));
+    const days = Array.from({ length: 100 }, (_, i) => built + i);
+    const open = days.find(day => !['siberian-tiger', 'african-lion', 'electric-eel', 'gorilla'].some(s => secretOn(day, pools).has(s)));
+    const secret = days.slice(1).find(day => deal(day, pools).some(({ slug }) => slug === 'siberian-tiger'));
+    assert.ok(Number.isInteger(open) && Number.isInteger(secret));
+    const noon = day => dayStart(day) + 43200000;
+    const check = async (page, text, href) => {
+        const band = page.locator('[data-vs-band]');
+        await band.locator('b').filter({ hasText: text }).waitFor();
+        assert.equal(await band.locator('b').textContent(), text);
+        assert.equal(await band.locator('small').textContent(), 'Play Extreme Diff');
+        assert.equal(await band.getAttribute('href'), href);
+        assert.equal(await band.getAttribute('target'), null);
+    };
+    for (const [width, height] of [[320, 568], [390, 844], [1280, 720], [1920, 1080]]) {
+        const page = await guest(width);
+        await page.setViewportSize({ width, height });
+        await page.clock.setFixedTime(noon(open));
+        await page.goto(base + route);
+        await check(page, 'Who barely beats a Siberian Tiger?', '/extreme-diff#siberian-tiger');
+        await page.evaluate(() => document.fonts.ready);
+        const layout = await page.evaluate(() => {
+            const band = document.querySelector('[data-vs-band]');
+            const label = band.querySelector('b');
+            const box = band.getBoundingClientRect();
+            const original = label.textContent;
+            const fits = ['Saltwater Crocodile', 'Greater Short-Horned Lizard', 'Leatherback Sea Turtle underwater'].every(name => {
+                label.textContent = 'Who barely beats a ' + name + '?';
+                const rect = label.getBoundingClientRect();
+                return rect.height <= 2 * parseFloat(getComputedStyle(label).lineHeight) + 1 && label.scrollWidth <= label.clientWidth + 1
+                    && rect.left >= box.left && rect.right <= box.right && rect.top >= box.top && band.querySelector('small').getBoundingClientRect().bottom <= box.bottom;
+            });
+            label.textContent = original;
+            const visible = selector => {
+                const element = document.querySelector(selector);
+                const { left, top, width, height, bottom } = element.getBoundingClientRect();
+                return bottom <= innerHeight && element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+            };
+            const first = ['[data-vs-band]', '[data-ctab=tape]', '[data-ctab=verdict]', '[data-ctab=talk]', '.call-head b', '[data-vote-side=a]', '[data-vote-side=b]'].filter(selector => !visible(selector));
+            for (const side of ['.side-a', '.side-b']) {
+                const image = document.querySelector(side + ' [data-f-art] img').getBoundingClientRect();
+                if (!image.width || !image.height || image.bottom > box.top || image.top < 0) first.push(side);
+            }
+            return { fits, height: box.height, first };
+        });
+        assert.ok(layout.fits, width + 'px long questions');
+        assert.equal(layout.height, width < 901 ? 50 : height <= 820 ? 44 : 46);
+        if (width === 390) {
+            assert.deepEqual(layout.first, []);
+            await page.locator('[data-pick=a]').click();
+            await page.locator('[data-pk-q]').fill('Electric Eel');
+            await page.locator('[data-pk-slug=electric-eel]').click();
+            await check(page, 'Who barely beats an Electric Eel underwater?', '/extreme-diff#electric-eel');
+            await page.goto(base + '/compare/human-vs-gorilla');
+            await check(page, 'Who barely beats a Gorilla?', '/extreme-diff#gorilla');
+            await page.goto(base + '/compare/human-vs-african-elephant');
+            await check(page, 'Name an animal that barely wins', '/extreme-diff');
+            for (const day of [secret - 1, secret]) {
+                await page.clock.setFixedTime(noon(day));
+                await page.goto(base + route);
+                await check(page, 'Name an animal that barely wins', '/extreme-diff');
+            }
+        }
+        await page.close();
+    }
 });

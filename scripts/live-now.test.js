@@ -93,17 +93,17 @@ test('on the home page the line takes the place of words, and nothing below it m
     }
 });
 
-test('on Versus its button stands exactly where the Roblox button was', async (t) => {
+test('on Versus its button stands exactly where the Extreme Diff band was', async (t) => {
     for (const [name, size] of [['phone', PHONE], ['computer', COMPUTER]]) {
         const without = await open(t, '/compare/polar-bear-vs-siberian-tiger', { size, now: BEFORE });
         await without.evaluate(() => document.fonts.ready);
-        const was = await box(without, '.vs-rbx .rbx-play');
+        const was = await box(without, '[data-vs-band]');
         const page = await open(t, '/compare/polar-bear-vs-siberian-tiger', { size });
         await live(page);
         await page.evaluate(() => document.fonts.ready);
         const is = await box(page, '.live-now.is-button');
         for (const side of ['x', 'y', 'width', 'height']) assert.ok(Math.abs(is[side] - was[side]) <= 2, `${name}, ${side}: ${was[side]} is ${is[side]}`);
-        assert.equal(await page.locator('.vs-rbx .rbx-play:visible').count(), 0);
+        assert.equal(await page.locator('[data-vs-band]:visible').count(), 0);
         assert.equal(await page.locator('.live-now.is-button').getAttribute('href'), STREAM);
         assert.equal(await seen(page, 'chip'), 1);
         await photo(page, `Versus ${name}`);

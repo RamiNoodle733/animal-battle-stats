@@ -1,11 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
-// Brings the Roblox game's matchup links into the site: data/roblox-matchups.json, the `matchups` part of the game
-// repo's data/site-export.json (written there by `lune run tools/export-site-data.luau`, which runs the game's own
-// modules; the link format is the game's docs/MATCHUP_LINKS.md). It holds every animal id a link may name, the game's
-// famous pairs and the step of its daily rule, so the matchup pages' PLAY THIS MATCHUP IN ROBLOX button and the home's
-// TODAY'S MATCHUP always match the game (astro/src/lib/roblox-matchups.js).
+// Imports the roster and famous pairs for the home page's daily matchup from the game's
+// data/site-export.json (tools/export-site-data.luau). See astro/src/lib/roblox-matchups.js.
 //
 // It is imported on its own, beside scripts/roblox/import-game-data.js, so it never waits on the save read.
 //

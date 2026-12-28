@@ -5,7 +5,7 @@ import pools from '../../../data/extreme-diff-fighters.json';
 import names from '../../../data/known-animals.json';
 import { GET as roster } from '../pages/data/animals-lite.json.js';
 import { getAnimal } from './catalog.js';
-import { arenaOf, askAbout, three } from './barely.mjs';
+import { arenaOf, askAbout, bandFor, three } from './barely.mjs';
 import { canFight, dayNumber, dayStart, secretOn } from './extreme-diff.mjs';
 import { toModel } from '../scripts/fighter.js';
 
@@ -21,13 +21,22 @@ export const built = dayNumber(Date.now());
 export const midnight = dayStart(built);
 const secrets = Array.from({ length: AHEAD + 1 }, (none, ahead) => secretOn(built + ahead, pools));
 
+const hiddenDays = (slug) => secrets.flatMap((secret, day) => (secret.has(slug) ? [day] : []));
+
+export function matchupBand(a, b) {
+    const band = bandFor([a, b].map(({ slug, name }) => ({ s: slug, n: name })), pools);
+    if (!band.slug) return band;
+    const card = barely(band.slug);
+    return { ...band, ask: card?.ask || band.ask, hide: card?.hide || hiddenDays(band.slug) };
+}
+
 const cards = new Map();
 // { ask, picks: [animal, animal, animal], hide: [days from the build on] }, or null when nobody barely beats it.
 export function barely(slug) {
     if (!cards.has(slug)) {
         const arena = arenaOf(model, models, slug, pools);
         const picks = arena && three(model, models, slug, arena, known);
-        cards.set(slug, picks ? { ask: askAbout(getAnimal(slug).name, arena), arena, picks: picks.map(getAnimal), hide: secrets.flatMap((secret, day) => (secret.has(slug) ? [day] : [])) } : null);
+        cards.set(slug, picks ? { ask: askAbout(getAnimal(slug).name, arena), arena, picks: picks.map(getAnimal), hide: hiddenDays(slug) } : null);
     }
     return cards.get(slug);
 }

@@ -339,7 +339,16 @@ function begin() {
     if (!kept || (!run.picks.length && row?.attempt !== attempt)) save();
     draw();
 }
-auth.then(who => { user = who; });
+auth.then(who => {
+    user = who;
+    // The roster can arrive before the account. Never hold up the first fight for a slow sign-in.
+    const own = user?.economy?.ton?.game;
+    if (run && daily && !run.over && own?.day === today) {
+        skip?.();
+        picker.close();
+        begin();
+    }
+});
 addEventListener('pageshow', event => {
     if (!event.persisted) return;
     if (today !== nowDay() || previous()?.picks?.length > run?.picks.length) return location.reload();
@@ -379,5 +388,5 @@ loadAnimalIndex().then(all => {
                 showLimit();
             } else more();
         });
-    } else auth.then(begin);
+    } else begin();
 });

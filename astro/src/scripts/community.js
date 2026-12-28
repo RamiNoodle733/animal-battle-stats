@@ -4,7 +4,7 @@ import { medal } from '../lib/prize.mjs';
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
 // the site's activity in depth. All user text is escaped.
-import { authApi, draft, visitor, scoreVisitor, waitingSaved, loadAnimalIndex, escapeHtml, loginHere, toast, showReward, wayIn } from './site.js';
+import { authApi, draft, visitor, waitingSaved, loadAnimalIndex, escapeHtml, loginHere, toast, showReward, wayIn } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { mountStats } from './community-stats.js';
@@ -29,7 +29,6 @@ function headers(json = false) {
 }
 
 async function getJson(url, signal) {
-    await scoreVisitor;
     const response = await fetch(url, { signal, credentials: 'same-origin', headers: headers() });
     if (!response.ok) throw new Error(`${response.status}`);
     return response.json();
@@ -177,7 +176,6 @@ async function loadTalk() {
 
 composer.addEventListener('submit', async (event) => {
     event.preventDefault();
-    await scoreVisitor;
     if (postingTalk || await blocked(textarea) || postingTalk) return;
     if (!window.ABS_USER) {
         const text = textarea.value.trim();
@@ -670,7 +668,11 @@ function signedIn() {
     hub.querySelector('[data-composer-note]').textContent = `Posting as ${window.ABS_USER.displayName || window.ABS_USER.username}. Be kind.`;
     loadTalk();
 }
-scoreVisitor.then(user => user ? signedIn() : loadTalk());
+if (window.ABS_USER) signedIn();
+else {
+    document.addEventListener('abs:user', signedIn);
+    loadTalk();
+}
 function openLocation() {
     const name = location.hash.slice(1);
     const legacy = location.pathname.split('/')[2];

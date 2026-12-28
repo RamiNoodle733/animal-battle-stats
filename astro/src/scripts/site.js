@@ -9,6 +9,7 @@ export { searchAnimals, escapeHtml };
 import './track.js';
 import { measure } from './analytics.js';
 import { quickStep } from '../lib/counted.mjs';
+import { longAway } from '../lib/one-tap.mjs';
 import { dayNumber, dropRounds, keptRounds, keepStarts, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
 import { rankedName } from './player-link.js';
@@ -255,6 +256,7 @@ if (dialog) {
 
 const COIN = PRIZE.coin.small;
 const chip = document.querySelector('[data-player-chip]');
+const away = chip && longAway();
 const badge = document.querySelector('[data-rewards-badge]');
 
 // Calls /api/auth?action=... as the signed-in player. Resolves { ok, status, body }.
@@ -262,8 +264,7 @@ const badge = document.querySelector('[data-rewards-badge]');
 const savingScores = new Set();
 export const scoresSettled = () => Promise.allSettled([...savingScores]);
 export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN } = {}) {
-    // A returning player's cookie may need renewal before the first account request.
-    if (chip && !window.ABS_AUTH && !['me', 'providers', 'name', 'world'].includes(action.split('&')[0])) {
+    if (away && !window.ABS_AUTH && !['me', 'providers', 'name', 'world'].includes(action.split('&')[0])) {
         return scoreVisitor.then(() => authApi(action, { method, body, token: token || window.ABS_TOKEN }));
     }
     const headers = { Accept: 'application/json' };
@@ -298,7 +299,10 @@ function paintBadge(ready) {
 export function keepAsking(yes) {
     try {
         if (yes || localStorage.getItem('abs:in') !== null) localStorage.setItem('abs:been', '1');
-        if (yes) localStorage.setItem('abs:in', '1'); else localStorage.removeItem('abs:in');
+        if (yes) {
+            localStorage.setItem('abs:in', '1');
+            localStorage.setItem('abs:seen', String(Date.now()));
+        } else localStorage.removeItem('abs:in');
     } catch { /* storage is blocked */ }
 }
 

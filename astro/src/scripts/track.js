@@ -7,6 +7,8 @@
 // the session cookie.
 //
 // Event exclusions are view filters in Community; collection includes every account.
+import { longAway } from '../lib/one-tap.mjs';
+
 const SESSION_KEY = 'abs:session';
 const UNTRACKED_KEY = 'abs:untracked';
 const NAV_KEY = 'abs:nav';
@@ -36,8 +38,8 @@ function readSession() {
     try { return JSON.parse(read(SESSION_KEY)); } catch { return null; }
 }
 
-// The first visit after a long break can renew the cookie.
-const pending = !window.ABS_AUTH && document.querySelector?.('[data-player-chip]') && new Promise(resolve => {
+// Only somebody who was away for a week waits: their visit belongs to their account again once the cookie is renewed.
+const pending = longAway() && document.querySelector?.('[data-player-chip]') && new Promise(resolve => {
     document.addEventListener('abs:user', resolve, { once: true });
     document.addEventListener('abs:guest', resolve, { once: true });
 });

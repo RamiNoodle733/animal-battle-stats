@@ -950,10 +950,10 @@ learned.then((reader) => {
     $('[data-day]').textContent = say('New every day: {n} fights, {seconds} seconds each', { n: ROUNDS, seconds: SECONDS });
 });
 if (questions) chooser(questions, learned);
-// A player's guess or score can be from another device. Wait for the account before resuming a round.
+// A player's guess or score can be from another device. Guests don't wait, and a stalled lookup still lets them play.
 let member = false;
 try { member = Boolean(localStorage.getItem('abs:in')); } catch { /* storage is blocked */ }
-const accountReady = resume ? gamesSaved.then(extras.refresh) : (member || direct || go || more) && visitor;
+const accountReady = resume ? gamesSaved.then(extras.refresh) : ((direct || go) && member || more) && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
 const theme = location.hash && !sent && !direct && !more && !go && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
 let inLeague = location.pathname.startsWith('/league/') || location.hash === '#league';
 try { inLeague ||= Boolean(localStorage.getItem('abs:leagues')); } catch { /* storage is blocked */ }

@@ -711,6 +711,13 @@ async function handle(req, res) {
     }
 
     const isRead = req.method === 'GET' || req.method === 'HEAD';
+    if (isRead && (pathname === '/live' || pathname === '/live/')) {
+        res.writeHead(302, {
+            Location: await require('./live-round').location(),
+            'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex'
+        });
+        return res.end();
+    }
     if (!pathname.startsWith('/api/') && isRead) {
         // cleanUrls and trailingSlash:false, as Vercel enforces them.
         if (pathname.length > 1 && pathname.endsWith('/')) {

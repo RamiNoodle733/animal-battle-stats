@@ -11,6 +11,7 @@ const SITE = 'https://animalbattlestats.com';
 const LINK = /^\/(profile|beat)\/([A-Za-z0-9_]{3,20})$/;
 const PICTURE = /^\/player-card\/([A-Za-z0-9_]{3,20})(?:\/([1-9]\d{0,4}))?\.jpg$/;
 const CODE = '([2-9b-df-hjkmnp-tv-xz]{7})'; // as in astro/src/lib/league.mjs
+const VALID_CODE = new RegExp('^' + CODE + '$');
 const ROUND = /^\/round\/[^/]+$/;
 const ROUND_PICTURE = new RegExp(`^/round-card/${CODE}\\.jpg$`);
 const LEAGUE = new RegExp(`^/league/${CODE}$`, 'i');
@@ -41,7 +42,7 @@ function linkPreview(html, pathname, params) {
     const [, kind, name] = LINK.exec(pathname) || [];
     if (ROUND.test(pathname)) {
         const code = pathname.slice(7).toLowerCase();
-        if (!new RegExp('^' + CODE + '$').test(code)) return html;
+        if (!VALID_CODE.test(code)) return html;
         return withHead(html, {
             title: 'Can you beat these 7 animals?', alt: 'Seven fights. Win, but only barely.',
             description: 'Beat them, but only barely.', url: SITE + '/round/' + code,
@@ -75,4 +76,7 @@ function linkPreview(html, pathname, params) {
     });
 }
 
-module.exports = { roundOf, leagueOf, linkPreview, pageFor, pictureOf };
+const liveLocation = code => (VALID_CODE.test(code) ? '/round/' + code : '/extreme-diff')
+    + '?utm_source=live&utm_medium=short-address&utm_campaign=live';
+
+module.exports = { roundOf, leagueOf, linkPreview, pageFor, pictureOf, liveLocation };

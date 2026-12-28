@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const test = require('node:test');
 const { Types } = require('mongoose');
+const { createHash } = require('node:crypto');
+const settings = require('../data/own-rounds.json');
 const Round = require('../lib/models/OwnRound');
 const User = require('../lib/models/User');
 const Notice = require('../lib/models/Notice');
@@ -22,6 +24,120 @@ const slugs = [...pools.water.slice(0, 2), ...pools.land.slice(0, 5)];
 const guest = { name: '  Red   Team ', key: 'q'.repeat(24), address: 'test', slugs };
 const now = Date.UTC(2026, 11, 28);
 const query = value => ({ lean: async () => value, select() { return this; } });
+const digest = key => createHash('sha256').update('own:' + key).digest('hex');
+function configure(t, stream, kept = []) {
+    const before = { ...settings };
+    t.after(() => Object.assign(settings, before));
+    Object.assign(settings, { stream, kept });
+}
+
+test('the stream has ten daily makes and uses no network allowance or expiry', async t => {
+    configure(t, digest(guest.key));
+    const counts = new Map();
+    t.mock.method(Bucket, 'findOneAndUpdate', ({ _id, count }) => {
+        assert.equal(count.$lt, 10);
+        const n = (counts.get(_id) || 0) + 1;
+        counts.set(_id, n);
+        return query(n <= count.$lt ? { count: n } : null);
+    });
+    const made = t.mock.method(Round, 'create', async doc => {
+        assert.ok(!Object.hasOwn(doc, 'expiresAt'));
+    });
+    for (let i = 0; i < 10; i++) await ACTIONS.make(guest, now);
+    await assert.rejects(ACTIONS.make(guest, now), { status: 429, why: 'busy' });
+    assert.equal(counts.size, 1);
+    await ACTIONS.make(guest, now + DAY);
+    assert.equal(made.mock.callCount(), 11);
+});
+
+test('a kept code has no expiry even on creation, and old guest rounds lose it once on open', async t => {
+    const code = 'bbbbbbb';
+    configure(t, null, [code]);
+    t.mock.method(require('node:crypto'), 'randomInt', () => require('../astro/src/lib/league.mjs').LETTERS.indexOf('b'));
+    t.mock.method(Bucket, 'findOneAndUpdate', () => query({ count: 1 }));
+    let round;
+    t.mock.method(Round, 'create', async doc => { round = doc; });
+    assert.deepEqual(await ACTIONS.make(guest, now), { code });
+    assert.ok(!Object.hasOwn(round, 'expiresAt'));
+    round.expiresAt = new Date(now + DAY);
+    round.players = [];
+    t.mock.method(Round, 'findOne', () => query(round));
+    const unset = t.mock.method(Round, 'updateOne', async (filter, update) => {
+        assert.deepEqual(filter, { _id: code, expiresAt: { $exists: true } });
+        assert.deepEqual(update, { $unset: { expiresAt: 1 } });
+        delete round.expiresAt;
+    });
+    await ACTIONS.play({ code }, now);
+    await ACTIONS.play({ code }, now);
+    assert.equal(unset.mock.callCount(), 1);
+});
+
+for (const kind of ['stream', 'kept']) test(kind + ' hides old scores, frees the name and never extends the round', async t => {
+    const code = 'bc23456';
+    const maker = 'a'.repeat(64);
+    configure(t, kind === 'stream' ? maker : null, kind === 'kept' ? [code] : []);
+    const sent = { ...guest, code, picks: Array(7).fill(null), name: 'Blue' };
+    const since = now - 90 * DAY;
+    const round = { _id: code, guest: maker, fights: chosen(slugs, pool), players: [
+        { guest: digest(guest.key), at: new Date(since - 1), name: 'Blue', score: 700 },
+        { guest: 'b', at: new Date(since), name: 'Green', score: 100 }
+    ] };
+    t.mock.method(require('../lib/extreme'), 'loadFighters', async () => ({}));
+    t.mock.method(Round, 'findOne', () => query(round));
+    t.mock.method(Round, 'find', () => query([round]));
+    const before = await ACTIONS.scores(sent, now);
+    assert.equal(before.played, false);
+    assert.equal(before.count, 1);
+    assert.deepEqual(before.rows.map(r => r.name), ['Green']);
+    assert.equal((await newsWords([{ href: '/round/' + code, createdAt: new Date(since - 1) }], now)).size, 0);
+    const pull = t.mock.method(Round, 'updateOne', async (filter, update) => {
+        assert.equal(filter._id, code);
+        assert.deepEqual(update, { $pull: { players: { at: { $lt: new Date(since) } } } });
+        round.players.shift();
+    });
+    t.mock.method(Round, 'findOneAndUpdate', (filter, update) => {
+        assert.equal(pull.mock.callCount(), 1);
+        assert.ok(!update.$max);
+        if (update.$push) round.players.push(update.$push.players);
+        else round.players.at(-1).name = update.$set['players.$[row].name'];
+        return query(round);
+    });
+    assert.ok((await ACTIONS.finish(sent, now)).needsName);
+    const result = await ACTIONS.name(sent, now);
+    assert.equal(result.place, 2);
+    assert.equal(result.count, 2);
+    assert.deepEqual(await ACTIONS.finish(sent, now), result);
+    assert.equal(pull.mock.callCount(), 1);
+});
+
+test('only the top 100 and the visitor need names, including at 5000 players', async t => {
+    const players = Array.from({ length: 5000 }, (_, i) => ({
+        user: new Types.ObjectId(), score: 700 - Math.floor(i / 10), at: new Date(now + i), animal: 'goose'
+    }));
+    const lookup = t.mock.method(User, 'find', () => query([]));
+    const result = await table({ players }, players.at(-1), now);
+    assert.equal(result.count, 5000);
+    assert.equal(result.place, 5000);
+    assert.equal(result.rows.length, 101);
+    assert.equal(result.rows[99].score, 691);
+    assert.ok(result.rows[100].you);
+    assert.equal(lookup.mock.calls[0].arguments[0]._id.$in.length, 101);
+    assert.ok(Buffer.byteLength(JSON.stringify(result)) < 10000);
+    const top = await table({ players }, players[99], now);
+    assert.equal(top.rows.length, 100);
+    assert.equal(top.place, 100);
+    assert.equal(top.rows.filter(row => row.you).length, 1);
+});
+
+test('the maker gets the 50 newest summaries before any names are fetched', async t => {
+    t.mock.method(Round, 'aggregate', async stages => {
+        assert.deepEqual(stages.slice(1, 3), [{ $sort: { at: -1 } }, { $limit: 50 }]);
+        return [{ _id: 'bc23456', fights: chosen(slugs, pool), count: 201, lead: { name: 'Gold', score: 400 } }];
+    });
+    assert.deepEqual((await ACTIONS.mine(guest, now)).rounds, [
+        { code: 'bc23456', slugs, count: 201, lead: { name: 'Gold', score: 400 } }
+    ]);
+});
 
 test('only seven different daily opponents, kept in order with their own arenas', () => {
     const fights = chosen(slugs, pool);

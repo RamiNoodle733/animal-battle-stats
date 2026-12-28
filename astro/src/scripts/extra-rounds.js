@@ -1,7 +1,8 @@
 import { allowance, answer, TRIAL_DAYS } from '../../../lib/allowance.mjs';
 import { dayNumber, dayStart, keptRounds, keepStarts } from '../lib/extreme-diff-day.mjs';
 import { authApi, scoreVisitor } from './site.js';
-import { say } from '../lib/tongue.mjs';
+import { count, say } from '../lib/tongue.mjs';
+import { guestLevel } from '../lib/guest-level.mjs';
 import { measure } from './analytics.js';
 
 export function extraRounds(root, today, redraw, remind, wentWell, joined) {
@@ -11,6 +12,14 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     const card = $('[data-limit]');
     const again = $('[data-again]');
     let player, remaining, last, waiting, wall, position = 0;
+    function points(event) {
+        if (!wall) return;
+        const line = $('[data-limit-points]');
+        const { coins, xp } = guestLevel(Date.now(), event?.detail || undefined);
+        line.hidden = !coins && !xp;
+        line.textContent = line.hidden ? '' : say('Your {bp} BattlePoints and {xp} XP come with you.', { bp: count(coins), xp: count(xp) });
+    }
+    document.addEventListener('abs:waiting', points);
     const guest = () => {
         const save = keptRounds().starts;
         return allowance(null, save?.day === dayNumber(Date.now()) ? save.starts.length : 0);
@@ -35,6 +44,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
         card.hidden = !stopped;
         if (wall && (!stopped || player || wall.back !== back)) {
             wall.closed = true;
+            if (wall.panel) wall.panel.before($('.limit-space'));
             wall.panel?.remove();
             wall = null;
         }
@@ -68,6 +78,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
                         if (!here.closed) return openLimit(card, here, say('Keep going'), say('Creating account…'), joined);
                     }).catch(() => { /* The signup link still works. */ });
                 }
+                points();
             }
             $('[data-limit-guest]').hidden = Boolean(player);
             const time = new Date(dayStart(today + 1)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });

@@ -8,6 +8,7 @@ const playwright = require('playwright');
 const { opponents, chosen } = require('../astro/src/lib/own-round.mjs');
 const pool = opponents(require('../data/extreme-diff-fighters.json'));
 const code = 'bc23456';
+const marks = '?utm_source=live&utm_medium=short-address&utm_campaign=live';
 let browser, server, origin;
 
 before(async () => {
@@ -54,6 +55,10 @@ async function open(t, path, width, account = null) {
             case 'finish':
                 if (!state.played && !account) return reply({ needsName: true, played: true, rows: [] });
                 break;
+            case 'scores':
+                return reply({ played: true, count: 5000, place: 4812, rows: Array.from({ length: 101 }, (_, i) => ({
+                    name: 'Team ' + i, animal: 'goose', score: 600 - i, you: i === 100
+                })) });
             case 'name': break;
             default: return route.abort();
         }
@@ -136,8 +141,8 @@ async function finish(page) {
     await page.locator('[data-result]').waitFor();
 }
 
-test('seven fights, one guest name, standings and practice without the daily game', async t => {
-    const { page, state } = await open(t, '/round/' + code, 320);
+test('seven fights from a live link, one guest name, a plain share link and practice', async t => {
+    const { page, state } = await open(t, '/round/' + code + marks, 320);
     await page.locator('[data-play]').click();
     await finish(page);
     await page.locator('[data-name] input').fill('Blue');
@@ -148,6 +153,9 @@ test('seven fights, one guest name, standings and practice without the daily gam
     await page.locator('[data-more]').click();
     assert.equal(await page.locator('[data-own] tbody tr').count(), 12);
     assert.match(await page.locator('[data-own] tbody').innerText(), /made it/);
+    await page.locator('[data-own] [data-share]').click();
+    await page.waitForFunction(() => window.copied);
+    assert.equal(await page.evaluate(() => window.copied.split('\n').at(-1)), origin + '/round/' + code);
     assert.equal(await page.locator('[data-again]').getAttribute('href'), '/make-a-round');
     assert.equal(await page.locator('[data-league-card], [data-reminder], [data-world]').count(), 0);
     for (const width of [320, 375, 390, 768, 1366]) {
@@ -159,6 +167,17 @@ test('seven fights, one guest name, standings and practice without the daily gam
     assert.match(await page.locator('[data-rank]').innerText(), /Practice/);
     assert.equal(state.calls.filter(c => c.do === 'name').length, 1);
     assert.equal(state.calls.find(c => c.do === 'finish').picks.length, 7);
+    await page.locator('[data-practice]:enabled').waitFor();
+    await page.reload();
+    await page.locator('[data-scores]').click();
+    await page.locator('tr.mine').waitFor();
+    assert.match(await page.locator('[data-own] caption').innerText(), /4812 of 5000/);
+    assert.match(await page.locator('tr.mine').innerText(), /4812/);
+    assert.equal(await page.locator('[data-more]').innerText(), 'See 90 more');
+    await page.locator('[data-more]').click();
+    assert.equal(await page.locator('[data-own] tbody tr').count(), 101);
+    assert.equal(await page.locator('tr.mine').count(), 1);
+    await fits(page);
 });
 
 test('account maker needs no name, and an unknown code has both exits', async t => {

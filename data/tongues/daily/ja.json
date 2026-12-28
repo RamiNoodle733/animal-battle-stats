@@ -155,6 +155,7 @@
 "Your score couldn’t be saved to your account.":"アカウントにスコアを保存できなかったよ。",
 "You earned {bp} BattlePoints and {xp} XP. You are level {n}.":"{bp} BattlePointsと{xp} XPを獲得。レベル{n}だよ。",
 "{bp} BattlePoints and {xp} XP are waiting for you.":"{bp} BattlePointsと{xp} XPが待ってるよ。",
+"Your {bp} BattlePoints and {xp} XP come with you.":"{bp} BattlePointsと{xp} XPを引き継げるよ。",
 "That did not work. Try again.":"うまくいかなかったよ。もう一度試してね。",
 "You’ve been logged out. <a>Log in</a> and this score gets saved.":"ログアウトしてるよ。<a>ログイン</a>するとスコアを保存できるよ。",
 "These fights are from an earlier day, so they don’t pay any more. <a>Play today’s</a>":"前の日のバトルだから、報酬はもうないよ。<a>今日のをプレイ</a>",

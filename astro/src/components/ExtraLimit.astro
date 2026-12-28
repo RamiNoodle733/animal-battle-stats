@@ -7,6 +7,7 @@ import RobloxMark from './RobloxMark.astro';
     <p data-limit-text></p>
     <a class="btn btn-gold" data-continue></a>
     <div data-limit-guest>
+        <div class="limit-space"><span data-limit-points role="status" hidden></span></div>
         <template data-limit-template>
             <div data-limit-offer>
                 <p></p>
@@ -27,6 +28,9 @@ import RobloxMark from './RobloxMark.astro';
     .xd-limit { grid-column: 1 / -1; max-width: 360px; width: 100%; margin: 12px auto; text-align: center; }
     .xd-limit h3 { font: 900 1.7rem var(--font-display); margin: 0; }
     .xd-limit p { font-size: 16px; margin: 8px 0; }
+    .xd-limit .limit-space { min-height: 30px; font: 600 13px/15px var(--font-body); color: var(--gold-2); overflow-wrap: anywhere; }
+    :is(.xd-result, .ton [data-end]):has(.xd-limit:not([hidden]) [data-limit-guest]:not([hidden]) [data-limit-points]:not([hidden]))
+        :is([data-pay="guest"] [data-pay-status], [data-guest-pay]) { display: none; }
     .xd-limit :is(.btn,.xd-link) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: 16px; white-space: normal; }
     .xd-limit [data-countdown] { display: none; }
     .xd-limit [data-countdown]:has(a) { display: block; }

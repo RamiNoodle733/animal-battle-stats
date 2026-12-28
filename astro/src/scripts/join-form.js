@@ -92,6 +92,7 @@ export async function openLimit(card, wall, label, busy, joined) {
     }, { once: true });
     offerJoin(panel, encodeURIComponent(wall.back));
     nameField(form.elements.username, undefined, false);
+    panel.querySelector('p').after(card.querySelector('.limit-space'));
     card.querySelector('[data-limit-guest]').prepend(panel);
     wall.panel = panel;
 }

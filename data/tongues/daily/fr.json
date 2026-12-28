@@ -155,6 +155,7 @@
 "Your score couldn’t be saved to your account.":"Ton score n'a pas pu être enregistré sur ton compte.",
 "You earned {bp} BattlePoints and {xp} XP. You are level {n}.":"Tu as gagné {bp} BattlePoints et {xp} XP. Tu es au niveau {n}.",
 "{bp} BattlePoints and {xp} XP are waiting for you.":"{bp} BattlePoints et {xp} XP t'attendent.",
+"Your {bp} BattlePoints and {xp} XP come with you.":"Tu gardes tes {bp} BattlePoints et tes {xp} XP.",
 "That did not work. Try again.":"Ça n'a pas marché. Réessaie.",
 "You’ve been logged out. <a>Log in</a> and this score gets saved.":"Ta session est fermée. <a>Connecte-toi</a> et ce score sera enregistré.",
 "These fights are from an earlier day, so they don’t pay any more. <a>Play today’s</a>":"Ces combats datent d'un autre jour et ne rapportent plus rien. <a>Jouer ceux du jour</a>",

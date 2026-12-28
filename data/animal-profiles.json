@@ -5143,7 +5143,7 @@
         "weight_kg": 120000,
         "height_cm": 0,
         "length_cm": 2600,
-        "speed_mps": 7.5,
+        "speed_mps": 13.3,
         "lifespan_years": 85,
         "bite_force_psi": 0
       },
@@ -5152,6 +5152,11 @@
         "bite_force_psi"
       ],
       "sources": [
+        {
+          "title": "Balaenoptera musculus",
+          "url": "https://animaldiversity.org/accounts/Balaenoptera_musculus/",
+          "supports": "Top speed 48 km/h, swimming when alarmed. Animal Diversity Web"
+        },
         {
           "title": "NOAA Fisheries, Blue Whale",
           "url": "https://www.fisheries.noaa.gov/species/blue-whale",
@@ -5197,7 +5202,7 @@
         {
           "title": "Segre et al. 2020, eLife",
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7065846/",
-          "supports": "~7.5 m/s racing blue-whale speed as best available maximum estimate; higher breach speeds uncertain",
+          "supports": "Racing and breaching speeds",
           "confidence": "High-moderate. Peer-reviewed biomechanics; ~7.5 m/s statement includes unpublished observational component and is therefore explicitly caveated."
         },
         {
@@ -5213,12 +5218,6 @@
           "confidence": "High. Peer-reviewed primary behavior/kinematics."
         },
         {
-          "title": "Animal Diversity Web",
-          "url": "https://animaldiversity.org/accounts/Balaenoptera_musculus/",
-          "supports": "80–90 y lifespan, 11–12 month gestation, calf size, migration/social background",
-          "confidence": "Moderate-high. University-curated synthesis; older page, so not used for current conservation counts."
-        },
-        {
           "title": "Wikimedia Commons, Bluewhale877",
           "url": "https://commons.wikimedia.org/wiki/File:Bluewhale877.jpg",
           "supports": "Exact species, adult status, 1792×1128 dimensions, NOAA provenance and public-domain status",
@@ -5232,6 +5231,20 @@
         "license": "Public domain, U.S. NOAA federal-government work, as documented by Wikimedia Commons.",
         "sex": "Unknown",
         "notes": "Source is 1792×1128, just above the preferred 1600-pixel threshold and exact species/adult. It is retained as a strong candidate because provenance is excellent, but it is not counted as a finished image until complete silhouette framing is visually confirmed, a clean transparent RGBA cutout is produced, and the binary is committed. Current GitHub write tooling is text-only."
+      },
+      "measures": {
+        "speed": {
+          "mps": 13.333333,
+          "value": 48,
+          "unit": "km/h",
+          "kind": "swimming when alarmed",
+          "basis": "reported",
+          "source": {
+            "title": "Balaenoptera musculus",
+            "authors": "Animal Diversity Web",
+            "url": "https://animaldiversity.org/accounts/Balaenoptera_musculus/"
+          }
+        }
       }
     },
     "boa-constrictor": {
@@ -7801,7 +7814,7 @@
         "weight_kg": 46,
         "height_cm": 80,
         "length_cm": 130,
-        "speed_mps": 25.9,
+        "speed_mps": 28.9,
         "lifespan_years": 8,
         "bite_force_psi": 0
       },
@@ -7813,6 +7826,11 @@
           "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
           "url": "https://zenodo.org/records/5428043",
           "supports": "Bite force 326 N at the canine teeth, estimated. Christiansen 2007"
+        },
+        {
+          "title": "Sharp 1997, Journal of Zoology: Timed running speed of a cheetah",
+          "url": "https://doi.org/10.1111/j.1469-7998.1997.tb04840.x",
+          "supports": "Top speed 104 km/h, average of three timed runs. Sharp 1997"
         },
         {
           "title": "Wilson et al., Nature 2013 / RVC summary",
@@ -7901,6 +7919,19 @@
             "year": 2007,
             "url": "https://zenodo.org/records/5428043",
             "doi": "10.1111/j.1096-3642.2007.00321.x"
+          }
+        },
+        "speed": {
+          "mps": 28.888889,
+          "value": 104,
+          "unit": "km/h",
+          "kind": "average of three timed runs",
+          "basis": "measured",
+          "source": {
+            "title": "Sharp 1997, Journal of Zoology: Timed running speed of a cheetah",
+            "authors": "Sharp",
+            "year": 1997,
+            "url": "https://doi.org/10.1111/j.1469-7998.1997.tb04840.x"
           }
         }
       }
@@ -9208,7 +9239,7 @@
         "weight_kg": 15,
         "height_cm": 50,
         "length_cm": 100,
-        "speed_mps": 20.1,
+        "speed_mps": 18.1,
         "lifespan_years": 6,
         "bite_force_psi": 0
       },
@@ -9220,6 +9251,11 @@
           "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
           "supports": "Bite force 275 N at the canine teeth, estimated. Wroe, McHenry & Thomason 2005"
+        },
+        {
+          "title": "Canis latrans",
+          "url": "https://animaldiversity.org/accounts/Canis_latrans/",
+          "supports": "Top speed 65 km/h, running. Animal Diversity Web"
         },
         {
           "title": "Yellowstone National Park, NPS",
@@ -9238,12 +9274,6 @@
           "url": "https://www.nps.gov/articles/coyotes.htm",
           "supports": "maximum speed, diet",
           "confidence": "up to 45 mph; broad omnivorous diet"
-        },
-        {
-          "title": "Animal Diversity Web",
-          "url": "https://animaldiversity.org/accounts/Canis_latrans/",
-          "supports": "taxonomy, dimensions, dimorphism, dentition, reproduction",
-          "confidence": "7–21 kg; 75–100 cm; male larger; 42 teeth; parental care"
         },
         {
           "title": "Servín et al., Journal of Mammalogy (2003)",
@@ -9307,6 +9337,18 @@
             "year": 2005,
             "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
             "doi": "10.1098/rspb.2004.2986"
+          }
+        },
+        "speed": {
+          "mps": 18.055556,
+          "value": 65,
+          "unit": "km/h",
+          "kind": "running",
+          "basis": "reported",
+          "source": {
+            "title": "Canis latrans",
+            "authors": "Animal Diversity Web",
+            "url": "https://animaldiversity.org/accounts/Canis_latrans/"
           }
         }
       }
@@ -12075,16 +12117,15 @@
       ],
       "sources": [
         {
+          "title": "Galápagos giant tortoise",
+          "url": "https://animals.sandiegozoo.org/animals/galapagos-giant-tortoise",
+          "supports": "Walking speed 0.3 km/h, typical walking pace. San Diego Zoo"
+        },
+        {
           "title": "Nieto-Claudín et al., Conservation Physiology (2021)",
           "url": "https://academic.oup.com/conphys/article/9/1/coab019/6248896",
           "supports": "mass, CCL, sex dimorphism",
           "confidence": "adult males 102.1±33.8 kg, 109.5±17.9 cm CCL; females 69.5±21.8 kg, 91.2±9.2 cm"
-        },
-        {
-          "title": "San Diego Zoo, Galápagos Giant Tortoise",
-          "url": "https://animals.sandiegozoo.org/animals/galapagos-giant-tortoise",
-          "supports": "complex-wide size, speed, maturity, shell, diet, fasting",
-          "confidence": "males up to 260 kg; up to 1.83 m head-tail; 0.26 km/h amble; maturity ~20–25 yr"
         },
         {
           "title": "Blake et al., Journal of Animal Ecology (2013)",
@@ -12142,6 +12183,21 @@
         "license": "CC BY-SA 3.0 / GFDL, reusable with attribution and license compliance",
         "sex": "unknown",
         "notes": "Exact Galápagos giant tortoise source, 3504×2336, real photograph. Visual inspection confirms head, shell and all four major limbs are in frame, but the short tail is not clearly visible and adulthood/sex are not source-verified. It therefore does not satisfy the mandatory whole-anatomy/adult standard yet. No PNG is claimed. Current connected GitHub writer is text-only."
+      },
+      "measures": {
+        "speed": {
+          "mps": 0.072,
+          "value": 0.3,
+          "unit": "km/h",
+          "label": "Walking speed",
+          "kind": "typical walking pace",
+          "basis": "reported",
+          "source": {
+            "title": "Galápagos giant tortoise",
+            "authors": "San Diego Zoo",
+            "url": "https://animals.sandiegozoo.org/animals/galapagos-giant-tortoise"
+          }
+        }
       }
     },
     "gazelle": {
@@ -13495,10 +13551,9 @@
       ],
       "sources": [
         {
-          "title": "Smithsonian National Zoo, Goliath bird-eating tarantula",
+          "title": "Goliath bird-eating tarantula",
           "url": "https://nationalzoo.si.edu/animals/goliath-bird-eating-tarantula",
-          "supports": "lifespan, behavior, diet, burrow ecology, stridulation, urticating hairs",
-          "confidence": "females up to 20 years; males 3-6; nocturnal/solitary; hairs + hiss + fang display"
+          "supports": "Leg span 25 cm"
         },
         {
           "title": "World Spider Catalog",
@@ -13544,6 +13599,16 @@
         "license": "CC BY-SA 4.0 on Wikimedia Commons",
         "sex": "Unknown",
         "notes": "The 2048x1536 Brazil photograph is reusable and exact-species but does not yet satisfy mandatory adulthood plus strict all-eight-leg-tip verification. A superb 5041x7360 female museum image was rejected as the primary because it is a mounted specimen, not the required healthy living adult. No PNG is claimed because the connected GitHub writer is UTF-8 text-only."
+      },
+      "measures": {
+        "span": {
+          "label": "Leg span",
+          "source": {
+            "title": "Goliath bird-eating tarantula",
+            "authors": "Smithsonian's National Zoo",
+            "url": "https://nationalzoo.si.edu/animals/goliath-bird-eating-tarantula"
+          }
+        }
       }
     },
     "goose": {
@@ -14315,9 +14380,9 @@
       ],
       "sources": [
         {
-          "title": "Megalodon: the truth about the largest shark that ever lived",
-          "url": "https://www.nhm.ac.uk/discover/megalodon--the-truth-about-the-largest-shark-that-ever-lived.html",
-          "supports": "Bite force 18,216 N, estimated. Natural History Museum, London"
+          "title": "Three-dimensional computer analysis of white shark jaw mechanics",
+          "url": "https://doi.org/10.1111/j.1469-7998.2008.00494.x",
+          "supports": "Bite force 18,216 N at the back teeth, estimated. Computer estimate for one of the largest great whites (6.4 m, 3,324 kg). Wroe et al. 2008"
         },
         {
           "title": "NOAA Fisheries, White Shark",
@@ -14336,12 +14401,6 @@
           "url": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/white-shark/",
           "supports": "Length, maturity, taxonomy, endothermy, behavior",
           "confidence": "Max ~600 cm, possibly 640; males mature 350-410 cm, females 450-500 cm; endothermic lamnid."
-        },
-        {
-          "title": "Wroe et al. 2008, Journal of Zoology",
-          "url": "https://doi.org/10.1111/j.1469-7998.2008.00494.x",
-          "supports": "Bite mechanics",
-          "confidence": "3-D model predicts large white sharks may exceed ~1.8 tonnes-force; mass-specific force unremarkable."
         },
         {
           "title": "Martin et al. 2005, JMBA",
@@ -14418,18 +14477,17 @@
           "value": 18216,
           "unit": "N",
           "basis": "estimated",
-          "method": "estimated with a computer model of the jaws, for the largest white sharks",
-          "position": "not stated",
-          "specimen": "large white shark (model)",
-          "quote": "great white sharks have been predicted to be able to bite down with a force of 18,216N.",
+          "method": "estimated by computer for one of the largest great whites (6.4 m, 3,324 kg)",
+          "position": "back teeth",
+          "specimen": "6.4 m, 3,324 kg",
           "source": {
-            "title": "Megalodon: the truth about the largest shark that ever lived",
-            "authors": "Natural History Museum, London",
-            "authorsFull": "Josh Davis",
-            "organisation": "Natural History Museum, London",
-            "year": null,
-            "url": "https://www.nhm.ac.uk/discover/megalodon--the-truth-about-the-largest-shark-that-ever-lived.html"
-          }
+            "title": "Three-dimensional computer analysis of white shark jaw mechanics",
+            "authors": "Wroe et al.",
+            "year": 2008,
+            "url": "https://doi.org/10.1111/j.1469-7998.2008.00494.x"
+          },
+          "label": "Bite (model)",
+          "context": "Computer estimate for one of the largest great whites (6.4 m, 3,324 kg)."
         }
       }
     },
@@ -16775,7 +16833,7 @@
         "weight_kg": 75,
         "height_cm": 85,
         "length_cm": 145,
-        "speed_mps": 13.9,
+        "speed_mps": 16.7,
         "lifespan_years": 21,
         "bite_force_psi": 0
       },
@@ -16789,16 +16847,15 @@
           "supports": "Bite force 773 N at the canine teeth, estimated. Wroe, McHenry & Thomason 2005"
         },
         {
+          "title": "Crocuta crocuta",
+          "url": "https://animaldiversity.org/accounts/Crocuta_crocuta/",
+          "supports": "Top speed 60 km/h, chasing prey. Animal Diversity Web"
+        },
+        {
           "title": "San Diego Zoo Wildlife Alliance, Spotted Hyena",
           "url": "https://animals.sandiegozoo.org/animals/spotted-hyena",
           "supports": "size, dimorphism, speed, lifespan, life history",
           "confidence": "40-86 kg; females ~10% heavier; 1.2-1.8 m; 77-81 cm; 50 km/h; 10 km/h long-distance trot; median 21 y"
-        },
-        {
-          "title": "Animal Diversity Web, Crocuta crocuta",
-          "url": "https://animaldiversity.org/accounts/Crocuta_crocuta/",
-          "supports": "morphology, sex size, tail, behavior, longevity",
-          "confidence": "females larger; 95-150 cm; 75-85 cm; tail 30-36 cm; ~20 y wild"
         },
         {
           "title": "SeaWorld, Spotted Hyena",
@@ -16874,6 +16931,18 @@
             "year": 2005,
             "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
             "doi": "10.1098/rspb.2004.2986"
+          }
+        },
+        "speed": {
+          "mps": 16.666667,
+          "value": 60,
+          "unit": "km/h",
+          "kind": "chasing prey",
+          "basis": "reported",
+          "source": {
+            "title": "Crocuta crocuta",
+            "authors": "Animal Diversity Web",
+            "url": "https://animaldiversity.org/accounts/Crocuta_crocuta/"
           }
         }
       }
@@ -17371,9 +17440,9 @@
       ],
       "sources": [
         {
-          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
-          "supports": "Bite force 165 N at the canine teeth, estimated. Wroe, McHenry & Thomason 2005"
+          "title": "Functional morphology of the jaw adductor muscles in the Canidae, Table 4",
+          "url": "https://eprints.whiterose.ac.uk/156281/1/Canid_paper_final.pdf",
+          "supports": "Bite force 234 N at the canine teeth, estimated. Penrose et al. 2020"
         },
         {
           "title": "canids.org",
@@ -17428,21 +17497,18 @@
       },
       "measures": {
         "bite": {
-          "newtons": 165,
-          "value": 165,
+          "newtons": 234,
+          "value": 234,
           "unit": "N",
           "basis": "estimated",
-          "method": "estimated from skull measurements",
+          "method": "estimated with a computer model as the jaws close",
           "position": "canine teeth",
-          "specimen": "skull sample with an estimated body mass of 7.7 kg",
-          "quote": "Table 1, canine bite force (CBS, N): 165 (estimated body mass 7.7 kg)",
+          "specimen": "black-backed jackal",
           "source": {
-            "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
-            "authors": "Wroe, McHenry & Thomason",
-            "organisation": "Proceedings of the Royal Society B 272:619-625",
-            "year": 2005,
-            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
-            "doi": "10.1098/rspb.2004.2986"
+            "title": "Functional morphology of the jaw adductor muscles in the Canidae, Table 4",
+            "authors": "Penrose et al.",
+            "year": 2020,
+            "url": "https://eprints.whiterose.ac.uk/156281/1/Canid_paper_final.pdf"
           }
         }
       }
@@ -21825,6 +21891,11 @@
       ],
       "sources": [
         {
+          "title": "Danaus plexippus",
+          "url": "https://animaldiversity.org/accounts/Danaus_plexippus/",
+          "supports": "Wingspan 9.5 cm"
+        },
+        {
           "title": "U.S. Fish & Wildlife Service, Monarch species profile",
           "url": "https://www.fws.gov/species/monarch-danaus-plexippus",
           "supports": "taxonomy, 0.5 g mean adult mass, 7-10 cm wingspan, migration distance/daily displacement, lifespan, dimorphism, range, cardenolide defense",
@@ -21892,6 +21963,16 @@
         "license": "Public Domain / U.S. Fish and Wildlife Service work",
         "sex": "male, supported by source metadata/category and visible hindwing male scent-patch identification context.",
         "notes": "High-resolution, exact-species, reusable and explicitly male. It is not promoted to complete because strict all-leg/foot visibility is unresolved. Current connected GitHub writers are UTF-8 text-only, so no transparent PNG binary is fabricated."
+      },
+      "measures": {
+        "span": {
+          "label": "Wingspan",
+          "source": {
+            "title": "Danaus plexippus",
+            "authors": "Animal Diversity Web",
+            "url": "https://animaldiversity.org/accounts/Danaus_plexippus/"
+          }
+        }
       }
     },
     "mongoose": {
@@ -25507,7 +25588,7 @@
       "extinct": false,
       "summary": "The peregrine falcon is a one-kilogram aerial interceptor whose real advantage is not raw strength but the combination of a controlled high-speed stoop, elite maneuverability, fast visual processing and taloned precision. It dominates bird-sized aerial matchups while remaining physically fragile against much larger opponents.",
       "narrative": [
-        "Pound for pound it is spectacular, but a mature female still weighs only about one kilogram. Its Raw Power, Defense and absolute Attack therefore stay low compared with wolves, great apes or megafauna. What makes the animal dangerous is delivery. It can establish altitude, visually track a moving target, fold into a steep dive and close at speeds directly measured around 51 m/s in natural stoops.",
+        "Pound for pound it is spectacular, but a mature female still weighs only about one kilogram. Its Raw Power, Defense and absolute Attack therefore stay low compared with wolves, great apes or megafauna. What makes the animal dangerous is delivery. It can establish altitude, visually track a moving target, fold into a steep dive and close at about 320 km/h.",
         "That maneuver works because the rest of the system is equally specialized. Long pointed wings minimize drag at speed. Tail and wing adjustments preserve control. The feet carry curved talons suited to seizing and striking prey, and the hooked bill finishes the job. Experimental vision research adds unusually strong evidence for sensory specialization: peregrines resolved rapid flicker up to 129 Hz under bright conditions, fitting a predator that must make decisions while both hunter and prey are moving quickly.",
         "The weaknesses are equally important. Speed does not make a one-kilogram bird a high-force megafaunal attacker. A stoop needs vertical room and cannot be repeated continuously at peak speed. Feathers are not armor, and damaged wings can remove the falcon's decisive advantage."
       ],
@@ -25565,7 +25646,7 @@
         "weight_kg": 1,
         "height_cm": 0,
         "length_cm": 47,
-        "speed_mps": 51,
+        "speed_mps": 88.9,
         "lifespan_years": 13,
         "bite_force_psi": 0
       },
@@ -25575,9 +25656,9 @@
       ],
       "sources": [
         {
-          "title": "Sturzflüge von Wanderfalke Falco peregrinus und Wüstenfalke F. pelegrinoides",
-          "url": "https://www.ala-schweiz.ch/images/stories/pdf/ob/1998_95/OrnitholBeob_1998_95_107_Peter.pdf",
-          "supports": "Top speed 51 m/s, dive (stoop), measured by tracking radar. Peter & Kestenholz 1998"
+          "title": "Ponitz and others 2014, PLoS ONE: Diving-flight aerodynamics of a peregrine falcon",
+          "url": "https://doi.org/10.1371/journal.pone.0086506",
+          "supports": "Dive speed 320 km/h, dive, reported to exceed this speed. Ponitz et al. 2014"
         },
         {
           "title": "Environment and Climate Change Canada, COSEWIC 2017",
@@ -25644,27 +25725,18 @@
       },
       "measures": {
         "speed": {
-          "mps": 51,
-          "value": 51,
-          "unit": "m/s",
-          "kind": "dive (stoop), measured by tracking radar",
-          "basis": "measured",
-          "quote": "Maximal air speeds of 36 and 51 m/s (130 and 184 km/h) were recorded.",
+          "mps": 88.888889,
+          "value": 320,
+          "unit": "km/h",
+          "kind": "dive, reported to exceed this speed",
+          "basis": "reported",
           "source": {
-            "title": "Sturzflüge von Wanderfalke Falco peregrinus und Wüstenfalke F. pelegrinoides",
-            "authors": "Peter & Kestenholz",
-            "organisation": "Der Ornithologische Beobachter 95:107-112",
-            "year": 1998,
-            "url": "https://www.ala-schweiz.ch/images/stories/pdf/ob/1998_95/OrnitholBeob_1998_95_107_Peter.pdf"
+            "title": "Ponitz and others 2014, PLoS ONE: Diving-flight aerodynamics of a peregrine falcon",
+            "authors": "Ponitz et al.",
+            "year": 2014,
+            "url": "https://doi.org/10.1371/journal.pone.0086506"
           },
-          "note": {
-            "text": "The often-quoted 389 km/h (242 mph) comes from experimental dives in 1999 by falconer Ken Franklin's trained falcon, measured with a skydiver's altimeter chip fastened to its tail feathers; the dives were filmed for a National Geographic Explorer documentary. Some ornithologists doubted the dives recreated natural conditions, as they started higher than peregrines normally dive from. The speeds shown on this site for the peregrine (184 km/h) and the gyrfalcon (209 km/h) are dives tracked by radar or optical instruments.",
-            "source": {
-              "title": "Fastest bird (diving)",
-              "organisation": "Guinness World Records",
-              "url": "https://www.guinnessworldrecords.com/world-records/70929-fastest-bird-diving"
-            }
-          }
+          "label": "Dive speed"
         }
       }
     },
@@ -28198,15 +28270,21 @@
         "weight_kg": 1.3,
         "height_cm": 0,
         "length_cm": 63,
-        "speed_mps": 11.1,
+        "speed_mps": 0,
         "lifespan_years": 21,
         "bite_force_psi": 0
       },
       "unverifiedFacts": [
         "height_cm",
-        "bite_force_psi"
+        "bite_force_psi",
+        "speed_mps"
       ],
       "sources": [
+        {
+          "title": "Flight speeds among bird species",
+          "url": "https://doi.org/10.1371/journal.pbio.0050197",
+          "supports": "Tracking and mean flight speeds do not establish a maximum."
+        },
         {
           "title": "Alaska Department of Fish and Game, Common Raven",
           "url": "https://www.adfg.alaska.gov/index.cfm?adfg=commonraven.main",
@@ -28222,7 +28300,7 @@
         {
           "title": "GPS tracking of non-breeding ravens, PubMed",
           "url": "https://pubmed.ncbi.nlm.nih.gov/29491922/",
-          "supports": "up to 40 km/h movement, >160 km/day, >11,000 km/20 months",
+          "supports": "Tracked travel distances, >160 km/day, >11,000 km/20 months",
           "confidence": "High peer-reviewed direct tracking; speed is movement rate, not aerodynamic maximum."
         },
         {
@@ -28281,6 +28359,15 @@
         "license": "CC BY-SA 4.0, reusable with attribution/share-alike",
         "sex": "unknown",
         "notes": "Exact Corvus corax taxon, 6493x4329 Commons Featured/Quality photograph. High-resolution and strong lateral framing, but adulthood, sex and strict complete feet/tail anatomy are not simultaneously certified under the mandatory image standard. Do not promote or call complete. Current GitHub writer is text-only, so no binary cutout is fabricated."
+      },
+      "measures": {
+        "speedRemoved": "Tracking and mean flight speeds do not establish a maximum.",
+        "speedRemovedSource": {
+          "title": "Flight speeds among bird species",
+          "authors": "Alerstam et al.",
+          "year": 2007,
+          "url": "https://doi.org/10.1371/journal.pbio.0050197"
+        }
       }
     },
     "red-fox": {
@@ -40899,7 +40986,7 @@
       "summary": "The bowhead whale is a 75-tonne Arctic giant that smashes through sea ice with its massive skull, wears the thickest blubber of any whale and can live over 200 years. It is slow and toothless, so it wins by being almost impossible to hurt and by retreating under the ice, not by chasing or striking.",
       "narrative": [
         "The bowhead is built like an icebreaker. A third of its 16-metre body is head, arched into the bow shape that names it, and it uses that skull to punch up through sea ice to breathe. Wrapped around the body is a layer of blubber around 45 cm thick, the thickest of any whale, which keeps it warm in near-freezing water and puts a huge depth of fat between any attacker and its vital organs.",
-        "Bowheads are slow, cruising at walking pace and managing only about 10 km/h when fleeing, so they cannot outrun killer whales. Instead they belong to the \"fight\" group of baleen whales and, above all, they use the ice. A bowhead can slip beneath a floe where orcas are reluctant to follow and break through to breathe. Only a small share of Western Arctic bowheads carry killer whale scars, fewer than in other whales studied, though that share is rising as the open-water season lengthens.",
+        "Bowheads are slow, usually cruising at walking pace, though they can reach 21 km/h in short bursts. Instead they belong to the \"fight\" group of baleen whales and, above all, they use the ice. A bowhead can slip beneath a floe where orcas are reluctant to follow and break through to breathe. Only a small share of Western Arctic bowheads carry killer whale scars, fewer than in other whales studied, though that share is rising as the open-water season lengthens.",
         "Their long life is remarkable. Eye-lens aging put several males past 100 years, traditional harpoon heads have been recovered from recently harvested whales, and bowhead cells repair DNA damage unusually well. Males sing an ever-changing library of songs, with 184 types recorded in one population over three years. In battle terms the bowhead is a near-ceiling defender with very low agility and an attack limited by slowness and the lack of any real weapon beyond its colossal mass and skull."
       ],
       "sections": {
@@ -40956,7 +41043,7 @@
         "weight_kg": 75000,
         "height_cm": 0,
         "length_cm": 1600,
-        "speed_mps": 2.8,
+        "speed_mps": 5.8,
         "lifespan_years": 100,
         "bite_force_psi": 0
       },
@@ -40965,6 +41052,11 @@
         "bite_force_psi"
       ],
       "sources": [
+        {
+          "title": "Bowhead Whale",
+          "url": "https://www.adfg.alaska.gov/static/education/wns/bowhead_whale.pdf",
+          "supports": "Top speed 21 km/h, short swimming burst. Alaska Department of Fish and Game"
+        },
         {
           "title": "NOAA Fisheries, Bowhead Whale species page",
           "url": "https://www.fisheries.noaa.gov/species/bowhead-whale",
@@ -41033,6 +41125,20 @@
         "license": "NOAA photo; the file page mentions public domain, not formally reviewed here",
         "sex": "Unknown",
         "notes": "A promising underwater candidate; check full-body framing before cutting out."
+      },
+      "measures": {
+        "speed": {
+          "mps": 5.833333,
+          "value": 21,
+          "unit": "km/h",
+          "kind": "short swimming burst",
+          "basis": "reported",
+          "source": {
+            "title": "Bowhead Whale",
+            "authors": "Alaska Department of Fish and Game",
+            "url": "https://www.adfg.alaska.gov/static/education/wns/bowhead_whale.pdf"
+          }
+        }
       }
     },
     "brazilian-wandering-spider": {
@@ -46396,7 +46502,7 @@
         },
         {
           "name": "Mauthner Escape",
-          "description": "giant Mauthner neurons trigger a short-latency, C-shaped escape bend in response to a sudden sound or looming shadow, launching the fish away at up to about 1.2 m/s in small individuals."
+          "description": "giant Mauthner neurons trigger a short-latency, C-shaped escape bend in response to a sudden sound or looming shadow, launching the fish away in a short burst."
         }
       ],
       "traits": [
@@ -46423,7 +46529,7 @@
         "weight_kg": 0.1,
         "height_cm": 0,
         "length_cm": 20,
-        "speed_mps": 1.2,
+        "speed_mps": 2,
         "lifespan_years": 10,
         "bite_force_psi": 0
       },
@@ -46432,6 +46538,11 @@
         "bite_force_psi"
       ],
       "sources": [
+        {
+          "title": "Maximum speed data, Carassius auratus",
+          "url": "https://www.nature.com/articles/s41559-017-0241-4",
+          "supports": "Top speed 7.2 km/h, burst swimming. Bainbridge (1960), in Hirt et al. 2017"
+        },
         {
           "title": "FishBase, Carassius auratus",
           "url": "https://www.fishbase.se/summary/Carassius-auratus.html",
@@ -46506,6 +46617,21 @@
         "license": "not verified in this pass",
         "sex": "Unknown",
         "notes": "Prefer a side view of a common or comet goldfish (single, forked tail, streamlined body) with all fins visible; avoid fancy breeds."
+      },
+      "measures": {
+        "speed": {
+          "mps": 2,
+          "value": 7.2,
+          "unit": "km/h",
+          "kind": "burst swimming",
+          "basis": "measured",
+          "source": {
+            "title": "Maximum speed data, Carassius auratus",
+            "authors": "Bainbridge (1960), in Hirt et al.",
+            "year": 2017,
+            "url": "https://www.nature.com/articles/s41559-017-0241-4"
+          }
+        }
       }
     },
     "goliath-grouper": {
@@ -47024,15 +47150,15 @@
       "status": "researched",
       "researchedAt": "2026-09-28",
       "sourceFile": "animal-research-for-update/animals/greyhound.md",
-      "contentHash": "b8cb52f5ca9f7363",
+      "contentHash": "4cd9a9486a4716d6",
       "scientificName": "Canis familiaris",
       "specimen": "Healthy adult male, 32.0 kg, 74.0 cm at the withers.",
       "specimenSex": "male",
       "extinct": false,
-      "summary": "The Greyhound is a 32 kg sprint sighthound that reaches about 19.5 m/s within 150 m and holds its speed through tight bends. It wins by catching or escaping, not by fighting: its lean, short-coated body is easily wounded and its speed fades over longer distances, so any opponent that stands its ground has the advantage.",
+      "summary": "The Greyhound is a 32 kg sprint sighthound that reaches about 72 km/h within 150 m and holds its speed through tight bends. It wins by catching or escaping, not by fighting: its lean, short-coated body is easily wounded and its speed fades over longer distances, so any opponent that stands its ground has the advantage.",
       "narrative": [
         "The Greyhound was bred in Britain to hunt by sight, running down hares in open country, and its racing and coursing studbooks go back to the 18th century. A typical male weighs about 32 kg and stands about 74 cm, with long legs, a deep chest for a large heart and a spine that flexes and extends with every stride of its double-suspension gallop.",
-        "It is one of the best-measured sprinters in the animal world. Tracking studies show racing greyhounds reach just under 19.5 m/s within 80–150 m, and biomechanics research shows their power comes mainly from huge hip-extensor muscles. They do not slow down for tight bends; their legs simply absorb about 65% more force. Their blood carries more red cells than other breeds, helping supply oxygen during the race, but speed still falls to about 16 m/s by 500–600 m.",
+        "It is one of the best-measured sprinters in the animal world. Tracking studies show racing greyhounds reach top speed within 80–150 m, and biomechanics research shows their power comes mainly from huge hip-extensor muscles. They do not slow down for tight bends; their legs simply absorb about 65% more force. Their blood carries more red cells than other breeds, helping supply oxygen during the race, but speed still falls to about 16 m/s by 500–600 m.",
         "In a fight that speed is the Greyhound's only real weapon. It can catch and kill a hare, and it can escape from almost anything on open ground, but its lean body, thin coat and gentle temperament make it one of the weakest dogs on the roster in close combat. It rates high in Agility and Special, below the cheetah and pronghorn, and low in Attack and Defense."
       ],
       "sections": {
@@ -47048,7 +47174,7 @@
       },
       "conservationStatus": "Domesticated",
       "funFacts": [
-        "Racing greyhounds typically reach top speed, just under 19.5 m/s, within 80–150 m of the start.",
+        "Racing greyhounds typically reach top speed within 80–150 m of the start.",
         "Greyhounds do not slow down for tight bends; their legs simply take about 65% more force.",
         "Greyhounds have more red blood cells than other dog breeds, which can confuse vets unfamiliar with the breed.",
         "The FCI breed standard claims that \"only the cheetah tops the Greyhound for speed\".",
@@ -47058,7 +47184,7 @@
       "abilities": [
         {
           "name": "Double-Suspension Sprint",
-          "description": "a gallop in which all four feet leave the ground twice per stride, powered by large hip-extensor muscles, taking it to about 19.5 m/s within 80–150 m. In a matchup it can close distance or escape faster than almost any other dog."
+          "description": "a gallop in which all four feet leave the ground twice per stride, powered by large hip-extensor muscles, taking it to top speed within 80–150 m. In a matchup it can close distance or escape faster than almost any other dog."
         },
         {
           "name": "Bend Runner",
@@ -47089,7 +47215,7 @@
         "weight_kg": 32,
         "height_cm": 74,
         "length_cm": 76,
-        "speed_mps": 19,
+        "speed_mps": 20,
         "lifespan_years": 11.5,
         "bite_force_psi": 0
       },
@@ -47097,6 +47223,11 @@
         "bite_force_psi"
       ],
       "sources": [
+        {
+          "title": "Eager and others 2021, Animals: racing greyhounds followed by a tracking system",
+          "url": "https://doi.org/10.3390/ani11092687",
+          "supports": "Top speed 72 km/h, about 20 m/s on the track. Eager et al. 2021"
+        },
         {
           "title": "Eager et al. (2021), Animals, Analysis of Racing Greyhound Path Following Dynamics Using a Tracking System",
           "url": "https://europepmc.org/article/MED/34573653",
@@ -47165,6 +47296,21 @@
         "license": "not verified",
         "sex": "Unknown",
         "notes": "Wikipedia's image API refused requests (429) during this run. The cutout pipeline should choose a side-on standing adult greyhound without a racing jacket or muzzle, with all four feet and the full tail visible."
+      },
+      "measures": {
+        "speed": {
+          "mps": 20,
+          "value": 72,
+          "unit": "km/h",
+          "kind": "about 20 m/s on the track",
+          "basis": "reported",
+          "source": {
+            "title": "Eager and others 2021, Animals: racing greyhounds followed by a tracking system",
+            "authors": "Eager et al.",
+            "year": 2021,
+            "url": "https://doi.org/10.3390/ani11092687"
+          }
+        }
       }
     },
     "guinea-pig": {
@@ -47415,7 +47561,7 @@
         {
           "title": "Diving speeds and angles of a gyrfalcon (Falco rusticolus)",
           "url": "https://scholars.duke.edu/publication/842267",
-          "supports": "Top speed 58 m/s, dive (stoop), measured by optical tracking of a trained falcon. Tucker, Cade & Tucker 1998"
+          "supports": "Dive speed 58 m/s, dive (stoop), measured by optical tracking of a trained falcon. Tucker, Cade & Tucker 1998"
         },
         {
           "title": "Birds of the World, Gyrfalcon identification",
@@ -47542,7 +47688,8 @@
             "organisation": "Journal of Experimental Biology 201(13):2061-2070",
             "year": 1998,
             "url": "https://scholars.duke.edu/publication/842267"
-          }
+          },
+          "label": "Dive speed"
         }
       }
     },
@@ -47964,7 +48111,7 @@
         "weight_kg": 30000,
         "height_cm": 0,
         "length_cm": 1400,
-        "speed_mps": 5.1,
+        "speed_mps": 7.5,
         "lifespan_years": 80,
         "bite_force_psi": 0
       },
@@ -47974,9 +48121,9 @@
       ],
       "sources": [
         {
-          "title": "Whales (Humpback)",
-          "url": "https://www.qld.gov.au/environment/plants-animals/animals/discovering-wildlife/marine-mammals/whales",
-          "supports": "Top speed 18.5 km/h, swimming, fastest speed. Queensland Government (Department of Environment), qld.gov.au"
+          "title": "Megaptera novaeangliae",
+          "url": "https://animaldiversity.org/accounts/Megaptera_novaeangliae/",
+          "supports": "Top speed 27 km/h, swimming. Animal Diversity Web"
         },
         {
           "title": "NOAA Fisheries, Humpback Whale species page",
@@ -48067,18 +48214,15 @@
       },
       "measures": {
         "speed": {
-          "mps": 5.14,
-          "value": 18.5,
+          "mps": 7.5,
+          "value": 27,
           "unit": "km/h",
-          "kind": "swimming, fastest speed",
+          "kind": "swimming",
           "basis": "reported",
-          "quote": "Generally 3.5–5.0 knots or 6.5–9.2km/h (fastest speed 9–10 knots or 18.5km/h)",
           "source": {
-            "title": "Whales (Humpback)",
-            "authors": "Queensland Government (Department of Environment), qld.gov.au",
-            "organisation": "Queensland Government (Department of Environment), qld.gov.au",
-            "year": null,
-            "url": "https://www.qld.gov.au/environment/plants-animals/animals/discovering-wildlife/marine-mammals/whales"
+            "title": "Megaptera novaeangliae",
+            "authors": "Animal Diversity Web",
+            "url": "https://animaldiversity.org/accounts/Megaptera_novaeangliae/"
           }
         }
       }

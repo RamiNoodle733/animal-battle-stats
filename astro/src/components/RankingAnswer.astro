@@ -3,6 +3,7 @@ import AllRankings from './AllRankings.astro';
 import AnimalImage from './AnimalImage.astro';
 import MoreToDo from './MoreToDo.astro';
 import WhoBarely from './WhoBarely.astro';
+import { qualified } from '../lib/measurements.mjs';
 import { barely } from '../lib/barely.js';
 import { getAnimal, fmtWeight, fmtSpeed } from '../lib/catalog.js';
 import { creditOf } from '../lib/letters.js';
@@ -15,6 +16,7 @@ const { answer, list, category } = Astro.props;
 const { h1, lead, answers, top, table, ask, sections, claims, all } = answer;
 const living = list.filter((animal) => !extinct(animal));
 const metric = (animal) => category.measurement ? category.show(animal) : `${category.stat} ${category.show(animal)}`;
+const speed = (animal) => category.key === 'speed_mps' && qualified(fmtSpeed(animal.speed_mps), animal.labels?.speed);
 const weight = (animal) => fmtWeight(animal.weight_kg, false, true);
 const source = (key) => {
     const [title, href] = words.sources[key];
@@ -130,7 +132,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
                             <th scope="row"><a href={`/stats/${animal.slug}`}><img src={src} width="64" height="48" alt={animal.name} loading="lazy" />{animal.name}</a></th>
                             <td>{newtons(animal)}</td>
                             <td>{pounds} lb</td>
-                            <td class:list={{ measured: basis === 'measured' }}>{basis}</td>
+                            <td class:list={{ measured: basis === 'measured' }}>{animal.bite.context || basis}</td>
                             <td>{teeth}</td>
                             <td><a href={href} rel="noopener"><span>{author}{team && <span class="ra-team"> et al.</span>}{year && ` ${year}`}</span></a></td>
                         </tr>
@@ -195,7 +197,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
                         <span>{index + 1}</span>
                         <a href={`/stats/${animal.slug}`}>{animal.name}{extinct(animal) && ' (extinct)'}</a>
                         <span data-us={!category.measurement ? weight(animal)?.imperial : undefined}>{!category.measurement && weight(animal)?.metric}</span>
-                        <b data-us={category.key === 'speed_mps' ? fmtSpeed(animal.speed_mps, true)?.imperial : undefined}>{metric(animal)}</b>
+                        <b data-us={speed(animal)?.imperial}>{speed(animal)?.metric || metric(animal)}</b>
                     </li>
                 ))}
             </ol>

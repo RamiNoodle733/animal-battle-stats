@@ -318,6 +318,13 @@
       "weaknesses": [
         "no teeth",
         "slow to turn"
+      ],
+      "changes": [
+        {
+          "field": "sources.8.supports",
+          "from": "~7.5 m/s racing blue-whale speed as best available maximum estimate; higher breach speeds uncertain",
+          "set": "Racing and breaching speeds"
+        }
       ]
     },
     "boa-constrictor": {
@@ -1727,6 +1734,13 @@
       "weaknesses": [
         "light body",
         "no armor"
+      ],
+      "changes": [
+        {
+          "field": "narrative.0",
+          "from": "close at speeds directly measured around 51 m/s in natural stoops",
+          "set": "close at about 320 km/h"
+        }
       ]
     },
     "piranha": {
@@ -1917,6 +1931,13 @@
       "weaknesses": [
         "short reach",
         "needs room to fly"
+      ],
+      "changes": [
+        {
+          "field": "sources.3.supports",
+          "from": "up to 40 km/h movement, ",
+          "set": "Tracked travel distances, "
+        }
       ]
     },
     "red-fox": {
@@ -2602,6 +2623,13 @@
       "weaknesses": [
         "slow swimmer",
         "no teeth"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "cruising at walking pace and managing only about 10 km/h when fleeing, so they cannot outrun killer whales",
+          "set": "usually cruising at walking pace, though they can reach 21 km/h in short bursts"
+        }
       ]
     },
     "brazilian-wandering-spider": {
@@ -2866,6 +2894,13 @@
       "weaknesses": [
         "soft body",
         "weak bite"
+      ],
+      "changes": [
+        {
+          "field": "abilities.1.description",
+          "from": "launching the fish away at up to about 1.2 m/s in small individuals",
+          "set": "launching the fish away in a short burst"
+        }
       ]
     },
     "goliath-grouper": {
@@ -2892,11 +2927,28 @@
       ]
     },
     "greyhound": {
-      "contentHash": "b8cb52f5ca9f7363",
+      "contentHash": "4cd9a9486a4716d6",
       "weapons": "A greyhound spots a hare and races after it. At the end of the sprint it reaches forward with its long neck to catch the hare in its jaws.",
       "weaknesses": [
         "little padding",
         "can't sprint for long"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "just under 19.5 m/s",
+          "set": "top speed"
+        },
+        {
+          "field": "funFacts.0",
+          "from": "top speed, just under 19.5 m/s,",
+          "set": "top speed"
+        },
+        {
+          "field": "abilities.0.description",
+          "from": "about 19.5 m/s",
+          "set": "top speed"
+        }
       ]
     },
     "guinea-pig": {

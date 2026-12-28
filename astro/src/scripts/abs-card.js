@@ -99,9 +99,9 @@ export function cardFromIndex(entry, total) {
         stats: { attack: entry.atk, defense: entry.def, agility: entry.agi, stamina: entry.sta, intelligence: entry.int, special: entry.spl },
         measures: [
             ['Weight', weightText(entry.w)],
-            [entry.len ? 'Length' : 'Height', lengthText(entry.len || entry.ht)],
-            ['Top speed', speedText(entry.v)],
-            ['Bite force', biteText(entry.bf)]
+            [entry.len ? entry.labels?.length || 'Length' : 'Height', lengthText(entry.len || entry.ht)],
+            [entry.labels?.speed || 'Top speed', entry.kmh ? entry.kmh + ' km/h' : speedText(entry.v)],
+            [entry.labels?.bite || 'Bite force', biteText(entry.bf)]
         ],
         moves: (entry.ab || []).map((name) => ({ name, kind: 'ability' })),
         signature: entry.ab?.[0] ? { name: entry.ab[0], text: '' } : null

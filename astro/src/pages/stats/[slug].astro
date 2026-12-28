@@ -21,6 +21,7 @@ import { HUMAN_OPPONENTS, humanPairSlug, humanPercent } from '../../lib/human.js
 import { creditFor } from '../../lib/credits.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { cardJson, cardFiles, cardAlt, CARD_FILE } from '../../lib/card.js';
+import { speedKmh } from '../../lib/measurements.mjs';
 import { vitals } from '../../lib/body.js';
 import { animalSizePicture } from '../../lib/sizes.js';
 import { mirrorArt } from '../../../../lib/challenge.mjs';
@@ -52,9 +53,9 @@ const unverified = new Set(profile.unverifiedFacts || []);
 const factRows = [
     ['Weight', fmtWeight(animal.weight_kg), 'weight_kg'],
     ['Height', fmtLength(animal.height_cm), 'height_cm'],
-    ['Length', fmtLength(animal.length_cm), 'length_cm'],
-    ['Top speed', fmtSpeed(animal.speed_mps), 'speed_mps'],
-    ['Bite force', fmtBite(animal.bite_force_n), 'bite_force_n'],
+    [animal.labels?.length || 'Length', fmtLength(animal.length_cm), 'length_cm'],
+    [animal.labels?.speed || 'Top speed', fmtSpeed(animal.speed_mps), 'speed_mps'],
+    [animal.labels?.bite || 'Bite force', fmtBite(animal.bite_force_n), 'bite_force_n'],
     ['Lifespan', fmtYears(animal.lifespan_years), 'lifespan_years']
 ].map(([label, value, key]) => ({ label, value: researched && unverified.has(key) ? null : value, key }));
 
@@ -102,7 +103,7 @@ const biteHow = measures.bite && [
 ].filter(Boolean).join(' ');
 const measureNotes = [
     measures.bite && { label: 'Bite force', text: `${biteHow}.`, source: measures.bite.source },
-    measures.speed && { label: 'Top speed', text: `${measures.speed.kind}, ${measures.speed.value} ${measures.speed.unit}.`, source: measures.speed.source, note: measures.speed.note }
+    measures.speed && { label: animal.labels?.speed || 'Top speed', text: `${measures.speed.kind}, ${fmtSpeed(animal.speed_mps).metric}.`, source: measures.speed.source, note: measures.speed.note }
 ].filter(Boolean);
 
 // The title and description name what people search for ("<animal> speed", "bite force", "weight")
@@ -116,7 +117,7 @@ const bite = seo.bite;
 const faq = [];
 faq.push({ q: `How strong is ${article(animal.name)} ${animal.name}?`, a: `On the Animal Battle Stats scale, the ${animal.name} has an attack rating of ${fmtScore(animal.attack)} and a power index of ${fmtScore(animal.powerIndex)} out of 100, which ranks it #${animal.rank} of ${animals.length} animals and puts it in ${animal.tier} tier (${tier.name}). Its strongest stat is ${best.label.toLowerCase()} (${fmtScore(animal[best.key])}).` });
 if (w) faq.push({ q: `How much does ${article(animal.name)} ${animal.name} weigh?`, a: `This ${animal.name} profile uses a reference weight of about ${w.metric} (${w.imperial}).${specimen ? ` Rated specimen: ${specimenRaw}` : ''}` });
-faq.push({ q: `How fast is ${article(animal.name)} ${animal.name}?`, a: s ? `The ${animal.name}'s top speed is about ${s.metric} (${s.imperial})${measures.speed ? `, ${measures.speed.kind} (source: ${cite(measures.speed.source)})${measures.speed.note ? `. ${measures.speed.note.text.replace(/\.\s*$/, '')}` : ''}` : ''}. Its agility rating is ${fmtScore(animal.agility)} out of 100.` : `There is no reliable published top speed for the ${animal.name}, so we do not publish one. Its agility rating, which covers acceleration, reflexes and evasion, is ${fmtScore(animal.agility)} out of 100.` });
+faq.push({ q: `How fast is ${article(animal.name)} ${animal.name}?`, a: s ? `The ${animal.name}'s ${animal.labels?.speed?.toLowerCase() || 'top speed'} is about ${s.metric} (${s.imperial})${measures.speed ? `, ${measures.speed.kind} (source: ${cite(measures.speed.source)})${measures.speed.note ? `. ${measures.speed.note.text.replace(/\.\s*$/, '')}` : ''}` : ''}. Its agility rating is ${fmtScore(animal.agility)} out of 100.` : `There is no reliable published top speed for the ${animal.name}, so we do not publish one. Its agility rating, which covers acceleration, reflexes and evasion, is ${fmtScore(animal.agility)} out of 100.` });
 if (bite) faq.push({ q: `What is the ${animal.name}'s bite force?`, a: `The ${animal.name}'s bite force is about ${bite.metric} (${bite.imperial})${biteHow ? `, ${biteHow}` : ''}${measures.bite ? ` (source: ${cite(measures.bite.source)})` : ''}. A bite is a force, so it is given in newtons and pounds-force; many "PSI" figures online are pounds-force under the wrong unit.` });
 if (size) faq.push({ q: `How big is ${article(animal.name)} ${animal.name}?`, a: `The ${animal.name} on this profile is about ${size.metric} (${size.imperial}) ${size.word}${w ? ` and weighs about ${w.metric} (${w.imperial})` : ''}. It ranks ${ordinal(inGroup.rank)} of ${inGroup.total} ${group?.label.toLowerCase()} for power.` });
 if (sections.diet) faq.push({ q: `What does ${article(animal.name)} ${animal.name} eat?`, a: sections.diet });
@@ -153,8 +154,9 @@ const jsonLd = [
                 ...STATS.map((stat) => ({ '@type': 'PropertyValue', name: stat.label, value: Number(animal[stat.key]) || 0, minValue: 0, maxValue: 100 })),
                 { '@type': 'PropertyValue', name: 'Power index', value: animal.powerIndex, minValue: 0, maxValue: 100 },
                 ...(animal.weight_kg > 0 ? [{ '@type': 'PropertyValue', name: 'Weight', value: animal.weight_kg, unitCode: 'KGM' }] : []),
-                ...(animal.speed_mps > 0 ? [{ '@type': 'PropertyValue', name: 'Top speed', value: Math.round(animal.speed_mps * 3.6), unitText: 'km/h' }] : []),
-                ...(animal.bite_force_n > 0 ? [{ '@type': 'PropertyValue', name: 'Bite force', value: animal.bite_force_n, unitCode: 'NEW' }] : [])
+                ...(measures.span ? [{ '@type': 'PropertyValue', name: measures.span.label, value: animal.length_cm, unitText: 'cm' }] : []),
+                ...(animal.speed_mps > 0 ? [{ '@type': 'PropertyValue', name: animal.labels?.speed || 'Top speed', value: speedKmh(animal.speed_mps), unitText: 'km/h' }] : []),
+                ...(animal.bite_force_n > 0 ? [{ '@type': 'PropertyValue', name: animal.labels?.bite || 'Bite force', description: measures.bite?.context, value: animal.bite_force_n, unitCode: 'NEW' }] : [])
             ]
         }
     },

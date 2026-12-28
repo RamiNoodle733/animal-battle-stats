@@ -191,7 +191,7 @@ Greyhound racing has brought welfare scrutiny, including research on track desig
 - A UK study of 5,419 pet greyhounds found males averaged 32.3 kg and females 27.2 kg.
 
 ### Concise site-ready summary
-The Greyhound is a 32 kg sprint sighthound that reaches about 19.5 m/s within 150 m and holds its speed through tight bends. It wins by catching or escaping, not by fighting: its lean, short-coated body is easily wounded and its speed fades over longer distances, so any opponent that stands its ground has the advantage.
+The Greyhound is a 32 kg sprint sighthound that reaches about 72 km/h within 150 m and holds its speed through tight bends. It wins by catching or escaping, not by fighting: its lean, short-coated body is easily wounded and its speed fades over longer distances, so any opponent that stands its ground has the advantage.
 
 ### Rich narrative profile
 The Greyhound was bred in Britain to hunt by sight, running down hares in open country, and its racing and coursing studbooks go back to the 18th century. A typical male weighs about 32 kg and stands about 74 cm, with long legs, a deep chest for a large heart and a spine that flexes and extends with every stride of its double-suspension gallop.

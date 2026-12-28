@@ -2,7 +2,8 @@
 // rivals on the player's account, on the start screen and the score screen.
 import { person } from './person.js';
 import { rankedName } from './player-link.js';
-import { MAX_SCORE } from '../lib/extreme-diff.mjs';
+import { measure } from './analytics.js';
+import { guestDay, guestScore, MAX_SCORE } from '../lib/extreme-diff.mjs';
 import { say } from '../lib/tongue.mjs';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, setRival, waiting } from './rivals.js';
 import { authApi, escapeHtml as esc, visitor } from './site.js';
@@ -19,10 +20,14 @@ export function makeRivals({ root, today, animalNamed }) {
     const $ = (selector) => root.querySelector(selector);
     const params = new URLSearchParams(location.search);
     const whole = (name, max) => (/^\d{1,5}$/.test(params.get(name) || '') && Number(params.get(name)) <= max ? Number(params.get(name)) : null);
-    // /beat/<name>?d=<day> is a player with an account. ?beat=<score>&day=<day> is anybody else.
+    // Old guest links still carry both numbers in the query.
     const sender = /^\/beat\/([A-Za-z0-9_]{3,20})$/.exec(location.pathname)?.[1];
-    const sentDay = (whole(sender ? 'd' : 'day', 99999) || today + 1) - 1;
-    const sentScore = sender ? null : whole('beat', MAX_SCORE);
+    const score = location.pathname.startsWith('/score/') ? guestScore(location.pathname.slice(7)) : null;
+    const day = score === null ? whole(sender ? 'd' : 'day', 99999) : guestDay(params.get('d'), today);
+    const sentDay = (day || today + 1) - 1;
+    const sentScore = sender ? null : score ?? whole('beat', MAX_SCORE);
+    const invited = sender || sentScore !== null;
+    if (invited) measure('friend_open');
 
     let friend = null; // the player behind the link, as the server knows them: a name in an address proves nothing
     let dare = sentScore === null ? null : { score: sentScore, day: sentDay }; // the score to beat
@@ -199,7 +204,11 @@ export function makeRivals({ root, today, animalNamed }) {
         // done: how many of today's fights are over.
         intro(done) { playing = done; drawIntro(); },
         // game: today's score and grades, or null after an extra round, which counts for nothing.
-        over(game) { mine = game; drawOver(); },
+        over(game, replay) {
+            if (invited && game && !replay) measure('friend_finish');
+            mine = game;
+            drawOver();
+        },
         // The next score above `total`, while playing: the friend's from the link, a rival's from today, or one of `more`.
         chase(total, more = []) {
             const scores = [...more, dare?.score, ...(list?.rivals || []).map((rival) => rival.today?.score)].filter(Number.isFinite);

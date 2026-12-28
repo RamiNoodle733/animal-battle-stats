@@ -506,17 +506,21 @@ async function serveCard(req, res, pathname, search) {
     return sendPicture(req, res, pathname, draw, { cacheControl: 'public, max-age=86400, s-maxage=604800' });
 }
 
-// The picture for a link with a player's name in it. It changes as they play, so it is only kept for ten minutes.
+// Guest scores are fixed. A player's picture changes as they play.
 async function servePlayer(req, res, pathname) {
     res.setHeader('Cache-Control', 'no-store');
     const wanted = matchupRoster() && pictureOf(pathname);
     if (!wanted || wanted.day > dayNumber(Date.now())) return res.writeHead(404).end();
-    const { username, day } = wanted;
+    const { username, score, day } = wanted;
+    if (score !== undefined) {
+        const draw = () => require('./player-card').drawScore(STATIC_DIR, score, day, roster);
+        return sendPicture(req, res, pathname, draw, { cacheControl: 'public, max-age=31536000, immutable' });
+    }
     const { drawPlayer, findPlayer } = require('./player-card');
     const draw = async () => {
         const player = await findPlayer(username);
-        const animal = player && [...roster.values()].find(({ name }) => name === player.animal);
-        return player && drawPlayer(STATIC_DIR, player, animal, day);
+        const [slug, animal] = [...roster].find(([, { name }]) => name === player?.animal) || [];
+        return player && drawPlayer(STATIC_DIR, player, animal, day, slug);
     };
     return sendPicture(req, res, `player/${username.toLowerCase()}/${day ?? ''}`, draw, { lasts: 600, cacheControl: 'public, max-age=600' });
 }
@@ -719,6 +723,12 @@ async function handle(req, res) {
         });
         return res.end();
     }
+    const playerPage = pageFor(pathname);
+    if (pathname.startsWith('/score/') && !playerPage) return serveNotFound(req, res);
+    if (pathname.startsWith('/score-card/') || pathname.startsWith('/player-card/')) {
+        if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+        return servePlayer(req, res, pathname);
+    }
     if (!pathname.startsWith('/api/') && isRead) {
         // cleanUrls and trailingSlash:false, as Vercel enforces them.
         if (pathname.length > 1 && pathname.endsWith('/')) {
@@ -736,16 +746,12 @@ async function handle(req, res) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return serveCard(req, res, pathname, search);
     }
-    if (pathname.startsWith('/player-card/')) {
-        if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
-        return servePlayer(req, res, pathname);
-    }
     if (pathname.startsWith('/league-card/') || pathname.startsWith('/round-card/')) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return serveLeague(req, res, pathname);
     }
 
-    let targetPath = pathname;
+    let targetPath = playerPage || pathname;
     let query = parseQuery(search);
 
     for (let pass = 0; pass < 2; pass += 1) {
@@ -769,7 +775,7 @@ async function handle(req, res) {
                     return;
                 }
                 if (targetPath === '/compare' && await serveCompare(req, res, found.file, search)) return;
-                const preview = targetPath === '/clip-quiz' ? clipPreview : pageFor(pathname) ? (html, params) => linkPreview(html, pathname, params) : null;
+                const preview = targetPath === '/clip-quiz' ? clipPreview : playerPage ? (html, params) => linkPreview(html, pathname, params) : null;
                 if (preview) {
                     res.setHeader('Content-Type', 'text/html; charset=utf-8');
                     res.setHeader('Cache-Control', 'private, no-store');

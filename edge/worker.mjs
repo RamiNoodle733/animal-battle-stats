@@ -293,9 +293,10 @@ export async function handle(request, env) {
         const headers = { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="extreme-diff.ics"', 'X-Robots-Tag': 'noindex' };
         return finish(new Response(request.method === 'HEAD' ? null : file, { headers }), url, { cacheControl: 'private, no-store' });
     }
-    if (/^\/(api|matchup-card|player-card|league-card|round-card)\//.test(pathname)) return toBackend(request, env, url);
+    if (/^\/(api|matchup-card|player-card|score-card|league-card|round-card)\//.test(pathname)) return toBackend(request, env, url);
     if (pathname === '/compare' && read) return compare(request, env, url);
     const playerPage = players.pageFor(pathname);
+    if (pathname.startsWith('/score/') && !playerPage) return notFound(request, env, url);
     if ((pathname === '/clip-quiz' || playerPage) && read) {
         // Never reuse a conditional response, range or validator from another question or player.
         const page = await env.ASSETS.fetch(new Request(new URL(playerPage || '/clip-quiz', url)));

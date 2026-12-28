@@ -39,8 +39,8 @@ function shareText(game, account, world) {
     }
     const { username, requiresUsernameChange } = window.ABS_USER || {};
     const named = username && !requiresUsernameChange && account?.game?.day === game.day;
-    const url = new URL(named ? `/beat/${username}` : '/extreme-diff', location.origin);
-    for (const [key, value] of named ? [['d', game.day + 1]] : [['beat', totalOf(game.results)], ['day', game.day + 1]]) url.searchParams.set(key, String(value));
+    const url = new URL(named ? `/beat/${username}` : `/score/${totalOf(game.results)}`, location.origin);
+    url.searchParams.set('d', game.day + 1);
     return { words: `${world.line()}${say('EXTREME DIFF day {n}: {score}/{max}', { n: game.day + 1, score: totalOf(game.results), max: MAX_SCORE })}\n${squares(game.results)}\n${say(rankFor(game.results).title)}`, url: url.href };
 }
 export async function share(game, account, world, touch, $) {

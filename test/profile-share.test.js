@@ -18,7 +18,7 @@ const User = require('../lib/models/User');
 const { addGames, newSave } = require('../lib/extreme-pay.mjs');
 const { dayNumber } = require('../astro/src/lib/extreme-diff.mjs');
 const { linkPreview, pageFor, pictureOf } = require('../server/player-links');
-const { COLORS, drawPlayer, findPlayer } = require('../server/player-card');
+const { COLORS, drawPlayer, drawScore, findPlayer } = require('../server/player-card');
 
 const root = path.join(__dirname, '..');
 const PAGE = `<html><head><title>Player profile</title><meta name="description" content="Your profile."><link rel="canonical" href="https://animalbattlestats.com/profile"><meta property="og:type" content="website"><meta property="og:title" content="Player profile"><meta property="og:description" content="Your profile."><meta property="og:url" content="https://animalbattlestats.com/profile"><meta property="og:image" content="/home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:alt" content="Battle cards"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Player profile"><meta name="twitter:description" content="Your profile."><meta name="twitter:image" content="/home.jpg"><meta name="twitter:image:alt" content="Battle cards"></head><body data-profile>Page</body></html>`;
@@ -51,6 +51,50 @@ test('a challenge link shows the score of its day, and stays Extreme Diff for a 
     const plain = preview('/beat/Some_User');
     assert.ok(plain.includes('/player-card/Some_User.jpg">') && plain.includes('/beat/Some_User">'));
     assert.doesNotMatch(html.replace(/https:\/\/animalbattlestats\.com\/(?:beat|player-card)\/Some_User/g, ''), /Some_User/);
+});
+
+test('a guest challenge shows only the checked score and uses the game canonical', () => {
+    const page = PAGE.replace('/profile"', '/extreme-diff"');
+    const html = linkPreview(page, '/score/305', new URLSearchParams('d=7&title=Other'));
+    for (const tag of [
+        '<title>Can you beat 305?</title>',
+        '<meta property="og:url" content="https://animalbattlestats.com/score/305?d=7">',
+        '<meta property="og:image" content="https://animalbattlestats.com/score-card/305/7.jpg">',
+        '<meta name="twitter:image:alt" content="A score of 305 in Extreme Diff">',
+        '<link rel="canonical" href="https://animalbattlestats.com/extreme-diff">',
+        preview('/beat/Some_User').match(/<meta property="og:description"[^>]+>/)[0]
+    ]) assert.ok(html.includes(tag), tag);
+    assert.doesNotMatch(html, /Other|home\.jpg/);
+    for (const n of ['0', '305', '700']) {
+        assert.equal(pageFor('/score/' + n), '/extreme-diff');
+        assert.deepEqual(pictureOf('/score-card/' + n + '/7.jpg'), { score: Number(n), day: 6 });
+    }
+    for (const n of ['', '00', '007', '701', 'abc', '-1', '3.5', '2e1', '1/2', '%30']) {
+        assert.equal(pageFor('/score/' + n), null, n);
+        assert.equal(preview('/score/' + n), PAGE);
+        assert.equal(pictureOf('/score-card/' + n + '/7.jpg'), null, n);
+    }
+    for (const day of ['', '0', '01', '-1', '1e3', '123456', 'Other', String(today + 2)]) {
+        const plain = preview('/score/0', day && 'd=' + day);
+        assert.ok(plain.includes('og:url" content="https://animalbattlestats.com/score/0">'));
+        assert.ok(plain.includes('og:image" content="/home.jpg">') && plain.includes('twitter:image" content="/home.jpg">'));
+        assert.doesNotMatch(plain, /score-card|Other/);
+    }
+});
+
+test('guest and custom round pictures are full-sized JPEGs', async () => {
+    const { drawRound } = require('../server/round-card');
+    const roster = new Map(['bengal-tiger', 'african-elephant', 'bald-eagle', 'great-white-shark'].map(slug =>
+        [slug, { image: '/images/animals/' + slug + '.png', sea: slug === 'great-white-shark' }]));
+    for (const bytes of [
+        await drawScore(root, 305, 6, roster), await drawScore(root, 7, 6, roster),
+        await drawRound(root, { maker: 'Animal Battle Stats', first: 'bald-eagle' }, roster.get('bald-eagle')),
+        await drawRound(root, { maker: 'W'.repeat(20), first: 'great-white-shark' }, roster.get('great-white-shark'))
+    ]) {
+        assert.deepEqual([bytes[0], bytes[1]], [0xff, 0xd8]);
+        const { width, height } = await loadImage(bytes);
+        assert.deepEqual([width, height], [1200, 630]);
+    }
 });
 
 test('a name from the address never becomes words', () => {

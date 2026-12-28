@@ -16,6 +16,7 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     vs_band                                  taps into Extreme Diff from the matchup band, once per page view
     call_streak_3, call_streak_5, call_streak_10    guests and players reaching each run of right calls, once each per page view
     puzzle_start 23, puzzle_finish 19        Extreme Diff, today's seven fights
+    friend_open, friend_finish               a friend’s score link opened and today’s seven fights finished there, once each per page view
     ton_start, ton_finish, ton_more          One Ton daily runs and taps on One more run
     ton_extra_start, ton_extra_finish        One Ton extra runs, including shared practice runs
     ton_friend_start, ton_join               Opened a friend's challenge, joined from the table

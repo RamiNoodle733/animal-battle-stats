@@ -12,7 +12,7 @@ export const ONCE = new Set([
     'call_streak_3', 'call_streak_5', 'call_streak_10',
     'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
     'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login',
-    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting'
+    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish'
 ]);
 export const COUNTED = new Set([
     // Only the two shared-round pages register their steps in the browser.

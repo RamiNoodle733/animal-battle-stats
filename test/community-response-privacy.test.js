@@ -124,8 +124,8 @@ test('who is online shows one of the site’s own pages, never whatever a browse
     const databasePath = require.resolve('../lib/mongodb');
     const apiPath = require.resolve('../api/community');
     const original = { count: Presence.countDocuments, find: Presence.find, users: User.find, database: require.cache[databasePath], api: require.cache[apiPath] };
-    const sent = ['/', '/stats/lion', '/beat/HiddenName', '/profile/HiddenName?d=3', '/extreme-diff', '/buy-my-stuff', 'anything at all', '/__proto__', null];
-    const shown = ['/', '/stats/:animal', '/extreme-diff', '/profile/:user', '/extreme-diff', null, null, null, null];
+    const sent = ['/', '/stats/lion', '/beat/HiddenName', '/score/305', '/profile/HiddenName?d=3', '/extreme-diff', '/buy-my-stuff', 'anything at all', '/__proto__', null];
+    const shown = ['/', '/stats/:animal', '/extreme-diff', '/extreme-diff', '/profile/:user', '/extreme-diff', null, null, null, null];
     const id = (index) => String(index).padStart(24, '0');
     const chain = (rows) => { const link = { sort: () => link, limit: () => link, select: () => link, lean: async () => rows }; return link; };
     Presence.countDocuments = async () => sent.length;

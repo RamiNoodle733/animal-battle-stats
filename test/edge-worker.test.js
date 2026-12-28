@@ -128,6 +128,14 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     assert.match(beat.headers.get('cache-control'), /no-store/);
     assert.ok((await beat.text()).includes(`<meta property="og:image" content="${SITE}/player-card/some_user/37.jpg">`));
     assert.equal(env.ASSETS.calls.at(-1), 'GET /extreme-diff');
+    const guest = await handle(visit('/score/305?d=7'), env);
+    assert.equal(guest.status, 200);
+    assert.match(guest.headers.get('x-robots-tag'), /noindex/);
+    assert.ok((await guest.text()).includes(SITE + '/score-card/305/7.jpg'));
+    assert.equal(env.ASSETS.calls.at(-1), 'GET /extreme-diff');
+    for (const bad of ['007', '701', 'abc', '']) assert.equal((await handle(visit('/score/' + bad), env)).status, 404);
+    assert.equal((await handle(visit('/score-card/305/7.jpg'), env)).status, 200);
+    assert.equal(seen.pop().url, '/score-card/305/7.jpg');
     // So does a link to a friends' league, with its table in the picture, which the backend draws.
     const league = await handle(visit('/league/k7m2x9p?d=5&n=3'), env);
     assert.equal(league.status, 200);

@@ -562,7 +562,7 @@ function over({ replay = false } = {}) {
     ending = finish.roundEnd(root, score, replay || still);
     world.over(game.practice ? null : { day: game.day, picks: game.picks }, ending);
     league.over(!game.practice);
-    rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) });
+    rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) }, replay);
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
     $('.xd-result').classList.toggle('extra', game.practice);
@@ -937,7 +937,7 @@ const accountReady = resume ? gamesSaved.then(extras.refresh) : (direct && membe
 const theme = location.hash && !sent && !direct && !more && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
 let inLeague = location.pathname.startsWith('/league/') || location.hash === '#league';
 try { inLeague ||= Boolean(localStorage.getItem('abs:leagues')); } catch { /* storage is blocked */ }
-let met = inLeague || location.pathname.startsWith('/beat/') || new URLSearchParams(location.search).has('beat');
+let met = inLeague || /^\/(beat|score)\//.test(location.pathname) || new URLSearchParams(location.search).has('beat');
 try { met ||= Boolean(localStorage.getItem('abs-rivals')); } catch { /* storage is blocked */ }
 const returning = sent || resume || archive || direct || more || member || finishedOn(today) || finishedOn(today - 1)
     || new URLSearchParams(location.search).has('from') || keptRounds().wait.length

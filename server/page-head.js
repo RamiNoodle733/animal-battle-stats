@@ -8,8 +8,10 @@ function withHead(html, { title, description, url, image, alt }) {
     const end = html.indexOf('</head>');
     if (end < 0) return html;
     const card = { title, description, url, image, 'image:alt': alt };
+    if (!image) delete card.image; // Keep the page's own picture.
     const wanted = new Map([['description', description], ['og:image:type', 'image/jpeg'],
         ...['og', 'twitter'].flatMap((kind) => Object.entries(card).map(([key, value]) => [`${kind}:${key}`, value]))]);
+    if (!image) wanted.delete('og:image:type');
     const head = html.slice(0, end)
         .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
         .replace(/<meta (?:property|name)="([\w:]+)" content="[^"]*">/g, (tag, key) => {

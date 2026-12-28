@@ -111,10 +111,11 @@ test('standalone server routes a built site', async (t) => {
     write('compare.html', compare);
     write('data/animals-lite.json', JSON.stringify([
         { s: 'megalodon', n: 'Megalodon' }, { s: 'russian-tortoise', n: 'Russian Tortoise' },
+        { s: 'bengal-tiger', n: 'Bengal Tiger', m: '/images/animals/bengal-tiger.png' },
         { s: 'grizzly-bear', n: 'Grizzly Bear', m: '/images/animals/grizzly-bear.png' },
         { s: 'gorilla', n: 'Gorilla', m: '/images/animals/gorilla.png' }
     ]));
-    for (const asset of [...require('../server/matchup-card').artwork, '/images/animals/grizzly-bear.png', '/images/animals/gorilla.png']) {
+    for (const asset of [...require('../server/matchup-card').artwork, ...require('../server/player-card').artwork, '/images/animals/bengal-tiger.png', '/images/animals/grizzly-bear.png', '/images/animals/gorilla.png']) {
         write(asset, fs.readFileSync(path.join(__dirname, '..', asset)));
     }
     write('404.html', '<h1>missing</h1>');
@@ -206,6 +207,23 @@ test('standalone server routes a built site', async (t) => {
     const beat = await get(port, '/beat/somebody?d=3');
     assert.match(beat.body, /property="og:image" content="https:\/\/animalbattlestats\.com\/player-card\/somebody\/3\.jpg"/);
     assert.ok(beat.body.endsWith('</head><h1>game</h1>'));
+    const guest = await get(port, '/score/305?d=7');
+    assert.equal(guest.status, 200);
+    assert.match(guest.headers['x-robots-tag'], /noindex/);
+    assert.ok(guest.body.includes('/score-card/305/7.jpg') && guest.body.endsWith('</head><h1>game</h1>'));
+    for (const invalid of ['/score/701', '/score/007', '/score/abc', '/score/', '/score-card/701/1.jpg', '/score-card/007/1.jpg',
+        '/score-card/305/0.jpg', '/score-card/305/01.jpg', '/score-card/305/99999.jpg', '/score-card/305/7.png']) {
+        assert.equal((await get(port, invalid)).status, 404, invalid);
+    }
+    const picture = '/score-card/305/7.jpg';
+    const jpg = await get(port, picture);
+    assert.equal(jpg.status, 200);
+    assert.equal(jpg.headers['content-type'], 'image/jpeg');
+    assert.equal(jpg.headers['cache-control'], 'public, max-age=31536000, immutable');
+    assert.ok(jpg.body.length > 1000);
+    const head = await get(port, picture, { method: 'HEAD' });
+    assert.deepEqual([head.status, head.body, head.headers['content-length']], [200, '', jpg.headers['content-length']]);
+    assert.equal((await get(port, picture, { method: 'POST' })).status, 405);
     // Without a name it's the short address of the game about animals you could beat.
     const short = await get(port, '/beat');
     assert.deepEqual([short.status, short.headers.location], [307, '/animals-i-could-beat-in-a-fight']);

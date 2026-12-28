@@ -6,9 +6,12 @@
 // And /league/<code>, a group of friends who play it in one table (lib/leagues.js, server/league-card.js). /rare-spawn/<code> opens
 // the same league in Rare Spawn.
 const { withHead } = require('./page-head');
+const { dayNumber, guestDay, guestScore } = require('../astro/src/lib/extreme-diff.mjs');
 
 const SITE = 'https://animalbattlestats.com';
 const LINK = /^\/(profile|beat)\/([A-Za-z0-9_]{3,20})$/;
+const scoreOf = pathname => pathname.startsWith('/score/') ? guestScore(pathname.slice(7)) : null;
+const SCORE_PICTURE = /^\/score-card\/(\d+)\/([1-9]\d{0,4})\.jpg$/;
 const PICTURE = /^\/player-card\/([A-Za-z0-9_]{3,20})(?:\/([1-9]\d{0,4}))?\.jpg$/;
 const CODE = '([2-9b-df-hjkmnp-tv-xz]{7})'; // as in astro/src/lib/league.mjs
 const VALID_CODE = new RegExp('^' + CODE + '$');
@@ -25,13 +28,23 @@ const WORDS = {
 };
 
 // The built page such a link opens, or null when it isn't one.
-const pageFor = (pathname) => PAGES[LINK.exec(pathname)?.[1]] || (ROUND.test(pathname) ? '/round' : LEAGUE.test(pathname) ? PAGES.beat : RARE.test(pathname) ? '/rare-spawn' : null);
+function pageFor(pathname) {
+    if (ROUND.test(pathname)) return '/round';
+    if (LEAGUE.test(pathname) || scoreOf(pathname) !== null) return PAGES.beat;
+    if (RARE.test(pathname)) return '/rare-spawn';
+    return PAGES[LINK.exec(pathname)?.[1]] || null;
+}
 // The league whose picture this is, or null.
 const roundOf = pathname => ROUND_PICTURE.exec(pathname)?.[1] || null;
 const leagueOf = (pathname) => LEAGUE_PICTURE.exec(pathname)?.[1] || null;
 
-// { username, day }: whose picture it is, and the day of the score to beat (0 is the first), or null for all of it.
+// A username or a guest score, plus the day (0 is the first, null for the full profile).
 function pictureOf(pathname) {
+    const match = SCORE_PICTURE.exec(pathname);
+    if (match) {
+        const score = guestScore(match[1]);
+        return score === null ? null : { score, day: Number(match[2]) - 1 };
+    }
     const [, username, day] = PICTURE.exec(pathname) || [];
     return username ? { username, day: day ? Number(day) - 1 : null } : null;
 }
@@ -56,8 +69,17 @@ function linkPreview(html, pathname, params) {
         url: `${SITE}/rare-spawn/${rare}`, image: `${SITE}/images/games/rare-spawn/preview.jpg`
     });
     const code = LEAGUE.exec(pathname)?.[1].toLowerCase();
-    if (!name && !code) return html;
+    const score = scoreOf(pathname);
+    if (!name && !code && score === null) return html;
     const whole = (key) => (/^[1-9]\d{0,4}$/.test(params.get(key) || '') ? params.get(key) : null);
+    if (score !== null) {
+        const day = guestDay(params.get('d'), dayNumber(Date.now()));
+        return withHead(html, {
+            title: `Can you beat ${score}?`, alt: `A score of ${score} in Extreme Diff`, description: ABOUT,
+            url: `${SITE}/score/${score}` + (day ? `?d=${day}` : ''),
+            image: day && `${SITE}/score-card/${score}/${day}.jpg`
+        });
+    }
     const day = whole('d');
     // The day, and how many had played when it was sent, only make it a new picture for an app that keeps them.
     if (code) return withHead(html, {

@@ -497,7 +497,7 @@ async function saveGames(user, beforeChoice = false) {
             await ton?.syncTon(authApi, dayNumber(Date.now()), data => showReward(data, null, { quiet: true }));
         }
     }
-    if ((!beforeChoice && !location.hash.startsWith('#continue-') && /^\/(extreme-diff$|beat\/)/.test(location.pathname)) || !user.economy?.extreme) return;
+    if ((!beforeChoice && !location.hash.startsWith('#continue-') && /^\/(extreme-diff$|(beat|score)\/)/.test(location.pathname)) || !user.economy?.extreme) return;
     const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
     const rounds = roundsFor(user.economy.extreme);
     let pending = false;

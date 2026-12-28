@@ -133,7 +133,7 @@ function normalizePagePath(rawPath) {
     if (path.startsWith('/stats/')) return '/stats/:animal';
     if (path.startsWith('/compare/')) return '/compare/:pair';
     if (path.startsWith('/profile/')) return '/profile/:user';
-    if (/^\/(beat|league)\//.test(path)) return '/extreme-diff';
+    if (/^\/(beat|score|league)\//.test(path)) return '/extreme-diff';
     if (path.startsWith('/community/')) return '/community/:tab';
 
     return path;

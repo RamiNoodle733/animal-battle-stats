@@ -6,6 +6,9 @@ import { ROUNDS } from './extreme-diff-day.mjs';
 export { ROUNDS, dayNumber, dayStart, untilNext } from './extreme-diff-day.mjs';
 export const SECONDS = 30;
 export const MAX_SCORE = 700;
+// Only canonical guest scores can become text in the game or on a shared card.
+export const guestScore = value => /^(0|[1-9]\d{0,2})$/.test(value) && Number(value) <= MAX_SCORE ? Number(value) : null;
+export const guestDay = (value, today) => /^[1-9]\d{0,4}$/.test(value) && Number(value) <= today + 1 ? Number(value) : null;
 
 // The same words always give the same numbers (mulberry32), on every phone.
 export function random(words) {

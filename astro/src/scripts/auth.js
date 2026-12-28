@@ -47,7 +47,7 @@ if (returnTo !== '/') {
 }
 // Someone who just finished Extreme Diff is here to keep it, so this page says so.
 const today = dayNumber(Date.now());
-const waiting = /^\/(extreme-diff|beat\/|rewards)/.test(returnTo) && waits(today);
+const waiting = /^\/(extreme-diff|(beat|score)\/|rewards)/.test(returnTo) && waits(today);
 const spot = mode === 'signup' && waiting ? spotOf(today, savedGame(today).score) : ''; // "3rd place is yours"
 if (['login', 'signup'].includes(mode) && waiting) {
     root.querySelector('#auth-title').textContent = spot || 'Save your score';

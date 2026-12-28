@@ -32,7 +32,7 @@ before(async () => {
             response.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="extreme-diff.ics"' });
             return response.end(reminder.calendarFile(searchParams.get('at'), searchParams.get('lang'), NOON));
         }
-        const name = decodeURIComponent(pathname);
+        const name = require('../server/player-links').pageFor(pathname) || decodeURIComponent(pathname);
         const file = [name, `${name}.html`, `${name}index.html`].map((end) => path.join(dist, end)).find((at) => at.startsWith(dist) && fs.existsSync(at) && fs.statSync(at).isFile());
         response.writeHead(file ? 200 : 404, { 'Content-Type': TYPES[path.extname(file || '')] || 'application/octet-stream' });
         if (file) fs.createReadStream(file).pipe(response); else response.end('{}');
@@ -432,7 +432,12 @@ test('the keyboard can skip a fight, the way a tap does', ready, async () => {
 });
 
 test('a friend’s score from another day says so at the end', ready, async () => {
-    for (const [link, words] of [['/extreme-diff?beat=612&day=1', 'You got 612 less than your friend’s 612 from day 1'], ['/extreme-diff?beat=612&day=2', 'Your friend is ahead by 612']]) {
+    for (const [link, words] of [
+        ['/extreme-diff?beat=612&day=1', 'You got 612 less than your friend’s 612 from day 1'],
+        ['/extreme-diff?beat=612&day=2', 'Your friend is ahead by 612'],
+        ['/score/612?d=1', 'You got 612 less than your friend’s 612 from day 1'],
+        ['/score/612?d=2', 'Your friend is ahead by 612']
+    ]) {
         const page = await visit({ link });
         await play(page);
         await idle(page, 7);
@@ -1041,7 +1046,9 @@ test('the place among everybody who finished today, and the ten best', ready, as
     await page.waitForFunction(() => /is yours/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
     assert.equal(await text(page, '[data-place]'), '9th place is yoursMake a free account to get on the list.');
     assert.equal(await page.locator('[data-place] a').getAttribute('href'), '/signup?returnTo=%2Fextreme-diff');
-    assert.match(await sent(page), /^Good for 9th on today’s Animal Battle Stats leaderboard\nEXTREME DIFF day 3/);
+    const shared = await sent(page);
+    assert.match(shared, /day 3: (\d+)\/700[\s\S]*\/score\/\1\?d=3$/);
+    assert.match(shared, /^Good for 9th on today’s Animal Battle Stats leaderboard\nEXTREME DIFF day 3/);
     assert.match(await page.locator('[data-best-rows] .is-me').innerText(), /You, no name yet\s+Sign up/i, 'a guest sees their place on the list, and how to take it');
     const share = await page.locator('[data-share]').boundingBox();
     assert.ok(share.y + share.height < page.viewportSize().height, 'the share button is still on the first screen');

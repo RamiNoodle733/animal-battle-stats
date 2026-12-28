@@ -7,6 +7,7 @@ const { readFile } = require('node:fs/promises');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { BARS, weeksOf } = require('../astro/src/lib/extreme-diff-calendar.mjs');
 const { MAX_SCORE } = require('../astro/src/lib/extreme-diff.mjs');
+const { mirrorArt } = require('../lib/challenge.mjs');
 const { nameQuery } = require('../lib/names');
 const { isNameHidden, publicName, publicUsername } = require('../lib/moderation');
 const { unpackGrades } = require('../lib/extreme-pay.mjs');
@@ -30,7 +31,7 @@ const LEFT = 628;
 const WIDE = 524;
 
 // The arena, dark behind the words on the right, with an animal on the sand or in the water.
-function arena(ctx, scene, fighter, sea) {
+function arena(ctx, scene, fighter, sea, slug) {
     ctx.drawImage(scene, 0, 630 - 1200 * scene.height / scene.width, 1200, 1200 * scene.height / scene.width);
     const shade = ctx.createLinearGradient(380, 0, 700, 0);
     shade.addColorStop(0, 'rgba(15,12,10,0)');
@@ -57,6 +58,10 @@ function arena(ctx, scene, fighter, sea) {
     ctx.shadowColor = 'rgba(0,0,0,.75)';
     ctx.shadowBlur = 26;
     ctx.shadowOffsetY = 14;
+    if (mirrorArt(slug, 'a')) {
+        ctx.translate(624, 0);
+        ctx.scale(-1, 1);
+    }
     ctx.drawImage(fighter, 312 - width / 2, top, width, height);
     ctx.restore();
 }
@@ -78,11 +83,10 @@ async function findPlayer(username) {
     return { name, level: user.level || 1, title: publicLooks(user).title, animal: user.profileAnimal, extreme: showcase(user.economy).extreme };
 }
 
-// player: from findPlayer. animal: { image, sea }, or undefined. day: the one whose score is there to beat.
-async function drawPlayer(root, player, animal, day = null) {
+async function card(root, animal, slug) {
     const file = (asset) => path.join(root, asset);
-    const [scene, logo, badge, shield, fighter] = await Promise.all([
-        loadImage(file(animal?.sea ? WATER : LAND)), loadImage(file(LOGO)), loadImage(file(LEVEL)), loadSvg(file(SHIELD)),
+    const [scene, logo, fighter] = await Promise.all([
+        loadImage(file(animal?.sea ? WATER : LAND)), loadImage(file(LOGO)),
         animal ? loadImage(file(animal.image)) : null
     ]);
     const canvas = createCanvas(1200, 630);
@@ -102,43 +106,73 @@ async function drawPlayer(root, player, animal, day = null) {
         ctx.fill();
     }
 
-    arena(ctx, scene, fighter, animal?.sea);
+    arena(ctx, scene, fighter, animal?.sea, slug);
 
-    /* ---- level, name and title */
-    const { name, level, title, extreme } = player;
-    const room = WIDE - 132;
-    font(100);
-    const words = name.split(/\s+/);
-    // A long name of several words takes two lines, split where they come out most even.
-    let lines = [name];
-    if (ctx.measureText(name).width > room * 1.5 && words.length > 1) {
-        const across = (split) => Math.max(...[words.slice(0, split), words.slice(split)].map((part) => ctx.measureText(part.join(' ')).width));
-        const at = words.slice(1).map((_, index) => index + 1).sort((a, b) => across(a) - across(b))[0];
-        lines = [words.slice(0, at).join(' '), words.slice(at).join(' ')];
+    function heading(name, center, x = LEFT, room = WIDE, title) {
+        font(100);
+        const words = name.split(/\s+/);
+        // A long name of several words takes two lines, split where they come out most even.
+        let lines = [name];
+        if (ctx.measureText(name).width > room * 1.5 && words.length > 1) {
+            const across = (split) => Math.max(...[words.slice(0, split), words.slice(split)].map((part) => ctx.measureText(part.join(' ')).width));
+            const at = words.slice(1).map((_, index) => index + 1).sort((a, b) => across(a) - across(b))[0];
+            lines = [words.slice(0, at).join(' '), words.slice(at).join(' ')];
+        }
+        const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
+        const size = Math.min(lines.length > 1 ? 68 : 100, Math.floor(100 * room / widest));
+        const tall = size * 0.86 * lines.length + (title ? 56 : 0);
+        let y = center - tall / 2;
+        for (const line of lines) {
+            y += size * 0.86;
+            text(line, x, y - size * 0.06, size, { most: room });
+        }
+        if (title) text(title, x + 2, y + 45, 40, { color: GOLD, most: room });
     }
-    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
-    const size = Math.min(lines.length > 1 ? 68 : 100, Math.floor(100 * room / widest));
-    const tall = size * 0.86 * lines.length + (title ? 56 : 0);
-    let y = 128 - tall / 2;
-    for (const line of lines) {
-        y += size * 0.86;
-        text(line, LEFT + 132, y - size * 0.06, size, { most: room });
-    }
-    if (title) text(title, LEFT + 134, y + 45, 40, { color: GOLD, most: room });
-    ctx.drawImage(badge, LEFT, 71, 114, 114);
-    text(String(level), LEFT + 57, level > 99 ? 143 : 146, level > 99 ? 44 : 54, { align: 'center' });
 
-    /* ---- one day: the score to beat and how each fight went */
-    function theirScore([, score, letters]) {
+    function result(score, day, letters) {
         text(String(score), LEFT, 412, 236, { color: GOLD });
         const right = LEFT + ctx.measureText(String(score)).width + 26;
         ctx.drawImage(logo, right, 232, 166, 110);
         text(`of ${MAX_SCORE}`, right + 4, 410, 62, { color: SOFT });
-        const gap = 8;
-        const cell = (WIDE - gap * 6) / 7;
-        unpackGrades(letters).forEach((grade, index) => box(LEFT + index * (cell + gap), 440, cell, 52, 7, COLORS[grade]));
-        text(`Day ${day + 1}. Your turn.`, LEFT, 562, 52);
+        if (letters) {
+            const gap = 8;
+            const cell = (WIDE - gap * 6) / 7;
+            unpackGrades(letters).forEach((grade, index) => box(LEFT + index * (cell + gap), 440, cell, 52, 7, COLORS[grade]));
+        }
+        text(`Day ${day + 1}. Your turn.`, LEFT, letters ? 562 : 522, 52);
     }
+
+    async function jpeg() {
+        try {
+            return await canvas.encode('jpeg', 90);
+        } finally {
+            canvas.width = canvas.height = 1;
+        }
+    }
+    return { ctx, logo, text, box, heading, result, jpeg };
+}
+
+const GUESTS = ['gray-wolf', 'bengal-tiger', 'african-lion', 'grizzly-bear', 'polar-bear', 'saltwater-crocodile', 'hippopotamus', 'african-elephant'];
+
+async function drawScore(root, score, day, roster) {
+    const slug = GUESTS[score % GUESTS.length];
+    const animal = roster.get(slug);
+    if (!animal) return null;
+    const view = await card(root, animal, slug);
+    view.heading('Can you beat this?', 143);
+    view.result(score, day);
+    return view.jpeg();
+}
+
+// player: from findPlayer. animal: { image, sea }, or undefined. day: the one whose score is there to beat.
+async function drawPlayer(root, player, animal, day = null, slug) {
+    const [{ ctx, logo, text, box, heading, result, jpeg }, badge, shield] = await Promise.all([
+        card(root, animal, slug), loadImage(path.join(root, LEVEL)), loadSvg(path.join(root, SHIELD))
+    ]);
+    const { name, level, title, extreme } = player;
+    heading(name, 128, LEFT + 132, WIDE - 132, title);
+    ctx.drawImage(badge, LEFT, 71, 114, 114);
+    text(String(level), LEFT + 57, level > 99 ? 143 : 146, level > 99 ? 44 : 54, { align: 'center' });
 
     /* ---- all of it: best score and streak, then the week they are on, one bar for each fight */
     function theirWeek({ played, top, streak, best, calendar, days, day: today }) {
@@ -183,12 +217,8 @@ async function drawPlayer(root, player, animal, day = null) {
     }
 
     const sent = day === null ? null : extreme.days.find(([played]) => played === day);
-    if (sent) theirScore(sent); else theirWeek(extreme);
-    try {
-        return await canvas.encode('jpeg', 90);
-    } finally {
-        canvas.width = canvas.height = 1;
-    }
+    if (sent) result(sent[1], day, sent[2]); else theirWeek(extreme);
+    return jpeg();
 }
 
-module.exports = { arena, artwork, COLORS, drawPlayer, findPlayer, LAND, LOGO, WATER };
+module.exports = { arena, artwork, card, GOLD, LEFT, WIDE, COLORS, drawPlayer, drawScore, findPlayer, LAND, LOGO, WATER };

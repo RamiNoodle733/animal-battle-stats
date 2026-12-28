@@ -146,7 +146,7 @@ const look = () => {
         await start.locator('[data-best-open]').click();
         await shoot(start, 'phone', 'the best');
         // A friend's link, played to the end, and yesterday's answers.
-        const guest = await open(`/extreme-diff?beat=612&day=${DAY + 1}`, PHONE, GUEST);
+        const guest = await open(`/score/612?d=${DAY + 1}`, PHONE, GUEST);
         await shoot(guest, 'phone', 'a friend’s link');
         await play(guest, 'phone');
         await down(guest, 'phone', 'score', 4);

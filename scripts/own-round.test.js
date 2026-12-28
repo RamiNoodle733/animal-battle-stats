@@ -49,7 +49,7 @@ async function open(t, path, width, account = null) {
                 return reply({ code });
             case 'see':
                 if (sent.code !== code) return route.fulfill({ status: 404, json: { why: 'gone' } });
-                return reply({ maker: 'Gold Team', played: state.played });
+                return reply({ maker: 'Gold Team', played: state.played, first: 'goose', lead: { name: 'Blue', score: 600, you: false } });
             case 'play': return reply({ fights: chosen(state.rounds[0]?.slugs || [...pool.keys()].slice(0, 7), pool) });
             case 'finish':
                 if (!state.played && !account) return reply({ needsName: true, played: true, rows: [] });
@@ -113,6 +113,8 @@ test('pick, remove, surprise, send, resend and play the same seven with the keyb
     assert.equal(state.calls.filter(c => c.do === 'make').length, 1);
     assert.equal(state.calls.filter(c => c.do === 'play').length, 0);
     assert.equal(await page.locator('[data-maker]').innerText(), 'Gold Team made this round');
+    assert.equal(await page.locator('[data-first] img').getAttribute('alt'), 'Goose');
+    assert.equal(await page.locator('[data-lead]').innerText(), 'Blue leads with 600.');
     assert.equal(await page.locator('meta[name=robots]').getAttribute('content').then(v => v.includes('noindex')), true);
     await page.locator('[data-play]').click();
     await page.locator('[data-ask]').waitFor();

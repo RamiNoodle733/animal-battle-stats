@@ -181,7 +181,9 @@ async function start() {
     picker.load(list.animals);
     message.textContent = '';
     practice = info.played;
+    $('[data-first]').innerHTML = photo(bySlug.get(info.first));
     $('[data-maker]').textContent = info.maker + ' made this round';
+    $('[data-lead]').textContent = info.lead ? (info.lead.you ? 'You lead' : info.lead.name + ' leads') + ' with ' + info.lead.score + '.' : '';
     $('[data-scores]').hidden = !practice && !info.made;
     intro.hidden = false;
 }

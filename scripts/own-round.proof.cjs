@@ -61,7 +61,7 @@ async function proof() {
     await ask(visitor, 'make', { name: 'www.example.org', slugs }, 400);
     await ask(visitor, 'make', { name: 'Blue', slugs: slugs.slice(1) }, 400);
     const { code } = await ask(host, 'make', { name: 'Ignored', slugs });
-    assert.deepEqual(await ask(visitor, 'see', { code }), { maker: 'GoldTeam', played: false, made: false });
+    assert.deepEqual(await ask(visitor, 'see', { code }), { maker: 'GoldTeam', first: slugs[0], lead: null, played: false, made: false });
     assert.equal((await Round.findById(code).lean()).expiresAt, undefined);
     const { fights } = await ask(visitor, 'play', { code });
     assert.deepEqual(fights.map(f => f.slug), slugs);

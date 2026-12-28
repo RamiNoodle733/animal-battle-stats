@@ -12,9 +12,11 @@ const description = '7 animals. Beat them, but only barely.';
 <Base title="Extreme Diff | A round for friends" description={description} path="/round" noindex active="games" biome="arena" bodyClass="xd-page">
     <section class="xd own" data-own data-phase="intro">
         <div class="own-stack" data-intro hidden>
+            <div class="own-first" data-first></div>
             <h1 data-maker></h1>
             <p>{description}</p>
             <button class="btn btn-gold" data-play>PLAY</button>
+            <p class="own-lead" data-lead></p>
             <button class="xd-link" data-scores hidden>See scores</button>
         </div>
         <div class="own-stack" data-gone hidden>

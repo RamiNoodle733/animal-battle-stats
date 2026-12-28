@@ -206,7 +206,7 @@ test('the other lists have all their photos, and 20 more animals are one tap awa
         for (const tier of [0, 2, 4]) assert.ok(tiers.filter((one) => one === tier).length >= 3, `list ${id}, tier ${tier}`);
     }
     await sort(page, BRAVE);
-    await page.locator('[data-next]').click({ force: true });
+    await page.locator('[data-next]').evaluate((button) => button.click());
     await page.waitForFunction(() => document.querySelector('[data-beat]').dataset.phase === 'play');
     assert.deepEqual([await text(page, '[data-name]'), await text(page, '[data-count]')], ['Swan', '1']);
     await page.waitForFunction(() => document.querySelector('[data-photo] img').naturalWidth > 0);

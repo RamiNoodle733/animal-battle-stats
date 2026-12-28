@@ -174,7 +174,7 @@ test('a friend opens the link, plays, sees where they’d stand, and is in with 
     assert.ok(await page.locator('[data-example]').isVisible(), 'somebody new still sees how it goes');
     assert.equal(await page.locator('[data-league-lobby]').isVisible(), false);
     await shot(page, 'invited');
-    await page.locator('[data-play]').tap({ force: true });
+    await page.locator('[data-play]').evaluate((button) => button.click());
     await phase(page, 'pick');
     await page.locator('[data-chase]').filter({ hasText: /to beat 455|in the lead/ }).waitFor();
     await page.fill('[data-input]', game.bySlug.get(picks[6]).n);
@@ -286,7 +286,7 @@ test('a link to a league that doesn’t exist says so, and the day’s fights pl
     const page = await visit({ link: '/league/bbbbbbb' });
     await page.locator('[data-league-dare]').getByText('This league doesn’t exist').waitFor();
     await page.waitForSelector('[data-play]:not([disabled])');
-    await page.locator('[data-play]').tap({ force: true });
+    await page.locator('[data-play]').evaluate((button) => button.click());
     await phase(page, 'pick');
     assert.deepEqual(page.broken, []);
     await page.context().close();

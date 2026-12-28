@@ -91,7 +91,7 @@ async function fill(page, picks) {
 }
 async function fight(page, rounds = 4) {
     for (let round = 0; round < rounds; round += 1) {
-        await page.locator('[data-go]').click({ force: true });
+        await page.locator('[data-go]').evaluate((button) => button.click());
         await page.waitForFunction((left) => { const { phase: now } = document.querySelector('[data-bracket]').dataset; return left ? now === 'rest' : now === 'over'; }, round < 3);
     }
 }
@@ -130,7 +130,7 @@ test('a guest fills in all 15 on a phone, changes one, sees the fights and what 
     }
     await phase(page, 'ready');
     const { count, points, right } = result(1, picks);
-    await page.locator('[data-go]').click({ force: true });
+    await page.locator('[data-go]').evaluate((button) => button.click());
     await phase(page, 'rest');
     assert.equal(await text(page, '[data-line]'), `${right.slice(0, 8).filter(Boolean).length} of 8 right`);
     assert.deepEqual(await page.evaluate(() => Array.from({ length: 8 }, (_, index) => document.querySelector(`[data-place="${16 + index}"]`).classList.contains('yes'))), right.slice(0, 8));
@@ -139,7 +139,7 @@ test('a guest fills in all 15 on a phone, changes one, sees the fights and what 
     await page.reload();
     await phase(page, 'rest');
     assert.equal(await text(page, '[data-go]'), 'Play the quarterfinals');
-    for (const wanted of ['rest', 'rest', 'over']) { const was = await text(page, '[data-go]'); await page.locator('[data-go]').click({ force: true }); await page.waitForFunction(([before, now]) => document.querySelector('[data-bracket]').dataset.phase === now && (now === 'over' || document.querySelector('[data-go]').textContent !== before), [was, wanted]); }
+    for (const wanted of ['rest', 'rest', 'over']) { const was = await text(page, '[data-go]'); await page.locator('[data-go]').evaluate((button) => button.click()); await page.waitForFunction(([before, now]) => document.querySelector('[data-bracket]').dataset.phase === now && (now === 'over' || document.querySelector('[data-go]').textContent !== before), [was, wanted]); }
     assert.equal(await text(page, '[data-where]'), `${count} of 15 right, ${points} of 32 points`);
     assert.equal(await text(page, '[data-line]'), `${name(really(1).fights[14].winner)} wins the bracket`);
     await page.waitForFunction((coins) => document.querySelector('[data-pay-coins]').textContent === String(coins), PAY.coins);
@@ -206,7 +206,7 @@ test('a class only watches: nothing to fill in, nothing paid, and it can stop af
     await phase(page, 'rest');
     await fight(page, 0);
     for (const wanted of ['Play the semifinals', 'Play the final', '']) {
-        await page.locator('[data-go]').click({ force: true });
+        await page.locator('[data-go]').evaluate((button) => button.click());
         await page.waitForFunction((word) => { const root = document.querySelector('[data-bracket]'); return word ? root.dataset.phase === 'rest' && root.querySelector('[data-go]').textContent === word : root.dataset.phase === 'over'; }, wanted);
     }
     assert.equal(await text(page, '[data-line]'), `${name(really(2).fights[14].winner)} wins the bracket`);
@@ -375,7 +375,7 @@ test('with everything moving: a tap skips a fight, and the final is shown in ful
     }
     const start = Date.now();
     for (const last of [false, false, false, true]) {
-        await page.locator('[data-go]').click({ force: true });
+        await page.locator('[data-go]').evaluate((button) => button.click());
         await page.waitForFunction(() => document.querySelector('[data-bracket]').dataset.phase === 'fight');
         for (let tap = 0; tap < 90 && await page.evaluate(() => document.querySelector('[data-bracket]').dataset.phase) === 'fight'; tap += 1) { await page.locator('[data-pit]').click({ position: { x: 190, y: 100 } }).catch(() => {}); await page.waitForTimeout(120); }
         await phase(page, last ? 'over' : 'rest');

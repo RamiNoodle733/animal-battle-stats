@@ -253,7 +253,7 @@ test('Versus: somebody new gets the three under the result, whoever knows the ga
         assert.equal(await page.locator('.vs-under p.wb-q').textContent(), 'Who barely beats an African Lion?');
         const gap = await page.evaluate(() => document.querySelector('.vs-under').getBoundingClientRect().top - document.querySelector('.vs').getBoundingClientRect().bottom);
         assert.ok(Math.abs(gap - 14) < 1, `${width}: ${gap} pixels between the fight screen and the card under it`);
-        await page.locator('[data-fight]').click({ force: true });
+        await page.locator('[data-fight]').evaluate((button) => button.click());
         const card = page.locator('[data-next-three]');
         await card.filter({ visible: true }).waitFor({ timeout: 60000 });
         await page.locator('.vs.has-fought').waitFor({ timeout: 60000 });
@@ -276,7 +276,7 @@ test('a matchup page and a human page have it too', async (t) => {
     for (const [address, about] of [['/compare/grizzly-bear-vs-gorilla', 'grizzly-bear'], ['/compare/human-vs-gorilla', 'gorilla']]) {
         const page = await open(t, address, { now: noon('gorilla', 'grizzly-bear') });
         assert.equal(await page.locator('.vs-under').getAttribute('data-barely'), about, address);
-        await page.locator('[data-fight]').click({ force: true });
+        await page.locator('[data-fight]').evaluate((button) => button.click());
         await page.locator('[data-next-three]').filter({ visible: true }).waitFor({ timeout: 60000 });
         await page.locator('.vs.has-fought').waitFor({ timeout: 60000 });
         await tapAndWatch(page, page.locator('[data-next-three] a').last());

@@ -71,7 +71,7 @@ const text = async (page, selector) => (await page.locator(selector).textContent
 const phase = (page, name) => page.waitForFunction((want) => document.querySelector('[data-extreme]')?.dataset.phase === want, name, { timeout: 15000 });
 async function play(page) {
     await page.waitForSelector('[data-play]:not([disabled])');
-    await page.locator('[data-play]').tap({ force: true }); // the button never stops pulsing
+    await page.locator('[data-play]').evaluate((button) => button.click()); // the button never stops pulsing
     await worked(page);
 }
 // A finger sees its button pressed first, and the work behind it comes one picture later (scripts/answer-first.js).
@@ -218,7 +218,7 @@ test('a tab that is a fight behind changes neither the first pick nor the clock 
     await pick(ahead, game.bySlug.get(first.slug).n);
     await ahead.clock.runFor(9000);
     await phase(ahead, 'verdict');
-    await ahead.locator('[data-next]').tap({ force: true });
+    await ahead.locator('[data-next]').evaluate((button) => button.click());
     await phase(ahead, 'pick');
     const kept = await save(ahead, 1);
     assert.deepEqual(kept.picks, [first.slug]);
@@ -227,7 +227,7 @@ test('a tab that is a fight behind changes neither the first pick nor the clock 
     await behind.clock.runFor(9000);
     await phase(behind, 'verdict');
     assert.deepEqual(await save(behind, 1), kept);
-    await behind.locator('[data-next]').tap({ force: true });
+    await behind.locator('[data-next]').evaluate((button) => button.click());
     await phase(behind, 'intro');
     assert.equal(await text(behind, '[data-play-text]'), 'Keep going: fight 2');
     assert.deepEqual([...ahead.broken, ...behind.broken], []);
@@ -254,7 +254,7 @@ test('when the game’s own script is missing Play says Try again, and a late sc
     await page.clock.runFor(21000);
     await says(page, 'Try again');
     await page.unroute(files, gone);
-    await page.locator('[data-play]').tap({ force: true });
+    await page.locator('[data-play]').evaluate((button) => button.click());
     await says(page, 'Play');
     await page.context().close();
 
@@ -1322,7 +1322,7 @@ test('a score still counting up gives way to the game on the account', ready, as
     await pick(page, game.bySlug.get(PICKS[6]).n);
     await page.clock.runFor(9000);
     await phase(page, 'verdict');
-    await page.locator('[data-next]').tap({ force: true });
+    await page.locator('[data-next]').evaluate((button) => button.click());
     await phase(page, 'over');
     await page.clock.runFor(200);
     const answered = page.waitForResponse(/action=me$/);
@@ -1663,7 +1663,7 @@ test('the reminder goes on by itself: a new finished day is passed on once, and 
 
 test('the warm-up: after a fight on Versus somebody new taps who meets the winner, that fight plays at once, and then come today’s seven', ready, async () => {
     const page = await visit({ link: '/compare', route: guest, script: SEEN });
-    await page.locator('[data-fight]').tap({ force: true });
+    await page.locator('[data-fight]').evaluate((button) => button.click());
     const card = page.locator('[data-next-three]');
     await card.filter({ hasText: /Who barely beats/, visible: true }).waitFor({ timeout: 60000 });
     const winner = await page.evaluate(() => document.querySelector('.fighter.winner').textContent.match(/African Lion|Siberian Tiger/i)[0].toLowerCase().replace(' ', '-'));
@@ -1715,7 +1715,7 @@ test('the warm-up: whoever types an animal has all the time in the world, until 
 
     // Whoever knows the game is asked about today's own fight.
     await page.goto(`${site}/compare`);
-    await page.locator('[data-fight]').tap({ force: true });
+    await page.locator('[data-fight]').evaluate((button) => button.click());
     const tile = page.locator('[data-next-daily]');
     await tile.filter({ hasText: /Who barely beats/, visible: true }).waitFor({ timeout: 60000 });
     assert.equal(await page.locator('[data-next-three]').isVisible(), false);

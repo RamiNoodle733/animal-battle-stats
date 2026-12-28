@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import WeekPlace from './WeekPlace.astro';
 // Rare Spawn (/rare-spawn): name an animal nobody else thinks of, seven questions a day. scripts/rare-spawn.js runs it, lib/rare.mjs has the
 // questions and the points, lib/rare-day.mjs the day. In another language (tongue, with its `lines`) the leagues, the version for a stream and
@@ -95,7 +96,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         <p class="rs-line" data-verdict></p>
         {!endless && <p class="rs-best" data-day-run hidden></p>}
         <p class="rs-best" data-best hidden></p>
-        <p class="rs-purse" data-pay-part="sum" hidden><img src="/images/ui/icons/coin.svg" width="30" height="30" alt="" /><span><b data-pay-coins>0</b> BattlePoints</span><b data-pay-xp></b></p>
+        <p class="rs-purse" data-pay-part="sum" hidden><Icon name="coin" size={30} lazy /><span><b data-pay-coins>0</b> BattlePoints</span><b data-pay-xp></b></p>
         <p class="rs-level" data-pay-part="levels" hidden><b data-pay-level></b><span data-pay-bar><i></i></span><small data-pay-left></small></p>
         <ol class="rs-tiles" data-tiles></ol>
         <p class="rs-dared" data-dared hidden></p>

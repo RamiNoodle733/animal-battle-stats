@@ -34,7 +34,6 @@ const slots = animals.map((animal) => ({
     game: inGame.get(animal.slug) || null
 }));
 const starters = STARTERS.map((slug) => slots.find((slot) => slot.slug === slug));
-const COIN = '/images/ui/icons/coin.svg';
 const WAYS = [
     ['cards', 'Welcome card', 'Your free profile animal card comes with your account.', '/profile'],
     ['cards', 'Pick a starter', 'One of three, to begin.'],
@@ -63,7 +62,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
                         <li><img src={`/images/ui/tier-${tier.toLowerCase()}.svg`} width="20" height="24" alt={`${tier} tier`} /><b data-col-tier={tier}>0</b><small>/{tierTotals[tier]}</small></li>
                     ))}
                 </ul>
-                <p class="col-wallet" data-col-wallet hidden><img src={COIN} alt="" width="22" height="22" /><b data-col-bp>0</b> BattlePoints</p>
+                <p class="col-wallet" data-col-wallet hidden><Icon name="coin" size={22} lazy /><b data-col-bp>0</b> BattlePoints</p>
                 <a class="btn btn-sm" href="/collection" data-col-mine hidden>See your own collection</a>
             </div>
 
@@ -152,7 +151,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
                             <span class="slot-lock" aria-hidden="true">?</span>
                         </a>
                         <span class="slot-meta"><small>No. {slot.rank}{slot.game && <span class="slot-rbx" style={`--rar:${slot.game.color}`} title={`In the Roblox game (${slot.game.name})`}><RobloxMark size={9} /><span data-slot-game></span></span>}</small><b>{slot.name}</b></span>
-                        <button type="button" class="slot-get" data-get hidden><img src={COIN} alt="" width="14" height="14" />{slot.price}</button>
+                        <button type="button" class="slot-get" data-get hidden><Icon name="coin" size={14} lazy />{slot.price}</button>
                     </li>
                 ))}
             </ol>

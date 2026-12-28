@@ -1,4 +1,5 @@
 ---
+import { PRIZE } from '../lib/prize.mjs';
 import ExtraLimit from './ExtraLimit.astro';
 import RoundReminder from './RoundReminder.astro';
 import WeekPlace from './WeekPlace.astro';
@@ -182,7 +183,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <ol class="xd-strip" data-strip aria-hidden="true"></ol>
                 <a href="/profile#record" data-round-record hidden></a>
             </div>
-            <p class="no-paid" data-no-paid hidden><img src="/images/ui/icons/coin.svg" width="22" height="22" alt="" /><b></b> <span></span></p>
+            <p class="no-paid" data-no-paid hidden><img src={PRIZE.coin.small} width="22" height="22" alt="" loading="lazy" /><b></b> <span></span></p>
             <p class="xd-friend" data-friend-result hidden></p>
             {/* The game itself comes first: whoever opens this page again wants to play. */}
             <div class="xd-actions">
@@ -211,9 +212,11 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <p class="xd-say" data-pay-part="say" hidden></p>
                 <div class="xd-sum" data-pay-part="sum" hidden>
                     <ol class="xd-adds" data-pay-lines></ol>
-                    <p class="xd-purse"><img src="/images/ui/icons/coin.svg" width="34" height="34" alt="" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
+                    <p class="xd-purse"><img src={PRIZE.coin.small} width="34" height="34" alt="" loading="lazy" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
                 </div>
-                <p class="xd-level" data-pay-part="levels" hidden><b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
+                <p class="xd-level" data-pay-part="levels" hidden>
+                    <span class="xd-badge" aria-hidden="true"><img src={PRIZE.level.full} width="62" height="62" loading="lazy" alt="" /><b data-level-badge></b></span>
+                    <b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
                 <div class="xd-number" data-pay-part="number" hidden></div>
                 <p class="xd-new" data-pay-part="new" hidden></p>
                 <div class="xd-join" data-pay-part="join" hidden>
@@ -575,7 +578,34 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-total { display: flex; align-items: baseline; gap: 8px; }
     .xd-total b { font: 900 clamp(4.4rem, 20vw, 6.4rem)/.82 var(--font-display); color: var(--extreme); font-variant-numeric: tabular-nums; }
     .xd-total small { font: 800 1.5rem/1 var(--font-display); color: var(--text-2); }
-    .xd-strip li { width: 30px; height: 30px; border-radius: 4px; }
+    .xd-strip li { width: 19px; height: 19px; border-radius: 5px; }
+    .xd-over { overflow-x: clip; }
+    .xd-over .xd-result { min-width: 0; }
+    .xd-over .xd-total b { transform-origin: left bottom; }
+    .xd-over .xd-place { order: 1; justify-self: center; text-align: center; }
+    .xd-over .week-place, .xd-over [data-ground-win], .xd-over .xd-place ~ * { order: 2; }
+    .xd-over .xd-rise i { transition: none; }
+    .xd-over .xd-level { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 6px 10px; }
+    .xd-over .xd-badge { grid-row: 1 / 3; display: grid; place-items: center; height: 62px; }
+    .xd-over .xd-badge > * { grid-area: 1 / 1; }
+    .xd-over .xd-badge img { width: 100%; height: 62px; object-fit: contain; }
+    .xd-over .xd-badge b { font-size: 28px; transform-origin: center; }
+    .xd-over .xd-level small { grid-area: 1 / 3; }
+    .xd-over .xd-rise { grid-area: 2 / 2 / 3 / 4; }
+    .xd-over .xd-adds { overflow-wrap: anywhere; }
+    .xd-over .xd-purse { flex-wrap: wrap; }
+    .xd-over .no-paid { font-variant-numeric: tabular-nums; min-height: 22px; }
+    .xd-over .no-paid b { min-width: 3ch; }
+    .xd-over .xd-result:has([data-pay="saving"]) .no-paid[hidden] { display: flex !important; visibility: hidden; }
+    .xd-over .xd-pinned li { animation: none; }
+    .xd-over .xd-level small { white-space: nowrap; }
+    .xd-over .xd-new { min-height: 44px; }
+    [data-prize] .week-place .is-me, [data-prize] .ground-walk img { animation: none; }
+    [data-prize="square"] :is(.xd-adds, [data-round-record]),
+    [data-prize]:is([data-prize="square"], [data-prize="coins"]) .xd-place,
+    [data-prize="place"] .xd-place:has(img) > :not(img),
+    [data-prize]:is([data-prize="square"], [data-prize="coins"], [data-prize="place"], [data-prize="impact"]) .xd-number[data-pay-part="number"] { visibility: hidden; }
+    .xd-over .is-me { position: relative; z-index: 1; }
     .xd-finish { height: 30px; display: grid; justify-items: center; align-content: start; gap: 2px; }
     .xd-finish:has(a:not([hidden])) li { width: 16px; height: 16px; border-radius: 3px; }
     .xd-finish a { color: var(--extreme); font: 800 1rem/18px var(--font-display); text-decoration: underline; }
@@ -588,7 +618,6 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-adds li { position: relative; font-size: max(14px, .875rem); line-height: 1.2; color: var(--text-2); }
     .xd-adds b { display: block; font: 900 1.6rem/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
     .xd-adds li + li::before { content: "+"; position: absolute; left: 0; translate: -50% 0; font: 900 1.4rem/1.1 var(--font-display); }
-    .xd-adds .wait { opacity: 0; }
     .xd-purse { display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700; }
     .xd-purse b { font: 900 2.6rem/1 var(--font-display); color: var(--extreme); font-variant-numeric: tabular-nums; }
     .xd-purse span { margin-left: 9px; font: 900 1.6rem/1 var(--font-display); white-space: nowrap; }
@@ -601,7 +630,6 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-number { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 13px; text-align: left; line-height: 1.3; }
     .xd-number .p-tag { font-size: 50px; }
     .xd-number small { display: none; }
-    .xd-number.wait { visibility: hidden; }
     .xd-number strong { display: block; font: 900 1.62rem/1.04 var(--font-display); }
     .xd-new { display: flex; min-height: 40px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 9px; font-weight: 700; }
     .xd-new .btn { gap: 9px; text-transform: none; }

@@ -1,3 +1,4 @@
+import { burst } from './prize-coins.js';
 import { showLevel } from './levels.js';
 // What a finished day of a daily game pays, under its result (Mystery Fighter, Rare Spawn). A signed-in player's games go to the server,
 // which plays them again and pays once for each day (lib/rewards.js). A guest sees what is waiting, worked out with the same rules, and
@@ -61,7 +62,8 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         $('[data-pay-xp]').textContent = `${count(xp)} XP`;
         const total = $('[data-pay-coins]');
         total.textContent = count(coins);
-        if (!fresh || still) return;
+        if (!fresh || still || document.hidden) return;
+        if (['rare', 'mystery'].includes(action) && coins) burst(root.querySelector('[data-total], [data-end-title]'), total);
         const items = [...list.children];
         for (const item of items) item.classList.add('wait');
         total.textContent = '0';
@@ -113,7 +115,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         }
         markSaved(games.map(({ day }) => day));
         player.economy = reward.economy;
-        showReward(reward, $('[data-pay-coins]'), { quiet: true });
+        showReward(reward, $('[data-pay-coins]'), { quiet: true, fly: !['rare', 'mystery'].includes(action) });
         if (!open) return;
         if (!reward.days?.length) return reward.economy[action].game ? settle(false) : hide();
         week.show(player);

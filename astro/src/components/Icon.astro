@@ -1,7 +1,9 @@
 ---
+import { PRIZE } from '../lib/prize.mjs';
 // One of the metal item icons (images/ui/icons/*.svg, from scripts/assets/build-ui-icons.py).
 // `defer`: no picture until a script copies data-src to src (the Menu's icons: scripts/site.js).
 const { name, size = 24, alt = '', class: className, lazy = false, defer = false } = Astro.props;
-const src = `/images/ui/icons/${name}.svg`;
+const art = name === 'fire' ? PRIZE.flame : name === 'coin' ? PRIZE.coin : null;
+const src = art ? (size < 48 ? art.small : art.full) : `/images/ui/icons/${name}.svg`;
 ---
 <img class={className} src={defer ? undefined : src} data-src={defer ? src : undefined} width={size} height={size} alt={alt} loading={lazy ? 'lazy' : 'eager'} decoding="async" draggable="false" />

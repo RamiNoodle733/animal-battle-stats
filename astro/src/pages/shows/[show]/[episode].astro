@@ -46,7 +46,7 @@ const jsonLd = [
                 <button class="player-facade" type="button" data-play aria-label={`Play ${show.name} episode ${episode.number}: ${episode.title}`}>
                     <img src={poster(episode.id)} srcset={posterSet(episode.id)} sizes="(max-width: 980px) 100vw, 760px" alt="" width="1280" height="720" fetchpriority="high" />
                     <span class="play-disc" set:html={PLAY_SVG} />
-                    <span class="player-label"><span>Episode {episode.number} · {clock(episode.seconds)}</span><span class="reward-tag" data-reward-tag><img src="/images/ui/icons/coin.svg" alt="" width="14" height="14" />+{WATCH_REWARD.coins}</span></span>
+                    <span class="player-label"><span>Episode {episode.number} · {clock(episode.seconds)}</span><span class="reward-tag" data-reward-tag><Icon name="coin" size={14} lazy />+{WATCH_REWARD.coins}</span></span>
                 </button>
                 <div class="up-next" data-up-next hidden>
                     {next ? (
@@ -79,7 +79,7 @@ const jsonLd = [
                 <p class="ep-hook">{episode.hook}</p>
                 <p class="ep-summary">{episode.summary}</p>
                 <p class="ep-status" data-watch-status>
-                    <img src="/images/ui/icons/coin.svg" alt="" width="22" height="22" />
+                    <Icon name="coin" size={22} lazy />
                     <span data-watch-text>Watch to the end: +{WATCH_REWARD.coins} BattlePoints and +{WATCH_REWARD.xp} XP, once.</span>
                 </p>
                 <div class="ep-nav">

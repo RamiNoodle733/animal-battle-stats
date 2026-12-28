@@ -1,6 +1,6 @@
 export function rankedName(row, html) {
     if (row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
-        return '<span style="color:var(--sign,var(--gold,#f6c660));font-size:16px">' + html + ' VIP #' + row.vipNumber + '</span>';
+        return '<span class="prize-name">' + html + ' VIP #' + row.vipNumber + '</span>';
     }
     return html;
 }
@@ -27,7 +27,7 @@ export function playerName(label, row) {
     const name = document.createElement('b');
     name.textContent = label || 'Player';
     if (row && row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
-        name.style.color = 'var(--sign,var(--gold,#f6c660))';
+        name.classList.add('prize-name');
         name.textContent += ' VIP #' + row.vipNumber;
     }
     return name;

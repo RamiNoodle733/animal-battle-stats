@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import WeekPlace from './WeekPlace.astro';
 // The animal bracket (/animal-bracket): 16 animals, you say who's stronger in all 15 fights, then they happen. scripts/animal-bracket.js runs
 // it and lib/bracket.mjs has the rules. The arena is the daily fights': same class names, and their styles come along with this import.
@@ -48,7 +49,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
                 <p class="xd-say" data-pay-part="say" role="status" hidden></p>
                 <div class="xd-sum" data-pay-part="sum" hidden>
                     <ol class="xd-adds" data-pay-lines></ol>
-                    <p class="xd-purse"><img src="/images/ui/icons/coin.svg" width="34" height="34" alt="" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
+                    <p class="xd-purse"><Icon name="coin" size={34} lazy /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
                 </div>
                 <p class="xd-level" data-pay-part="levels" hidden><b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
                 <div class="xd-join" data-pay-part="join" hidden>

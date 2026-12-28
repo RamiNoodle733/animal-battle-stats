@@ -1,3 +1,4 @@
+import { medal } from '../lib/prize.mjs';
 import { rankedName } from './player-link.js';
 import { person } from './person.js';
 // The leagues somebody is in (lib/leagues.js, lib/league.mjs), on Extreme Diff's start and score screens: one table for a
@@ -113,7 +114,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
     function rowHtml(row, table, which) {
         const you = row.id === table.you;
         const score = table.old ? null : scoreIn(row, which);
-        const place = `<i class="xl-place">${(!table.old && row.place[which]) || ''}</i>`;
+        const place = `<i class="xl-place">${medal((!table.old && row.place[which]) || '')}</i>`;
         const end = score === null ? `<em>${table.old ? '…' : say(you ? 'Your turn' : 'Not yet')}</em>` : `<strong>${score}</strong>`;
         if (row.guest) return `<li class="is-me"><span class="rv-row xl-new">${place}${faceButton()}${nameField()}${score === null ? '' : end}</span></li>`;
         const under = table.old ? '' : about(row, which);

@@ -488,9 +488,9 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .c-name b { overflow: hidden; font-size: 0.92rem; font-weight: 750; white-space: nowrap; text-overflow: ellipsis; color: #fff; }
     .c-name small { overflow: hidden; font-size: 0.7rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
     .c-name a:hover b { color: var(--gold-2); }
-    .db-table tbody tr[data-pos] .c-rank { color: transparent; background: url("/images/ui/medal-1.svg") center / 28px no-repeat; }
-    .db-table tbody tr[data-pos="2"] .c-rank { background-image: url("/images/ui/medal-2.svg"); }
-    .db-table tbody tr[data-pos="3"] .c-rank { background-image: url("/images/ui/medal-3.svg"); }
+    .db-table tbody tr[data-pos] .c-rank { color: transparent; background: var(--medal-1) center / 28px no-repeat; }
+    .db-table tbody tr[data-pos="2"] .c-rank { background-image: var(--medal-2); }
+    .db-table tbody tr[data-pos="3"] .c-rank { background-image: var(--medal-3); }
     /* Rank by: every ranking as a chip on one swipeable rail. */
     .db-rank { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
     .db-rank-k { flex: none; font-family: var(--font-display); font-size: 0.86rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); }

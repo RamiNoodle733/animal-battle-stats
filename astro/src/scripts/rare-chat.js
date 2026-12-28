@@ -1,3 +1,4 @@
+import { medal } from '../lib/prize.mjs';
 // Runs Rare Spawn for a stream (components/RareChat.astro). Every question belongs to the whole chat: an animal is whoever's says it first,
 // the rarest one is on the big card, and the next rarer one takes its place. The rules are in lib/rare-chat.mjs.
 // Answers come from Twitch's chat (twitch-chat.js), from phones (room-link.js), from the box on this page, or from another program that has
@@ -251,7 +252,7 @@ function over() {
     const rarest = [...match.claims].sort((a, b) => b.got.points - a.got.points || a.got.looks - b.got.looks)[0];
     tellRoom('over', { top: top.filter(({ name }) => room && name), people: everybody.length }, everybody.filter(({ person }) => person.startsWith(PHONE)).map(({ person, points, place: rank }) => [person.slice(PHONE.length), points, rank]));
     $('title').textContent = top.length ? does(top[0].name, 'win') : 'Nobody played this time';
-    $('best').innerHTML = top.map(({ name, points }, rank) => `<li style="--i:${rank}"><i>${rank + 1}</i><span>${esc(name)}</span><b>${points}</b></li>`).join('');
+    $('best').innerHTML = top.map(({ name, points }, rank) => `<li style="--i:${rank}"><i>${medal(rank + 1)}</i><span>${esc(name)}</span><b>${points}</b></li>`).join('');
     $('rarest').hidden = !rarest;
     if (rarest) {
         const { got, name } = rarest;

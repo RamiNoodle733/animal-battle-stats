@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 // "Follow ABS" buttons for every social account, each paying BattlePoints once
 // (scripts/shows.js claims it when a signed-in player uses the button).
 // compact: one row of icon buttons (bottom of the Shows hub on big screens).
@@ -20,7 +21,7 @@ const entries = Object.entries(PLATFORMS);
 ---
 {compact ? (
     <div class="follow-strip">
-        <span class="fs-label">{heading}<span class="reward-tag"><img src="/images/ui/icons/coin.svg" alt="" width="14" height="14" loading="lazy" />+{FOLLOW_REWARD.coins} each</span></span>
+        <span class="fs-label">{heading}<span class="reward-tag"><Icon name="coin" size={14} lazy />+{FOLLOW_REWARD.coins} each</span></span>
         <div class="fs-row">
             {entries.map(([key, platform]) => (
                 <a class={`pf pf-${key} pf-icon-only`} href={platform.url} target="_blank" rel="noopener me" data-follow={key} title={`${platform.verb} on ${platform.label}`} aria-label={`${platform.verb} on ${platform.label}`}>
@@ -34,7 +35,7 @@ const entries = Object.entries(PLATFORMS);
     <div class="follow-block">
         <div class="sw-head">
             <h2 class="sw-h2"><img src="/images/ui/icons/friends.svg" alt="" width="30" height="30" loading="lazy" />{heading}</h2>
-            <span class="reward-tag"><img src="/images/ui/icons/coin.svg" alt="" width="14" height="14" loading="lazy" />+{FOLLOW_REWARD.coins} BattlePoints each</span>
+            <span class="reward-tag"><Icon name="coin" size={14} lazy />+{FOLLOW_REWARD.coins} BattlePoints each</span>
         </div>
         <div class="platforms">
             {entries.map(([key, platform]) => (

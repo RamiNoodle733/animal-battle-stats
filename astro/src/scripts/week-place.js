@@ -1,3 +1,4 @@
+import { medal } from '../lib/prize.mjs';
 import { EXTRA, FINISH } from '../../../lib/extreme-pay.mjs';
 import { THREE } from '../lib/daily-three.mjs';
 import { dayNumber, keptRounds } from '../lib/extreme-diff-day.mjs';
@@ -41,14 +42,15 @@ export function makeWeek(root, signedIn) {
     const box = root.querySelector('[data-week-place]');
     const back = () => root.dataset.resume || location.pathname + location.search;
     const again = root.matches('[data-extreme]') && root.querySelector('[data-again]');
-    let request, timer, seen, sent;
+    let request, timer, seen, sent, ending;
     function hide() {
         clearTimeout(timer);
         request?.abort();
         seen?.disconnect();
         if (box) box.hidden = true;
     }
-    function wait() {
+    function wait(round) {
+        ending = round;
         hide();
         if (!box || !began(Date.now())) return;
         request = new AbortController();
@@ -91,7 +93,7 @@ export function makeWeek(root, signedIn) {
             const drawn = person(row, 'week', '');
             const name = row.you ? `<b>${esc(say('You'))}</b>` : drawn.name;
             const level = row.you && !user ? levelOf(place.xp) : Number(row.level) || 1;
-            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b>${drawn.avatar}${rankedName(row, name)}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
+            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${medal(row.rank, count(row.rank))}</b>${drawn.avatar}${rankedName(row, name)}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
                 (row.you ? `<div class="wp-hint">${esc(hint(place))}</div><div class="wp-actions">${take}${button}</div>` : '') + '</li>';
         }).join('');
         const slots = list.querySelectorAll('.wp-line > span:first-of-type');
@@ -106,6 +108,7 @@ export function makeWeek(root, signedIn) {
             location.assign(next.href);
         });
         box.setAttribute('aria-busy', 'false');
+        ending?.rows(list);
         answerEarly(box);
         if ('IntersectionObserver' in window) {
             seen = new IntersectionObserver(([entry], observer) => {

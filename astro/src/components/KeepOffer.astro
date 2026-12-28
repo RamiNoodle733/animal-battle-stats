@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 // What a guest's picks have earned so far, and the way to keep it: once a visit (scripts/keep-picks.js). On Versus and at the end of
 // a tournament. `next`: the words of the way on, where there is one.
 import GoogleMark from './GoogleMark.astro';
@@ -9,7 +10,7 @@ const { next = null } = Astro.props;
 const { coins, xp, cap } = economy.ACTIONS.matchup_call;
 ---
 <div class:list={['keep', next && 'has-next']} data-keep data-pay={JSON.stringify({ coins, xp, cap })} hidden>
-    <p class="keep-sum" tabindex="-1" data-keep-sum><img src="/images/ui/icons/coin.svg" alt="" width="24" height="24" /><span><b data-keep-coins></b> BattlePoints</span><span><b data-keep-xp></b> XP</span><span data-keep-some><b data-keep-cards></b> <i data-keep-card></i></span></p>
+    <p class="keep-sum" tabindex="-1" data-keep-sum><Icon name="coin" size={24} lazy /><span><b data-keep-coins></b> BattlePoints</span><span><b data-keep-xp></b> XP</span><span data-keep-some><b data-keep-cards></b> <i data-keep-card></i></span></p>
     <div data-keep-part="join" hidden>
         <p data-keep-why></p>
         <div class="keep-ways">

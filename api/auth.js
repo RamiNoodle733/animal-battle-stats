@@ -346,13 +346,13 @@ module.exports = async function handler(req, res) {
 
     const settings = req.query?.action === 'vip' && vip.vipSettings();
     const publicMutationActions = new Set([
-        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap', 'next-guess', 'report'
+        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'own-round', 'beat-count', 'google-tap', 'next-guess', 'report'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
         allowUnauthenticated: publicMutationActions.has(req.query?.action) || (Boolean(settings) && !req.query.take && !req.query.calendar),
         // A guest who finished today's fights is only counted from our own pages, and only they sign anybody in with one tap.
-        requireAllowedOrigin: ['world', 'league', 'beat-count', 'google-tap', 'next-guess'].includes(req.query?.action)
+        requireAllowedOrigin: ['world', 'league', 'own-round', 'beat-count', 'google-tap', 'next-guess'].includes(req.query?.action)
     })) return;
 
     const action = req.query.action;
@@ -616,11 +616,12 @@ module.exports = async function handler(req, res) {
                 }
                 return await handleWorld(req, res);
 
+            case 'own-round':
             case 'league':
                 if (req.method !== 'POST') {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
-                return await handleLeague(req, res);
+                return await handleLeague(req, res, action === 'own-round' ? require('../lib/own-round') : leagues);
 
             case 'rivals':
                 if (req.method !== 'GET' && req.method !== 'POST') {
@@ -1809,15 +1810,15 @@ async function handleWorld(req, res) {
 
 // The tables of friends who play Extreme Diff together, with an account or without one (lib/leagues.js). `why` is what the
 // page has its own words for.
-async function handleLeague(req, res) {
+async function handleLeague(req, res, game) {
     res.setHeader('Cache-Control', 'private, no-store');
     const { do: what = 'see', ...sent } = req.body || {};
-    if (!Object.hasOwn(leagues.ACTIONS, what)) return res.status(400).json({ success: false, error: 'Unknown action.' });
+    if (!Object.hasOwn(game.ACTIONS, what)) return res.status(400).json({ success: false, error: 'Unknown action.' });
     try {
-        const data = await leagues.ACTIONS[what]({ ...sent, userId: getAuthenticatedUserFromRequest(req)?.id, address: clientAddress(req) });
+        const data = await game.ACTIONS[what]({ ...sent, userId: getAuthenticatedUserFromRequest(req)?.id, address: clientAddress(req) });
         return res.status(200).json({ success: true, data });
     } catch (error) {
-        if (error instanceof leagues.LeagueError) return res.status(error.status).json({ success: false, error: error.message, why: error.why });
+        if (error instanceof leagues.LeagueError || (game.ErrorType && error instanceof game.ErrorType)) return res.status(error.status).json({ success: false, error: error.message, why: error.why });
         throw error;
     }
 }

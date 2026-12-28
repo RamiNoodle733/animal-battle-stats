@@ -61,6 +61,7 @@ const RUNTIME_FILES = [
     'astro/src/lib/nfl.mjs',
     // The tables of friends who play Extreme Diff together (lib/leagues.js).
     'astro/src/lib/league.mjs',
+    'astro/src/lib/own-round.mjs',
     // And for the animals somebody could beat (lib/beat.js).
     'astro/src/lib/beat.mjs',
     'astro/src/scripts/fighter.js',

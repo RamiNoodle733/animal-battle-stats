@@ -38,7 +38,7 @@ const zlib = require('node:zlib');
 const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 const { clipPreview } = require('./clip-preview');
-const { leagueOf, linkPreview, pageFor, pictureOf } = require('./player-links');
+const { roundOf, leagueOf, linkPreview, pageFor, pictureOf } = require('./player-links');
 const { dayNumber } = require('../astro/src/lib/extreme-diff-day.mjs');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -523,14 +523,22 @@ async function servePlayer(req, res, pathname) {
 // Today's table of a league. A friend may finish any minute, so it is drawn again soon.
 async function serveLeague(req, res, pathname) {
     res.setHeader('Cache-Control', 'no-store');
-    const code = matchupRoster() && leagueOf(pathname);
+    const own = roundOf(pathname);
+    const code = matchupRoster() && (own || leagueOf(pathname));
     if (!code) return res.writeHead(404).end();
     const draw = async () => {
         await require('../lib/mongodb').connectToDatabase();
+        if (own) {
+            const round = await require('../lib/own-round').preview(code).catch(error => {
+                if (error.status !== 404) throw error;
+                return null;
+            });
+            return round && require('./round-card').drawRound(STATIC_DIR, round, roster.get(round.first));
+        }
         const league = await require('../lib/leagues').table(code);
         return league && require('./league-card').drawLeague(STATIC_DIR, league, (slug) => roster.get(slug));
     };
-    return sendPicture(req, res, `league/${code}`, draw, { lasts: 60, cacheControl: 'public, max-age=60' });
+    return sendPicture(req, res, `${own ? 'round' : 'league'}/${code}`, draw, { lasts: 60, cacheControl: 'public, max-age=60' });
 }
 
 function serveFile(req, res, found, status = 200) {
@@ -717,7 +725,7 @@ async function handle(req, res) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return servePlayer(req, res, pathname);
     }
-    if (pathname.startsWith('/league-card/')) {
+    if (pathname.startsWith('/league-card/') || pathname.startsWith('/round-card/')) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return serveLeague(req, res, pathname);
     }

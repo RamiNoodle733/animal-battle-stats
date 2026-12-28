@@ -11,7 +11,7 @@ const mongoose = require('mongoose');
 const User = require('../lib/models/User');
 const { signToken } = require('../lib/auth');
 
-const MODELS = ['User', 'SundayMail', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'TonRun', 'LeagueMember', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity', 'Notice'];
+const MODELS = ['User', 'SundayMail', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'TonRun', 'LeagueMember', 'OwnRound', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity', 'Notice'];
 
 function response() {
     return {
@@ -69,6 +69,9 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.equal(String(deleted('Vote')[0].votedBy), String(userId));
         for (const name of ['MatchupVoteBallot', 'SundayMail', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'TournamentSubmission']) assert.equal(String(deleted(name)[0].userId), String(userId), name);
         assert.equal(String(deleted('LeagueMember')[0].user), String(userId), 'their places in leagues');
+        const rounds = calls.filter(([model, op]) => model === 'OwnRound' && op === 'updateMany');
+        assert.equal(String(rounds[0][2]['players.user']), String(userId));
+        assert.equal(String(rounds[1][2].user), String(userId));
         assert.deepEqual(deleted('GameRound'), [{ u: userId }]);
         assert.deepEqual(deleted('ExtremeRound'), [{ u: userId }]);
         assert.deepEqual(deleted('TonRun'), [{ u: userId }]);

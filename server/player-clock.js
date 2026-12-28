@@ -14,26 +14,31 @@ function playerClock(headers) {
 
 // Keep an account's furthest date across devices. $max also serializes
 // concurrent first requests from two clocks. Never change activity timestamps.
+// Without a clock (an old page, a sign-in callback) UTC may be a day ahead of the
+// player: such a request reads the furthest date and never moves it.
 async function accountDay(req, file) {
     if (!['auth.js', 'votes.js', 'battles.js', 'chat.js', 'community.js', 'rankings.js', 'comments.js'].includes(file)
         || req.method === 'OPTIONS'
-        || file === 'auth.js' && /^(providers|logout|unsubscribe|verify-email|[a-z]+-(start|callback))$/.test(req.query.action)
+        || file === 'auth.js' && /^(providers|logout|unsubscribe|[a-z]+-start)$/.test(req.query.action)
         || file === 'rankings.js' && req.method === 'POST' && req.query.action === 'fight'
         || file === 'community.js' && req.query.action !== 'ton') return;
     const actor = require('../lib/auth').getAuthUser(req);
     if (!actor) return;
     await require('../lib/mongodb').connectToDatabase();
-    const user = await require('../lib/models/User').findOneAndUpdate({ _id: actor.id },
-        { $max: { gameDay: dayNumber() } }, { new: true, timestamps: false })
+    const User = require('../lib/models/User');
+    const sent = req.headers['x-clock'];
+    const user = await (sent !== undefined && String(offsetOf(sent)) === sent
+        ? User.findOneAndUpdate({ _id: actor.id }, { $max: { gameDay: dayNumber() } }, { new: true, timestamps: false })
+        : User.findById(actor.id))
         .select('gameDay starts.day economy.today.day createdAt signupDay').lean();
     // Redirects from sign-in providers lack custom headers. Pin the signup
     // date on the first clocked request back from the player's browser.
     if (user && user.signupDay == null && req.headers['x-clock'] !== undefined &&
         +user.createdAt >= require('../lib/allowance.mjs').LOCAL_TRIALS) {
-        await require('../lib/models/User').updateOne({ _id: actor.id, signupDay: null },
+        await User.updateOne({ _id: actor.id, signupDay: null },
             { $set: { signupDay: calendarDay(+user.createdAt) } }, { timestamps: false });
     }
-    if (user) clocks.getStore().floor = Math.max(user.gameDay, user.starts?.day ?? -Infinity,
+    if (user) clocks.getStore().floor = Math.max(user.gameDay ?? -Infinity, user.starts?.day ?? -Infinity,
         (user.economy?.today?.day ?? -Infinity) - FIRST_DAY);
 }
 

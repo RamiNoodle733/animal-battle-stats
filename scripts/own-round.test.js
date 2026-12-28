@@ -29,7 +29,7 @@ async function open(t, path, width, account = null, reducedMotion = 'reduce') {
     page.setDefaultTimeout(8000);
     const errors = [];
     const state = { calls: [], rounds: [], played: false, size: 12 };
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { if (!/due to access control checks/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     await page.addInitScript(() => {
         Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });

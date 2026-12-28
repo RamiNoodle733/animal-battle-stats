@@ -170,7 +170,7 @@ function paintConnect(state, user) {
 
 // Linked: your trainer in one line (reading it also brings your game progress over).
 async function paintTrainerLine() {
-    const headers = { Accept: 'application/json' };
+    const headers = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
     if (window.ABS_TOKEN) headers.Authorization = `Bearer ${window.ABS_TOKEN}`;
     const body = await fetch('/api/auth?action=roblox-player', { credentials: 'same-origin', headers }).then((response) => (response.ok ? response.json() : null)).catch(() => null);
     const snap = body?.data?.game?.snapshot;

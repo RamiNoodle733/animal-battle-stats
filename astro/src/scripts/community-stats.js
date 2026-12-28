@@ -46,7 +46,7 @@ function pageName(path) {
 }
 
 function headers() {
-    const result = { Accept: 'application/json' };
+    const result = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
     if (window.ABS_TOKEN) result.Authorization = `Bearer ${window.ABS_TOKEN}`;
     return result;
 }

@@ -53,6 +53,7 @@ function drawMore() {
     if (!run?.over) return;
     const label = $('[data-more] small');
     const allowance = extras.draw(false, back);
+    $('[data-until]').hidden = extras.atDoors();
     const reward = extras.position() < EXTRA.most && !extras.blocked() ? '+' + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP' : '';
     label.textContent = [reward, allowance].filter(Boolean).join(' · ');
     label.hidden = !label.textContent;
@@ -62,7 +63,7 @@ function showLimit() {
     $('[data-playing]').hidden = true;
     $('[data-screen="limit"]').hidden = false;
     extras.draw(false, back, true);
-    timer = setInterval(() => { if (today !== nowDay()) location.reload(); }, 30000);
+    if (!extras.atDoors()) timer = setInterval(() => { if (today !== nowDay()) location.reload(); }, 30000);
 }
 const name = slug => called(land, slug);
 const photo = slug => '<img src="' + esc(animals.get(slug).i) + '" alt="">';
@@ -198,6 +199,7 @@ function finish(fight, fresh) {
     drawMore();
     end.querySelector('h2').focus({ preventScroll: true });
     const tick = () => {
+        if (extras.atDoors()) return;
         if (today !== nowDay() && extras.back()) return location.reload();
         const next = $('[data-until]');
         if (today !== nowDay() || !daily) next.innerHTML = '<a href="/one-ton">Today’s run</a> · Next run in ' + untilNext(Date.now());
@@ -278,7 +280,10 @@ async function standings(fresh = false) {
                         if (!user) return location.reload();
                         await standings();
                     });
-                } catch { location.assign('/signup?returnTo=%2Fone-ton'); }
+                } catch {
+                    button.disabled = false; // Back brings this page as it was
+                    location.assign('/signup?returnTo=%2Fone-ton');
+                }
             };
         }
     } catch {
@@ -351,9 +356,9 @@ auth.then(who => {
     }
 });
 addEventListener('pageshow', event => {
-    if (!event.persisted) return;
+    if (!event.persisted || (extras.atDoors() && today !== nowDay())) return;
     if (today !== nowDay() || previous()?.picks?.length > run?.picks.length) return location.reload();
-    if (run?.over) extras.refresh();
+    if (run?.over || extras.atDoors()) extras.refresh();
 });
 addEventListener('hashchange', () => location.reload());
 addEventListener('storage', event => {
@@ -363,9 +368,9 @@ addEventListener('storage', event => {
     if (row?.finished || row?.picks?.length > run.picks.length) location.reload();
 });
 document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
+    if (document.hidden || (extras.atDoors() && today !== nowDay())) return;
     if (today !== nowDay() && (!run?.picks.length || run.over)) return location.reload();
-    if (run?.over) extras.refresh();
+    if (run?.over || extras.atDoors()) extras.refresh();
 });
 loadAnimalIndex().then(all => {
     if (!all.length) {

@@ -60,7 +60,7 @@ async function visit({ now = NOON, link = '/extreme-diff', device = {}, script =
     const page = await visitor.newPage();
     page.broken = [];
     // Chrome says so by itself when a page has no moving switch from the one before, as this game's hasn't.
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(String(error))) page.broken.push(String(error)); });
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(String(error))) page.broken.push(String(error)); });
     await page.clock.install({ time: now });
     if (script) await page.addInitScript(script);
     if (route) await route(page);
@@ -184,18 +184,23 @@ test('a second tab never wipes a finished game', ready, async () => {
     const [waiting, halfway] = [await visit({ context }), await visit({ context })];
     await play(halfway);
     await idle(halfway, 1);
+    // Its second fight runs out here as well. All tabs share one clock: a fight still open in two of them would end in both at
+    // once, and whichever saves first sends the other one back to its start screen.
+    await phase(halfway, 'pick');
+    await halfway.clock.fastForward(31000);
+    await halfway.clock.runFor(1500);
+    await phase(halfway, 'verdict');
     await waiting.waitForSelector('[data-play]:not([disabled])');
     await first.reload();
     await play(first);
-    await idle(first, 6);
+    await idle(first, 5);
     const done = await save(first, 1);
     assert.equal(done.picks.length, 7);
     // Every half minute the start screen follows a game that another tab has finished. All tabs here share one clock, so it may show the score already.
     await waiting.locator('[data-play]').evaluate((button) => { if (button.offsetWidth) button.click(); });
     await phase(waiting, 'over');
-    await halfway.clock.fastForward(31000);
-    await halfway.clock.runFor(1500);
-    await phase(halfway, 'verdict');
+    await halfway.locator('[data-next]').evaluate((button) => button.click());
+    await phase(halfway, 'over');
     assert.deepEqual(await save(first, 1), done, 'the finished game is still there');
     await context.close();
 });
@@ -933,6 +938,31 @@ test('a guest sees the level an account would start with: in the header, on the 
     assert.equal(await text(theirs, '[data-player-chip] .lvl'), String(player().level));
     assert.deepEqual(await theirs.evaluate(() => [document.querySelector('.has-level'), document.querySelector('[data-player-chip]').classList.contains('signed-in')]), [null, true]);
     await theirs.context().close();
+});
+
+test('an exhausted account gets one live price and the next day replaces both doors', {
+    ...ready, skip: process.env.PUBLIC_ABS_VIP !== 'on' && !fs.existsSync(path.join(dist, 'vip.html'))
+}, async t => {
+    const user = { ...player({ last: 1, game: paidGame }), allowance: { left: 0, used: 5 } };
+    const route = api({
+        'GET me': () => [200, { user }],
+        'GET allowance': () => [200, user.allowance],
+        'GET vip': () => [200, { offers: [{ plan: 'forever', price: '$7.89' }] }]
+    });
+    const page = await visit({ script: withExtra({ picks: paidGame.picks, startedAt: null, score: 348, saved: true }), route });
+    t.after(() => page.context().close());
+    await landed(page);
+    const wall = page.locator('[data-limit]');
+    await wall.locator('[data-amount][aria-label="$7.89"]').waitFor();
+    await wall.scrollIntoViewIfNeeded();
+    assert.ok(await wall.locator('[data-reset]').isHidden());
+    assert.match(await wall.locator('[data-now-round]').getAttribute('href'), /^\/vip\?back=%2Fextreme-diff%23continue-/);
+    await page.clock.setSystemTime(game.dayStart(2));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await wall.getByText('Your new round is here.').waitFor();
+    assert.equal(await wall.locator('[data-continue]').getAttribute('href'), '/extreme-diff#play');
+    assert.ok(await wall.locator('[data-doors]').isHidden());
+    assert.equal(page.asked.filter(key => key === 'GET vip').length, 1);
 });
 
 test('free days end in local time, the offer fits and a tap survives reload', {

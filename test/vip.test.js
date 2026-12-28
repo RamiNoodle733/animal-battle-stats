@@ -126,7 +126,11 @@ test('configuration, signed raw bytes, timestamp, early sale 100 and regular sal
     assert.equal(vip.readEvent(body, header, settings.secret, now).type, 'event');
     assert.equal(vip.readEvent(Buffer.from('{}'), header, settings.secret, now), null);
     assert.equal(vip.readEvent(body, header, settings.secret, now + 301000), null);
-    assert.deepEqual(vip.offersAt(settings, 99).map((o) => o.left), [undefined, 1, 1]);
+    const early = vip.offersAt(settings, 99);
+    assert.deepEqual(early.map(o => o.left), [undefined, 1, 1]);
+    assert.deepEqual(early.map(o => o.first), [undefined, 100, 100]);
+    assert.deepEqual(early.map(o => o.later), [undefined, 'later', 'groupLater']);
+    assert.ok(vip.offersAt(settings, 100).every(o => !('left' in o || 'first' in o || 'later' in o)));
     assert.deepEqual(vip.offersAt(settings, 100).map((o) => o.price), ['month', 'later', 'groupLater']);
     assert.equal(vip.checkout(settings, 100, player, 'forever', true), null);
     assert.equal(vip.checkout(settings, 1, player, 'unknown', true), null);
@@ -269,8 +273,8 @@ test('a group has exactly one remaining place when two accounts try to take it',
 test('trial link uses the local day, shop price, visible impressions and per-account dismissal', async () => {
     const { say, tongue } = require('../astro/src/lib/tongue.mjs');
     const { DAY } = require('../lib/game-day.mjs');
-    const source = fs.readFileSync('astro/src/scripts/trial-end.js', 'utf8')
-        .replace(/^import .+$/gm, '').replace('export function', 'function');
+    const source = ['forever-price', 'trial-end'].map(name => fs.readFileSync('astro/src/scripts/' + name + '.js', 'utf8')).join('\n')
+        .replace(/^import .+$/gm, '').replaceAll('export function', 'function');
     const events = [], storage = new Map();
     let seen, line, tapped, dismissed = 0, requests = 0;
     const show = require('node:vm').runInNewContext(source + '\nshowTrial', {
@@ -304,13 +308,13 @@ test('trial link uses the local day, shop price, visible impressions and per-acc
     const later = draw('a', ends - 3600000);
     assert.equal(line.text.replace(/\s/g, ' '), 'Last day without a limit. From 8:24 PM the daily round and 5 extra rounds a day stay free. ');
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(line.link.textContent, 'No limit forever');
+    assert.equal(line.link.textContent, 'No limit forever for test price');
     tapped();
     later();
     draw('a', ends, ACCOUNT);
     assert.equal(line, null);
     assert.equal(dismissed, 2);
-    assert.equal(requests, 2);
+    assert.equal(requests, 1);
     assert.deepEqual(events, ['trial_seen', 'trial_tap']);
     draw('b', ends, 4);
     assert.equal(line.text, 'Your 3 days are over. The daily round and 5 extra rounds a day stay free. 4 left today. ');
@@ -399,10 +403,13 @@ test('the daily button stays free, the limit replaces the extra button and retur
         assert.deepEqual(member.loads, []);
         assert.equal(member.get('[data-limit]').hidden, flag === 'off');
         assert.equal(member.get('[data-continue]').href, flag === 'on' ? '/vip?back=' + encodeURIComponent(back) : undefined);
+        assert.equal(member.card.atDoors(), flag === 'on');
+        assert.equal(member.get('[data-limit-guest]').hidden, flag === 'on' ? true : undefined);
         const recent = await mount(flag, { allowance: { left: 0, ends: now, now } });
         recent.card.draw(false, back);
-        assert.equal(recent.get('[data-limit-text]').textContent, flag === 'on' ? 'Your 3 days are over. That was your last free round today.' : undefined);
-        assert.equal(member.get('[data-limit-text]').textContent, flag === 'on' ? 'That was your last free round today.' : undefined);
+        assert.equal(recent.card.atDoors(), flag === 'on');
+        member.card.draw(true, back);
+        assert.equal(member.card.atDoors(), false);
         const trial = await mount(flag, { allowance: { left: null, days: TRIAL_DAYS } });
         assert.equal(trial.card.draw(false, back), flag === 'on' ? 'No limit for 2 more days' : '');
     }

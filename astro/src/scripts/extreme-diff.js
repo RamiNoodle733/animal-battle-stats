@@ -9,7 +9,7 @@ import facing from '../../../data/art-facing.json';
 import { ROUNDS, SECONDS, LABELS, NOBODY, dayNumber, deal, dealExtra, EXTRAS, secretOn, warmUp, canFight, fight, blows, closest, leftOut, answers, totalOf } from '../lib/extreme-diff.mjs';
 import { whom } from '../lib/extreme-diff.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
-import { say, tongue, named, heavy, until } from '../lib/tongue.mjs';
+import { say, tongue, named, heavy } from '../lib/tongue.mjs';
 import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { EXTRA, packGrades } from '../../../lib/extreme-pay.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
@@ -619,14 +619,7 @@ function countdown() {
     const run = dayRun();
     const counted = account ? (run.counted ?? Boolean(run.game)) : run.played;
     if (root.dataset.phase !== 'guess') remind?.(((counted && finishedOn(today)) || Boolean(root.dataset.resume)) && !newDay());
-    if (newDay()) {
-        if (!node.querySelector('a')) node.innerHTML = `<a class="btn btn-gold" href="${esc(location.pathname)}">${say('New fights are ready')}</a>`;
-        return;
-    }
-    const days = finish && counted && finishedOn(today) ? run.streak : 0;
-    const soon = say('New fights in {time}', { time: until(Date.now()) }).replace(/\.$/, ''); // "0 Min." has one already
-    const bonus = days > 1 ? say('{n} days in a row adds {bp} BP', { n: days, bp: finish.bonusFor(days) }) : say('{n} days in a row', { n: days });
-    node.textContent = soon + (days ? `${tongue() === 'ja' ? '。' : '. '}${bonus}` : '');
+    if (!extras.atDoors()) finish?.drawCountdown(node, newDay(), counted && finishedOn(today) ? run.streak : 0);
 }
 
 // Yesterday's seven, with the animal that came closest in each. Today's are never shown.
@@ -1021,7 +1014,10 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
 function checkDay() {
     if (document.hidden || !roster.length) return;
     if (root.dataset.phase === 'guess') return opponent.countdown();
-    if (['over', 'limit'].includes(root.dataset.phase) && newDay() && root.dataset.resume) return freshPage();
+    if (['over', 'limit'].includes(root.dataset.phase) && newDay() && root.dataset.resume) {
+        if (!extras.atDoors()) freshPage();
+        return;
+    }
     if (root.dataset.phase === 'over') countdown();
     if (root.dataset.phase === 'pick' && !game.practice && passed(savedGame(today))) return restart();
     if (root.dataset.phase !== 'intro') return;
@@ -1030,7 +1026,11 @@ function checkDay() {
 }
 document.addEventListener('visibilitychange', () => {
     checkDay();
-    if (!document.hidden && root.dataset.phase === 'over') extras.refresh();
+    if (!document.hidden && (root.dataset.phase === 'over' || extras.atDoors())) extras.refresh();
 });
-window.addEventListener('pageshow', ({ persisted }) => { if (persisted) checkDay(); });
+window.addEventListener('pageshow', ({ persisted }) => {
+    if (!persisted) return;
+    checkDay();
+    if (extras.atDoors()) extras.refresh();
+});
 setInterval(checkDay, 30000);

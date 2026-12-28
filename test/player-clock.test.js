@@ -201,3 +201,33 @@ test('the cutover keeps every minute offset from Honolulu to Auckland and the or
     assert.equal(weekOf(weekEnd(1)), 2);
     assert.deepEqual([5, 6, 12, 13].map(weekOfDay), [0, 1, 1, 2]);
 });
+
+test('every page says its clock where an account day can move', () => {
+    const fs = require('node:fs');
+    // Public counters and lists that never touch an account's day.
+    const free = /action=(providers|week|ping|roblox|globe|fight)\b(?!-)/;
+    for (const name of fs.readdirSync('astro/src/scripts').filter(file => file.endsWith('.js'))) {
+        const code = fs.readFileSync('astro/src/scripts/' + name, 'utf8');
+        const calls = code.match(/fetch\(\s*['"`]\/api\/(auth|votes|battles|chat|community|rankings|comments)\b[^'"`]*/g) || [];
+        if (calls.some(call => !free.test(call))) assert.match(code, /'X-Clock'/, name);
+    }
+});
+
+test('a request without a clock reads the account day and never moves it', async t => {
+    const { accountDay } = require('../server/player-clock');
+    t.mock.method(Date, 'now', () => Date.parse('2026-12-30T01:00Z')); // 7 PM in Chicago, tomorrow in UTC
+    t.mock.method(require('../lib/auth'), 'getAuthUser', () => ({ id: 'one' }));
+    t.mock.method(require('../lib/mongodb'), 'connectToDatabase', async () => {});
+    const User = require('../lib/models/User');
+    const account = { gameDay: 7, createdAt: new Date(0) };
+    const reply = () => ({ select: () => ({ lean: async () => ({ ...account }) }) });
+    t.mock.method(User, 'findById', reply);
+    t.mock.method(User, 'findOneAndUpdate', (query, { $max }) => { account.gameDay = Math.max(account.gameDay, $max.gameDay); return reply(); });
+    const ask = headers => withClock(headers, async () => { await accountDay({ headers, query: { action: 'me' } }, 'auth.js'); return dayNumber(); });
+    await ask({});
+    assert.equal(account.gameDay, 7);
+    assert.equal(await ask({ 'x-clock': '360', 'x-zone': 'America/Chicago' }), 7);
+    assert.equal(await ask({ 'x-clock': '-780', 'x-zone': 'Pacific/Auckland' }), 8);
+    assert.equal(account.gameDay, 8);
+    assert.equal(await ask({ 'x-clock': '360', 'x-zone': 'America/Chicago' }), 8, 'the furthest day stays');
+});

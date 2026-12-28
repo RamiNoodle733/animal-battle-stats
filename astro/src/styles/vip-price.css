@@ -1,0 +1,4 @@
+/* price: big dollars, small cents */
+.price { display: inline-flex; align-items: flex-start; font: 900 3.1rem/.86 var(--font-display); letter-spacing: -.01em; font-variant-numeric: lining-nums; white-space: nowrap; }
+.price i { font-style: normal; font-size: .46em; line-height: 1; margin: .08em .08em 0 0; }
+.price i:last-child { margin: .08em 0 0 .08em; }

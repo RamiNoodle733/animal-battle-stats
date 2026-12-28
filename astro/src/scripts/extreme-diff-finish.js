@@ -1,7 +1,8 @@
 // Score, payment, reminders and the next opponent share one on-demand entry.
 // Returning players also use this to restore a score or reveal a saved guess.
 export { afterRound } from './after-round.js';
-export { makePay, bonusFor } from './extreme-diff-pay.js';
+import { bonusFor } from './extreme-diff-pay.js';
+export { makePay } from './extreme-diff-pay.js';
 export { showRoundRecord } from './round-record.js';
 export { makeNext } from './next-opponent.js';
 export { drawThree } from './daily-three.js';
@@ -11,7 +12,7 @@ import { MAX_SCORE, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
 import { keptRounds } from '../lib/extreme-diff-day.mjs';
 import { EXTRA } from '../../../lib/extreme-pay.mjs';
 import { escapeHtml as esc } from './site.js';
-import { say } from '../lib/tongue.mjs';
+import { say, tongue, until } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 import { insideApp } from '../lib/in-app.mjs';
 import { makeReminder as makeBell } from './extreme-diff-remind.js';
@@ -30,7 +31,7 @@ export function makeReminder({ home, ...options }) {
     box.dataset.homeReady = '';
     let declined = false, busy = false, added = false, visible = false;
     const eligible = () => !declined && !standalone.matches
-        && box.matches('[data-phase="over"] .xd-result:not(.extra) > [data-remind]');
+        && box.matches('[data-phase="over"] .xd-result:not(.extra) > [data-remind], [data-wait] > [data-remind]');
     let seen = new IntersectionObserver(entries => {
         if (document.hidden || button.hidden) return seen?.disconnect();
         if (!seen || !entries.some(entry => entry.intersectionRatio >= .5)) return;
@@ -107,6 +108,16 @@ export function showRank($, results) {
 export function extraLine(score, account) {
     const top = Math.max(keptRounds().top, account?.extra?.top || 0);
     return !top ? say('Extra round') : score > top ? say('Your best extra round yet') : say('Extra round. Your best: {n}', { n: top });
+}
+
+export function drawCountdown(node, newDay, days) {
+    if (newDay) {
+        if (!node.querySelector('a')) node.innerHTML = `<a class="btn btn-gold" href="${esc(location.pathname)}">${say('New fights are ready')}</a>`;
+        return;
+    }
+    const soon = say('New fights in {time}', { time: until(Date.now()) }).replace(/\.$/, ''); // "0 Min." has one already
+    const bonus = days > 1 ? say('{n} days in a row adds {bp} BP', { n: days, bp: bonusFor(days) }) : say('{n} days in a row', { n: days });
+    node.textContent = soon + (days ? `${tongue() === 'ja' ? '。' : '. '}${bonus}` : '');
 }
 
 export function drawAgain($, game, todays, extras, back, pay) {

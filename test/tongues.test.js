@@ -97,7 +97,8 @@ test('the seven fights of the day: every line in every language, and jokes for e
     const wanted = new Set();
     for (const line of linesIn(read('astro', 'src', 'lib', 'record-line.mjs'))) wanted.add(line);
     for (const file of ['scripts/extreme-diff.js', 'scripts/extreme-diff-finish.js', 'scripts/extra-rounds.js', 'scripts/past-days.js', 'scripts/next-opponent.js', 'scripts/week-place.js', 'lib/week-standing.mjs', 'scripts/next-reveal.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-remind.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'scripts/extreme-diff-league.js', 'lib/league.mjs', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
-    for (const line of linesIn(read('astro', 'src', 'scripts', 'trial-end.js'))) wanted.add(line);
+    for (const file of ['trial-end.js', 'round-wall.js']) for (const line of linesIn(read('astro', 'src', 'scripts', file))) wanted.add(line);
+    for (const line of ['hours', 'min', 'sec', 'for a free round', 'You were cooking.', 'Don’t stop now.']) wanted.add(line);
     for (const line of linesIn(read('astro', 'src', 'scripts', 'rivals.js').replaceAll('inWords(', 'say('))) wanted.add(line);
     const { rankOf } = await import('../astro/src/lib/extreme-diff.mjs');
     for (const [score, grade] of [[0, 'none'], [0, 'loss'], [0, 'no'], [650, 'extreme'], [550, 'extreme'], [450, 'high'], [350, 'mid'], [100, 'mid']]) wanted.add(rankOf(score, Array(7).fill(grade)).title);

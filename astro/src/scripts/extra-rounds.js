@@ -12,7 +12,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     const card = $('[data-limit]');
     const again = $('[data-again]');
     let player, remaining, last, waiting, wall, position = 0;
-    let notice, muted, received;
+    let notice, muted, received, doors;
     function update(value) {
         remaining = value;
         if (import.meta.env.PUBLIC_ABS_VIP === 'on' && value.ends) received = performance.now();
@@ -51,6 +51,12 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             notice.close?.();
             notice = null;
         }
+        if (import.meta.env.PUBLIC_ABS_VIP === 'on' && doors) {
+            if (stopped && player && doors.back === back && doors.force === force) return '';
+            doors.closed = true;
+            doors.close?.();
+            doors = null;
+        }
         again.hidden = stopped;
         card.hidden = !stopped;
         if (wall && (!stopped || player || wall.back !== back)) {
@@ -66,18 +72,23 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             else if (card.parentElement !== again.parentElement) again.parentElement.insertBefore(card, again.nextSibling);
             const link = $('[data-continue]');
             // Praise only a round that earned it.
-            $('[data-limit-title]').textContent = say(!force && wentWell() ? 'You were cooking.' : "Don’t stop now.");
+            const praise = !force && wentWell() ? 'You were cooking.' : 'Don’t stop now.';
             const message = $('[data-limit-text]');
             const future = encodeURIComponent(back);
             if (player) {
                 if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
-                    message.textContent = remaining.ends
-                        ? say('Your {days} days are over. That was your last free round today.', { days: TRIAL_DAYS })
-                        : say('That was your last free round today.');
-                    link.textContent = say('Keep going with VIP');
+                    const here = doors = { back, force };
                     link.href = '/vip?back=' + future;
+                    link.textContent = say('Play now');
+                    link.hidden = true;
+                    import('./round-wall.js').then(({ showDoors }) =>
+                        showDoors(here, card, bell, today, praise, remaining.ends, remind)
+                    ).catch(() => {
+                        if (doors === here) link.hidden = false;
+                    });
                 }
             } else {
+                $('[data-limit-title]').textContent = say(praise);
                 message.textContent = say('That was your free extra round today.');
                 link.textContent = say('Make a free account, keep going');
                 link.href = '/signup?returnTo=' + future;
@@ -92,10 +103,10 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
                     }).catch(() => { /* The signup link still works. */ });
                 }
                 points();
+                const time = new Date(dayStart(today + 1)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                $('[data-reset]').textContent = say('New round at {time}', { time });
             }
             $('[data-limit-guest]').hidden = Boolean(player);
-            const time = new Date(dayStart(today + 1)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-            $('[data-reset]').textContent = say('New round at {time}', { time });
             if (!card.contains(bell)) card.append(bell);
             remind(true);
             const event = import.meta.env.PUBLIC_ABS_VIP === 'on' && player ? 'account_limit' : 'guest_limit';
@@ -167,9 +178,15 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     }
     async function refresh(onFailure) {
         await ready;
+        if (doors && dayNumber(Date.now()) !== today) return;
         if (player) {
             const result = await authApi('allowance');
             if (result.ok) {
+                if (doors && dayNumber(Date.now()) !== today) return;
+                if (doors?.force && result.body.data.left !== 0) {
+                    history.replaceState(null, '', doors.back);
+                    return location.reload();
+                }
                 arrived(Object.assign(player, { allowance: result.body.data }));
                 return;
             }
@@ -177,5 +194,5 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
         if (typeof onFailure === 'function') onFailure();
         else redraw();
     }
-    return { draw, start, told, refresh, ready, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
+    return { draw, start, told, refresh, ready, atDoors: () => Boolean(doors), position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
 }

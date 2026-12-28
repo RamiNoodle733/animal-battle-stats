@@ -31,7 +31,7 @@ import Base from '../layouts/Base.astro';
                 <li><UiIcon name="gamepad" size={32} /><span>Your own rounds</span> <small>as many as you want</small></li>
             </ul>
             <div data-offers></div>
-            <p>Money back within 14 days.<br />Under 18? Ask a parent first.<br />One payment. Nothing renews.</p>
+            <p class="fine">Money back within 14 days.<br />Under 18? Ask a parent first.</p>
             <div data-share-tools>
                 <button class="btn" type="button" data-parent>Send this to a parent</button>
                 <button class="btn" type="button" data-gift>Give it to a friend</button>
@@ -53,7 +53,7 @@ import Base from '../layouts/Base.astro';
     .membership [hidden] { display: none !important; }
     .membership h1 { margin: 6px 0 12px; font: 900 2.7rem/.95 var(--font-display); color: #ffd34d; }
     .membership p { margin: 14px 0; line-height: 1.45; }
-    .membership :is(.btn,input), .membership :global(.offer) { width: 100%; min-height: 48px; font-size: 16px; margin: 5px 0; white-space: normal; }
+    .membership :is(.btn,input) { width: 100%; min-height: 48px; font-size: 16px; margin: 5px 0; white-space: normal; }
     .sign { display:block; width:210px; height:158px; overflow:hidden; margin:auto; }
     .sign img { display:block; width:100%; height:100%; object-fit:contain; }
     @media (prefers-reduced-motion:no-preference) {
@@ -67,12 +67,6 @@ import Base from '../layouts/Base.astro';
     .membership li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 8px; border-radius: 13px; background: #1c1d21; font: 900 1.16rem/1.02 var(--font-display); }
     .membership li :global(svg) { width: 32px; height: 32px; color: #f6b400; }
     .membership li small { color: var(--text-2); font: 500 14px/1.25 Inter, sans-serif; }
-    .membership :global(.offer) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; padding:13px 15px; border:0; border-radius:13px; background:#24262c; color:#fff; text-align:left; text-transform:none; text-shadow:none; letter-spacing:0; }
-    .membership :global(.offer small) { display:block; margin-top:5px; color:var(--text-2); font:600 14px/1.25 var(--font-body); }
-    .membership :global(.offer strong) { font:900 1.32rem/1.05 var(--font-display); }
-    .membership :global(.offer b) { font:900 1.75rem/1 var(--font-display); }
-    .membership :global(.offer.btn-gold) { background:linear-gradient(#ffd95e,#eda400); color:#1a1204; }
-    .membership :global(.offer.btn-gold small) { color:#3d2b04; }
     .membership a { display:inline-flex; align-items:center; min-height:44px; }
     .recipient :global(b) { color: var(--gold); font: 900 1.6rem/1.1 var(--font-display); }
     /* A long name takes two lines here, so its number always shows. */
@@ -97,11 +91,39 @@ import Base from '../layouts/Base.astro';
         .membership li { display:flex; align-items:center; gap:8px; padding:0; border-radius:0; background:none; text-align:left; line-height:1.5; }
         .membership li :global(svg) { flex:none; width:24px; height:24px; }
         .membership li small { font-size:15px; }
-        .membership :global(.offer) { padding:9px 14px; }
-        .membership :global(.offer strong) { font-size:1.22rem; }
-        .membership :global(.offer small) { margin-top:3px; }
     }
     @media (max-height: 620px) {
         .membership .recipient img { display:none; }
+    }
+    .membership [data-offers]:empty + .fine { display: none; }
+    .membership [data-share-tools] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .membership [data-share-tools] > button { padding: 4px 6px; font-size: .93rem; letter-spacing: .03em; line-height: 1.2; }
+    .membership [data-share-tools] > :is(form,div) { grid-column: 1/-1; }
+    .membership p.fine { margin: 10px 0 0; font: 500 14px/1.45 var(--font-body); color: var(--text-2); }
+    @media (max-width: 360px) {
+        .membership li { gap: 5px; font-size: 1rem; }
+        .membership li small { font-size: 13px; }
+    }
+</style>
+<style is:global>
+    .plans { display: grid; gap: 10px; margin: 16px 0 14px; }
+    .plan { position: relative; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; min-height: 76px; padding: 10px 16px 10px 14px; border: 2px solid #34373f; border-radius: 15px; background: #1b1d22; color: #fff; text-align: left; }
+    .plan .dot { width: 24px; height: 24px; border: 2px solid #6d727d; border-radius: 50%; }
+    .plan strong { font: 900 1.42rem/1.05 var(--font-display); } .plan small { display: block; margin-top: 4px; font: 500 14px/1.25 var(--font-body); color: var(--text-2); }
+    .plan .price { font-size: 2.55rem; }
+    .plan.is-on { border-color: #f6b400; background: #2b2412; } .plan.is-on small { color: #e8d8a8; } .plan.is-on .price { color: #ffd34d; }
+    .plan.is-on .dot { display: grid; place-items: center; border-color: #f6b400; background: #f6b400; color: #1a1204; } .plan.is-on .dot svg { width: 16px; height: 16px; }
+    .plan .tag { position: absolute; top: -11px; right: 14px; padding: 4px 9px 5px; border-radius: 7px; background: #f6b400; color: #1a1204; font: 800 12px/1 var(--font-body); }
+    .buy { width: 100%; min-height: 62px !important; font-size: 1.6rem !important; }
+    .membership .plan { cursor: pointer; grid-template-columns: 26px minmax(0, 1fr) auto; }
+    .plan input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .plan:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+    .plan:not(.is-on) svg { display: none; }
+    .membership .btn:disabled, .membership button.is-waiting { opacity: 1; filter: none; -webkit-text-fill-color: currentColor; }
+    @media (max-width: 370px) {
+        .membership .plan { gap: 7px; padding: 10px 8px; grid-template-columns: 24px minmax(0, 1fr) auto; }
+        .plan strong { font-size: 1.16rem; }
+        .plan small { font-size: 13px; }
+        .plan .price { font-size: 2.1rem; }
     }
 </style>

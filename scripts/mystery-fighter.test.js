@@ -85,6 +85,18 @@ async function send(page, slug) {
 }
 const fits = async (page) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nothing sticks out at the side');
 
+test('the same typed names lead to the same suggestions regardless of the hidden fighter', async t => {
+    for (const day of [plan.first, plan.first + 1]) {
+        const page = await open(t, { day });
+        const box = page.locator('[data-input]');
+        for (const [typed, slug] of [['spotted hyena', 'hyena'], ['greenland arctic fox', 'arctic-fox'], ['mountain gorilla', 'gorilla']]) {
+            await box.fill(typed);
+            await page.locator(`[data-list] li:first-child[data-slug="${slug}"]`).waitFor();
+            assert.equal(await text(page, '[data-hint]'), slug === 'gorilla' ? 'Mountain gorilla isn’t in this game. These are close.' : '');
+        }
+    }
+});
+
 test('a guest finds it on a phone, sees what it pays, and a reload keeps the game', async (t) => {
     const day = plan.first + 4;
     const hidden = hiddenOn(day, plan);

@@ -326,7 +326,11 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 
     // Other names ("mountain lion") and typing mistakes, fetched when somebody begins to type.
     let names = null;
-    const learnNames = () => { names ||= import('../lib/animal-names.mjs').then((module) => { names = module; if (state.q) apply(); }).catch(() => { names = null; }); };
+    const learnNames = () => { names ||= Promise.all([import('../lib/animal-names.mjs'), import('../../../data/animal-other-names.json')]).then(([module, other]) => {
+        for (const animal of animals()) animal.o = other.default[animal.s];
+        names = module;
+        if (state.q) apply();
+    }).catch(() => { names = null; }); };
     q.addEventListener('focus', learnNames, { once: true });
     q.addEventListener('input', () => { learnNames(); state.q = q.value; apply({ scrollTop: true }); });
     chips.forEach((chip) => chip.addEventListener('click', () => {

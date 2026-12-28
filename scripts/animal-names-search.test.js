@@ -3,7 +3,6 @@
 // Every search box knows the other names of an animal ("mountain lion") and forgives a wrong letter ("girafe"):
 // after npm run build, CHROME_CHANNEL=chrome node scripts/animal-names-search.test.js
 const { test, before, after } = require('node:test');
-const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium } = require('playwright');
 const pagesOnly = require('./pages-only');
@@ -29,7 +28,7 @@ async function open(t, address) {
     return page;
 }
 // What somebody types, and the animal that has to come first.
-const TYPED = [['mountain lion', 'cougar'], ['killer whale', 'orca'], ['brown bear', 'grizzly-bear'], ['girafe', 'giraffe'], ['chimpanze', 'chimpanzee'], ['lion', null], ['polar', 'polar-bear']];
+const TYPED = [['mountain lion', 'cougar'], ['killer whale', 'orca'], ['brown bear', 'grizzly-bear'], ['girafe', 'giraffe'], ['chimpanze', 'chimpanzee'], ['lion', null], ['polar', 'polar-bear'], ['spotted hy', 'hyena'], ['giant pacific octopus', 'octopus']];
 const first = (page, selector, slug) => page.waitForFunction(([all, wanted]) => { const one = [...document.querySelectorAll(all)].find((each) => each.offsetParent); return one && (one.dataset.slug || one.dataset.pkSlug || one.getAttribute('href')?.split('/').at(-1)) === wanted; }, [selector, slug]);
 
 test('the search in the header', async (t) => {

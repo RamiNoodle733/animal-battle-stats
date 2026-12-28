@@ -20,8 +20,15 @@ export function animalPicker(root, { blocked, look, pick, hint, prefix = '', inc
         let { found, word, sure } = !query ? { found: [], word: '', sure: null } : search ? search(query) : lookUp(roster, query, searchAnimals);
         const joke = query && !found.length && jokeFor ? jokeFor(query) : null;
         if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
-        // Animals that can enter come first, then the one with that name, then whole words: "bear" means a Polar Bear before a Bearded Vulture.
+        show(found, word, sure, query ? joke || '' : hint(), query);
+        if (query && !matches.length && !joke) notHere(query, roster).then((result) => {
+            if (!opened || matches.length || input.value.trim() !== query) return;
+            show(result.found || [], word, null, result.hint ?? result, query);
+        });
+    }
+    function show(found, word, sure, message, query) {
         if (include) found = found.filter(animal => include(animal, query));
+        // Animals that can enter come first, then the one with that name, then whole words.
         const rank = (animal) => include && animal.n.toLowerCase() === query.toLowerCase() ? -1 :
             (blocked(animal.s) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
         matches = found.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
@@ -31,8 +38,7 @@ export function animalPicker(root, { blocked, look, pick, hint, prefix = '', inc
             return `<li role="option" id="${list.id}-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}>${label(animal, why)}</li>`;
         }).join('');
         input.setAttribute('aria-expanded', String(matches.length > 0));
-        $('[data-hint]').textContent = matches.length ? '' : query ? joke || '' : hint();
-        if (query && !matches.length && !joke) notHere(query).then((words) => { if (opened && !matches.length && input.value.trim() === query) $('[data-hint]').textContent = words; });
+        $('[data-hint]').textContent = message;
         highlight();
     }
     function highlight() {

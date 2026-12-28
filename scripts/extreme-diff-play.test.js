@@ -412,6 +412,12 @@ test('a screen reader hears that a name was not found, and that time is short', 
     await hears('No animal by that name');
     await page.fill('[data-input]', 'cane toad'); // an animal, only not one of ours
     await hears('Cane toad isn’t in this game');
+    await page.fill('[data-input]', 'timber wolf');
+    await hears('Timber wolf isn’t in this game. These are close.');
+    await page.locator('[data-list] [data-slug="gray-wolf"]').waitFor();
+    await page.fill('[data-input]', 'atlantic common seal');
+    await page.locator('[data-list] [data-slug="seal"]').waitFor();
+    assert.doesNotMatch(await spoken(), /isn’t in this game/);
     assert.doesNotMatch(await spoken(), /10 seconds left/);
     await page.clock.runFor(21000);
     assert.match(await spoken(), /10 seconds left/);

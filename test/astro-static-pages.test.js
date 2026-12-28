@@ -48,10 +48,8 @@ test('the site describes the Roblox game that is live, not the old one', { skip:
     assert.doesNotMatch(roblox, /data-tab="(week|boards|codes)"/, 'no This week, old leaderboards or Codes while the game has none');
     assert.match(roblox, /data-roblox-shots="0"/, 'the Roblox page\'s old-game thumbnails stay off');
     assert.match(roblox, /\/images\/og\/roblox\.jpg\?v=[0-9a-f]{10}/, 'the preview is versioned');
-    // an animal the live game no longer has carries no game strip; one it has names its ultimate
-    assert.doesNotMatch(read('stats/aardvark.html'), /data-in-game/);
-    assert.match(read('stats/african-lion.html'), /The Savanna island(?:&#39;|')s guardian/);
-    assert.match(read('stats/gorilla.html'), /Its ultimate: /);
+    // the older games stand on their own page, not on every animal's
+    for (const animal of ['aardvark', 'african-lion', 'gorilla']) assert.doesNotMatch(read(`stats/${animal}.html`), /data-in-game|Its ultimate: /, animal);
 });
 
 test('animal profiles are complete static character screens', { skip: !built && 'dist/ not built' }, () => {

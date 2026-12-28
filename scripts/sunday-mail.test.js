@@ -14,13 +14,15 @@ const now = FIRST + 43200000;
 const day = dayNumber(now);
 const picks = ['guinea-pig', 'pangolin', 'kangaroo', 'beaver', 'german-shepherd', 'narwhal', 'elk'];
 const game = { day, score: 420, picks, streak: 1, ...payFor(420, 1) };
-let server, origin, browser;
+let server, browser, origin = process.env.ORIGIN;
 
 before(async () => {
-    server = http.createServer(require('./pages-only'));
-    server.listen(0, '127.0.0.1');
-    await once(server, 'listening');
-    origin = 'http://127.0.0.1:' + server.address().port;
+    if (!origin) {
+        server = http.createServer(require('./pages-only'));
+        server.listen(0, '127.0.0.1');
+        await once(server, 'listening');
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
     browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 });
 after(async () => { await browser?.close(); server?.close(); });

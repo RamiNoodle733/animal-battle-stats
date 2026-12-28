@@ -30,7 +30,7 @@ function historyOf(rounds, bySlug) {
 function error(error) {
     message.textContent = error.message;
     const link = document.createElement('a');
-    if (error.why === 'vip') {
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on' && error.why === 'vip') {
         link.textContent = 'Keep going with VIP';
         link.href = '/vip?back=%2Fmake-a-round';
     } else if (error.why === 'guest') {

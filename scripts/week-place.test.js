@@ -541,9 +541,11 @@ test('a guest finishes seven extra fights and sees the new total without a secon
     await page.waitForFunction(name => document.querySelector('.xd-join [data-join-email]')?.textContent.endsWith(name), suggestion);
     assert.equal(await old.textContent(), 'Take 14th place');
     const choice = page.locator('[data-list] li:not([aria-disabled])').first();
-    for (const query of ['cat', 'dog', 'shark', 'bear', 'wolf', 'whale', 'fox']) {
+    // An extra round is random. Two of its seven fights are in the water, and not always the third and the sixth.
+    const words = { land: ['cat', 'dog', 'bear', 'wolf', 'fox'], water: ['shark', 'whale'] };
+    for (let i = 0; i < 7; i++) {
         await page.waitForFunction(() => document.querySelector('[data-extreme][data-phase=pick]'));
-        await page.fill('[data-input]', query);
+        await page.fill('[data-input]', words[await page.locator('[data-extreme]').getAttribute('data-arena')].shift());
         await choice.evaluate(button => button.click());
         await page.waitForFunction(() => document.querySelector('[data-extreme][data-phase=verdict]'));
         await page.locator('[data-next]').evaluate(button => button.click());

@@ -43,10 +43,10 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         part('say');
         $('[data-pay-part="say"]').innerHTML = html;
     }
-    function level({ level: at, xp, xpToNext }, reward) {
-        showLevel(root, { level: at, xp }, reward);
+    function level({ level: at, xp, xpToNext, prestige }, reward) {
+        showLevel(root, { level: at, xp, prestige }, reward);
         const top = !Number.isFinite(xpToNext);
-        $('[data-pay-level]').textContent = say('Level {n}', { n: at });
+        if (!prestige) $('[data-pay-level]').textContent = say('Level {n}', { n: at });
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
         $('[data-pay-left]').textContent = top ? say('Top level') : `${count(xp)} / ${count(xpToNext)} XP`;
     }
@@ -101,7 +101,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         const games = waiting(account.last);
         if (!games.length) week.show(player);
         if (!games.length) return theirs ? paid([theirs], theirs, window.ABS_USER, false) : hide();
-        const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
+        const before = { prestige: window.ABS_USER.prestige, level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         note(say('Saving your score…'));
         sending = authApi(action, { method: 'POST', body: { games: games.map(send) } });
         const result = await sending;

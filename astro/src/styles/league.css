@@ -47,3 +47,10 @@
 .xl-sheet .btn:not(.btn-sm) { margin-top: 0; text-transform: none; }
 .xl-sheet .xd-link { justify-self: center; }
 .xl-link { padding: 12px; font-size: 1rem; font-weight: 700; color: #fff !important; overflow-wrap: anywhere; user-select: all; background: #120e0b; border-radius: 8px; }
+
+.xl-player { position: relative; }
+.xl-player .lvl {
+    position: absolute; bottom: -3px; right: -5px; display: grid; place-items: center;
+    width: 25px; height: 28px; font: 900 13px/1 var(--font-display); color: #fff;
+    background: var(--level-small) center / contain no-repeat; text-shadow: 0 1px 2px #000;
+}

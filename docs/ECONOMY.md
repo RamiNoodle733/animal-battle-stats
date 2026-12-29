@@ -28,7 +28,9 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 
 ## Levels and places
 
-The level everyone sees is the higher of the saved level and the level earned by lifetime XP on the current curve. Reading a profile never rewrites it. The next paying grant saves that lift and pays the missing level BattlePoints once, without counting old XP toward the week. Only levels reached with fresh XP appear in the end-of-round reveal. A prestige keeps the level, XP and places. Another prestige takes a full level 1 to 100 run’s worth of new XP.
+The displayed level is the higher of the saved level and the current curve for lifetime XP since `prestigeFrom` (zero before the first prestige). Reads never rewrite progress. The next grant pays any missing level BattlePoints once. Only fresh XP counts toward the week and only newly crossed levels appear at the end of a round.
+
+At level 100 the profile offers prestige. One guarded write pays 1,000 BattlePoints, advances the badge and starts the same curve again. Extra XP carries through, including full climbs. Each level pays again, even those crossed immediately. A badge earned before climbs existed keeps its number and starts the climb without another 1,000. All places stay open. White is the fifth and final color. Lifetime XP, weekly XP, records and inventory stay put. Connecting accounts combines their badges, balances and unfinished progress without paying for levels twice.
 
 [Levels](/rewards#levels) shows the road. The level and name of each place live in `data/grounds.json`, the photo credits in `data/ground-credits.json` (only the rewards page loads those). A player stands in the highest place they have opened until they choose one on their profile. The server checks the choice and saves only its slug in `economy.place`. A closed or unknown choice falls back to the highest open place. Guests see where their waiting XP would put them when they join.
 
@@ -42,7 +44,7 @@ That animal opens each day’s first ordinary extra round of Extreme Diff. Pay a
 
 The first week starts Sunday, December 27, 2026 at 6 PM Central. From January 4, every Monday at 08:00 UTC the weekly table starts again at zero. All account XP counts when the server awards it, including games saved at signup. Only players above zero appear. Whoever reached the same total first goes ahead.
 
-The all-time table uses lifetime XP, then level. BattlePoints are private and neither table pays anything.
+The all-time table uses lifetime XP, then account ID so a restart cannot change a tie. BattlePoints are private and neither table pays anything.
 
 ## Days in a row
 

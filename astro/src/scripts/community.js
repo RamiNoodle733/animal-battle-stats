@@ -1,4 +1,4 @@
-import { medal } from '../lib/prize.mjs';
+import { badgeAttrs, medal } from '../lib/prize.mjs';
 // Community hub. Arena view: discussion, fan favorites, animal records, the
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
@@ -359,11 +359,12 @@ async function drawPlayers(table) {
         const before = own && (ahead || rows[index - 1]);
         const missing = before && (place?.missing || before.rankedXp - row.rankedXp + 1);
         const rank = row.rank + (guest && !own && row.rank >= you?.rank ? 1 : 0);
+        const level = own && guest ? levelOf(row.rankedXp) : Number(row.level) || 1;
         const drawn = await person(own && guest ? { ...row, place: highest(levelOf(row.rankedXp))?.slug } : row, 'table');
         return `<li class="player${own ? ' is-me' : ''}">
             <b class="pos">${medal(rank, fmt(rank))}</b>${drawn.avatar}
             <span class="pname">${rankedName(row, own ? '<strong>You</strong>' : drawn.name)}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
-            <span class="lvl" title="Level">${own && guest ? levelOf(row.rankedXp) : Number(row.level) || 1}</span>
+            <span class="lvl" ${badgeAttrs(level, own && guest ? 0 : row.prestige)}>${level}</span>
             <span class="rank-xp">${fmt(row.rankedXp)} XP</span>
             ${missing > 0 ? `<small class="pass">${escapeHtml(passLine(missing, before.username))}</small>` : ''}
             ${own && guest ? `<a class="take" href="/signup?returnTo=%2Fcommunity%23${table.name === 'all' ? 'all' : 'players'}">Take ${ordinal(rank)} place</a>` : ''}
@@ -375,12 +376,12 @@ async function drawPlayers(table) {
     morePlayers.textContent = table.folded ? 'Show everybody' : 'Load more players';
 }
 
-// No personal endpoint for all time. Find the page by XP and level, then check public profiles within a tie.
+// No personal endpoint for all time. Find the page by XP, then check public profiles within a tie.
 async function allTimePlace(table, user, xp) {
     const total = user ? user.lifetimeXp : xp;
     if (!Number.isFinite(total) || table.players.some(mine)) return;
     const level = user?.level || levelOf(total);
-    const compare = (row) => row.rankedXp - total || row.level - level;
+    const compare = (row) => row.rankedXp - total;
     const { signal } = table.controller;
     const pages = new Map([[0, { data: table.players.slice(0, 30), nextOffset: table.offset }]]);
     const read = async (page) => {

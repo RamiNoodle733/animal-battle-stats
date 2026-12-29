@@ -182,3 +182,6 @@
 [data-road] .road-next { order: -1; grid-column: 1 / -1; }
 [data-road] .road-next div { min-height: 170px; font-size: 16px; }
 [data-road] .road-next b { font-size: 32px; }
+[data-road] .road-prestige { grid-column: 1 / -1; display: grid; gap: 6px; text-align: center; }
+.road-prestige b { color: var(--gold); }
+.road-prestige span { display: flex; justify-content: center; gap: 5px; }

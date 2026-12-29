@@ -260,6 +260,12 @@ body.game {
 .player-chip:not(.signed-in) { justify-content: center; }
 .player-chip.is-asking .who { visibility: hidden; }
 /* Player level: the gold hex emblem with the number on it. */
+[data-prestige="1"] { --level-small: url(/images/ui/prize/prestige-1-96.webp); --level-large: url(/images/ui/prize/prestige-1.webp); }
+[data-prestige="2"] { --level-small: url(/images/ui/prize/prestige-2-96.webp); --level-large: url(/images/ui/prize/prestige-2.webp); }
+[data-prestige="3"] { --level-small: url(/images/ui/prize/prestige-3-96.webp); --level-large: url(/images/ui/prize/prestige-3.webp); }
+[data-prestige="4"] { --level-small: url(/images/ui/prize/prestige-4-96.webp); --level-large: url(/images/ui/prize/prestige-4.webp); }
+[data-prestige="5"] { --level-small: url(/images/ui/prize/prestige-5-96.webp); --level-large: url(/images/ui/prize/prestige-5.webp); }
+[data-prestige="5"], [data-prestige="5"] > b { color: #15120c !important; text-shadow: none !important; }
 .player-chip .lvl {
     display: grid; place-items: center;
     width: 34px; height: 34px;

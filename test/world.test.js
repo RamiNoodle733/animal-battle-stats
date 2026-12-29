@@ -112,14 +112,14 @@ test('an account past the tenth place still sees itself, under the ten', async (
 
 test('a name that is hidden stays hidden, and nothing else about anybody goes out', async () => {
     const someone = { _id: '64f0a1b2c3d4e5f60718293a', username: 'rude_name', displayName: 'Rude', email: 'kid@example.test', requiresUsernameChange: true, profileAnimal: 'Gorilla' };
-    const open = { _id: '64f0a1b2c3d4e5f60718293b', username: 'MossGames', displayName: 'Moss Games', email: 'moss@example.test', profileAnimal: 'Otter', level: 8, economy: { place: 'forest' } };
+    const open = { _id: '64f0a1b2c3d4e5f60718293b', username: 'MossGames', displayName: 'Moss Games', email: 'moss@example.test', profileAnimal: 'Otter', level: 8, prestige: 1, prestigeFrom: 14155, lifetimeXp: 18128, economy: { place: 'forest' } };
     const rows = [[someone._id, 600], [open._id, 500], [null, 700]].map(([userId, score], at) => ({ _id: `${DAY}:x:${at}`, day: DAY, score, at, userId }));
     await withFinishers(rows, [someone, open], async () => {
         const answer = await world.standing(DAY);
         assert.deepEqual(answer.top.map(({ username, animal, number }) => [username, animal, number]), [[null, 'Gorilla', null], ['MossGames', 'Otter', 3]]);
         assert.equal(answer.next, 4, 'the number a new player gets');
         assert.deepEqual(Object.keys(answer.top[0]).sort(), ['animal', 'name', 'number', 'person', 'place', 'score', 'username', 'you']);
-        assert.deepEqual(answer.top.map(row => row.person), [{ place: null }, { place: 'forest' }]);
+        assert.deepEqual(answer.top.map(row => row.person), [{ level: 1, place: null }, { level: 52, prestige: 1, place: 'forest' }]);
         assert.doesNotMatch(JSON.stringify(answer), /rude|example\.test|64f0a1b2|:x:/i);
     });
 });

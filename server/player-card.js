@@ -1,5 +1,7 @@
 'use strict';
 
+const { LEVEL_FIELDS, levelBadge } = require('../lib/xpSystem');
+
 // The pictures a chat app shows for a link with a player's name in it (server/player-links.js): their animal in
 // the arena, name, title and level. Then best score, streak and the week they are on, or one day's score to beat.
 const path = require('node:path');
@@ -20,7 +22,8 @@ const WATER = '/images/games/extreme-diff/water.webp';
 const LOGO = '/images/games/extreme-diff/logo.webp';
 const LEVEL = require('../astro/src/lib/prize.mjs').PRIZE.level.full;
 const SHIELD = '/images/ui/icons/shield.svg';
-const artwork = [LAND, WATER, LOGO, LEVEL, SHIELD];
+const badges = [LEVEL, ...[1, 2, 3, 4, 5].map(n => `/images/ui/prize/prestige-${n}.webp`)];
+const artwork = [LAND, WATER, LOGO, SHIELD, ...badges];
 
 const GOLD = '#ffc933';
 const SOFT = '#cbc4ba';
@@ -76,11 +79,11 @@ async function loadSvg(file) {
 async function findPlayer(username) {
     // Loaded here: scripts/render/package-render.js reads this file's artwork, and has no database.
     await require('../lib/mongodb').connectToDatabase();
-    const user = await User.findOne(nameQuery(username)).select('username displayName level profileAnimal economy requiresUsernameChange').lean();
+    const user = await User.findOne(nameQuery(username)).select(`username displayName ${LEVEL_FIELDS} profileAnimal economy requiresUsernameChange`).lean();
     if (!user || isNameHidden(user)) return null;
     // The font has Western letters only, and a username is always made of those.
     const name = /^[\x20-\x7e\xa1-\xff]+$/.test(publicName(user)) ? publicName(user) : publicUsername(user);
-    return { name, level: user.level || 1, title: publicLooks(user).title, animal: user.profileAnimal, extreme: showcase(user.economy).extreme };
+    return { name, ...levelBadge(user), title: publicLooks(user).title, animal: user.profileAnimal, extreme: showcase(user.economy).extreme };
 }
 
 async function card(root, animal, slug) {
@@ -166,13 +169,15 @@ async function drawScore(root, score, day, roster) {
 
 // player: from findPlayer. animal: { image, sea }, or undefined. day: the one whose score is there to beat.
 async function drawPlayer(root, player, animal, day = null, slug) {
+    const tier = Math.min(5, player.prestige || 0);
     const [{ ctx, logo, text, box, heading, result, jpeg }, badge, shield] = await Promise.all([
-        card(root, animal, slug), loadImage(path.join(root, LEVEL)), loadSvg(path.join(root, SHIELD))
+        card(root, animal, slug), loadImage(path.join(root, badges[tier])), loadSvg(path.join(root, SHIELD))
     ]);
     const { name, level, title, extreme } = player;
     heading(name, 128, LEFT + 132, WIDE - 132, title);
-    ctx.drawImage(badge, LEFT, 71, 114, 114);
-    text(String(level), LEFT + 57, level > 99 ? 143 : 146, level > 99 ? 44 : 54, { align: 'center' });
+    const width = 114 * badge.width / badge.height;
+    ctx.drawImage(badge, LEFT + 57 - width / 2, 71, width, 114);
+    text(String(level), LEFT + 57, level > 99 ? 143 : 146, level > 99 ? 44 : 54, { align: 'center', color: tier === 5 ? '#15120c' : '#fff' });
 
     /* ---- all of it: best score and streak, then the week they are on, one bar for each fight */
     function theirWeek({ played, top, streak, best, calendar, days, day: today }) {

@@ -65,9 +65,11 @@ test('today’s best score is on top, and only what a profile shows comes along'
     const me = player('me_myself', { 1: 400, 0: 300 }, { rivals: [low._id, later._id, top._id] });
     fan.rivals = [me._id];
     top.rivals = [me._id];
+    Object.assign(low, { prestige: 1, prestigeFrom: 14155, lifetimeXp: 18128 });
     await withPlayers([low, top, later, fan, me], async () => {
         const { most, rivals, added } = await listRivals(me._id, now);
         assert.equal(most, MOST);
+        assert.deepEqual([rivals[1].level, rivals[1].prestige], [52, 1]);
         assert.deepEqual(rivals.map(({ username }) => username), ['top_score', 'low_score', 'plays_later']);
         assert.deepEqual(rivals.map(({ today: game }) => game?.score ?? null), [600, 200, null]);
         assert.deepEqual(rivals.map(({ won, lost }) => [won, lost]), [[1, 1], [1, 1], [0, 1]]);

@@ -1,3 +1,5 @@
+import { say } from '../lib/tongue.mjs';
+import { paintBadge } from '../lib/prize.mjs';
 import { goal, grounds, photo } from './ground.js';
 import { authApi, escapeHtml, loadAnimalIndex, toast } from './site.js';
 import '../styles/levels.css';
@@ -19,14 +21,21 @@ export async function stand(button, slug) {
 // a race to another tab or catching up an old save returns no such levels.
 export function showLevel(root, progress, reward) {
     const row = root.querySelector('[data-pay-part="levels"]');
+    const label = row.querySelector('[data-pay-level]');
+    if (!row.querySelector('.xd-badge')) {
+        if (progress.prestige) paintBadge(label, progress.level, progress.prestige, say);
+        else for (const key of ['data-prestige', 'role', 'title', 'aria-label']) label.removeAttribute(key);
+    }
     const week = root.querySelector('[data-week-place]');
     root.querySelector('[data-ground-win]')?.remove();
     const link = row.querySelector('.ground-next') || document.createElement('a');
     link.className = 'ground-next';
-    link.href = '/rewards#levels';
-    link.textContent = goal(progress);
+    const ready = reward?.levelsGained?.includes(100);
+    link.href = ready ? '/profile' : '/rewards#levels';
+    link.textContent = ready ? say('You can prestige now.') : goal(progress);
     row.append(link);
 
+    if (progress.prestige) return;
     const opened = grounds.filter(item => reward?.levelsGained?.includes(item.level));
     const top = opened.pop();
     if (!top || row.hidden) return;

@@ -1,3 +1,4 @@
+import { paintBadge } from '../lib/prize.mjs';
 // Rewards (pages/rewards.astro): today's Extreme Diff and streak, quests and the daily gift on one side, the shop
 // on the other. Everything shown comes from /api/auth?action=hub, and claiming, buying and wearing go through the
 // same API. The server decides what is paid (lib/rewards.js).
@@ -169,7 +170,7 @@ function paintTry() {
     const frame = kind === 'frame' ? id : worn('frame');
     const title = LOOKS.get(kind === 'title' ? id : worn('title'))?.name;
     drawStage($('[data-try]'), {
-        name: me ? me.displayName || me.username : 'You', title, frame, animal, place: root.dataset.view === 'shop' || (root.dataset.view === 'today' && matchMedia('(min-width: 1000px)').matches) ? hub?.place : null, level: me?.level || 1,
+        name: me ? me.displayName || me.username : 'You', title, frame, animal, place: root.dataset.view === 'shop' || (root.dataset.view === 'today' && matchMedia('(min-width: 1000px)').matches) ? hub?.place : null, level: me?.level || 1, prestige: me?.prestige,
         nobody: me ? '<a class="btn" href="/profile?tab=animal">Pick your animal</a>' : ''
     });
     $('[data-t-name]').textContent = look ? look.name : 'No frame';
@@ -250,19 +251,21 @@ function paintRoad() {
     if (root.dataset.view !== 'levels' || root.dataset.state === 'loading') return;
     const progress = hub?.progression || guestLevel();
     const { level } = progress;
-    const next = nextGround(level);
+    const next = progress.prestige ? null : nextGround(level);
     let xp = progress.xp;
     if (!hub) for (let n = 1; n < level; n++) xp -= step(n);
-    $('[data-road-goal]').textContent = `Level ${level}. ${goal({ level, xp })}`;
+    $('[data-road-goal]').textContent = `Level ${level}. ${goal({ level, xp, prestige: progress.prestige })}`;
     $('[data-road]').innerHTML = grounds.map(item => {
         const { slug, name } = item;
-        const state = item === next ? 'Next' : item.level <= level ? 'Open' : 'Locked';
+        const state = item === next ? 'Next' : progress.prestige || item.level <= level ? 'Open' : 'Locked';
         return `<li class="road-${state.toLowerCase()}">
             <div style="background-image:linear-gradient(transparent,#000d),url('${photo(slug, item === next ? 800 : 96)}')">
                 <b>${name}</b>Level ${item.level} · ${state}
             </div>
         </li>`;
-    }).join('');
+    }).join('') + `<li class="road-prestige">Level 100<b>Prestige</b>
+        <span>${[1, 2, 3, 4, 5].map(n => `<img src="/images/ui/prize/prestige-${n}-96.webp" alt="" loading="lazy" width="36" height="40">`).join('')}</span>
+        Your badge changes color and your level starts again. You keep everything.</li>`;
     $('[data-credits]').innerHTML = grounds.map(({ slug, name }) => {
         const credit = credits[slug];
         const license = credit.licenseUrl ? `<a href="${esc(credit.licenseUrl)}">${esc(credit.license)}</a>` : esc(credit.license);
@@ -274,11 +277,10 @@ function paint(data) {
     hub = data;
     root.dataset.state = 'user';
     const { level, xp, xpToNext } = data.progression;
-    me = { ...me, level };
+    me = { ...me, level, prestige: data.progression.prestige };
     paintRoad();
     $('[data-w-bp]').textContent = count(data.wallet);
-    $('[data-w-level]').textContent = level;
-    $('[data-w-level]').classList.toggle('is-long', level > 99);
+    paintBadge($('[data-w-level]'), level, me.prestige);
     drawXp($('[data-w-bar]'), $('[data-w-xp]'), xp, Number.isFinite(xpToNext) ? xpToNext : 0);
     paintToday();
     // Opens on the next look to play for: the cheapest one left, or what you wear once it is all yours.

@@ -202,7 +202,8 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
         await page.locator('[data-ground-next]').click();
         await page.locator('[data-road] .road-next').waitFor();
         assert.equal(new URL(page.url()).hash, '#levels');
-        assert.equal(await page.locator('[data-road] li').count(), grounds.length);
+        assert.equal(await page.locator('[data-road] li:not(.road-prestige)').count(), grounds.length);
+        assert.equal(await page.locator('[data-road] li:last-child.road-prestige img').count(), 5);
         assert.match(await page.locator('.road-next').textContent(), /Desert/);
         assert.equal(await page.locator('[data-road] a').count(), 0);
         assert.equal(await page.locator('[data-credits]').isVisible(), false);

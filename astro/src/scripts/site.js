@@ -1,6 +1,6 @@
 import { calendarDay, syncClock } from '../../../lib/game-day.mjs';
 import { burst } from './load-effects.js';
-import { PRIZE } from '../lib/prize.mjs';
+import { PRIZE, badgeAttrs, badgeName } from '../lib/prize.mjs';
 // Behaviour shared by every screen: HUD menus, quick search, sound effects,
 // 3D card tilt and the signed-in player chip. Plain DOM, no framework.
 import { sfx, isSoundOn, setSound } from './sfx.js';
@@ -356,14 +356,14 @@ function paintChip(user) {
     if (!chip) return;
     const level = Number(user.level) || 1;
     const progress = level >= 100 ? 100 : user.xpToNext ? Math.min(100, Math.round(((Number(user.xp) || 0) / user.xpToNext) * 100)) : 0;
-    chip.title = `${user.displayName || user.username} · Level ${level} · ${Number(user.battlePoints || 0).toLocaleString('en-US')} BattlePoints`;
+    chip.title = `${user.displayName || user.username} · ${badgeName(level, user.prestige)} · ${Number(user.battlePoints || 0).toLocaleString('en-US')} BattlePoints`;
     chip.href = '/profile';
     // On a phone only the level shows, and a number alone says nothing.
-    chip.setAttribute('aria-label', `Your profile, level ${level}`);
+    chip.setAttribute('aria-label', `Your profile, ${badgeName(level, user.prestige)}`);
     chip.classList.add('signed-in');
     chip.classList.remove('is-asking', 'has-level');
     try { localStorage.removeItem('abs:level'); } catch { /* storage is blocked */ }
-    chip.innerHTML = `<span class="lvl" title="Level ${level}">${level}</span>
+    chip.innerHTML = `<span class="lvl" ${badgeAttrs(level, user.prestige)}>${level}</span>
         <span class="who"><span>${rankedName(user, escapeHtml(user.displayName || user.username))}</span><span class="xpbar"><i style="width:${progress}%"></i></span></span>
         <span class="bp" title="BattlePoints" data-wallet><img src="${COIN}" alt="" width="20" height="20"><span data-wallet-n>${Number(user.battlePoints || 0).toLocaleString('en-US')}</span></span>`;
     paintBadge(user.economy?.ready);
@@ -379,6 +379,9 @@ function paintGuestLevel(now = false, other) {
     const node = chip.querySelector('.lvl');
     const news = now && level > (Number(node.textContent) || 1);
     chip.classList.toggle('has-level', level > 1);
+    delete node.dataset.prestige;
+    node.removeAttribute('aria-label');
+    node.removeAttribute('title');
     node.textContent = level > 1 ? level : '?';
     const words = level > 1 ? `Sign up to keep level ${level}: ${coins.toLocaleString('en-US')} BattlePoints and ${xp} XP are waiting` : 'Sign up';
     chip.setAttribute('aria-label', words);
@@ -474,7 +477,7 @@ export function showReward(reward, from = null, { quiet = false, fly = true } = 
     const user = window.ABS_USER;
     if (user) {
         if (typeof reward.wallet === 'number') user.battlePoints = reward.wallet;
-        if (reward.progression) Object.assign(user, { level: reward.progression.level, xp: reward.progression.xp, xpToNext: reward.progression.xpToNext, lifetimeXp: reward.progression.lifetimeXp ?? user.lifetimeXp });
+        if (reward.progression) Object.assign(user, { level: reward.progression.level, prestige: reward.progression.prestige ?? user.prestige, xp: reward.progression.xp, xpToNext: reward.progression.xpToNext, lifetimeXp: reward.progression.lifetimeXp ?? user.lifetimeXp });
         if (reward.economy) user.economy = reward.economy;
         paintChip(user);
         paintAccountStreak(reward.economy?.extreme, fly && reward.action === 'extreme_diff' && reward.coins > 0);

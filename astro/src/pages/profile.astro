@@ -37,6 +37,10 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                     </div>
                 </PlayerStage>
                 <div class="pf-xp"><span class="pf-bar" data-p-xpbar><i></i></span><span data-p-xptext></span></div>
+                <div class="pf-prestige" hidden data-p-prestige>
+                    <span class="pf-level"></span><span>Your next badge</span>
+                    <button type="button" class="btn btn-gold" data-p-prestige-btn>Prestige</button>
+                </div>
                 <a class="ground-next" href="/rewards#levels" data-ground-next></a>
                 <section class="pf-places" aria-labelledby="pf-places" hidden>
                     <h2 id="pf-places">Where you stand</h2>
@@ -222,7 +226,6 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                     </div>
                     <div data-confirm-first><span data-email-hint></span> <button class="btn" type="button" data-send-link hidden>Send verification link</button></div>
                 </div>
-                <div class="st-row st-list" data-p-prestige-row hidden><span class="st-ic"><UiIcon name="trophy" size={22} /></span><span><b>Prestige ready</b><small>Keep your level and claim a prestige star and bonus BattlePoints.</small></span><button class="st-btn g" type="button" data-p-prestige-btn>Prestige</button></div>
                 <h3>This device</h3>
                 <div class="st-list">
                     <button class="st-row" type="button" role="switch" aria-checked="true" data-sound-toggle><span class="st-ic"><UiIcon name="sound" size={22} /></span><b>Sound effects</b><span class="st-sw"></span></button>

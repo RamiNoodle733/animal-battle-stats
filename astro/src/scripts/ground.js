@@ -11,7 +11,8 @@ export const photo = (slug, width = 96) => grounds.some(item => item.slug === sl
 export const shade = slug => photo(slug)
     ? ` style="background:linear-gradient(#0004,#0004),url('${photo(slug)}') center/cover"` : '';
 
-export function goal({ level, xp }) {
+export function goal({ level, xp, prestige }) {
+    if (prestige) return 'All places are open.';
     const next = nextGround(level);
     if (!next) return 'All places are open.';
     let left = -(xp || 0);

@@ -36,10 +36,10 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         part('say');
         $('[data-pay-part="say"]').innerHTML = html;
     }
-    function level({ level: at, xp, xpToNext }, reward) {
-        showLevel(root, { level: at, xp }, reward);
+    function level({ level: at, xp, xpToNext, prestige }, reward) {
+        showLevel(root, { level: at, xp, prestige }, reward);
         const top = !Number.isFinite(xpToNext);
-        $('[data-pay-level]').textContent = `Level ${at}`;
+        if (!prestige) $('[data-pay-level]').textContent = `Level ${at}`;
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
         $('[data-pay-left]').textContent = top ? 'Top level' : `${count(xp)} / ${count(xpToNext)} XP`;
     }
@@ -88,7 +88,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         const games = pending();
         if (!games.length && open) week.show(player);
         if (!games.length) return open ? note('It’s saved to your account.') : hide();
-        const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
+        const before = { prestige: window.ABS_USER.prestige, level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         if (open) note('Saving it to your account…');
         sending = authApi(action, { method: 'POST', body: { [sent]: games.map(({ id, picks }) => ({ id, picks })) } });
         const result = await sending;

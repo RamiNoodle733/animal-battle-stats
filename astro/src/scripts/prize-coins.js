@@ -81,7 +81,8 @@ export function burst(from, to, { count = coinCount(++turn), duration = flightTi
         vy: -420 - Math.random() * 330, a: Math.random() * 6, spin: 9 + Math.random() * 9,
         t: -i * .028, go: 1.05 + i * .062
     }));
-    document.body.append(canvas);
+    // A modal sits above the whole document, including a canvas on the body.
+    (document.querySelector('dialog[open].prestige') || document.body).append(canvas);
     const began = performance.now();
     const rate = flightTime(count) / duration;
     let frames = 0, sampled = false, landed = 0, last = began, request;

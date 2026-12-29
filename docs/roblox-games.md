@@ -44,8 +44,7 @@ build asks Roblox which picture each game shows first. Is it the one whose numbe
 (`<game>-<number>-960.webp`). Any other one is taken from Roblox, 768 wide. No answer: our copies stay. To make a new one sharp: save it as
 480 and 960 wide WebP with its new number in the name, and put the number into `five.mjs`. The picture for shared links (`share-2.jpg`) is made by hand.
 
-When Roblox opens them to everybody, change `AGES` in `five.mjs` and the words next to it. With `film: false` a picture stays still. To add the Extreme Diff film,
-put `extreme-diff.mp4` beside the pictures and set `film: true`. A film: 768 x 432, 30 pictures a second, no sound,
+When Roblox opens them to everybody, change `AGES` in `five.mjs` and the words next to it. With `film: false` a picture stays still. A film: 768 x 432, 30 pictures a second, no sound,
 about half a megabyte, its index first:
 
     ffmpeg -i trailer.mp4 -an -filter_complex "[0:v]trim=0:3.55,fps=30,scale=768:432:flags=lanczos,format=yuv420p[o]" -map "[o]" -c:v libx264 -profile:v high -preset veryslow -tune animation -crf 32 -g 120 -movflags +faststart -map_metadata -1 film.mp4

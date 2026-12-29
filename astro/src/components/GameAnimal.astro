@@ -103,7 +103,7 @@ const fighters = ranked.map(a => fighterData(a, game, looksLeft));
                 <details open={index === 0}><summary>{item.q}</summary><p>{item.a}</p></details>
             ))}
         </section>
-        {real && <a class="ga-real" href={'/stats/' + slug}>The real {real.name.toLowerCase()}</a>}
+        {real && <a class="ga-real" href={'/stats/' + slug}>The real {real.name}</a>}
         <p class="ga-note">We read the numbers in the game on {date}. {game.maker} makes {game.short}. We’re not connected with them.</p>
         {note && <p class="ga-note">{note}</p>}
     </article>

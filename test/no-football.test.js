@@ -18,7 +18,9 @@ const models = new Map(rankAnimals(require('../animal_stats.json')).map((one) =>
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const files = (dir, kind) => fs.readdirSync(path.join(root, dir), { recursive: true }).filter((name) => kind.test(name)).map((name) => path.join(dir, name));
-const WORDS = /NFL|nfl-mascots|Super Bowl|[Ff]ootball fan/;
+const WORDS = /\bNFL\b|nfl-mascots|Super Bowl|[Ff]ootball fan/;
+// A small photo inside a page is thousands of random letters, and three of them can be anything.
+const words = (file) => read(file).replace(/data:[\w/+.-]+;base64,[\w+/=]+/g, '');
 
 test('the old addresses lead to the animal bracket for now', () => {
     const { redirects } = JSON.parse(read('vercel.json'));
@@ -36,7 +38,7 @@ test('no page, menu, news line or theme speaks of it', () => {
 });
 
 test('the built site has none of it, also for searches', { skip: !fs.existsSync(path.join(root, 'dist/sitemap.xml')) && 'dist/ not built' }, () => {
-    for (const file of files('dist', /\.(html|xml|txt)$/)) assert.ok(!WORDS.test(read(file)), file);
+    for (const file of files('dist', /\.(html|xml|txt)$/)) assert.ok(!WORDS.test(words(file)), file);
     assert.ok(!fs.existsSync(path.join(root, 'dist/nfl-mascots.html')));
 });
 

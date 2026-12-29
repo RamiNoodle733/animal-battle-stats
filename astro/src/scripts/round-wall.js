@@ -66,6 +66,11 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
     remind(true);
     clock.querySelectorAll('small').forEach((label, i) => { label.textContent = units[i]; });
     free.hidden = !here.guest;
+    // A guest has one thing to do. Waiting is a line at the end, not a second door beside it.
+    if (here.guest) {
+        card.classList.add('free');
+        $('[data-limit-guest]').after(wait);
+    }
     now.hidden = Boolean(here.guest);
     if (!here.guest) {
         now.href = link.getAttribute('href');
@@ -96,7 +101,7 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
         here.expired = true;
         here.stopDare?.();
         if (daily) daily.hidden = true;
-        doors.hidden = message.hidden = true;
+        doors.hidden = message.hidden = wait.hidden = true;
         if (here.guest) {
             $('[data-limit-guest]').hidden = true;
             here.detach?.();
@@ -122,7 +127,9 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
         sheet.remove();
         if (daily) daily.hidden = false;
         $('[data-reset]').hidden = false;
-        card.classList.remove('wall');
+        card.classList.remove('wall', 'free');
+        doors.prepend(wait);
+        wait.hidden = false;
         card.removeAttribute('lang');
         doors.hidden = true;
         link.hidden = message.hidden = false;

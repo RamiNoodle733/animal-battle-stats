@@ -217,6 +217,11 @@ test('the free door waits for one suggestion and resumes with that exact name ev
     const { page } = state;
     const button = page.locator('[data-free-round]');
     await button.waitFor();
+    // One gold door as wide as the card, and waiting is a line under everything else.
+    const [door, card, log, wait] = await Promise.all(['[data-free-round]', '[data-limit]', '[data-join-login]', '[data-wait]'].map(what => page.locator(what).boundingBox()));
+    assert.ok(door.width > card.width - 2, 'the door fills the card');
+    assert.ok(wait.y >= log.y + log.height - 1 && wait.height < 90, 'waiting comes last and stays small');
+    assert.equal(await page.locator('[data-doors] [data-wait]').count(), 0);
     await button.click();
     assert.ok(await button.isDisabled());
     assert.equal(await button.locator('.btn').textContent(), 'Creating account…');
@@ -264,6 +269,7 @@ test('a guest at midnight gets Play in place of both the door and the open form'
     await page.getByText('Your new round is here.').waitFor();
     assert.ok(await page.locator('[data-limit-guest]').isHidden());
     assert.ok(await page.locator('[data-doors]').isHidden());
+    assert.ok(await page.locator('[data-wait]').isHidden());
     const play = page.locator('[data-limit] [data-continue]');
     assert.equal(await play.innerText().then(text => text.toLowerCase()), 'play');
     assert.equal(await play.getAttribute('href'), '/extreme-diff#play');

@@ -24,6 +24,7 @@
 .owner-card .oc-go .btn { justify-content: center; }
 .owner-card .oc-more summary { padding: 6px 0; font-weight: 800; color: var(--gold-2); cursor: pointer; }
 .owner-card .oc-more small { margin-bottom: 4px; }
+.owner-card .oc-gift { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 10px; }
 .owner-card form { display: grid; gap: 8px; margin-top: 8px; }
 .owner-card .field { display: block; width: 100%; margin-top: 4px; }
 .owner-card ol { margin: 0; padding: 0; list-style: none; }

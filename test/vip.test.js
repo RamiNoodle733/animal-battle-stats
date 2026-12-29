@@ -215,6 +215,54 @@ test('three places, one webhook twice, lost and won disputes, refund of all four
     assert.ok(numbers().every((n) => !n));
 });
 
+test("the owner's gift is forever: payments and refunds leave it, nothing counts as a sale, and only a gift can be taken back", async () => {
+    const { users, sales, buy, counters, event, run } = sandbox();
+    const give = (n, on) => vip.give(ids[n], ids[5], on, run);
+    assert.equal(await give(0), true);
+    assert.ok(vip.forever(users[0]));
+    assert.equal(users[0].vip.n, 1);
+    assert.equal(sales.get('gift-' + ids[0]).by, ids[5]);
+    assert.equal(await give(0), false, 'once is enough');
+    assert.deepEqual(counters, {});
+    assert.equal(vip.checkout(settings, 0, users[0], 'forever', true), null);
+    // Somebody pays for the same account anyway and gets the money back: the gift is still there.
+    await buy('late', 'month');
+    await event('charge.refunded', 'late', { refunded: true });
+    assert.ok(vip.forever(users[0]));
+    // On top of a paid month, and back to exactly that month.
+    await buy('month', 'month', ids[1]);
+    const until = +users[1].vip.until;
+    assert.equal(await give(1, false), false, 'a paid membership stays');
+    assert.equal(await give(1), true);
+    assert.equal(users[1].vip.until, null);
+    assert.equal(await give(1, false), true);
+    assert.equal(+users[1].vip.until, until);
+    assert.equal(await give(0, false), true);
+    assert.equal(users[0].vip, undefined);
+    assert.equal(await give(0), true, 'and once more');
+    assert.deepEqual(counters, { sales: 2, paid_month: 2 });
+    const at = new Date(now), later = new Date(now + 86400000);
+    assert.equal(vip.membership([{ _id: 'pi', plan: 'month', at }, { _id: 'gift-x', plan: 'forever', at: later }], 3).until, null);
+});
+
+test('only the owner gives VIP, to any account and their own too', async (t) => {
+    const mine = { ...env, ABS_OWNER_USER_IDS: ids[0] };
+    const before = Object.fromEntries(Object.keys(mine).map((key) => [key, process.env[key]]));
+    Object.assign(process.env, mine);
+    t.after(() => { for (const [key, value] of Object.entries(before)) if (value === undefined) delete process.env[key]; else process.env[key] = value; });
+    const { runAction } = require('../lib/admin');
+    const asked = [];
+    t.mock.method(require('../lib/models/User'), 'findById', async () => ({ _id: ids[0], username: 'Somebody', vip: { n: 1, until: null, payment: 'gift-' + ids[0] } }));
+    t.mock.method(vip, 'give', async (...args) => { asked.push(args); return args[2]; });
+    const owner = { _id: ids[0], username: 'Owner', role: 'admin' };
+    const { vip: sign, vipNumber, gift } = await runAction(owner, { op: 'vip', userId: ids[0] });
+    assert.deepEqual([sign, vipNumber, gift], [true, 1, 'back']);
+    for (const role of ['admin', 'moderator']) await assert.rejects(runAction({ _id: ids[1], username: 'Other', role }, { op: 'vip', userId: ids[0] }), { status: 403 });
+    await assert.rejects(runAction(owner, { op: 'vip', userId: 'nobody' }), { status: 400 });
+    await assert.rejects(runAction(owner, { op: 'vip', userId: ids[0], on: false }), { status: 409 });
+    assert.deepEqual(asked, [[ids[0], ids[0], true], [ids[0], ids[0], false]]);
+});
+
 test('past games and shared extras stay practice, outside reward, streak, ranking and prize paths', () => {
     const src = fs.readFileSync('astro/src/scripts/extreme-diff.js', 'utf8');
     assert.match(src, /begin\(value, true, false, true\)/);

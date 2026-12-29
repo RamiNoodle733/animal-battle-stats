@@ -116,6 +116,31 @@ for (const width of [375, 320]) test(`${width}px · recycled names, deleted hist
     assert.deepEqual(errors, []);
 });
 
+test('320x568 · the owner gives VIP from the card, sees the number and can take it back', async t => {
+    const plain = { ...details, vip: undefined, vipNumber: undefined, id, username: 'Ciao', startedAs: 'Ciao', since: at, others: [], private: { ...details.private, gift: 'give' } };
+    const sent = [];
+    const { page, errors } = await openAsOwner(t, { width: 320, height: 568, hash: '#events/Ciao', answers: {
+        'admin-analytics': () => ({ person: plain, events: [], total: 0 }),
+        admin: (params, request) => {
+            sent.push(request.postDataJSON());
+            return { user: sent.at(-1).on ? { vip: true, vipNumber: 1, gift: 'back' } : { gift: 'give' } };
+        }
+    } });
+    const card = page.locator('[data-ev-visitor-name].owner-card');
+    await card.getByText('More about the account').tap();
+    await card.getByText('Free, and not a sale.').waitFor();
+    assert.equal(await card.locator('.oc-vip').count(), 0);
+    await card.getByRole('button', { name: 'Give VIP forever' }).tap();
+    await card.getByText('VIP #1, a gift from you.').waitFor();
+    assert.equal(await card.locator('.oc-vip').innerText(), 'VIP #1');
+    assert.deepEqual(await tooWide(page), []);
+    await card.getByRole('button', { name: 'Take the VIP back' }).tap();
+    await card.getByText('Free, and not a sale.').waitFor();
+    assert.equal(await card.locator('.oc-vip').count(), 0);
+    assert.deepEqual(sent, [true, false].map(on => ({ op: 'vip', userId: id, on })));
+    assert.deepEqual(errors, []);
+});
+
 for (const [width, height] of [[375, 667], [320, 568], [1366, 768]]) test(`${width}x${height} · one tap on a name shows who it is, from every list`, async t => {
     const ciao = { ...details, id, username: 'Ciao', startedAs: 'Ciao', since: at, others: [] };
     const event = (n, extra = {}) => ({ id: String(n).padStart(24, '0'), accountId: id, currentName: 'Ciao', username: 'Ciao', visitor: 'ab12cd', occurredAt: at,

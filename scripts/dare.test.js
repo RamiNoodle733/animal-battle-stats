@@ -72,15 +72,18 @@ test("a dare with today's own seven is the friend's real round, played once", ()
         await page.locator('[data-next]').click();
     }
     await page.waitForSelector('[data-phase="over"]');
+    const arrived = async list => { for (let i = 0; i < 100 && !list.some(x => x.action === 'dare'); i++) await new Promise(done => setTimeout(done, 50)); };
     const sent = () => requests.filter(x => x.action === 'dare').map(x => [x.body.code, x.body.day, x.body.round, x.body.picks.length]);
+    await arrived(requests);
     assert.deepEqual(sent(), [['abcde12345', 17, undefined, 7]]);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('abs-extreme-diff-17')).picks.length), 7, "it was today's round");
-    assert.doesNotMatch(await page.textContent('[data-again]'), /today/i, 'the same seven are never offered a second time');
+    assert.match(await page.textContent('[data-again]'), /^\s*Play 7 more fights/, 'the same seven are never offered a second time');
     await close();
     // Somebody who had already finished it doesn't have to play it again.
     const before = await open({ role: 'guest', url: link });
     await before.page.waitForSelector('[data-phase="over"]');
     await before.page.waitForFunction(() => !document.querySelector('[data-friend-result]').hidden);
+    await arrived(before.requests);
     assert.deepEqual(before.requests.filter(x => x.action === 'dare').map(x => [x.body.day, x.body.picks.length]), [[17, 7]]);
     await before.close();
 }));

@@ -171,6 +171,8 @@ test('the tiles fit phones, tablets and wide screens', async t => {
             await page.setViewportSize({ width, height: 844 });
             const { rows, overflow, clipped } = await page.locator('.five').evaluate(async list => {
                 await document.fonts.ready;
+                // The buttons take their new size softly.
+                await Promise.all(document.getAnimations().filter((move) => move instanceof CSSTransition).map((move) => move.finished.catch(() => {})));
                 const rows = {};
                 const clipped = [];
                 for (const tile of list.children) {

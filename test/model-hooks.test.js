@@ -39,12 +39,12 @@ test('model save hooks use promise-compatible middleware', async () => {
     assert.equal(await user.comparePassword('password123'), true);
 });
 
-test('rank history declares one unique date index', () => {
+test('rank history declares one plain date index', () => {
     const dateIndexes = RankHistory.schema.indexes()
         .filter(([spec]) => spec.date === 1 && Object.keys(spec).length === 1);
 
     assert.equal(dateIndexes.length, 1);
-    assert.equal(dateIndexes[0][1].unique, true);
+    assert.ok(!dateIndexes[0][1].unique);
 });
 
 test('runtime queries avoid deprecated Mongoose return options', () => {

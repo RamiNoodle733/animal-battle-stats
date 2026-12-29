@@ -64,7 +64,7 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
         window.counts = [];
         window.reminders = [];
         Object.defineProperty(navigator, 'sendBeacon', { value: (url, name) => {
-            if (url === '/api/tally' && /^(week_|table_take$)/.test(name)) window.counts.push(name);
+            if (url === '/api/tally' && /^(week|table)_/.test(name)) window.counts.push(name);
             if (url === '/api/tally' && /^remind_/.test(name)) window.reminders.push(name);
             return true;
         } });
@@ -626,8 +626,9 @@ test('guest takes a place here, then the saved account and refreshed table agree
     await page.locator(table + ' .player').first().waitFor();
     assert.equal(await page.locator(table + ' .is-me').count(), 0);
     assert.deepEqual(await page.locator(table + ' .pos').allTextContents(), ['1', '2', '3']);
+    await page.waitForFunction(() => window.counts.includes('table_seen'));
     await page.getByRole('button', { name: /Take 2nd place/ }).click();
-    await page.waitForFunction(() => window.counts.includes('week_join'));
+    await page.waitForFunction(() => window.counts.includes('table_join'));
     assert.deepEqual(state.boards, ['week']);
     saving.resolve();
     await page.getByRole('heading', { name: 'You’re 3rd this week' }).waitFor();
@@ -639,7 +640,7 @@ test('guest takes a place here, then the saved account and refreshed table agree
     assert.deepEqual(state.boards, ['week', 'week']);
     assert.deepEqual(state.signups, [{ username: suggestion, quick: true }]);
     assert.equal(new URL(page.url()).hash, '#players');
-    assert.deepEqual(await page.evaluate(() => window.counts.filter(n => /take|join/.test(n)).sort()), ['table_take', 'week_join', 'week_take']);
+    assert.deepEqual(await page.evaluate(() => window.counts), ['table_seen', 'table_take', 'table_join']);
     assert.deepEqual(state.errors, []);
 });
 

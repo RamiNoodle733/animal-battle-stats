@@ -43,6 +43,7 @@ export function makeWeek(root, signedIn) {
     const box = root.querySelector('[data-week-place]');
     const back = () => root.dataset.resume || location.pathname + location.search;
     const again = root.matches('[data-extreme]') && root.querySelector('[data-again]');
+    const table = root.matches('[data-table-place]'); // the leaderboard counts apart from the end of a round
     let request, timer, seen, sent, ending;
     function hide() {
         clearTimeout(timer);
@@ -67,7 +68,7 @@ export function makeWeek(root, signedIn) {
     }
 
     async function joined() {
-        measure('week_join');
+        measure(table ? 'table_join' : 'week_join');
         wait();
         if (root.dataset.resume) return location.assign(back());
         const user = await joinedHere().catch(() => null);
@@ -83,7 +84,7 @@ export function makeWeek(root, signedIn) {
         button.onclick = async () => {
             if (button.disabled || !live()) return;
             button.disabled = true;
-            measure('week_take');
+            measure(table ? 'table_take' : 'week_take');
             try {
                 const submit = quick ? await ready : (await import('./join-form.js')).openJoin;
                 if (live() && submit) return await submit(button, joined);
@@ -144,7 +145,8 @@ export function makeWeek(root, signedIn) {
         const guest = box.querySelector('[data-week-join]');
         if (guest) join(guest);
         box.querySelector('[data-week-play]')?.addEventListener('click', () => {
-            if (next.more) measure('week_more');
+            if (table) measure('table_play');
+            else if (next.more) measure('week_more');
             location.assign(next.href);
         });
         box.setAttribute('aria-busy', 'false');
@@ -154,7 +156,7 @@ export function makeWeek(root, signedIn) {
             seen = new IntersectionObserver(([entry], observer) => {
                 if (!entry.isIntersecting) return;
                 observer.disconnect();
-                measure('week_seen');
+                measure(table ? 'table_seen' : 'week_seen');
             });
             seen.observe(list.querySelector('.is-me'));
         }

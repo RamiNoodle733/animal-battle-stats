@@ -244,9 +244,6 @@ const play = personal.querySelector('[data-table-play]');
 for (const link of [play, hub.querySelector('[data-rank-play]')]) {
     link.addEventListener('click', () => measure('week_play'));
 }
-personal.addEventListener('click', event => {
-    if (event.target.closest('[data-week-join]')) measure('table_take');
-}, true);
 if ('IntersectionObserver' in window) new IntersectionObserver(([entry], observer) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();

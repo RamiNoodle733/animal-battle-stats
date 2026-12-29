@@ -280,7 +280,7 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('share', { tongue: 'de' }), 'share');
     assert.equal(countedAs('mystery_start', { game: 'run' }), 'mystery_more_start');
-    for (const name of ['next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back', 'guess_open', 'guess_locked', 'guess_play', 'week_seen', 'week_home_seen', 'week_home_tap', 'week_play_seen', 'week_play', 'week_more', 'week_take', 'table_take', 'week_join', 'record_seen', 'record_keep', 'today_waiting', 'today_thing']) {
+    for (const name of ['next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back', 'guess_open', 'guess_locked', 'guess_play', 'week_seen', 'week_home_seen', 'week_home_tap', 'week_play_seen', 'week_play', 'week_more', 'week_take', 'table_seen', 'table_play', 'table_take', 'table_join', 'week_join', 'record_seen', 'record_keep', 'today_waiting', 'today_thing']) {
         assert.equal(countedAs(name), name);
         assert.ok(read('docs/tally.md').includes(name));
     }
@@ -337,7 +337,7 @@ test('signup needs 1.5 seconds of visible time in total or one interaction, once
 
 test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
-    const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick'];
+    const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'table_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick'];
     names.push('home_seen', 'home_open', 'remind_seen');
     assert.deepEqual([...ONCE], [...names, 'remind_new_seen', 'trial_seen']);
     names.push('trial_seen');

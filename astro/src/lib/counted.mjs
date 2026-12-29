@@ -13,7 +13,7 @@ export const ONCE = new Set([
     'call_streak_3', 'call_streak_5', 'call_streak_10',
     'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
     'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login',
-    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick',
+    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'table_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick',
     'home_seen', 'home_open', 'remind_seen', 'remind_new_seen',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? ['trial_seen'] : [])
 ]);
@@ -29,7 +29,7 @@ export const COUNTED = new Set([
     'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',
     ...ZOOS.flatMap((slug) => ['open', 'guess', 'done', 'send', 'on'].map((step) => `zoo_${step}_${slug}`)),
     'week_more', 'week_take', 'week_join', 'week_home_tap', 'week_play', 'record_keep', 'today_thing',
-    'table_take',
+    'table_take', 'table_join', 'table_play',
     'rare_animals_play',
     'next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back',
     'guess_locked', 'guess_play',

@@ -93,7 +93,7 @@ export async function quickOffer(button, panel, idea, words, joined) {
     another.onclick = async () => {
         if (button.disabled || (joined && !current(button))) return;
         another.disabled = button.disabled = true;
-        if (joined) measure('week_take');
+        if (joined) measure(button.closest('[data-table-place]') ? 'table_take' : 'week_take');
         note.remove();
         await openJoin(button, joined);
         another.remove();

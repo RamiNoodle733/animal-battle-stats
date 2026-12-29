@@ -57,7 +57,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     week_play                               tap to play today's fights above or below the ranking
     week_more                               One more round tapped in the weekly place
     week_take                               guest starts signup from the weekly place, including Another name
-    table_take                              guest taps Take place above the weekly ranking
+    table_seen                              own place above the weekly ranking in view, once per page view
+    table_play                              tap in that place to play or to go on
+    table_take, table_join                  guest starts signup there, including Another name, and the account made from it
     week_join                               account made from that place
     daily_back                              Opened Extreme Diff after finishing yesterday here, once per device and local day
     zoom_start, zoom_finish                  Way Too Close, a round of five photos

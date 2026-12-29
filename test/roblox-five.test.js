@@ -188,7 +188,8 @@ test('a saved turn rotates only after a view and the duel leaves it alone', asyn
             assert.equal(link.dataset.robloxGame, game.id);
             assert.equal(kept, fixed ? '4' : String((4 + index) % ROBLOX_GAMES.length));
             watchFilm([{ target: film, intersectionRatio: 1 }]);
-            assert.deepEqual(requests.splice(0), game.film === false ? [] : [pictures(game).film]);
+            // The fixed card keeps its film once it is there.
+            assert.deepEqual(requests.splice(0), game.film === false || (fixed && index) ? [] : [pictures(game).film]);
             watchCard([{ isIntersecting: true }]);
             watchCard([{ isIntersecting: true }]);
             assert.deepEqual(seen.splice(0), [game.id]);

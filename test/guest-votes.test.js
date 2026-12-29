@@ -50,3 +50,24 @@ test('a guest’s vote leaves the device only once the server has it', async () 
     assert.deepEqual(sent, ['Gone', 'A', 'B', 'B', 'C']);
     assert.equal(pendingCount(), 0);
 });
+
+test('returning guests keep the latest pick per pair and per rank, even after a reload', async () => {
+    const { rememberVote, pendingCount, keptPicks } = await import('../astro/src/scripts/votes.js');
+    const store = new Map();
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+        getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value)
+    } });
+    globalThis.document = { dispatchEvent() {} };
+    const first = { kind: 'fight', a: 'Lion', b: 'Tiger', pick: 'Lion' };
+    rememberVote(first);
+    rememberVote({ kind: 'fight', a: first.b, b: first.a, pick: 'Tiger' });
+    for (const type of ['up', 'down']) rememberVote({ kind: 'rank', name: 'Orca', type });
+    const saved = store.get('abs-pending-votes');
+    store.clear();
+    assert.equal(pendingCount(), 0);
+    store.set('abs-pending-votes', saved);
+    assert.equal(pendingCount(), 2);
+    assert.equal(keptPicks()[0].pick, 'Tiger');
+    assert.equal(JSON.parse(saved)[1].type, 'down');
+    assert.equal(store.get('abs-pending-votes'), saved);
+});

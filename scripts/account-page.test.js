@@ -339,6 +339,12 @@ test('a slow session check does not make a guest of a player who votes', async (
     await page.keyboard.press('ArrowLeft');
     for (let tries = 0; !sent.length && tries < 40; tries += 1) await page.waitForTimeout(100);
     assert.equal(sent.length, 1, 'the vote went to the server');
+    await page.waitForSelector('[data-state="result"] [data-share]');
+    assert.match(await page.textContent('[data-result]'), /first to vote/);
+    assert.equal(await page.textContent('[data-row]'), '1 in a row');
+    await page.locator('[data-side="b"]').press('Enter');
+    assert.equal(await page.getAttribute('[data-vote-page]', 'data-state'), 'pick');
+    assert.equal(sent.length, 1, 'advancing does not cast another vote');
     assert.equal(await page.evaluate(() => localStorage.getItem('abs-pending-votes')), null);
     assert.deepEqual(page.broken, []);
     await page.context().close();

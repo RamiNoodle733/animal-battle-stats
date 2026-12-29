@@ -22,7 +22,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // The page, and a class that only its own sheet knows.
-for (const [address, own] of [['/animal-bracket', '.ab-side'], ['/animals-i-could-beat-in-a-fight', '.bt-fly'], ['/animal-wheel', '.aw-disc'], ['/mystery-fighter', '.mf-row'], ['/vs-chat', '.vc-tally'], ['/join', '.jr-over'], ['/fight', '.cf-two']]) {
+for (const [address, own] of [['/animal-bracket', '.ab-side'], ['/animals-i-could-beat-in-a-fight', '.bt-fly'], ['/animal-wheel', '.aw-disc'], ['/mystery-fighter', '.mf-row'], ['/vs-chat', '.vc-tally'], ['/join', '.jr-over'], ['/fight', '.cf-bots']]) {
     test(`${address} looks the same whichever style sheet comes first`, async (t) => {
         for (const viewport of [{ width: 390, height: 664 }, { width: 1366, height: 768 }]) {
             const context = await browser.newContext({ viewport, reducedMotion: 'reduce', serviceWorkers: 'block' });
@@ -30,6 +30,7 @@ for (const [address, own] of [['/animal-bracket', '.ab-side'], ['/animals-i-coul
             await context.route('**/*', (route) => { const url = new URL(route.request().url()); return url.origin === origin && !url.pathname.startsWith('/api/') ? route.continue() : route.abort(); });
             const page = await context.newPage();
             await page.goto(origin + address, { waitUntil: 'load' });
+            if (address === '/fight') await page.locator('.cf-bots summary').first().click();
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(500);
             const { sheets, moved } = await page.evaluate((own) => {

@@ -19,12 +19,30 @@ let used = false;
 
 const words = (typed) => (/^!fight(?:\s+(.*))?$/i.exec(typed) || [null, typed])[1] || '';
 const examples = () => [...page.querySelectorAll('[data-example]')];
+const steps = {
+    de: ['Bot-Zeile kopieren', 'Einmal in den Chat senden', '!fight eingeben', 'Ganze Zeile anzeigen'],
+    es: ['Copia la línea del bot', 'Envíala una vez al chat', 'Escribe !fight', 'Ver toda la línea'],
+    fr: ['Copie la ligne du bot', 'Envoie-la une fois dans le chat', 'Tape !fight', 'Afficher toute la ligne'],
+    it: ['Copia la riga del bot', 'Inviala una volta in chat', 'Scrivi !fight', 'Mostra tutta la riga'],
+    ja: ['ボットの行をコピー', 'チャットに一度だけ送信', '!fight と入力', '行全体を表示'],
+    pl: ['Skopiuj wiersz bota', 'Wyślij go raz na czacie', 'Wpisz !fight', 'Pokaż cały wiersz'],
+    pt: ['Copie a linha do bot', 'Envie uma vez no chat', 'Digite !fight', 'Mostrar a linha inteira'],
+    ru: ['Скопируйте строку бота', 'Отправьте её в чат один раз', 'Введите !fight', 'Показать всю строку']
+};
 const learned = learn();
 const ready = learned.then((reader) => {
     if (reader) {
         translate(page);
+        const labels = steps[tongue()];
+        if (labels) {
+            page.querySelectorAll('[data-step]').forEach((node, i) => { node.textContent = labels[i]; });
+            for (const summary of page.querySelectorAll('.cf-bots summary')) summary.textContent = labels[3];
+        }
+        for (const row of page.querySelectorAll('.cf-bots')) {
+            row.querySelector('[data-preview]').setAttribute('aria-label', `${say('Copy')} ${row.querySelector('h3').textContent}`);
+        }
         // The bot is told once which language its chat types: in the line that puts the command there.
-        for (const line of page.querySelectorAll('[data-line]')) line.textContent = line.textContent.replace('/api/fight?', `/api/fight?lang=${tongue()}&`);
+        for (const line of page.querySelectorAll('[data-line], [data-preview] code')) line.textContent = line.textContent.replace('/api/fight?', `/api/fight?lang=${tongue()}&`);
     }
     return Promise.all([fetch(`/data/chat-fight${reader ? `-${tongue()}` : ''}.json`).then((got) => got.json()), loadAnimalIndex()]);
 }).then(([data, animals]) => {
@@ -74,6 +92,7 @@ $('[data-say]').addEventListener('submit', async (event) => {
     if (!used) measure('chat_fight_try');
     used = true;
 });
+const resets = new WeakMap();
 page.addEventListener('click', async ({ target }) => {
     const wanted = target.closest('[data-try]');
     if (wanted) {
@@ -81,16 +100,27 @@ page.addEventListener('click', async ({ target }) => {
         $('[data-say]').requestSubmit();
         return;
     }
-    const button = target.closest('[data-copy]');
-    if (!button) return;
-    const line = button.parentElement.querySelector('[data-line]');
+    const trigger = target.closest('[data-copy], [data-preview]');
+    if (!trigger) return;
+    await learned;
+    const row = trigger.closest('.cf-bots');
+    const button = row.querySelector('[data-copy]');
+    const label = button.querySelector('span');
+    const line = row.querySelector('[data-line]');
     try {
         await navigator.clipboard.writeText(line.textContent);
-        button.textContent = say('Copied');
+        button.classList.add('copied');
+        label.textContent = say('Copied');
     } catch {
+        row.querySelector('details').open = true;
         getSelection().selectAllChildren(line);
-        button.textContent = say('Press Ctrl+C');
+        button.classList.remove('copied');
+        label.textContent = say('Press Ctrl+C');
     }
-    setTimeout(() => { button.textContent = say('Copy'); }, 2500);
+    clearTimeout(resets.get(button));
+    resets.set(button, setTimeout(() => {
+        button.classList.remove('copied');
+        label.textContent = say('Copy');
+    }, 2000));
     measure('chat_fight_copy', { bot: button.dataset.copy, lang: tongue() });
 });

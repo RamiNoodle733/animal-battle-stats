@@ -46,7 +46,7 @@ async function phone(t, width, path, options = {}) {
     // Safari's engine also reports a file or a question that was still on its way when the page was left.
     page.on('pageerror', error => { if (!/ViewTransition|Transition was|Importing a module script failed|due to access control checks/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
-    const state = { page, user: options.user, requests: [], suggestions: 0, saved: 0, plans: 0, taken: options.taken || 0 };
+    const state = { page, user: options.user, requests: [], suggestions: 0, saved: 0, plans: 0, taken: options.taken || 0, refused: new Set() };
     const cards = { gorilla: { from: 'welcome', at: 1 } };
     const collection = () => collectionState({ cards, starter: state.starter });
     const time = options.week ? FIRST + 43200000 : now;
@@ -92,11 +92,15 @@ async function phone(t, width, path, options = {}) {
             case 'name':
                 if (q.get('name') === '') state.suggestions++;
                 await options.idea;
-                return send({ success: true, free: true, ideas: [state.requests.length ? 'NewHeron' : suggestion] });
+                // The check of a name and the sign-up say the same about it, whichever answer comes last.
+                return send({ success: true, free: !(q.get('name') && (state.taken > 0 || state.refused.has(q.get('name')))), ideas: [state.requests.length ? 'NewHeron' : suggestion] });
             case 'signup': {
                 const body = req.postDataJSON();
                 state.requests.push(body);
-                if (state.taken-- > 0) return send({ success: false, error: 'An account with this username already exists' }, 400);
+                if (state.taken-- > 0) {
+                    state.refused.add(state.requests.at(-1).username);
+                    return send({ success: false, error: 'An account with this username already exists' }, 400);
+                }
                 state.user = account(body.username, 0, day);
                 if (options.finished) Object.assign(state.user.extreme, { game: daily(day), last: day, streak: 1, counted: true });
                 return ok({ user: state.user });

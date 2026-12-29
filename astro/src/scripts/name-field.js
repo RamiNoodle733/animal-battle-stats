@@ -19,7 +19,8 @@ export function nameField(input, preview = () => {}, autoFocus = true, words = l
         if (name && (await blocked(input, name) || turn !== version)) return;
         const { ok, body } = await authApi('name&name=' + encodeURIComponent(name));
         if (turn !== version || input.value.trim() !== name || !input.isConnected) return;
-        if (input.readOnly) return;
+        // A free name may have been taken while the form was sent. The form's own no is the newer answer.
+        if (input.readOnly || (body.free && input.getAttribute('aria-invalid') === 'true')) return;
         if (seed && !name && ok && body.ideas?.length) {
             seeded = body.ideas[0];
             input.value = seeded;

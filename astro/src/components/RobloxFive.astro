@@ -82,6 +82,7 @@ const go = (game) => ({ href: playUrl(game), target: '_blank', rel: 'noopener', 
     .five-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; }
     .five-go .btn { min-height: 52px; padding-inline: 22px; font-size: 1.24rem; }
     .five-go small { font-size: .88rem; color: var(--text-2); }
+    @media (min-width: 761px) and (max-width: 1000px) { .five-go .btn { width: 100%; padding-inline: 8px; font-size: 1.05rem; } } /* three beside each other on a tablet */
 
     /* The row: five beside each other (a narrow one without the buttons), on a phone the first across and the others in twos. */
     .five-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }

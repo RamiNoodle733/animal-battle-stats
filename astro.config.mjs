@@ -11,6 +11,7 @@ export default defineConfig({
     integrations: [vip],
     // Only the IDs belong in the site-wide counter. Keep the pictures and copy on game pages.
     vite: {
+        cacheDir: '.cache/vite', // each working copy its own: copies that share node_modules hung in each other's cache
         define: { 'import.meta.env.ROBLOX_DUEL': Boolean(DUEL) },
         plugins: [{
             name: 'roblox-ids',

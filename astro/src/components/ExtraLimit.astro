@@ -1,5 +1,6 @@
 ---
 import { PRIZE } from '../lib/prize.mjs';
+import { DARE } from '../../../lib/allowance.mjs';
 import GoogleMark from './GoogleMark.astro';
 import RobloxMark from './RobloxMark.astro';
 ---
@@ -30,6 +31,13 @@ import RobloxMark from './RobloxMark.astro';
             <span class="btn"></span>
         </button>
     </div>}
+    {import.meta.env.PUBLIC_ABS_VIP === 'on' && DARE && Astro.props.dare &&
+        <div data-dare-row hidden>
+            <img width="64" height="66" alt="" />
+            <div role="status"><strong></strong><small></small></div>
+            <button type="button" class="btn" data-dare-send></button>
+            <input readonly hidden />
+        </div>}
     <div data-limit-guest>
         <div class="limit-space"><span data-limit-points role="status" hidden></span></div>
         <template data-limit-template>

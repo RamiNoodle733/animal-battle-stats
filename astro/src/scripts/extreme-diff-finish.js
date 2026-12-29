@@ -154,6 +154,19 @@ function shareText(game, account, world) {
     url.searchParams.set('d', game.day + 1);
     return { words: `${world.line()}${say('EXTREME DIFF day {n}: {score}/{max}', { n: game.day + 1, score: totalOf(game.results), max: MAX_SCORE })}\n${squares(game.results)}\n${say(rankFor(game.results).title)}`, url: url.href };
 }
+export function challenge(game, today, set, world, photo) {
+    if (game.sent || game.past || game.warm || game.picks.length !== 7) return;
+    const match = !game.practice ? { day: game.day } : game.themed ? { round: game.day, day: today, set }
+        : { round: game.day, animal: game.animal };
+    // Even signed-in dares use the anonymous score page. Sets also need the day they were dealt.
+    const { words, url } = shareText({ ...game, themed: false }, null, world);
+    const link = new URL(url);
+    if (match.set) {
+        link.searchParams.set('set', set);
+        link.searchParams.set('d', today + 1);
+    }
+    return { match, link, words, photo, score: totalOf(game.results) };
+}
 export async function share(game, account, world, touch, $) {
     const { words, url } = shareText(game, account, world);
     if (navigator.share && touch.matches) {

@@ -546,8 +546,8 @@ async function saveGames(user, beforeChoice = false) {
         return;
     }
     // The server pays only an extra round it knows the start of, and it may have been away when this one began.
-    for (const { start, picks } of rounds) {
-        if (start) await authApi('allowance', { method: 'POST', body: { round: start, day: dayNumber(Date.now()), first: picks.find(Boolean) } });
+    for (const { start, picks, animal } of rounds) {
+        if (start) await authApi('allowance', { method: 'POST', body: { round: start, day: dayNumber(Date.now()), first: picks.find(Boolean), animal } });
     }
     const result = await authApi('extreme', { method: 'POST', body: { games, rounds } });
     if ((result.ok && result.body.data?.economy) || result.status === 400) record?.syncRecord(authApi);
@@ -629,7 +629,7 @@ async function signedIn(who) {
         const round = prior.starts[0];
         const first = prior.answers?.[round];
         if (first) {
-            const result = await authApi('allowance', { method: 'POST', body: { round, first, day: prior.day } });
+            const result = await authApi('allowance', { method: 'POST', body: { round, first, day: prior.day, animal: prior.animals?.[round] } });
             if (result.ok && !result.body.data.stale) {
                 keepStarts({ ...prior, attached: true });
                 if (user.allowance) user.allowance = result.body.data;

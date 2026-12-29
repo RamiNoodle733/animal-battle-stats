@@ -22,13 +22,16 @@ test('guest finishes both kinds, pay answers first, a failed record retries on t
         channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined)
     });
     t.after(() => browser.close());
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US' });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' });
+    page.setDefaultTimeout(20000);
     await page.clock.install({ time: dayStart(5) + 43200000 });
     const animals = require('../dist/data/animals-lite.json');
     const fighters = fightersOf(animals);
     const names = new Map(animals.map(a => [a.s, a.n]));
     const daily = { d: 5, r: null, p: answers(engine, fighters, deal(5, pools)).map(a => a.slug) };
-    const extra = { d: 5, r: 4711, p: answers(engine, fighters, dealExtra(4711, pools)).map(a => a.slug) };
+    const animal = 'otter';
+    await page.addInitScript(slug => localStorage.setItem('abs:first-fights', JSON.stringify([slug])), animal);
+    const extra = { d: 5, r: 4711, animal, p: answers(engine, fighters, dealExtra(4711, pools, animal)).map(a => a.slug) };
     const expected = [daily, extra].map(round => replayRow(round, fighters));
     const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('abs-rounds') || '[]'));
     let user = null;
@@ -102,7 +105,7 @@ test('guest finishes both kinds, pay answers first, a failed record retries on t
     const request = await paying;
     const start = request.postDataJSON().rounds[0].start;
     assert.match(start, /^extra-4711-[a-f0-9]{24}$/);
-    assert.deepEqual(request.postDataJSON(), { games: [{ day: 5, picks: daily.p }], rounds: [{ round: extra.r, picks: extra.p, start }] });
+    assert.deepEqual(request.postDataJSON(), { games: [{ day: 5, picks: daily.p }], rounds: [{ round: extra.r, picks: extra.p, start, animal }] });
     await page.clock.runFor(1500);
     assert.deepEqual(calls, ['pay']);
     const failed = page.waitForResponse(/action=record$/);

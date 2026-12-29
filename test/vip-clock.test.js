@@ -154,7 +154,7 @@ test('the account wall keeps the trial message, falls back to VIP and offers the
         const code = source('scripts/round-wall.js').replace(/async function wallLanguage[\s\S]*?export async function/, 'async function');
         const show = runInNewContext(code + '\nshowDoors', {
             document: { createElement: () => ({}) }, prices: '', styles: '',
-            TRIAL_DAYS: 3, dayStart, say: require('../astro/src/lib/tongue.mjs').say, tongue: () => 'en',
+            ...require('../lib/allowance.mjs'), dayStart, say: require('../astro/src/lib/tongue.mjs').say, tongue: () => 'en',
             matchMedia: () => ({ matches: true }), priceLabel: text => ({ text, dataset: {} }),
             foreverPrice: async () => '',
             watchRound(node, end, paint, done) { assert.equal(end, dayStart(2)); ready = done; }
@@ -191,7 +191,7 @@ test('a guest waits for the displayed name, sends once and uses the same clock w
         const say = require('../astro/src/lib/tongue.mjs').say;
         const show = runInNewContext(join + '\nconst mount = openLimit;\n' + code + '\nshowDoors', {
             document: { createElement: get }, prices: '', styles: '', dayStart, say, tongue: () => 'en',
-            TRIAL_DAYS: 3, matchMedia: () => ({ matches: true }), canQuick: () => true,
+            ...require('../lib/allowance.mjs'), matchMedia: () => ({ matches: true }), canQuick: () => true,
             joinWords: async () => say, suggestedName: () => idea.promise, offerJoin() {}, keepAsking() {},
             window: {
                 addEventListener(type, run) { listeners[type] = run; },

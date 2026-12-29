@@ -23,6 +23,7 @@ export const COUNTED = new Set([
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'trial_tap', 'vip_open', 'vip_parent', 'vip_gift',
+        'dare_seen', 'dare_send', 'dare_finish', 'dare_rounds',
         ...['month', 'forever', 'friends'].flatMap((plan) => ['vip_tap_' + plan, 'vip_paid_' + plan])
     ] : []),
     'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',

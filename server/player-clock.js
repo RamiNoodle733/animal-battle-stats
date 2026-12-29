@@ -9,7 +9,12 @@ setClock(() => clocks.getStore());
 function playerClock(headers) {
     const offset = offsetOf(headers['x-clock']);
     const at = String(offset) === headers['x-clock'] && zoneOffset(headers['x-zone']);
-    return at && at(Date.now()) === offset ? { offset, at } : { offset };
+    return at && at(Date.now()) === offset ? { offset, at, zone: headers['x-zone'] } : { offset };
+}
+
+function savedClock(headers) {
+    const { offset, zone } = playerClock(headers);
+    return zone ? { offset, zone } : { offset };
 }
 
 // Keep an account's furthest date across devices. $max also serializes
@@ -30,7 +35,13 @@ async function accountDay(req, file) {
     const user = await (sent !== undefined && String(offsetOf(sent)) === sent
         ? User.findOneAndUpdate({ _id: actor.id }, { $max: { gameDay: dayNumber() } }, { returnDocument: 'after', timestamps: false })
         : User.findById(actor.id))
-        .select('gameDay starts.day economy.today.day createdAt signupDay').lean();
+        .select('gameDay starts.day economy.today.day createdAt signupDay +dareClock').lean();
+    // Only an account that has shared a dare needs a clock while it is away.
+    if (user?.dareClock && sent !== undefined && String(offsetOf(sent)) === sent) {
+        const { offset, zone } = clocks.getStore();
+        if (offset !== user.dareClock.offset || (zone && zone !== user.dareClock.zone))
+            await User.updateOne({ _id: actor.id }, { $set: { dareClock: savedClock(req.headers) } }, { timestamps: false });
+    }
     // Redirects from sign-in providers lack custom headers. Pin the signup
     // date on the first clocked request back from the player's browser.
     if (user && user.signupDay == null && req.headers['x-clock'] !== undefined &&
@@ -43,4 +54,4 @@ async function accountDay(req, file) {
 }
 
 const withClock = (headers, work) => clocks.run(playerClock(headers), work);
-module.exports = { withClock, accountDay };
+module.exports = { withClock, accountDay, savedClock };

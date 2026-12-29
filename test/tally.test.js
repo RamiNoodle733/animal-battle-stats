@@ -55,6 +55,23 @@ test('in a crowded hour it writes one row in ten, and the sum stays about right'
     assert.equal(tally.read(now + 3600000).days['2026-12-26'].share, share + 1); // a quiet hour counts everything again
 });
 
+test('dare counts are private to the enabled edition and never sampled', async () => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const one = new Tally(storage());
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
+    const events = ['dare_seen', 'dare_send', 'dare_finish', 'dare_rounds'];
+    for (const name of events) assert.equal((await send(name)).status, 400);
+    env.PUBLIC_ABS_VIP = 'on';
+    const now = Date.now();
+    one.add('share', 600, now);
+    for (const name of events) {
+        assert.equal((await send(name)).status, 204);
+        one.add(name, 1, now, .99);
+        assert.equal(Object.values(one.read(now).days).reduce((total, row) => total + (row[name] || 0), 0), 2);
+    }
+});
+
 test('game ratings stay exact, roll up across all days, and stay out of the daily details', async () => {
     const { Tally, tally } = await import('../edge/tally.mjs');
     const { countedAs, COUNTED } = await import('../astro/src/lib/counted.mjs');
@@ -269,7 +286,7 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('zoom_start', { game: 'friend' }), 'zoom_start');
     assert.equal(countedAs('sign_up', { method: 'google' }), 'sign_up');
-    for (const name of ['quick_made', 'quick_password', 'quick_back', 'quick_kept', 'guest_limit', 'limit_typed', 'limit_join', 'trial_seen', 'trial_tap', 'card_pick', 'card_join']) {
+    for (const name of ['quick_made', 'quick_password', 'quick_back', 'quick_kept', 'guest_limit', 'limit_typed', 'limit_join', 'trial_seen', 'trial_tap', 'card_pick', 'card_join', 'dare_seen', 'dare_send', 'dare_finish', 'dare_rounds']) {
         assert.equal(countedAs(name), name);
         assert.ok(read('docs/tally.md').includes(name));
     }

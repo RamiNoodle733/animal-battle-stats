@@ -95,6 +95,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     quick_back                               first counted finish on a later local game day
     quick_kept                               first of quick_password and quick_back, once
     guest_limit                              guest reached the daily extra-round limit
+    dare_seen, dare_send                     half the dare row in view, share or copy completed
+    dare_finish                              a friend finished with at least five answers
+    dare_rounds                              a free account received its first three extra rounds that day
     limit_typed                              first input in the form at that limit, once per wall
     limit_join                               new account made in that form (also sign_up)
     trial_seen                               free days notice in view after a round, once per page (VIP on)
@@ -113,6 +116,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     roblox_animals                           taps that open one of the two older animal games
 
 Shared round steps count once per device per Chicago day. Each signup and offer step counts once per page view. No field values go to the counter.
+
+The first three dare steps count once per device per local day, or once per page without storage.
+Only the server counts dare_rounds, once per recipient per recipient day. All four need VIP on and are never sampled.
 
 When an English game search stays put for 1.5 seconds, we count animals in our book that are missing from the roster.
 Only the book's own name key goes to the counter, never the typed text or unknown words. The Worker checks the book again.

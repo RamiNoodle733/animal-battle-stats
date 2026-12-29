@@ -12,10 +12,19 @@ import { SITE } from '../lib/site.js';
     import { authApi, visitor, paintBell, loginHere, escapeHtml } from '../scripts/site.js';
     import { person } from '../scripts/person.js';
     import { ago } from '../scripts/discussion.js';
+    import { say } from '../lib/tongue.mjs';
+    import { dayNumber } from '../../../lib/game-day.mjs';
 
     async function line(row) {
         let words;
         switch (row.kind) {
+            case 'dare': {
+                const values = { score: row.score, n: row.count };
+                words = dayNumber() === row.gameDay && window.ABS_USER?.allowance?.left >= row.count
+                    ? say('Your friend got {score}. You have {n} more rounds.', values)
+                    : say('Your friend got {score}. You earned {n} more rounds that day.', values);
+                break;
+            }
             case 'reply': words = row.inThread ? 'replied in your thread' : 'replied to you'; break;
             case 'agree': words = row.count === 1 ? 'agrees with your comment' : row.count + ' people agree with your comment'; break;
             case 'passed': words = 'passed you in weekly XP.' + (row.place ? ' You’re now #' + row.place + '.' : ''); break;
@@ -45,6 +54,10 @@ import { SITE } from '../lib/site.js';
         if (!result.ok) { list.textContent = 'Could not load your notices. Refresh to try again.'; return; }
         user.unseen = 0;
         paintBell(0);
+        if (import.meta.env.PUBLIC_ABS_VIP === 'on' && result.body.data.some(row => row.kind === 'dare')) {
+            const { learn } = await import('../scripts/tongue.js');
+            await learn(import.meta.glob('../../../data/tongues/vip/??.json'));
+        }
         const rows = await Promise.all(result.body.data.map(line));
         list.innerHTML = rows.join('') || '<p>Nothing yet. Say something under an animal and see who disagrees.</p><a class="btn btn-cyan" href="/community">Community</a>';
     });

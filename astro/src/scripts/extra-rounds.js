@@ -5,16 +5,18 @@ import { count, say } from '../lib/tongue.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
 import { measure } from './analytics.js';
 
-export function extraRounds(root, today, redraw, remind, wentWell, joined) {
+export function extraRounds(root, today, redraw, remind, wentWell, joined, challenge) {
     const $ = (selector) => root.querySelector(selector);
     const bell = $('[data-remind]');
     const home = bell.nextElementSibling;
     const card = $('[data-limit]');
     const again = $('[data-again]');
     let player, remaining, last, waiting, wall, position = 0;
+    let revision = 0;
     let notice, muted, received;
     const atDoors = () => Boolean(wall?.doors);
     function update(value) {
+        revision++;
         remaining = value;
         if (import.meta.env.PUBLIC_ABS_VIP === 'on' && value.ends) received = performance.now();
     }
@@ -34,6 +36,10 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     };
     const current = () => player ? remaining : guest();
     function arrived(user) {
+        if (wall?.won && user?.allowance?.left > 0 && user.allowance.dare?.friends > wall.friends) {
+            wall.won(user.allowance.dare);
+            muted = true;
+        }
         player = user;
         update(user?.allowance || { left: null });
         position = remaining.used || 0;
@@ -56,7 +62,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             notice = null;
         }
         if (wall) {
-            if (stopped && wall.guest === !player && wall.back === back && wall.force === force) {
+            if (stopped && wall.guest === !player && wall.back === back && wall.force === force && wall.friends === (remaining?.dare?.friends || 0)) {
                 points();
                 return '';
             }
@@ -77,7 +83,8 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             // Praise only a round that earned it.
             const praise = !force && wentWell() ? 'You were cooking.' : 'Don’t stop now.';
             const future = encodeURIComponent(back);
-            const here = wall = { back, force, guest: !player, doors: import.meta.env.PUBLIC_ABS_VIP === 'on' };
+            const here = wall = { back, force, guest: !player, doors: import.meta.env.PUBLIC_ABS_VIP === 'on',
+                friends: remaining?.dare?.friends || 0, challenge: !force && player && !player.vip && challenge, refresh };
             $('[data-limit-guest]').hidden = Boolean(player);
             if (!player) {
                 $('[data-limit-title]').textContent = say(praise);
@@ -139,30 +146,30 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     const untold = new Map();
     let telling = null;
     async function tell() {
-        for (const [round, first] of untold) {
-            const { ok, status } = await authApi('allowance', { method: 'POST', body: { round, day: today, first } });
+        for (const [round, { first, animal }] of untold) {
+            const { ok, status } = await authApi('allowance', { method: 'POST', body: { round, day: today, first, animal } });
             if (!ok && status !== 400) return;
             untold.delete(round);
             known.add(round);
         }
     }
     function told(rounds = []) {
-        for (const { start, picks } of rounds) if (start && !known.has(start)) untold.set(start, picks.find(Boolean));
+        for (const { start, picks, animal } of rounds) if (start && !known.has(start)) untold.set(start, { first: picks.find(Boolean), animal });
         return (telling ||= tell().finally(() => { telling = null; }));
     }
 
-    async function start(id, first) {
+    async function start(id, first, animal) {
         await ready;
         if (dayNumber(Date.now()) !== today) return { stale: true };
         if (player && remaining.left === null) {
-            untold.set(id, first);
+            untold.set(id, { first, animal });
             told();
             position += 1;
             player.allowance = { ...player.allowance, used: position };
             return { accepted: true, position };
         }
         if (player) {
-            const result = await authApi('allowance', { method: 'POST', body: { round: id, day: today, first } });
+            const result = await authApi('allowance', { method: 'POST', body: { round: id, day: today, first, animal } });
             if (!result.ok) return null;
             if (result.body.data.stale) return result.body.data;
             update(result.body.data);
@@ -170,7 +177,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             player.allowance = remaining;
             return remaining;
         }
-        const result = answer(null, keptRounds().starts, id, Date.now(), false, false, first);
+        const result = answer(null, keptRounds().starts, id, Date.now(), false, false, first, today, animal);
         if (result.accepted) { position = result.position; keepStarts(result.save); }
         return result;
     }
@@ -178,7 +185,10 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
         await ready;
         if (atDoors() && dayNumber(Date.now()) !== today) return;
         if (player) {
+            const before = ++revision;
             const result = await authApi('allowance');
+            // A visibility refresh or a new start may already have replaced this reply.
+            if (before !== revision) return;
             if (result.ok) {
                 if (atDoors() && dayNumber(Date.now()) !== today) return;
                 if (wall?.force && result.body.data.left !== 0) {
@@ -192,5 +202,6 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
         if (typeof onFailure === 'function') onFailure();
         else redraw();
     }
-    return { draw, start, told, refresh, ready, atDoors, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
+    const resumed = seed => Object.entries(remaining?.animals || {}).find(([id]) => id.startsWith('extra-' + seed + '-'));
+    return { draw, start, told, refresh, resumed, ready, atDoors, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
 }

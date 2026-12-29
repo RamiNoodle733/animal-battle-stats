@@ -14,6 +14,17 @@ VIP buys unlimited Extreme Diff rounds and One Ton runs, every past day, a gold 
 
 The server uses the payment’s client_reference_id, or the checkout email if there is no account reference. A missing designated recipient needs review in Stripe. Never reassign that gift to the person paying. A full refund removes the payment for everyone on it, whenever it comes. We give one within 14 days on request. Stripe, which handles the buyers' questions, may give one up to 60 days after the sale. An open or lost dispute suspends it. Winning restores it unless refunded. Independent payments still apply. Account deletion closes unused places, removes the account from the ledger and ends its VIP. Numbers are never recycled.
 
+## Dare a friend
+
+With VIP on, a free account at the limit can share the seven fights it just played in Extreme Diff.
+The link uses the ordinary score address plus a random code. The first five starts still determine rewards.
+Each of two different friends can add three practice starts shared by both games on the day they finish,
+using the sender’s clock. The server replays at least five answers and checks the account, browser and connection.
+A friend counts once a day for the same account and once for the same round, so two friends can dare each other every day.
+The unique index on `dareCode` (`lib/models/User.js`) is made by hand before the first release that has this.
+The wall checks again on return and every 20 seconds in view for ten minutes. The bell keeps each award once.
+Set DARE in `lib/allowance.mjs` to false to remove the offer and the action in the next build and server release.
+
 ## When free days end
 
 The first eligible signup day is December 28, 2026 UTC. The last free day ends at local midnight. Existing trials keep at least their original UTC cutoff. The server sends the cutoff and current time during the last free date and the following two dates. Earlier accounts and VIP members get no notice.

@@ -2,6 +2,7 @@
 // everyone, changing at midnight, your time. Pure rules only: scripts/extreme-diff.js draws them and
 // test/extreme-diff.test.js checks every opponent.
 import { ROUNDS } from './extreme-diff-day.mjs';
+import starters from '../../../data/first-fights.json' with { type: 'json' };
 
 export { ROUNDS, dayNumber, dayStart, untilNext } from './extreme-diff-day.mjs';
 export const SECONDS = 30;
@@ -54,7 +55,33 @@ function take(pool, count, day, name, chosen = []) {
 
 // Five fights on land and two in the water. The pools are listed weakest first, so each day
 // builds up to its biggest animal. Changing a pool or the shuffle's name changes every day's fights.
-export const deal = (day, pools) => shuffle(day, pools, 'contender');
+const FIRST = 16; // January 7, 2027. Earlier lineups are already in print.
+const order = shuffled(starters, 'first-fights');
+const laps = new WeakMap();
+
+// The deck was arranged against the other six for 57 full laps. If a future lap
+// clashes, take the next available card and give the displaced one a later turn.
+function firstLap(start, pools) {
+    const blocked = order.map((_, i) => new Set(shuffle(start + i, pools, 'contender')
+        .slice(1).flatMap(({ slug }) => bothNames(slug))));
+    const deck = [...order];
+    for (let i = 0; i < deck.length; i++) {
+        if (!blocked[i].has(deck[i])) continue;
+        let j = (i + 1) % deck.length;
+        while (blocked[i].has(deck[j]) || blocked[j].has(deck[i])) j = (j + 1) % deck.length;
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return { start, deck };
+}
+export function deal(day, pools) {
+    const fights = shuffle(day, pools, 'contender');
+    if (day < FIRST) return fights;
+    const slot = (day - FIRST) % order.length;
+    const start = day - slot;
+    if (laps.get(pools)?.start !== start) laps.set(pools, firstLap(start, pools));
+    fights[0].slug = laps.get(pools).deck[slot];
+    return fights;
+}
 // Extra rounds after the day's seven, from their own shuffle. Each one has a number below this.
 export const EXTRAS = 100000;
 export function guestExtra(value, land) {
@@ -77,6 +104,28 @@ const TWINS = [['anaconda', 'green-anaconda'], ['python', 'reticulated-python']]
 export const bothNames = (slug) => TWINS.find((pair) => pair.includes(slug)) || [slug];
 // Today's and tomorrow's opponents, so nobody sees an answer to a day they haven't played yet.
 export const secretOn = (today, pools) => new Set([today, today + 1].flatMap((day) => deal(day, pools)).flatMap(({ slug }) => bothNames(slug)));
+
+export const validFirst = (day, pools, slug) => starters.includes(slug) && !secretOn(day, pools).has(slug);
+
+// Hold any protected cards until they can be shown. If only those are left,
+// play from the next shuffle until the date changes.
+export function firstExtra(day, pools) {
+    const secret = secretOn(day, pools);
+    const key = 'abs:first-fights';
+    const fresh = () => shuffled(starters, String(Math.random()));
+    try {
+        const saved = JSON.parse(globalThis.localStorage.getItem(key));
+        const left = Array.isArray(saved) && saved.every(s => starters.includes(s)) ? [...new Set(saved)] : [];
+        let i = left.findIndex(s => !secret.has(s));
+        if (i < 0) {
+            left.push(...fresh().filter(s => !left.includes(s)));
+            i = left.findIndex(s => !secret.has(s));
+        }
+        const [slug] = left.splice(i, 1);
+        globalThis.localStorage.setItem(key, JSON.stringify(left));
+        return slug;
+    } catch { return fresh().find(s => !secret.has(s)); }
+}
 
 // One fight that doesn't count, against the animal somebody is here for: /extreme-diff#komodo-dragon. It ends with the
 // answers, so never one of those opponents. `arena`: for an animal the daily game never deals (arenaOf in barely.mjs).

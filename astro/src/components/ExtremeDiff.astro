@@ -188,7 +188,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             {/* The game itself comes first: whoever opens this page again wants to play. */}
             <div class="xd-actions">
                 <button class="btn btn-gold btn-lg" type="button" data-again>Play 7 more fights</button>
-                <ExtraLimit />
+                <ExtraLimit dare />
                 <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
                 {/* The same game with animals of your own (pages/make-a-round.astro, in English only). */}
                 <a class="xd-link xd-own" href="/make-a-round">Or pick 7 animals for them to beat</a>
@@ -671,6 +671,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 430px); gap: 8px; }
     .xd-actions small { display: block; margin-top: 1px; font: 700 .84rem/1.1 var(--font-body); letter-spacing: 0; opacity: .85; }
     .xd-actions [data-again] { min-height: 64px; font-size: 1.6rem; }
+    .xd-actions > [data-dare-won] { margin: 0; font: 900 1.5rem/1.05 var(--font-display); text-transform: uppercase; white-space: pre-line; color: var(--gold-2); text-align: center; }
     .xd-own { justify-self: center; min-height: 44px; margin: -4px 0; }
     .xd:not(:lang(en)) .xd-own { display: none; }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }

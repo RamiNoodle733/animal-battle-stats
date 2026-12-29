@@ -7,7 +7,7 @@ import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
 import { ROUNDS, SECONDS, LABELS, NOBODY, dayNumber, deal, dealExtra, EXTRAS, secretOn, warmUp, canFight, fight, blows, closest, leftOut, answers, totalOf } from '../lib/extreme-diff.mjs';
-import { whom } from '../lib/extreme-diff.mjs';
+import { whom, firstExtra } from '../lib/extreme-diff.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { say, tongue, named, heavy } from '../lib/tongue.mjs';
 import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
@@ -426,7 +426,7 @@ async function send(slug) {
     if (slug && !game.answered && counts(kind)) {
         // Two devices can draw the same seven. Only a retry of this attempt shares its slot.
         game.start ??= startId(kind, game.day);
-        const result = await extras.start(game.start, slug);
+        const result = await extras.start(game.start, slug, game.animal);
         if (result?.stale) return freshPage();
         if (!result?.accepted) {
             sending = false;
@@ -556,6 +556,7 @@ function over({ replay = false } = {}) {
     screen('over');
     toTop();
     root.dataset.arena = 'land';
+    $('[data-dare-won]')?.remove();
     const score = totalOf(game.results);
     const rank = finish.showRank($, game.results);
     const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
@@ -576,6 +577,7 @@ function over({ replay = false } = {}) {
     world.over(game.practice ? null : { day: game.day, picks: game.picks }, ending);
     league.over(!game.practice);
     rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) }, replay, game.sent ? score : null);
+    if (game.sent && !replay) rivals.finishDare(game.picks);
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
     $('.xd-result').classList.toggle('extra', game.practice);
@@ -748,7 +750,8 @@ function prepareTalk() {
     }).catch((error) => { loadingTalk = null; throw error; });
     return loadingTalk;
 }
-const extras = extraRounds(root, today, drawAgain, visible => remind?.(visible), () => totalOf(game.results) >= 420);
+const extras = extraRounds(root, today, drawAgain, visible => remind?.(visible), () => totalOf(game.results) >= 420, null,
+    () => finish.challenge(game, today, made?.theme, world, animals.get(game.rounds[0].slug).i));
 function prepareFinish() {
     loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk(), prepareWorld()]).then(([module]) => {
         finish = module;
@@ -800,8 +803,10 @@ function goOn() {
     startRound();
 }
 
-function playSent(seed, animal) {
+function playSent(seed, animal, match) {
     begin(seed, true, false, false, animal);
+    if (match?.set && made) game.rounds = sets.dealSet(made, seed, { secret: secretOn(match.day, pools), ordinary: game.rounds });
+    else if (match && match.round === undefined) game.rounds = deal(match.day, pools);
     game.sent = true;
     startRound();
 }
@@ -847,7 +852,7 @@ function retry() {
 answerFirst(root, CSS.supports('-webkit-touch-callout', 'none') ? '[data-list] li' : '[data-play], [data-next], [data-again], [data-list] li');
 $('[data-play]').addEventListener('click', () => {
     if (stuck || newDay()) return location.reload();
-    if (game.sent) { sfx.go(); return playSent(rivals.extra.seed, rivals.extra.animal); }
+    if (game.sent) { sfx.go(); return playSent(rivals.extra.seed, rivals.extra.animal, rivals.match); }
     if (wanted) { wanted = false; return extra(true); }
     goOn();
 });
@@ -855,10 +860,12 @@ $('[data-next]').addEventListener('click', () => { sfx.select(); next(); });
 $('[data-share]').addEventListener('click', () => finish.share(game, account, world, touch, $));
 function extra(themed = false, day = nextSeed) {
     if (newDay()) return location.reload();
-    if (extras.blocked()) return blockedRound(day, themed);
+    const saved = !themed && resume && day === Number(resume[1]) && extras.resumed(day);
+    if (!saved && extras.blocked()) return blockedRound(day, themed);
     sfx.go();
-    const pick = !themed && !startedExtra ? finish?.weeklyFight(today, pools.land) : null;
-    begin(day, true, themed, false, pick?.animal);
+    const pick = !saved && !themed && !startedExtra ? finish?.weeklyFight(today, pools.land) : null;
+    begin(day, true, themed, false, themed ? undefined : saved?.[1] || pick?.animal || firstExtra(today, pools));
+    if (saved) game.start = saved[0];
     game.picker = pick;
     startRound();
 }
@@ -967,9 +974,9 @@ visitor.then(user => {
     if (user && game && root.dataset.phase === 'pick') drawGround();
     if (user && !returning) prepareFinish().catch(retry);
 });
-Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepareFinish(), inLeague && prepareLeague(), met && prepareRivals()]).then(([loaded, reader, themes]) => {
-    sets = themes;
-    made = sets && sets.setFrom(resume?.[2] || location.hash, tongue());
+Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepareFinish(), inLeague && prepareLeague(), met && prepareRivals()]).then(async ([loaded, reader, themes]) => {
+    sets = rivals?.match?.set ? await import('../lib/extreme-sets.mjs') : themes;
+    made = sets && sets.setFrom(rivals?.match?.set || resume?.[2] || location.hash, tongue());
     wanted = Boolean(made);
     clearTimeout(patience);
     if (!loaded.length) throw new Error('No animals');

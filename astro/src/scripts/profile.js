@@ -48,9 +48,7 @@ function paintWho() {
     drawXp($('[data-p-xpbar]'), $('[data-p-xptext]'), Number(player.xpProgress ?? player.xp) || 0, Number(player.xpNeeded || player.xpToNext) || 0);
     $('[data-ground-next]').textContent = goal(player);
     if (own) paintPlaces(place);
-    const next = own && player.nextPrestige;
-    $('[data-p-prestige]').hidden = !next;
-    if (next) paintBadge($('[data-p-prestige] .pf-level'), next.level, next.prestige);
+    paintPrestige();
     const joined = player.createdAt ? `joined ${new Date(player.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : '';
     const staff = { admin: 'ABS admin', moderator: 'ABS moderator' }[player.role];
     const about = [player.hidden || player.username === name ? '' : `@${player.username}`, staff, player.prestige ? `Prestige ${player.prestige}` : '', joined].filter(Boolean).join(', ');
@@ -58,6 +56,13 @@ function paintWho() {
     $('[data-p-rbx]').hidden = !player.robloxLinked;
     $('[data-p-number]').hidden = !player.number;
     if (player.number) $('[data-p-number]').innerHTML = tagHtml(player.number);
+}
+
+// Also on your own public link, where only your account knows that the next badge is ready.
+function paintPrestige() {
+    const next = yours && player.nextPrestige;
+    $('[data-p-prestige]').hidden = !next;
+    if (next) paintBadge($('[data-p-prestige] .pf-level'), next.level, next.prestige);
 }
 
 $('[data-p-prestige-btn]').onclick = async event => {
@@ -444,6 +449,8 @@ async function loadPublic() {
     const looking = await visitor;
     yours = looking?.username === player.username;
     $('[data-p-settings]').hidden = !yours;
+    if (yours) player.nextPrestige = looking.nextPrestige;
+    paintPrestige();
     loadRecord();
     const saved = looking?.economy?.extreme?.game;
     if (saved?.day === today) mine = saved.score;

@@ -28,6 +28,17 @@
 .wall .door [data-home-tap] { font-size: 1rem; letter-spacing: .01em; text-transform: none; }
 .wall .door [data-remind-on] { font-size: 13px; }
 .wall .door [data-remind-on] button { white-space: normal; }
+.wall [data-dare-row] { display: grid; grid-template-columns: 18% minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 10px 10px 4px; background: #20232a; border-radius: 15px; text-align: left; }
+.wall [data-dare-row] img { width: 100%; height: 68px; object-fit: contain; }
+.wall [data-dare-row] strong { display: block; font: 900 1.13rem/1.02 var(--font-display); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.wall [data-dare-row] small { display: block; margin-top: 5px; color: var(--text-2); font: 500 .86rem/1.2 var(--font-body); opacity: 1; }
+.wall [data-dare-row] .btn { padding: 6px 10px; margin: 0; max-width: 92px; background: #393d45; color: var(--gold-2); font-size: 1rem; line-height: 1.1; text-shadow: none; }
+.wall [data-dare-row] input { grid-column: 1/-1; width: 100%; font-size: 16px; }
+.xd-actions:has([data-dare-row]:not([hidden])) [data-share] { display: none; }
+@media (max-height: 700px) {
+    .xd-limit.wall:has([data-dare-row]:not([hidden])) { margin-top: 4px; }
+    .wall [data-dare-row] { margin-top: 6px; padding-block: 7px; }
+}
 @media (max-width: 370px) {
     .wall .doors { gap: 6px; }
     .wall .door { padding-inline: 5px; }

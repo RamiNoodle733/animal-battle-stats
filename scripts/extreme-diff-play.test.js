@@ -612,7 +612,9 @@ async function another(page, sent, round = 4711) {
     await page.locator('[data-again]').tap();
     await phase(page, 'pick');
     await page.evaluate(() => { Math.random = window.chance; });
-    const picks = game.answers(engine, game.models, game.dealExtra(round, pools)).map(({ slug }, index) => (index < sent ? slug : null));
+    const animal = await page.locator('[data-side="them"] [data-art]').getAttribute('data-slug');
+    assert.ok(game.validFirst(1, pools, animal));
+    const picks = game.answers(engine, game.models, game.dealExtra(round, pools, animal)).map(({ slug }, index) => (index < sent ? slug : null));
     for (const slug of picks.slice(0, sent)) {
         if (sent === 7 && slug === picks.at(-1)) await page.evaluate(at => { Math.random = () => at; }, 12.5 / game.EXTRAS);
         await phase(page, 'pick');
@@ -623,7 +625,7 @@ async function another(page, sent, round = 4711) {
     }
     await idle(page, 7 - sent);
     await landed(page);
-    return picks;
+    return { picks, animal };
 }
 async function landed(page) {
     await phase(page, 'over');
@@ -750,7 +752,7 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     const [coins, xp] = await waits();
     assert.ok(await page.locator('[data-week-place]').isHidden(), 'no table before the first week');
     assert.equal(await text(page, '[data-again]'), `Play 7 more fights+${EXTRA.coins} BP +${EXTRA.xp} XP · 1 left today`);
-    const picks = await another(page, 4);
+    const { picks, animal } = await another(page, 4);
     assert.deepEqual(await waits(), [coins + EXTRA.coins, xp + EXTRA.xp]);
     assert.match(await text(page, '[data-pay-lines]'), new RegExp(`^200All 7 fights\\d+Your score${EXTRA.coins}Extra round$`));
     assert.equal(await page.locator('[data-pay-lines] .wait').count(), 0, 'every number is in sight');
@@ -763,7 +765,8 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     const { top, wait, starts } = await keptRounds(page);
     const [start] = starts.starts;
     assert.match(start, /^extra-4711-[a-f0-9]{24}$/);
-    assert.deepEqual([wait, top], [[{ round: 4711, picks, start }], Number(await text(page, '[data-total]'))]);
+    assert.deepEqual([wait, top], [[{ round: 4711, picks, start, animal }], Number(await text(page, '[data-total]'))]);
+    assert.equal(starts.animals[start], animal);
     assert.ok(await page.locator('[data-again]').isHidden());
     assert.ok(await page.locator('[data-limit]').isVisible());
     assert.match(await text(page, '[data-limit-text]'), /free extra round today/);
@@ -1033,13 +1036,13 @@ test('signed in, an extra round goes to the account by its number, and the sixth
     const page = await visit({ script: withExtra({ picks: paidGame.picks, startedAt: null, score: 348, saved: true }), route });
     await landed(page);
     assert.equal(await text(page, '[data-again]'), 'Play 7 more fights+50 BP +40 XP');
-    const picks = await another(page, 7);
-    const results = game.answers(engine, game.models, game.dealExtra(4711, pools));
+    const { picks, animal } = await another(page, 7);
+    const results = game.answers(engine, game.models, game.dealExtra(4711, pools, animal));
     const score = game.totalOf(results);
-    assert.equal(await sent(page), `EXTREME DIFF: ${score}/700\n${game.squares(results)}\nSame 7 fights for you. Can you beat it?\n${site}/score/${score}?s=4711`);
+    assert.equal(await sent(page), `EXTREME DIFF: ${score}/700\n${game.squares(results)}\nSame 7 fights for you. Can you beat it?\n${site}/score/${score}?s=4711-${animal}`);
     const start = bodies[0].rounds[0].start;
     assert.match(start, /^extra-4711-[a-f0-9]{24}$/);
-    assert.deepEqual(bodies, [{ games: [], rounds: [{ round: 4711, picks, start }] }], 'no score is ever sent');
+    assert.deepEqual(bodies, [{ games: [], rounds: [{ round: 4711, picks, start, animal }] }], 'no score is ever sent');
     assert.deepEqual([await text(page, '[data-pay-lines]'), await text(page, '[data-pay-coins]'), await text(page, '[data-pay-xp]')], ['50Extra round', '50', '40 XP']);
     assert.match(await text(page, '[data-pay-part="levels"]'), /^3\s*Level 310 \/ 30 XP20 XP to level 4: the forest$/);
     assert.deepEqual((await keptRounds(page)).wait, []);

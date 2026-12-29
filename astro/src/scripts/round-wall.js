@@ -1,4 +1,4 @@
-import { TRIAL_DAYS } from '../../../lib/allowance.mjs';
+import { DARE, FRIENDS, TRIAL_DAYS } from '../../../lib/allowance.mjs';
 import { dayStart } from '../lib/extreme-diff-day.mjs';
 import { watchRound } from './round-clock.js';
 import { priceLabel } from './vip-price.js';
@@ -93,6 +93,8 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
         });
     }
     const stop = watchRound(clock, end, paint, () => {
+        here.expired = true;
+        here.stopDare?.();
         if (daily) daily.hidden = true;
         doors.hidden = message.hidden = true;
         if (here.guest) {
@@ -110,8 +112,12 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
         link.textContent = say('Play');
         link.hidden = false;
     });
+    if (DARE && !oneTon && !here.guest && here.challenge && here.friends < FRIENDS) {
+        import('./dare.js').then(({ offerDare }) => offerDare(here, card, today)).catch(() => {});
+    }
     here.close = () => {
         stop();
+        here.stopDare?.();
         here.detach?.();
         sheet.remove();
         if (daily) daily.hidden = false;

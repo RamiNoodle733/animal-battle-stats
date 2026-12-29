@@ -265,7 +265,20 @@ function paintRoad() {
         </li>`;
     }).join('') + `<li class="road-prestige">Level 100<b>Prestige</b>
         <span>${[1, 2, 3, 4, 5].map(n => `<img src="/images/ui/prize/prestige-${n}-96.webp" alt="" loading="lazy" width="36" height="40">`).join('')}</span>
-        Your badge changes color and your level starts again. You keep everything.</li>`;
+        Your badge changes color and your level starts again. You keep everything.
+        ${progress.nextPrestige ? '<button class="btn btn-gold" type="button" data-prestige-btn>Prestige</button>' : ''}</li>`;
+    const prestige = $('[data-prestige-btn]');
+    if (prestige) prestige.onclick = async () => {
+        prestige.disabled = true;
+        try {
+            const { openPrestige } = await import('./prestige.js');
+            await openPrestige(progress, data => paint({ ...hub, progression: data, wallet: data.battlePoints }));
+        } catch {
+            toast('Couldn’t open prestige. Try again.');
+        } finally {
+            prestige.disabled = false;
+        }
+    };
     $('[data-credits]').innerHTML = grounds.map(({ slug, name }) => {
         const credit = credits[slug];
         const license = credit.licenseUrl ? `<a href="${esc(credit.licenseUrl)}">${esc(credit.license)}</a>` : esc(credit.license);

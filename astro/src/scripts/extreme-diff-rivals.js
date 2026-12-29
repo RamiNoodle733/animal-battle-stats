@@ -1,4 +1,5 @@
 import { latestDay } from '../../../lib/game-day.mjs';
+import { DARE } from '../../../lib/allowance.mjs';
 // Who you're up against in Extreme Diff (components/ExtremeDiff.astro): the friend whose link was opened, and the
 // rivals on the player's account, on the start screen and the score screen.
 import { person } from './person.js';
@@ -24,8 +25,14 @@ export function makeRivals({ root, today, animalNamed, land }) {
     // Old guest links still carry both numbers in the query.
     const sender = /^\/beat\/([A-Za-z0-9_]{3,20})$/.exec(location.pathname)?.[1];
     const score = location.pathname.startsWith('/score/') ? guestScore(location.pathname.slice(7)) : null;
-    const extra = score !== null && guestExtra(params.get('s'), land);
+    const seed = score !== null && guestExtra(params.get('s'), land);
     const day = score === null ? whole(sender ? 'd' : 'day', 99999) : guestDay(params.get('d'), latestDay(Date.now()));
+    const code = import.meta.env.PUBLIC_ABS_VIP === 'on' && DARE && score !== null && params.get('f');
+    const dated = day && day - 1 <= today;
+    const match = code && /^[a-zA-Z0-9]{10}$/.test(code) && (seed
+        ? { round: seed.seed, animal: seed.animal, ...(dated && params.has('set') && { day: day - 1, set: params.get('set') }) }
+        : dated && { day: day - 1 });
+    const extra = seed || (match && { seed: match.day });
     const sentDay = extra ? today : (day || today + 1) - 1;
     const sentScore = sender ? null : score ?? whole('beat', MAX_SCORE);
     const invited = sender || sentScore !== null;
@@ -206,6 +213,12 @@ export function makeRivals({ root, today, animalNamed, land }) {
 
     return {
         extra,
+        match,
+        finishDare(picks) {
+            if (!match || picks.filter(Boolean).length < 5) return;
+            authApi('dare', { method: 'POST', body: { code, ...match, picks } });
+            import('./dare.js').then(({ countDare }) => countDare('dare_finish', today)).catch(() => {});
+        },
         // done: how many of today's fights are over.
         intro(done, sent) {
             if (extra && !sent) dare = null;

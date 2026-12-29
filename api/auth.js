@@ -356,16 +356,19 @@ module.exports = async function handler(req, res) {
 
     const settings = req.query?.action === 'vip' && vip.vipSettings();
     const publicMutationActions = new Set([
+        'dare',
         'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'own-round', 'beat-count', 'next-guess', 'report', 'unreport'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
         allowUnauthenticated: publicMutationActions.has(req.query?.action) || (Boolean(settings) && !req.query.take && !req.query.calendar),
         // A guest who finished today's fights is only counted from our own pages.
-        requireAllowedOrigin: ['world', 'league', 'own-round', 'beat-count', 'next-guess'].includes(req.query?.action)
+        requireAllowedOrigin: ['dare', 'world', 'league', 'own-round', 'beat-count', 'next-guess'].includes(req.query?.action)
     })) return;
 
     const action = req.query.action;
+    if (action === 'dare' && (!require('../lib/allowance.mjs').DARE || !vip.vipSettings()))
+        return res.status(400).json({ success: false, error: 'Invalid action' });
     if (action === 'vip' && !settings) return res.status(400).json({ success: false, error: 'Invalid action' });
 
     // Only public choices. A sign-in can still use the original name.
@@ -586,19 +589,23 @@ module.exports = async function handler(req, res) {
 
             case 'vip':
                 return await require('../lib/vip-api').handleVip(req, res, getAuthenticatedUserFromRequest(req), settings);
+            case 'dare':
+                return await require('../lib/dare').handleDare(req, res, getAuthenticatedUserFromRequest(req)?.id);
             case 'allowance': {
                 const actor = getAuthenticatedUserFromRequest(req);
                 if (!actor) return res.status(401).json({ success: false });
                 res.setHeader('Cache-Control', 'private, no-store');
                 if (req.method === 'GET') {
-                    const user = await User.findById(actor.id).select('createdAt signupDay gameDay starts vip').lean();
+                    const user = await User.findById(actor.id).select('createdAt signupDay gameDay starts vip vipSerial dare').lean();
                     if (!user) return res.status(401).json({ success: false });
-                    return res.status(200).json({ success: true, data: access.state(user) });
+                    const data = access.state(user);
+                    if (data.used && user.starts.animals) data.animals = user.starts.animals;
+                    return res.status(200).json({ success: true, data });
                 }
                 if (req.method !== 'POST' || typeof req.body?.round !== 'string' || !/^(extra|theme|ton)-\d{1,5}-[a-f0-9]{24}$/.test(req.body.round)
                     || !Number.isSafeInteger(req.body.day) || typeof req.body.first !== 'string' || !/^[a-z0-9_-]{1,100}$/.test(req.body.first))
                     return res.status(400).json({ success: false });
-                const data = await access.spend(actor.id, req.body.round, req.body.day, req.body.first);
+                const data = await access.spend(actor.id, req.body.round, req.body.day, req.body.first, req.body.animal);
                 return res.status(data ? 200 : 401).json({ success: Boolean(data), data });
             }
             case 'ton':
@@ -1587,7 +1594,7 @@ async function handleExtreme(req, res) {
     const sent = Array.isArray(req.body?.games) ? req.body.games.slice(-KEPT_DAYS) : [];
     const games = sent.length ? await checkGames(sent) : [];
     const more = Array.isArray(req.body?.rounds) ? req.body.rounds.slice(0, EXTRA.most) : [];
-    const starts = more.some(row => row?.animal !== undefined)
+    const starts = more.some(row => row?.animal !== undefined || row?.start)
         ? (await User.findById(authUser.id).select('starts').lean())?.starts : null;
     const rounds = more.length ? await checkRounds(more, starts) : [];
     if (!games.length && !rounds.length) {

@@ -23,7 +23,9 @@ process.env.MONGODB_URI = 'mongodb://127.0.0.1:1/abs-next-test';
 test('once a day has been out its animal must never change', () => {
     assert.deepEqual(Array.from({ length: 16 }, (_, i) => nextOpponent(5 + i).slug), [
         'skunk', 'hedgehog', 'gila-monster', 'red-panda', 'bald-eagle', 'sugar-glider', 'vampire-bat', 'barn-owl',
-        'green-anaconda', 'praying-mantis', 'peacock', 'goose', 'puffin', 'wallaby', 'raccoon', 'kookaburra'
+        'green-anaconda', 'praying-mantis', 'peacock',
+        // The new first-fight deck starts on day 16.
+        'cougar', 'porcupine', 'flamingo', 'lynx', 'beaver'
     ]);
     for (const day of [-1, 0.5, '6', null, NaN, Infinity, Number.MAX_SAFE_INTEGER]) assert.equal(nextOpponent(day), null);
     assert.equal(nextOpponent(6), nextOpponent(6), 'the Worker reuses the deal');

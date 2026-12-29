@@ -230,4 +230,9 @@ test('a request without a clock reads the account day and never moves it', async
     assert.equal(await ask({ 'x-clock': '-780', 'x-zone': 'Pacific/Auckland' }), 8);
     assert.equal(account.gameDay, 8);
     assert.equal(await ask({ 'x-clock': '360', 'x-zone': 'America/Chicago' }), 8, 'the furthest day stays');
+    account.dareClock = { offset: 360, zone: 'America/Chicago' };
+    t.mock.method(User, 'updateOne', (_, change) => Object.assign(account, change.$set));
+    await ask({ 'x-clock': '-540', 'x-zone': 'Asia/Tokyo' });
+    await ask({});
+    assert.deepEqual(account.dareClock, { offset: -540, zone: 'Asia/Tokyo' });
 });

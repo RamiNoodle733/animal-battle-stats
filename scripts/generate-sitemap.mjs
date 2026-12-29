@@ -9,6 +9,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const SITE = 'https://animalbattlestats.com';
 const SKIP = new Set(['404.html']);
+const { games } = JSON.parse(fs.readFileSync(path.join(root, 'data', 'roblox-animal-games.json'), 'utf8'));
+const numbers = JSON.parse(fs.readFileSync(path.join(root, 'data', 'game-numbers.json'), 'utf8'));
+const cardDates = new Map(games.filter(game => game.pages === true).flatMap(game =>
+    game.animals.map(slug => [`/tier-list/${game.key}/${slug}`, numbers[game.code].read])));
 
 const profiles = JSON.parse(fs.readFileSync(path.join(root, 'data', 'animal-profiles.json'), 'utf8')).animals;
 const pageUpdates = JSON.parse(fs.readFileSync(path.join(root, 'data', 'page-updates.json'), 'utf8'));
@@ -53,6 +57,7 @@ function researchDateFor(pathname) {
 }
 
 function lastmodFor(pathname) {
+    if (cardDates.has(pathname)) return cardDates.get(pathname);
     return sitemapDates.sitemapLastmod(pathname, researchDateFor(pathname), pageUpdates, today);
 }
 

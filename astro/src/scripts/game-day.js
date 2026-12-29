@@ -239,7 +239,8 @@ export function startDay({ box, letters, code, title, day, plan, animals, read, 
             count('send');
             const when = dayNumber(Date.now()) === day ? 'today’s 7 ' : '7 ';
             const words = points + ' of 700 in ' + when + title + ' fights ' + blocks + ' ' + question(foes[0]);
-            shareGame(words, location.origin + location.pathname + '#beat-' + points + '-' + day, code + '_day', $('[data-copy]'));
+            const path = box.closest('[data-game-animal]')?.dataset.list || location.pathname;
+            shareGame(words, location.origin + path + '#beat-' + points + '-' + day, code + '_day', $('[data-copy]'));
         };
         if (day > plan.first) {
             const last = dayAt(plan, day - 1).fights.map(key => {

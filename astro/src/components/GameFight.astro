@@ -7,27 +7,30 @@ import { ANIMAL_GAMES } from '../lib/animal-games.js';
 import { firstPair, startHealth, rules } from '../lib/game-fight.mjs';
 import { guideStats } from '../lib/field-guide.mjs';
 
-const { game, ranked, looksLeft, letters } = Astro.props;
+const { game, ranked, looksLeft, letters, opponent } = Astro.props;
 const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, game.first);
 ---
-<section class="gf" data-game-fight={game.code} data-letters={letters && JSON.stringify(letters)} data-codes={ANIMAL_GAMES.map(g => g.code).join(' ')} data-short={game.short} aria-labelledby="gf-title">
+<section class="gf" hidden={!!opponent} data-game-fight={game.code} data-letters={letters && JSON.stringify(letters)} data-codes={ANIMAL_GAMES.map(g => g.code).join(' ')} data-short={game.short} aria-labelledby="gf-title">
     <h2 id="gf-title">Who wins a 1v1 in {game.short}?</h2>
     <div class="gf-pair">
-        {firstPair(ranked, game.added, game.first).map((animal, index) => (<>
+        {pair.map((animal, index) => (<>
             {index === 1 && <strong aria-hidden="true">VS</strong>}
             <div class="gf-card">
                 <div class="gf-art"><div class:list={['gf-photo', looksLeft(animal) !== Boolean(index) && 'flip']}>
-                    <AnimalImage animal={animal} sizes="(max-width: 520px) 42vw, 240px" alt="" priority />
+                    <AnimalImage animal={animal} sizes="(max-width: 520px) 42vw, 240px" alt="" priority={!opponent} />
                 </div></div>
                 <b><span>{animal.name}</span> <small aria-hidden="true">▼</small></b>
                 {letters ? <div class="fg-stats" set:html={guideStats(animal, letters, startHealth(animal))} />
                     : <div class="gf-health"><i></i><span>{startHealth(animal)}</span></div>}
                 <select autocomplete="off" aria-label={index ? 'Second animal' : 'First animal'}>
-                    {choices.map(({ slug, name }) => <option value={slug} selected={slug === animal.slug}>{name}</option>)}
+                    {opponent && !index && <option value="" selected disabled>Pick yours</option>}
+                    {choices.map(({ slug, name }) => <option value={slug} selected={(!opponent || index === 1) && slug === animal.slug}>{name}</option>)}
                 </select>
             </div>
         </>))}
     </div>
+    <slot />
     <button class:list={['btn', !game.daily && 'btn-gold']} data-fight>Fight</button>
     <div role="status">
         <div data-outcome hidden>
@@ -95,6 +98,3 @@ const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')
         .gf:has(.gd-start) h2 { margin-bottom: 5px; }
     }
 </style>
-<script>
-    import '../scripts/game-fight.js';
-</script>

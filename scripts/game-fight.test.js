@@ -156,7 +156,12 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         if (width <= 375) assert.equal((await table.locator('tbody th').first().boundingBox()).width, 150);
         assert.equal(await page.locator('.board-scroll .faq details[open]').count(), 1);
         assert.equal(await page.locator('.side .faq').count(), 0);
-        await table.locator(`a[href="#${a.slug}"]`).click();
+        if (game.pages) {
+            await table.locator(`a[href="${path}/${a.slug}"]`).click();
+            await page.locator(`[data-game-animal][data-slug="${a.slug}"]`).waitFor();
+            await page.goto(origin + path);
+            await page.locator(`[data-game-board] a[href="#${a.slug}"]`).click();
+        } else await table.locator(`a[href="#${a.slug}"]`).click();
         const detail = page.locator(`.gn details#${a.slug}[open]`);
         await detail.waitFor();
         await fits(page);

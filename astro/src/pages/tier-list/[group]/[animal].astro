@@ -1,0 +1,12 @@
+---
+import GameAnimal from '../../../components/GameAnimal.astro';
+import { guides } from '../../../lib/game-pages.js';
+
+export function getStaticPaths() {
+    return guides.flatMap(guide => guide.ranked.map(animal => ({
+        params: { group: guide.game.key, animal: animal.slug },
+        props: { guide, animal }
+    })));
+}
+---
+<GameAnimal {...Astro.props} />

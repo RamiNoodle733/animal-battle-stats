@@ -4,6 +4,7 @@
     {
       "key": "feral-animal-survival",
       "code": "feral",
+      "pages": true,
       "look": "field-guide",
       "daily": true,
       "asked": [

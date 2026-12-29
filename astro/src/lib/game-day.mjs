@@ -2,11 +2,7 @@ import { fullHealth, packFight } from './game-fight.mjs';
 import { pointsFor, gradeFor, totalOf, ROUNDS } from './extreme-diff.mjs';
 import { plural } from '../../../lib/animal-label.mjs';
 
-export function dayAt(plan, day) {
-    if (!plan || !Number.isSafeInteger(day) || day < plan.first) return null;
-    const index = (day - plan.first) % plan.days.length;
-    return { fights: plan.days[index], best: plan.best[index] };
-}
+export { dayAt } from './game-plan.mjs';
 
 export function opponent(key, animals) {
     const [slug, n] = key.split('*').reverse();

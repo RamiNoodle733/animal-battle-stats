@@ -1,5 +1,6 @@
 ---
 import AnimalImage from './AnimalImage.astro';
+import { fighterData } from '../lib/game-animal.mjs';
 import { animalWords, format, photoNote } from '../lib/game-fight.mjs';
 
 const { game, ranked, looksLeft, buys, currency, faq } = Astro.props;
@@ -9,6 +10,7 @@ const columns = growth ? ['Animal', 'Wins', 'Health', 'Damage', 'Special', 'Spee
     : ['Animal', 'Wins', 'Health', 'Damage', 'Bites a second', 'Damage a second', 'Speed', 'Stamina', 'Class'];
 if (!growth && buys.length) columns.push(currency);
 const note = photoNote(ranked);
+const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#' + slug;
 ---
 {buys.length > 0 && (
     <section class="gn gn-buys" aria-labelledby="gn-buys">
@@ -21,7 +23,7 @@ const note = photoNote(ranked);
                     {buys.map(animal => (
                         <tr>
                             <td>{growth ? `${animal.grow} min` : animal.price === 0 ? 'Free' : format(animal.price)}</td>
-                            <th scope="row"><a href={'#' + animal.slug}><AnimalImage animal={animal} sizes="32px" alt="" />{animal.name}</a></th>
+                            <th scope="row"><a href={link(animal.slug)}><AnimalImage animal={animal} sizes="32px" alt="" />{animal.name}</a></th>
                             <td>{animal.wins}</td><td>{format(animal.speed)}</td>
                         </tr>
                     ))}
@@ -36,10 +38,9 @@ const note = photoNote(ranked);
         <table data-stats>
             <thead><tr>{columns.map(name => <th scope="col" aria-sort={name === 'Wins' ? 'descending' : undefined}><button>{name}</button></th>)}</tr></thead>
             <tbody>
-                {ranked.map(({ slug, name, health, damage, bites, armor, first, last, under, rage, dps, speed, stamina, wins, region, class: kind, price, special, swim, grow }, index) => (
-                    <tr data-animal={JSON.stringify({ slug, name, health, damage, bites, armor, first, last, under, rage,
-                        ...(game.look === 'field-guide' && { region, class: kind }), left: looksLeft(ranked[index]) })}>
-                        <th scope="row"><a href={'#' + slug}><AnimalImage animal={ranked[index]} sizes="32px" alt="" />{name}</a></th>
+                {ranked.map(({ slug, name, health, damage, bites, dps, speed, stamina, wins, class: kind, price, special, swim, grow }, index) => (
+                    <tr data-animal={fighterData(ranked[index], game, looksLeft)}>
+                        <th scope="row"><a href={link(slug)}><AnimalImage animal={ranked[index]} sizes="32px" alt="" />{name}</a></th>
                         {(growth ? [wins, health, damage, special ?? '–', speed, swim, `${grow} min`] : [wins, health, damage, bites, dps, speed, stamina, kind]).map(value => <td>{format(value)}</td>)}
                         {!growth && buys.length > 0 && <td>{format(price)}</td>}
                     </tr>
@@ -105,3 +106,6 @@ const note = photoNote(ranked);
     .gn p { margin: 0 0 10px; line-height: 1.55; font-size: .92rem; }
     .gn p a { color: var(--gold-2); text-decoration: underline; }
 </style>
+<script>
+    import '../scripts/game-fight.js';
+</script>

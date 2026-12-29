@@ -5,12 +5,16 @@ import { measure, visitStep } from './analytics.js';
 import { shareGame } from './share-game.js';
 import { sfx } from './sfx.js';
 import { dayNumber, dayStart, untilNext } from '../lib/extreme-diff-day.mjs';
+import { dayAt } from '../lib/game-plan.mjs';
 
 const root = document.querySelector('[data-game-fight]');
 const letters = root.dataset.letters && JSON.parse(root.dataset.letters);
 const $ = selector => root.querySelector(selector);
 const table = document.querySelector('.gn [data-stats]');
-const animals = new Map([...table.tBodies[0].rows].map(row => {
+const profile = root.closest('[data-game-animal]');
+const gallery = $('[data-gallery]');
+const rows = profile ? gallery.querySelectorAll('[data-animal]') : table.tBodies[0].rows;
+const animals = new Map([...rows].map(row => {
     const animal = JSON.parse(row.dataset.animal);
     return [animal.slug, { ...animal, image: row.querySelector('img') }];
 }));
@@ -41,9 +45,18 @@ function reset() {
     root.style.paddingTop = '';
     button.disabled = button.hidden = false;
     outcome.hidden = true;
+    if (gallery) gallery.hidden = Boolean(picks[0].value);
     $('[data-copied]').textContent = '';
     cards.forEach((card, i) => {
         const animal = animals.get(picks[i].value);
+        card.querySelector('.gf-art').getAnimations().forEach(animation => animation.cancel());
+        card.classList.remove('lost');
+        card.classList.toggle('empty', !animal);
+        if (!animal) {
+            card.querySelector('b span').textContent = 'Pick yours';
+            button.hidden = true;
+            return;
+        }
         const photo = card.querySelector('.gf-photo');
         const img = animal.image.cloneNode();
         img.sizes = photo.firstElementChild.sizes;
@@ -51,8 +64,6 @@ function reset() {
         photo.replaceChildren(img);
         photo.classList.toggle('flip', animal.left !== Boolean(i));
         card.querySelector('b span').textContent = animal.name;
-        card.querySelector('.gf-art').getAnimations().forEach(animation => animation.cancel());
-        card.classList.remove('lost');
         if (letters) card.querySelector('.fg-stats').innerHTML = guideStats(animal, letters, startHealth(animal));
         else bar(i, fullHealth(animal), true);
     });
@@ -75,8 +86,8 @@ function start() {
         $('h3').textContent = words.title;
         $('[data-outcome] p').textContent = words.detail;
         $('[data-compare]').href = `/compare?a=${a.slug}&b=${b.slug}`;
-        history.replaceState(history.state, '', hash); // the address itself can be sent, too
-        share = () => shareGame(words.share, location.origin + location.pathname + hash, 'game_fight', $('[data-copied]'));
+        if (!profile) history.replaceState(history.state, '', hash); // the address itself can be sent, too
+        share = () => shareGame(words.share, location.origin + (profile?.dataset.list || location.pathname) + hash, 'game_fight', $('[data-copied]'));
         root.style.paddingTop = '';
         button.hidden = true;
         outcome.hidden = false;
@@ -113,7 +124,7 @@ next.addEventListener('click', () => {
     reset();
     // The board scrolls on desktop and the page scrolls on phones. At the very
     // top, make up the remaining distance above the pair until the result lands.
-    const board = root.closest('.board-scroll');
+    const board = root.closest('.board-scroll, .screen');
     const scroller = board.scrollHeight > board.clientHeight + 1 ? board : document.scrollingElement;
     scroller.scrollTop += button.getBoundingClientRect().top - top;
     root.style.paddingTop = Math.max(0, top - button.getBoundingClientRect().top) + 'px';
@@ -125,12 +136,27 @@ $('[data-send]').addEventListener('click', () => {
 });
 for (const pick of picks) pick.addEventListener('change', reset);
 
+export function openAnimal(pick, daily) {
+    root.hidden = daily;
+    picks[0].value = pick;
+    picks[1].value = profile.dataset.slug;
+    reset();
+    if (daily) return $('[data-day-start]').click();
+    root.scrollIntoView({ block: 'start' });
+    if (pick) start();
+    else gallery.querySelector('button').focus({ preventScroll: true });
+}
+gallery?.addEventListener('click', event => {
+    const item = event.target.closest('[data-pick]');
+    if (item) openAnimal(item.dataset.pick, false);
+});
+
 // Keep the two rating views together. game-rate.js still owns the vote counts and switches between them.
 const gameBoard = document.querySelector('[data-game-board]');
 const others = document.querySelector('[data-other-boards]');
 // The shared ratings script clones the real board on each refresh. Keep its
 // vote links, but copy the game tile's spelling and font sizing on this page.
-new MutationObserver(() => {
+if (others) new MutationObserver(() => {
     for (const tile of others.querySelectorAll('[data-player-board] .tchip')) {
         const slug = tile.getAttribute('href').split('/').pop();
         const label = gameBoard.querySelector(`a[href="#${slug}"] .tl-name`);
@@ -146,8 +172,8 @@ function explainBoard() {
     const basis = gameBoard.hidden ? 'how strong the real animals are' : 'the game’s own numbers';
     progress.firstChild.data = count + '. Until then the list below goes by ' + basis + '.';
 }
-new MutationObserver(explainBoard).observe(progress, { childList: true });
-document.querySelector('.gr-tabs').addEventListener('click', event => {
+if (progress) new MutationObserver(explainBoard).observe(progress, { childList: true });
+document.querySelector('.gr-tabs')?.addEventListener('click', event => {
     if (!event.target.closest('button')) return;
     const game = event.target === inGame;
     if (game) {
@@ -179,7 +205,7 @@ function follow() {
         real.scrollIntoView({ block: 'center' });
     }
 }
-window.addEventListener('hashchange', follow);
+if (!profile) window.addEventListener('hashchange', follow);
 document.addEventListener('click', event => {
     const link = event.target.closest('[data-numbers] a');
     if (link?.hash && link.hash === location.hash) {
@@ -187,7 +213,7 @@ document.addEventListener('click', event => {
         follow();
     }
 });
-document.addEventListener('DOMContentLoaded', follow);
+if (!profile) document.addEventListener('DOMContentLoaded', follow);
 
 const daily = $('[data-day-start]');
 if (daily) {
@@ -222,16 +248,18 @@ if (daily) {
         const done = n === 7;
         const challenge = /^#beat-(0|[1-9]\d{0,2})-(\d+)$/.exec(location.hash);
         const friend = challenge && +challenge[1] <= 700 && +challenge[2] === day;
-        const first = plan.days[(day - plan.first) % plan.days.length]?.[0];
-        daily.hidden = lower.hidden = !first;
+        const first = dayAt(plan, day)?.fights[0];
+        daily.hidden = !!profile || !first;
+        if (lower) lower.hidden = !first;
         if (first) {
             const text = done ? 'Today: ' + game.score + ' points' : game ? 'Go on: fight ' + (n + 1) + ' of 7'
                 : friend ? 'Beat ' + challenge[1] + ': the same 7 fights' : 'Play today’s 7 fights';
-            daily.querySelector('b').textContent = lower.textContent = text;
+            daily.querySelector('b').textContent = text;
+            if (lower) lower.textContent = text;
             daily.querySelector('small').textContent = done ? 'New fights in ' + untilNext(Date.now())
                 : 'Who barely beats the ' + animals.get(first).name + '?';
             daily.classList.toggle('btn-gold', !done);
-            button.classList.toggle('btn-gold', done);
+            button.classList.toggle('btn-gold', done || !!profile);
             if (scroll && friend && !root.hidden) root.scrollIntoView();
         }
         timer = setTimeout(refresh, Math.min(60000, dayStart(day + 1) - Date.now() + 10));
@@ -242,7 +270,7 @@ if (daily) {
         box.hidden = true;
         root.hidden = false;
         refresh();
-        daily.focus({ preventScroll: true });
+        (profile ? picks[0] : daily).focus({ preventScroll: true });
         root.scrollIntoView();
     }
     async function open(joined) {
@@ -262,12 +290,13 @@ if (daily) {
                 newDay: () => { back(); open(false); } });
         } catch (error) {
             back();
-            daily.querySelector('small').textContent = 'Couldn’t load the fights. Tap to retry.';
+            if (profile) profile.dispatchEvent(new Event('day-error'));
+            else daily.querySelector('small').textContent = 'Couldn’t load the fights. Tap to retry.';
             console.error(error);
         } finally { opening = false; }
     }
     root.addEventListener('duel', () => { if (root.hidden) back(); });
-    for (const entry of [daily, lower]) entry.addEventListener('click', () => open(false));
+    for (const entry of [daily, lower]) entry?.addEventListener('click', () => open(false));
     for (const name of ['hashchange', 'pageshow']) window.addEventListener(name, () => refresh(true));
     for (const name of ['abs:user', 'abs:reward', 'visibilitychange']) document.addEventListener(name, () => refresh());
     window.addEventListener('storage', () => refresh());
@@ -280,7 +309,7 @@ if (daily) {
     } catch { /* private storage */ }
 }
 
-const heads = [...table.tHead.rows[0].cells];
+const heads = table ? [...table.tHead.rows[0].cells] : [];
 heads.forEach((head, index) => head.querySelector('button').addEventListener('click', () => {
     const current = head.getAttribute('aria-sort');
     const words = index === 0 || head.textContent.trim() === 'Class';

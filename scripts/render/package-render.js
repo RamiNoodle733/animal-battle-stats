@@ -41,6 +41,7 @@ const RUNTIME_FILES = [
     'astro/src/lib/extreme-sets.mjs',
     'astro/src/lib/game-fight.mjs',
     'astro/src/lib/game-day.mjs',
+    'astro/src/lib/game-plan.mjs',
     'astro/src/lib/one-ton.mjs',
     'astro/src/lib/one-ton-names.mjs',
     'astro/src/scripts/one-ton-save.js',

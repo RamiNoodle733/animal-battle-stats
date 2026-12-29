@@ -84,7 +84,7 @@ test('game ratings stay exact, roll up across all days, and stay out of the dail
     for (const { code, animals } of games) {
         assert.match(code, /^[a-z]+$/);
         for (const slug of animals) assert.ok(`tier_${code}_${slug}_s`.length <= 60);
-        for (const name of [`came_${code}`, `came_${code}_play`, `came_${code}_rate`, `came_${code}_fight`, `fight_${code}`, `fight_${code}_send`,
+        for (const name of [`came_${code}`, `came_${code}_animal`, `came_${code}_play`, `came_${code}_rate`, `came_${code}_fight`, `fight_${code}`, `fight_${code}_send`,
             ...['start', 'finish', 'send', 'join'].map(step => `day_${code}_${step}`)]) {
             assert.equal(countedAs(name), name);
             assert.equal((await send(name)).status, 204);
@@ -93,7 +93,7 @@ test('game ratings stay exact, roll up across all days, and stay out of the dail
     assert.equal((await ask('?tiers=unknown')).status, 404);
     for (const name of ['tier_pixel_elk_s', 'tier_feral_cheetah_e', 'tier_unknown_cheetah_a', 'tier_unknown_people',
         'tier_feral_people_a', 'tier_feral_cheetah', 'tier_feral_cheetah_ss', 'came_unknown', 'came_pixel_visit',
-        'came_unknown_fight', 'fight_unknown', 'fight_unknown_send', 'fight_feral_rate', 'fight_pixel_send_send',
+        'came_unknown_fight', 'came_unknown_animal', 'came_feral_animal_elk', 'fight_unknown', 'fight_unknown_send', 'fight_feral_rate', 'fight_pixel_send_send',
         'day_unknown_start', 'day_feral', 'day_feral_play', 'day_pixel_join_send']) {
         assert.equal((await send(name)).status, 400, name);
     }
@@ -115,7 +115,7 @@ test('game ratings stay exact, roll up across all days, and stay out of the dail
         assert.deepEqual(Object.values(group).flatMap(row => Object.keys(row).filter(name => name.startsWith('tier_'))), ['tier_feral_people']);
         assert.equal(Object.values(group)[0].tier_feral_people, 1);
     }
-    for (const name of ['came_feral', 'came_feral_play', 'came_feral_rate', 'came_feral_fight', 'fight_feral', 'fight_feral_send',
+    for (const name of ['came_feral', 'came_feral_animal', 'came_feral_play', 'came_feral_rate', 'came_feral_fight', 'fight_feral', 'fight_feral_send',
         'day_feral_start', 'day_feral_finish', 'day_feral_send', 'day_feral_join']) {
         one.add(name, 1, Date.now(), .99);
         assert.equal(Object.values(one.read().days)[0][name], 2);
@@ -173,10 +173,10 @@ test('only an external first page counts, with one rating and first play across 
         const sent = [];
         const localStorage = store();
         let sessionStorage = store();
-        function page(code, referrer = '', webdriver = false) {
+        function page(code, referrer = '', webdriver = false, animal = false) {
             return require('node:vm').runInNewContext(source + '\n({ measure, visitStep })', {
                 countedAs, ONCE, URL, URLSearchParams, localStorage, sessionStorage, window: {},
-                document: { referrer, addEventListener() {}, querySelector: () => code && { dataset: { gameRate: code } } },
+                document: { referrer, addEventListener() {}, querySelector: () => code && { dataset: animal ? { gameAnimal: code } : { gameRate: code } } },
                 navigator: { webdriver, sendBeacon: (_, name) => { if (name.startsWith('came_')) sent.push(name); } },
                 location: { hostname: 'animalbattlestats.com', pathname: '/', search: '' }
             });
@@ -199,6 +199,14 @@ test('only an external first page counts, with one rating and first play across 
         sessionStorage = store();
         page('feral').measure(play);
         assert.deepEqual(sent, ['came_feral', 'came_feral_rate', 'came_feral_fight', 'came_feral_play']);
+        sent.length = 0;
+        sessionStorage = store();
+        localStorage.setItem('came_feral', '');
+        page('feral', '', false, true).visitStep('fight');
+        page('feral', '', false, true).measure('day_feral_start');
+        sessionStorage = store();
+        page('feral', '', false, true).visitStep('fight');
+        assert.deepEqual(sent, ['came_feral', 'came_feral_animal', 'came_feral_fight', 'came_feral_play']);
     }
 });
 

@@ -16,6 +16,7 @@ import {
 } from '../../lib/catalog.js';
 import { verdict, matchupHref, pairsFor } from '../../lib/matchups.js';
 import { animalSeo } from '../../lib/seo.js';
+import { guides } from '../../lib/game-pages.js';
 import { ranksOf } from '../../lib/categories.js';
 import { HUMAN_OPPONENTS, humanPairSlug, humanPercent } from '../../lib/human.js';
 import { creditFor } from '../../lib/credits.js';
@@ -407,6 +408,10 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                         </ul>
                     </>
                 )}
+                {guides.map(({ path, game, ranked }) => {
+                    const card = ranked.find(a => a.slug === animal.slug);
+                    return card && <a class="link" style="display:flex;align-items:center;min-height:44px" href={path + '/' + card.slug}>In {game.short} on Roblox: {card.health} health, beats {card.wins} of {ranked.length - 1} animals</a>;
+                })}
                 <a class="btn btn-cyan" href={`/compare?a=${animal.slug}`} style="margin-top:12px"><UiIcon name="vs" />Pick any opponent</a>
             </div>
 

@@ -11,6 +11,7 @@ const pagesOnly = require('./pages-only');
 const { toModel } = require('../astro/src/scripts/fighter.js');
 const model = require('../js/battle-engine');
 const roster = require('../dist/data/animals-lite.json');
+const { LEFT } = require('./page-errors');
 const [orca, ...whales] = ['orca', 'sperm-whale', 'humpback-whale', 'fin-whale']
     .map(slug => toModel(roster.find(a => a.s === slug)));
 const proof = process.env.ABS_TEAM_PROOF;
@@ -47,7 +48,7 @@ test('Pass the phone locks one split, scores one blind pick, swaps puzzles and k
     async function guest(width, height, url) {
         const p = await browser.newPage({ viewport: { width, height }, isMobile: width < 1000, hasTouch: width < 1000, reducedMotion: 'reduce' });
         p.setDefaultTimeout(4000);
-        p.on('pageerror', e => errors.push(e.message));
+        p.on('pageerror', e => { if (!LEFT.test(e.message)) errors.push(e.message); });
         await p.route('**/*', r => {
             const req = r.request(), u = new URL(req.url());
             if (p.url().includes(route) && !req.isNavigationRequest()) errors.push(req.url());

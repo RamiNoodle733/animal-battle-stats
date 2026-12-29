@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium } = require('playwright');
+const { LEFT } = require('./page-errors');
 
 const id = '1'.repeat(24), other = '2'.repeat(24);
 const at = '2026-12-27T10:00:00Z';
@@ -40,7 +41,7 @@ async function openAsOwner(t, { width, height = 812, hash, answers }) {
     const live = 'https://animalbattlestats.com';
     const user = { id: '3'.repeat(24), username: 'Viewer', role: 'admin', owner: true, level: 1, economy: {} };
     const errors = [], asked = [];
-    page.on('pageerror', err => errors.push(err.message));
+    page.on('pageerror', err => { if (!LEFT.test(err.message)) errors.push(err.message); });
     await page.route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());

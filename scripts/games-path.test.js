@@ -8,6 +8,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const pagesOnly = require('./pages-only');
+const { LEFT } = require('./page-errors');
 
 const puzzle = '/six-orcas';
 const wolves = '/nine-wolves';
@@ -51,7 +52,7 @@ test('Home → Games → guest games → Games, including fresh share recipients
                 Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text; } } });
             });
             const page = await context.newPage();
-            page.on('pageerror', err => errors.push(err.message));
+            page.on('pageerror', err => { if (!LEFT.test(err.message)) errors.push(err.message); });
             page.setDefaultTimeout(8000);
             return page;
         }

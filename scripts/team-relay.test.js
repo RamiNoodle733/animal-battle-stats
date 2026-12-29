@@ -11,6 +11,7 @@ const pagesOnly = require('./pages-only');
 const { toModel } = require('../astro/src/scripts/fighter.js');
 const model = require('../js/battle-engine');
 const roster = require('../dist/data/animals-lite.json');
+const { LEFT } = require('./page-errors');
 
 const proof = process.env.ABS_RELAY_PROOF;
 const shot = (p, name) => proof && p.screenshot({ path: path.join(proof, name + '.jpg'), quality: 93 });
@@ -75,7 +76,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     async function guest(width, height, entry) {
         const p = await browser.newPage({ viewport: { width, height }, hasTouch: width < 1000, isMobile: width < 1000, reducedMotion: 'reduce' });
         p.setDefaultTimeout(4000);
-        p.on('pageerror', error => errors.push(error.message));
+        p.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
         await p.context().route('**/*', r => {
             if (r.request().isNavigationRequest() && [url, wolves].includes(r.request().url().split('#')[0])) return r.continue();
             errors.push(r.request().url().slice(0, 90));

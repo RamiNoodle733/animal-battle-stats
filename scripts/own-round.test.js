@@ -9,6 +9,7 @@ const { opponents, chosen } = require('../astro/src/lib/own-round.mjs');
 const pool = opponents(require('../data/extreme-diff-fighters.json'));
 const code = 'bc23456';
 const [feral] = require('../data/roblox-animal-games.json').games;
+const { LEFT } = require('./page-errors');
 const marks = '?utm_source=live&utm_medium=short-address&utm_campaign=live';
 let browser, server, origin;
 
@@ -29,7 +30,7 @@ async function open(t, path, width, account = null, reducedMotion = 'reduce') {
     page.setDefaultTimeout(8000);
     const errors = [];
     const state = { calls: [], rounds: [], played: false, size: 12 };
-    page.on('pageerror', error => { if (!/due to access control checks/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     await page.addInitScript(() => {
         Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
@@ -81,7 +82,14 @@ async function open(t, path, width, account = null, reducedMotion = 'reduce') {
     return { page, state };
 }
 
+// Whatever still moves may finish first: a medal is bigger than its place while it falls.
 async function fits(page) {
+    for (let tries = 0; ; tries += 1) {
+        try { return await fitsNow(page); } catch (error) { if (tries === 20) throw error; }
+        await page.waitForTimeout(150);
+    }
+}
+async function fitsNow(page) {
     const bad = await page.locator('[data-own]').evaluate(root => {
         const problems = [...root.querySelectorAll('button,a,input,summary,[role=option]')].filter(node => {
             const rect = node.getBoundingClientRect();

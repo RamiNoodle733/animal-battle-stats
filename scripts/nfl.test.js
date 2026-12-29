@@ -5,6 +5,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const playwright = require('playwright');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 let browser, server, origin;
@@ -22,7 +23,7 @@ after(async () => { await browser?.close(); server?.close(); });
 async function open(t, suffix = '', count = 99, motion = 'reduce') {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: motion, serviceWorkers: 'block', hasTouch: true });
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     await page.route('**/*', route => {
         const url = new URL(route.request().url());

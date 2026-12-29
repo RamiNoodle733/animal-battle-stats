@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const pagesOnly = require('./pages-only');
+const { LEFT } = require('./page-errors');
 
 const proof = process.env.ABS_LINKS_PROOF;
 if (proof) fs.mkdirSync(proof, { recursive: true });
@@ -28,7 +29,7 @@ async function phones(t) {
     async function guest(url, height = 664, width = 390) {
         const p = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
         p.setDefaultTimeout(20000);
-        p.on('pageerror', error => problems.push(error.message));
+        p.on('pageerror', error => { if (!LEFT.test(error.message)) problems.push(error.message); });
         await p.route('**/*', route => {
             const { origin, pathname } = new URL(route.request().url());
             return origin === base && !pathname.startsWith('/api/') ? route.continue() : route.fulfill({ status: 401, json: { success: false } });

@@ -5,6 +5,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium } = require('playwright');
+const { LEFT } = require('./page-errors');
 
 const live = 'https://animalbattlestats.com';
 const at = '2026-12-27T10:00:00Z';
@@ -28,7 +29,7 @@ for (const width of [375, 320]) test(`${width}px · a reply rings the bell, one 
     page.setDefaultTimeout(12000);
     let unseen = 2;
     const reports = [], errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     await page.route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());

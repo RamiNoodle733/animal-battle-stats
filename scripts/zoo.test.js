@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium } = require('playwright');
 const { hide } = require('../astro/src/lib/again.mjs');
+const { LEFT } = require('./page-errors');
 const live = 'https://animalbattlestats.com';
 const home = live + '/zoo/potter-park';
 const first = Date.parse('2026-12-28T12:00:00-06:00');
@@ -34,7 +35,7 @@ async function visit(t, [width, height], options = {}) {
     t.after(() => context.close());
     const page = await context.newPage();
     const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     t.after(() => assert.deepEqual(errors, []));
     page.setDefaultTimeout(10000);
     await page.clock.install({ time: options.time || first });

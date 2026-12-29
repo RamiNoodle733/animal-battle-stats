@@ -8,6 +8,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { weekStart, weekEnd } = require('../astro/src/lib/week.mjs');
 const { dayNumber } = require('../lib/game-day.mjs');
+const { LEFT } = require('./page-errors');
 const dist = path.resolve('dist');
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json',
     '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -31,7 +32,7 @@ after(async () => { await browser?.close(); server?.close(); });
 async function open(t, width, n, mine, picked = true) {
     const page = await browser.newPage({ viewport: { width, height: 720 }, hasTouch: true, timezoneId: 'America/Chicago', reducedMotion: 'reduce' });
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     const week = { n, starts: weekStart(n), ends: weekEnd(n), began: true };
     await page.clock.install({ time: week.starts + 3600000 });

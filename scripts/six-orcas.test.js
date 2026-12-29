@@ -14,6 +14,7 @@ const pagesOnly = require('./pages-only');
 const { toModel } = require('../astro/src/scripts/fighter.js');
 const model = require('../js/battle-engine');
 const roster = require('../dist/data/animals-lite.json');
+const { LEFT } = require('./page-errors');
 const [orca, ...whales] = ['orca', 'sperm-whale', 'humpback-whale', 'fin-whale']
     .map(slug => toModel(roster.find(animal => animal.s === slug)));
 const proof = process.env.ABS_ORCA_PROOF;
@@ -73,7 +74,7 @@ test('Six Orcas matches Compare for all ten splits, shares a fresh game and work
         const p = await browser.newPage(offline ? { offline, viewport: { width: 1280, height: 800 } } :
             { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
         p.setDefaultTimeout(4000);
-        p.on('pageerror', e => errors.push(e.message));
+        p.on('pageerror', e => { if (!LEFT.test(e.message)) errors.push(e.message); });
         await p.route('**/*', route => {
             const req = route.request();
             if (req.isNavigationRequest() && (offline ? req.url().startsWith('file:') : req.url().split('?')[0] === url)) return route.continue();

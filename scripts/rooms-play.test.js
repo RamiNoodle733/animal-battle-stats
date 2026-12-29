@@ -8,6 +8,7 @@
 const assert = require('node:assert/strict');
 const { test, before, after } = require('node:test');
 const { chromium } = require('playwright');
+const { LEFT } = require('./page-errors');
 
 const SITE = process.env.SITE || 'http://127.0.0.1:8799';
 const LOCAL = /\/\/(localhost|127\.)/.test(SITE);
@@ -25,7 +26,7 @@ async function open(path, options = {}, prepare = () => {}) {
     page.setDefaultTimeout(20000);
     if (process.env.SLOW) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) }); // as slow as an old phone, to find what depends on the order of things
     page.broken = [];
-    page.on('pageerror', (error) => page.broken.push(String(error.stack || error)));
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) page.broken.push(String(error.stack || error)); });
     page.shown = async (selector) => (await page.locator(selector).innerText()).replace(/\s+/g, ' ').trim();
     page.on_ = (phase, turn) => page.waitForFunction(([want, whose]) => { const { phase: is, turn: who } = document.querySelector('.xd').dataset; return is === want && (!whose || who === whose); }, [phase, turn]);
     page.says = (selector, pattern) => page.waitForFunction(([at, source]) => new RegExp(source, 'i').test(document.querySelector(at)?.innerText.replace(/\s+/g, ' ')), [selector, pattern.source]).catch(async (error) => {

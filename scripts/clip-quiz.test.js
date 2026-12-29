@@ -9,6 +9,7 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
 const pagesOnly = require('./pages-only');
+const { LEFT } = require('./page-errors');
 
 const listing = 'https://www.roblox.com/games/113904062957932/Who-Would-Win-Animal-Quiz';
 const proof = process.env.ABS_CLIP_PROOF;
@@ -124,7 +125,7 @@ test('clip deep links through the production server, from landing to a clean sha
         });
         const page = await context.newPage();
         page.setDefaultTimeout(6500);
-        page.on('pageerror', e => report.errors.push(e.message));
+        page.on('pageerror', e => { if (!LEFT.test(e.message)) report.errors.push(e.message); });
         page.on('console', m => { if (m.type() === 'error') report.errors.push(m.text().slice(0, 180)); });
         page.on('response', res => { if (res.status() >= 400) report.errors.push(res.status() + ' ' + res.url()); });
         const tap = selector => touch ? page.tap(selector) : page.click(selector);

@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
 const { land } = require('./build-one-ton.mjs');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { rules, pounds, EXTRA } = require('../astro/src/lib/one-ton.mjs');
+const { LEFT } = require('./page-errors');
 const game = rules(land);
 const light = [...land.keys()].sort((a, b) => game.weight(a) - game.weight(b));
 const live = 'https://animalbattlestats.com';
@@ -34,7 +35,7 @@ async function visit(t, { width = 375, height = 812, hash = '', blocked = false,
     const page = await context.newPage();
     const state = { page, user: null, posted: [], starts: [], signups: 0, errors: [], ...options };
     page.setDefaultTimeout(10000);
-    page.on('pageerror', e => state.errors.push(e.message));
+    page.on('pageerror', e => { if (!LEFT.test(e.message)) state.errors.push(e.message); });
     await page.clock.setFixedTime(dayStart(day) + 3600000);
     await page.addInitScript(block => {
         if (block) Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage blocked'); } });

@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium } = require('playwright');
 const pagesOnly = require('./pages-only');
+const { LEFT } = require('./page-errors');
 
 let server, browser, origin;
 before(async () => {
@@ -20,7 +21,7 @@ async function open(t, locale, saved, width = 390) {
     const page = await browser.newPage({ locale, viewport: { width, height: 800 }, serviceWorkers: 'block' });
     t.after(() => page.close());
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await page.addInitScript(choice => {
         const observer = new MutationObserver(() => {

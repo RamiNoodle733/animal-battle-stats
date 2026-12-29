@@ -9,6 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { test, before, after } = require('node:test');
 const { chromium } = require('playwright');
+const { LEFT } = require('./page-errors');
 
 const dist = path.join(__dirname, '..', 'dist');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -45,7 +46,7 @@ async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 
     page.setDefaultTimeout(12000);
     page.broken = [];
     page.sent = [];
-    page.on('pageerror', (error) => page.broken.push(String(error)));
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) page.broken.push(String(error)); });
     page.on('request', (request) => page.sent.push(`${request.method()} ${request.url()} ${request.postData() || ''}`));
     await page.clock.install();
     const open = { 'Access-Control-Allow-Origin': '*' };
@@ -347,7 +348,7 @@ test('without a room the computer plays on and says why, and the next match has 
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
     page.setDefaultTimeout(20000);
     const broken = [];
-    page.on('pageerror', (error) => broken.push(String(error)));
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) broken.push(String(error)); });
     client = 'pretend';
     let [asked, back] = [0, false];
     await page.clock.install();

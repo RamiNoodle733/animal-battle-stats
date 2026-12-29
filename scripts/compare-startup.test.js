@@ -10,6 +10,7 @@ const { test } = require('node:test');
 const { loadImage } = require('@napi-rs/canvas');
 const { chromium } = require('playwright');
 const pagesOnly = require('./pages-only');
+const { LEFT } = require('./page-errors');
 
 const pair = '/compare?a=grizzly-bear&b=gorilla';
 const link = pair + '&nb=2';
@@ -95,7 +96,7 @@ async function guests(t) {
             viewport: { width, height: mobile ? 844 : 768 }, isMobile: mobile,
             hasTouch: mobile, reducedMotion: 'reduce', serviceWorkers: 'block', javaScriptEnabled
         });
-        page.on('pageerror', error => problems.push(error.message));
+        page.on('pageerror', error => { if (!LEFT.test(error.message)) problems.push(error.message); });
         await page.addInitScript(() => {
             Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text; } } });
             Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });

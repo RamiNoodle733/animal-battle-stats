@@ -6,6 +6,7 @@ const http = require('node:http');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
 const { gameRanking, fight, firstPair, closePairs, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
+const { LEFT } = require('./page-errors');
 const ready = games.filter(game => gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]));
 let browser, server, origin;
 
@@ -35,7 +36,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         const page = await browser.newPage({ viewport: { width, height: 812 }, reducedMotion: 'no-preference', serviceWorkers: 'block' });
         page.setDefaultTimeout(8000);
         const errors = [];
-        page.on('pageerror', error => { if (!/due to access control checks/.test(error.message)) errors.push(error.message); });
+        page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
         t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
         await page.route('**/*', route => {
             const url = new URL(route.request().url());

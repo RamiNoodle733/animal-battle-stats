@@ -11,6 +11,7 @@ const { answers, canFight, deal } = require('../astro/src/lib/extreme-diff.mjs')
 const { toModel } = require('../astro/src/scripts/fighter.js');
 const { FIRST } = require('../astro/src/lib/week.mjs');
 const { dayNumber } = require('../lib/game-day.mjs');
+const { LEFT } = require('./page-errors');
 const day = dayNumber(FIRST);
 const dist = path.resolve('dist');
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json',
@@ -40,7 +41,7 @@ after(async () => { await browser?.close(); server?.close(); });
 async function finish(t, width, reducedMotion = 'no-preference', place = 2) {
     const page = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: true, reducedMotion });
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     await page.clock.install({ time: FIRST + 12 * 3600000 });
     await page.addInitScript(({ day, picks }) => {

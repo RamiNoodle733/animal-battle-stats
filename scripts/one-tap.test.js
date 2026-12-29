@@ -121,13 +121,15 @@ async function phone(t, width, path, options = {}) {
                 state.user = null;
                 return ok({});
             case 'vip':
+                if (q.has('calendar')) return ok({ days: [], replays: {} });
+                if (q.has('seats')) return ok({ seats: [] });
                 if (q.get('plan')) {
                     state.plans++;
                     if (q.get('name') || state.user.needsPassword) return send({ code: 'password_first' }, 409);
                     return ok({ link: origin + '/checkout-test' });
                 }
                 return ok({ offers: [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', left: 51, first: 100, later: '$9.99' },
-                    { plan: 'friends', price: '$14.99', each: '$3.75' }], number: 1,
+                    { plan: 'friends', price: '$14.99', each: '$3.75' }], number: 1, forever: Boolean(state.user?.vip),
                     player: { username: q.get('name') || state.user.username } });
             default: return send({ success: false }, 400);
         }
@@ -481,6 +483,16 @@ for (const width of [320, 375]) {
         await page.click('[data-offers] button');
         await page.waitForFunction(() => document.querySelector('[data-membership] [data-note]').textContent.includes('NewHeron has to add a password first.'));
         assert.equal(await page.locator('.safe-name').count(), 0);
+    });
+
+    test(width + ' whoever has VIP forever reads that, has nothing to buy and gets to the past days', async t => {
+        const user = Object.assign(account('QuietHeron', 8 * 86400000), { needsPassword: false, hasPassword: true, vip: true, vipNumber: 1 });
+        const { page } = await phone(t, width, '/vip', { user });
+        await page.waitForFunction(() => document.querySelector('[data-membership] [data-note]').textContent === 'You have VIP forever.');
+        assert.equal(await page.locator('[data-offers] button:visible, [data-parent]:visible').count(), 0);
+        await page.click('[data-past]');
+        await page.waitForFunction(() => location.pathname === '/extreme-diff' && document.querySelector('[data-calendar]')?.open);
+        assert.ok(await page.locator('[data-calendar] li button').count() > 0);
     });
 
     test(width + ' VIP only goes to checkout after a password', async t => {

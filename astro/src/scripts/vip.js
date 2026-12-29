@@ -199,10 +199,13 @@ async function show(name) {
     card.hidden = false;
     await face(card, player?.name || 'Your name', player?.animal, number, mine ? '' : 'For ');
     if (showing !== attempt) return;
-    note(forever ? 'This player already has VIP forever.' : '');
+    note(!forever ? '' : mine ? 'You have VIP forever.' : 'This player already has VIP forever.');
     $('[data-look]').textContent = 'How everybody sees ' + (mine ? 'you.' : 'them.');
     $('[data-buy]').hidden = false;
     $('[data-share-tools]').hidden = Boolean(parent);
+    // Whoever has it forever needs no parent to buy it, but something to do with it.
+    $('[data-parent]').hidden = forever && mine;
+    $('[data-past]').hidden = !(forever && mine);
     if (!forever && offers.length) choices(offers, name);
     form.hidden = true;
     const places = $('[data-places]');

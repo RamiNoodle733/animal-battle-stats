@@ -4,6 +4,7 @@ export async function profile(panel, player, own) {
     const me = await visitor;
     if (player.hidden) return;
     const mine = own || me?.username === player.username;
+    if (!mine && player.vip) return; // nobody has to buy it for them
     const link = panel.querySelector('.vp-card');
     panel.hidden = false;
     if (!mine) {

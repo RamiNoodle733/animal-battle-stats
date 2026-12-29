@@ -273,7 +273,7 @@ test('Versus: somebody new gets the three under the result, whoever knows the ga
     }
     // Another animal: the card under the screen was about the page's own two.
     const other = await open(t, '/compare?a=gorilla&b=cheetah', { now });
-    await other.waitForFunction(() => document.querySelector('.vs-under').hidden);
+    await other.waitForFunction(() => document.querySelector('.vs') && !document.querySelector('.vs-under:not([hidden])'));
 });
 
 test('a matchup page and a human page have it too', async (t) => {

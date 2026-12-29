@@ -341,6 +341,7 @@ test('the daily button stays free, the limit replaces the extra button and retur
             insertBefore(node) { node.parentElement = this; },
             append(node) { node.parentElement = this; },
             contains(node) { return node.parentElement === this; },
+            hasAttribute: () => false,
             before(node) { node.parentElement = this.parentElement; }
         };
         get('[data-remind]').nextElementSibling = get('home');

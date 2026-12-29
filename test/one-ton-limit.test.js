@@ -19,7 +19,7 @@ async function page(hash, flag, account = null, authApi = assert.fail) {
     const nodes = {};
     const node = selector => nodes[selector] ||= {
         dataset: {}, children: [], classList: { toggle: noop }, style: {},
-        querySelector: node, addEventListener: noop, setAttribute: noop,
+        querySelector: node, addEventListener: noop, setAttribute: noop, hasAttribute: () => false,
         contains(child) { return child.parentElement === this; },
         insertBefore(child) { child.parentElement = this; },
         append(child) { child.parentElement = this; }

@@ -100,6 +100,8 @@ test('the address, asked the way each bot asks', { skip }, async () => {
     const fossabot = { 'x-fossabot-message-userdisplayname': 'Kestrel_9', 'x-fossabot-channeldisplayname': 'BigStreamer' };
     assert.equal(await get('?q=gorilla+vs+lion'), fight);
     assert.equal(await get('?q=gorilla%20vs%20lion', nightbot), fight);
+    assert.equal(await get('?q=gorilla%20vs%20lion', fossabot), fight);
+    assert.equal(await get('?c=BigStreamer&u=Kestrel_9&q=gorilla%20vs%20lion'), fight);
     const today = /^@Kestrel_9 has the .+ today, BigStreamer has the /;
     assert.match(await get('?q=', nightbot), today);
     assert.match(await get('?q=', fossabot), today);

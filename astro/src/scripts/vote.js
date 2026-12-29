@@ -25,7 +25,11 @@ let challenge = null;
 let fights = [];
 let ranks = [];
 let advanceTimer = 0;
-const session = { votes: 0, fans: 0, fansSeen: 0, model: 0, modelSeen: 0, picks: [] };
+let countFrame = 0;
+let rankingsReady;
+let identity;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const session = { imported: 0, votes: 0, fans: 0, fansSeen: 0, model: 0, modelSeen: 0, picks: [] };
 
 const pct = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 const fmt = (value) => Number(value || 0).toLocaleString('en-US');
@@ -68,10 +72,13 @@ function sharedFirst() {
     const m = (params.get('m') || '').toLowerCase().match(/^([a-z0-9-]+?)-vs-([a-z0-9-]+)$/);
     if (m) {
         const found = POOL.find(([a, b]) => (a === m[1] && b === m[2]) || (a === m[2] && b === m[1]));
-        if (found) fights.unshift({ a: found[0], b: found[1], stats: found[2], odds: found[3] });
+        if (found) {
+            fights = fights.filter((item) => item.a !== found[0] || item.b !== found[1]);
+            fights.unshift({ a: found[0], b: found[1], stats: found[2], odds: found[3] });
+        }
     }
     const one = bySlug.get((params.get('a') || '').toLowerCase());
-    if (one) ranks.unshift(one);
+    if (one) ranks = [one, ...ranks.filter((animal) => animal !== one)];
 }
 
 // ---------------------------------------------------------------- challenges
@@ -108,14 +115,22 @@ function paintChallengeBar() {
 // ---------------------------------------------------------------- painting
 
 function paintStats() {
-    $('[data-stat-votes]').textContent = fmt(session.votes);
+    const kept = pendingCount();
+    const lifetime = user?.economy?.lifetime;
+    const previous = user ? Math.max((lifetime?.matchup_call || 0) + (lifetime?.vote || 0) + session.imported,
+        [...votes.values()].filter((entry) => entry.mine).length) : kept;
+    const total = session.votes || previous;
+    $('[data-you]').hidden = !total;
+    $('[data-total-label]').textContent = session.votes ? 'This visit' : 'Saved votes';
+    $('[data-stat-votes]').textContent = fmt(total);
+    $('[data-row]').hidden = !session.votes;
+    $('[data-row]').textContent = session.votes ? `${fmt(session.votes)} in a row` : '';
     $('[data-stat-fans]').textContent = session.fansSeen ? `${pct(session.fans, session.fansSeen)}%` : '–';
     $('[data-stat-model]').textContent = session.modelSeen ? `${pct(session.model, session.modelSeen)}%` : '–';
     $('[data-challenge]').hidden = session.picks.length < 5;
     const guest = $('[data-guest]');
-    guest.hidden = Boolean(user) || session.votes === 0;
+    guest.hidden = Boolean(user) || !total;
     if (!guest.hidden) {
-        const kept = pendingCount();
         guest.querySelector('[data-kept]').textContent = kept ? `${kept} vote${kept === 1 ? '' : 's'} saved on this device. ` : 'Guest votes are not counted yet. ';
     }
 }
@@ -152,11 +167,9 @@ function showFight(item) {
         const animal = bySlug.get(slug);
         const card = $(`[data-side="${side}"]`);
         card.classList.remove('is-picked');
-        // The card's own text (tier, name, class) is its name once the fighter is in it.
-        card.removeAttribute('aria-label');
+        card.setAttribute('aria-label', animal.n);
         const art = card.querySelector('[data-art]');
         art.src = animal.m;
-        art.alt = animal.n;
         art.classList.toggle('mirror', mirrorArt(slug, side));
         const tier = card.querySelector('[data-tier]');
         tier.className = `tier-badge sm tier-${animal.tier.toLowerCase()}`;
@@ -169,8 +182,6 @@ function showFight(item) {
     $('[data-q]').textContent = 'Who would win?';
     $('[data-more]').href = `/compare/${item.a}-vs-${item.b}`;
     $('[data-more]').textContent = 'Full matchup';
-    setResult('Tap the animal you think wins.');
-    $('[data-next]').disabled = true;
     paintChallengeBar();
     preload(fights[0]);
 }
@@ -191,10 +202,11 @@ function showRank(animal) {
     $('[data-q]').textContent = `Is the ${animal.n} overrated or underrated at #${animal.r}?`;
     $('[data-more]').href = `/stats/${animal.s}`;
     $('[data-more]').textContent = 'Its stats';
-    $$('[data-rank]').forEach((button) => button.classList.remove('on'));
-    $('[data-split]').hidden = true;
-    setResult('Stronger than its rank, or weaker?');
-    $('[data-next]').disabled = true;
+    for (const button of $$('[data-rank]')) {
+        button.classList.remove('is-picked');
+        button.setAttribute('aria-label', `${animal.n}: ${button.querySelector('.vt-answer').textContent}`);
+        button.querySelector('[data-pct]').hidden = true;
+    }
     paintChallengeBar();
     if (ranks[0]) new Image().src = ranks[0].m;
 }
@@ -202,58 +214,117 @@ function showRank(animal) {
 function next() {
     if (root.dataset.state === 'busy' || !bySlug.size) return;
     clearTimeout(advanceTimer);
+    cancelAnimationFrame(countFrame);
+    const restore = document.activeElement?.matches('[data-share], [data-more]');
+    setResult('');
+    if (current && !reduced.matches) {
+        $(mode === 'fight' ? '[data-pair]' : '[data-one]').animate?.(
+            [{ transform: 'translateX(12%)', opacity: .35 }, { transform: 'none', opacity: 1 }],
+            { duration: 230, easing: 'ease-out' }
+        );
+    }
     if (mode === 'fight') {
         if (challenge && challenge.at < challenge.list.length) {
             const [a, b] = challenge.list[challenge.at];
             const pooled = POOL.find(([x, y]) => (x === a && y === b) || (x === b && y === a));
             showFight({ a, b, stats: pooled ? (pooled[0] === a ? pooled[2] : 1 - pooled[2]) : null, odds: pooled ? pooled[3] : null });
-            return;
+        } else {
+            if (!fights.length) fights = buildFights();
+            showFight(fights.shift());
         }
-        if (!fights.length) fights = buildFights();
-        showFight(fights.shift());
     } else {
         if (!ranks.length) ranks = buildRanks();
         showRank(ranks.shift());
     }
+    if (restore) $(mode === 'fight' ? '[data-side]' : '[data-rank]').focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------- voting
 
-function beginVote() {
+function beginVote(button) {
     root.dataset.state = 'busy';
-    $$('[data-mode-btn], [data-skip]').forEach((button) => { button.disabled = true; });
-}
-
-function endVote() {
-    $$('[data-mode-btn], [data-skip]').forEach((button) => { button.disabled = false; });
+    $('[data-round]').setAttribute('aria-busy', 'true');
+    button.classList.add('is-picked');
+    setResult('');
+    sfx.select();
 }
 
 function voteFailed(message) {
-    endVote();
     root.dataset.state = 'pick';
-    $$('.is-picked, [data-rank].on').forEach((button) => button.classList.remove('is-picked', 'on'));
+    $('[data-round]').removeAttribute('aria-busy');
+    $$('.is-picked').forEach((button) => button.classList.remove('is-picked'));
     $('[data-result]').textContent = `${message} Your vote was not saved. Try again.`;
 }
 
-// Long enough to read the result and reach Share. Next now skips the wait.
-function advanceAfterResult(delay = 5000) {
-    endVote();
+function rewardFor(result, from) {
+    if (result.reward?.awarded) showReward(result.reward, from, { fly: !reduced.matches });
+    if (!result.card) return;
+    const image = new Image(72, 101);
+    image.alt = '';
+    image.src = `/images/cards/${result.card.slug}-thumb.webp`;
+    const start = from.getBoundingClientRect();
+    const target = document.querySelector('[data-player-chip]')?.getBoundingClientRect();
+    image.className = 'vt-prize';
+    image.style.left = `${start.left + start.width / 2 - 36}px`;
+    image.style.top = `${start.top + start.height / 2 - 50}px`;
+    document.body.append(image);
+    if (!reduced.matches && target) {
+        const x = target.left + target.width / 2 - start.left - start.width / 2;
+        const y = target.top + target.height / 2 - start.top - start.height / 2;
+        image.animate?.([
+            { transform: 'scale(.5) rotate(-12deg)' }, { transform: 'scale(1.1)', offset: .22 },
+            { transform: 'none', offset: .62 }, { transform: `translate(${x}px, ${y}px) scale(.15)`, opacity: 0 }
+        ], { duration: 1300, fill: 'forwards' });
+    }
+    setTimeout(() => image.remove(), 1300);
+    toast(`You got the ${result.card.name} card! See it in your collection.`);
+}
+
+function showSplit(first, second, picked, note, extra = '') {
+    const buttons = $$(current.kind === 'fight' ? '[data-side]' : '[data-rank]');
+    const total = first + second;
+    let line = 'Fan votes unavailable.';
+    if (total > 0) {
+        const left = pct(first, total);
+        const shares = [left, 100 - left];
+        const mine = shares[buttons.indexOf(picked)];
+        const boxes = buttons.map((button) => button.querySelector('[data-pct]'));
+        const start = performance.now();
+        const draw = (now) => {
+            const progress = reduced.matches ? 1 : Math.min(1, Math.max(0, now - start) / 500);
+            boxes.forEach((box, index) => {
+                const value = Math.round(shares[index] * (1 - (1 - progress) ** 3));
+                box.querySelector('[data-pct-n]').textContent = `${value}%`;
+                box.querySelector('[data-pct-bar]').style.setProperty('--p', `${value}%`);
+                box.hidden = false;
+            });
+            if (progress < 1) countFrame = requestAnimationFrame(draw);
+        };
+        draw(start);
+        line = total === 1 ? 'You’re the first to vote.' : mine < 50
+            ? `Only <b>${mine}%</b> picked your side.` : `You and <b>${mine}%</b> of fans agree.`;
+        const summary = buttons.map((button, i) => `${escapeHtml(button.getAttribute('aria-label'))} ${shares[i]}%`).join(', ');
+        line = `${note || line}<span class="visually-hidden"> ${summary}.</span>`;
+    }
+    root.dataset.state = 'result';
+    $('[data-round]').removeAttribute('aria-busy');
+    $('[data-card-link]').removeAttribute('href');
+    buttons.forEach((button) => button.setAttribute('aria-label', `${button.getAttribute('aria-label')}. Next vote`));
+    setResult(line + extra);
+    paintStats();
+    paintChallengeBar();
     clearTimeout(advanceTimer);
-    const round = current;
-    advanceTimer = setTimeout(() => {
-        if (current === round && root.dataset.state === 'result') next();
-    }, delay);
+    advanceTimer = setTimeout(next, 5000);
 }
 
 async function pickFight(side) {
     if (root.dataset.state !== 'pick' || current?.kind !== 'fight') return;
-    beginVote();
     const a = bySlug.get(current.a);
     const b = bySlug.get(current.b);
     const picked = side === 'a' ? a : b;
     const card = $(`[data-side="${side}"]`);
-    card.classList.add('is-picked');
-    sfx.select();
+    beginVote(card);
+    await identity;
 
     let crowd = null;
     let note = '';
@@ -263,9 +334,8 @@ async function pickFight(side) {
         if (result.success) {
             crowd = result.data;
             counted = !result.duplicate;
-            if (result.duplicate) note = ' You already voted on this one today, so it counts once.';
-            if (result.reward?.awarded) showReward(result.reward, card);
-            if (result.card) setTimeout(() => toast(`You got the ${result.card.name} card! See it in your collection.`), 1200);
+            if (result.duplicate) note = 'Your first vote already counts.';
+            rewardFor(result, card);
         } else if (result.needsLogin) {
             user = null;
         } else if (result.error) {
@@ -279,27 +349,18 @@ async function pickFight(side) {
     // The fans' split, with this vote in it (a guest's is shown, not sent).
     let votesA = crowd?.animal1Votes || 0;
     let votesB = crowd?.animal2Votes || 0;
-    if (!counted && !note) { if (side === 'a') votesA += 1; else votesB += 1; }
-    const total = votesA + votesB;
-    const others = { a: votesA - (side === 'a' ? 1 : 0), b: votesB - (side === 'b' ? 1 : 0) };
-    for (const [key, count] of [['a', votesA], ['b', votesB]]) {
-        const box = $(`[data-side="${key}"] [data-pct]`);
-        box.hidden = false;
-        box.querySelector('[data-pct-n]').textContent = `${pct(count, total)}%`;
-        box.querySelector('[data-pct-bar]').style.setProperty('--p', `${pct(count, total)}%`);
-    }
+    if (crowd && !counted && !note) { if (side === 'a') votesA += 1; else votesB += 1; }
     const statsSide = current.stats === 0 ? 'a' : current.stats === 1 ? 'b' : null;
     if (statsSide) $(`[data-side="${statsSide}"] [data-crown]`).hidden = false;
 
-    session.votes += 1;
-    session.picks.push([current.a, current.b, side === 'a' ? 0 : 1]);
-    if (others.a + others.b > 0) {
-        session.fansSeen += 1;
-        if (others[side] > others[side === 'a' ? 'b' : 'a']) session.fans += 1;
-    }
-    if (statsSide) {
-        session.modelSeen += 1;
-        if (statsSide === side) session.model += 1;
+    if (!note) {
+        session.votes += 1;
+        session.picks.push([current.a, current.b, side === 'a' ? 0 : 1]);
+        recordFans(side === 'a' ? votesA : votesB, side === 'a' ? votesB : votesA);
+        if (statsSide) {
+            session.modelSeen += 1;
+            if (statsSide === side) session.model += 1;
+        }
     }
     if (challenge && challenge.at < challenge.list.length) {
         if (challenge.list[challenge.at][2] === (side === 'a' ? 0 : 1)) challenge.matched += 1;
@@ -307,34 +368,29 @@ async function pickFight(side) {
     }
     markSeen(pairKey(current.a, current.b));
 
-    const fans = total > 1
-        ? `<b>${pct(side === 'a' ? votesA : votesB, total)}%</b> of ${fmt(total)} fans picked the ${escapeHtml(picked.n)}.`
-        : `You're the first fan to vote on this one.`;
-    const winner = statsSide ? (statsSide === 'a' ? a : b) : null;
-    const stats = !winner ? ''
-        : winner === picked ? ` The stats agree: <b class="good">${escapeHtml(winner.n)}</b> (${current.odds}%).`
-            : ` The stats favour the <b>${escapeHtml(winner.n)}</b> (${current.odds}%).`;
     let done = '';
     if (challenge && challenge.at === challenge.list.length && !challenge.shown) {
         challenge.shown = true;
         done = `<br><b>Challenge done: you matched ${escapeHtml(challenge.by)} on ${challenge.matched} of ${challenge.list.length}.</b> Send your own from Your votes.`;
         sfx.win();
     }
-    setResult(`${fans}${stats}${note}${done}`);
-    root.dataset.state = 'result';
-    $('[data-next]').disabled = false;
-    paintStats();
-    paintChallengeBar();
-    advanceAfterResult();
+    showSplit(votesA, votesB, card, note, done);
+}
+
+// Compare against everyone else, excluding the player's own vote.
+function recordFans(mine, other) {
+    if (mine + other <= 1) return;
+    session.fansSeen += 1;
+    if (mine - 1 > other) session.fans += 1;
 }
 
 async function pickRank(type) {
     if (root.dataset.state !== 'pick' || current?.kind !== 'rank') return;
-    beginVote();
     const animal = current.animal;
     const button = $(`[data-rank="${type}"]`);
-    button.classList.add('on');
-    sfx.select();
+    beginVote(button);
+    await identity;
+    await rankingsReady;
     let entry = votes.get(animal.n) || { up: 0, down: 0, mine: null };
     let note = '';
     let counted = false;
@@ -347,7 +403,7 @@ async function pickRank(type) {
                 entry = result.entry;
                 votes.set(animal.n, entry);
                 counted = true;
-                if (result.reward?.awarded) showReward(result.reward, button);
+                rewardFor(result, button);
             } else if (result.needsLogin) {
                 user = null;
             } else if (result.error) {
@@ -362,25 +418,13 @@ async function pickRank(type) {
     if (!user) rememberVote({ kind: 'rank', name: animal.n, type });
     let up = entry.up || 0;
     let down = entry.down || 0;
-    if (!counted && !note) { if (type === 'up') up += 1; else down += 1; }
-    const total = up + down;
-    $('[data-split]').hidden = false;
-    $('[data-split-bar]').style.setProperty('--p', `${pct(up, total)}%`);
-    const mine = type === 'up' ? up : down;
-    const others = { up: up - (type === 'up' ? 1 : 0), down: down - (type === 'down' ? 1 : 0) };
-    session.votes += 1;
-    if (others.up + others.down > 0) {
-        session.fansSeen += 1;
-        if (others[type] > others[type === 'up' ? 'down' : 'up']) session.fans += 1;
+    if (!counted && !note && votes.has(animal.n)) { if (type === 'up') up += 1; else down += 1; }
+    if (!note) {
+        session.votes += 1;
+        recordFans(type === 'up' ? up : down, type === 'up' ? down : up);
     }
-    setResult(total > 1
-        ? `<b>${pct(mine, total)}%</b> of ${fmt(total)} fans say the ${escapeHtml(animal.n)} is ${type === 'up' ? 'underrated' : 'overrated'} at #${animal.r}.${note}`
-        : `You're the first fan to vote on the ${escapeHtml(animal.n)}.${note}`);
-    root.dataset.state = 'result';
-    $('[data-next]').disabled = false;
-    paintStats();
+    showSplit(up, down, button, note);
     paintFans();
-    advanceAfterResult();
 }
 
 // ---------------------------------------------------------------- sharing
@@ -452,14 +496,31 @@ $$('[data-mode-btn]').forEach((button) => button.addEventListener('click', () =>
     sfx.tab();
     setMode(button.dataset.modeBtn);
 }));
-$$('[data-side]').forEach((card) => card.addEventListener('click', () => pickFight(card.dataset.side)));
-$$('[data-rank]').forEach((button) => button.addEventListener('click', () => pickRank(button.dataset.rank)));
-$('[data-next]').addEventListener('click', () => { sfx.tick(); next(); });
+// Handle each click once, even when a guest rank result is ready on the same turn.
+$('.vt-stage').addEventListener('click', (event) => {
+    const target = event.target;
+    if (target.closest('.vt-head, .vt-guest, [data-more], [data-share], [data-skip]')) return;
+    if (root.dataset.state === 'result') {
+        event.preventDefault();
+        sfx.tick();
+        next();
+        return;
+    }
+    const button = target.closest('[data-side], [data-rank]');
+    if (!button) return;
+    if (button.dataset.side) pickFight(button.dataset.side);
+    else pickRank(button.dataset.rank);
+});
 $('[data-skip]').addEventListener('click', () => { if (root.dataset.state === 'busy') return; if (current?.kind === 'fight') markSeen(pairKey(current.a, current.b)); next(); });
 $('[data-share]').addEventListener('click', shareCurrent);
 $('[data-make-challenge]').addEventListener('click', makeChallenge);
 document.addEventListener('keydown', (event) => {
     if (event.target.closest('input, textarea, select') || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.repeat) {
+        if (event.target.closest('[data-side], [data-rank]') && event.key === 'Enter') event.preventDefault();
+        return;
+    }
+    if (event.target.closest('a, button') && (event.key === 'Enter' || event.key === ' ')) return;
     if (root.dataset.state === 'result' && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); next(); return; }
     if (mode === 'fight' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) pickFight(event.key === 'ArrowLeft' ? 'a' : 'b');
     if (mode === 'rank' && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) { event.preventDefault(); pickRank(event.key === 'ArrowUp' ? 'up' : 'down'); }
@@ -479,6 +540,7 @@ function whoIsPlaying() {
 async function countKept() {
     const counted = await flushPendingVotes(votes);
     if (!counted) return;
+    session.imported += counted;
     toast(`${counted} vote${counted === 1 ? '' : 's'} you made before logging in now count.`);
     paintFans();
 }
@@ -501,8 +563,10 @@ async function start() {
     }
     setMode(mode);
     paintStats();
-    user = await whoIsPlaying();
-    votes = await loadVotes().catch(() => new Map());
+    identity = whoIsPlaying().then((player) => { user = player; });
+    rankingsReady = loadVotes().then((data) => { votes = data; }).catch(() => {});
+    await identity;
+    await rankingsReady;
     paintFans();
     if (user) await countKept();
     // The session check can take longer than this page waits for it. From then on the votes are the player's.

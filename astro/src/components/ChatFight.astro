@@ -4,6 +4,8 @@
 // The backdrop and the type are the daily game's: its styles come along with this import.
 import './ExtremeDiff.astro';
 import AnimalImage from './AnimalImage.astro';
+import PlatformIcon from './PlatformIcon.astro';
+import UiIcon from './UiIcon.astro';
 import Tongues from './Tongues.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
@@ -48,13 +50,29 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
         </div>
 
         <h2>Put it in your chat</h2>
-        <p class="cf-how">Copy the line for your bot and send it in your own chat, once. A mod can do it too.</p>
+        <ol class="cf-steps">
+            <li><b>1 <UiIcon name="doc" /></b><span data-step>Copy your bot’s line</span></li>
+            <li><b>2 <UiIcon name="share" /></b><span data-step>Send it once in your chat</span></li>
+            <li><b>3 <UiIcon name="vs" /></b><span data-step>Type !fight</span></li>
+        </ol>
+        <div class="cf-platforms">
+            <span><PlatformIcon name="twitch" size={18} />Twitch</span>
+            <span><PlatformIcon name="youtube-mark" size={20} />YouTube</span>
+            <span><PlatformIcon name="kick" size={16} />Kick</span>
+        </div>
         <div class="cf-tongue"><p>The language of your chat:</p><Tongues /></div>
         {bots.map(({ name, line }) => (
             <div class="cf-bots">
+                <img src={`/images/ui/bots/${name.toLowerCase()}.webp`} width="44" height="44" alt="" />
                 <h3>{name}</h3>
-                <code data-line>{line}</code>
-                <button class="btn btn-gold" type="button" data-copy={name}>Copy</button>
+                <button class="cf-preview" type="button" data-preview aria-label={`Copy ${name}`} title="Copy"><code>{line}</code></button>
+                <button class="btn btn-gold" type="button" data-copy={name} aria-live="polite">
+                    <UiIcon name="check" size={17} /><span>Copy</span>
+                </button>
+                <details>
+                    <summary>Show the whole line</summary>
+                    <code data-line>{line}</code>
+                </details>
             </div>
         ))}
         <ul class="cf-safe">
@@ -71,7 +89,7 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
     html .cf-page { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; width: min(100%, 760px); margin: 0 auto; padding: clamp(18px, 5vh, 46px) 14px 40px; text-align: center; }
     html .cf h1 { font: 900 clamp(2.6rem, 11vw, 4.6rem)/.92 var(--font-display); text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px 14px #000; }
     html .cf h2 { margin-top: 20px; font: 900 clamp(1.8rem, 7vw, 2.6rem)/1 var(--font-display); text-transform: uppercase; text-shadow: 0 3px 14px #000; }
-    html .cf-rule, html .cf-how { max-width: 56ch; font-size: 1.1rem; line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
+    html .cf-rule { max-width: 56ch; font-size: 1.1rem; line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
 
     html .cf-try { width: min(100%, 560px); }
     html .cf-two { display: grid; grid-template-columns: 1fr 1fr; align-items: end; height: clamp(120px, 34vw, 200px); }
@@ -92,15 +110,34 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
     html .cf-tries { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
     html .cf-tries button { min-height: 44px; padding: 0 13px; font: 600 .95rem/1 var(--font-body, inherit); color: #ffe9ad; background: rgba(12, 9, 7, .82); border: 0; border-radius: 22px; cursor: pointer; }
 
-    html .cf-bots { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; width: 100%; padding: 13px 14px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 12px; }
-    html .cf-bots h3 { font: 800 1.35rem/1 var(--font-display); }
-    html .cf-bots code { grid-column: 1; font-size: .86rem; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; user-select: all; }
-    html .cf-bots .btn { grid-area: 1 / 2 / 3 / 3; min-width: 92px; min-height: 48px; }
+    html .cf-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
+    html .cf-steps li { display: grid; align-content: start; gap: 5px; border-radius: 10px; padding: 10px 5px; background: #17181cec; font-size: clamp(.79rem, 3.4vw, .97rem); font-weight: 700; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+    html .cf-steps b, html .cf-platforms, html .cf-platforms span { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    html .cf-steps b { color: var(--gold-2); font: 900 1.35rem/1 var(--font-display); }
+    html .cf-platforms { gap: clamp(10px, 5vw, 32px); flex-wrap: wrap; color: var(--text-2); font-size: .88rem; font-weight: 700; }
+    html .cf-bots { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: 100%; padding: 13px 14px 6px; text-align: left; background: rgba(15, 15, 18, .94); border-radius: 12px; }
+    html .cf-bots img { grid-row: 1 / 3; border-radius: 9px; }
+    html .cf-bots h3 { margin: 0; font: 800 1.35rem/1 var(--font-display); }
+    html .cf-preview { display: block; grid-column: 2; min-width: 0; padding: 6px 0; border: 0; background: transparent; text-align: left; cursor: copy; }
+    html .cf-bots code { display: block; font-size: .86rem; line-height: 1.4; color: var(--text-2); }
+    html .cf-preview code { overflow: hidden; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, black 78%, transparent); mask-image: linear-gradient(90deg, black 78%, transparent); }
+    html .cf-bots .btn { grid-area: 1 / 3 / 3 / 4; min-width: 104px; min-height: 48px; gap: 4px; }
+    html .cf-bots .btn:not(.copied) svg { display: none; }
+    html .cf-bots details { grid-column: 1 / -1; min-width: 0; }
+    html .cf-bots summary { width: fit-content; padding: 8px 0; margin-left: 56px; font-size: .85rem; color: var(--gold-2); cursor: pointer; }
+    html .cf-bots [data-line] { padding: 10px; margin-bottom: 6px; background: #090a0c; border-radius: 8px; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+    @media (prefers-reduced-motion: reduce) { html .cf-two .in img { animation: none; } }
     html .cf-safe { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; max-width: 60ch; list-style: none; text-wrap: balance; text-shadow: 0 1px 6px #000; }
     html .cf-more { display: grid; justify-items: center; gap: 6px; max-width: 100%; margin-top: 10px; }
     html .cf-more .btn { max-width: 100%; white-space: normal; text-wrap: balance; }
     html .cf-tongue { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; color: var(--text-2); }
     html .cf-tongue p { margin: 0; }
-    @media (max-width: 480px) { html .cf-bots .btn { min-width: 0; padding-inline: 12px; font-size: 1rem; } }
+    @media (max-width: 480px) {
+        html .cf-bots { gap: 0 8px; padding: 12px 9px 4px; }
+        html .cf-bots img { width: 36px; height: 36px; }
+        html .cf-bots h3 { font-size: 1.14rem; overflow-wrap: anywhere; }
+        html .cf-bots summary { margin-left: 44px; }
+        html .cf-bots .btn { min-width: 78px; max-width: 96px; padding-inline: 7px; font-size: .96rem; white-space: normal; overflow-wrap: anywhere; }
+    }
 </style>
 <script src="../scripts/chat-fight.js"></script>

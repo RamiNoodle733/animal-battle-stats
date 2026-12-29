@@ -77,3 +77,15 @@ test('two early taps: only the last one counts, and links work as ever', async (
     await other.waitForURL('**/vote', { waitUntil: 'commit' });
     other.come();
 });
+
+test('vote shows no empty choices, dead controls or empty history while scripts load', async t => {
+    const page = await open(t, '/vote');
+    const stage = page.locator('[data-vote-page]');
+    await stage.waitFor();
+    assert.equal(await stage.locator('.vt-stage button:visible, [data-you]:visible').count(), 0);
+    page.come();
+    await page.waitForSelector('[data-state="pick"] [data-side]');
+    assert.equal(await stage.locator('[data-side]:visible').count(), 2);
+    assert.equal(await stage.locator('[data-next], [data-you]:visible, button:visible:disabled').count(), 0);
+    assert.deepEqual(page.wrong, []);
+});

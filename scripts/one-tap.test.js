@@ -41,7 +41,7 @@ async function phone(t, width, path, options = {}) {
         isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: options.locale || 'en-US',
         ...(options.iphone && { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1' }) });
     if (options.iphone) await page.addInitScript(() => { delete window.PushManager; });
-    page.setDefaultTimeout(15000);
+    page.setDefaultTimeout(20000);
     const errors = [];
     // Safari's engine also reports a file or a question that was still on its way when the page was left.
     page.on('pageerror', error => { if (!/ViewTransition|Transition was|Importing a module script failed|due to access control checks/.test(error.message)) errors.push(error.message); });

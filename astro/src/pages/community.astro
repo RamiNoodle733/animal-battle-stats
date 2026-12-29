@@ -2,6 +2,7 @@
 import { MAX_SCORE } from '../lib/extreme-diff.mjs';
 import { EXTRA, STREAK, payFor } from '../../../lib/extreme-pay.mjs';
 import ExtremePick from '../components/ExtremePick.astro';
+import WeekPlace from '../components/WeekPlace.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -56,10 +57,17 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                     <div class="leaders" data-leaders><p class="muted small">Loading animal records…</p></div>
                 </div>
                 <div class="mid-pane scroll" data-mid="players" data-col="players">
+                    <div class="table-place" data-table-place hidden>
+                        <WeekPlace />
+                        <div class="table-start" data-table-start hidden>
+                            <p>You’re not on this table yet.</p>
+                            <a class="btn btn-gold" href="/extreme-diff#play" data-table-play>Play today’s 7 fights</a>
+                        </div>
+                    </div>
                     <section class="my-league" data-own-league aria-label="Leagues">
-                        <Icon name="trophy" size={36} /><div><b>Leagues</b><p>Play the same seven fights with your friends, on your own table.</p></div>
-                        <button class="btn btn-gold btn-sm" type="button" data-league-invite hidden>Invite friends</button>
-                        <a class="btn btn-gold btn-sm" href="/extreme-diff#league">Start a league</a>
+                        <Icon name="trophy" size={36} /><div><b>Leagues</b><p>Your own table with friends</p></div>
+                        <button class="btn btn-sm" type="button" data-league-invite hidden>Invite friends</button>
+                        <a class="btn btn-sm" href="/extreme-diff#league" aria-label="Start a league">Start</a>
                     </section>
                     <div data-week-winner hidden aria-live="polite"></div>
                     <template data-win-form>
@@ -387,10 +395,33 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     @media (min-width:761px) { [data-talk-feed] :global(.cm-list) { flex:1; min-height:0; overflow-y:auto; } }
     @media (max-width:760px) { [data-talk-feed] { flex:auto; } }
     [data-reload-comments] { width:44px; height:44px; border:0; background:none; color:var(--muted); cursor:pointer; }
-    .my-league { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; background:#252426; padding:12px; margin-bottom:14px; border-radius:14px; }
-    .my-league b { color:var(--gold-2); font:900 1.35rem/1.2 var(--font-display); overflow-wrap:anywhere; }
-    .my-league p { margin:3px 0 0; font-size:.9rem; line-height:1.4; }
-    .my-league :is(a, button) { grid-column:1/-1; min-height:44px; }
+    .table-place { --rows: 200px; margin-bottom: 6px; min-height: calc(36px + var(--rows)); }
+    .table-place.quick { --rows: 254px; }
+    .table-place.empty { min-height: 76px; }
+    .table-place :global(.week-place) { margin-bottom: 0; }
+    .table-place :global(.week-place h3) { height: 36px; font-size: clamp(1.1rem, 5.4vw, 1.4rem); }
+    .table-place :global(.week-place > p) { display: none; }
+    .table-place :global(.week-place ol) { min-height: var(--rows); }
+    .table-place :global(.week-place .wp-line .player-link) { display: flex; align-items: center; min-height: 44px; }
+    .table-place :global(.week-place button), .table-place :global([data-sunday-offer] label),
+    .table-start a, .mid > .tabs button, .rank-play a, .week-empty a { min-height: 44px; }
+    .table-place :global([data-sunday-offer] button) { min-width: 44px; }
+    .table-start { display: grid; place-items: center; gap: 6px; padding-block: 2px; }
+    .table-start p { margin: 0; font-weight: 700; }
+    .my-league {
+        display: grid; align-items: center; grid-template-columns: 30px minmax(0,1fr) auto auto;
+        gap: 6px; min-height: 54px; padding: 4px 0; margin-bottom: 6px; background: none;
+    }
+    .my-league :global(img) { width: 30px; height: 30px; }
+    .my-league b { display: block; color: var(--gold-2); font-family: var(--font-display); font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.1rem; }
+    .my-league p { margin: 0; font-size: .78rem; line-height: 1.15; }
+    .my-league :is(a, button) { grid-column: auto; padding-inline: 10px; min-width: 44px; min-height: 44px; letter-spacing: 0; }
+    .my-league a { grid-column: 4; }
+    .table-place:not([hidden]) ~ .week-empty a, .table-place:not([hidden], .empty) ~ .week-empty { display: none; }
+    .table-place:not([hidden]) ~ .players :global(.player-link) { min-height: 44px; margin-block: -6px; }
+    @media (prefers-reduced-motion: reduce) {
+        .mid :global(*) { animation: none !important; transition: none !important; }
+    }
     .thread-head, .player-key { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:0 0 10px; }
     .thread-head h2 { margin:0; }
     .player-key { color:var(--muted); text-transform:uppercase; font-weight:850; letter-spacing:.06em; font-size:.66rem; padding-inline:10px; gap:18px; }

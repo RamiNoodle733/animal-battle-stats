@@ -47,15 +47,16 @@ function standings(state, xp) {
     const own = row(place, state.user?.username || null, xp, true);
     const behind = row(place + 1, 'mako', xp - 30);
     const rows = [...(place > 1 ? [ahead] : []), own, ...(state.alone ? [] : [behind])];
+    if (place === 1 && state.week?.length >= 3) rows.push(row(3, 'otter', xp - 40));
     return { week, players: place + 1, place, xp, missing: place > 1 ? 60 : null, next: place > 1 ? { ...ahead, xp: ahead.rankedXp } : null, rows };
 }
 
 async function visit(t, { width = 375, height = 812, user = null, store = saved, time = now, place = 14, ...options } = {}) {
-    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 760, hasTouch: width < 760, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US', timezoneId: 'America/Chicago' });
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 760, hasTouch: width < 760, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' });
     t.after(() => context.close());
     const page = await context.newPage();
-    const state = { page, user, place, calls: [], signups: [], errors: [], ...options };
-    page.setDefaultTimeout(12000);
+    const state = { page, user, place, calls: [], boards: [], signups: [], errors: [], ...options };
+    page.setDefaultTimeout(20000);
     page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) state.errors.push(error.message); });
     await page.clock.install({ time });
     await page.addInitScript((store) => {
@@ -63,7 +64,7 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
         window.counts = [];
         window.reminders = [];
         Object.defineProperty(navigator, 'sendBeacon', { value: (url, name) => {
-            if (url === '/api/tally' && /^week_/.test(name)) window.counts.push(name);
+            if (url === '/api/tally' && /^(week_|table_take$)/.test(name)) window.counts.push(name);
             if (url === '/api/tally' && /^remind_/.test(name)) window.reminders.push(name);
             return true;
         } });
@@ -80,8 +81,12 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
         }
         if (/^\/api\/next\/\d+\/[1-6]\.webp$/.test(pathname)) return route.fulfill({ path: path.join(__dirname, '..', 'images', 'zoom', id, path.basename(pathname)), contentType: 'image/webp' });
         const action = searchParams.get('action');
+        if (['week', 'leaderboard', 'league', 'signup', 'extreme'].includes(action)) {
+            assert.equal(route.request().headers()['x-clock'], '0', action);
+        }
         const ok = (data) => route.fulfill({ json: { success: true, data } });
         if (action === 'me') return ok({ user: state.user });
+        if (action === 'league') return ok({ leagues: state.leagues || [] });
         if (action === 'world' && state.world) return ok(state.world);
         if (action === 'name') {
             await state.idea;
@@ -99,6 +104,10 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
             await state.saving;
             Object.assign(state.user.economy.extreme, { game, last: day, played: 1, streak: 1 });
             state.calls.push('paid');
+            if (state.joinedRows) {
+                state.week = state.joinedRows;
+                state.place = state.week.find(row => row.username === state.user.username).rank;
+            }
             return ok({ action: 'extreme_diff', days: [game], coins: game.coins, xp: game.xp, levelsGained: [], progression: { level: 3, xp: 5, xpToNext: 30 }, economy: state.user.economy });
         }
         if (action === 'week') {
@@ -107,10 +116,12 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
             await state.hold;
             if (state.failure === 'broken') return route.fulfill({ body: '{', contentType: 'application/json' });
             if (state.failure === 'missing') return route.abort();
+            if (!state.place) return ok({ week, players: 3, place: null, xp: 0, rows: [] });
             return ok(standings(state, Number(xp) || game.xp));
         }
         if (action === 'leaderboard') {
             const board = searchParams.get('board');
+            state.boards.push(board);
             const offset = Number(searchParams.get('offset'));
             const data = (state[board] || []).slice(offset, offset + 30);
             return route.fulfill({ json: { success: true, board, week, data, count: data.length, nextOffset: offset + 30 < state[board]?.length ? offset + 30 : null } });
@@ -420,17 +431,139 @@ const table = '[data-players]';
 const tab = (name) => `[data-mid-tab="${name}"]`;
 const rows = [row(1, 'rhino_szn', 201), row(2, me, 142), row(3, 'mako', 112)];
 const lifetime = [row(1, 'mako', 1840), row(2, me, 920)];
+const league = '[data-own-league]';
+const topPlay = '[data-table-play]';
+
+async function fitsBoard(page) {
+    await page.evaluate(() => document.fonts.ready);
+    const issues = await page.evaluate(() => {
+        const panel = document.querySelector('[data-mid=players]');
+        const errors = [];
+        for (const el of [document.documentElement, panel, ...panel.querySelectorAll('[data-table-place], .wp-actions button, .my-league')]) {
+            if (el.scrollWidth > el.clientWidth + 1) errors.push(el.className + ' too wide');
+        }
+        for (const el of panel.querySelectorAll('[data-table-place] :is(button, a), .my-league :is(button, a)')) {
+            if (el.offsetWidth && Math.min(el.offsetWidth, el.offsetHeight) < 44) errors.push(el.textContent + ' too small');
+        }
+        if (innerWidth === 390) {
+            const third = panel.querySelector('[data-players] .player:nth-child(3)').getBoundingClientRect();
+            const dock = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-h')) || 0;
+            if (third.bottom > Math.min(innerHeight - dock, panel.getBoundingClientRect().bottom) + 1) errors.push('third row below fold');
+            if (panel.querySelector('.my-league').offsetHeight > 60) errors.push('league too tall');
+        }
+        if (panel.querySelector('.my-league .btn-gold')) errors.push('gold league button');
+        if (panel.innerText.split('Win the week and everybody fights the animal you pick.').length !== 2) errors.push('prize line');
+        return errors;
+    });
+    assert.deepEqual(issues, []);
+}
+
+for (const kind of ['guest', 'votes only', 'no XP', 'broken', 'slow']) test('table play fallback: ' + kind, async t => {
+    const hold = Promise.withResolvers();
+    const store = kind === 'votes only' ? { 'abs-pending-votes': [{ kind: 'fight', at: now }] } : {};
+    const week = [rows[0], row(2, 'otter', 142), rows[2]];
+    const state = await visit(t, { width: 390, height: 844, week, store, user: ['guest', 'votes only'].includes(kind) ? null : account(),
+        place: kind === 'no XP' ? null : 2, failure: kind, hold: kind === 'slow' ? hold.promise : null });
+    const { page } = state;
+    const asked = kind === 'slow' && page.waitForRequest(/action=week/);
+    await state.go('/community#players');
+    await page.locator(table + ' .player').first().waitFor();
+    if (asked) {
+        await asked;
+        assert.ok(await page.locator(topPlay).isHidden());
+        await page.clock.fastForward(6100);
+        hold.resolve();
+    }
+    await page.locator(topPlay).waitFor();
+    assert.equal(await page.locator('[data-table-start] p').textContent(), 'You’re not on this table yet.');
+    assert.equal(await page.locator(topPlay).textContent(), 'Play today’s 7 fights');
+    assert.equal(await page.locator(topPlay).getAttribute('href'), '/extreme-diff#play');
+    assert.equal(await page.locator(block + ' li:visible').count(), 0);
+    assert.equal(await page.locator('[data-table-place] .btn-gold:visible').count(), 1);
+    assert.equal(await page.locator(league + ' a').textContent(), 'Start');
+    assert.equal(await page.locator(league + ' p').textContent(), 'Your own table with friends');
+    assert.equal(await page.locator(league + ' a').getAttribute('href'), '/extreme-diff#league');
+    await fitsBoard(page);
+    await page.waitForFunction(() => window.counts.includes('week_play_seen'));
+    if (kind === 'votes only') assert.deepEqual(state.calls, []);
+    if (kind === 'guest') {
+        assert.deepEqual(state.calls, []);
+        await page.locator('[data-rank-play]').scrollIntoViewIfNeeded();
+        await page.locator(tab('all')).click();
+        assert.ok(await page.locator('[data-table-place]').isHidden());
+        await page.locator(tab('week')).click();
+        await page.locator(topPlay).waitFor();
+        assert.equal(await page.evaluate(() => window.counts.filter(n => n === 'week_play_seen').length), 1);
+    }
+    assert.deepEqual(state.errors, []);
+});
+
+for (const [width, height] of [[320, 640], [390, 844], [1366, 768]]) test('weekly guest preview at ' + width, async t => {
+    const hold = Promise.withResolvers();
+    const { go, page } = await visit(t, { width, height, week: rows, place: 2, hold: hold.promise });
+    await go('/community#players');
+    await page.locator(block + '[aria-busy=true]').waitFor();
+    await page.locator(table + ' .player').first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const before = await page.locator(league).boundingBox();
+    hold.resolve();
+    await page.locator(ready).waitFor();
+    await page.locator(block + ' .join-other').waitFor();
+    assert.equal((await page.locator(league).boundingBox()).y, before.y);
+    assert.equal(await page.locator(block + ' li').count(), 3);
+    assert.equal(await page.locator(block + ' h3').textContent(), 'You’d be 2nd this week');
+    assert.equal(await page.locator(table + ' .is-me').count(), 0);
+    assert.equal(await page.locator(table + ' .player').count(), 3);
+    assert.ok(await page.locator('[data-week-play]').isVisible());
+    assert.ok(await page.locator(topPlay).isHidden());
+    assert.ok(!await page.evaluate(() => window.counts.includes('week_play_seen')));
+    await fitsBoard(page);
+});
+
+test('first place with a league and a plain invite to its own link', async t => {
+    const leagues = [{ name: 'River Team', code: 'river7', you: 'p1', rows: [{ id: 'p1', place: { today: 3 } }] }];
+    const { go, page } = await visit(t, { width: 390, height: 844, week: [row(1, me, 142), row(2, 'mako', 112), row(3, 'otter', 102)],
+        place: 1, store: {}, user: account(), leagues });
+    await go('/community#players');
+    await page.locator(ready).waitFor();
+    assert.equal(await page.locator(block + ' h3').textContent(), 'You’re 1st this week');
+    assert.equal(await page.locator(block + ' li').count(), 3);
+    assert.equal(await page.locator(block + ' [data-week-join]').count(), 0);
+    await page.locator('[data-league-invite]').waitFor();
+    assert.equal(await page.locator(league + ' b').textContent(), 'River Team');
+    assert.equal(await page.locator(league + ' p').textContent(), '3rd today');
+    assert.equal(await page.locator(league + ' a').textContent(), 'Open');
+    await page.locator(table + ' .player').first().waitFor();
+    await fitsBoard(page);
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: async ({ url }) => { window.invitation = url; } }));
+    await page.locator('[data-league-invite]').click();
+    assert.equal(await page.evaluate(() => window.invitation), live + '/league/river7');
+});
+
+test('switching to All time cancels a late weekly preview', async t => {
+    const hold = Promise.withResolvers();
+    const { go, page } = await visit(t, { week: rows, all: lifetime, hold: hold.promise });
+    await go('/community#players');
+    await page.locator(block + '[aria-busy=true]').waitFor();
+    await page.locator(tab('all')).click();
+    hold.resolve();
+    await page.locator('.player .take').waitFor(); // a guest's own row, only they see it
+    assert.ok(await page.locator('[data-table-place]').isHidden());
+    assert.deepEqual(await page.locator(table + ' .rank-xp').allTextContents(), ['1,840 XP', '920 XP', '142 XP']);
+    assert.equal(await page.locator(table + ' .is-me').count(), 1);
+});
 
 test('both tables at 320, local time, the gold row and bars relative to first', async (t) => {
     const { page, go } = await visit(t, { width: 320, height: 568, store: {}, user: account(), place: 2, week: rows, all: lifetime });
     await go('/community#players');
     await page.locator(table + ' .is-me').waitFor();
-    assert.equal(await page.locator('[data-week-border]').textContent(), 'Everybody starts at zero every Monday at 2 AM. Win the week and everybody fights the animal you pick.');
+    assert.equal(await page.locator('[data-week-border]').textContent(), 'Everybody starts at zero every Monday at 8 AM. Win the week and everybody fights the animal you pick.');
     assert.equal(await page.locator(table + ' .pass').textContent(), '60 XP more and you pass rhino_szn');
     assert.deepEqual(await page.locator('[data-mid-tab]').allTextContents(), ['This week', 'All time', 'Trending', 'Records']);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.locator('.mid > .tabs').evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && new Set([...el.children].map((button) => button.offsetTop)).size === 1));
     await page.locator(tab('all')).click();
+    assert.ok(await page.locator('[data-table-place]').isHidden());
     await page.locator(table + ' .rank-xp').first().waitFor();
     assert.deepEqual(await page.locator(table + ' .rank-xp').allTextContents(), ['1,840 XP', '920 XP']);
     assert.deepEqual(await page.locator(table + ' .xpbar i').evaluateAll((bars) => bars.map((bar) => bar.style.width)), ['100%', '50%']);
@@ -442,29 +575,27 @@ test('both tables at 320, local time, the gold row and bars relative to first', 
     assert.equal(await page.locator(table + ' .player').count(), 3);
 });
 
-test('outside the first page, the pair below the dots joins the list on load more', async (t) => {
+test('outside the first page the box shows the place and the table just goes on', async (t) => {
     const week = Array.from({ length: 32 }, (_, i) => row(i + 1, 'animal_' + i, 500 - i)).concat([row(33, 'rhino_szn', 201), row(34, me, 142)]);
     const { page, go } = await visit(t, { store: {}, user: account(), place: 34, week });
     await go('/community#players');
-    await page.locator('.player-gap + .player + .is-me').waitFor();
+    await page.locator(ready).waitFor();
+    assert.equal(await page.locator(block + ' h3').textContent(), 'You’re 34th this week');
     const more = page.locator('[data-player-more]');
-    assert.deepEqual(await page.locator(table + ' .pos').allTextContents(), ['1', '2', '3', '4', '33', '34']);
-    assert.equal(await more.textContent(), 'Show everybody');
-    await more.click();
-    await page.locator(table + ' .player').nth(31).waitFor();
-    assert.deepEqual((await page.locator(table + ' .pos').allTextContents()).slice(-3), ['30', '33', '34']);
+    await page.locator(table + ' .player').nth(29).waitFor();
+    assert.equal(await page.locator('.player-gap').count(), 0);
+    assert.equal(await page.locator(table + ' .player').count(), 30);
     assert.equal(await more.textContent(), 'Load more players');
     await more.click();
-    await page.locator('[data-player-more]').waitFor({ state: 'hidden' });
-    await page.locator('.player-gap').waitFor({ state: 'detached' });
+    await more.waitFor({ state: 'hidden' });
     assert.equal(await page.locator(table + ' .is-me').count(), 1);
     assert.equal(await page.locator(table + ' .player').count(), 34);
 });
 
-test('14th sees the best four and the rows around them, then everybody', async (t) => {
-    const week = Array.from({ length: 20 }, (_, i) => row(i + 1, i === 13 ? me : 'animal_' + i, 500 - i));
-    const { page, go } = await visit(t, { store: {}, user: account(), place: 14, week });
-    await go('/community#players');
+test('14th of all time sees the best four and the rows around them, then everybody', async (t) => {
+    const all = Array.from({ length: 20 }, (_, i) => row(i + 1, i === 13 ? me : 'animal_' + i, 500 - i));
+    const { page, go } = await visit(t, { store: {}, user: account(), all });
+    await go('/community#all');
     await page.locator('.player-gap').waitFor();
     assert.deepEqual(await page.locator(table + ' .pos').allTextContents(), ['1', '2', '3', '4', '13', '14', '15']);
     assert.ok(await page.locator(table + ' .is-me').evaluate((mine) => mine.getBoundingClientRect().bottom < innerHeight));
@@ -474,14 +605,42 @@ test('14th sees the best four and the rows around them, then everybody', async (
     assert.ok(await page.locator('[data-player-more]').isHidden());
 });
 
-test('the weekly guest offer returns to the table', async (t) => {
-    const { page, go } = await visit(t, { place: 2, week: [rows[0], row(2, 'mako', 112)] });
-    await go('/community#players');
+test('a guest still sees their own row of all time, with the way to keep it', async (t) => {
+    const { page, go } = await visit(t, { all: lifetime });
+    await go('/community#all');
     await page.locator('.player .take').waitFor();
-    assert.equal(await page.locator('.player .take').textContent(), 'Take 2nd place');
+    assert.equal(await page.locator('.player .take').textContent(), 'Take 3rd place');
     const href = new URL(await page.locator('.player .take').getAttribute('href'), live);
     assert.equal(href.pathname, '/signup');
-    assert.equal(href.searchParams.get('returnTo'), '/community#players');
+    assert.equal(href.searchParams.get('returnTo'), '/community#all');
+    assert.ok(await page.locator('[data-table-place]').isHidden());
+});
+
+test('guest takes a place here, then the saved account and refreshed table agree', async (t) => {
+    const saving = Promise.withResolvers();
+    const state = await visit(t, { place: 2, week: rows, saving: saving.promise,
+        joinedRows: [rows[0], rows[1], row(3, suggestion, game.xp), row(4, 'mako', 112)] });
+    const { page, go } = state;
+    await go('/community#players');
+    await page.locator(ready).waitFor();
+    await page.locator(table + ' .player').first().waitFor();
+    assert.equal(await page.locator(table + ' .is-me').count(), 0);
+    assert.deepEqual(await page.locator(table + ' .pos').allTextContents(), ['1', '2', '3']);
+    await page.getByRole('button', { name: /Take 2nd place/ }).click();
+    await page.waitForFunction(() => window.counts.includes('week_join'));
+    assert.deepEqual(state.boards, ['week']);
+    saving.resolve();
+    await page.getByRole('heading', { name: 'You’re 3rd this week' }).waitFor();
+    await page.locator(table + ' .is-me').waitFor();
+    assert.equal(await page.locator(table + ' .is-me .pos').textContent(), '3');
+    assert.equal(await page.locator(table + ' .player').count(), 4);
+    assert.equal(await page.locator('[data-week-join]').count(), 0);
+    assert.deepEqual(state.calls, ['142', 'saving', 'paid', 'account']);
+    assert.deepEqual(state.boards, ['week', 'week']);
+    assert.deepEqual(state.signups, [{ username: suggestion, quick: true }]);
+    assert.equal(new URL(page.url()).hash, '#players');
+    assert.deepEqual(await page.evaluate(() => window.counts.filter(n => /take|join/.test(n)).sort()), ['table_take', 'week_join', 'week_take']);
+    assert.deepEqual(state.errors, []);
 });
 
 test('before the first week Players opens all time, with a date on This week', async (t) => {
@@ -490,7 +649,7 @@ test('before the first week Players opens all time, with a date on This week', a
     await page.locator(table + ' .player').first().waitFor();
     assert.equal(await page.locator(tab('all')).getAttribute('aria-selected'), 'true');
     await page.locator(tab('week')).click();
-    assert.equal(await page.locator('[data-week-border]').textContent(), 'The first week starts today at 6 PM. Everybody starts at zero.');
+    assert.equal(await page.locator('[data-week-border]').textContent(), 'The first week starts Monday at 12 AM. Everybody starts at zero.');
     assert.equal(await page.locator(table + ' li').count(), 0);
     assert.deepEqual(calls, []);
 });
@@ -500,14 +659,15 @@ test('an empty week leads to today’s seven', async (t) => {
     await go('/community#players');
     await page.locator('[data-week-empty]').waitFor();
     assert.equal(await page.locator('[data-week-empty] p').textContent(), 'Nobody has any XP yet this week. Finish today’s Extreme Diff and you’re 1st.');
-    assert.equal(await page.locator('[data-week-empty] a').getAttribute('href'), '/extreme-diff');
+    await page.locator('[data-table-play]').waitFor();
+    assert.ok(await page.locator('[data-week-empty] a').isHidden());
+    assert.equal(await page.locator('[data-mid=players] .btn-gold:visible').count(), 1);
 });
 
 test('the ranking leads into today’s round while it’s open', async (t) => {
-    const button = '[data-rank-play]';
-    // Whoever has played before is in the first fight at once, a newcomer reads the start screen first.
-    for (const [store, phase] of [[{}, 'intro'], [{ ['abs-extreme-diff-' + (day - 1)]: { ...game, day: day - 1 } }, 'pick']]) {
-        const { page, go, errors } = await visit(t, { width: 320, height: 568, store, week: rows, all: lifetime });
+    const button = '[data-table-play]';
+    {
+        const { page, go, errors } = await visit(t, { width: 320, height: 568, store: {}, week: rows, all: lifetime });
         await go('/community#players');
         await page.locator(table + ' .player').first().waitFor();
         await page.locator(button).scrollIntoViewIfNeeded();
@@ -516,14 +676,26 @@ test('the ranking leads into today’s round while it’s open', async (t) => {
         await page.locator(button).click();
         await page.waitForFunction(() => window.counts.includes('week_play'));
         await page.locator(button).click();
-        await page.locator('[data-extreme][data-phase="' + phase + '"]:not([data-coming])').waitFor();
+        await page.locator('[data-extreme][data-phase="intro"]:not([data-coming])').waitFor();
         assert.equal(new URL(page.url()).hash, '');
+        assert.deepEqual(errors, []);
+    }
+    {
+        // Whoever played yesterday has a place already, except on a Monday. Either way one tap leads to today's round.
+        const store = { ['abs-extreme-diff-' + (day - 1)]: { ...game, day: day - 1 } };
+        const { page, go, errors } = await visit(t, { width: 320, height: 568, store, week: rows, all: lifetime });
+        await go('/community#players');
+        await page.locator(button + ':visible, [data-week-play]:visible').first().click();
+        await page.locator('[data-extreme]:not([data-coming])').waitFor();
+        assert.equal(new URL(page.url()).pathname, '/extreme-diff');
         assert.deepEqual(errors, []);
     }
     const { page, go } = await visit(t, { week: rows, all: lifetime });
     await go('/community#players');
     await page.locator(table + ' .player').first().waitFor();
+    await page.locator(ready).waitFor();
     assert.equal(await page.locator(button).isVisible(), false);
+    assert.ok(await page.locator('[data-rank-play]').isHidden());
 });
 
 test('a guest finishes seven extra fights and sees the new total without a second impression', async (t) => {

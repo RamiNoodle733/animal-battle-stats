@@ -10,10 +10,12 @@ import { mountStats } from './community-stats.js';
 import { person } from './person.js';
 import { mountComments } from './comments.js';
 import { guestLevel, levelOf } from '../lib/guest-level.mjs';
+import { canQuick } from '../lib/one-tap.mjs';
+import { dayNumber, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { FIRST, began, weekOf, weekEnd } from '../lib/week.mjs';
 import { answerEarly } from './early-tap.js';
 import { highest } from './ground.js';
-import { rankedName, weekPlace } from './player-link.js';
+import { rankedName } from './player-link.js';
 import { ordinal, passLine } from '../lib/week-standing.mjs';
 
 const hub = document.querySelector('[data-hub]');
@@ -195,8 +197,12 @@ async function loadLeaders() {
     }
 }
 
+const card = hub.querySelector('[data-own-league]');
+const openLeague = card.querySelector('a');
+const leagueInfo = card.querySelector('p');
+const invite = card.querySelector('[data-league-invite]');
 async function showLeague() {
-    const user = await visitor;
+    const user = window.ABS_USER || await visitor;
     let kept;
     try { kept = JSON.parse(localStorage.getItem('abs:leagues')); } catch { /* private browsing */ }
     if (!user && !kept?.codes?.length) return;
@@ -204,15 +210,12 @@ async function showLeague() {
     const tables = result.body.data?.leagues;
     const table = tables?.find(row => row.code === kept?.open) || tables?.[0];
     if (!table) return;
-    const card = hub.querySelector('[data-own-league]');
     const rank = table.rows.find(row => row.id === table.you)?.place?.today;
     card.querySelector('b').textContent = table.name;
-    card.querySelector('p').textContent = rank ? ordinal(rank) + ' today' : 'No score today';
-    const open = card.querySelector('a');
-    open.textContent = 'Open';
-    open.classList.remove('btn-gold');
-    // A league with one person is no league: the gold button brings the others.
-    const invite = card.querySelector('[data-league-invite]');
+    leagueInfo.textContent = rank ? ordinal(rank) + ' today' : 'No score today';
+    openLeague.textContent = 'Open';
+    openLeague.removeAttribute('aria-label');
+    openLeague.classList.remove('btn-gold');
     invite.hidden = false;
     invite.onclick = async () => {
         const text = 'Seven animal fights a day, the same for all of us. Get into “' + table.name + '” and beat me.';
@@ -224,7 +227,7 @@ async function showLeague() {
             measure('share', { method: native ? 'native' : 'copy', content_type: 'league' });
             if (!native) toast('Copied. Paste it into your group chat.');
         } catch (error) {
-            if (error?.name !== 'AbortError') open.click();
+            if (error?.name !== 'AbortError') openLeague.click();
         }
     };
 }
@@ -235,13 +238,20 @@ const playerCount = hub.querySelector('[data-player-count]');
 const border = hub.querySelector('[data-week-border]');
 const emptyWeek = hub.querySelector('[data-week-empty]');
 const head = hub.querySelector('[data-xp-head]');
-const rankPlay = hub.querySelector('[data-rank-play]');
-rankPlay.addEventListener('click', () => measure('week_play'));
+const personal = hub.querySelector('[data-table-place]');
+const start = personal.querySelector('[data-table-start]');
+const play = personal.querySelector('[data-table-play]');
+for (const link of [play, hub.querySelector('[data-rank-play]')]) {
+    link.addEventListener('click', () => measure('week_play'));
+}
+personal.addEventListener('click', event => {
+    if (event.target.closest('[data-week-join]')) measure('table_take');
+}, true);
 if ('IntersectionObserver' in window) new IntersectionObserver(([entry], observer) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
     measure('week_play_seen');
-}).observe(rankPlay);
+}).observe(play);
 const mine = (row) => Boolean(window.ABS_USER?.username && row?.profileUrl?.toLowerCase() === '/profile/' + window.ABS_USER.username.toLowerCase());
 const leaders = (table, offset) => getJson(`/api/community?action=leaderboard&board=${table.name}&limit=30&offset=${offset}`, table.controller.signal);
 
@@ -323,6 +333,8 @@ function openBoard(name) {
     const early = weekly && !began(now);
     board?.controller.abort();
     board = { name, offset: 0, players: [], loading: false, controller: new AbortController() };
+    personal.hidden = !weekly || early;
+    if (!personal.hidden) showPlace(board);
     honor.hidden = true;
     playerList.replaceChildren();
     playerList.parentElement.scrollTop = 0;
@@ -351,7 +363,7 @@ async function drawPlayers(table) {
     const top = Math.max(1, rows[0]?.rankedXp || 0, you?.rankedXp || 0);
     // Whoever is further down sees the best four and themselves on the first screen. The button opens the rest.
     const at = rows.findIndex((row) => row && (row.you || mine(row)));
-    table.folded = !table.open && at > 6;
+    table.folded = table.name === 'all' && !table.open && at > 6; // This week the box on top shows your place.
     if (table.folded) rows.splice(0, rows.length, ...rows.slice(0, 4), null, ...rows.slice(at - 1, at + 2));
     const html = await Promise.all(rows.map(async (row, index) => {
         if (!row) return '<li class="player-gap">•••</li>';
@@ -410,19 +422,62 @@ async function allTimePlace(table, user, xp) {
     }
 }
 
+async function showPlace(table) {
+    // The six seconds include the download, sign-in check and any pending saves.
+    let box;
+    start.hidden = true;
+    personal.setAttribute('aria-busy', 'true');
+    function fallback() {
+        clearTimeout(timer);
+        box?.hide();
+        personal.querySelector('ol').replaceChildren();
+        personal.classList.add('empty');
+        start.hidden = false;
+        personal.setAttribute('aria-busy', 'false');
+    }
+    const timer = setTimeout(fallback, 6000);
+    table.controller.signal.addEventListener('abort', () => {
+        clearTimeout(timer);
+        box?.hide();
+    });
+    try {
+        // A pending vote contributes XP at signup, but isn't a finished round.
+        const quick = !window.ABS_USER && canQuick();
+        const round = !window.ABS_USER && onThisDevice(dayNumber(Date.now())).xp > 0;
+        personal.classList.toggle('empty', quick && !round);
+        personal.classList.toggle('quick', quick && round);
+        // visitor is the first answer and stays null after an inline signup.
+        const user = window.ABS_USER || await visitor;
+        if (board !== table || !start.hidden) return;
+        if (window.ABS_UNSURE || (!user && !round)) return fallback();
+        personal.classList.remove('empty');
+        personal.classList.toggle('quick', !user && quick);
+        const { makeWeek } = await import('./week-place.js');
+        if (board !== table || !start.hidden) return;
+        box = makeWeek(personal, () => {
+            showLeague();
+            if (board) openBoard(board.name);
+        });
+        box.wait();
+        const place = await box.show(user);
+        if (board !== table || !start.hidden) return;
+        if (!place) return fallback();
+        clearTimeout(timer);
+        personal.setAttribute('aria-busy', 'false');
+    } catch {
+        if (board === table) fallback();
+    }
+}
+
 async function personalRows(table) {
-    const user = await visitor;
+    // visitor is the first answer and stays null after an inline signup.
+    const user = window.ABS_USER || await visitor;
     await waitingSaved;
     if (board !== table || window.ABS_UNSURE) return;
     const xp = user ? 0 : guestLevel().xp;
     if (!user && !xp) return;
-    const place = table.name === 'week' ? await weekPlace(xp, table.controller.signal) : await allTimePlace(table, user, xp);
+    const place = await allTimePlace(table, user, xp);
     if (board !== table) return;
-    if (place && !table.players.length) {
-        emptyWeek.hidden = true;
-        head.parentElement.hidden = false;
-        playerCount.textContent = '';
-    }
     table.place = place;
     table.guest = !user;
     await drawPlayers(table);
@@ -455,7 +510,7 @@ async function loadPlayers() {
         head.parentElement.hidden = !shown;
         playerCount.textContent = shown ? `${fmt(shown)} players${table.offset === null ? ' · End of rankings' : ' loaded'}` : weekly ? '' : 'No players yet.';
         await drawPlayers(table);
-        if (first && !early) personalRows(table).catch(() => {});
+        if (first && !weekly) personalRows(table).catch(() => {});
     } catch {
         if (board !== table) return;
         playerCount.textContent = 'Could not load players.';

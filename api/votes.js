@@ -153,6 +153,9 @@ async function handlePost(req, res) {
     const dayKey = today;
     
     // Check for existing vote TODAY
+    if (voteType && voteType !== 'clear') {
+        await require('../lib/indexes').waitForIndexes(Vote, XpClaim, require('../lib/models/RewardClaim'));
+    }
     const voteKey = {
         animalId, 
         votedBy: user.id, 

@@ -684,7 +684,8 @@ async function respond(req, res) {
         res.setHeader('Cache-Control', 'no-store');
         if (/(^|&)build=1(&|$)/.test(search)) {
             res.json({ commit: deployInfo.sourceCommit, version: deployInfo.version,
-                builtAt: deployInfo.builtAt, fingerprint: serverPart?.fingerprint });
+                builtAt: deployInfo.builtAt, fingerprint: serverPart?.fingerprint,
+                indexes: require('../lib/indexes').indexStatus() });
             return;
         }
         if (host.endsWith('.onrender.com') && /(^|&)headers=1(&|$)/.test(search)) {

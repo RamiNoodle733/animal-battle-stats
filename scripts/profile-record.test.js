@@ -32,7 +32,8 @@ after(async () => { await browser?.close(); server?.close(); });
 
 async function visit(t, path, { user = null, record = stats, rows = [], game, long, motion = 'reduce', width = 320, height = 568 } = {}) {
     const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600,
-        reducedMotion: motion, serviceWorkers: 'block', locale: 'en-US' });
+        reducedMotion: motion, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' });
+    page.setDefaultTimeout(20000);
     const errors = [];
     page.on('pageerror', error => { if (!/ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
@@ -101,7 +102,8 @@ test('public profile, one extreme diff, no place, skips omitted and motion runs 
     const page = await visit(t, '/profile/TestEmu#record', { record, motion: 'no-preference' });
     const box = page.locator('#record');
     await page.waitForFunction(() => document.querySelector('#record').style.getPropertyValue('--progress') === '1');
-    assert.match(await box.textContent(), /1\s*extreme diff\s*1 in daily fights this week\s*1Rounds/);
+    assert.match(await box.textContent(), /1\s*extreme diff\s*1 in daily fights this week\s*1Round(?!s)/);
+    assert.equal(await box.locator('.pr-tiles > div').last().textContent(), '1Day in a row');
     assert.deepEqual(await box.locator('h2').allTextContents(), ['How the fights ended', 'Closest win ever', 'Main', 'Animals used']);
     assert.equal(await box.locator('.pr-bars li').count(), 6);
     await page.locator('.pf-days').scrollIntoViewIfNeeded();

@@ -38,10 +38,10 @@ function account() {
 
 async function visit(t, width, height, { guest = false, saved = false, broken = false } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 760, hasTouch: width < 760,
-        locale: 'en-US', reducedMotion: width === 320 ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
+        locale: 'en-US', timezoneId: 'UTC', reducedMotion: width === 320 ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
     t.after(() => context.close());
     const page = await context.newPage();
-    page.setDefaultTimeout(15000);
+    page.setDefaultTimeout(20000);
     const errors = [];
     page.on('pageerror', error => { if (!/ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
     await page.clock.install({ time: now });

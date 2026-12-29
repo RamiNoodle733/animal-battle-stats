@@ -19,7 +19,7 @@ import { AGES, DUEL } from '../lib/five.mjs';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
 import TierTabs from './TierTabs.astro';
-import guideStyles from '../styles/field-guide.css?inline';
+import guideStyles, { valley } from '../lib/field-guide-look.js';
 import { TIER_WORDS, tierPath, versions } from '../lib/tiers-abroad.mjs';
 import facing from '../../../data/art-facing.json';
 
@@ -113,6 +113,7 @@ const jsonLd = [
 <Base title={title} description={description} path={path} image={sectionPreview(section)} imageAlt={sectionAlt(section)} jsonLd={jsonLd} active="tiers" biome={group?.key === 'sea' ? 'ocean' : group?.key === 'birds' ? 'mountains' : group?.key === 'bugs' ? 'jungle' : group?.key === 'reptiles' ? 'desert' : group?.key === 'amphibians' ? 'wetlands' : 'savanna'}>
     <Fragment slot="head">
         {guide && <style is:inline set:html={guideStyles} />}
+        {guide && <link rel="preload" as="image" href={valley} fetchpriority="high" />}
         {home && versions.map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
     </Fragment>
     {home && <TierMaker />}

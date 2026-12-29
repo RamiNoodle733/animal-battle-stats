@@ -8,7 +8,9 @@
     "letters": {
       "health": {"S":600,"A":390,"B":200,"C":90},
       "damage": {"S":30,"A":25,"B":19,"C":12},
-      "bites": {"S":1.7,"A":1.2,"B":0.9,"C":0.6}
+      "bites": {"S":1.7,"A":1.2,"B":0.9,"C":0.6},
+      "speed": {"S":60,"A":40,"B":30,"C":20},
+      "stamina": {"S":150,"A":100,"B":75,"C":50}
     },
     "older": "An update can change them: older videos show the Polar Bear with 460 health, today it has 440.",
     "young": "And a newborn starts with far less: a wolf pup had 46 health when we looked, a grown wolf has 160.",

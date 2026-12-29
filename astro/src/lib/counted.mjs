@@ -49,7 +49,7 @@ export const COUNTED = new Set([
 // The name something is counted under, or nothing. "Six orcas" and "Nine wolves" say puzzle_start as well (mode "team"): they are games of their own.
 export function countedAs(name, { game, mode, entry_point: place, tongue } = {}) {
     // The Worker checks the code against the current games.
-    if (/^came_[a-z]+(?:_play|_rate)?$/.test(name)) return name;
+    if (/^came_[a-z]+(?:_play|_rate|_animal)?$/.test(name)) return name;
     // Only pages with complete cards register these names in the browser.
     if (!import.meta.env && /^(?:came_[a-z]+_fight|fight_[a-z]+(?:_send)?|day_[a-z]+_(start|finish|send|join))$/.test(name)) return name;
     if (mode === 'team') return '';

@@ -79,7 +79,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     own_play, own_finish                     started or completed a shared round
     own_make_again                           tapped Make your own round at the end
     own_today                                tapped Play today's 7 at the end
-    came_feral                              visit started on the FERAL tier list, once per device and local day
+    came_feral                              visit started on the FERAL tier list or an animal page, once per device and local day
+    came_feral_animal                       of those visits, started on an animal page (no animal name)
     came_feral_play                         first game start, shared round (own_play) or matchup fight (matchup_play) in that visit
     came_feral_rate                         first animal rated in that visit
     came_feral_fight                        first tier list 1v1 started in that visit

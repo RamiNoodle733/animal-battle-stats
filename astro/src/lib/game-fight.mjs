@@ -179,6 +179,17 @@ function classRule(rule) {
     return rule.words;
 }
 
+export function cardTraits(a) {
+    return [
+        a.first && `As a ${a.class} it does ${pct(a.first)} more damage with its first attack.`,
+        a.armor && `Its armor adds ${clean(fullHealth(a) - a.health)} health, which it loses first.`,
+        a.last && `It does ${lastBites(a)}.`,
+        a.rage && `Under ${pct(a.rage.under)} health it bites ${pct(a.rage.faster)} faster.`,
+        a.ability && `Its ability is ${a.ability}${a.does ? ': it ' + a.does.replace(/\.$/, '') : ''}.`,
+        a.effect && `Its bite causes ${a.effect}.`
+    ];
+}
+
 export function animalWords(a, currency) {
     if (a.grow != null) return [
         `The ${a.name} has ${format(a.health)} health and does ${a.damage} damage with a hit.`,
@@ -188,17 +199,14 @@ export function animalWords(a, currency) {
         grown(a), food[a.diet] && `It eats ${food[a.diet]}.`,
         a.extra
     ].filter(Boolean).join(' ');
+    const [first, armor, last, rage, ability, effect] = cardTraits(a);
     return [
         `The ${a.name} has ${stats(a)}. That’s ${a.dps} damage a second.`,
-        a.first && `As a ${a.class} it does ${pct(a.first)} more damage with its first attack.`,
-        a.armor && `Its armor adds ${clean(fullHealth(a) - a.health)} health, which it loses first.`,
-        a.last && `It does ${lastBites(a)}.`,
-        a.rage && `Under ${pct(a.rage.under)} health it bites ${pct(a.rage.faster)} faster.`,
+        first, armor, last, rage,
         a.class && !a.first && !a.armor && !a.last && `Its class is ${a.class}.`,
         a.speed != null && `Its speed is ${a.speed}.`,
         a.stamina != null && `It has ${a.stamina} stamina.`,
-        a.ability && `Its ability is ${a.ability}${a.does ? ': it ' + a.does.replace(/\.$/, '') : ''}.`,
-        a.effect && `Its bite causes ${a.effect}.`,
+        ability, effect,
         a.lb && a.region && `It weighs ${format(a.lb)} pounds and lives in ${a.region === 'All regions' ? 'all regions' : 'the ' + a.region}.`,
         cost(a, currency)
     ].filter(Boolean).join(' ');

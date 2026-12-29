@@ -1,0 +1,161 @@
+---
+import Base from '../layouts/Base.astro';
+import AnimalImage from './AnimalImage.astro';
+import GameFight from './GameFight.astro';
+import { sectionPreview, sectionAlt } from '../lib/previews.js';
+import { fitTitle } from '../lib/seo.js';
+import { cardTraits, format, photoNote, rules } from '../lib/game-fight.mjs';
+import { guideBadges } from '../lib/field-guide.mjs';
+import { cardBars, closest, fighterData, matchups, questions, record, summary, valueFor } from '../lib/game-animal.mjs';
+import facing from '../../../data/art-facing.json';
+import guideStyles, { valley } from '../lib/field-guide-look.js';
+
+const { guide, animal } = Astro.props;
+const { game, ranked, cards, path: list } = guide;
+const { name, slug } = animal;
+const path = list + '/' + slug;
+const section = 'tiers-' + game.key;
+const real = game.animals.find(a => a.slug === slug);
+const heading = name + ' in ' + game.short;
+const title = fitTitle((cards.currency && animal.price != null ? ['Stats, Price & What Beats It', 'Stats, Price & Fights', 'Stats & Fights'] : ['Stats & What Beats It', 'Stats & Fights'])
+    .map(words => heading + ': ' + words).find(text => text.length <= 60) || heading);
+const rows = matchups(animal, ranked);
+const close = closest(rows);
+const value = valueFor(animal, rows, cards.currency);
+const description = summary(game, animal, rows.length, value?.cost, close);
+const faq = questions(game, animal, rows, value?.cost);
+const jsonLd = [{ '@type': 'FAQPage', mainEntity: faq.map(({ q, a }) => ({
+    '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a }
+})) }];
+const looksLeft = a => facing.left.includes(a.slug);
+const date = new Date(cards.read + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const note = photoNote(ranked);
+const traits = [...cardTraits(animal), animal.words && `${animal.class}: ${animal.words}.`, animal.extra].filter(Boolean);
+const fighters = ranked.map(a => fighterData(a, game, looksLeft));
+---
+<Base title={title} description={description} path={path} image={sectionPreview(section)} imageAlt={sectionAlt(section)} active="tiers" jsonLd={jsonLd} bodyClass="animal-guide">
+    <style slot="head" is:inline set:html={guideStyles} />
+    <link slot="head" rel="preload" as="image" href={valley} fetchpriority="high" />
+    <article class="panel field-guide ga" data-game-animal={game.code} data-list={list} data-slug={slug}>
+        <div class="fg-top">
+            <a href={list} class="ga-back">‹ {game.short} tier list</a>
+            <div data-intro>
+                <h1>{heading}</h1>
+                <p>{game.name} on Roblox</p>
+                <div class="ga-paper" data-animal-card>
+                    <div class="ga-art">
+                        <AnimalImage animal={animal} alt={animal.photoOf || name} sizes="260px" priority />
+                        <strong class={'fg-' + animal.tier}>{animal.tier} tier</strong>
+                    </div>
+                    <div class="ga-meta">
+                        <Fragment set:html={guideBadges(animal)} />
+                        {animal.lb != null && <span>{format(animal.lb)} lb</span>}
+                        {value && <b>{value.cost}</b>}
+                    </div>
+                    <div class="ga-bars" set:html={cardBars(animal, ranked, cards.letters)} />
+                </div>
+                <button type="button" class="btn btn-gold" data-hook>Fight it</button>
+            </div>
+            <GameFight game={game} ranked={ranked} looksLeft={looksLeft} letters={cards.letters} opponent={animal}>
+                <button type="button" data-back-card>Back to the {name} card</button>
+                <div data-gallery>
+                    {ranked.map((a, i) => a.slug === slug ?
+                        <div hidden data-animal={fighters[i]}><AnimalImage animal={a} sizes="60px" alt="" /></div> :
+                        <button data-animal={fighters[i]} data-pick={a.slug}><AnimalImage animal={a} sizes="60px" alt="" />{a.name.replace('Hippopotamus', 'Hippo\u00adpotamus')}</button>)}
+                </div>
+            </GameFight>
+        </div>
+        <section data-close hidden>
+            <h2>Closest fights</h2>
+            <div class="ga-close">
+                {close.map((group, index) => group.length > 0 && <div>
+                    <h3>{index ? 'It loses to' : 'It beats'}</h3>
+                    {group.map(({ other, health }) => (
+                        <button type="button" data-rival={other.slug}><AnimalImage animal={other} sizes="48px" alt="" />
+                            <b>{other.name}</b><span>{health} health left</span>
+                        </button>
+                    ))}
+                </div>)}
+            </div>
+        </section>
+        {value && <details open data-results data-value>
+            <summary><h2>{value.title}</h2></summary>
+            {value.lines.map(line => <p>{line}</p>)}
+        </details>}
+        <section>
+            <h2>{name} against every other animal</h2>
+            <p data-record>{record(animal, rows.length)}</p>
+            <p class="ga-note">{game.rule || rules}</p>
+            <details open data-results>
+                <summary>All {rows.length} fights</summary>
+                {rows.map(({ other, result, health }) => (
+                    <a class="ga-row" data-result={result} data-left={health} href={list + '/' + other.slug}>
+                        <AnimalImage animal={other} sizes="48px" alt="" /><b>{other.name}</b>
+                        <span>{result === 'draw' ? 'Draw' : (result === 'win' ? name : other.name) + ' wins'}<small>{health} health left</small></span>
+                    </a>
+                ))}
+            </details>
+        </section>
+        {traits.length > 0 && <section><h2>On the {name} card</h2><p>{traits.join(' ')}</p></section>}
+        <section class="gn faq" aria-labelledby="gn-questions">
+            <h2 id="gn-questions">{game.short} questions</h2>
+            {faq.map((item, index) => (
+                <details open={index === 0}><summary>{item.q}</summary><p>{item.a}</p></details>
+            ))}
+        </section>
+        {real && <a class="ga-real" href={'/stats/' + slug}>The real {real.name.toLowerCase()}</a>}
+        <p class="ga-note">We read the numbers in the game on {date}. {game.maker} makes {game.short}. We’re not connected with them.</p>
+        {note && <p class="ga-note">{note}</p>}
+    </article>
+</Base>
+<script>
+    import '../scripts/game-animal.js';
+</script>
+<style>
+    :global(.animal-guide .brand), :global(.animal-guide .skip-link) { min-width: 44px; min-height: 44px; }
+    @media (max-width: 359px) {
+        :global(.animal-guide .hud) { padding-inline: 5px; }
+    }
+    @media (max-width: 390px) {
+        :global(.animal-guide .dock) { grid-template-columns: 1fr 1fr 1.3fr 44px 1.22fr 44px; }
+    }
+    .ga { margin: 0 auto; max-width: 680px; padding: var(--edge); overflow-wrap: anywhere; }
+    .ga :is(button, summary, a) { min-height: 44px; min-width: 44px; cursor: pointer; }
+    .ga :is(.ga-real, .ga-back) { display: flex; align-items: center; color: var(--gold-2); font-weight: 800; }
+    .ga .fg-top { padding-top: 0; text-align: center; }
+    .ga h1 { margin: 0; font: 700 clamp(1.7rem, 8vw, 2.5rem)/1.05 var(--guide); }
+    .ga p { line-height: 1.45; margin: 6px 0 12px; font-size: .96rem; }
+    .ga h1 + p { margin: 2px 0 9px; }
+    .ga-paper { max-width: 450px; margin: auto; background: var(--paper); color: #231a12; padding: 10px 12px; border-radius: 9px; text-shadow: none; }
+    .ga-art { position: relative; }
+    .ga-art :global(img) { width: 85%; height: clamp(110px, 36vw, 168px); object-fit: contain; }
+    .ga-art strong { position: absolute; left: 0; top: 0; padding: 6px 8px 3px; border-radius: 5px; font: 700 1.08rem var(--guide); }
+    .ga :global(.fg-F) { background: #523221; color: white; }
+    .ga-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; font: 700 .83rem var(--guide); margin-block: 4px 8px; }
+    .ga-meta :global(.fg-badge) { margin: 0; }
+    .ga-bars :global(.fg-row) { grid-template-columns: 5.3em minmax(0, 1fr) 1.6em 3.2em; font-size: clamp(.73rem, 3.4vw, .92rem); margin: 6px 0; text-align: left; }
+    .ga-bars :global(.fg-row:first-child i) { background: #367634; }
+    .ga-bars :global(.fg-row:nth-child(2) i) { background: #d8534b; }
+    .ga-bars :global(.fg-row:nth-child(n+4) i) { background: #296a79; }
+    .ga [data-hook] { width: min(100%, 450px); min-height: 52px; margin: 12px auto 4px; font-size: 1.24rem; letter-spacing: normal; text-transform: none; }
+    .ga [data-back-card] { background: none; border: 0; color: white; font-size: .92rem; text-decoration: underline; }
+    .ga :global(.empty .gf-photo), .ga :global(.empty .fg-stats), .ga :global(.empty .gf-health) { visibility: hidden; }
+    .ga :global(.empty .gf-art) { display: grid; place-items: center; }
+    .ga :global(.empty .gf-art::before) { content: '?'; position: absolute; font: 700 3rem var(--guide); color: white; }
+    [data-gallery] { display: grid; grid-template-columns: repeat(auto-fit,minmax(76px,1fr)); gap: 4px; }
+    [data-gallery] button { background: var(--paper); border: 0; border-radius: 6px; padding: 4px; color: #231a12; font: 800 .93rem/1 var(--font-display); }
+    [data-gallery] :global(img) { display: block; width: 100%; height: 50px; object-fit: contain; }
+    .ga h2 { margin: 22px 0 8px; font: 900 1.5rem/1.07 var(--font-display); }
+    .ga h3 { margin: 4px 0; font: 800 1.1rem var(--font-display); color: var(--gold-2); }
+    .ga-close { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); }
+    .ga-close button, .ga-row { display: grid; width: 100%; grid-template-columns: 44px minmax(0,1fr) minmax(0,42%); align-items: center; gap: 6px; padding: 4px; font-size: .88rem; text-align: left; color: inherit; border: 0; background: none; }
+    .ga :is(.ga-row, .ga-close button):hover, [data-gallery] button:hover { background: #393128; color: white; }
+    .ga-close :global(img), .ga-row :global(img) { width: 44px; height: 42px; object-fit: contain; }
+    .ga-row b { color: var(--gold-2); }
+    .ga-row span, .ga-close span { text-align: right; }
+    .ga-row small { display: block; color: var(--text-2); font-size: .82rem; }
+    .ga .ga-note { color: var(--text-2); font-size: .86rem; }
+    .ga summary { font-weight: 700; padding: 12px 0; }
+    .ga summary h2 { display: inline; }
+    .ga-real { margin: 14px 0; }
+</style>

@@ -65,7 +65,7 @@ const facesLeft = new Set(facing.left);
 
 const input = $('[data-input]');
 const panic = $('[data-panic]');
-COUNTED.add('xd_send');
+for (const name of ['xd_send', 'xd_panic']) COUNTED.add(name);
 const list = $('[data-list]');
 let roster = [];
 let search = null; // another language's own search (lib/tongue-finder.mjs)
@@ -930,6 +930,7 @@ panic.addEventListener('click', () => {
         measure('xd_send');
         return chooseActive();
     }
+    measure('xd_panic');
     const open = roster.filter((animal) => !blocked(animal));
     choose(open[Math.floor(Math.random() * open.length)].s);
 });

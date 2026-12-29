@@ -577,7 +577,8 @@ function over({ replay = false } = {}) {
     world.over(game.practice ? null : { day: game.day, picks: game.picks }, ending);
     league.over(!game.practice);
     rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) }, replay, game.sent ? score : null);
-    if (game.sent && !replay) rivals.finishDare(game.picks);
+    if (game.sent) { if (!replay) rivals.finishDare(game.picks); }
+    else if (!game.practice) rivals.finishDare(game.picks, game.day);
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
     $('.xd-result').classList.toggle('extra', game.practice);

@@ -32,7 +32,9 @@ export function makeRivals({ root, today, animalNamed, land }) {
     const match = code && /^[a-zA-Z0-9]{10}$/.test(code) && (seed
         ? { round: seed.seed, animal: seed.animal, ...(dated && params.has('set') && { day: day - 1, set: params.get('set') }) }
         : dated && { day: day - 1 });
-    const extra = seed || (match && { seed: match.day });
+    // A dare with today's own seven is today's round here too: played once, for real. As practice it would show its answers first.
+    const extra = seed || (match && match.day < today && { seed: match.day });
+    let told = false;
     const sentDay = extra ? today : (day || today + 1) - 1;
     const sentScore = sender ? null : score ?? whole('beat', MAX_SCORE);
     const invited = sender || sentScore !== null;
@@ -214,8 +216,10 @@ export function makeRivals({ root, today, animalNamed, land }) {
     return {
         extra,
         match,
-        finishDare(picks) {
-            if (!match || picks.filter(Boolean).length < 5) return;
+        // day: today's own round, which also counts when it was finished before the link was opened. Nothing for a round played from the link.
+        finishDare(picks, day) {
+            if (told || !match || (day !== undefined && (match.round !== undefined || match.day !== day)) || picks.filter(Boolean).length < 5) return;
+            told = true;
             authApi('dare', { method: 'POST', body: { code, ...match, picks } });
             import('./dare.js').then(({ countDare }) => countDare('dare_finish', today)).catch(() => {});
         },

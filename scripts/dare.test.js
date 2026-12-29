@@ -57,3 +57,30 @@ test('the account slot and friend link open on the same opponent and a friend ne
     assert.equal(requests.some(x => x.action === 'allowance' && x.body.round), false);
     await close();
 }));
+
+test("a dare with today's own seven is the friend's real round, played once", () => withBrowser(async open => {
+    const link = '/score/48?d=18&f=abcde12345';
+    const { page, requests, close } = await open({ role: 'guest', url: link, fresh: true });
+    await page.locator('[data-play]:enabled').waitFor();
+    assert.match(await page.textContent('[data-friend]'), /Beat this score today/);
+    await page.locator('[data-play]').click();
+    for (let i = 0; i < 7; i++) {
+        await page.waitForSelector('[data-phase="pick"]');
+        assert.equal(requests.some(x => x.action === 'dare'), false);
+        await page.locator('[data-panic]').dispatchEvent('click');
+        await page.clock.runFor(9000);
+        await page.locator('[data-next]').click();
+    }
+    await page.waitForSelector('[data-phase="over"]');
+    const sent = () => requests.filter(x => x.action === 'dare').map(x => [x.body.code, x.body.day, x.body.round, x.body.picks.length]);
+    assert.deepEqual(sent(), [['abcde12345', 17, undefined, 7]]);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('abs-extreme-diff-17')).picks.length), 7, "it was today's round");
+    assert.doesNotMatch(await page.textContent('[data-again]'), /today/i, 'the same seven are never offered a second time');
+    await close();
+    // Somebody who had already finished it doesn't have to play it again.
+    const before = await open({ role: 'guest', url: link });
+    await before.page.waitForSelector('[data-phase="over"]');
+    await before.page.waitForFunction(() => !document.querySelector('[data-friend-result]').hidden);
+    assert.deepEqual(before.requests.filter(x => x.action === 'dare').map(x => [x.body.day, x.body.picks.length]), [[17, 7]]);
+    await before.close();
+}));

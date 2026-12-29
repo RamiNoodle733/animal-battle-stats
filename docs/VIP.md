@@ -21,7 +21,9 @@ The link uses the ordinary score address plus a random code. The first five star
 Each of two different friends can add three practice starts shared by both games on the day they finish,
 using the sender’s clock. The server replays at least five answers and checks the account, browser and connection.
 A friend counts once a day for the same account and once for the same round, so two friends can dare each other every day.
-The unique index on `dareCode` (`lib/models/User.js`) is made by hand before the first release that has this.
+A link with today's own seven opens the friend's real round, or takes the one they already finished. As practice it would show
+the closest answers and then offer the same seven again.
+The server makes the unique index on `dareCode` (`lib/models/User.js`) by itself when it starts, like every index a model names.
 The wall checks again on return and every 20 seconds in view for ten minutes. The bell keeps each award once.
 Set DARE in `lib/allowance.mjs` to false to remove the offer and the action in the next build and server release.
 

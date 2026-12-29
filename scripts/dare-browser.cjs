@@ -47,7 +47,7 @@ async function withBrowser(run) {
     finally { await browser.close(); }
 }
 
-async function open(browser, game, { width = 390, height = 844, role = 'account', native = false, url = '/extreme-diff', start } = {}) {
+async function open(browser, game, { width = 390, height = 844, role = 'account', native = false, url = '/extreme-diff', start, fresh = false } = {}) {
     const page = await browser.newPage({ viewport: { width, height }, timezoneId: 'UTC', locale: 'en-US',
         hasTouch: width < 800, isMobile: width < 800, reducedMotion: 'reduce', serviceWorkers: 'block' });
     page.setDefaultTimeout(timeout);
@@ -64,13 +64,14 @@ async function open(browser, game, { width = 390, height = 844, role = 'account'
         vip, allowance, economy: { extreme: { day, last: day, game, streak: 1, played: 1, top: 48, average: 48,
             saving: false, extra: { left: 0 } }, ready: 0, next: null }
     };
-    await page.addInitScript(({ game, native, guest }) => {
-        localStorage.setItem('abs-extreme-diff-' + game.day, JSON.stringify({ ...game, saved: true, startedAt: null }));
-        if (guest) localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day: game.day, starts: ['extra-1'] } }));
+    await page.addInitScript(({ game, native, guest, fresh }) => {
+        if (!fresh) localStorage.setItem('abs-extreme-diff-' + game.day, JSON.stringify({ ...game, saved: true, startedAt: null }));
+        if (fresh) { /* Nothing played yet. */ }
+        else if (guest) localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day: game.day, starts: ['extra-1'] } }));
         else localStorage.setItem('abs:in', '1');
         Object.defineProperty(navigator, 'share', { value: native ? async data => { window.shared = data; } : undefined });
         Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text; } } });
-    }, { game, native, guest: !user });
+    }, { game, native, guest: !user, fresh });
     await page.route('**/*', async route => {
         const req = route.request();
         const target = new URL(req.url());

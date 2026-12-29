@@ -156,6 +156,8 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
         const rowHeight = member ? 102 : 156;
         assert.equal(await page.locator(block + ' li:nth-child(2)').evaluate(row => row.offsetHeight), rowHeight);
         assert.ok(before.score <= before.more && before.more <= before.top && before.bottom <= before.pay);
+        // Your seven fights follow the coins on a phone and stand beside them on a wide screen.
+        assert.equal(await page.locator(width <= 760 ? '.xd-result > [data-pay] ~ .xd-recap' : '.xd-over > .xd-recap').count(), 1);
         assert.ok(before.more <= height, 'seven more fights are on the first screen');
         hold.resolve();
         await page.locator(ready).waitFor();
@@ -475,7 +477,9 @@ for (const kind of ['guest', 'votes only', 'no XP', 'broken', 'slow']) test('tab
         hold.resolve();
     }
     await page.locator(topPlay).waitFor();
-    assert.equal(await page.locator('[data-table-start] p').textContent(), 'You’re not on this table yet.');
+    // Only somebody without an account hears how to get onto the table.
+    const help = ['guest', 'votes only'].includes(kind) ? ' Play, then a free account puts you on it.' : '';
+    assert.equal(await page.locator('[data-table-start] p').innerText(), 'You’re not on this table yet.' + help);
     assert.equal(await page.locator(topPlay).textContent(), 'Play today’s 7 fights');
     assert.equal(await page.locator(topPlay).getAttribute('href'), '/extreme-diff#play');
     assert.equal(await page.locator(block + ' li:visible').count(), 0);

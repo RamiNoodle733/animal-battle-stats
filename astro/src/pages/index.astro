@@ -38,8 +38,8 @@ const title = `${SITE.name}: Who Would Win? Animal Matchups, Stats & Powerscalin
 const description = `Who would win? Compare any two of ${animals.length} real animals with research-backed battle stats, tier lists and power rankings, sources on every profile. Group fights like 100 men vs a gorilla, and an animated fight.`;
 const MENU = [
     { href: '/dont-wake-the-lion', label: 'Don’t Wake the Lion', sub: 'Play with friends', icon: 'friends', photo: stamped('/images/lion/strip.webp'), badge: 'New', cls: 'lion' },
-    { href: '/rare-spawn', label: 'Rare Spawn', sub: 'Name one nobody thinks of', icon: 'star' },
-    { href: '/one-ton', label: 'One Ton', sub: 'How far can 2,000 lb go?', icon: 'shield' },
+    { href: '/rare-spawn', label: 'Rare Spawn', sub: 'Name one nobody thinks of', icon: 'star', cls: 'explain' },
+    { href: '/one-ton', label: 'One Ton', sub: 'How far can 2,000 lb go?', icon: 'shield', cls: 'explain' },
     { href: '/compare', label: 'Who would win?', sub: 'Pick two animals and fight', icon: 'vs' },
     { href: '/animals-i-could-beat-in-a-fight', label: 'Could you beat it?', sub: 'You against 20 animals', icon: 'target' },
     { href: '/stats', label: 'Animals', sub: `All ${animals.length}: stats & rankings`, icon: 'paw' },
@@ -494,6 +494,8 @@ const jsonLd = [
         .mm > span { min-width: 0; }
         .mm b { font-size: clamp(1.04rem, 4vw, 1.4rem); letter-spacing: 0.025em; }
         .mm :global(svg) { flex-shrink: 0; width: 28px; height: 28px; }
+        .mm.explain { padding: 4px 7px; gap: 5px; }
+        .mm.explain small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.12; color: var(--text-2); }
         .mm.off-phones { display: none; }
         .mm.lion { grid-column: 1 / -1; gap: 12px; min-height: 60px; overflow: hidden; }
         .mm.lion > :global(:first-child), .mm.lion small { display: block; }
@@ -510,6 +512,9 @@ const jsonLd = [
         .debate-name { align-self: center; font: 800 0.98rem/1.05 var(--font-display); text-transform: uppercase; text-wrap: balance; }
         .debate-name i { color: var(--gold); }
         .mm :global(img) { width: 30px; height: 30px; }
+        @media (max-width: 350px) {
+            .mm.explain > :global(:first-child) { width: 20px; height: 20px; }
+        }
         /* A phone stacks the pair: the fight across the top, then Roblox as a strip with its picture cut in at the end. */
         @container (max-width: 439.98px) {
             .games { grid-template-columns: minmax(0, 1fr); }

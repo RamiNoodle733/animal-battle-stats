@@ -14,6 +14,8 @@
 .rar header p { max-width: 70ch; line-height: 1.35; }
 .rar .rar-lead { font-size: clamp(1.02rem, 2.2vw, 1.2rem); }
 .rar .rar-means { margin-top: 6px; font-size: .89rem; }
+.rar .rar-means a:first-child { display: inline; white-space: nowrap; }
+.rar .rar-means a:last-child { display: flex; width: fit-content; }
 .rar header a, .rar-sources a { color: var(--gold-2); text-underline-offset: 3px; }
 .rar-jump { display: flex; flex-wrap: wrap; gap: 0 clamp(12px, 4vw, 32px); font-size: clamp(.87rem, 3.8vw, 1rem); font-weight: 700; }
 .rar-first { display: grid; align-items: center; gap: 9px 32px; }

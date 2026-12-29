@@ -92,6 +92,17 @@ test('the green button at the top and the home page’s tile lead there', async 
     await page.locator('.hud .play-btn').click();
     await page.waitForURL(`${origin}/roblox-games`);
     const home = await open(t, '/', { motion: 'reduce' });
+    for (const width of [320, 390]) {
+        await home.setViewportSize({ width, height: 844 });
+        await home.evaluate(() => document.fonts.ready);
+        for (const game of ['rare-spawn', 'one-ton']) {
+            assert.ok(await home.locator(`.mm[href="/${game}"] small`).evaluate(line =>
+                line.offsetHeight > 0 && parseFloat(getComputedStyle(line).fontSize) >= 12 &&
+                line.closest('.mm').getBoundingClientRect().height <= 60 && line.scrollWidth <= line.clientWidth + 1));
+        }
+        if (width === 390) assert.ok(await home.locator('.home-search').evaluate(button =>
+            button.getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top));
+    }
     const mark = home.locator('.hud .play-btn');
     assert.equal(await mark.getAttribute('aria-label'), 'Play on Roblox');
     for (const [width, streak, there] of [[360, '', true], [390, '', true], [430, '', true], [320, '', false], [360, '5', false], [430, '12', false], [480, '12', false], [481, '12', true], [600, '128', true]]) {

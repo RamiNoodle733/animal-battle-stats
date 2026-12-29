@@ -36,6 +36,7 @@ const jsonLd = [{ '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({
             <p role="status" data-message>Loading animals...</p>
             <section data-mine hidden>
                 <h2>Your rounds</h2>
+                <p data-history-error role="status" hidden>Couldn’t load your rounds. <button class="btn" type="button">Try again</button></p>
                 <div data-history></div>
             </section>
             <div class="own-faq">

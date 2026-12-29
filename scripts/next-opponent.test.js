@@ -135,7 +135,7 @@ test('the direct photo opens first, and the score comes without it', async (t) =
     assert.deepEqual(broken, []);
 });
 
-for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]]) {
+for (const [width, height] of [[375, 812], [375, 664], [320, 568], [360, 740], [390, 844], [430, 932], [1366, 768]]) {
     test(`a finished day offers seven more fights and nothing of the guess at ${width} x ${height}`, async (t) => {
         const { page, photos, broken } = await visit(t, { width, height });
         await go(page);
@@ -146,7 +146,18 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
         const more = await page.locator('[data-again]').boundingBox();
         assert.ok(more.y + more.height <= height, 'on the first screen');
         assert.deepEqual(await page.locator('.xd-actions .btn-gold:visible').evaluateAll((all) => all.map((one) => one.hasAttribute('data-again'))), [true]);
-        if (width < 760) assert.equal(await page.locator('.dock').isVisible(), false);
+        if (width < 760) {
+            assert.equal(await page.locator('.dock').isVisible(), false);
+            if (await page.locator('.hud-vip').count()) {
+                await fits(page, ['.hud', '.brand img', '.hud-vip', '.hud-menu']);
+                assert.ok(await page.locator('.hud-vip').evaluate(key => {
+                    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+                    const vip = key.getBoundingClientRect();
+                    return vip.left >= rect('.brand').right && vip.right <= rect('.hud-menu').left &&
+                        vip.top >= rect('.hud').top && vip.bottom <= rect('.hud').bottom;
+                }));
+            }
+        }
         await page.locator('[data-again]').click();
         await page.locator('[data-phase="pick"]').waitFor();
         assert.equal(await page.locator('body.xd-ending').count(), 0);

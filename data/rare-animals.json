@@ -6,7 +6,8 @@
  ],
  "h1": "Rare animals",
  "lead": "{count} animals hardly anybody looks up, the rarest first, and which questions each one answers.",
- "means": "Rare as an answer, that is: the fewer people opened its Wikipedia page in November 2026, the more points it gets. It doesn’t mean nearly gone.",
+ "means": "The number shows how many points the animal gives you in our game",
+ "meaning": "It doesn’t mean nearly gone.",
  "meansLink": [
   "The animals with the fewest left",
   "#fewest-left"

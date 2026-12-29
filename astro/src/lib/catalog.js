@@ -142,9 +142,13 @@ export function groupRank(animal) {
     return rankWithin(animals.filter((candidate) => candidate.group === animal.group), animal);
 }
 
+const statRanks = new Map();
 export function statRank(animal, key) {
-    const sorted = [...animals].sort((a, b) => (b[key] || 0) - (a[key] || 0) || a.rank - b.rank);
-    return rankWithin(sorted, animal);
+    if (!statRanks.has(key)) {
+        const sorted = leaders(key, animals.length);
+        statRanks.set(key, new Map(sorted.map((entry, index) => [entry.slug, index + 1])));
+    }
+    return { rank: statRanks.get(key).get(animal.slug) || 0, total: animals.length };
 }
 
 export function leaders(key, count = 10, filter = () => true) {

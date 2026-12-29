@@ -3,7 +3,7 @@ import pools from '../../../data/extreme-diff-fighters.json';
 import { ROUNDS } from '../lib/extreme-diff.mjs';
 import { dealSet } from '../lib/extreme-sets.mjs';
 import { opponents, closeWins } from '../lib/own-round.mjs';
-import { escapeHtml as esc } from './site.js';
+import { escapeHtml as esc, scoreVisitor } from './site.js';
 import { makePicker } from './extreme-diff-picker.js';
 import { $, root, message, engine, device, remember, roster, photo, share, call, count } from './own-round.js';
 
@@ -42,15 +42,39 @@ function error(error) {
     message.append(link);
 }
 
-async function start() {
-    count('own_open');
-    const [{ animals, models, bySlug }, mine] = await Promise.all([roster(), call('mine')]);
-    account = mine.account;
-    historyOf(mine.rounds, bySlug);
-    input.value = device.name || '';
+function showAccount(name) {
+    account = name;
     input.disabled = $('[data-guest]').hidden = Boolean(account);
     $('[data-account]').hidden = !account;
     $('[data-account]').textContent = account || '';
+}
+
+async function start() {
+    count('own_open');
+    const { animals, models, bySlug } = await roster();
+    input.value = device.name || '';
+    // A slow or unavailable history must not block picking or require a signed-in player to enter a nickname.
+    scoreVisitor.then(user => { if (user && !account) showAccount(user.displayName || user.username); });
+    const failure = $('[data-history-error]');
+    const retry = failure.querySelector('button');
+    let request = 0;
+    async function loadHistory() {
+        const current = ++request;
+        retry.disabled = true;
+        try {
+            const mine = await call('mine');
+            if (current !== request) return;
+            showAccount(mine.account);
+            historyOf(mine.rounds, bySlug);
+            failure.hidden = true;
+        } catch {
+            if (current !== request) return;
+            $('[data-mine]').hidden = failure.hidden = false;
+            retry.disabled = false;
+        }
+    }
+    retry.onclick = loadHistory;
+    loadHistory();
     const counts = new Map();
     function wins(slug) {
         if (!counts.has(slug)) {
@@ -135,7 +159,7 @@ async function start() {
                 if (!account) remember({ name });
                 count('own_made');
                 input.readOnly = true;
-                if (!play) call('mine').then(data => historyOf(data.rounds, bySlug)).catch(error);
+                if (!play) loadHistory();
             }
             if (play) location.assign('/round/' + code);
             else await share(code);

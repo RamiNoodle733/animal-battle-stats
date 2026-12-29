@@ -234,6 +234,35 @@ test('a tab that is a fight behind changes neither the first pick nor the clock 
     await context.close();
 });
 
+test('Send follows the highlighted animal and Panic returns when cleared or blocked', ready, async () => {
+    const page = await visit();
+    await play(page);
+    await phase(page, 'pick');
+    const input = page.locator('[data-input]');
+    const button = page.locator('[data-panic]');
+    await input.focus();
+    await page.evaluate(() => document.fonts.ready);
+    const size = () => button.evaluate(el => [el.offsetWidth, el.offsetHeight, el.offsetLeft, el.offsetTop]);
+    const before = await size();
+    const [{ slug, arena }] = game.deal(1, pools);
+    await input.fill(game.bySlug.get(slug).n);
+    assert.equal(await text(page, '[data-panic].btn-danger'), 'Panic!');
+    await input.fill(arena === 'water' ? 'shark' : 'bear');
+    assert.equal(await text(page, '[data-panic].btn-gold'), 'Send');
+    assert.deepEqual(await size(), before);
+    await input.fill('');
+    assert.equal(await text(page, '[data-panic].btn-danger'), 'Panic!');
+    await input.fill(arena === 'water' ? 'shark' : 'bear');
+    await input.press('ArrowDown');
+    const selected = await page.locator('[data-list] [aria-selected=true]').getAttribute('data-slug');
+    assert.equal(await button.getAttribute('aria-label'), 'Send ' + game.bySlug.get(selected).n);
+    await button.tap();
+    await page.clock.runFor(9000);
+    await phase(page, 'verdict');
+    assert.deepEqual((await save(page, 1)).picks, [selected]);
+    await page.context().close();
+});
+
 test('a tap long after the time ran out is no answer', ready, async () => {
     const page = await visit();
     await play(page);

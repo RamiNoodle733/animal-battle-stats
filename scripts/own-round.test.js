@@ -25,7 +25,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function open(t, path, width, account = null, reducedMotion = 'reduce') {
+async function open(t, path, width, account = null, reducedMotion = 'reduce', failHistory = false) {
     const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion, serviceWorkers: 'block' });
     page.setDefaultTimeout(8000);
     const errors = [];
@@ -43,10 +43,16 @@ async function open(t, path, width, account = null, reducedMotion = 'reduce') {
         if (!url.pathname.startsWith('/api/')) return route.continue();
         const reply = data => route.fulfill({ json: { success: true, data } });
         if (url.searchParams.get('action') !== 'own-round') return reply({ user: null });
+        assert.ok(request.headers()['x-clock']);
         const sent = request.postDataJSON();
         state.calls.push(sent);
         switch (sent.do) {
-            case 'mine': return reply({ account, rounds: state.rounds });
+            case 'mine':
+                if (failHistory) {
+                    failHistory = false;
+                    return route.fulfill({ status: 503, json: {} });
+                }
+                return reply({ account, rounds: state.rounds });
             case 'make':
                 state.rounds.push({ code, slugs: sent.slugs, count: 0 });
                 return reply({ code });
@@ -104,6 +110,27 @@ async function fitsNow(page) {
             return rect.left < -0.5 || rect.right > innerWidth + 0.5 || node.scrollWidth > node.clientWidth + 1;
         }).map(node => node.tagName)), []);
 }
+
+test('earlier rounds retry independently without losing the current picks or nickname', async t => {
+    const { page, state } = await open(t, '/make-a-round', 390, null, 'reduce', true);
+    const retry = page.getByRole('button', { name: 'Try again', exact: true });
+    await retry.waitFor();
+    const input = page.locator('[data-own] [data-input]');
+    await input.fill('Goose');
+    await input.press('Enter');
+    await page.locator('[data-remove]').waitFor();
+    await page.locator('[data-surprise]').click();
+    const before = await page.locator('[data-slots] b').allTextContents();
+    assert.equal(before.length, 7);
+    await page.locator('[data-make] input').fill('Blue');
+    state.rounds.push({ code, slugs: [...pool.keys()].slice(0, 7), count: 0 });
+    await retry.click();
+    await page.locator('[data-history] [data-send]').waitFor();
+    assert.deepEqual(state.calls.map(call => call.do), ['mine', 'mine']);
+    assert.ok(await retry.isHidden());
+    assert.equal(await page.locator('[data-make] input').inputValue(), 'Blue');
+    assert.deepEqual(await page.locator('[data-slots] b').allTextContents(), before);
+});
 
 test('pick, remove, surprise, send, resend and play the same seven with the keyboard', async t => {
     const { page, state } = await open(t, '/make-a-round', 390);

@@ -5,12 +5,13 @@ import { unitPair } from '../lib/unit-text.mjs';
 // screen it leads the Stats panel instead, so the portrait keeps its size (one copy shows).
 import AnimalImage from './AnimalImage.astro';
 import WhoBarely from './WhoBarely.astro';
-import { animals, fmtScore, article } from '../lib/catalog.js';
+import { statRank, fmtScore, article } from '../lib/catalog.js';
 import { vitals } from '../lib/body.js';
 import { pairsFor } from '../lib/matchups.js';
 import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
 
 const { animal, phone = false } = Astro.props;
+const attack = statRank(animal, 'attack');
 const ORDER = ['bite', 'speed', 'weight', 'size'];
 const tiles = vitals(animal).sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
 
@@ -29,7 +30,7 @@ const fights = [...pairs.slice(0, 2), ...human, ...pairs.slice(2)].slice(0, 3);
             ))}
         </dl>
     )}
-    <p class="quick-strength">Strength: attack <b>{fmtScore(animal.attack)}/100</b>, ranked <b>#{animal.rank}</b> of {animals.length} animals</p>
+    <p class="quick-strength">Attack: <b>{fmtScore(animal.attack)}/100</b>, <b>#{attack.rank}</b> of {attack.total} animals</p>
     <WhoBarely animal={animal} />
     {fights.length > 0 && (
         <nav class="quick-fights" aria-label={`Who would beat ${article(animal.name)} ${animal.name}?`}>

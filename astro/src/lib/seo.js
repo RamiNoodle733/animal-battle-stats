@@ -7,7 +7,7 @@ import { qualified } from './measurements.mjs';
 import { SITE } from './site.js';
 import { plural } from '../../../lib/animal-label.mjs';
 import { saysSimulator, asksHowMany, asksHowStrong } from './title-try.mjs';
-import { fmtWeight, fmtSpeed, fmtBite, fmtLength, fmtScore, oddsInWords } from './catalog.js';
+import { fmtWeight, fmtSpeed, fmtBite, fmtLength, fmtScore, oddsInWords, statRank } from './catalog.js';
 
 const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 158;
@@ -60,7 +60,7 @@ export function animalSeo(animal, total) {
         `See ${measured ? `its ${measured}, and ` : ''}what beats it.`
     ]) : fitDescription([
         `${animal.name} stats:${speed ? ` ${animal.labels?.speed?.toLowerCase() || 'top speed'} ${speed.metric} (${speed.imperial}),` : ''}${weight ? ` weight ${weight.metric} (${weight.imperial}),` : ''}${bite ? ` ${animal.labels?.bite?.toLowerCase() || 'bite force'} ${bite.metric},` : ''}${size ? ` ${size.metric} ${size.word},` : ''}`.replace(/,$/, '.'),
-        `Strength: attack ${fmtScore(animal.attack)}/100, ranked #${animal.rank} of ${total} animals (${animal.tier} tier).`,
+        `Strength: attack ${fmtScore(animal.attack)}/100, ranked #${statRank(animal, 'attack').rank} of ${total} animals (${animal.tier} tier).`,
         'Sources included.'
     ]);
     return { title, description, speed, bite, weight, size };

@@ -58,6 +58,29 @@ test('a page with two addresses names one canonical address and the sitemap list
     assert.match(stats, /What is the strongest animal in the world\?/u);
 });
 
+test('ten animal pages show the same attack as /rankings/strongest, and its place among all animals', { skip: !built && 'dist/ not built' }, async () => {
+    const board = fs.readFileSync(path.join(dist, 'rankings/strongest.html'), 'utf8');
+    const rows = [...board.matchAll(/<li>\s*<span>(\d+)<\/span>\s*<a href="\/stats\/([\w-]+)">[^<]+<\/a>[^]*?<b>Attack ([\d.]+)<\/b>/g)];
+    assert.equal(rows.length, 100);
+    const ranked = require('../lib/animal-metrics').rankAnimals(animals).sort((a, b) => b.attack - a.attack || a.rank - b.rank);
+    // The list leaves out three animals and counts on without a gap. The first 45 places are the same in both.
+    const { NEVER_OURS } = await import('../astro/src/lib/extreme-diff.mjs');
+    const listed = ranked.filter(animal => !NEVER_OURS.includes(animal.slug));
+    // Include both neighbours of the lion with the same attack score.
+    for (const position of [1, 9, 20, 33, 34, 35, 50, 66, 85, 100]) {
+        const [, place, name, attack] = rows[position - 1];
+        assert.equal(Number(place), position);
+        assert.equal(listed[position - 1].slug, name);
+        const rank = String(ranked.findIndex(animal => animal.slug === name) + 1);
+        if (position <= 45) assert.equal(rank, place, name);
+        const page = fs.readFileSync(path.join(dist, 'stats', name + '.html'), 'utf8');
+        const facts = [...page.matchAll(/<p class="quick-strength"[^>]*>(.*?)<\/p>/g)];
+        assert.equal(facts.length, 2, name);
+        for (const [, line] of facts) assert.equal(line.replace(/<[^>]+>/g, ''), 'Attack: ' + attack + '/100, #' + rank + ' of ' + animals.length + ' animals', name);
+        for (const [, number] of page.matchAll(/Strength: attack [\d.]+\/100, ranked #(\d+)/g)) assert.equal(number, rank, name);
+    }
+});
+
 test('every sitemap page has consistent social, canonical and structured metadata', { skip: !built && 'dist/ not built' }, () => {
     for (const url of sitemapUrls) {
         const html = fs.readFileSync(fileFor(url), 'utf8');

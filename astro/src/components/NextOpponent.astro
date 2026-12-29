@@ -67,9 +67,10 @@ import UiIcon from './UiIcon.astro';
     .no-paid b { color: var(--extreme, #ffc21f); }
     /* The end of a round: the score in two lines, then the way to seven more fights. */
     @media (max-width: 760px) {
-        .xd-page.xd-ending .hud-right > *:not(.hud-menu, .hud-streak), .xd-page.xd-ending .dock { display: none !important; }
+        .xd-page.xd-ending .hud-right > *:not(.hud-menu, .hud-streak, .hud-vip), .xd-page.xd-ending .dock { display: none !important; }
         .xd-page.xd-ending .hud-right > .hud-menu { display: grid !important; }
-        .xd-page.xd-ending .hud .brand-word { display: flex !important; }
+        .xd-page.xd-ending .brand { flex: 1; min-width: 0; container-type: inline-size; }
+        @container (min-width: 164px) { .xd-page.xd-ending .hud .brand-word { display: flex; } }
         .xd-ending .xd-over { padding: 14px 0 28px; }
         .xd-ending .xd-result { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; gap: 7px 14px; text-align: left; }
         .xd-ending .xd-result > * { grid-column: 1 / -1; }

@@ -775,7 +775,7 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     await wall.locator('[data-remind]').waitFor();
     assert.ok(await wall.locator('[data-continue]').isHidden());
     if (doors) {
-        assert.equal(await wall.locator('input').count(), 0);
+        assert.equal(await wall.locator('input:not([readonly])').count(), 0, 'nothing to type');
         assert.match(await wall.innerText(), /You’ll be TestOtter. No password needed./);
         assert.equal(await submit.locator('.door-free').textContent(), 'FREE');
         assert.equal(await submit.locator('.door-account').textContent(), 'account');

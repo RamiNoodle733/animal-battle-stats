@@ -267,6 +267,21 @@ test('somebody who makes an account after the bracket still gets it, whichever o
     assert.deepEqual(next.wrong, []);
 });
 
+test('an old forwarded link opens the ordinary bracket, and the one finished on that page still gets paid', async (t) => {
+    const sent = [];
+    const page = await open(t, { hash: '?team=bills#nfl-1a2b', user: player({ paid: false, done: [] }), answers: { 'POST bracket': (body) => { sent.push(body); return [200, { ...PAY, levelCoins: 0, levelsGained: [], wallet: 1740, progression: { level: 4, xp: 144, xpToNext: 300 }, economy: { bracket: { done: ['nfl'], paid: true } } }]; } } });
+    assert.equal(new URL(page.url()).search + new URL(page.url()).hash, '#1');
+    assert.equal(await text(page, '[data-title]'), `No. 1: ${themes[brackets[0].theme].name}`);
+    assert.deepEqual(sent, []);
+    await page.evaluate(() => localStorage.setItem('abs-bracket-nfl', JSON.stringify({ picks: '010101010101010', shown: 15, watch: false, saved: false })));
+    await page.reload();
+    await phase(page, 'pick');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('abs-bracket-nfl')).saved === true);
+    assert.deepEqual(sent.map((body) => body.brackets?.map(({ id }) => id) ?? body), [['nfl']]);
+    assert.equal(await text(page, '[data-title]'), `No. 1: ${themes[brackets[0].theme].name}`);
+    assert.deepEqual(page.wrong, []);
+});
+
 test('the paper: one page, words only, with the names of the bracket on screen', async (t) => {
     const page = await open(t, { size: LAPTOP, hash: '#8' });
     await page.locator('.ab-links [data-print="blank"]').click();

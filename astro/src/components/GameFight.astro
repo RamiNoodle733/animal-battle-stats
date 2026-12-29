@@ -68,7 +68,8 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
     .gf-pair strong { color: var(--gold); font: 900 1.2rem var(--font-display); }
     .gf-card { position: relative; background: #24262c; padding: 6px; border-radius: 12px; }
     .gf-card:focus-within { outline: 2px solid var(--gold); }
-    .gf-card select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+    /* Without its own look, a long name inside cannot make the page wider in Safari. */
+    .gf-card select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; appearance: none; -webkit-appearance: none; overflow: hidden; text-overflow: ellipsis; }
     .gf-art { height: clamp(100px, 31vw, 170px); }
     .gf-photo, .gf-photo img { display: block; height: 100%; width: 100%; object-fit: contain; }
     .gf-photo.flip { transform: scaleX(-1); }

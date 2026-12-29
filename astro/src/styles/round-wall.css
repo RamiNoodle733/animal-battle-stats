@@ -85,8 +85,8 @@
 /* A guest's one door is as wide as the card: level and words on top, the button under them. */
 .wall.free .doors { grid-template-columns: minmax(0, 1fr); }
 .wall.free [data-free-round] { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: baseline; gap: 3px 9px; min-height: 0; padding: 14px 12px 12px; text-align: left; }
-.wall.free .door-level { grid-area: 1 / 2 / span 2; align-self: center; margin: 0 3px 0 0; }
-.wall.free .door-level img { width: 68px; height: 68px; }
+.wall.free .door-level { grid-area: 1 / 2 / span 2; align-self: center; width: 60px; margin: 0 3px 0 0; }
+.wall.free .door-level img { width: 60px; height: 60px; }
 .wall.free .door-free { grid-column: 3; }
 .wall.free .door-account { grid-column: 4; margin: 0; }
 .wall.free :is(.door-free, .door-account) { white-space: nowrap; }

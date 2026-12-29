@@ -218,7 +218,7 @@ test('the free door waits for one suggestion and resumes with that exact name ev
     const button = page.locator('[data-free-round]');
     await button.waitFor();
     // One gold door as wide as the card, and waiting is a line under everything else.
-    const [door, card, log, wait] = await Promise.all(['[data-free-round]', '[data-limit]', '[data-join-login]', '[data-wait]'].map(what => page.locator(what).boundingBox()));
+    const [door, card, log, wait] = await Promise.all(['[data-free-round]', '[data-limit]', '[data-limit] [data-join-login]', '[data-wait]'].map(what => page.locator(what).boundingBox()));
     assert.ok(door.width > card.width - 2, 'the door fills the card');
     assert.ok(wait.y >= log.y + log.height - 1 && wait.height < 90, 'waiting comes last and stays small');
     assert.equal(await page.locator('[data-doors] [data-wait]').count(), 0);

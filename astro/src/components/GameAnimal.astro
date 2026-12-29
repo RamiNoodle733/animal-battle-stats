@@ -123,15 +123,15 @@ const fighters = ranked.map(a => fighterData(a, game, looksLeft));
     .ga :is(button, summary, a) { min-height: 44px; min-width: 44px; cursor: pointer; }
     .ga :is(.ga-real, .ga-back) { display: flex; align-items: center; color: var(--gold-2); font-weight: 800; }
     .ga .fg-top { padding-top: 0; text-align: center; }
-    .ga h1 { margin: 0; font: 700 clamp(1.7rem, 8vw, 2.5rem)/1.05 var(--guide); }
+    .ga h1 { margin: 0; font: 700 clamp(1.25rem, 6.4vw, 2.4rem)/1.1 var(--guide); text-transform: uppercase; text-wrap: balance; }
     .ga p { line-height: 1.45; margin: 6px 0 12px; font-size: .96rem; }
     .ga h1 + p { margin: 2px 0 9px; }
     .ga-paper { max-width: 450px; margin: auto; background: var(--paper); color: #231a12; padding: 10px 12px; border-radius: 9px; text-shadow: none; }
     .ga-art { position: relative; }
     .ga-art :global(img) { width: 85%; height: clamp(110px, 36vw, 168px); object-fit: contain; }
-    .ga-art strong { position: absolute; left: 0; top: 0; padding: 6px 8px 3px; border-radius: 5px; font: 700 1.08rem var(--guide); }
+    .ga-art strong { position: absolute; left: 0; top: 0; padding: 6px 8px 3px; border-radius: 5px; font: 700 1.08rem var(--guide); text-transform: uppercase; }
     .ga :global(.fg-F) { background: #523221; color: white; }
-    .ga-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; font: 700 .83rem var(--guide); margin-block: 4px 8px; }
+    .ga-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; font: 700 .83rem var(--guide); text-transform: uppercase; margin-block: 4px 8px; }
     .ga-meta :global(.fg-badge) { margin: 0; }
     .ga-bars :global(.fg-row) { grid-template-columns: 5.3em minmax(0, 1fr) 1.6em 3.2em; font-size: clamp(.73rem, 3.4vw, .92rem); margin: 6px 0; text-align: left; }
     .ga-bars :global(.fg-row:first-child i) { background: #367634; }

@@ -3,7 +3,7 @@
 // everything that flies around. scripts/extreme-diff-arena.js moves it. The styles come with ExtremeDiff.astro.
 import { stamped } from '../lib/games.js';
 
-const { seconds = 0, who = false, secret = false, photos } = Astro.props;
+const { seconds = 0, who = false, secret = false } = Astro.props;
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
 ---
 <div class="xd-pit" data-pit>
@@ -16,8 +16,8 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
             <source media="(max-width: 760px)" srcset={art('water-800')} />
             <img src={art('water')} width="1600" height="900" alt="" loading="lazy" />
         </picture>
-        <div class="xd-side xd-you" data-side="you"><div class="xd-size"><div class="xd-body"><span class="xd-ask" aria-hidden="true">?</span><img class="animal-art" data-art width={photos?.[0].width} height={photos?.[0].height} alt="" hidden /></div></div></div>
-        <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body">{secret && <span class="xd-ask" aria-hidden="true">?</span>}<img class="animal-art" data-art width={photos?.[1].width} height={photos?.[1].height} alt="" /></div></div></div>
+        <div class="xd-side xd-you" data-side="you"><div class="xd-size"><div class="xd-body"><span class="xd-ask" aria-hidden="true">?</span><img class="animal-art" data-art alt="" hidden /></div></div></div>
+        <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body">{secret && <span class="xd-ask" aria-hidden="true">?</span>}<img class="animal-art" data-art alt="" /></div></div></div>
         <div class="xd-fx" data-fx aria-hidden="true"></div>
     </div>
     <div class="xd-hud">

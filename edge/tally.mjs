@@ -72,10 +72,6 @@ export class Tally {
             }
             return Response.json(result);
         }
-        if (request.method === 'GET' && new URL(request.url).pathname === '/nfl') {
-            const rows = this.sql.exec("SELECT what, SUM(n) AS n FROM counts WHERE what GLOB 'nfl_*' GROUP BY what").toArray();
-            return Response.json(Object.fromEntries(rows.map(({ what, n }) => [what, n])));
-        }
         if (request.method !== 'POST') return Response.json(this.read());
         if (new URL(request.url).pathname === '/miss') {
             const name = await missedName(this.env, await request.text());
@@ -91,7 +87,7 @@ export class Tally {
     add(what, n = 1, now = Date.now(), chance = Math.random()) {
         const hour = Math.floor(now / HOUR);
         if (hour !== this.hour) [this.hour, this.sum] = [hour, this.sql.exec('SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE hour = ?', hour).toArray()[0].n];
-        const step = this.sum < BUSY || /^(vip_paid|nfl|own|tier|came|fight|day|miss)_/.test(what) ? 1 : 10;
+        const step = this.sum < BUSY || /^(vip_paid|own|tier|came|fight|day|miss)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sum += n * step;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
@@ -131,7 +127,6 @@ export async function tally(request, env) {
                 if (!rosters.has(code)) return no(404);
                 return Response.json(await (await theOne(env).fetch('https://tally/tiers?code=' + code)).json(), { headers });
             }
-            if (url.searchParams.has('nfl')) return Response.json(await (await theOne(env).fetch('https://tally/nfl')).json(), { headers });
             const data = await (await theOne(env).fetch('https://tally/')).json();
             for (const group of [data.days, data.hours]) {
                 for (const counts of Object.values(group)) for (const name of Object.keys(counts)) if (!visible(name)) delete counts[name];

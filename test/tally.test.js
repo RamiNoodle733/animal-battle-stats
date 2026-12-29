@@ -220,11 +220,7 @@ test('it takes the names we know from our own pages, and nothing else', async ()
     }
     assert.equal((await send('zoo_open_unknown')).status, 400);
     one.add('share', 501);
-    one.add('nfl_bills', 1, Date.now(), 0.99);
-    assert.equal((await send('nfl_lions')).status, 204);
-    assert.equal((await send('nfl_unknown')).status, 400);
-    const fans = await tally(new Request('https://animalbattlestats.com/api/tally?nfl'), env);
-    assert.deepEqual(await fans.json(), { nfl_bills: 1, nfl_lions: 1 });
+    assert.equal((await send('nfl_lions')).status, 400, 'a page that is still open from before: nothing new is counted');
     env.COUNTS = { limit: async () => ({ success: false }) };
     assert.equal((await send('rare_start')).status, 429);
     delete env.COUNTS;

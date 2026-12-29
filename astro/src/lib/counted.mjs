@@ -18,8 +18,8 @@ export const ONCE = new Set([
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? ['trial_seen'] : [])
 ]);
 export const COUNTED = new Set([
-    // Only the two shared-round pages register their steps in the browser.
-    ...(!import.meta.env ? ['own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
+    // Only the pages with these controls register their steps in the browser.
+    ...(!import.meta.env ? ['xd_send', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'trial_tap', 'vip_open', 'vip_parent', 'vip_gift',

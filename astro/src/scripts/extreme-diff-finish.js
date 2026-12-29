@@ -18,6 +18,19 @@ import { measure } from './analytics.js';
 import { insideApp } from '../lib/in-app.mjs';
 import { makeReminder as makeBell } from './extreme-diff-remind.js';
 
+// On a phone your seven fights follow the box with points and level, on wide screens they stand beside it.
+// They move in the page itself, so reading and tab order follow the eye.
+export function arrangeScore($) {
+    const phone = matchMedia('(max-width: 760px)');
+    const recap = $('.xd-recap');
+    function layout() {
+        if (phone.matches) ($('[data-round-safe]') || $('[data-pay]')).after(recap);
+        else $('.xd-over').append(recap);
+    }
+    layout();
+    phone.addListener(layout);
+}
+
 // The reminder moves to other screens. Only replace a visible invitation under the daily score.
 export function makeReminder({ home, ...options }) {
     if (!home || insideApp(navigator.userAgent)) return makeBell(options);

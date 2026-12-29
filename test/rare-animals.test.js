@@ -122,6 +122,7 @@ test('the open question takes known animals and compares strictly by look-ups, i
 
 test('built Rare animals has one play button, visible answers in schema order, links and credits', built, () => {
     const body = html('rare-animals');
+    assert.match(body, /points the animal gives you in our game <a href="\/rare-spawn">Rare Spawn<\/a>\. It doesn’t mean nearly gone\./);
     assert.ok(gzipSync(body).length < 70 * 1024);
     assert.equal((body.match(/data-letter-play/g) || []).length, 1);
     assert.match(body, /850 look-ups in a month\. The lion had 91,102\./);

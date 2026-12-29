@@ -23,6 +23,7 @@ import { arenaOf } from '../lib/barely.mjs';
 import { notHere } from './real-animal.js';
 import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor, gamesSaved, translateDays } from './site.js';
 import { measure } from './analytics.js';
+import { COUNTED } from '../lib/counted.mjs';
 import { sfx } from './sfx.js';
 import { answerFirst } from './answer-first.js';
 
@@ -63,6 +64,8 @@ Object.assign($('[data-play]'), { onclick: null, disabled: true }).dataset.awake
 const facesLeft = new Set(facing.left);
 
 const input = $('[data-input]');
+const panic = $('[data-panic]');
+COUNTED.add('xd_send');
 const list = $('[data-list]');
 let roster = [];
 let search = null; // another language's own search (lib/tongue-finder.mjs)
@@ -319,6 +322,11 @@ function highlight() {
     else input.removeAttribute('aria-activedescendant');
     const them = animals.get(game.rounds[game.picks.length].slug);
     const ready = animal && !blocked(animal) ? animal : null;
+    panic.classList.toggle('btn-gold', Boolean(ready));
+    panic.classList.toggle('btn-danger', !ready);
+    panic.textContent = ready ? say('Send') : say('Panic!');
+    panic.title = ready ? panic.textContent + ' ' + ready.n : say('Send in a random animal');
+    panic.setAttribute('aria-label', ready ? panic.title : panic.textContent);
     setFighter('you', ready, { maybe: Boolean(ready) });
     setSizes(ready, them);
 }
@@ -774,6 +782,7 @@ function prepareFinish() {
             showIntro: () => root.dataset.phase === 'guess' ? start() : screen('intro')
         });
         if (nextNumber) pay.next(nextNumber);
+        finish.arrangeScore($);
         if (roster.length) opponent.load(roster, search, animals);
     });
     return loadingFinish;
@@ -883,10 +892,13 @@ if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
 $('[data-again]').addEventListener('click', () => { if (offerToday()) { sfx.go(); start(); } else extra(); });
 for (const button of root.querySelectorAll('[data-yesterday], [data-yesterday-first]')) button.addEventListener('click', yesterday);
 for (const sheet of root.querySelectorAll('dialog')) sheet.addEventListener('click', (event) => { if (event.target === event.currentTarget || event.target.closest('[data-close]')) event.currentTarget.close(); });
-$('[data-pick]').addEventListener('submit', (event) => {
-    event.preventDefault();
+function chooseActive() {
     if (matches[active]) choose(matches[active].s, list.children[active]);
     else refuse(input);
+}
+$('[data-pick]').addEventListener('submit', (event) => {
+    event.preventDefault();
+    chooseActive();
 });
 input.addEventListener('input', suggest);
 input.addEventListener('keydown', (event) => {
@@ -911,8 +923,13 @@ list.addEventListener('click', (event) => {
     const item = event.target.closest('li');
     if (item) choose(item.dataset.slug, item);
 });
-$('[data-panic]').addEventListener('mousedown', (event) => event.preventDefault());
-$('[data-panic]').addEventListener('click', () => {
+panic.addEventListener('mousedown', (event) => event.preventDefault());
+panic.addEventListener('click', () => {
+    if (root.dataset.phase !== 'pick' || sending) return;
+    if (matches[active] && !blocked(matches[active])) {
+        measure('xd_send');
+        return chooseActive();
+    }
     const open = roster.filter((animal) => !blocked(animal));
     choose(open[Math.floor(Math.random() * open.length)].s);
 });

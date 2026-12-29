@@ -445,7 +445,9 @@ async function showPlace(table) {
         personal.classList.toggle('quick', quick && round);
         // visitor is the first answer and stays null after an inline signup.
         const user = window.ABS_USER || await visitor;
-        if (board !== table || !start.hidden) return;
+        if (board !== table) return;
+        start.querySelector('span').hidden = Boolean(user || window.ABS_UNSURE);
+        if (!start.hidden) return;
         if (window.ABS_UNSURE || (!user && !round)) return fallback();
         personal.classList.remove('empty');
         personal.classList.toggle('quick', !user && quick);

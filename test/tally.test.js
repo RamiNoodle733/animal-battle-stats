@@ -272,6 +272,7 @@ test('home screen views and launches count once per page, next-day attribution s
 test('the day’s own game counts under its name, every other round with “_more”', async () => {
     const { COUNTED, countedAs } = await import('../astro/src/lib/counted.mjs');
     assert.equal(countedAs('puzzle_start', { mode: 'daily' }), 'puzzle_start');
+    assert.equal(countedAs('xd_send'), 'xd_send');
     assert.equal(countedAs('puzzle_finish', { mode: 'league', score: 412 }), 'puzzle_finish');
     assert.equal(countedAs('puzzle_start', { mode: 'practice' }), 'puzzle_more_start');
     assert.equal(countedAs('puzzle_start', { mode: 'team' }), ''); // six orcas, nine wolves
@@ -359,7 +360,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
         });
         const taps = ['week_home_tap', 'week_home_tap', 'week_take', 'week_take', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
         taps.push('home_tap', 'home_tap', 'home_add', 'home_no', 'trial_tap', 'trial_tap');
-        taps.push('remind_tap', 'remind_tap', 'table_take', 'table_take');
+        taps.push('remind_tap', 'remind_tap', 'table_take', 'table_take', 'xd_send', 'xd_send');
         const outcomes = ['on', 'no', 'add', 'off'];
         const events = outcomes.map(step => 'reminder_' + step);
         for (const name of [...names, ...names, ...taps, ...events]) measure(name);

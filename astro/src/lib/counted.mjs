@@ -7,7 +7,6 @@ export const PLACES = ['page', 'home', 'games', 'round', 'tiers'];
 // Rare Spawn and the animals by letter in other languages (lib/rare-abroad.mjs), each under a name of its own: rare_start_de
 export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'];
 const ZOOS = ['potter_park', 'sedgwick_county', 'milwaukee_county', 'brevard', 'hogle', 'akron', 'franklin_park', 'blank_park', 'fort_wayne', 'tulsa'];
-const NFL = 'bills dolphins jaguars broncos bengals colts texans ravens bears cardinals rams eagles panthers seahawks lions falcons'.split(' ');
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
     'call_streak_3', 'call_streak_5', 'call_streak_10',
@@ -20,7 +19,7 @@ export const ONCE = new Set([
 export const COUNTED = new Set([
     // Only the two shared-round pages register their steps in the browser.
     ...(!import.meta.env ? ['own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
-    ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join', ...NFL.map(team => `nfl_${team}`),
+    ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'trial_tap', 'vip_open', 'vip_parent', 'vip_gift',
         ...['month', 'forever', 'friends'].flatMap((plan) => ['vip_tap_' + plan, 'vip_paid_' + plan])

@@ -1,9 +1,10 @@
 // Tells IndexNow search engines (Bing, Yandex, Seznam, Naver; Bing also feeds
 // ChatGPT search and Copilot) which pages changed, so they recrawl quickly.
 //
-// Usage: node scripts/seo/indexnow.mjs [--all] [--dry-run]
+// Usage: node scripts/seo/indexnow.mjs [--all] [--dry-run] [/address …]
 //   default  URLs whose sitemap <lastmod> is within the last 3 days
 //   --all    every URL in the live sitemap (after large redesigns)
+//   /address only these, for pages that moved or went away
 // Reads the deployed sitemap, so run it after a deploy has finished.
 const SITE = 'https://animalbattlestats.com';
 const KEY = 'b2e2551b162d2ae09bacd477ffcda84b';
@@ -14,7 +15,8 @@ const sitemap = await fetch(`${SITE}/sitemap.xml`).then((response) => {
     return response.text();
 });
 const cutoff = Date.now() - 3 * 24 * 60 * 60 * 1000;
-const urls = [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)]
+const named = process.argv.slice(2).filter((arg) => arg.startsWith('/')).map((path) => SITE + path);
+const urls = named.length ? named : [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)]
     .filter(([, , lastmod]) => args.has('--all') || Date.parse(lastmod) >= cutoff)
     .map(([, loc]) => loc);
 

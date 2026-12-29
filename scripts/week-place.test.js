@@ -44,7 +44,7 @@ function account(left = EXTRA.most) {
 function standings(state, xp) {
     const place = state.place;
     const ahead = row(place - 1, 'rhino_szn', xp + 59);
-    const own = row(place, state.user?.username || null, xp, true);
+    const own = { ...row(place, state.user?.username || null, xp, true), ...state.sign };
     const behind = row(place + 1, 'mako', xp - 30);
     const rows = [...(place > 1 ? [ahead] : []), own, ...(state.alone ? [] : [behind])];
     if (place === 1 && state.week?.length >= 3) rows.push(row(3, 'otter', xp - 40));
@@ -325,6 +325,15 @@ for (const failure of ['slow', 'broken', 'missing']) test(failure + ' weekly rep
     assert.deepEqual(state.errors, []);
 });
 
+test('a VIP can read their own name on the gold row', async (t) => {
+    const { page, go } = await visit(t, { user: account(), sign: { vip: true, vipNumber: 1 } });
+    await go();
+    const name = page.locator(ready + ' .is-me .prize-name');
+    await name.waitFor();
+    assert.equal(await name.textContent(), 'You VIP #1');
+    const [plate, line] = await name.evaluate((node) => [node, node.closest('li')].map((one) => getComputedStyle(one).color));
+    assert.notEqual(plate, line, 'the plate is dark inside, so its letters are gold');
+});
 test('before the first week the score has no placeholder', async (t) => {
     const state = await visit(t, { time: FIRST - 3600000, store: { ['abs-extreme-diff-' + (day - 1)]: game } });
     await state.go();

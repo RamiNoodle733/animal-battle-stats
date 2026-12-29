@@ -93,7 +93,8 @@ async function run() {
     assert.ok(moved.passwordChangedAt instanceof Date);
     const expected = { ...before, movedTo: old._id, passwordChangedAt: moved.passwordChangedAt,
         xp: 0, lifetimeXp: 0, level: 1, battlePoints: 0 };
-    for (const field of ['authProviders', 'week', 'previousWeek']) delete expected[field];
+    assert.equal(before.prestige, 0);
+    for (const field of ['authProviders', 'week', 'previousWeek', 'prestige']) delete expected[field];
     assert.deepEqual(moved, expected);
     assert.ok((await User.findOne({ username: source.username }))._id.equals(source._id));
     assert.deepEqual(await Game.findById(record._id).lean(), result);

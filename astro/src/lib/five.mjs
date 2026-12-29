@@ -14,8 +14,8 @@ const release = {
 export const DUEL = (import.meta.env ? import.meta.env.ROBLOX_DUEL : release.open) ? {
     ...release,
     id: 'extreme_diff', file: 'extreme-diff', name: 'Extreme Diff', full: 'Extreme Diff: Animal Battle Stats',
-    place: 120502113093969, universe: 10796523187, picture: 119616256158359, film: false,
-    does: 'Type an animal that beats theirs, but only just.', dare: 'Beat somebody live.', shows: 'A giraffe stands next to a bison on its back, 1 HP left'
+    place: 120502113093969, universe: 10796523187, picture: 137722906216584,
+    does: 'Type an animal that beats theirs, but only just.', dare: 'Beat somebody live.', shows: 'A canary has beaten a scorpion and has 1 HP left'
 } : null;
 const others = [
     { id: 'dig_out', file: 'dig-out', name: 'Dig Out', full: 'Dig Out: Drill Every Floor', place: 115411470750854, universe: 10793539595, picture: 104643529680457,

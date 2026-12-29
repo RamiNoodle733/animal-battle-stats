@@ -152,7 +152,7 @@ test('the built site offers only open games, with the duel first and only on fin
     assert.equal(files.some(name => name.startsWith('extreme-diff')), open);
     for (const file of fs.readdirSync(path.join(dist, '_astro')).filter(file => /^(analytics|OnRoblox).*js$/.test(file))) {
         const js = read('_astro/' + file);
-        if (!open || file.startsWith('analytics')) assert.doesNotMatch(js, /119616256158359|Beat somebody live|extreme-diff-icon|giraffe stands next/);
+        if (!open || file.startsWith('analytics')) assert.doesNotMatch(js, /137722906216584|Beat somebody live|extreme-diff-icon|canary has beaten/);
     }
 });
 

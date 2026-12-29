@@ -56,13 +56,20 @@ test('a fast connection crosses the session clock boundary before the transactio
     assert.equal(wait.mock.callCount(), 1);
 });
 
-test('moving sign-in uses one transaction and a single grant, leaving cards and streaks behind', async t => {
+for (const badges of [false, true]) test(`moving sign-in uses one transaction and a single grant (prestige: ${badges})`, async t => {
     const Claim = require('../lib/models/RewardClaim');
     const mongoose = require('mongoose');
     const session = { withTransaction: work => work(), endSession: async () => {} };
     const user = new User({ username: 'Reef_42', email: 'old@no-email.invalid', password: 'test-only', lifetimeXp: 10, battlePoints: 6 });
     const source = new User({ username: 'Reef_43', email: 'new@no-email.invalid', lifetimeXp: 31, battlePoints: 8,
         authProviders: [{ provider: 'google', providerUserId: '42' }], economy: { extreme: { streak: 2, played: 2 } } });
+    const cap = require('../lib/xpSystem').totalXpForLevel(100);
+    const n = require('../astro/src/lib/week.mjs').weekOf(Date.now());
+    if (badges) {
+        Object.assign(user, { prestige: 1, prestigeFrom: cap, lifetimeXp: cap + 10, xp: 10 });
+        Object.assign(source, { prestige: 2, prestigeFrom: 2 * cap, lifetimeXp: 2 * cap + 31, level: 2, xp: 6,
+            week: { n, xp: 12, at: new Date() } });
+    }
     await source.validate();
     const from = String(source._id);
     const actor = { id: String(user._id), connect: { from, provider: 'google', until: Date.now() + 60000 } };
@@ -90,7 +97,7 @@ test('moving sign-in uses one transaction and a single grant, leaving cards and 
         assert.ok(passwordChangedAt instanceof Date);
         assert.deepEqual(change, {
             $set: { movedTo: user._id, passwordChangedAt, xp: 0, lifetimeXp: 0, level: 1, battlePoints: 0 },
-            $unset: { authProviders: 1, week: 1, previousWeek: 1 }
+            $unset: { prestige: 1, prestigeFrom: 1, prestigeAt: 1, authProviders: 1, week: 1, previousWeek: 1 }
         });
         return { modifiedCount: available ? 1 : 0 };
     });
@@ -108,8 +115,12 @@ test('moving sign-in uses one transaction and a single grant, leaving cards and 
     assert.ok(await connect(actor, 'google', '42', attach));
     assert.equal(update.mock.callCount(), 2);
     assert.equal(save.mock.callCount(), 1);
-    assert.deepEqual(grants.map(row => [row.xpAwarded, row.bpAwarded]), [[31, 8]]);
-    assert.equal(user.lifetimeXp, 41);
+    assert.deepEqual(grants.map(row => [row.xpAwarded, row.bpAwarded]), [[badges ? 2 * cap + 31 : 31, 8]]);
+    assert.equal(user.lifetimeXp, badges ? 3 * cap + 41 : 41);
+    if (badges) {
+        assert.deepEqual([user.level, user.xp, user.prestige, user.prestigeFrom], [2, 16, 3, 3 * cap]);
+        if (n >= 1) assert.equal(user.week.xp, 12);
+    }
     assert.equal(user.battlePoints, 14);
     assert.equal(user.economy?.extreme, undefined);
     assert.equal(source.economy.extreme.streak, 2);

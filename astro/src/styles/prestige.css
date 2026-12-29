@@ -1,0 +1,18 @@
+.prestige {
+    position: fixed; inset: 0; margin: auto; z-index: 210;
+    width: min(92vw, 380px); max-width: none; max-height: none;
+    color: #fff; background: transparent; padding: 0; border: 0; overflow: visible;
+}
+.prestige::backdrop { background: #090805c9; }
+.prestige section {
+    display: grid; justify-items: center; gap: 14px; padding: 22px 16px;
+    max-height: 90vh; overflow: auto; border-radius: 18px; background: #232225;
+    text-align: center; line-height: 1.4;
+}
+.prestige div, .prestige strong { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.prestige p, .prestige h2 { margin: 0; }
+.prestige h2, .prestige strong { font: 900 26px/1.1 var(--font-display); color: var(--gold); }
+.prestige strong { font-size: 21px; }
+.prestige .btn { padding-inline: 16px; }
+.prestige .land .pf-level { width: 108px; height: 120px; font-size: 50px; }
+.prestige .land .is-long { font-size: 38px; }

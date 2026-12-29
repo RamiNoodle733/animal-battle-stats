@@ -30,10 +30,7 @@ function warm(sources) {
     }
 }
 
-function reveal(root, score) {
-    const $ = selector => root.querySelector(selector);
-    const squares = [...$('[data-strip]').children];
-    const total = $('[data-total]');
+export function medalEffects() {
     const animations = new Set();
     function animate(element, frames, duration, easing = 'ease-out', delay = 0) {
         const animation = element.animate(frames, { duration, easing, delay, fill: 'backwards' });
@@ -45,31 +42,6 @@ function reveal(root, score) {
     const shake = (el, p) => animate(el, [0, 1, -1, .6, -.5, .2, 0].map(v =>
         ({ transform: `translate(${v * p}px, ${-v * p * .7}px)` })), 300, 'linear');
 
-    function begin() {
-        root.dataset.prize = 'square';
-        total.textContent = '0';
-        for (const square of squares) square.style.background = '#2a2c32';
-    }
-    function squareAt(index) {
-        const square = squares[index];
-        square.style.removeProperty('background');
-        pop(square, 1.5, 180);
-        total.textContent = Math.round(score * (index + 1) / squares.length);
-        if (square.classList.contains('g-extreme')) {
-            sfx.prizeHit();
-            buzz(18);
-            shake($('.xd-finish'), 3);
-        } else sfx.knock();
-        if (index === squares.length - 1) {
-            pop(total, 1.22, 240);
-            sfx.prizeHit();
-            buzz(22);
-        }
-    }
-    function complete() {
-        for (const square of squares) square.style.removeProperty('background');
-        total.textContent = score;
-    }
     function drop(place, medal) {
         if (place.hidden || !place.firstChild) return;
         // In a table the medal stands near the edge: never so big that the screen cuts it off.
@@ -95,6 +67,39 @@ function reveal(root, score) {
     }
     function cancel() {
         for (const animation of animations) animation.cancel();
+    }
+    return { animate, pop, shake, drop, impact, cancel };
+}
+
+function reveal(root, score) {
+    const $ = selector => root.querySelector(selector);
+    const squares = [...$('[data-strip]').children];
+    const total = $('[data-total]');
+    const { animate, pop, shake, drop, impact, cancel } = medalEffects();
+    function begin() {
+        root.dataset.prize = 'square';
+        total.textContent = '0';
+        for (const square of squares) square.style.background = '#2a2c32';
+    }
+    function squareAt(index) {
+        const square = squares[index];
+        square.style.removeProperty('background');
+        pop(square, 1.5, 180);
+        total.textContent = Math.round(score * (index + 1) / squares.length);
+        if (square.classList.contains('g-extreme')) {
+            sfx.prizeHit();
+            buzz(18);
+            shake($('.xd-finish'), 3);
+        } else sfx.knock();
+        if (index === squares.length - 1) {
+            pop(total, 1.22, 240);
+            sfx.prizeHit();
+            buzz(22);
+        }
+    }
+    function complete() {
+        for (const square of squares) square.style.removeProperty('background');
+        total.textContent = score;
     }
     return { total, animate, pop, shake, begin, squareAt, complete, drop, impact, cancel };
 }

@@ -218,7 +218,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                     <p class="xd-purse"><img src={PRIZE.coin.small} width="34" height="34" alt="" loading="lazy" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
                 </div>
                 <p class="xd-level" data-pay-part="levels" hidden>
-                    <span class="xd-badge" aria-hidden="true"><img src={PRIZE.level.full} width="62" height="62" loading="lazy" alt="" /><b data-level-badge></b></span>
+                    <span class="xd-badge"><b data-level-badge></b></span>
                     <b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
                 <div class="xd-number" data-pay-part="number" hidden></div>
                 <p class="xd-new" data-pay-part="new" hidden></p>
@@ -593,9 +593,9 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-over .week-place, .xd-over [data-ground-win], .xd-over .xd-place ~ * { order: 2; }
     .xd-over .xd-rise i { transition: none; }
     .xd-over .xd-level { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 6px 10px; }
-    .xd-over .xd-badge { grid-row: 1 / 3; display: grid; place-items: center; height: 62px; }
+    .xd-over .xd-badge { grid-row: 1 / 3; display: grid; place-items: center; height: 62px; background: var(--level-large) center / contain no-repeat; }
     .xd-over .xd-badge > * { grid-area: 1 / 1; }
-    .xd-over .xd-badge img { width: 100%; height: 62px; object-fit: contain; }
+    .xd-over .xd-badge.is-long b { font-size: 22px; }
     .xd-over .xd-badge b { font-size: 28px; transform-origin: center; }
     .xd-over .xd-level small { grid-area: 1 / 3; }
     .xd-over .xd-rise { grid-area: 2 / 2 / 3 / 4; }

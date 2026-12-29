@@ -1,3 +1,4 @@
+import { paintBadge } from '../lib/prize.mjs';
 import { guestLevel, levelOf, step } from '../lib/guest-level.mjs';
 import { showLevel } from './levels.js';
 // Getting paid for Extreme Diff: the panel on the score screen (components/ExtremeDiff.astro). A signed-in
@@ -59,8 +60,8 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         };
         return LINES.filter((key) => sum[key]).map((key) => ({ coins: sum[key], label: label[key] }));
     }
-    function label({ level: at, xp, xpToNext }) {
-        $('[data-level-badge]').textContent = at;
+    function label({ level: at, xp, xpToNext, prestige }) {
+        paintBadge($('.xd-badge'), at, prestige, say);
         const top = !Number.isFinite(xpToNext);
         $('[data-pay-level]').textContent = say('Level {n}', { n: at });
         $('[data-pay-left]').textContent = top ? say('Top level') : `${count(xp)} / ${count(xpToNext)} XP`;
@@ -194,7 +195,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
             return user?.economy?.extreme ? arrive(user, true) : note(say('This score is saved to your account.'));
         }
         if (!games.length && !rounds.length) return account.game ? paidAlready(account.game) : note(say('Send in at least 4 animals and the day pays BattlePoints and XP.'));
-        const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
+        const before = { prestige: window.ABS_USER.prestige, level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         note(say('Saving your score…'));
         panel.dataset.pay = 'saving';
         const { reward, status } = await send(games, rounds);

@@ -1,3 +1,4 @@
+import { paintBadge } from '../lib/prize.mjs';
 // A player's profile (pages/profile.astro). /profile is your own, with Settings (profile-settings.js) and
 // titles to wear. /profile/<username> is anyone's, drawn from public data.
 import { LABELS, MAX_SCORE, rankOf } from '../lib/extreme-diff.mjs';
@@ -34,7 +35,7 @@ function paintWho() {
     // Your own title and frame come with the economy; everyone else's are public fields.
     const { title, frame, place } = own ? player.economy : player;
     const animal = animals.get(String(player.profileAnimal || '').toLowerCase());
-    drawStage(root, { name, title, frame, animal, place, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
+    drawStage(root, { name, title, frame, animal, place, level: player.level || 1, prestige: player.prestige, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
     if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
         if (player.vip) {
             $('[data-p-name]').classList.add('prize-name');
@@ -47,14 +48,34 @@ function paintWho() {
     drawXp($('[data-p-xpbar]'), $('[data-p-xptext]'), Number(player.xpProgress ?? player.xp) || 0, Number(player.xpNeeded || player.xpToNext) || 0);
     $('[data-ground-next]').textContent = goal(player);
     if (own) paintPlaces(place);
+    const next = own && player.nextPrestige;
+    $('[data-p-prestige]').hidden = !next;
+    if (next) paintBadge($('[data-p-prestige] .pf-level'), next.level, next.prestige);
     const joined = player.createdAt ? `joined ${new Date(player.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : '';
     const staff = { admin: 'ABS admin', moderator: 'ABS moderator' }[player.role];
-    const about = [player.hidden || player.username === name ? '' : `@${player.username}`, staff, player.prestige ? `prestige ${player.prestige}` : '', joined].filter(Boolean).join(', ');
+    const about = [player.hidden || player.username === name ? '' : `@${player.username}`, staff, player.prestige ? `Prestige ${player.prestige}` : '', joined].filter(Boolean).join(', ');
     $('[data-p-meta]').textContent = (about[0]?.toUpperCase() ?? '') + about.slice(1);
     $('[data-p-rbx]').hidden = !player.robloxLinked;
     $('[data-p-number]').hidden = !player.number;
     if (player.number) $('[data-p-number]').innerHTML = tagHtml(player.number);
 }
+
+$('[data-p-prestige-btn]').onclick = async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+        const { openPrestige } = await import('./prestige.js');
+        await openPrestige(player, data => {
+            Object.assign(player, data, { coins: data.battlePoints, xpProgress: data.xp, xpNeeded: data.xpToNext, nextPrestige: data.nextPrestige });
+            paintWho();
+            settings?.update(player);
+        });
+    } catch {
+        toast('Couldn’t open prestige. Try again.');
+    } finally {
+        button.disabled = false;
+    }
+};
 
 function paintPlaces(place) {
     const strip = $('[data-places]');
@@ -62,7 +83,7 @@ function paintPlaces(place) {
     if (strip.dataset.level !== String(player.level)) {
         strip.dataset.level = player.level;
         strip.innerHTML = grounds.map(item => {
-            const locked = item.level > player.level;
+            const locked = !player.prestige && item.level > player.level;
             return `<button type="button" data-place="${item.slug}" ${locked ? 'disabled' : ''} style="background-image:linear-gradient(#0002,#000b),url('${photo(item.slug)}')">
                 ${item.name}${locked ? `<small>Level ${item.level}</small>` : ''}</button>`;
         }).join('');
@@ -299,7 +320,7 @@ $('[data-p-show]').addEventListener('click', (event) => {
 
 async function openSettings(tab, { push = false } = {}) {
     const { makeSettings } = await import('./profile-settings.js');
-    settings ||= makeSettings({ root, player, reload: loadOwn, onChange(fields) {
+    settings ||= makeSettings({ root, player, onChange(fields) {
         player = { ...player, ...fields };
         Object.assign(window.ABS_USER, { displayName: player.displayName, profileAnimal: player.profileAnimal });
         paint();

@@ -88,7 +88,7 @@ const {
     addressTag, verifyUnsubscribeToken
 } = require('../lib/email');
 const { 
-    grantProgress, progressOf, totalXpForLevel,
+    progressOf, totalXpForLevel,
     processPrestige,
     buildProgressionPayload 
 } = require('../lib/xpSystem');
@@ -2822,34 +2822,37 @@ async function handlePrestige(req, res) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
 
-    // Check eligibility
-    if (!buildProgressionPayload(dbUser).isPrestigeReady) return res.status(400).json({ success: false, error: 'Prestige is not ready.' });
-    const lifted = grantProgress(dbUser, 0);
-    const prestigeResult = processPrestige(lifted.level, dbUser.prestige || 0, lifted.xp);
-    if (!prestigeResult.success) {
-        return res.status(400).json({ success: false, error: prestigeResult.error });
+    const next = processPrestige(dbUser);
+    if (!next) return res.status(400).json({ success: false, error: 'Prestige is not ready.' });
+    // Two tabs can show the same badge even when several full climbs are banked.
+    if (req.body?.expectedPrestige != null && req.body.expectedPrestige !== next.prestige) {
+        return res.status(409).json({ success: false, error: 'Prestige state changed. Refresh your profile and try again.' });
     }
+    const coins = next.bonus + next.levelCoins;
 
     // Apply prestige only if the exact eligibility state we inspected is still
     // current. Concurrent requests can otherwise each award the prestige BP.
-    // An older account may not have these two fields at all, and to the database a missing number isn't zero.
+    // A missing counter matches zero. A missing climb start is distinct from zero.
     const same = (value) => value || { $in: [0, null] };
     const updatedUser = await User.findOneAndUpdate(
         {
             _id: user.id,
             level: dbUser.level,
             prestige: same(dbUser.prestige),
-            xp: same(dbUser.xp)
+            xp: same(dbUser.xp),
+            lifetimeXp: same(dbUser.lifetimeXp),
+            prestigeFrom: dbUser.prestigeFrom ?? null
         },
         {
             $set: {
-                level: prestigeResult.newLevel,
-                xp: prestigeResult.newXp,
+                level: next.level,
+                xp: next.xp,
                 prestigeAt: (dbUser.lifetimeXp || 0) + totalXpForLevel(100),
-                prestige: prestigeResult.newPrestige
+                prestigeFrom: next.prestigeFrom,
+                prestige: next.prestige
             },
             $inc: {
-                battlePoints: prestigeResult.prestigeReward.bp + lifted.totalBpEarned
+                battlePoints: coins
             }
         },
         { returnDocument: 'after' }
@@ -2870,7 +2873,8 @@ async function handlePrestige(req, res) {
     return res.status(200).json({
         success: true,
         data: buildProgressionPayload(updatedUser),
-        message: `Prestige ${updatedUser.prestige}. You earned ${prestigeResult.prestigeReward.bp + lifted.totalBpEarned} BP.`
+        coins,
+        message: `Prestige ${updatedUser.prestige}. You earned ${coins} BP.`
     });
 }
 
@@ -2910,7 +2914,7 @@ async function handleGetPublicProfile(req, res) {
                 hidden,
                 profileAnimal: user.profileAnimal || null,
                 level,
-                prestige: user.prestige || 0,
+                ...(user.prestige > 0 && { prestige: user.prestige }),
                 xp: xpProgress,
                 xpToNext: xpNeeded,
                 xpProgress,

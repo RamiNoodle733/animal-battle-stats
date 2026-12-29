@@ -34,10 +34,10 @@ export function makeLionPay(root) {
         part('say');
         $('[data-pay-part="say"]').innerHTML = html;
     }
-    function level({ level: at, xp, xpToNext }, reward) {
-        showLevel(root, { level: at, xp }, reward);
+    function level({ level: at, xp, xpToNext, prestige }, reward) {
+        showLevel(root, { level: at, xp, prestige }, reward);
         const top = !Number.isFinite(xpToNext);
-        $('[data-pay-level]').textContent = `Level ${at}`;
+        if (!prestige) $('[data-pay-level]').textContent = `Level ${at}`;
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
         $('[data-pay-left]').textContent = top ? 'Top level' : `${count(xp)} / ${count(xpToNext)} XP`;
     }
@@ -59,7 +59,7 @@ export function makeLionPay(root) {
         const tokens = waiting();
         if (sending || !tokens.length) return;
         sending = true;
-        const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
+        const before = { prestige: window.ABS_USER.prestige, level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         if (open) note('Saving it to your account…');
         const result = await authApi('lion', { method: 'POST', body: { games: tokens } });
         sending = false;

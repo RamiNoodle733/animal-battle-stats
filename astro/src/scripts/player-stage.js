@@ -1,3 +1,4 @@
+import { paintBadge } from '../lib/prize.mjs';
 // Draws a player into components/PlayerStage.astro: their profile and the shop show the same card.
 import { scene } from './ground.js';
 import { artVars, escapeHtml as esc } from './site.js';
@@ -16,7 +17,7 @@ function fitName(node, name) {
 }
 
 // animal: a row of the animal index. nobody: what stands in the arena without one.
-export function drawStage(root, { name, title, frame, animal, place, level = 1, nobody = '' }) {
+export function drawStage(root, { name, title, frame, animal, place, level = 1, prestige, nobody = '' }) {
     const $ = (selector) => root.querySelector(selector);
     const line = $('[data-p-name]');
     line.textContent = name;
@@ -28,8 +29,7 @@ export function drawStage(root, { name, title, frame, animal, place, level = 1, 
     $('[data-p-stage]').dataset.arena = animal?.g === 'sea' ? 'water' : 'land';
     scene($('.pf-land'), animal?.g === 'sea' ? null : place);
     $('[data-p-animal]').innerHTML = animal ? `<img class="animal-art" src="${animal.m}" alt="${esc(animal.n)}" style="${artVars(animal)}" decoding="async" />` : nobody;
-    $('[data-p-level]').textContent = level;
-    $('[data-p-level]').classList.toggle('is-long', level > 99);
+    paintBadge($('[data-p-level]'), level, prestige);
 }
 
 // The bar under a level, and the numbers beside it.

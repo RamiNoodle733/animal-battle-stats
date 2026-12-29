@@ -113,7 +113,7 @@ test('both tables page across ties, with only public fields and moderated names'
     const users = table(t);
     const indexes = User.schema.indexes().map(([keys]) => keys);
     assert.ok(indexes.some(keys => JSON.stringify(keys) === JSON.stringify({ 'week.n': 1, 'week.xp': -1, 'week.at': 1, _id: 1 })));
-    assert.ok(indexes.some(keys => JSON.stringify(keys) === JSON.stringify({ lifetimeXp: -1, level: -1, _id: 1 })));
+    assert.ok(indexes.some(keys => JSON.stringify(keys) === JSON.stringify({ lifetimeXp: -1, _id: 1 })));
     const first = await board('week', { limit: '2' });
     const rest = await board('week', { offset: '2' });
     assert.equal(first.nextOffset, 2);
@@ -127,7 +127,7 @@ test('both tables page across ties, with only public fields and moderated names'
     const all = await board();
     assert.deepEqual(all, await board('all'));
     assert.equal(all.board, 'all');
-    assert.deepEqual(all.data.slice(0, 2).map(r => r.username), ['Display_1', 'Display_0']);
+    assert.deepEqual(all.data.slice(0, 2).map(r => r.username), ['Display_0', 'Display_1']);
     for (const row of all.data) {
         assert.equal(row.lifetimeXp, row.rankedXp);
         for (const key of ['xp', 'xpForNextLevel', 'xpProgress', 'joinedAt']) assert.ok(key in row);
@@ -262,4 +262,24 @@ test('public profile, presence, chat, feed, comments and league keep balances pr
 test('the shared clock ships in the standalone server bundle', () => {
     const source = fs.readFileSync(require.resolve('../scripts/render/package-render.js'), 'utf8');
     assert.match(source, /const RUNTIME_FILES = \[[^\]]*'astro\/src\/lib\/week\.mjs'/);
+});
+
+test('prestige preserves both ranks and shows the same climb in the nearby rows', async t => {
+    const users = table(t);
+    const user = users.find(row => row._id === id(0));
+    const cap = require('../lib/xpSystem').totalXpForLevel(100);
+    user.lifetimeXp = cap + 3973;
+    users.find(row => row._id === id(1)).lifetimeXp = user.lifetimeXp;
+    const before = await board('all');
+    Object.assign(user, { prestige: 1, prestigeFrom: cap, level: 52, xp: 38 });
+    const all = await board('all');
+    const weekly = await board('week');
+    const near = await place(undefined, session(1));
+    assert.equal(before.data[0].username, all.data[0].username);
+    for (const row of [all.data[0], weekly.data[0], (await place(undefined, session(0))).rows[0]]) {
+        assert.deepEqual([row.level, row.prestige], [52, 1]);
+    }
+    assert.equal(near.place, 4);
+    assert.equal(weekly.data[0].rankedXp, 100);
+    assert.equal(all.data[0].rankedXp, user.lifetimeXp);
 });

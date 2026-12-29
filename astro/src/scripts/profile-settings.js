@@ -19,8 +19,8 @@ const SYNC_ERRORS = {
     unavailable: 'Roblox didn’t answer just now.'
 };
 
-// player: the owner, as the server sent them. onChange(fields): something about them changed. reload(): ask the server again.
-export function makeSettings({ root, player, onChange, reload }) {
+// player: the owner, as the server sent them. onChange(fields): something about them changed.
+export function makeSettings({ root, player, onChange }) {
     const view = root.querySelector('[data-p-settings-view]');
     const $ = (selector) => view.querySelector(selector);
     const $$ = (selector) => [...view.querySelectorAll(selector)];
@@ -350,7 +350,6 @@ export function makeSettings({ root, player, onChange, reload }) {
         $('[data-current-password]').hidden = me.hasPassword === false;
         $('[data-password-state]').textContent = me.hasPassword === false ? 'Not set yet' : 'Set';
         $('[data-password-title]').textContent = me.hasPassword === false ? 'Set' : 'Change';
-        $('[data-p-prestige-row]').hidden = !me.isPrestigeReady;
     }
     for (const box of $$('[data-n]')) {
         box.addEventListener('change', async () => {
@@ -392,15 +391,6 @@ export function makeSettings({ root, player, onChange, reload }) {
         change(result.body.data.user);
     });
     $('[data-password-form] button').disabled = false;
-    $('[data-p-prestige-btn]').addEventListener('click', async () => {
-        if (!confirm('Keep your level and claim a prestige star plus BattlePoints. Continue?')) return;
-        const result = await post('prestige');
-        if (!worked(result, 'Prestige failed.')) return;
-        sfx.win();
-        toast(result.body.message || 'Prestiged!');
-        reload();
-    });
-
     /* ---------------------------------------------------------------- leaving */
 
     const forget = (...keys) => { try { for (const key of keys) localStorage.removeItem(key); } catch { /* private mode */ } };

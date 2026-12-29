@@ -1,5 +1,5 @@
 import { blocked } from './check-field.js';
-import { medal } from '../lib/prize.mjs';
+import { badgeAttrs, medal } from '../lib/prize.mjs';
 import { rankedName } from './player-link.js';
 import { person } from './person.js';
 // The leagues somebody is in (lib/leagues.js, lib/league.mjs), on Extreme Diff's start and score screens: one table for a
@@ -105,7 +105,12 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
 
     /* ---------------------------------------------------------------- the rows */
 
-    const face = row => person(row.person, 'rival', animalOf(row.animal)?.i || row.face || '');
+    function face(row) {
+        const portrait = person(row.person, 'rival', animalOf(row.animal)?.i || row.face || '');
+        if (!row.person?.prestige) return portrait;
+        const { level, prestige } = row.person;
+        return `<span class="xl-player">${portrait}<span class="lvl" ${badgeAttrs(level, prestige, say)}>${Number(level)}</span></span>`;
+    }
     const strip = (looks) => `<i class="rv-strip" aria-hidden="true">${looks.map((look) => `<i class="${look}"></i>`).join('')}</i>`;
     const about = (row, which) => (which === 'today' ? (row.today ? strip(game.looks(row.today.grades)) : '')
         : which === 'week' ? strip(Array.from({ length: 7 }, (_, day) => (row.on & (1 << day) ? 'g-extreme' : 'xl-off')))

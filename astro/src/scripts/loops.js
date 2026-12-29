@@ -16,6 +16,7 @@ export function takeTurns(boxes) {
     let timer = 0;
 
     async function make(box) {
+        const file = import.meta.env.ROBLOX_DUEL && box.dataset.film;
         const video = document.createElement('video');
         video.muted = true;
         for (const [name, value] of Object.entries({ muted: '', playsinline: '', disablepictureinpicture: '', disableremoteplayback: '', 'aria-hidden': 'true', tabindex: '-1' })) video.setAttribute(name, value);
@@ -23,6 +24,7 @@ export function takeTurns(boxes) {
         video.addEventListener('ended', () => { if (now === box) next(); });
         const answer = await fetch(box.dataset.film);
         if (!answer.ok) throw new Error(`film ${answer.status}`);
+        if (file && box.dataset.film !== file) return null;
         video.src = URL.createObjectURL(await answer.blob());
         box.append(video);
         return video;
@@ -34,7 +36,7 @@ export function takeTurns(boxes) {
         now = null;
     }
     function start(box, still = STILL) {
-        if (now === box || broken.has(box) || document.hidden || calm()) return;
+        if ((import.meta.env.ROBLOX_DUEL && !box.dataset.film) || now === box || broken.has(box) || document.hidden || calm()) return;
         rest();
         now = box;
         if (!films.has(box)) {

@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import { DUEL, ROBLOX_IDS } from './astro/src/lib/five.mjs';
 
 const vip = { name: 'abs-vip', hooks: {
     'astro:config:setup': ({ injectRoute }) => {
@@ -8,6 +9,16 @@ const vip = { name: 'abs-vip', hooks: {
 
 export default defineConfig({
     integrations: [vip],
+    // Only the IDs belong in the site-wide counter. Keep the pictures and copy on game pages.
+    vite: {
+        define: { 'import.meta.env.ROBLOX_DUEL': Boolean(DUEL) },
+        plugins: [{
+            name: 'roblox-ids',
+            load(id) {
+                if (id.endsWith('/lib/five.mjs?ids')) return `export const ROBLOX_IDS = ${JSON.stringify(ROBLOX_IDS)};`;
+            }
+        }]
+    },
     site: 'https://animalbattlestats.com',
     srcDir: './astro/src',
     publicDir: './astro/public',

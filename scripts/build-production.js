@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { DUEL } = require('../astro/src/lib/five.mjs');
 const { GAMES, earlyModules } = require('./performance/early-modules');
 
 const repoRoot = path.resolve(__dirname, '..');
@@ -66,7 +67,9 @@ function walk(directory, visit) {
 function copyTree(sourceRoot, destinationPrefix, allowed = null) {
     walk(sourceRoot, (file) => {
         if (allowed && !allowed.has(path.extname(file).toLowerCase())) return;
-        copyFile(file, path.join(destinationPrefix, path.relative(sourceRoot, file)));
+        const destination = path.join(destinationPrefix, path.relative(sourceRoot, file));
+        if (!DUEL && destination.split(path.sep).join('/').startsWith('images/roblox-games/1/extreme-diff')) return;
+        copyFile(file, destination);
     });
 }
 

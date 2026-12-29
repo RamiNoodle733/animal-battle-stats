@@ -1,21 +1,26 @@
 ---
-// Under a finished round: one of our five Roblox games, another one every time (scripts/on-roblox.js). It stands below everything the round
+// Under a finished round: one of our Roblox games, another one every time (scripts/on-roblox.js). It stands below everything the round
 // itself offers and covers nothing. English only, like the games. done: this was the day's own round.
 import RobloxMark from './RobloxMark.astro';
 import Film from './Film.astro';
-import { FIVE, playUrl } from '../lib/five.mjs';
+import { DUEL, ROBLOX_GAMES, playUrl } from '../lib/five.mjs';
 import { firstPicture } from '../lib/first-pictures.js';
 
-const { done = false } = Astro.props;
+const { done = false, extreme = false } = Astro.props;
+const fixed = extreme && DUEL;
+const games = fixed ? [DUEL] : ROBLOX_GAMES;
 ---
-<section class="orx" data-on-roblox data-pictures={JSON.stringify(FIVE.map(firstPicture))} aria-label="One of our Roblox games" hidden>
-    <a href={playUrl(FIVE[0])} target="_blank" rel="noopener" data-roblox-place="round" data-roblox-game={FIVE[0].id}>
-        <b data-on-roblox-says>{done ? 'Done for today?' : 'Enough animals?'} <span></span></b>
-        <Film game={FIVE[0]} sizes="430px" />
+<section class="orx" data-on-roblox data-fixed={fixed ? '' : undefined} data-pictures={JSON.stringify(games.map(firstPicture))} aria-label="One of our Roblox games" hidden>
+    <a href={playUrl(games[0])} target="_blank" rel="noopener" data-roblox-place="round" data-roblox-game={games[0].id}>
+        <b data-on-roblox-says>{fixed ? 'Now beat somebody live.' : <Fragment>{done ? 'Done for today?' : 'Enough animals?'}{' '}<span></span></Fragment>}</b>
+        <Film game={games[0]} sizes="430px" />
         <span class="btn btn-play"><RobloxMark size={22} /><span>Play free on Roblox</span></span>
     </a>
     <small data-on-roblox-note></small>
-</section>
+</section>{fixed && <style is:inline>
+    .xd-result.today-open .orx[data-fixed]:lang(en):not([hidden]) { display: block; }
+    .own [data-finish][hidden] ~ .orx[data-fixed] { display: none; }
+</style>}
 
 <script>
     import '../scripts/on-roblox.js';

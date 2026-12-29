@@ -12,7 +12,7 @@ import { TONGUES } from '../lib/tongue.mjs';
 import { SITE, SOCIAL } from '../lib/site.js';
 import { cardFiles, matchupPreview } from '../lib/card.js';
 import { GAMES, STATUS_LABEL } from '../lib/games.js';
-import { AGES, FIVE, playUrl } from '../lib/five.mjs';
+import { AGES, heading, ROBLOX_GAMES, playUrl } from '../lib/five.mjs';
 import photos from '../../../data/zoom.json';
 import award from '../../../data/most-mid.json';
 import { brackets } from '../../../data/animal-brackets.json';
@@ -86,7 +86,7 @@ export function GET() {
     lines.push(`- [Vote](${SITE.url}/vote): fans vote who would win each matchup and whether each animal is underrated or overrated at its rank; the fan rankings sit beside the stats on every animal page`);
     lines.push(`- [Class kit for teachers](${SITE.url}/teachers): a free 45-minute lesson for grades 3 to 5 to print: seven animal matchups, evidence, answers and slides`);
     lines.push(`- [How ratings work](${SITE.url}/about): methodology, sources, FAQ`);
-    lines.push(`- [Five free Roblox games](${SITE.url}/roblox-games): by A2-OZOLL, who also make this site, on Roblox for players ${AGES} and older for now`, ...FIVE.map((game) => `  - [${game.full}](${playUrl(game)}): ${game.does}`));
+    lines.push(`- [${heading}](${SITE.url}/roblox-games): by A2-OZOLL, who also make this site, on Roblox for players ${AGES} and older for now`, ...ROBLOX_GAMES.map((game) => `  - [${game.full}](${playUrl(game)}): ${game.does}`));
     lines.push(`- [Animal games on Roblox](${SITE.url}/games): games built on these animals and their stats`, ...GAMES.map((game) => `  - [${game.name}](${game.url}): ${game.tagline} ${STATUS_LABEL[game.status]}.`));
     lines.push(`- [Social media & community](${SITE.url}/social): official Animal Battle Stats accounts, game updates and animal matchups`);
     lines.push('');

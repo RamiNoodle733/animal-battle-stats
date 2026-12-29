@@ -100,7 +100,13 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     lion_start, lion_finish, lion_open       Don't Wake the Lion: phones that began and ended a game, parties opened
     party_start, party_people, party_new …   counted by the parties themselves (docs/party.md)
     roblox_top, roblox_menu, roblox_home     ways to /roblox-games: the top bar, the menu, the home page's tile
-    roblox_page_filthy …                     taps that open one of our five Roblox games, by place (page, home, games, round, tiers) and game
+    roblox_page_filthy …                     taps that open one of our open Roblox games, by place (page, home, games, round, tiers) and game
+    roblox_page_extreme_diff                 Extreme Diff on /roblox-games, only when open
+    roblox_home_extreme_diff                 the home row
+    roblox_games_extreme_diff                the /games row
+    roblox_tiers_extreme_diff                a Roblox animal tier list
+    roblox_round_extreme_diff                under a finished round
+    roblox_seen_extreme_diff                 its card came into view under a finished round
     roblox_seen_filthy …                     the card under a finished round was on somebody's screen
     roblox_animals                           taps that open one of the two older animal games
 

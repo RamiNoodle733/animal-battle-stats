@@ -1,18 +1,18 @@
 ---
-// Our five games on Roblox, each with a picture that moves, one sentence and the button to its page there. The two older animal games stand
+// Our games on Roblox, each with a picture, one sentence and the button to its page there. The two older animal games stand
 // small at the bottom. docs/roblox-games.md
 import Base from '../layouts/Base.astro';
-import RobloxFive from '../components/RobloxFive.astro';
+import RobloxGames from '../components/RobloxFive.astro';
 import RobloxMark from '../components/RobloxMark.astro';
-import { AGES, FIVE, LOGO, SHARE, playUrl } from '../lib/five.mjs';
+import { AGES, DUEL, heading, ROBLOX_GAMES, LOGO, SHARE, playUrl } from '../lib/five.mjs';
 import { firstPicture } from '../lib/first-pictures.js';
 import { GAMES } from '../lib/games.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
 
-const title = fitTitle('Five Free Roblox Games: Dig Out, Big Swing & More');
-const description = fitDescription(['Drill through a building, launch a fridge, wash a space station, swing a house or fight in bubbles.', 'Five free Roblox games by A2-OZOLL.']);
-const imageAlt = 'Five Roblox games: a drill in a bathtub, a fridge in a cannon, a space station half clean, a house on a chain, a toaster firing toast';
+const title = fitTitle(DUEL ? 'Free Roblox Games: Extreme Diff, Dig Out & More' : 'Five Free Roblox Games: Dig Out, Big Swing & More');
+const description = fitDescription(DUEL ? ['Play Extreme Diff live on Roblox. Type an animal that beats theirs, but only just.', 'Try Dig Out, Big Swing and more free games by A2-OZOLL.'] : ['Drill through a building, launch a fridge, wash a space station, swing a house or fight in bubbles.', 'Five free Roblox games by A2-OZOLL.']);
+const imageAlt = (DUEL ? 'Roblox games' : 'Five Roblox games') + ': a drill in a bathtub, a fridge in a cannon, a space station half clean, a house on a chain, a toaster firing toast';
 const maker = { '@type': 'Organization', name: 'A2-OZOLL', logo: absoluteUrl(LOGO) };
 const jsonLd = [
     {
@@ -25,7 +25,7 @@ const jsonLd = [
         primaryImageOfPage: { '@type': 'ImageObject', url: absoluteUrl(SHARE), width: 1200, height: 630, caption: imageAlt },
         mainEntity: {
             '@type': 'ItemList',
-            itemListElement: FIVE.map((game, index) => ({
+            itemListElement: ROBLOX_GAMES.map((game, index) => ({
                 '@type': 'ListItem',
                 position: index + 1,
                 item: {
@@ -50,10 +50,10 @@ const jsonLd = [
 <Base title={title} description={description} path="/roblox-games" image={SHARE} imageAlt={imageAlt} jsonLd={jsonLd} active="games" biome="savanna" seed={13}>
     <div class="rg">
         <header class="rg-head">
-            <h1 class="screen-title">Five free Roblox games</h1>
+            <h1 class="screen-title">{heading}</h1>
             <p><img src={LOGO} width="128" height="128" alt="" /><span>by A2-OZOLL, who also make this site</span></p>
         </header>
-        <RobloxFive place="page" look="big" sizes="(max-width: 760px) 100vw, 50vw" />
+        <RobloxGames place="page" look="big" sizes={DUEL ? '(max-width: 760px) 100vw, 33vw' : '(max-width: 760px) 100vw, 50vw'} />
         <section class="rg-old" aria-labelledby="rg-old">
             <h2 id="rg-old">Two more, with real animals</h2>
             <ul>

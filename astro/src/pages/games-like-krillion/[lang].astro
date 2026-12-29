@@ -22,6 +22,7 @@ import { FIGHT, LIKE, LIST, pathFor, playFor, roomFor } from '../../lib/like-kri
 import { TONGUES_OF_RARE, nameOf as languageName, rareIn } from '../../lib/rare-tongues.js';
 import { ABROAD, pathOf } from '../../lib/fights-abroad.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
+import RobloxDuelLink from '../../components/RobloxDuelLink.astro';
 
 export const getStaticPaths = () => Object.keys(LIKE).map((code) => ({ params: { lang: pathFor(code).split('/').pop() }, props: { code } }));
 const { code } = Astro.props;
@@ -118,7 +119,7 @@ const jsonLd = [
         <section>
             <h2>{said.friends[0]}</h2>
             <p>{said.friends[1]}</p>
-            <a class="btn btn-lg" href={roomFor(code)}>{said.friends[2]}</a>
+            <a class="btn btn-lg" href={roomFor(code)}>{said.friends[2]}</a><RobloxDuelLink />
         </section>
         <section>
             <h2>{said.different[0]}</h2>

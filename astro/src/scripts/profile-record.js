@@ -10,6 +10,8 @@ import { measure } from './analytics.js';
 const format = new Intl.NumberFormat('en-US');
 const count = n => `<span data-count="${Number(n)}">${format.format(n)}</span>`;
 const tile = (n, label) => `<div><b>${count(n)}</b>${label}</div>`;
+const roundsLabel = n => n === 1 ? 'Round' : 'Rounds';
+const streakTile = n => tile(n, n === 1 ? 'Day in a row' : 'Days in a row');
 
 function weekLine(week) {
     if (!week?.extreme) return '';
@@ -43,7 +45,7 @@ function otherHtml(game, s, animals, guest) {
         number(s.best, 'Best streak');
         number(s.streak, 'Streak now');
     } else if (game === 'common') number(s.boards, 'Boards');
-    else if (s.rounds) number(s.rounds, label[game] || 'Rounds');
+    else if (s.rounds) number(s.rounds, label[game] || roundsLabel(s.rounds));
     if (game === 'ton') {
         number(s.best, 'Best wins in a run');
         number(s.pounds, 'Pounds sent in');
@@ -111,7 +113,7 @@ function recordHtml(stats, animals, streak, yours, guest, roster) {
         <div class="pr-gold"><b>${count(grades.extreme)}</b><div>extreme diff${grades.extreme === 1 ? '' : 's'}
             ${line ? `<p>${line}</p>` : ''}</div></div>
         ${guest ? keepHtml : ''}
-        <div class="pr-tiles">${tile(rounds, 'Rounds')}${tile(top.score, 'Best round')}${tile(streak, 'Days in a row')}</div>
+        <div class="pr-tiles">${tile(rounds, roundsLabel(rounds))}${tile(top.score, 'Best round')}${streakTile(streak)}</div>
         ${older}
         <div><h2>${yours ? 'How your fights ended' : 'How the fights ended'}</h2><ol class="pr-bars">${bars}</ol></div>
         ${winner && foe ? `<div><h2>${yours ? `Your ${nearest}` : `C${nearest.slice(1)}`}</h2>
@@ -149,7 +151,7 @@ export function showRecord(box, stats, animals, streak, yours, guest = false, ga
         else while (bar.nextSibling) bar.nextSibling.remove();
         box.insertAdjacentHTML('beforeend', game && game !== 'extreme' ? otherHtml(game, games[game], animals, guest)
             : stats.rounds ? recordHtml(stats, animals, streak, yours, guest, Number(box.dataset.roster))
-                : (streak ? '<div class="pr-tiles">' + tile(streak, 'Days in a row') + '</div>' : '') + '<p>Your stats start with your first round.</p>');
+                : (streak ? '<div class="pr-tiles">' + streakTile(streak) + '</div>' : '') + '<p>Your stats start with your first round.</p>');
         bindKeep(box);
     }
     for (const game of order) {

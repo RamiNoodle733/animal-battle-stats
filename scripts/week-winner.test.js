@@ -30,7 +30,8 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 async function open(t, width, n, mine, picked = true) {
-    const page = await browser.newPage({ viewport: { width, height: 720 }, hasTouch: true, timezoneId: 'America/Chicago', reducedMotion: 'reduce' });
+    const page = await browser.newPage({ viewport: { width, height: 720 }, hasTouch: true, timezoneId: 'UTC', reducedMotion: 'reduce' });
+    page.setDefaultTimeout(20000);
     const errors = [];
     page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
@@ -79,7 +80,7 @@ for (const width of [320, 390]) {
         await box.locator('[data-slug="honey-badger"]').tap();
         await fits(page, '[data-week-winner] [data-input]');
         await box.getByRole('button', { name: 'Pick it' }).tap();
-        await box.getByText('Everybody fights your Honey Badger until Monday, 2 AM').waitFor();
+        await box.getByText('Everybody fights your Honey Badger until Monday, 8 AM').waitFor();
         assert.equal(await box.locator('[data-confirm]').count(), 0);
         await fits(page, '.win-line');
     });

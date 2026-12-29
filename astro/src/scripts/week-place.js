@@ -177,6 +177,7 @@ export function makeWeek(root, signedIn) {
             if (!place) return hide();
             clearTimeout(timer);
             render(place, user);
+            return place;
         } catch {
             if (!signal.aborted) hide();
         }

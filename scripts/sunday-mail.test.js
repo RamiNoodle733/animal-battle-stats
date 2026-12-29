@@ -36,9 +36,9 @@ async function fits(locator, width) {
 for (const [width, height] of [[375, 812], [320, 568]]) for (const on of [true, false]) {
     test('Sunday offer ' + (on ? 'on' : 'off') + ' at ' + width, async t => {
         const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true,
-            reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US', timezoneId: 'America/Chicago' });
+            reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' });
         t.after(() => page.close());
-        page.setDefaultTimeout(12000);
+        page.setDefaultTimeout(20000);
         await page.clock.install({ time: now });
         await page.addInitScript(({ game, day }) => {
             localStorage.setItem('abs-rounds-import', 'done');

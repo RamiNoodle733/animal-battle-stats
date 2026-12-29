@@ -1,9 +1,9 @@
 'use strict';
 
-// The card under a finished round (components/OnRoblox.astro), looked at by the tests of all five games.
+// The card under a finished round (components/OnRoblox.astro), looked at by the tests of games.
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { AGES, FIVE, playUrl } = require('../astro/src/lib/five.mjs');
+const { AGES, DUEL, ROBLOX_GAMES, playUrl } = require('../astro/src/lib/five.mjs');
 
 module.exports = async function cardUnder(page, words, called) {
     const card = page.locator('[data-on-roblox]');
@@ -11,11 +11,14 @@ module.exports = async function cardUnder(page, words, called) {
     assert.equal(await card.isVisible(), true, 'a finished round shows it');
     const link = card.locator('a');
     const id = await link.getAttribute('data-roblox-game');
-    const shown = FIVE.find((each) => each.id === id);
+    const shown = ROBLOX_GAMES.find((each) => each.id === id);
     assert.ok(shown, id);
     assert.equal(await link.getAttribute('href'), playUrl(shown));
     assert.equal(await link.getAttribute('data-roblox-place'), 'round');
-    assert.equal(await card.locator('[data-on-roblox-says]').textContent(), `${words} ${shown.dare}`);
+    const fixed = DUEL && await card.evaluate(node => Boolean(node.closest('[data-extreme], [data-own]')));
+    if (fixed) assert.equal(id, DUEL.id);
+    assert.equal(await card.locator('[data-on-roblox-says]').textContent(), fixed ? 'Now beat somebody live.' : `${words} ${shown.dare}`);
+    if (shown.film === false) assert.equal(await card.locator('[data-film], video').count(), 0);
     assert.match(await card.locator('small').textContent(), new RegExp(`players ${AGES} and older for now`));
     // Below the buttons of the round itself, and nothing lies over anything.
     const [top, last] = await card.evaluate((box) => {

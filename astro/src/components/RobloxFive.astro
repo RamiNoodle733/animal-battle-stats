@@ -1,17 +1,17 @@
 ---
-// Our five Roblox games. Every tap goes straight to the game's page on Roblox and is counted under `place` (lib/counted.mjs): "page", "home",
+// Our Roblox games. Every tap goes straight to the game's page on Roblox and is counted under `place` (lib/counted.mjs): "page", "home",
 // "games" or "tiers". look: "big" on /roblox-games, "row" on the home page, on /games and under the animals of somebody else's Roblox game.
 import Film from './Film.astro';
 import RobloxMark from './RobloxMark.astro';
-import { AGES, FIVE, pictures, playUrl } from '../lib/five.mjs';
+import { AGES, ROBLOX_GAMES, pictures, playUrl } from '../lib/five.mjs';
 
 const { place, look = 'row', sizes } = Astro.props;
 const big = look === 'big';
 const go = (game) => ({ href: playUrl(game), target: '_blank', rel: 'noopener', 'data-roblox-place': place, 'data-roblox-game': game.id });
 ---
 <div class="five-box">
-<ul class={`five five-${look}`} data-five>
-    {FIVE.map((game, index) => (
+<ul class={`five five-${look}`} data-five data-even={ROBLOX_GAMES.length % 2 === 0 ? '' : undefined}>
+    {ROBLOX_GAMES.map((game, index) => (
         <li>
             {big ? (
                 <>
@@ -31,7 +31,30 @@ const go = (game) => ({ href: playUrl(game), target: '_blank', rel: 'noopener', 
         </li>
     ))}
 </ul>
-</div>
+</div>{ROBLOX_GAMES.length % 2 === 0 && <style is:inline>
+    @media (min-width: 761px) {
+        .five-box .five.five-big[data-even] li:nth-child(-n + 2) { grid-column: span 2; }
+        .five-box .five.five-big[data-even] .five-go .btn { padding-inline: 10px; width: 100%; white-space: normal; }
+        .five-box .five.five-big[data-even] .five-go small { width: 100%; text-align: center; }
+    }
+    @media (min-width: 761px) and (max-width: 960px) {
+        .five-box .five.five-big[data-even] .five-text { grid-template-columns: minmax(0, 1fr); }
+        .five-box .five.five-big[data-even] .five-go .btn { font-size: 1.05rem; }
+    }
+    .five-box .five.five-row[data-even] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    @container (max-width: 1300px) {
+        .five-box .five.five-row[data-even] .five-line .btn { display: none; }
+    }
+    @container (max-width: 840px) {
+        .five-box .five.five-row[data-even] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @container (max-width: 480px) {
+        .five-box .five.five-row[data-even] li:first-child .btn { display: none; }
+        .five-box .five.five-row[data-even] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .five-box .five.five-row[data-even] li:first-child { grid-column: auto; }
+        .five-box .five.five-row[data-even] li:first-child b { font-size: 1.2rem; }
+    }
+</style>}
 
 <script>
     import { takeTurns } from '../scripts/loops.js';

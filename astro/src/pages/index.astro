@@ -15,7 +15,7 @@ import { PAIRS } from '../lib/matchups.js';
 import { TODAY, todaysPair } from '../lib/roblox-matchups.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
-import { FIVE, TILE } from '../lib/five.mjs';
+import { ROBLOX_GAMES, TILE } from '../lib/five.mjs';
 import { FIRST } from '../lib/week.mjs';
 import { saveKey } from '../lib/extreme-diff-day.mjs';
 import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
@@ -108,7 +108,7 @@ const jsonLd = [
                         <span class="rbx-art"><img src={TILE} width="520" height="366" alt="" decoding="async" /></span>
                         <RobloxMark size={30} />
                         <b>Play on Roblox</b>
-                        <small>{FIVE.length} free games</small>
+                        <small>{ROBLOX_GAMES.length} free games</small>
                     </a>
                 </div>
                 {MENU.map((item) => (

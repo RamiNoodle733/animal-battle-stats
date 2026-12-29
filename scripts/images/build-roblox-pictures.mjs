@@ -1,4 +1,4 @@
-// The first picture of each of our five Roblox games, as Roblox shows it right now. More people press Play when the game's page opens with
+// The first picture of each of our Roblox games, as Roblox shows it right now. More people press Play when the game's page opens with
 // the picture they just tapped, so the site follows Roblox by itself. We keep sharper copies of the pictures we know (images/roblox-games);
 // any other one comes from Roblox, 768 x 432. When Roblox doesn't answer, ours stay: this never stops a build. docs/roblox-games.md
 //   node scripts/images/build-roblox-pictures.mjs      writes .cache/roblox-pictures: list.json and the pictures
@@ -6,15 +6,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
-import { FIVE } from '../../astro/src/lib/five.mjs';
+import { ROBLOX_GAMES } from '../../astro/src/lib/five.mjs';
 
 const OUT = path.resolve('.cache', 'roblox-pictures');
 const ASK = 'https://thumbnails.roblox.com/v1/games/multiget/thumbnails?countPerUniverse=1&defaults=false&size=768x432&format=Png&isCircular=false'
-    + `&universeIds=${FIVE.map(({ universe }) => universe).join()}`;
+    + `&universeIds=${ROBLOX_GAMES.map(({ universe }) => universe).join()}`;
 
 // The games that open with a picture we have no copy of.
 export function others({ data = [] }) {
-    return FIVE.flatMap(({ file, universe, picture }) => {
+    return ROBLOX_GAMES.flatMap(({ file, universe, picture }) => {
         const [first] = data.find(({ universeId }) => universeId === universe)?.thumbnails || [];
         if (first?.state !== 'Completed' || first.targetId === picture || !/^https:\/\/[a-z0-9]+\.rbxcdn\.com\//.test(first.imageUrl)) return [];
         return [{ file, number: first.targetId, from: first.imageUrl }];

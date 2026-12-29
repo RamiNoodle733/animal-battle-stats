@@ -7,6 +7,8 @@ import { LONG } from '../lib/league.mjs';
 import { SECONDS } from '../lib/extreme-diff.mjs';
 import '../styles/own-round.css';
 import { games } from '../../../data/roblox-animal-games.json';
+import OnRoblox from '../components/OnRoblox.astro';
+import { DUEL } from '../lib/five.mjs';
 
 const description = '7 animals. Beat them, but only barely.';
 // Our rounds with a Roblox game's animals lead back to its page, where players rate them.
@@ -60,7 +62,7 @@ const rated = Object.fromEntries(games.map(({ round, short, key }) => [round, [`
                 <tbody></tbody>
             </table>
             <p data-standing class="own-lead" role="status"></p>
-            <button class="xd-link" data-more hidden></button>
+            <button class="xd-link" data-more hidden></button>{DUEL && <OnRoblox extreme />}
         </section>
         <p data-message role="status">Loading round...</p>
         <button data-retry class="btn" hidden>Try again</button>

@@ -1,7 +1,7 @@
 ---
-// The home page's place for our Roblox games: the five (components/RobloxFive.astro) and the way to all the others.
+// The home page's place for our Roblox games: the row and the way to all the others.
 import Icon from './Icon.astro';
-import RobloxFive from './RobloxFive.astro';
+import RobloxGames from './RobloxFive.astro';
 import RobloxMark from './RobloxMark.astro';
 import { AGES } from '../lib/five.mjs';
 ---
@@ -12,7 +12,7 @@ import { AGES } from '../lib/five.mjs';
         <small>Free, ages {AGES} and older for now</small>
         <a class="hg-all" href="/games">All games<Icon name="chevronRight" size={16} lazy /></a>
     </div>
-    <RobloxFive place="home" sizes="(max-width: 480px) 60vw, 170px" />
+    <RobloxGames place="home" sizes="(max-width: 480px) 60vw, 170px" />
 </section>
 
 <style>

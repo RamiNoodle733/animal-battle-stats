@@ -12,6 +12,7 @@ import { CHECKED } from '../lib/krillion-list.mjs';
 import { LIKE, LIST, pathFor, playFor } from '../lib/like-krillion.mjs';
 import { SIZE, SECONDS as TIME } from '../lib/rare.mjs';
 import { nameOf } from '../lib/rare-tongues.js';
+import RobloxDuelLink from './RobloxDuelLink.astro';
 
 const { heading, lead, animal, kinds, questions, path, endless = false, checkedOn = CHECKED } = Astro.props;
 const checked = new Date(`${checkedOn}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -31,7 +32,7 @@ const ways = [['/extreme-diff', `Play today’s ${ROUNDS} fights`], [playFor('en
         <RareTaste endless={endless} />
         {endless && <p><RareAnimalsLink /></p>}
         <p><a class="gl-chat" href="/games-like-krillion/animals#lists">Stuck on an animal in Krillion? Here are the rare ones</a></p>
-        <p><a class="gl-chat" href="/dont-wake-the-lion">With friends, each on their own phone: Don’t Wake the Lion</a></p>
+        <p><a class="gl-chat" href="/dont-wake-the-lion">With friends, each on their own phone: Don’t Wake the Lion</a></p><RobloxDuelLink />
         <p><a class="gl-chat" href="/rare-spawn/chat">There’s also a version for a streamer and their chat</a></p>
     </section>
 

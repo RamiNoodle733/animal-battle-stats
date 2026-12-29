@@ -74,7 +74,7 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
         assert.equal((html.match(/class="tchip/g) || []).length, game.animals.length * (ranked ? 2 : 1), `${game.key}: one tile per board for each animal`);
         assert.doesNotMatch(plain(html.replaceAll('<td>–</td>', '')), /None in this group|undefined|NaN|[—–]/, game.key);
         assert.ok(html.includes(`href="/round/${game.round}#play"`) && text.includes(ranked ? '7 fights with the real animals' : `7 fights with ${game.short}’s animals`), `${game.key}: a round with its animals`);
-        assert.equal((html.match(/data-roblox-place="tiers"/g) || []).length, 5, `${game.key}: our own five Roblox games`);
+        assert.equal((html.match(/data-roblox-place="tiers"/g) || []).length, require('../astro/src/lib/five.mjs').ROBLOX_GAMES.length, `${game.key}: our own Roblox games`);
         for (const fight of game.fights) assert.ok(html.includes(`href="/compare/${fight}"`) && fs.existsSync(path.join(dist, 'compare', `${fight}.html`)), fight);
     }
 });

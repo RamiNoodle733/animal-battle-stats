@@ -10,12 +10,12 @@ import Icon from './Icon.astro';
 import HoloCard from './HoloCard.astro';
 import AnimalImage from './AnimalImage.astro';
 import MoreToDo from './MoreToDo.astro';
-import RobloxFive from './RobloxFive.astro';
+import RobloxGames from './RobloxFive.astro';
 import RobloxMark from './RobloxMark.astro';
 import TierMaker from './TierMaker.astro';
 import { getAnimal, animals, GROUPS, TIERS, POWER_WEIGHTS, fmtScore, oddsInWords } from '../lib/catalog.js';
 import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
-import { AGES } from '../lib/five.mjs';
+import { AGES, DUEL } from '../lib/five.mjs';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
 import TierTabs from './TierTabs.astro';
@@ -189,9 +189,9 @@ const jsonLd = [
                 )}
                 {game && (
                     <section class="tl-five" aria-labelledby="tl-five-title">
-                        <h2 id="tl-five-title">We make Roblox games too</h2>
+                        <h2 id="tl-five-title">{DUEL ? 'We make an animal game on Roblox too' : 'We make Roblox games too'}</h2>
                         <p>Free, ages {AGES} and older for now</p>
-                        <RobloxFive place="tiers" sizes="(max-width: 480px) 100vw, 20vw" />
+                        <RobloxGames place="tiers" sizes="(max-width: 480px) 100vw, 20vw" />
                     </section>
                 )}
             </div>

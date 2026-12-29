@@ -1,4 +1,4 @@
-// The picture each of our five Roblox games opens with on Roblox: our sharp copy of it, or the one the build has just taken from there
+// The picture each of our Roblox games opens with on Roblox: our sharp copy of it, or the one the build has just taken from there
 // (scripts/images/build-roblox-pictures.mjs). Only for pages that are being built.
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,11 +1,11 @@
 ---
-// Browser rounds open here without an account, then our five Roblox games, then the two with this site's animals.
+// Browser rounds open here without an account, then our Roblox games, then the two with this site's animals.
 import { rarest } from '../lib/rare-pictures.js';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
-import RobloxFive from '../components/RobloxFive.astro';
-import { AGES, FIVE } from '../lib/five.mjs';
+import RobloxGames from '../components/RobloxFive.astro';
+import { AGES, DUEL, ROBLOX_GAMES } from '../lib/five.mjs';
 import { GAMES, stamped, videoGame } from '../lib/games.js';
 import { animals, getAnimal } from '../lib/catalog.js';
 import photos from '../../../data/zoom.json';
@@ -34,7 +34,7 @@ const description = fitDescription([
 const faq = [
     {
         q: 'What Roblox games do you make?',
-        a: `${FIVE.map((game) => game.name).join(', ')}: five free games by A2-OZOLL, who also make this site. ${count} more with real animals: ${andList(GAMES.map((game) => `${game.name}, ${game.live ? 'live on Roblox now' : 'coming soon to Roblox'}`))}. ${GAMES.length > 1 ? `${GAMES.length === 2 ? 'Both' : 'All of them'} take their` : 'It takes its'} animals and stats from this site.`
+        a: `${ROBLOX_GAMES.map((game) => game.name).join(', ')}: ${DUEL ? '' : 'five '}free games by A2-OZOLL, who also make this site. ${count} more with real animals: ${andList(GAMES.map((game) => `${game.name}, ${game.live ? 'live on Roblox now' : 'coming soon to Roblox'}`))}. ${GAMES.length > 1 ? `${GAMES.length === 2 ? 'Both' : 'All of them'} take their` : 'It takes its'} animals and stats from this site.`
     },
     free.length && {
         q: 'Are the games free?',
@@ -146,7 +146,7 @@ const jsonLd = [
         <section class="gh-five" aria-labelledby="gh-five">
             <h2 id="gh-five"><RobloxMark size={20} />Our Roblox games</h2>
             <p>Free, ages {AGES} and older for now</p>
-            <RobloxFive place="games" sizes="(max-width: 480px) 100vw, 20vw" />
+            <RobloxGames place="games" sizes="(max-width: 480px) 100vw, 20vw" />
         </section>
 
         <h2 class="gh-animal">On Roblox with real animals</h2>

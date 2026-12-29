@@ -264,6 +264,10 @@ test('standalone server routes a built site', async (t) => {
 
     assert.match((await get(port, '/_astro/app.123.js')).headers['cache-control'], /immutable/);
     assert.match((await get(port, '/version.json')).headers['cache-control'], /no-store/);
+    const health = await get(port, '/healthz?build=1');
+    assert.equal(health.status, 200);
+    assert.equal(JSON.parse(health.body).indexes, 'missing', 'this server has no reachable database');
+    assert.equal((await get(port, '/healthz')).body, 'ok');
     assert.equal((await get(port, '/stats')).headers['x-frame-options'], 'DENY');
     assert.equal((await get(port, '/stats', { method: 'POST' })).status, 405);
 

@@ -26,7 +26,8 @@ const { recordSiteEvent } = require('../lib/site-events');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const mongoose = require('mongoose');
-const { randomUUID } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
+const { waitForIndexes, indexUnconfirmed } = require('../lib/indexes');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
 const {
     TournamentValidationError,
@@ -254,11 +255,17 @@ async function recordMatchupVote(req, res) {
         }
         const dayKey = dateKey();
         const correct = fight.winner === votedFor;
+        await waitForIndexes(MatchupVoteBallot, MatchupVote, require('../lib/models/RewardClaim'));
+        const ballotKey = { matchupKey, userId: user.id, dayKey };
         try {
+            // Old ballots have random IDs. While the compound index is missing,
+            // check those too, then let Mongo's built-in _id reject racing inserts.
+            if (indexUnconfirmed(MatchupVoteBallot)) {
+                if (await MatchupVoteBallot.exists(ballotKey)) throw Object.assign(new Error('Already voted'), { code: 11000 });
+                ballotKey._id = createHash('sha256').update(JSON.stringify(ballotKey)).digest('hex').slice(0, 24);
+            }
             await MatchupVoteBallot.create({
-                matchupKey,
-                userId: user.id,
-                dayKey,
+                ...ballotKey,
                 votedFor,
                 winner: fight.winner,
                 correct,

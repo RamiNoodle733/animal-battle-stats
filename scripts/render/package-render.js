@@ -37,6 +37,7 @@ const RUNTIME_FILES = [
     'astro/src/lib/extreme-diff.mjs',
     'data/first-fights.json',
     'lib/dare.js',
+    'lib/indexes.js',
     'astro/src/lib/extreme-sets.mjs',
     'astro/src/lib/game-fight.mjs',
     'astro/src/lib/game-day.mjs',

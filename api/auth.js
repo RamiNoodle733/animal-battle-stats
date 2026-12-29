@@ -400,6 +400,11 @@ module.exports = async function handler(req, res) {
 
         await connectToDatabase();
 
+        if (['signup', 'add-email', 'google-callback', 'github-callback', 'roblox-callback'].includes(action)
+            || (action === 'profile' && ['PUT', 'POST'].includes(req.method))) {
+            await require('../lib/indexes').waitForIndexes(User);
+        }
+
         switch (action) {
             case 'report':
             case 'unreport':
@@ -1968,6 +1973,8 @@ async function handleLogin(req, res) {
 }
 
 // ==================== SIGNUP ====================
+const signingUp = new Set();
+
 async function handleSignup(req, res) {
     const { username, password } = req.body || {};
     const quick = req.body?.quick === true && password === undefined;
@@ -1999,32 +2006,29 @@ async function handleSignup(req, res) {
         return res.status(400).json({ success: false, error: usernameModeration.error });
     }
 
-    // A name is taken in any capitals, because everything that looks a player up ignores them.
-    const existingUser = await User.findOne({
-        $or: [nameQuery(username)]
-    });
-
-    if (existingUser) {
-        return res.status(400).json({
-            success: false,
-            error: 'An account with this username already exists'
-        });
-    }
-
-    const user = new User({
-        signupDay: dayNumber(Date.now()),
-        username,
-        email: `name-${crypto.randomBytes(8).toString('hex')}@${NO_EMAIL_DOMAIN}`,
-        publicNameChosen: true,
-        ...(quick ? { quickAt: new Date() } : { password }),
-        emailVerified: false
-    });
-
+    // Close the local check/save race even while the index is being made.
+    // Lookups ignore capitals. The unique index covers other server processes.
+    const name = username.toLowerCase();
+    const taken = () => res.status(400).json({ success: false, error: 'An account with this username already exists' });
+    if (signingUp.has(name)) return taken();
+    signingUp.add(name);
+    let user;
     try {
+        if (await User.findOne({ $or: [nameQuery(username)] })) return taken();
+        user = new User({
+            signupDay: dayNumber(Date.now()),
+            username,
+            email: `name-${crypto.randomBytes(8).toString('hex')}@${NO_EMAIL_DOMAIN}`,
+            publicNameChosen: true,
+            ...(quick ? { quickAt: new Date() } : { password }),
+            emailVerified: false
+        });
         await user.save();
     } catch (error) {
         if (error?.code !== 11000 || !error.keyPattern?.username) throw error;
-        return res.status(400).json({ success: false, error: 'An account with this username already exists' });
+        return taken();
+    } finally {
+        signingUp.delete(name);
     }
     await clearAuthAttempt('signup', req, signupIdentifier, SIGNUP_LIMIT);
 

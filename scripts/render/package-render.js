@@ -62,7 +62,6 @@ const RUNTIME_FILES = [
     // And for the animal bracket (lib/bracket.js).
     'astro/src/lib/bracket.mjs',
     'astro/src/lib/measurements.mjs',
-    'astro/src/lib/nfl.mjs',
     // The tables of friends who play Extreme Diff together (lib/leagues.js).
     'astro/src/lib/league.mjs',
     'astro/src/lib/own-round.mjs',

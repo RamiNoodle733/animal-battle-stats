@@ -6,15 +6,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const engine = require('../js/battle-engine.js');
-const { rankAnimals } = require('../lib/animal-metrics.js');
-const { traitsFor } = engine.traitIndex(require('../data/battle-traits.json'));
-const { playoffs } = require('../astro/src/lib/nfl.mjs');
-const { encode } = require('../astro/src/lib/bracket.mjs');
 const { setFrom } = require('../astro/src/lib/extreme-sets.mjs');
 const { bracketResult } = require('../lib/game-replay.mjs');
 const { finished } = require('../lib/bracket.js');
-const models = new Map(rankAnimals(require('../animal_stats.json')).map((one) => [one.slug, { ...one, traits: traitsFor(one.name), img: {} }]));
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const files = (dir, kind) => fs.readdirSync(path.join(root, dir), { recursive: true }).filter((name) => kind.test(name)).map((name) => path.join(dir, name));
@@ -22,10 +16,10 @@ const WORDS = /\bNFL\b|nfl-mascots|Super Bowl|[Ff]ootball fan|[Ss]eahawks/;
 // A small photo inside a page is thousands of random letters, and three of them can be anything.
 const words = (file) => read(file).replace(/data:[\w/+.-]+;base64,[\w+/=]+/g, '');
 
-test('the old addresses lead to the animal bracket for now', () => {
+test('the old addresses lead to the animal bracket for good', () => {
     const { redirects } = JSON.parse(read('vercel.json'));
     for (const source of ['/nfl-mascots', '/nfl-mascots/bracket']) {
-        assert.deepEqual(redirects.find((one) => one.source === source), { source, destination: '/animal-bracket', permanent: false });
+        assert.deepEqual(redirects.find((one) => one.source === source), { source, destination: '/animal-bracket', permanent: true });
     }
 });
 
@@ -43,12 +37,13 @@ test('the built site has none of it, also for searches', { skip: !fs.existsSync(
 });
 
 test('a bracket finished on those two days still counts', () => {
-    const fights = playoffs(engine, models);
-    const perfect = { id: 'nfl', picks: encode(fights.map(({ pair, winner }) => pair.indexOf(winner))) };
+    const perfect = { id: 'nfl', picks: '0a00' };
     assert.deepEqual(finished([perfect, perfect, { id: 1, picks: '0000' }]), ['nfl', 1]);
-    assert.deepEqual(bracketResult(perfect, models), { right: 15, champion: true });
+    assert.deepEqual(bracketResult(perfect, new Map()), { right: 15, champion: true });
+    assert.deepEqual(bracketResult({ id: 'nfl', picks: '0000' }, new Map()), { right: 13, champion: true });
+    assert.deepEqual(bracketResult({ id: 'nfl', picks: '7fff' }, new Map()), { right: 0, champion: false });
     for (const bad of [{ id: 'nfl', picks: '8000' }, { id: 'nfl', picks: 1234 }]) {
         assert.deepEqual(finished([bad]), []);
-        assert.equal(bracketResult(bad, models), null);
+        assert.equal(bracketResult(bad, new Map()), null);
     }
 });

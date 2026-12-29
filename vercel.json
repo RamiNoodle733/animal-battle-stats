@@ -90,12 +90,12 @@
     {
       "source": "/nfl-mascots",
       "destination": "/animal-bracket",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/nfl-mascots/bracket",
       "destination": "/animal-bracket",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/battle",

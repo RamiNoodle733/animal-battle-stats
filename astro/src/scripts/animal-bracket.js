@@ -70,7 +70,7 @@ function playOf(number) {
     const { arena: place, name } = data.themes[theme];
     return { animals: list, arena: place, name, fights: play(engine, models, list, place) };
 }
-// Finished with answers of one's own, and not on an account yet. 'nfl' is a bracket of its own from December 27 and 28, 2026: whoever finished it keeps it.
+// Finished with answers of one's own, and not on an account yet. 'nfl' is one that isn't on the site any more: whoever finished it keeps it.
 const pending = () => [...numbers, 'nfl'].map((number) => [number, read(number)]).filter(([, one]) => seen(one) && !one.watch && !one.saved && filled(one)).map(([number, one]) => ({ id: number, picks: encode(one.picks) }));
 
 /* ---------------------------------------------------------------- the bracket */
@@ -375,6 +375,8 @@ window.addEventListener('afterprint', () => { if (bracket) fillPaper('blank'); }
 
 const HERE = location.origin + '/animal-bracket';
 const linkHere = () => readLink(location.hash, numbers.length);
+// A forwarded link brings its question along (?team=…), and that means nothing here.
+if (new URLSearchParams(location.search).has('team')) history.replaceState(null, '', location.pathname + location.hash);
 // Nothing in here says who won.
 function text() {
     const { right, count } = score(mine(), fights);

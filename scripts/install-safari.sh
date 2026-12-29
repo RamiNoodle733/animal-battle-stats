@@ -1,10 +1,16 @@
 #!/bin/bash
-# Safari's engine for the browser tests on GitHub. Its download, or the packages it needs, sometimes hangs there for
-# ten minutes and more. So each try has a time limit, and there are three.
-for try in 1 2 3; do
-    sudo timeout -k 10 150 env "PATH=$PATH" npx playwright install-deps webkit > /dev/null 2>&1 \
-        && timeout -k 10 150 npx playwright install webkit > /dev/null && exit 0
-    echo "Safari's engine did not come (try $try)."
-    sudo dpkg --configure -a > /dev/null 2>&1
+# Safari's engine for the browser tests on GitHub. The packages it needs, or its download, sometimes hang there for ten minutes and more.
+# So each of the two has a time limit and says that it was the one, and from the second try on the packages come from Ubuntu itself instead
+# of the nearest copy.
+packages=$(mktemp); engine=$(mktemp)
+for try in 1 2 3 4; do
+    [ $try -gt 1 ] && [ -f /etc/apt/apt-mirrors.txt ] && sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+    if ! sudo timeout -k 10 180 env "PATH=$PATH" npx playwright install-deps webkit > $packages 2>&1; then
+        echo "The packages for Safari's engine did not come (try $try)."; tail -n 3 $packages
+        sudo dpkg --configure -a > /dev/null 2>&1
+        continue
+    fi
+    timeout -k 10 120 npx playwright install webkit > $engine 2>&1 && exit 0
+    echo "Safari's engine did not come (try $try)."; tail -n 3 $engine
 done
 exit 1

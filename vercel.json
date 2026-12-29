@@ -88,6 +88,16 @@
       "permanent": false
     },
     {
+      "source": "/nfl-mascots",
+      "destination": "/animal-bracket",
+      "permanent": false
+    },
+    {
+      "source": "/nfl-mascots/bracket",
+      "destination": "/animal-bracket",
+      "permanent": false
+    },
+    {
       "source": "/battle",
       "destination": "/compare",
       "permanent": true

@@ -38,6 +38,19 @@ const player = { username: 'QuietHeron', password: 'herons-fly' };
 const reserved = 'name-1234567890abcdef@NO-EMAIL.INVALID';
 const address = 'quiet-heron@example.org';
 
+test('two simultaneous registrations for one name save one account even without a unique index', async t => {
+    const saved = [];
+    t.mock.method(User, 'findOne', async () => null);
+    t.mock.method(User.prototype, 'save', async function save() {
+        await new Promise(resolve => setImmediate(resolve));
+        saved.push(this.username);
+    });
+    const request = () => call('signup', { username: 'RiverHeron', quick: true });
+    const responses = await Promise.all([request(), request()]);
+    assert.deepEqual(responses.map(r => r.code).sort(), [201, 400]);
+    assert.deepEqual(saved, ['RiverHeron']);
+});
+
 test('name-only signup creates a session and never sends mail, even with updates checked', async (t) => {
     const saved = [];
     t.mock.method(User, 'findOne', async (query) => saved.find((user) => query.$or.some(({ username, email }) => username?.test(user.username) || email === user.email)));

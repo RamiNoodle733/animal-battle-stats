@@ -3,6 +3,7 @@
 // and a box to try your own (components/RarePage.astro). People look for exactly that, for school, for word games and for games like ours.
 import LetterBar from '../components/LetterBar.astro';
 import RarePage from '../components/RarePage.astro';
+import { LISTS_ON_GOOGLE } from '../lib/google.mjs';
 import { ALL, LETTERS, headingOf, letterPage, pathOf } from '../lib/letters.js';
 import { fitDescription, fitTitle } from '../lib/seo.js';
 
@@ -13,7 +14,7 @@ const list = letterPage(letter);
 const big = letter.toUpperCase();
 const { names, some } = list;
 ---
-<RarePage
+<RarePage google={LISTS_ON_GOOGLE}
     path={pathOf(letter)}
     list={list}
     heading={headingOf(letter)}

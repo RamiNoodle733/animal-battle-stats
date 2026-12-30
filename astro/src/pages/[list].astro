@@ -2,6 +2,7 @@
 // /animals-with-stripes, /animals-native-to-australia, /rare-sharks and the others (lib/rare-lists.mjs), each like a letter's page
 // (components/RarePage.astro). When a game asks for "an animal with stripes", people look up the rare ones, and "niche" is the word they add.
 import RarePage from '../components/RarePage.astro';
+import { LISTS_ON_GOOGLE } from '../lib/google.mjs';
 import { ALL, listPage } from '../lib/letters.js';
 import { ASKS } from '../lib/rare.mjs';
 import { LISTS, boxOf, called, examples, wantedOf } from '../lib/rare-lists.mjs';
@@ -18,7 +19,7 @@ const wanted = wantedOf(one);
 const words = boxOf(one);
 const big = (text) => text.replace(/(^|[ -])(?!(?:and|or|the|to|in|on|a|an) )(\p{L})/gu, (all, gap, letter) => gap + letter.toUpperCase());
 ---
-<RarePage
+<RarePage google={LISTS_ON_GOOGLE}
     path={one.path}
     list={list}
     heading={heading}

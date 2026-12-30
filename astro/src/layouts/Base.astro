@@ -37,6 +37,7 @@ const {
     biome = 'arena',
     seed = 7,
     noindex = false,
+    google = true, // false: Google leaves this page out, everybody else finds it (lib/google.mjs)
     // A page with two addresses (/rankings shows what /stats shows): the address search engines
     // should keep, when it is not this page's own. The sitemap lists a page under that address only.
     canonicalPath = '',
@@ -188,6 +189,7 @@ const year = new Date().getFullYear();
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
         <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+        {!google && <meta name="googlebot" content="noindex, follow" />}
         <meta name="theme-color" content="#0b0c0e" />
         <meta name="color-scheme" content="dark" />
         <meta name="abs-version" content={version} />

@@ -16,7 +16,7 @@ import { stamped } from '../lib/games.js';
 import { SIZE } from '../lib/rare.mjs';
 import { SITE, absoluteUrl } from '../lib/site.js';
 
-const { path, list, heading, title, description, called, box, knows, wanted, note, up } = Astro.props;
+const { path, list, heading, title, description, called, box, knows, wanted, note, up, google = true } = Astro.props;
 const { rows: [known, uncommon, rare], lists, photos, names, three, count } = list;
 const [first, last] = [three[0], three.at(-1)];
 // what somebody came for, right under the heading; the hint further down has three others
@@ -38,7 +38,7 @@ const jsonLd = [
     }
 ];
 ---
-<Base
+<Base google={google}
     title={title}
     description={description}
     path={path}

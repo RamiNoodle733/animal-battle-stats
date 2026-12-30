@@ -26,3 +26,9 @@ most to such a search is "niche", then "rare", then "obscure" (Google's search b
 Where the traits come from: whole families that share the trait (Wikidata, December 2026), categories of English Wikipedia, animals whose own article
 says it, and names that say it themselves ("striped", "spotted"). Every shown name was read once more against its list. An animal that isn't on a list
 gets "We don't have that one on this list", never "wrong": the lists are long, not complete.
+
+## Google
+
+Since December 30, 2026 Google leaves out the lists and the letter pages of every language. The switch is
+`LISTS_ON_GOOGLE` in `astro/src/lib/google.mjs`, and `test/google-lists.test.js` checks that no other page is left out.
+The pages stay open, linked and in the sitemap, so Google reads the change soon. Other search engines find them as before.

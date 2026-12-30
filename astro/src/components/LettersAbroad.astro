@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import LetterTry from './LetterTry.astro';
 import '../styles/rare-list.css';
 import { stamped } from '../lib/games.js';
+import { LISTS_ON_GOOGLE } from '../lib/google.mjs';
 import { allIn, allPath, headingOf, letterIn, lettersOf, pathOf } from '../lib/letters-abroad.js';
 import { fightIn, pathIn, rareIn } from '../lib/rare-tongues.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
@@ -23,7 +24,7 @@ const jsonLd = [
 ];
 const links = [[pathIn(code), text(rareIn(code).game.lines['Play today’s {n}'])], [pathIn(code, true), unlimited], [fightIn(code), fights], [`/games-like-krillion/${code}`, krillion]];
 ---
-<Base title={title} description={one ? one.description : all.intro} path={here} lang={code} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn" jsonLd={jsonLd} active="animals" biome="arena">
+<Base google={LISTS_ON_GOOGLE} title={title} description={one ? one.description : all.intro} path={here} lang={code} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn" jsonLd={jsonLd} active="animals" biome="arena">
     <article class="ln" lang={code}>
         <header>
             <div class="ln-say">

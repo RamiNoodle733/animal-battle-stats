@@ -15,6 +15,9 @@ const built = fs.existsSync(path.join(dist, 'sitemap.xml'));
 const sitemap = built ? fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8') : '';
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1]);
 const sitemapPaths = new Set(sitemapUrls.map((url) => new URL(url).pathname));
+// Open and linked, but left out by Google: astro/src/lib/google.mjs.
+const ownSitemap = path.join(dist, 'sitemap-lists.xml');
+const leftOut = new Set(built && fs.existsSync(ownSitemap) ? [...fs.readFileSync(ownSitemap, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => new URL(match[1]).pathname) : []);
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/gu, '-').replace(/^-|-$/gu, '');
 // A page with two addresses: [the second address, the one search engines keep]. The second is
 // built and linked, names the first as its canonical address, and stays out of the sitemap.
@@ -121,7 +124,7 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
             return;
         }
         assert.ok(
-            sitemapPaths.has(link.pathname) || appRoutes.has(link.pathname) || SECOND_ADDRESSES.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || ROUNDS.has(link.pathname) || link.pathname.startsWith('/images/'),
+            sitemapPaths.has(link.pathname) || leftOut.has(link.pathname) || appRoutes.has(link.pathname) || SECOND_ADDRESSES.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || ROUNDS.has(link.pathname) || link.pathname.startsWith('/images/'),
             `unknown internal destination ${link.pathname} on ${url}`
         );
         // a versioned image (the battle card files) is one file, not a crawl trap

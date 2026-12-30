@@ -61,7 +61,8 @@ function lastmodFor(pathname) {
     return sitemapDates.sitemapLastmod(pathname, researchDateFor(pathname), pageUpdates, today);
 }
 
-const entries = [];
+// Pages Google leaves out (astro/src/lib/google.mjs) get a sitemap of their own: Google learns it by reading each page again.
+const entries = [], leftOut = [];
 for (const file of htmlFiles(dist)) {
     const html = fs.readFileSync(path.join(dist, file), 'utf8');
     if (/<meta name="robots" content="noindex/i.test(html)) continue;
@@ -88,10 +89,11 @@ for (const file of htmlFiles(dist)) {
         published: episode.uploadDate
     } : null;
     if (episode) images.push({ loc: `${SITE}/images/shows/${episode.id}.webp` });
-    entries.push({ loc: canonical, lastmod: lastmodFor(pathname), images, video });
+    (/<meta name="googlebot" content="noindex/i.test(html) ? leftOut : entries).push({ loc: canonical, lastmod: lastmodFor(pathname), images, video });
 }
 
-const unique = [...new Map(entries.map((entry) => [entry.loc, entry])).values()]
+function write(name, list) {
+const unique = [...new Map(list.map((entry) => [entry.loc, entry])).values()]
     .sort((a, b) => (a.loc === `${SITE}/` ? -1 : b.loc === `${SITE}/` ? 1 : a.loc.localeCompare(b.loc)));
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -113,5 +115,8 @@ ${unique.map((entry) => `  <url>
 </urlset>
 `;
 
-fs.writeFileSync(path.join(dist, 'sitemap.xml'), xml);
-console.log(`Wrote dist/sitemap.xml with ${unique.length} URLs.`);
+fs.writeFileSync(path.join(dist, name), xml);
+console.log(`Wrote dist/${name} with ${unique.length} URLs.`);
+}
+write('sitemap.xml', entries);
+if (leftOut.length) write('sitemap-lists.xml', leftOut);

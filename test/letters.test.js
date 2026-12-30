@@ -232,13 +232,13 @@ test('the pages stand on the site: one per letter, all of them linked', built, (
     }
     assert.ok(html('stats/snow-leopard').includes('href="/animals-that-start-with-s"'));
     assert.ok(html('rare-spawn').includes('href="/animals-a-to-z"'));
-    assert.ok(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/animals-that-start-with-x<'));
+    assert.ok(fs.readFileSync(path.join(dist, 'sitemap-lists.xml'), 'utf8').includes('/animals-that-start-with-x<'));
 });
 
 test('the lists by question stand on the site and lead to each other', built, async () => {
     const { LISTS, boxOf, called, wantedOf } = await import('../astro/src/lib/rare-lists.mjs');
     const all = html('animals-a-to-z');
-    const map = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
+    const map = fs.readFileSync(path.join(dist, 'sitemap-lists.xml'), 'utf8');
     for (const list of LISTS) {
         const page = html(list.path.slice(1));
         assert.ok(all.includes(`href="${list.path}"`), list.path);

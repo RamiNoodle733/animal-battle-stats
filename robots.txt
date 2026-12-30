@@ -66,3 +66,4 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://animalbattlestats.com/sitemap.xml
+Sitemap: https://animalbattlestats.com/sitemap-lists.xml

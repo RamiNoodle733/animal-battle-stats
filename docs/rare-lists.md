@@ -31,4 +31,5 @@ gets "We don't have that one on this list", never "wrong": the lists are long, n
 
 Since December 30, 2026 Google leaves out the lists and the letter pages of every language. The switch is
 `LISTS_ON_GOOGLE` in `astro/src/lib/google.mjs`, and `test/google-lists.test.js` checks that no other page is left out.
-The pages stay open, linked and in the sitemap, so Google reads the change soon. Other search engines find them as before.
+The pages stay open and linked. They have a sitemap of their own, `sitemap-lists.xml` (named in `robots.txt`), so Google
+reads the change soon; it can go once Search Console shows them as excluded. Other search engines find them as before.

@@ -2,6 +2,7 @@
 // actions (lib/admin.js). The server checks the role on every call.
 import { authApi, escapeHtml, toast } from './site.js';
 import { blocked, watch } from './check-field.js';
+import { setNotesOwner } from './codex-notes.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const app = $('[data-admin-app]');
@@ -31,8 +32,12 @@ function showGate(text, login = false) {
     $('[data-gate-login]').hidden = !login;
 }
 
+let summaryRequest = 0;
 async function loadSummary() {
+    const current = ++summaryRequest;
     const result = await authApi('admin&op=summary');
+    if (current !== summaryRequest) return false;
+    setNotesOwner(result.ok && result.body.data?.you?.owner === true);
     if (!result.ok) return false;
     const data = result.body.data;
     for (const node of document.querySelectorAll('[data-stat]')) node.textContent = Number(data[node.dataset.stat] || 0).toLocaleString('en-US');
@@ -108,6 +113,7 @@ async function loadList() {
     const result = await authApi(`admin&${params.toString()}`);
     if (request !== requestNumber) return;
     if (!result.ok) {
+        if (result.status === 401 || result.status === 403) setNotesOwner(false);
         rows.innerHTML = `<p class="adm-note">${escapeHtml(result.body.error || 'Could not load players.')}</p>`;
         return;
     }
@@ -187,6 +193,8 @@ async function act(userId, action) {
 }
 
 async function init() {
+    ++summaryRequest;
+    setNotesOwner(false);
     if (window.ABS_AUTH === 'guest') {
         ++requestNumber;
         cache.clear();
@@ -214,6 +222,8 @@ async function init() {
 
 document.addEventListener('abs:user', init);
 document.addEventListener('abs:guest', init);
+window.addEventListener('pagehide', () => { ++summaryRequest; setNotesOwner(false); });
+window.addEventListener('pageshow', event => { if (event.persisted) init(); });
 if (window.ABS_AUTH) init();
 
 document.querySelectorAll('[data-filter]').forEach((tab) => tab.addEventListener('click', () => {

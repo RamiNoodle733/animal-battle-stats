@@ -73,6 +73,7 @@ const { consumeRateLimit, clearRateLimit, clientAddress } = require('../lib/dist
 const { isMachineName, nameCheck, nameQuery, standInTaken, startingName } = require('../lib/names');
 const { hiddenName, isNameHidden, publicName, publicUsername, validatePublicName } = require('../lib/moderation');
 const { AdminError, ensureOwnerRole, flagBrokenName, isMuted, isOwnerAccount, listUsers, playerDetails, sendPlayerUpdate, runAction, summary: adminSummary } = require('../lib/admin');
+const { ownerInbox, openPacket, receiverInbox } = require('../lib/owner-inbox');
 const { EPISODE_BY_ID, FOLLOW_PLATFORMS, minWatchSeconds } = require('../lib/shows');
 const { needsPublicName, publicLooks, showcase } = require('../lib/player-profile');
 const { RivalError, betweenUs, listRivals, setRival } = require('../lib/rivals');
@@ -343,6 +344,9 @@ function buildUserPayload(user) {
 
 
 module.exports = async function handler(req, res) {
+    if (req.query?.action === 'owner-inbox' || req.query?.action === 'admin') {
+        res.setHeader('Cache-Control', 'private, no-store');
+    }
     if (req.query?.action === 'google-tap') return res.status(410).end();
     setCorsHeaders(req, res, {
         methods: 'GET, POST, PUT, OPTIONS',
@@ -364,6 +368,7 @@ module.exports = async function handler(req, res) {
         allowUnauthenticated: publicMutationActions.has(req.query?.action) || (Boolean(settings) && !req.query.take && !req.query.calendar),
         // A guest who finished today's fights is only counted from our own pages.
         requireAllowedOrigin: ['dare', 'world', 'league', 'own-round', 'beat-count', 'next-guess'].includes(req.query?.action)
+            || (req.query?.action === 'admin' && req.body?.op === 'codex')
     })) return;
 
     const action = req.query.action;
@@ -391,6 +396,18 @@ module.exports = async function handler(req, res) {
     }
 
     try {
+        if (action === 'owner-inbox') {
+            if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+            const packet = openPacket(req);
+            if (!packet) return res.status(401).json({ success: false, error: 'Receiver signature required' });
+            await connectToDatabase();
+            try {
+                return res.status(200).json({ success: true, data: await receiverInbox(packet) });
+            } catch (error) {
+                if (error instanceof AdminError) return res.status(error.status).json({ success: false, error: error.message });
+                throw error;
+            }
+        }
         if (action === 'me') {
             if (req.method !== 'GET') {
                 return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -3034,7 +3051,7 @@ async function handleAdmin(req, res) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
     const actor = await User.findById(authUser.id);
-    if (!actor) {
+    if (!actor || (actor.passwordChangedAt && signedBefore(getRequestToken(req), actor.passwordChangedAt))) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
     await ensureOwnerRole(actor);
@@ -3045,6 +3062,9 @@ async function handleAdmin(req, res) {
     try {
         if (req.method === 'GET') {
             const op = String(req.query.op || 'users');
+            if (op === 'codex') {
+                return res.status(200).json({ success: true, data: await ownerInbox(actor) });
+            }
             if (op === 'summary') {
                 return res.status(200).json({ success: true, data: { ...(await adminSummary(actor)), you: { role: actor.role, owner: isOwnerAccount(actor) } } });
             }
@@ -3065,6 +3085,9 @@ async function handleAdmin(req, res) {
         const budget = await consumeRateLimit({ scope: 'admin-action', identity: String(actor._id), max: 120, windowMs: 60 * 1000 });
         if (!budget.allowed) {
             return res.status(429).json({ success: false, error: 'Too many changes at once. Wait a minute.' });
+        }
+        if (req.body?.op === 'codex') {
+            return res.status(200).json({ success: true, data: await ownerInbox(actor, req.body) });
         }
         if (req.body?.op === 'send-update') {
             return res.status(200).json({ success: true, data: await sendPlayerUpdate(actor, req.body) });

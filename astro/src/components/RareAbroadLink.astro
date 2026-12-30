@@ -17,7 +17,9 @@ const own = TONGUES_OF_RARE.includes(code) && rareIn(code);
 )}
 
 <style>
-    .ral { display: grid; justify-items: start; gap: 10px; }
+    .ral { display: grid; justify-items: start; gap: 10px; min-width: 0; }
+    /* A long translated button mustn't widen the whole fight grid. */
+    .ral .btn { white-space: normal; text-align: center; line-height: 1.15; padding-block: 8px; }
     .ral h2 { margin: 0; font: 900 clamp(1.5rem, 4vw, 2rem)/1.05 var(--font-display); letter-spacing: .02em; }
     .ral p { margin: 0; line-height: 1.55; color: var(--text-2); }
     .ral-all { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }

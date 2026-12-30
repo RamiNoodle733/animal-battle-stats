@@ -86,18 +86,19 @@ test('every page says who wins today, how often, and how many it would take', { 
             // Both numbers under the photos, and the gold one is the winner's.
             const sides = [...html.match(/<ul class="fq-two"[^>]*>(.*?)<\/ul>/s)[1].matchAll(/<li( class="won")?[^>]*>.*?<b[^>]*>(.*?)<\/b>\s*<strong[^>]*>(\d+)<\/strong>/gs)].map(([, gold, name, number]) => [Boolean(gold), plain(name), Number(number)]);
             assert.deepEqual(sides, [a, b].map((animal) => [!draw && animal === winner, written(said.animals[animal.slug].name), animal === winner ? won : 100 - won]), at);
-            // The smallest number that wins more than half.
-            const takes = html.match(/class="fq-takes".*?<h2[^>]*>(.*?)<\/h2>/s)?.[1];
-            assert.equal(Boolean(takes), !draw, at);
-            let need = 0;
-            if (takes) {
-                need = Number(takes.match(/<b[^>]*>(\d+)<\/b>/)[1]);
-                assert.equal(plain(takes), written(said.takes(weak, strong, need)), at);
-                assert.ok(engine.compareGroups(loser, winner, need, 1).probability > 0.5, `${at}: ${need} are enough`);
-                assert.ok(engine.compareGroups(loser, winner, need - 1, 1).probability <= 0.5, `${at}: ${need - 1} are not`);
-                assert.equal([...html.match(/<span class="fq-many[^>]*>(.*?)<\/span>/s)[1].matchAll(/<img /g)].length, need, `${at}: as many in the picture`);
-            }
-            const told = [answer, takes && plain(takes)].filter(Boolean).join(code === 'ja' ? '' : ' ');
+            // The folded answer uses the actual fight, where a rounded 50-50 is a draw.
+            const block = html.match(/<section [^>]*data-many=.*?<\/section>/s)?.[0];
+            assert.ok(block, at);
+            assert.equal([...block.matchAll(/<img /g)].length, 2, at);
+            const takes = inside(block, /<details[^>]*>.*?<p [^>]*data-answer[^>]*>(.*?)<\/p>/s);
+            const chance = n => engine.compareGroups(loser, winner, n, 1).probability;
+            const need = Number(takes.match(/\d+/g).at(-1));
+            assert.equal(takes, written(said.takes(weak, strong, need)), at);
+            assert.equal(engine.outcome(chance(need)), 'left', at);
+            assert.notEqual(engine.outcome(chance(need - 1)), 'left', at);
+            // The existing description and FAQ use the first raw majority.
+            const majority = Array.from({ length: 500 }, (_, i) => i + 1).find(n => chance(n) > 0.5);
+            const told = [answer, !draw && majority && written(said.takes(weak, strong, majority))].filter(Boolean).join(code === 'ja' ? '' : ' ');
             assert.ok(descriptionOf(html).startsWith(told), at);
             const asked = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1].replaceAll('\u00A0', ' '));
             const { mainEntity: [question] } = (asked['@graph'] || asked).find((item) => item['@type'] === 'FAQPage');

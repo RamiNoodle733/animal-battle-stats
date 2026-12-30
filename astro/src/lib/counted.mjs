@@ -14,7 +14,7 @@ export const ONCE = new Set([
     'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
     'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login',
     'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'table_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick',
-    'home_seen', 'home_open', 'remind_seen', 'remind_new_seen',
+    'home_seen', 'home_open', 'remind_seen', 'remind_new_seen', 'many_fight', 'many_enough',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? ['trial_seen'] : [])
 ]);
 export const COUNTED = new Set([

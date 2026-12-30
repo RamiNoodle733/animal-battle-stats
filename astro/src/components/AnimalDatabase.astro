@@ -604,7 +604,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .vt b { grid-column: 1 / -1; font-family: var(--font-body); font-size: 0.7rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
     .vt b.pos { color: #8fe9a2; }
     .vt b.neg { color: #ff9aa2; }
-    .vt-b { position: relative; min-width: 50px; height: 30px; padding: 0 6px 0 20px; font-size: 0.8rem; font-weight: 800; color: var(--muted); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-2); border-radius: 6px; }
+    .vt-b { position: relative; min-width: 50px; height: 30px; padding: 0 6px 0 20px; font-size: 0.8rem; font-weight: 800; color: var(--text-2); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-2); border-radius: 6px; }
     .vt-b::before { content: ""; position: absolute; left: 9px; top: 50%; width: 10px; height: 7px; transform: translate(-50%, -50%); background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
     .vt-b.down::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
     .vt-b:hover { color: #fff; border-color: var(--frame-2); }
@@ -643,7 +643,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         .c-votes { width: 56px; }
         .vt { grid-template-columns: 1fr; gap: 3px; }
         .vt b { min-width: 0; font-size: 0.66rem; line-height: 1.2; }
-        .vt-b { min-width: 44px; height: 30px; border-radius: 5px; }
+        .vt-b { min-width: 44px; height: 36px; padding: 0 2px 0 14px; border-radius: 5px; }
         .vt-b::before { width: 9px; height: 6px; }
         .db-table thead .c-votes button { font-size: 0.72rem; letter-spacing: 0.02em; }
         .dbp[data-sort="attack"] [data-col="attack"], .dbp[data-sort="defense"] [data-col="defense"], .dbp[data-sort="agility"] [data-col="agility"],

@@ -30,7 +30,7 @@ const board = boards[first];
         </div>
         <form autocomplete="off">
             <input type="text" aria-label="Type an animal" placeholder="Type an animal" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" />
-            <button type="submit">Go</button>
+            <button class="btn btn-gold" type="submit">Go</button>
         </form>
         <p data-says role="status"></p>
         <span class="visually-hidden" data-notice role="status"></span>
@@ -49,7 +49,6 @@ const board = boards[first];
         <a class="link" href="/rare-spawn">Now the other way round: Rare Spawn</a>
         <DailyThree game="common-spawn" />
     </div>}
-    <small>Ranked by how often English books use the name and how often its Wikipedia page is looked up. What a board is best known for comes first.</small>
     <details hidden><summary>Photo credits</summary><div data-credits></div></details>
     <noscript>Turn on JavaScript to play.</noscript>
 </section>
@@ -90,11 +89,11 @@ const board = boards[first];
     .cs figcaption { position: relative; width: 100%; padding: 8px; font: 900 2rem/1 var(--font-display); }
     .cs img:not([hidden]) + figcaption { align-self: end; background: #101114; }
     .cs form { display: grid; grid-template-columns: minmax(0, 1fr) auto; overflow: hidden; border-radius: 12px; background: #1d2026; border: 2px solid #fff; }
-    .cs input, .cs form button { min-width: 0; height: 46px; padding: 0 12px; border: 0; background: none; color: #fff; font: 800 1.45rem/1 var(--font-display); }
+    .cs input { min-width: 0; height: 46px; padding: 0 12px; border: 0; background: none; color: #fff; font: 800 1.45rem/1 var(--font-display); }
     .cs input::placeholder { color: #b9bdc7; }
-    .cs form button { min-width: 74px; background: var(--gold); color: #17130a; cursor: pointer; }
+    .cs form .btn { min-width: 74px; padding: 0 12px; font-size: 1.25rem; }
     .cs [data-says] { min-height: 2.35em; margin: 5px 0 0; font-weight: 700; line-height: 1.15; }
-    .cs > small, .cs details, .cs [data-best] { display: block; margin-top: 6px; color: var(--text-2); font-size: .82rem; }
+    .cs details, .cs [data-best] { display: block; margin-top: 6px; color: var(--text-2); font-size: .82rem; }
     .cs summary { cursor: pointer; }
     .cs details a { color: var(--gold-2); }
     .cs [data-total] { font-size: clamp(3.8rem, 14vw, 6rem); color: var(--gold-2); outline: 0; }

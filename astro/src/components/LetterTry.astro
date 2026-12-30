@@ -17,7 +17,7 @@ const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
     {compare && <p>{compare.says}</p>}
     <div class="lt-box" data-box>
         <input id="lt-word" data-word type="text" maxlength="60" placeholder={words} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
-        <button type="submit">{text.go}</button>
+        <button class="btn btn-gold" type="submit">{text.go}</button>
     </div>
     <p class="lt-says" data-says role="status">{text.hint}</p>
     <div class="lt-got" data-got hidden>
@@ -43,7 +43,7 @@ const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
     .lt-box input { min-width: 0; height: 56px; padding: 0 14px; border: 0; background: none; color: #fff; font: 800 1.55rem/1 var(--font-display); letter-spacing: .01em; outline: 0; }
     .lt-box input::placeholder { color: #b9bdc7; opacity: 1; }
     .lt-box:focus-within { border-color: var(--gold-2); }
-    .lt-box button { min-width: 74px; padding: 0 12px; border: 0; background: #fff; color: #101114; font: 900 1.55rem/1 var(--font-display); cursor: pointer; }
+    .lt-box .btn { min-width: 74px; padding: 0 12px; font-size: 1.25rem; }
     .lt .lt-says { min-height: 1.5em; margin-top: 8px; font-size: 1.04rem; font-weight: 600; color: var(--gold-2); }
     .lt-got { margin-top: 10px; }
     .lt-animal { display: block; width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; border-radius: 14px; }

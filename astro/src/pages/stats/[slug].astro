@@ -868,10 +868,23 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         .actions .btn { padding-inline:10px; }
         .cb-name { overflow-wrap:anywhere; }
         .cb-top .crumbs { min-width:0; flex-wrap:wrap; gap:4px; }
-        .cb-field { height: min(52vw, 260px); }
-        .cb-power { top: 10px; left: 32px; }
-        .cb-power > b { font-size: 2rem; }
-        .cb-field .tier-badge { width: 44px; height: 52px; }
+        .cb-field {
+            height: min(52vw, 260px);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto minmax(0, 1fr);
+            padding: 6px 10px 4px 28px;
+        }
+        .cb-power {
+            position: static;
+            justify-self: start;
+            flex-flow: row wrap;
+            gap: 0 7px;
+            max-width: calc(100% - 42px);
+        }
+        .cb-power > b { font-size: 1.5rem; }
+        .cb-field .tier-badge { top: 4px; }
+        .podium { position: relative; inset: auto; }
         .vb { font-size: 1rem; min-height: 46px; }
         .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
         .vital { padding: 8px 9px; }

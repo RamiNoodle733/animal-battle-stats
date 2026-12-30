@@ -236,17 +236,24 @@ export function roundEnd(root, score, instant) {
         const gained = after.level > before.level;
         const goal = gained ? 1 : fraction(after);
         const fill = value => bar.style.setProperty('--full', value);
+        const left = $('[data-pay-left]');
         function tick(value) {
             fill(value);
+            if (Number.isFinite(before.xpToNext)) {
+                left.textContent = `${count(Math.round(value * before.xpToNext))} / ${count(before.xpToNext)} XP`;
+            }
             sfx.grain();
             if (value < goal) timers.push(setTimeout(() => tick(Math.min(goal, value + .04)), 26));
             else if (gained) {
-                payment.label(after);
                 pop(badge, 1.42, 300);
                 sfx.slam();
                 buzz([30, 30, 50]);
                 shake(bar.parentElement, 5);
-                timers.push(setTimeout(() => fill(fraction(after)), 420));
+                // Keep the completed level's numbers until its full bar gives way to the new one.
+                timers.push(setTimeout(() => {
+                    payment.label(after);
+                    fill(fraction(after));
+                }, 420));
             } else payment.label(after);
         }
         tick(fraction(before));

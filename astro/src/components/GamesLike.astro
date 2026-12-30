@@ -41,7 +41,7 @@ const ways = [['/extreme-diff', `Play today’s ${ROUNDS} fights`], [playFor('en
         <WhoBarely animal={getAnimal(animal)} />
         <p>You get an animal and name one that beats it, but only barely. Win with 1 HP left and that’s 100 points. {daily} Ours too.</p>
         <p class="gl-go">
-            {ways.map(([href, text]) => <a class="btn btn-lg" href={href}>{text}</a>)}
+            {ways.map(([href, text]) => <a class:list={['btn btn-lg', href === '/extreme-diff' && 'btn-gold']} href={href}>{text}</a>)}
         </p>
     </section>}
 
@@ -95,13 +95,14 @@ const ways = [['/extreme-diff', `Play today’s ${ROUNDS} fights`], [playFor('en
     .gl-ours h2 { margin: 0; }
     .gl .gl-chat { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); }
     .gl .gl-go { display: flex; flex-wrap: wrap; gap: 10px; }
-    .gl-go .btn { flex: 1 1 240px; max-width: 360px; min-height: 58px; font-size: 1.42rem; }
+    .gl-go .btn { flex: 1 1 240px; min-width: 0; max-width: 360px; min-height: 58px; font-size: 1.42rem; white-space: normal; text-align: center; line-height: 1.1; }
 
     .gl-games { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
     .gl-games li { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 12px 14px 13px 10px; background: #16181d; border-radius: 12px; }
     .gl-games li:hover { background: #1f232a; }
     .gl-pic { display: grid; place-items: center; height: 66px; }
     .gl-pic :global(img) { max-width: 76px; height: 66px; object-fit: contain; }
+    .gl-games .btn { min-height: 44px; }
     .gl-games a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 
     .gl-ask { display: grid; gap: 18px; }

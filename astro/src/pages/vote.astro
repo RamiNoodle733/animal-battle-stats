@@ -254,6 +254,7 @@ const jsonLd = [
     .vt-links small { font-size: 0.72rem; color: var(--muted); }
 
     .vote[data-mode="rank"] .vt-pair { display: none; }
+    .vote[data-mode="fight"]:not([data-state="loading"]) .vt-q { display: none; }
 
     @media (max-width: 900px) {
         .vote { grid-template-columns: minmax(0, 1fr); }

@@ -9,11 +9,11 @@
 .cm-list > .cm + .cm { border-top:1px solid var(--line); }
 .cm.reply-focus { background:rgba(246,180,0,.13); }
 .cm > header, .cm > footer, .cm-subject, .cm-votes, .cm-tools, .cm-tools label { display:flex; align-items:center; gap:6px; }
-.cm > header { font-size:14px; line-height:21px; white-space:nowrap; }
-.cm [data-name], .cm header small { overflow:hidden; text-overflow:ellipsis; }
-.cm [data-name] { font-weight:800; min-width:0; }
+.cm > header { font-size:14px; line-height:21px; flex-wrap:wrap; row-gap:2px; }
+.cm [data-name] { font-weight:800; min-width:0; max-width:100%; }
+.cm [data-name] .prize-name { white-space:normal; }
 .cm a:hover { text-decoration:underline; }
-.cm header small { max-width:32%; font-size:11px; padding:0 5px; line-height:18px; background:#343130; color:var(--gold-2); border-radius:5px; }
+.cm header small { max-width:100%; font-size:11px; padding:0 5px; line-height:18px; background:#343130; color:var(--gold-2); border-radius:5px; }
 .cm time { flex:none; color:var(--muted); font-size:12px; }
 .cm-face { display:block; width:38px; height:38px; border-radius:50%; overflow:hidden; background:#292b30; }
 .cm-face:empty { background:#292b30 url('/images/ui/icons/paw.svg') center / 21px no-repeat; filter:grayscale(1); opacity:.65; }

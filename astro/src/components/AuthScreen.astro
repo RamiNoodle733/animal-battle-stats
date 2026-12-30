@@ -223,7 +223,7 @@ const PERKS = [
         .auth, .auth :global(*) { animation: none !important; transition: none !important; }
         .auth :global(.btn:active), .auth :global(.btn.is-pressed) { transform: none; }
     }
-    .legal, .back { margin: 0; text-align: center; color: var(--dim); }
+    .legal, .back { margin: 0; text-align: center; color: var(--text-2); }
     .legal a { white-space: nowrap; }
     .auth-body :global(:is(.xd-tongue, .xd-wrong)) { justify-self: center; margin: 0; }
     .auth-body :global(.xd-link) { min-height: 44px; padding: 0 8px; font: inherit; color: var(--text); text-decoration: underline; background: none; border: 0; cursor: pointer; }
@@ -232,5 +232,10 @@ const PERKS = [
         .auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: start; gap: 10px; }
         .auth-hero { display: none; }
         .auth-panel { max-height: none; min-height: 0; height: 100%; }
+    }
+    @media (max-width: 760px) {
+        .auth, .auth-panel { height: auto; }
+        .auth { grid-template-rows: auto; }
+        .auth-body { overflow-y: visible; }
     }
 </style>

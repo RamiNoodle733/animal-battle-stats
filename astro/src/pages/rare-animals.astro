@@ -62,7 +62,7 @@ const jsonLd = [
         <header>
             <h1>{words.h1}</h1>
             <p class="rar-lead">{fill(words.lead)}</p>
-            <p class="rar-means">{words.means} <a href="/rare-spawn">Rare Spawn</a>. {words.meaning} <a href={words.meansLink[1]}>{words.meansLink[0]}</a></p>
+            <p class="rar-means">{words.means} <a href="/rare-spawn">Rare Spawn</a>. {words.meaning}</p>
             <nav aria-label="Rare animals" class="rar-jump">
                 {words.jump.map(([label, href]) => <a href={href}>{label}</a>)}
             </nav>

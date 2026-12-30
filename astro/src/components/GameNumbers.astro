@@ -100,6 +100,7 @@ const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#
         .gn th a { width: 142px; font-size: .8rem; overflow-wrap: normal; }
         .gn-buys table { font-size: .77rem; }
         .gn-buys th, .gn-buys td { padding: 4px 2px; }
+        .gn-buys :is(th, td):first-child { padding-right: 10px; }
     }
     .gn details { scroll-margin-top: calc(var(--hud-h) + 8px); border-bottom: 1px solid var(--line); }
     .gn summary { font-weight: 700; padding: 12px 0; cursor: pointer; }

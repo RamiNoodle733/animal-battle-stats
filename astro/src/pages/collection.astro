@@ -327,7 +327,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
     .slot.owned .slot-card:hover img { transform: translateY(-3px); }
     .slot-meta { display: grid; line-height: 1.15; min-width: 0; }
     .slot-meta small { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); }
-    .slot-meta b { font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .slot-meta b { font-size: 0.8rem; overflow-wrap: anywhere; }
     .slot:not(.owned) .slot-meta b { color: var(--text-2); }
     .slot-get { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; font: inherit; font-size: 0.74rem; font-weight: 800; color: var(--gold-2); background: rgba(246, 180, 0, 0.1); border: 1px solid rgba(246, 180, 0, 0.45); border-radius: 999px; cursor: pointer; }
     .slot-get:hover { background: rgba(246, 180, 0, 0.2); }

@@ -47,7 +47,7 @@ import { SITE } from '../lib/site.js';
     visitor.then(async user => {
         const list = document.querySelector('[data-news]');
         if (!user) {
-            list.innerHTML = '<a class="btn" href="' + escapeHtml(loginHere()) + '">Log in to see what’s new</a>';
+            list.innerHTML = '<a class="btn btn-gold" href="' + escapeHtml(loginHere()) + '">Log in to see what’s new</a>';
             return;
         }
         const result = await authApi('news', { method: 'POST' });

@@ -148,7 +148,7 @@ async function pay(offer, name, counted = false) {
     // Stripe's payment page or an address of our own opens, whatever follows it: a counter must never cost a sale.
     // What is counted is the way there, never a visit or a sale.
     const link = result.body.data?.link;
-    if (typeof link === 'string' && ['https://buy.stripe.com/', location.origin + '/', '#'].some(start => link.startsWith(start))) {
+    if (typeof link === 'string' && (/^(https:\/\/buy\.stripe\.com\/|#)/.test(link) || link.startsWith(location.origin + '/'))) {
         try { sessionStorage.setItem('abs-next-round', params.get('back') || ''); } catch { /* unavailable */ }
         try {
             location.assign(link);

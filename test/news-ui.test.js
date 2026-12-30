@@ -11,6 +11,11 @@ function load(name, context) {
     return vm.runInNewContext(script(name).replace(/^import .*;$/gm, '').replace(/^export /gm, ''), context);
 }
 
+function loadPlayerNames(context) {
+    const source = script('player-link').replace(/^import .*;$/gm, '').replace(/^export /gm, '');
+    vm.runInNewContext(source.replaceAll('import.meta.env', '({ PUBLIC_ABS_VIP: "on" })'), context);
+}
+
 test('the bell replaces Social only for players, caps its red number and clears the tab and app badges', () => {
     const badge = {}, social = {}, updates = [];
     const bell = { querySelector: () => badge, setAttribute(key, value) { this[key] = value; } };
@@ -54,12 +59,30 @@ test('more than two answers wait behind one button, and a link opens them and go
 
 test('the person renderer uses only the public name and profile and suppresses all anonymous cosmetics', async () => {
     const context = { escapeHtml: String, loadAnimalIndex: async () => [{ n: 'Lion', i: '/photo' }], PRIZE: { 'medal-1': { small: '/medal' } } };
-    vm.runInNewContext(script('player-link').replace(/^import .*;$/gm, '').replaceAll('import.meta.env', '({ PUBLIC_ABS_VIP: "on" })').replace(/^export /gm, ''), context);
+    loadPlayerNames(context);
     load('person', context);
     const data = { authorUsername: 'PlayerA', profileAnimal: 'Lion', profileUrl: '/profile/PlayerA', title: 'Rookie', vip: true, vipNumber: 17, nameColor: '#ffeeaa', wonLastWeek: true };
     const html = await context.person(data, 'row');
+    assert.match(html, / <span class="prize-number">VIP #17<\/span>/);
+    assert.match(await context.person(data, 'comment'), / <span class="prize-number">VIP #17<\/span>/);
     for (const text of ['person-row', 'href="/profile/PlayerA"', '/photo', '#ffeeaa', 'Rookie', 'VIP #17', 'Won last week']) assert.ok(html.includes(text));
     const anon = await context.person({ ...data, isAnonymous: true });
     assert.match(anon, /Somebody/);
     assert.doesNotMatch(anon, /PlayerA|Rookie|VIP|href|photo|ffeeaa|Won last week/);
+});
+
+test('the VIP number stays with its label and the name can wrap before it', () => {
+    const document = { createElement: tag => ({
+        tag, classList: { add() {} }, append(...children) { this.children = children; }
+    }) };
+    const context = { document };
+    loadPlayerNames(context);
+    const name = context.playerName('LongPlayerName', { vip: true, vipNumber: 123 });
+    assert.equal(name.textContent, 'LongPlayerName');
+    const [space, badge] = name.children;
+    assert.equal(space, ' ');
+    assert.equal(badge.className, 'prize-number');
+    assert.equal(badge.textContent, 'VIP #123');
+    const css = fs.readFileSync(path.join(__dirname, '../astro/src/styles/abs.css'), 'utf8');
+    assert.match(css, /\.prize-number\s*\{[^}]*white-space:\s*nowrap/);
 });

@@ -8,6 +8,7 @@ import { deviceRecord, prepareRecord, recordSaved } from './extreme-record.js';
 import { grounds, goal, photo } from './ground.js';
 import { stand } from './levels.js';
 import { drawStage, drawXp } from './player-stage.js';
+import { vipNumber } from './player-link.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
 import { artVars, authApi, escapeHtml as esc, waitingSaved, gamesUploaded, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
@@ -41,7 +42,7 @@ function paintWho() {
             $('[data-p-name]').classList.add('prize-name');
             const badge = $('[data-p-title]');
             badge.hidden = false;
-            badge.textContent = 'VIP #' + player.vipNumber + (title ? ' · ' + title : '');
+            badge.replaceChildren(vipNumber(player.vipNumber), title ? ' · ' + title : '');
         }
         import('./vip-profile.js').then(({ profile }) => profile($('[data-membership]'), player, own));
     }

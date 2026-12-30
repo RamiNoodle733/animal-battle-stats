@@ -1,0 +1,93 @@
+name: IndexNow
+# workflow_run's own head_sha can already be a newer main tip. Record the
+# release we actually compare so the next run can recover it from Actions.
+run-name: IndexNow ${{ github.event.workflow_run.head_sha || github.sha }}
+
+on:
+  workflow_run:
+    workflows: ['Standalone host bundle (Render)']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      previous:
+        description: Earlier commit SHA to compare against (optional)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  indexnow:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    concurrency:
+      group: abs-indexnow
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      INDEXNOW_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.INDEXNOW_COMMIT }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Wait for this release to be public
+        run: |
+          set -eo pipefail
+          until curl -fsS --max-time 10 https://animalbattlestats.com/version.json |
+            jq -e --arg sha "$INDEXNOW_COMMIT" '.commit == $sha' >/dev/null; do
+            sleep 15
+          done
+
+      - name: Find the last completed comparison or the previous release
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ inputs.previous }}
+        run: |
+          set -eo pipefail
+          if [ -z "$PREVIOUS" ]; then
+            PREVIOUS=$(node scripts/seo/indexnow-base.mjs)
+          fi
+          [[ "$PREVIOUS" =~ ^[0-9a-fA-F]{7,40}$ ]]
+          previous=$(git rev-parse --verify "$PREVIOUS^{commit}")
+          git merge-base --is-ancestor "$previous" HEAD
+          echo "commit=$previous" >> "$GITHUB_OUTPUT"
+
+      - name: Render both sets of pages without rebuilding social cards
+        env:
+          PREVIOUS: ${{ steps.base.outputs.commit }}
+          ASTRO_TELEMETRY_DISABLED: '1'
+          PUBLIC_ABS_VIP: 'on'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/before" "$PREVIOUS"
+          for tree in "$RUNNER_TEMP/before" "$GITHUB_WORKSPACE"; do
+            (
+              cd "$tree"
+              npm ci --no-audit --no-fund
+              node scripts/research/import-research.js
+              if [ "$tree" = "$GITHUB_WORKSPACE" ]; then
+                mkdir -p .cache
+                cp -R "$RUNNER_TEMP/before/.cache/image-variants" .cache/
+              fi
+              node scripts/images/build-variants.js
+              node node_modules/astro/bin/astro.mjs build --outDir ./dist
+              node scripts/generate-sitemap.mjs
+            )
+          done
+      - name: Submit changed and removed pages
+        env:
+          INDEXNOW_PREVIOUS_DIST: ${{ runner.temp }}/before/dist
+        run: node scripts/seo/indexnow.mjs

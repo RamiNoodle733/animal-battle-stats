@@ -7,6 +7,35 @@ const test = require('node:test');
 
 const site = 'https://animalbattlestats.com';
 
+test('IndexNow resumes from the release it submitted, even when main had moved ahead', async () => {
+    const { previousCommit } = await import('../scripts/seo/indexnow-base.mjs');
+    const [a, b, c, d] = [...'abcd'].map(letter => letter.repeat(40));
+    const history = workflow => {
+        assert.equal(workflow, 'indexnow.yml');
+        return [
+            { display_title: 'IndexNow ' + d, conclusion: null },
+            { display_title: 'IndexNow ' + c, conclusion: 'cancelled' },
+            { display_title: 'IndexNow ' + b, head_sha: c, conclusion: 'success' },
+            { display_title: 'IndexNow ' + a, conclusion: 'success' }
+        ];
+    };
+    assert.equal(await previousCommit(d, history), b);
+});
+
+test('IndexNow starts before the first interrupted comparison and never marks a failed release as its base', async () => {
+    const { previousCommit } = await import('../scripts/seo/indexnow-base.mjs');
+    const [a, b, c, d] = [...'abcd'].map(letter => letter.repeat(40));
+    const attempts = [];
+    const releases = [d, c, b, a].map(head_sha => ({ head_sha, conclusion: head_sha === b ? 'failure' : 'success' }));
+    const history = workflow => workflow === 'indexnow.yml' ? attempts : releases;
+    const before = (run, target) => run.head_sha < target;
+    assert.equal(await previousCommit(d, history, before), c);
+    attempts.push({ display_title: 'IndexNow ' + c, conclusion: 'cancelled' });
+    assert.equal(await previousCommit(d, history, before), a);
+    releases.pop();
+    await assert.rejects(previousCommit(d, history, before), /earlier commit/);
+});
+
 test('IndexNow compares both maps by page content, including removed addresses', async t => {
     const { changedUrls } = await import('../scripts/seo/indexnow.mjs');
     const root = fs.mkdtempSync(path.join(__dirname, 'indexnow-'));

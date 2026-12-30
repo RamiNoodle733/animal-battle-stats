@@ -3,7 +3,7 @@ import { PRIZE } from '../lib/prize.mjs';
 export function rankedName(row, html) {
     if (row.wonLastWeek) html = '<span class="week-name">' + html + ' <img class="week-gold" width="18" height="18" src="' + PRIZE['medal-1'].small + '" alt="Won last week" title="Won last week" loading="lazy"></span>';
     if (row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
-        return '<span class="prize-name">' + html + ' VIP #' + row.vipNumber + '</span>';
+        return '<span class="prize-name">' + html + ' <span class="prize-number">VIP #' + row.vipNumber + '</span></span>';
     }
     return html;
 }
@@ -25,13 +25,20 @@ export async function weekPlace(xp, signal, home = false) {
     return place.rows.some((row) => row.you && row.rank === place.place) ? place : null;
 }
 
+export function vipNumber(number) {
+    const badge = document.createElement('span');
+    badge.className = 'prize-number';
+    badge.textContent = 'VIP #' + number;
+    return badge;
+}
+
 // Inside a larger link (for example the whole weekly row), use the same name without another anchor.
 export function playerName(label, row) {
     const name = document.createElement('b');
     name.textContent = label || 'Player';
     if (row && row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
         name.classList.add('prize-name');
-        name.textContent += ' VIP #' + row.vipNumber;
+        name.append(' ', vipNumber(row.vipNumber));
     }
     return name;
 }

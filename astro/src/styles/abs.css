@@ -1297,6 +1297,7 @@ dialog:popover-open::before { content: ''; position: fixed; inset: 0; z-index: -
 }
 
 .place-medal { display: block; width: 34px; max-width: 100%; height: 34px; object-fit: contain; margin: auto; }
+.prize-number { display: inline-block; white-space: nowrap; }
 .prize-name { display: inline-block; max-width: 100%; padding: 5px 14px; color: var(--gold); border: 1px solid transparent; border-image: var(--name-plate) 62 fill / 17px / 1px stretch; vertical-align: middle; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 @media (prefers-reduced-motion: no-preference) {

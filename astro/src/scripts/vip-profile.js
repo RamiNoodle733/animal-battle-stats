@@ -14,7 +14,9 @@ export async function profile(panel, player, own) {
         return;
     }
     if (!player.vip) return;
-    link.querySelector('b').textContent = 'VIP #' + player.vipNumber;
+    const badge = link.querySelector('b');
+    badge.classList.add('prize-number');
+    badge.textContent = 'VIP #' + player.vipNumber;
     link.querySelector('strong').textContent = 'Give VIP';
     const places = panel.querySelector('[data-seats]');
     if (!places.childElementCount) await seats(places);

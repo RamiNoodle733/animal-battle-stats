@@ -177,6 +177,8 @@ jobs:
     if: ${{ !inputs.only_discord && !inputs.only_rooms }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      previous: ${{ steps.before.outputs.commit }}
     permissions:
       contents: write
     env:
@@ -325,6 +327,16 @@ jobs:
         if: env.EDGE_ENABLED == 'true'
         run: node scripts/edge/prepare-assets.js --dist dist
 
+      # Render can be reused for many page releases. Take the public page revision instead.
+      - name: Read the current public version for IndexNow
+        if: env.EDGE_ENABLED == 'true'
+        id: before
+        continue-on-error: true
+        run: |
+          set -eo pipefail
+          curl -fsS -m 5 https://animalbattlestats.com/version.json |
+            jq -er '.commit | select(test("^[0-9a-f]{40}$")) | "commit=\(.)"' >> "$GITHUB_OUTPUT"
+
       - name: Deploy to Cloudflare
         if: env.EDGE_ENABLED == 'true'
         env:
@@ -368,6 +380,49 @@ jobs:
             fi
           fi
           echo "Cloudflare edge deployed and checked at ${address}" >> "$GITHUB_STEP_SUMMARY"
+
+  # Independent, read-only and best effort. No release job depends on this one.
+  indexnow:
+    needs: bundle
+    if: needs.bundle.outputs.previous != '' && needs.bundle.outputs.previous != github.sha
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Render both sets of pages without rebuilding social cards
+        env:
+          PREVIOUS: ${{ needs.bundle.outputs.previous }}
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/before" "$PREVIOUS"
+          for tree in "$RUNNER_TEMP/before" "$GITHUB_WORKSPACE"; do
+            (
+              cd "$tree"
+              npm ci --no-audit --no-fund
+              node scripts/research/import-research.js
+              # Astro imports the image manifest. Reuse unchanged variants on the second build.
+              if [ "$tree" = "$GITHUB_WORKSPACE" ]; then
+                mkdir -p .cache
+                cp -R "$RUNNER_TEMP/before/.cache/image-variants" .cache/
+              fi
+              node scripts/images/build-variants.js
+              node node_modules/astro/bin/astro.mjs build --outDir ./dist
+              node scripts/generate-sitemap.mjs
+            )
+          done
+      - name: Notify IndexNow once the new pages are public
+        env:
+          INDEXNOW_PREVIOUS_DIST: ${{ runner.temp }}/before/dist
+          INDEXNOW_COMMIT: ${{ github.sha }}
+        run: node scripts/seo/indexnow.mjs
 
   # --- Extreme Diff inside Discord (discord/SETUP.md) -------------------------
   # Asleep until the bot's token is saved as DISCORD_BOT_TOKEN. Everything else it

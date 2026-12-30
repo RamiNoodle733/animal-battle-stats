@@ -1,5 +1,5 @@
 // /llms.txt: a plain-text map of the site for AI assistants (llmstxt.org).
-import { animals, TIERS, POWER_WEIGHTS, researchedCount, sourceCount, fmtScore, matchup } from '../lib/catalog.js';
+import { animals, TIERS, POWER_WEIGHTS, researchedCount, sourceCount, fmtScore, matchup, oddsInWords } from '../lib/catalog.js';
 import { CHECKED, OTHERS } from '../lib/krillion-list.mjs';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
 import { HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humanPercent, menToWin } from '../lib/human.js';
@@ -110,7 +110,7 @@ export function GET() {
         const favoured = menToWin(animal);
         const sure = humansNeeded(animal, 0.9);
         const crowd = odds >= 50 ? 'one man is favoured' : favoured ? `${favoured.toLocaleString('en-US')} men are favoured${sure ? `, ${sure.toLocaleString('en-US')} win 90% of the time` : ''}` : 'no number of unarmed men is favoured';
-        lines.push(`- [Human vs ${animal.name}](${SITE.url}/compare/${humanPairSlug(animal)}): one man wins ${odds}%; ${crowd}`);
+        lines.push(`- [Human vs ${animal.name}](${SITE.url}/compare/${humanPairSlug(animal)}): one man wins ${oddsInWords(odds)}%; ${crowd}`);
     }
     lines.push('');
     lines.push('## Optional');

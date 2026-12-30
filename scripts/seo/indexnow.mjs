@@ -1,47 +1,103 @@
-// Tells IndexNow search engines (Bing, Yandex, Seznam, Naver; Bing also feeds
-// ChatGPT search and Copilot) which pages changed, so they recrawl quickly.
+// Research dates miss page edits, so compare the two public revisions' rendered HTML across both sitemaps in the runner, without saving a server-side snapshot.
 //
 // Usage: node scripts/seo/indexnow.mjs [--all] [--dry-run] [/address …]
-//   default  URLs whose sitemap <lastmod> is within the last 3 days
-//   --all    every URL in the live sitemap (after large redesigns)
+//   default  compare INDEXNOW_PREVIOUS_DIST with dist (including removals)
+//   --all    every URL in both live sitemaps (after large redesigns)
 //   /address only these, for pages that moved or went away
-// Reads the deployed sitemap, so run it after a deploy has finished.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+
 const SITE = 'https://animalbattlestats.com';
 const KEY = 'b2e2551b162d2ae09bacd477ffcda84b';
-const args = new Set(process.argv.slice(2));
+const maps = ['sitemap.xml', 'sitemap-lists.xml'];
 
-const sitemap = await fetch(`${SITE}/sitemap.xml`).then((response) => {
-    if (!response.ok) throw new Error(`sitemap ${response.status}`);
-    return response.text();
-});
-const cutoff = Date.now() - 3 * 24 * 60 * 60 * 1000;
-const named = process.argv.slice(2).filter((arg) => arg.startsWith('/')).map((path) => SITE + path);
-const urls = named.length ? named : [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)]
-    .filter(([, , lastmod]) => args.has('--all') || Date.parse(lastmod) >= cutoff)
-    .map(([, loc]) => loc);
+function addresses(documents) {
+    const urls = new Set();
+    for (const xml of documents) {
+        if (!xml.includes('</urlset>')) throw new Error('Incomplete sitemap');
+        for (const [, loc] of xml.matchAll(/<loc>([^<]+)<\/loc>/gu)) {
+            const url = new URL(loc.trim().replaceAll('&amp;', '&'));
+            if (url.origin !== SITE || url.search || url.hash) throw new Error('Unexpected sitemap address');
+            urls.add(url.href);
+        }
+    }
+    if (!urls.size) throw new Error('Empty sitemap');
+    return urls;
+}
 
-const keyCheck = await fetch(`${SITE}/${KEY}.txt`).then((response) => (response.ok ? response.text() : ''));
-if (keyCheck.trim() !== KEY) throw new Error('The IndexNow key file is not live yet; deploy first.');
+function pages(dir) {
+    return addresses(maps.filter((name, i) => !i || existsSync(join(dir, name)))
+        .map(name => readFileSync(join(dir, name), 'utf8')));
+}
 
-console.log(`${urls.length} URLs to submit${args.has('--dry-run') ? ' (dry run)' : ''}.`);
-if (!urls.length || args.has('--dry-run')) process.exit(0);
+// Ignore release stamps, compiled styles and executable scripts. Keep page text,
+// links, image references, metadata and structured data.
+function content(dir, url) {
+    const path = new URL(url).pathname.slice(1) || 'index';
+    return readFileSync(join(dir, path + '.html'), 'utf8')
+        .replace(/<meta name="abs-version"[^>]*>| · v\d+\.\d+\.\d+ · /gu, '')
+        .replace(/<script\b(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/giu, '')
+        .replace(/<style\b[^>]*>[\s\S]*?<\/style>|<link\b[^>]*href="\/_astro\/[^>]*>/giu, '')
+        .replace(/ data-astro-cid-[\w-]+/gu, '');
+}
 
-// A key file deployed moments ago can still be rejected (403) while the
-// engines verify it, so one retry follows a short wait.
-async function submit(urlList) {
-    for (let attempt = 1; attempt <= 2; attempt += 1) {
-        const response = await fetch('https://api.indexnow.org/indexnow', {
+export function changedUrls(before, after) {
+    const previous = pages(before);
+    const current = pages(after);
+    return [...new Set([...current, ...previous])].filter(url =>
+        !previous.has(url) || !current.has(url) || content(before, url) !== content(after, url));
+}
+
+async function request(url, options = {}) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            const response = await fetch(url, { ...options, signal: AbortSignal.timeout(10000) });
+            if (response.ok) return await response.text();
+            if (response.status === 404 && url === SITE + '/sitemap-lists.xml') return null;
+            if (attempt) throw new Error(`HTTP ${response.status}`);
+        } catch (error) {
+            if (attempt) throw error;
+        }
+        await wait(1500);
+    }
+}
+
+async function main(args) {
+    const named = args.filter(arg => arg.startsWith('/')).map(path => SITE + path);
+    const dry = args.includes('--dry-run');
+    const before = process.env.INDEXNOW_PREVIOUS_DIST;
+    let urls;
+    if (named.length) urls = [...new Set(named)];
+    else if (args.includes('--all')) {
+        const documents = await Promise.all(maps.map(name => request(SITE + '/' + name)));
+        urls = [...addresses(documents.filter(xml => xml !== null))];
+    } else if (before) urls = changedUrls(before, 'dist');
+    else {
+        console.warn('No previous build. Skipping IndexNow instead of guessing which pages changed.');
+        return;
+    }
+
+    console.log(`${urls.length} URLs to submit${dry ? ' (dry run)' : ''}.`);
+    if (!urls.length || dry) return;
+    const expected = process.env.INDEXNOW_COMMIT;
+    if (expected && JSON.parse(await request(SITE + '/version.json')).commit !== expected) {
+        throw new Error('The public site is serving a different revision.');
+    }
+    const keyLocation = `${SITE}/${KEY}.txt`;
+    if ((await request(keyLocation)).trim() !== KEY) throw new Error('IndexNow verification file is not live.');
+    for (let start = 0; start < urls.length; start += 10000) {
+        const urlList = urls.slice(start, start + 10000);
+        await request('https://api.indexnow.org/indexnow', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json; charset=utf-8' },
-            body: JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList })
+            body: JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation, urlList })
         });
-        console.log(`IndexNow: ${response.status} ${response.statusText} for ${urlList.length} URLs`);
-        if (response.status !== 403 || attempt === 2) return response.status < 400;
-        await new Promise((resolve) => setTimeout(resolve, 30000));
+        console.log(`IndexNow accepted ${urlList.length} URLs.`);
     }
-    return false;
 }
 
-for (let start = 0; start < urls.length; start += 10000) {
-    if (!await submit(urls.slice(start, start + 10000))) process.exitCode = 1;
-}
+if (import.meta.main) main(process.argv.slice(2)).catch(error => {
+    console.error('IndexNow:', error.message);
+    process.exitCode = 1;
+});

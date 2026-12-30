@@ -1,4 +1,11 @@
 {"lines":{
+"1 point":"1点",
+"{hp} HP left · 100 − {hp} = 1 pt":"残り{hp} HP · 100 − {hp} = 1点",
+"Fight {n}: {label}, 1 point":"バトル{n}：{label}、1点",
+"Two of your picks could trade places for 1 more point.":"選んだ動物を2匹入れ替えれば、あと1点取れたよ。",
+"Fight {n} had {points} more points in it.":"バトル{n}ではあと{points}点取れたよ。",
+"Your biggest miss":"一番もったいなかったバトル",
+"{points} points were possible here.":"ここでは{points}点取れたよ。",
 "PANIC! sends a random animal.":"「おまかせ！」で動物をランダムに送る。",
 "No win = 0 points":"勝てなければ0点",
 "1 HP left = 100 points":"残り1 HPなら100点",

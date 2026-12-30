@@ -7,7 +7,8 @@ const engine = require('../js/battle-engine');
 const pools = require('../data/extreme-diff-fighters.json');
 const { NEVER_OURS, dealExtra } = require('../astro/src/lib/extreme-diff.mjs');
 const { fightersOf, replayRow } = require('../lib/extreme-replay.mjs');
-const { createReview, reviewReason } = require('../astro/src/lib/fight-review.mjs');
+const { createReview, reviewFocus, reviewReason } = require('../astro/src/lib/fight-review.mjs');
+const { say } = require('../astro/src/lib/tongue.mjs');
 const { careerFrom } = require('../astro/src/lib/career-review.mjs');
 
 const picks = ['hedgehog', 'greyhound', 'anglerfish', 'orangutan', 'pygmy-hippopotamus', 'bull-shark', 'spectacled-bear'];
@@ -49,17 +50,52 @@ test('the only Extreme Diff against lobster and the best legal swap of these sev
 });
 
 test('the invitation matches the replay, including skips and picks we cannot suggest', () => {
-    const say = (text, values) => text.replace('{n}', values?.n);
     const prompt = row => reviewReason(review.inspect(row), review.exchange(row), say);
     assert.match(prompt(saved), /129 more points/);
     assert.equal(prompt(replay(picks.with(3, picks[4]).with(4, picks[3]))), 'No swap of two picks beats your score.');
-    assert.match(prompt(replay(picks.with(3, null))), /skipped/);
-    for (const slug of NEVER_OURS) assert.match(prompt(replay(picks.with(3, slug))), /each pick/);
-    assert.match(reviewReason(Array(7).fill({ perfect: true }), null, say), /all seven fights with 1 HP/);
+    for (const pick of [null, ...NEVER_OURS]) {
+        assert.equal(prompt(replay(picks.with(3, pick))), 'Fight 5 had 100 more points in it.');
+    }
     const daily = replayRow({ d: 2, r: null, p: ['snowy-owl', 'proboscis-monkey', 'nautilus', 'hyena', 'bonobo', 'hammerhead-shark', 'komodo-dragon'] }, models);
     assert.equal(daily.s, 397);
-    assert.match(prompt(daily), /136 more points/);
+    assert.equal(prompt(daily), 'Two of your picks could trade places for 136 more points.');
     assert.equal(review.exchange(daily).score, 533);
+});
+
+test('a perfect round comes first, then a swap of at least 20, then the first biggest miss', () => {
+    const perfect = Array(7).fill({ perfect: true, points: 100, bestPoints: 100, pick: 'a' });
+    const swap = { gain: 20 };
+    assert.deepEqual(reviewFocus(perfect, swap, say), { line: 'You won all seven fights with 1 HP left.' });
+    const fights = perfect.with(0, { pick: 'a', points: 81, bestPoints: 100 })
+        .with(2, { pick: 'b', points: 72, bestPoints: 92 })
+        .with(6, { pick: 'c', points: 80, bestPoints: 100 });
+    assert.deepEqual(reviewFocus(fights, swap, say), { swap, line: 'Two of your picks could trade places for 20 more points.' });
+    const line = 'Fight 3 had 20 more points in it.';
+    for (const small of [null, { gain: 1 }, { gain: 19 }]) {
+        assert.deepEqual(reviewFocus(fights, small, say), { miss: fights[2], line });
+        assert.equal(reviewReason(fights, small, say), line);
+    }
+});
+
+test('small gaps keep the old reasons and one extra point is singular', () => {
+    const close = Array(7).fill({ pick: 'a', bestPoints: 100, points: 81 });
+    assert.equal(reviewReason(close, { gain: 1 }, say), 'Two of your picks could trade places for 1 more point.');
+    assert.equal(reviewReason(close, { gain: 2 }, say), 'Two of your picks could trade places for 2 more points.');
+    assert.match(reviewReason(close.with(1, { pick: null, points: 0, bestPoints: 0 }), null, say), /skipped/);
+    for (const pick of NEVER_OURS) assert.match(reviewReason(close.with(1, { ...close[1], pick }), null, say), /each pick/);
+    assert.equal(say('Fight {n}: {label}, 1 point', { n: 1, label: 'No diff' }), 'Fight 1: No diff, 1 point');
+    assert.equal(say('{hp} HP left · 100 − {hp} = 1 pt', { hp: 99 }), '99 HP left · 100 − 99 = 1 pt');
+});
+
+test('the line and card agree on a real one-point fight despite a smaller swap', () => {
+    const daily = replayRow({ d: 2, r: null, p: ['leopard', 'proboscis-monkey', 'nautilus', 'bonobo', 'hyena', 'hammerhead-shark', 'komodo-dragon'] }, models);
+    const fights = review.inspect(daily);
+    const swap = review.exchange(daily);
+    assert.equal(swap.gain, 7);
+    assert.deepEqual([fights[0].points, fights[0].bestPoints], [1, 94]);
+    const line = reviewReason(fights, swap, say);
+    assert.equal(line, 'Fight 1 had 93 more points in it.');
+    assert.deepEqual(reviewFocus(fights, swap, say), { line, miss: fights[0] });
 });
 
 test('shared best scores and earlier picks use the legal options at that point', () => {
@@ -70,6 +106,10 @@ test('shared best scores and earlier picks use the legal options at that point',
     }
     const remaining = inspectFight('ocelot', 'bobcat', 'land', ['serval', null, 'coyote', 'bobcat', 'anglerfish']);
     assert.deepEqual([remaining.best, remaining.bestPoints, remaining.choices, remaining.extremeCount], [true, 94, models.land.size - 3, 4]);
+    const skipped = inspectFight(null, 'bobcat', 'land', ['serval', 'coyote']);
+    assert.deepEqual([skipped.points, skipped.bestPoints], [0, 94]);
+    const fights = Array(7).fill(remaining).with(2, skipped);
+    assert.deepEqual(reviewFocus(fights, null, say), { miss: skipped, line: 'Fight 3 had 94 more points in it.' });
     // The remaining 1 HP option counts, even though it cannot appear in suggestions.
     const hidden = inspectFight('sun-bear', 'chimpanzee', 'land', ['brown-hyena', 'python', 'reticulated-python', 'tibetan-mastiff']);
     assert.deepEqual([hidden.extremeCount, hidden.only, hidden.bestPoints, hidden.best], [2, false, 100, false]);

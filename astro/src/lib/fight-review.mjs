@@ -6,13 +6,35 @@ import { EXTRAS, NEVER_OURS, NOBODY, ROUNDS, deal, dealExtra, fight, totalOf } f
 const seven = list => Array.isArray(list) && list.length === ROUNDS;
 const extreme = result => result.grade === 'extreme';
 
-// A skipped fight or a name we don't suggest is never a candidate for an exchange.
+// The invitation and the opened review must feature the same play.
+export function reviewFocus(fights, swap, say) {
+    if (fights.every(f => f.perfect)) return { line: say('You won all seven fights with 1 HP left.') };
+    const threshold = 20;
+    if (!swap || swap.gain < threshold) {
+        let miss;
+        let gap = 0;
+        for (const fight of fights) {
+            const available = fight.bestPoints - fight.points; // Skips already score zero.
+            if (available > gap) {
+                miss = fight;
+                gap = available;
+            }
+        }
+        if (gap >= threshold) return {
+            miss, line: say('Fight {n} had {points} more points in it.', { n: fights.indexOf(miss) + 1, points: gap })
+        };
+    }
+    if (swap) return {
+        swap, line: swap.gain === 1 ? say('Two of your picks could trade places for 1 more point.')
+            : say('Two of your picks could trade places for {n} more points.', { n: swap.gain })
+    };
+    if (fights.some(f => !f.pick)) return { line: say('See how many points were available in the fights you skipped.') };
+    if (fights.some(f => NEVER_OURS.includes(f.pick))) return { line: say('See how close each pick came to the best score.') };
+    return { line: say('No swap of two picks beats your score.') };
+}
+
 export function reviewReason(fights, swap, say) {
-    if (swap) return say('Two of your picks could trade places for {n} more points.', { n: swap.gain });
-    if (fights.every(f => f.perfect)) return say('You won all seven fights with 1 HP left.');
-    if (fights.some(f => !f.pick)) return say('See how many points were available in the fights you skipped.');
-    if (fights.some(f => NEVER_OURS.includes(f.pick))) return say('See how close each pick came to the best score.');
-    return say('No swap of two picks beats your score.');
+    return reviewFocus(fights, swap, say).line;
 }
 
 export function createReview(engine, models) {

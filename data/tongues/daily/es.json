@@ -1,4 +1,11 @@
 {"lines":{
+"1 point":"1 punto",
+"{hp} HP left · 100 − {hp} = 1 pt":"{hp} HP restantes · 100 − {hp} = 1 pt",
+"Fight {n}: {label}, 1 point":"Pelea {n}: {label}, 1 punto",
+"Two of your picks could trade places for 1 more point.":"Al intercambiar dos de tus animales habrías sumado 1 punto más.",
+"Fight {n} had {points} more points in it.":"En la pelea {n} podías sumar {points} puntos más.",
+"Your biggest miss":"Tu mayor oportunidad perdida",
+"{points} points were possible here.":"Aquí podías sumar {points} puntos.",
 "PANIC! sends a random animal.":"¡PÁNICO! envía un animal al azar.",
 "No win = 0 points":"Sin victoria = 0 puntos",
 "1 HP left = 100 points":"1 HP restante = 100 puntos",

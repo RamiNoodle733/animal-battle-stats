@@ -6,7 +6,8 @@ import { authApi, visitor, escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
 import { honours, reason } from './fight-review.js';
 import { whenSeen } from './review-seen.js';
-import { reviewReason } from '../lib/fight-review.mjs';
+import { reviewFocus } from '../lib/fight-review.mjs';
+import { NEVER_OURS } from '../lib/extreme-diff.mjs';
 import { pendingKeys, recordSaved } from './extreme-record.js';
 import '../styles/review.css';
 
@@ -20,20 +21,21 @@ function keep(key) {
     try { localStorage.setItem(free, key); } catch { /* Keep this browser session working. */ }
 }
 export function image(animals, slug, left, big = false) {
+    if (NEVER_OURS.includes(slug)) return '';
     const animal = animals.get(slug);
     if (!animal) return '';
     const turn = facing.left.includes(slug) === left;
     return `<img class="rv-photo${turn ? ' rv-turn' : ''}" alt="" src="${esc((big && animal.m) || animal.i)}" decoding="async">`;
 }
 const resultLabel = item => item.points ? item.hp + ' HP' : item.pick ? (item.grade === 'draw' ? say('Draw') : say('Lost')) : say('No pick');
+const animalName = (animals, slug) => esc(NEVER_OURS.includes(slug) ? say('Your animal') : animals.get(slug)?.n || say('No pick'));
 
 export function fightLine(item, animals, index) {
-    const name = slug => esc(animals.get(slug)?.n || say('No pick'));
     const award = honours(item);
     return `<li class="rv-fight">
         <span class="rv-num">${index + 1}</span>
         <span class="rv-mini">${image(animals, item.pick, true)}${image(animals, item.foe, false)}</span>
-        <span class="rv-vs">${name(item.pick)} vs ${name(item.foe)}
+        <span class="rv-vs">${animalName(animals, item.pick)} vs ${animalName(animals, item.foe)}
             <small>${esc(resultLabel(item))}${award.length ? ' · <b>' + esc(award.join(' · ')) + '</b>' : ''}</small>
         </span>
         <span class="rv-value">${item.points}<small>${esc(say('Best available'))} ${item.bestPoints}</small></span>
@@ -47,7 +49,7 @@ export function offerLink(link, event, preview) {
         measure(event);
         try {
             const who = window.ABS_USER?.id;
-            if (preview && (who || !window.ABS_USER)) {
+            if (preview && !NEVER_OURS.includes(preview.pick) && (who || !window.ABS_USER)) {
                 sessionStorage.setItem('abs-review-preview', JSON.stringify({ ...preview, who: who || null, fromReview: event === 'review_offer' }));
             } else sessionStorage.removeItem('abs-review-preview');
         } catch { /* An optional preview, no effect on the checkout. */ }
@@ -61,7 +63,7 @@ export function previewFor(row, fights, swap) {
 }
 
 function duel(item, i, animals) {
-    const side = (slug, left) => `<span class="rv-side">${image(animals, slug, left, true)}${esc(animals.get(slug)?.n || say('No pick'))}</span>`;
+    const side = (slug, left) => `<span class="rv-side">${image(animals, slug, left, true)}${animalName(animals, slug)}</span>`;
     return `<div class="rv-duel">
         ${side(item.pick, true)}
         <span class="rv-hit" data-win="${item.points > 0}"><small>#${i + 1}</small><b>+${item.points}</b>${esc(resultLabel(item))}</span>
@@ -75,17 +77,20 @@ function display(body, row, reviewer, animals, sample = false) {
         body.textContent = say('Review unavailable for this round.');
         return;
     }
-    const swap = reviewer.exchange(row);
-    const best = fights.find(f => f.only) || fights.find(f => f.perfect) || fights.find(f => f.best) ||
+    const { swap, miss, line } = reviewFocus(fights, reviewer.exchange(row), say);
+    const featured = miss || fights.find(f => f.only) || fights.find(f => f.perfect) || fights.find(f => f.best) ||
         fights.filter(f => f.pick).reduce((a, b) => a.points >= b.points ? a : b);
-    const bestText = esc(best.only ? reason(best) : best.perfect ? say('Perfect') : reason(best));
+    const setup = swap ? say('Switch fights {a} and {b}', { a: swap.i + 1, b: swap.j + 1 })
+        : miss ? say('Your biggest miss') : line;
+    const detail = miss ? say('{points} points were possible here.', { points: miss.bestPoints })
+        : featured.perfect && !featured.only ? say('Perfect') : reason(featured);
     const actual = fights.filter(f => f.grade === 'extreme').length;
     body.innerHTML = `
         <div class="rv-theatre">
             <div class="rv-score" aria-live="polite"></div>
-            <p class="rv-setup">${esc(swap ? say('Switch fights {a} and {b}', { a: swap.i + 1, b: swap.j + 1 }) : reviewReason(fights, null, say))}</p>
+            <p class="rv-setup">${esc(setup)}</p>
             <div class="rv-pairs"></div>
-            ${swap ? '<button type="button" class="btn btn-gold" data-switch-picks aria-pressed="false"></button>' : bestText ? '<p class="rv-found">' + bestText + '</p>' : ''}
+            ${swap ? '<button type="button" class="btn btn-gold" data-switch-picks aria-pressed="false"></button>' : detail ? '<p class="rv-found">' + esc(detail) + '</p>' : ''}
             ${swap ? '<small>' + esc(say('Your score stays the same.')) + '</small>' : ''}
         </div>
         <h3>${esc(say('Your seven fights'))}</h3>
@@ -102,7 +107,7 @@ function display(body, row, reviewer, animals, sample = false) {
         const shown = changed ? swap.after : fights;
         score.innerHTML = `<span>${esc(changed ? say('With one swap') : say('Your score'))}<b>${changed ? swap.score : row.s}<small>/700</small></b></span>
             <span>${esc(say('Extreme Diffs'))}<b>${changed ? swap.extremes : actual}<small>/7</small></b></span>`;
-        const indexes = swap ? [swap.i, swap.j] : [fights.indexOf(best)];
+        const indexes = swap ? [swap.i, swap.j] : [fights.indexOf(featured)];
         const old = pairs.querySelectorAll('.rv-side:first-child');
         const offset = old.length === 2 ? old[1].getBoundingClientRect().top - old[0].getBoundingClientRect().top : 0;
         pairs.innerHTML = indexes.map(i => duel(shown[i], i, animals)).join('');

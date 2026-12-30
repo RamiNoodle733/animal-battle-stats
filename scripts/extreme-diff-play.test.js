@@ -126,7 +126,7 @@ test('a whole game scores what the battle engine says, on screen, in the save an
         const hp = game.healthLeft(Math.round(probability * 100));
         total += game.pointsFor(hp);
         assert.equal(await text(page, '[data-fight-math]'), hp === 1 ? '1 HP left = 100 points'
-            : `${hp} HP left · 100 − ${hp} = ${game.pointsFor(hp)} pts`);
+            : `${hp} HP left · 100 − ${hp} = ${game.pointsFor(hp)} ${game.pointsFor(hp) === 1 ? 'pt' : 'pts'}`);
         assert.match(await text(page, '[data-line]'), new RegExp(`^\\+${game.pointsFor(hp)}.* won`));
         assert.doesNotMatch(await text(page, '[data-line]'), /HP left/);
         assert.equal(await text(page, '[data-score]'), String(total));
@@ -441,7 +441,7 @@ test('a screen reader hears how the fight ended', ready, async () => {
     const { result } = await cdp.send('Runtime.evaluate', { expression: 'document.activeElement' });
     const { nodes } = await cdp.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
     assert.match(nodes[0].name.value, /^next fight$/i);
-    assert.match(nodes[0].description?.value || '', /\+1.*No diff.*Gorilla won.*99 HP left · 100 − 99 = 1 pts/);
+    assert.match(nodes[0].description?.value || '', /\+1.*No diff.*Gorilla won.*99 HP left · 100 − 99 = 1 pt$/);
     await page.context().close();
 });
 

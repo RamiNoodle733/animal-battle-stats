@@ -180,7 +180,8 @@ function drawScore() {
     [...$('[data-pips]').children].forEach((pip, index) => {
         const result = game.results[index];
         pip.className = result ? `g-${result.grade}` : index === game.results.length ? 'now' : '';
-        pip.setAttribute('aria-label', result ? say('Fight {n}: {label}, {points} points', { n: index + 1, label: labelOf(result.grade), points: result.points }) : say('Fight {n}', { n: index + 1 }));
+        pip.setAttribute('aria-label', result ? say(result.points === 1 ? 'Fight {n}: {label}, 1 point' : 'Fight {n}: {label}, {points} points',
+            { n: index + 1, label: labelOf(result.grade), points: result.points }) : say('Fight {n}', { n: index + 1 }));
     });
     const warm = warming();
     $('[data-warm]').hidden = !warm;
@@ -188,7 +189,8 @@ function drawScore() {
     const total = totalOf(game.results);
     const chase = game.practice ? null : rivals?.chase(total, league?.scores());
     $('[data-score]').textContent = total;
-    $('[data-chase]').textContent = chase || say('points');
+    // The number has its own element, so only show the unit beside it.
+    $('[data-chase]').textContent = chase || (total === 1 ? say('1 point').slice(1).trim() : say('points'));
     $('[data-chase]').classList.toggle('chase', Boolean(chase));
 }
 
@@ -538,6 +540,7 @@ function verdict(result, { mine, them, missed, words, wet }) {
     panel.className = `xd-verdict g-${result.grade}`;
     $('[data-fight-math]').textContent = result.end !== 'win' ? say('No win = 0 points')
         : result.hp === 1 ? say('1 HP left = 100 points')
+        : result.points === 1 ? say('{hp} HP left · 100 − {hp} = 1 pt', { hp: result.hp })
         : say('{hp} HP left · 100 − {hp} = {n} pts', { hp: result.hp, n: result.points });
     // Somebody new hasn't seen what a fight counts yet.
     $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() && result.points !== 1 ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;

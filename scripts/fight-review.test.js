@@ -7,6 +7,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium, webkit } = require('playwright');
 const { fightersOf, replayRow } = require('../lib/extreme-replay.mjs');
+const { createReview } = require('../astro/src/lib/fight-review.mjs');
 const { addUp, rowKey } = require('../lib/extreme-record.mjs');
 const { dayStart } = require('../lib/game-day.mjs');
 const all = require('../dist/data/animals-lite.json');
@@ -106,6 +107,58 @@ for (const [width, height] of [[320, 568], [390, 700], [1366, 768]]) for (const 
         await shot(page, 'guest-' + width + (stopped ? '-door' : '-again'));
     });
 }
+
+const missed = replayRow({ d: 2, r: null, p: ['leopard', 'proboscis-monkey', 'nautilus', 'bonobo', 'hyena', 'hammerhead-shark', 'komodo-dragon'] }, models);
+for (const width of [320, 390]) test('a small swap gives way to the biggest miss at ' + width, async t => {
+    assert.equal(createReview(require('../js/battle-engine'), models).exchange(missed).gain, 7);
+    const { page } = await visit(t, '/extreme-diff', width, 'guest', null, missed);
+    const open = page.locator('.xd-open-review');
+    await open.waitFor();
+    assert.equal(await open.locator('strong').textContent(), 'Review my round');
+    assert.equal(await open.locator('span').textContent(), 'Fight 1 had 93 more points in it.');
+    async function fits(selector) {
+        const cut = await page.locator(selector).evaluateAll(elements => elements.filter(el => {
+            const box = el.getBoundingClientRect();
+            return !box.width || !box.height || box.left < -1 || box.right > innerWidth + 1 ||
+                box.top < -1 || box.bottom > innerHeight + 1 ||
+                el.scrollWidth > el.clientWidth + 1 ||
+                getComputedStyle(el).overflowY !== 'visible' && el.scrollHeight > el.clientHeight + 1;
+        }).map(el => el.className));
+        assert.deepEqual(cut, []);
+    }
+    await shot(page, 'miss-line-' + width);
+    await fits('.xd-open-review, .xd-open-review strong, .xd-open-review span');
+    await open.click();
+    await page.locator('.rv-dialog [data-free]').click();
+    const card = page.locator('.rv-theatre');
+    await card.locator('.rv-found').waitFor();
+    assert.match(await card.locator('.rv-score').textContent(), /534\/700/);
+    assert.equal(await card.locator('.rv-setup').textContent(), 'Your biggest miss');
+    assert.equal(await card.locator('.rv-duel').count(), 1);
+    assert.deepEqual(await card.locator('.rv-side').allTextContents(), ['Leopard', 'Indian Cobra']);
+    assert.equal(await card.locator('.rv-hit small').textContent(), '#1');
+    assert.equal(await card.locator('.rv-hit b').textContent(), '+1');
+    assert.equal(await card.locator('.rv-found').textContent(), '94 points were possible here.');
+    assert.equal(await card.locator('button, [data-switch-picks]').count(), 0);
+    assert.equal(await page.locator('.rv-fight').count(), 7);
+    await shot(page, 'miss-open-' + width);
+    await fits('.rv-theatre, .rv-score, .rv-setup, .rv-duel, .rv-side, .rv-hit, .rv-found');
+});
+
+test('one point at the top, in the verdict and on the first fight for screen readers', async t => {
+    const { page } = await visit(t, '/extreme-diff', 320, 'guest', null, { p: [] });
+    await page.locator('[data-play]:enabled').dispatchEvent('click');
+    const field = page.locator('#xd-input');
+    await field.fill('Leopard');
+    await field.press('Enter');
+    await page.waitForSelector('[data-phase="fight"],[data-phase="verdict"]', { state: 'attached' });
+    await page.locator('[data-pit]').dispatchEvent('click');
+    await page.locator('[data-next]').waitFor();
+    assert.equal(await page.locator('[data-score]').textContent(), '1');
+    assert.equal(await page.locator('[data-chase]').textContent(), 'point');
+    assert.equal(await page.locator('[data-fight-math]').textContent(), '99 HP left · 100 − 99 = 1 pt');
+    assert.equal(await page.locator('[data-pips] li').first().getAttribute('aria-label'), 'Fight 1: No diff, 1 point');
+});
 
 for (const query of ['d=3', 's=3']) test('score link has no review or private pick before play: ' + query, async t => {
     const { page, calls } = await visit(t, '/score/397?' + query, 390, 'guest', null, { p: [] });

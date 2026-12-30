@@ -1,4 +1,11 @@
 {"lines":{
+"1 point":"1 очко",
+"{hp} HP left · 100 − {hp} = 1 pt":"Осталось {hp} HP · 100 − {hp} = 1 очко",
+"Fight {n}: {label}, 1 point":"Бой {n}: {label}, 1 очко",
+"Two of your picks could trade places for 1 more point.":"Поменяв двух животных местами, можно было набрать на 1 очко больше.",
+"Fight {n} had {points} more points in it.":"В бою №{n} можно было набрать на {points} очк. больше.",
+"Your biggest miss":"Твой главный промах",
+"{points} points were possible here.":"Здесь можно было набрать {points} очк.",
 "PANIC! sends a random animal.":"ПАНИКА! отправит случайное животное.",
 "No win = 0 points":"Нет победы = 0 очков",
 "1 HP left = 100 points":"Остался 1 HP = 100 очков",

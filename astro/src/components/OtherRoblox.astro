@@ -1,0 +1,41 @@
+---
+import roster from '../../../data/roblox-animal-games.json';
+import { copy, guides } from '../lib/game-guides.mjs';
+import { getAnimal } from '../lib/catalog.js';
+
+const words = copy(Astro.props.code);
+---
+<section class="other-roblox" aria-labelledby="other-title">
+    <h2 id="other-title">{words.heading}</h2>
+    {guides.map(({ slug, animal }) => {
+        const game = roster.games.find(({ key }) => key === slug);
+        return (
+            <a href={'/tier-list/' + slug} class:list={{ paper: game.look === 'field-guide' }}>
+                <img src={getAnimal(animal).img.thumb} alt="" width="48" height="36" loading="lazy" decoding="async" />
+                <b>{game.short}</b>
+                <span>{words.tile.replace('{n}', game.animals.length)}</span>
+            </a>
+        );
+    })}
+    <small>{words.note}</small>
+</section>
+
+<style>
+    .other-roblox {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px;
+        max-width: 660px; margin: 12px auto 0; text-align: left; line-height: 1.2;
+    }
+    .other-roblox h2, .other-roblox small { grid-column: 1 / -1; margin: 0; }
+    .other-roblox h2 { font: 800 19px/1.05 var(--font-display); }
+    .other-roblox small { color: var(--text-2); font-size: 12px; }
+    .other-roblox a {
+        display: grid; grid-template-columns: 1fr 34%; align-items: center; align-content: center;
+        min-height: 66px; padding: 6px 8px; border-radius: 7px; background: #243c32; color: white;
+    }
+    .other-roblox .paper { background: #dcc9a0 url('/images/games/feral-paper.webp') center / cover; color: #231a12; }
+    .other-roblox img { grid-area: 1 / 2; width: 100%; height: 36px; object-fit: contain; }
+    .other-roblox b { font: 900 19px/1 var(--font-display); }
+    .other-roblox .paper b { font-size: 24px; letter-spacing: .03em; }
+    .other-roblox span { grid-column: 1 / -1; font-size: 12px; font-weight: 700; }
+    .other-roblox a:hover b { text-decoration: underline; }
+</style>

@@ -76,7 +76,9 @@ test('ten animal pages show the same attack as /rankings/strongest, and its plac
         const page = fs.readFileSync(path.join(dist, 'stats', name + '.html'), 'utf8');
         const facts = [...page.matchAll(/<p class="quick-strength"[^>]*>(.*?)<\/p>/g)];
         assert.equal(facts.length, 2, name);
-        for (const [, line] of facts) assert.equal(line.replace(/<[^>]+>/g, ''), 'Attack: ' + attack + '/100, #' + rank + ' of ' + animals.length + ' animals', name);
+        for (const [, line] of facts) assert.equal(line.replace(/<[^>]+>/g, ''), 'Attack ' + attack + '/100 · Attack rank #' + rank + ' of ' + animals.length, name);
+        const power = page.match(/<div class="cb-power"[^>]*>(.*?)<\/div>/)?.[1];
+        assert.equal(power?.replace(/<[^>]+>|\s/g, ''), 'Power' + listed[position - 1].powerIndex + 'Overall#' + listed[position - 1].rank + '/' + animals.length, name);
         for (const [, number] of page.matchAll(/Strength: attack [\d.]+\/100, ranked #(\d+)/g)) assert.equal(number, rank, name);
     }
 });

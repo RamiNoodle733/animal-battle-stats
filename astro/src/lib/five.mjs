@@ -34,7 +34,7 @@ export const ROBLOX_GAMES = /* @__PURE__ */ Object.freeze(DUEL ? [DUEL, ...other
 export const ROBLOX_IDS = /* @__PURE__ */ ROBLOX_GAMES.map(game => game.id);
 export const heading = DUEL ? 'Free Roblox games' : 'Five free Roblox games';
 
-// Roblox itself says who may open them ("Ages 16+" on each game's page). When that changes, change it here.
+// Set to null to remove the age from the home card and the two Roblox pages.
 export const AGES = 16;
 export const forWhom = (them) => `On Roblox ${them} open to players ${AGES} and older for now.`;
 

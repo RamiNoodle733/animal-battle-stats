@@ -1,4 +1,9 @@
 {"lines":{
+"PANIC! sends a random animal.":"ПАНИКА! отправит случайное животное.",
+"No win = 0 points":"Нет победы = 0 очков",
+"1 HP left = 100 points":"Остался 1 HP = 100 очков",
+"{hp} HP left · 100 − {hp} = {n} pts":"Осталось {hp} HP · 100 − {hp} = {n} очк.",
+"7 fights, {n} pts. Wins earn 100 − HP left (1 HP = 100). Otherwise 0.":"7 боёв, {n} очк. За победу 100 − остаток HP (1 HP = 100). Иначе 0.",
 "Level {n}, prestige {p}":"Уровень {n}, престиж {p}",
 "You can prestige now.":"Теперь можно повысить престиж.",
 "The animal of {name}, last week’s winner":"Животное игрока {name}, 1-е место прошлой недели",

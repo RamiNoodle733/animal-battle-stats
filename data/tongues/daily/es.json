@@ -1,4 +1,9 @@
 {"lines":{
+"PANIC! sends a random animal.":"¡PÁNICO! envía un animal al azar.",
+"No win = 0 points":"Sin victoria = 0 puntos",
+"1 HP left = 100 points":"1 HP restante = 100 puntos",
+"{hp} HP left · 100 − {hp} = {n} pts":"{hp} HP restantes · 100 − {hp} = {n} pts",
+"7 fights, {n} pts. Wins earn 100 − HP left (1 HP = 100). Otherwise 0.":"7 peleas, {n} pts. Cada victoria da 100 − HP restantes (1 HP = 100). Si no ganas, 0.",
 "Level {n}, prestige {p}":"Nivel {n}, prestigio {p}",
 "You can prestige now.":"Ya puedes subir de prestigio.",
 "The animal of {name}, last week’s winner":"El animal de {name}, n.º 1 de la semana pasada",

@@ -42,6 +42,30 @@ const category = (slug) => categories.find((item) => item.slug === slug);
 const atSea = (animal) => kinds.find((kind) => kind.key === 'sea').holds(animal);
 const alive = (animal) => !extinct(animal);
 
+test('ranking weights use the same pounds and kilograms in prose, lists and FAQs', () => {
+    const { fmtRankingWeight } = require('../astro/src/lib/measurements.mjs');
+    const { answer, jsonLd } = rankingPage(category('strongest'));
+    const elephant = fmtRankingWeight(getAnimal('african-elephant').weight_kg);
+    assert.deepEqual(elephant, { metric: '5,500 kg', imperial: '12,125 lb' });
+    assert.ok(answer.answers[0].says.includes(elephant.metric));
+    assert.ok(answer.answers[0].us.includes(elephant.imperial));
+    const whale = answer.sections.find(({ id }) => id === 'ocean');
+    assert.ok(whale.a.includes('46,000 kg') && whale.us.includes(fmtRankingWeight(46000).imperial));
+    assert.ok(answer.top.us['black-rhinoceros'].includes('2,205 lb'));
+    assert.equal(fmtRankingWeight(0.001).imperial, '0.04 oz');
+    const heaviest = rankingPage(category('heaviest'));
+    assert.match(heaviest.about.faq[0].a, /264,554 lb, 120,000 kg/);
+    assert.doesNotMatch(JSON.stringify([answer, jsonLd, heaviest.jsonLd]), /\{kg:|\b(?:tonnes?|tons?)\b|\d t\b/i);
+});
+
+test('no ranking ships a mixture of tons and pounds', { skip: !fs.existsSync(path.join(dist, 'rankings.html')) }, () => {
+    for (const file of ['rankings.html', ...categories.map(({ slug }) => 'rankings/' + slug + '.html')]) {
+        const html = fs.readFileSync(path.join(dist, file), 'utf8');
+        assert.doesNotMatch(html, /\b(?:US tons?|tonnes?)\b|\d t\b|\{kg:/i, file);
+        if (html.includes('data-ranking=')) assert.match(html, /data-col="weight" data-us="[\d,]+ lb">[\d,]+ kg</, file);
+    }
+});
+
 test('the living leaders are the ones described, in the order the numbers give', () => {
     const board = leaderboard(category('strongest'));
     const living = board.filter(alive);

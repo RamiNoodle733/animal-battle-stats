@@ -21,6 +21,13 @@ export function fmtWeight(kg, inMatchup = false, showTiny = false) {
     return { metric: `${nf(value, value < 100 ? 1 : 0)} kg`, imperial: pounds };
 }
 
+// Keep big and small animals comparable in a ranking, including its prose.
+export function fmtRankingWeight(kg) {
+    const pair = fmtWeight(kg, kg >= 1000, true);
+    if (kg >= 1000) pair.metric = `${nf(kg)} kg`;
+    return pair;
+}
+
 export function fmtLength(cm) {
     const value = Number(cm);
     if (!(value > 0)) return null;

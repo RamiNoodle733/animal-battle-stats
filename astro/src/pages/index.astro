@@ -6,6 +6,7 @@ import AnimalImage from '../components/AnimalImage.astro';
 import MoreToDo from '../components/MoreToDo.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import HomeGames from '../components/HomeGames.astro';
+import OtherRoblox from '../components/OtherRoblox.astro';
 import DailyGame from '../components/DailyGame.astro';
 import LiveNow from '../components/LiveNow.astro';
 import midAward from '../../../data/most-mid.json';
@@ -15,7 +16,7 @@ import { PAIRS } from '../lib/matchups.js';
 import { TODAY, todaysPair } from '../lib/roblox-matchups.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
-import { ROBLOX_GAMES, TILE } from '../lib/five.mjs';
+import { AGES, ROBLOX_GAMES, TILE } from '../lib/five.mjs';
 import { FIRST } from '../lib/week.mjs';
 import { saveKey } from '../lib/extreme-diff-day.mjs';
 import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
@@ -108,7 +109,7 @@ const jsonLd = [
                         <span class="rbx-art"><img src={TILE} width="520" height="366" alt="" decoding="async" /></span>
                         <RobloxMark size={30} />
                         <b>Play on Roblox</b>
-                        <small>{ROBLOX_GAMES.length} free games</small>
+                        <small>{ROBLOX_GAMES.length} free games{AGES && ` · Ages ${AGES}+`}</small>
                     </a>
                 </div>
                 {MENU.map((item) => (
@@ -180,6 +181,7 @@ const jsonLd = [
         </section>
     </div>
     {/* A computer shows the home page as one screen; a phone scrolls anyway. */}
+    <OtherRoblox />
     <MoreToDo class="home-todo" />
     <p class="new-animals">New animals: {fresh.map((animal, index) => (
         <>{index > 0 && ', '}<a href={`/stats/${animal.slug}`}>{animal.name}</a></>

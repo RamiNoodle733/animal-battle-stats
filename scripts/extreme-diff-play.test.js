@@ -87,6 +87,7 @@ async function idle(page, fights) {
         await page.clock.fastForward(31000);
         await page.clock.runFor(1500);
         await phase(page, 'verdict');
+        assert.equal(await text(page, '[data-fight-math]'), 'No win = 0 points');
         // Only the way to the next fight: a tap aimed at a button that is still coming in missed it once on a slow machine.
         await page.locator('[data-next]').evaluate((button) => button.click());
     }
@@ -124,6 +125,8 @@ test('a whole game scores what the battle engine says, on screen, in the save an
         const { probability } = engine.compareGroups(game.models[arena].get(mine.slug), game.models[arena].get(slug), 1, 1, { arena });
         const hp = game.healthLeft(Math.round(probability * 100));
         total += game.pointsFor(hp);
+        assert.equal(await text(page, '[data-fight-math]'), hp === 1 ? '1 HP left = 100 points'
+            : `${hp} HP left · 100 − ${hp} = ${game.pointsFor(hp)} pts`);
         assert.match(await text(page, '[data-line]'), new RegExp(`^\\+${game.pointsFor(hp)}.* won with ${hp} HP left`));
         assert.equal(await text(page, '[data-score]'), String(total));
         used.push(mine.slug);
@@ -131,6 +134,8 @@ test('a whole game scores what the battle engine says, on screen, in the save an
     }
     await page.clock.runFor(1500);
     assert.equal(await text(page, '[data-total]'), String(total));
+    const scores = await page.locator('[data-rows] strong').allTextContents();
+    assert.equal(await text(page, '[data-sum]'), scores.join(' + ') + ' = ' + total);
     assert.deepEqual(await save(page, 1), { picks: used, startedAt: null, score: total });
     const [row] = await page.locator('[data-rows] a').all();
     await page.goto(site + await row.getAttribute('href'));
@@ -152,6 +157,7 @@ test('the same seven fights in every time zone, with or without storage', ready,
             await idle(page, 1);
         }
         assert.equal(await text(page, '[data-total]'), '0');
+        assert.equal(await text(page, '[data-sum]'), '0 + 0 + 0 + 0 + 0 + 0 + 0 = 0');
         assert.deepEqual(page.broken, []);
         await page.context().close();
     }

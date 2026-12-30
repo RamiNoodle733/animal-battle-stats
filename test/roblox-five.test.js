@@ -96,6 +96,10 @@ test('the built page has all open games, says who can open them, and other pages
     const page = fs.readFileSync(path.join(dist, 'roblox-games.html'), 'utf8');
     for (const game of ROBLOX_GAMES) assert.ok(page.split(`href="${playUrl(game)}"`).length === 3 && page.includes(game.does), game.name);
     assert.equal(page.split(`Ages ${AGES} and older for now`).length - 1, ROBLOX_GAMES.length);
+    for (const name of ['index.html', 'roblox.html']) {
+        const html = fs.readFileSync(path.join(dist, name), 'utf8');
+        assert.equal(html.split(` · Ages ${AGES}+`).length - 1, 1, name);
+    }
     assert.doesNotMatch(page, /<video/, 'no film before somebody sees it');
     for (const name of ['roblox-games.html', 'index.html', 'games.html', 'extreme-diff.html']) {
         const addresses = new Set(fs.readFileSync(path.join(dist, name), 'utf8').match(/\/images\/roblox-games\/[\w/-]+\.(?:webp|jpg|mp4)/g));

@@ -65,6 +65,20 @@ const facesLeft = new Set(facing.left);
 
 const input = $('[data-input]');
 const panic = $('[data-panic]');
+const tip = $('[data-panic-tip]');
+const picked = 'abs-xd-picked';
+function rememberPick() {
+    tip.hidden = true;
+    try { localStorage.setItem(picked, '1'); } catch { /* this page only */ }
+}
+// Older saves can have an empty warm-up or seven timeouts. Neither sent an animal.
+tip.hidden = false;
+try {
+    if (localStorage.getItem(picked)) tip.hidden = true;
+    else if (Object.keys(localStorage).some(key => /^abs-extreme-diff-\d+$/.test(key) && savedGame(key.split('-').pop())?.picks.some(Boolean))
+        || keptRounds().top || keptRounds().wait.length) rememberPick();
+} catch { /* storage is blocked */ }
+window.addEventListener('storage', event => { if (event.key === picked && event.newValue) tip.hidden = true; });
 COUNTED.add('xd_send');
 const list = $('[data-list]');
 let roster = [];
@@ -221,6 +235,7 @@ function startRound() {
     $('[data-verdict]').hidden = true;
     $('[data-chat]').hidden = true;
     $('[data-pick]').hidden = false;
+    if (!tip.hidden) tip.textContent = say('PANIC! sends a random animal.');
     $('[data-ask]').innerHTML = say(wet ? 'Who <b>barely</b> beats {them} underwater?' : 'Who <b>barely</b> beats {them}?', { them: esc(tongue() === 'en' ? whom(round, them) : round.say || them.n) });
     if (!at && game.picker && !game.sent) finish.credit($('[data-ask]'), game.picker);
     show.reset();
@@ -327,6 +342,7 @@ function highlight() {
     panic.textContent = ready ? say('Send') : say('Panic!');
     panic.title = ready ? panic.textContent + ' ' + ready.n : say('Send in a random animal');
     panic.setAttribute('aria-label', ready ? panic.title : panic.textContent);
+    tip.style.visibility = ready ? 'hidden' : '';
     setFighter('you', ready, { maybe: Boolean(ready) });
     setSizes(ready, them);
 }
@@ -459,6 +475,7 @@ async function send(slug) {
     if (game.warm && !savedGame(today)) try { localStorage.setItem(saveKey(today), JSON.stringify({ picks: [], startedAt: null })); } catch { /* storage is blocked */ }
     // Saved before the show, so closing the page mid-fight can't undo a pick.
     game.picks.push(slug);
+    if (slug && !tip.hidden) rememberPick();
     game.results.push(result);
     game.startedAt = null;
     save();
@@ -519,6 +536,9 @@ function verdict(result, { mine, them, missed, words, wet }) {
     const panel = $('[data-verdict]');
     panel.hidden = false;
     panel.className = `xd-verdict g-${result.grade}`;
+    $('[data-fight-math]').textContent = result.end !== 'win' ? say('No win = 0 points')
+        : result.hp === 1 ? say('1 HP left = 100 points')
+        : say('{hp} HP left · 100 − {hp} = {n} pts', { hp: result.hp, n: result.points });
     // Somebody new hasn't seen what a fight counts yet.
     $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() && result.points !== 1 ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
     const chat = () => { if (game.results.at(-1) === result) $('[data-comments]').innerHTML = talk.comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join(''); };
@@ -567,19 +587,11 @@ function over({ replay = false } = {}) {
     $('[data-dare-won]')?.remove();
     const score = totalOf(game.results);
     const rank = finish.showRank($, game.results);
-    const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
     $('[data-kind]').textContent = import.meta.env.PUBLIC_ABS_VIP === 'on' && game.past ? say('Day {n}, practice', { n: game.day + 1 }) : game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? finish.extraLine(score, account) : say('Day {n}', { n: game.day + 1 });
     finish.showRoundRecord($('[data-round-record]'), game, today);
     $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
     $('[data-pinned]').innerHTML = commentRow(talk.pinned(rank, game.results));
-    $('[data-rows]').innerHTML = game.rounds.map((round, index) => {
-        const result = game.results[index];
-        const mine = animals.get(game.picks[index]);
-        const them = animals.get(round.slug);
-        const link = mine ? `/compare?${new URLSearchParams({ a: mine.s, b: them.s, arena: round.arena })}` : `/stats/${them.s}`;
-        const how = result.end === 'win' ? say('{label}, {n} HP left', { label: labelOf(result.grade), n: result.hp }) : labelOf(result.grade);
-        return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></a></li>`;
-    }).join('');
+    finish.showRecap($, game, score, animals, thumb, labelOf);
     finish.drawThree();
     ending = finish.roundEnd(root, score, replay || still);
     world.over(game.practice ? null : { day: game.day, picks: game.picks }, ending);

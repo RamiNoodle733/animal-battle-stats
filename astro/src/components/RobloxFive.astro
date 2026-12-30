@@ -20,7 +20,7 @@ const go = (game) => ({ href: playUrl(game), target: '_blank', rel: 'noopener', 
                         <img src={pictures(game).icon} width="144" height="144" alt="" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
                         <div><h2>{game.name}</h2><p>{game.does}</p></div>
                     </div>
-                    <p class="five-go"><a class="btn btn-play" {...go(game)} aria-label={`Play ${game.name} free on Roblox`}><RobloxMark size={22} /><span>Play free on Roblox</span></a><small>Ages {AGES} and older for now</small></p>
+                    <p class="five-go"><a class="btn btn-play" {...go(game)} aria-label={`Play ${game.name} free on Roblox`}><RobloxMark size={22} /><span>Play free on Roblox</span></a>{AGES && <small>Ages {AGES} and older for now</small>}</p>
                 </>
             ) : (
                 <a class="five-tile" {...go(game)} aria-label={`Play ${game.name} free on Roblox`}>

@@ -63,6 +63,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         <h1><img class="xd-logo" src={art('logo')} srcset={`${art('logo-400')} 400w, ${art('logo-640')} 640w, ${art('logo')} 900w`} sizes="(max-width: 760px) 213px, 400px" width="900" height="597" alt="Extreme Diff" fetchpriority="high" /></h1>
         <p class="xd-tag">Name an animal that wins the fight,<br />but only barely.</p>
         <p class="xd-friend xd-dare" data-friend hidden></p>
+        <p class="xd-fine" data-score-rule hidden></p>
         <p class="xd-friend xd-dare" data-league-dare hidden></p>
         <div class="xd-example" data-example>
             <p class="xd-foe"><AnimalImage animal={wolf} sizes="64px" alt="" priority /><span>Say you’re fighting a <b>gray wolf</b></span></p>
@@ -155,6 +156,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                     <input id="xd-input" type="text" inputmode="text" enterkeyhint="go" placeholder="Type any animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="xd-list" aria-autocomplete="list" data-input />
                     <button class="btn btn-danger btn-sm" type="button" data-panic title="Send in a random animal">Panic!</button>
                 </div>
+                <small class="xd-fine" data-panic-tip hidden></small>
                 <ul class="xd-list" id="xd-list" role="listbox" aria-label="Animals" data-list></ul>
                 <p class="xd-hint" role="status" data-hint></p>
                 <p class="visually-hidden" role="status" data-soon></p>
@@ -162,7 +164,10 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             <ol class="xd-chat" data-chat aria-hidden="true" hidden></ol>
             <div class="xd-react" data-react aria-hidden="true"></div>
             <div class="xd-verdict" data-verdict hidden>
-                <p class="xd-line" id="xd-line" data-line></p>
+                <div id="xd-line">
+                    <p class="xd-line" data-line></p>
+                    <p class="xd-fine" data-fight-math></p>
+                </div>
                 <ul class="xd-comments" data-comments aria-label="Comments"></ul>
                 <button class="btn btn-gold btn-lg" type="button" aria-describedby="xd-line" data-next>Next fight</button>
                 <div class="xd-missed"><p data-missed-title></p><ul data-missed></ul></div>
@@ -179,6 +184,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             <p class="xd-fine" data-kind></p>
             <h2 data-title tabindex="-1"></h2>
             <p class="xd-total"><b data-total>0</b><small>/ {ROUNDS * 100}</small></p>
+            <p class="xd-fine" data-sum></p>
             <div class="xd-finish">
                 <ol class="xd-strip" data-strip aria-hidden="true"></ol>
                 <a href="/profile#record" data-round-record hidden></a>
@@ -532,6 +538,8 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-field .btn { position: absolute; right: 9px; }
     [data-extreme] .xd-field [data-panic] { width: 68px; padding-inline: 2px; }
     [data-extreme]:not(:lang(en)) .xd-field [data-panic] { width: 88px; font-size: .82rem; letter-spacing: 0; }
+    [data-panic-tip] { margin: -4px 0; text-align: center; font-size: 13px; line-height: 16px; }
+    [data-panic-tip]:not([hidden]) + .xd-list:empty { display: none; }
     .xd-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .xd-list li { display: flex; align-items: center; gap: 8px; min-width: 0; height: 50px; padding: 3px 9px 3px 5px; text-align: left; cursor: pointer; background: rgba(255, 255, 255, .1); border-radius: 8px; }
     .xd-list li:is(:hover, .is-pressed) { background: rgba(255, 255, 255, .18); }
@@ -563,7 +571,10 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-comments svg { width: 23px; height: 23px; fill: none; stroke: #a89f93; stroke-width: 1.8; }
     .xd-comments [aria-pressed="true"] svg { fill: #ff3355; stroke: #ff3355; }
     .xd-verdict { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 14px 40px; animation: xd-up .3s var(--ease) both; }
-    .xd-line { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; font: 800 clamp(1.2rem, 5vw, 1.6rem)/1.08 var(--font-display); letter-spacing: .01em; }
+    #xd-line { grid-column: 1 / -1; text-align: center; }
+    .xd-line { display: flex; align-items: center; justify-content: center; gap: 12px; font: 800 clamp(1.2rem, 5vw, 1.6rem)/1.08 var(--font-display); letter-spacing: .01em; }
+    [data-score-rule] { max-width: 420px; line-height: 1.25; }
+    [data-sum] { font-size: clamp(12px, 3.5vw, 13px); line-height: 1.2; word-spacing: -1px; margin-block: -3px; }
     .xd-line > b { font-weight: 900; font-size: 1.75em; line-height: .9; color: var(--g); }
     .xd-line > b { white-space: nowrap; }
     .xd-line small { font-weight: 800; font-size: .5em; letter-spacing: .02em; }
@@ -768,6 +779,17 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         .xd.typing .xd-panel { padding-top: 9px; }
         .xd.typing .xd-pick { gap: 8px; }
         .xd.typing .xd-field input { height: 46px; }
+    }
+    /* Keep the score breakdown and the guest's full weekly button on short laptops. */
+    @media (min-width: 761px) and (max-height: 860px) {
+        .xd-over:has(.week-place.wp-quick:not([hidden])) { padding-top: 8px; }
+        .xd-result:has(.week-place.wp-quick:not([hidden])) {
+            row-gap: 6px;
+            & > h2 { font-size: 2.6rem; }
+            & > .xd-total b { font-size: 5.4rem; }
+        }
+        /* Reserve the rank and hint rows before the suggested name arrives. */
+        .xd-over .wp-quick li.is-me { grid-template-rows: max(30px, 1.25rem) 1rem; }
     }
     @media (max-width: 760px) and (max-height: 700px) {
         .xd-intro { gap: 8px; padding: 8px 14px; }

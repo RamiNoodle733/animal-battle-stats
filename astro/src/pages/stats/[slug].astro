@@ -210,12 +210,15 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
             <div class="cb-top">
                 <nav class="crumbs" aria-label="Breadcrumb"><a href="/stats">Animals</a><span>/</span><a href={`/stats?group=${animal.group}`}>{group?.label}</a></nav>
                 <span class="cb-code" aria-hidden="true">{barcode.map((width) => <i style={`--w:${width}`}></i>)}</span>
-                <span class="cb-num" title={`Ranked #${animal.rank} of ${animals.length} by power`}><b>#{animal.rank}</b>/{animals.length}</span>
             </div>
             <div class="cb-frame">
                 <div class="cb-field">
                     <span class="cb-band" aria-hidden="true">Animal Battle Stats</span>
-                    <div class="cb-power"><b>{fmtScore(animal.powerIndex)}</b><small>PWR</small></div>
+                    <div class="cb-power">
+                        <small>Power</small>
+                        <b>{fmtScore(animal.powerIndex)}</b>
+                        <span class="cb-num">Overall <b>#{animal.rank}</b>/{animals.length}</span>
+                    </div>
                     <span class={`tier-badge lg tier-${tierCls}`} title={`${animal.tier} tier: ${tier.name}`}>{animal.tier}</span>
                     <div class="podium" style={`view-transition-name: art-${animal.slug}`}>
                         <AnimalImage animal={animal} priority sizes="(max-width: 760px) 70vw, 520px" class="hero-art" />
@@ -272,7 +275,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                     <div class="radar-box"><Radar animal={animal} size={250} /></div>
                 </div>
                 <div class="callouts">
-                    <div class={best.cls}><span>Best stat</span><strong>{best.label}</strong><small>{ordinal(statRank(animal, best.key).rank)} of {animals.length}</small></div>
+                    <div class={best.cls}><span>Best stat</span><strong>{best.label}</strong><small>Rank #{statRank(animal, best.key).rank} of {animals.length}</small></div>
                     <div class={worst.cls}><span>Weak spot</span><strong>{worst.label}</strong><small>{fmtScore(animal[worst.key])} / 100</small></div>
                 </div>
                 {bodyTiles.length > 0 && (
@@ -638,8 +641,8 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .crumbs a:hover { color: var(--text); }
     .cb-code { display: flex; align-items: stretch; gap: 2px; height: 20px; margin-left: auto; opacity: 0.5; }
     .cb-code i { width: calc(var(--w) * 1px); background: #fff; }
-    .cb-num { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; letter-spacing: 0.04em; color: var(--muted); }
-    .cb-num b { font-size: 1.45rem; color: #fff; }
+    .cb-num { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+    .cb-num b { color: #fff; }
 
     .cb-frame {
         position: relative;
@@ -680,8 +683,8 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         min-width: 76px; padding: 6px 12px 4px;
         background: rgba(8, 9, 11, 0.82); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 9px;
     }
-    .cb-power b { font-family: var(--font-display); font-size: 2.3rem; font-weight: 900; line-height: 0.95; color: #fff; }
-    .cb-power small { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.2em; color: var(--gold-2); }
+    .cb-power > b { font-family: var(--font-display); font-size: 2.3rem; font-weight: 900; line-height: 0.95; color: #fff; }
+    .cb-power small { font-size: 12px; font-weight: 800; color: var(--gold-2); }
     .cb-field .tier-badge { position: absolute; top: 10px; right: 12px; z-index: 3; width: 54px; height: 64px; }
     /* A size container: the photo is sized to the frame, never the frame to the photo. */
     .podium { position: absolute; inset: 14% 4% 4% 36px; display: grid; place-items: end center; container-type: size; }
@@ -748,7 +751,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .callouts div { padding: 8px 12px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line-2); border-left: 3px solid var(--stat); border-radius: 8px; }
     .callouts span { display: block; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
     .callouts strong { font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; text-transform: uppercase; color: var(--stat); }
-    .callouts small { display: block; font-size: 0.72rem; color: var(--text-2); }
+    .callouts small { display: block; font-size: 12px; color: var(--text-2); }
     .pane-h { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
     .pane-h::before { content: ""; width: 4px; height: 0.95em; background: var(--gold); transform: skewX(-14deg); }
 
@@ -833,11 +836,9 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         .stage { grid-template-rows: auto clamp(150px, 27vh, 300px) auto auto auto auto; gap: 6px; }
         .cb-top { min-height: 20px; }
         .cb-code { height: 14px; }
-        .cb-num { font-size: 0.95rem; }
-        .cb-num b { font-size: 1.15rem; }
         .cb-band { width: 22px; font-size: 0.62rem; }
         .cb-power { top: 8px; left: 30px; min-width: 58px; padding: 4px 8px 3px; }
-        .cb-power b { font-size: 1.6rem; }
+        .cb-power > b { font-size: 1.6rem; }
         .cb-field .tier-badge { top: 8px; right: 10px; width: 36px; height: 43px; }
         .podium { inset: 8% 4% 3% 26px; }
         .cb-plate { padding: 7px 12px 8px 34px; }
@@ -869,7 +870,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         .cb-top .crumbs { min-width:0; flex-wrap:wrap; gap:4px; }
         .cb-field { height: min(52vw, 260px); }
         .cb-power { top: 10px; left: 32px; }
-        .cb-power b { font-size: 2rem; }
+        .cb-power > b { font-size: 2rem; }
         .cb-field .tier-badge { width: 44px; height: 52px; }
         .vb { font-size: 1rem; min-height: 46px; }
         .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

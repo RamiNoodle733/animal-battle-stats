@@ -118,6 +118,19 @@ export function showRank($, results) {
     return rank.key;
 }
 
+export function showRecap($, game, score, animals, thumb, labelOf) {
+    $('[data-sum]').textContent = game.results.map(result => result.points).join(' + ') + ' = ' + score;
+    const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
+    $('[data-rows]').innerHTML = game.rounds.map((round, index) => {
+        const result = game.results[index];
+        const mine = animals.get(game.picks[index]);
+        const them = animals.get(round.slug);
+        const link = mine ? `/compare?${new URLSearchParams({ a: mine.s, b: them.s, arena: round.arena })}` : `/stats/${them.s}`;
+        const how = result.end === 'win' ? say('{label}, {n} HP left', { label: labelOf(result.grade), n: result.hp }) : labelOf(result.grade);
+        return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></a></li>`;
+    }).join('');
+}
+
 export function extraLine(score, account) {
     const top = Math.max(keptRounds().top, account?.extra?.top || 0);
     return !top ? say('Extra round') : score > top ? say('Your best extra round yet') : say('Extra round. Your best: {n}', { n: top });

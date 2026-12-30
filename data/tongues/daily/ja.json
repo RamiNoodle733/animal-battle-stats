@@ -1,4 +1,9 @@
 {"lines":{
+"PANIC! sends a random animal.":"「おまかせ！」で動物をランダムに送る。",
+"No win = 0 points":"勝てなければ0点",
+"1 HP left = 100 points":"残り1 HPなら100点",
+"{hp} HP left · 100 − {hp} = {n} pts":"残り{hp} HP · 100 − {hp} = {n}点",
+"7 fights, {n} pts. Wins earn 100 − HP left (1 HP = 100). Otherwise 0.":"7戦で{n}点。勝つと100 − 残りHP（残り1 HPなら100点）。勝てなければ0点。",
 "Level {n}, prestige {p}":"レベル{n}、プレステージ{p}",
 "You can prestige now.":"プレステージを上げられます。",
 "The animal of {name}, last week’s winner":"先週1位の{name}の動物",

@@ -96,9 +96,14 @@ test('the green button at the top and the home page’s tile lead there', async 
         await home.setViewportSize({ width, height: 844 });
         await home.evaluate(() => document.fonts.ready);
         for (const game of ['rare-spawn', 'one-ton']) {
-            assert.ok(await home.locator(`.mm[href="/${game}"] small`).evaluate(line =>
-                line.offsetHeight > 0 && parseFloat(getComputedStyle(line).fontSize) >= 12 &&
-                line.closest('.mm').getBoundingClientRect().height <= 60 && line.scrollWidth <= line.clientWidth + 1));
+            const size = await home.locator(`.mm[href="/${game}"] small`).evaluate(line => ({
+                lineHeight: line.offsetHeight, fontSize: parseFloat(getComputedStyle(line).fontSize),
+                tileHeight: line.closest('.mm').getBoundingClientRect().height,
+                scrollWidth: line.scrollWidth, clientWidth: line.clientWidth
+            }));
+            assert.ok(size.lineHeight > 0 && size.fontSize >= 12 &&
+                size.tileHeight <= 60 && size.scrollWidth <= size.clientWidth + 1,
+                JSON.stringify({ width, game, ...size }));
         }
         if (width === 390) assert.ok(await home.locator('.home-search').evaluate(button =>
             button.getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top));

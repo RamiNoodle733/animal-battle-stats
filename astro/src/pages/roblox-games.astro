@@ -30,7 +30,7 @@ const jsonLd = [
                 position: index + 1,
                 item: {
                     '@type': 'VideoGame', name: game.full, description: game.does, url: playUrl(game), image: absoluteUrl(firstPicture(game).big),
-                    gamePlatform: 'Roblox', applicationCategory: 'Game', contentRating: `Roblox: ages ${AGES}+`, author: maker,
+                    gamePlatform: 'Roblox', applicationCategory: 'Game', contentRating: AGES ? `Roblox: ages ${AGES}+` : undefined, author: maker,
                     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: playUrl(game) }
                 }
             }))

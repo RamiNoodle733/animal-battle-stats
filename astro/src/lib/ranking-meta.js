@@ -7,6 +7,7 @@ import { NEVER_OURS } from './extreme-diff.mjs';
 import { leaderboard } from './categories.js';
 import { SITE, absoluteUrl } from './site.js';
 import { fitTitle, fitDescription } from './seo.js';
+import { fmtRankingWeight } from './measurements.mjs';
 
 // "Strongest animals" -> "Strongest Animals"; the small words stay small.
 const titleCase = (text) => text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase()).replace(/(?<= )(With|The|In|Of|And)(?= )/g, (word) => word.toLowerCase());
@@ -29,7 +30,25 @@ const bites = Object.entries(measures.animals)
 
 export function rankingAnswer(slug) {
     if (!words[slug]?.answers) return null;
-    return JSON.parse(JSON.stringify(words[slug]).replaceAll('{all}', animals.length).replaceAll('{bites}', bites.length));
+    const answer = JSON.parse(JSON.stringify(words[slug]).replaceAll('{all}', animals.length).replaceAll('{bites}', bites.length));
+    // Study weights belong to the study. A profile reference uses the same animal as the table.
+    const write = (line, unit) => line.replace(/\{kg:([\w-]+)\}/g, (_, key) => {
+        const pair = fmtRankingWeight(Number(key) || getAnimal(key).weight_kg);
+        return unit ? pair[unit] : `${pair.imperial} (${pair.metric})`;
+    });
+    for (const item of [...answer.answers, ...answer.sections]) {
+        const field = item.says ? 'says' : 'a';
+        if (!item[field].includes('{kg:')) continue;
+        item.us = write(item[field], 'imperial');
+        item[field] = write(item[field], 'metric');
+    }
+    for (const [animal, line] of Object.entries(answer.top?.says || {})) {
+        if (!line.includes('{kg:')) continue;
+        (answer.top.us ||= {})[animal] = write(line, 'imperial');
+        answer.top.says[animal] = write(line, 'metric');
+    }
+    for (const claim of answer.claims?.list || []) claim[0] = write(claim[0]);
+    return answer;
 }
 
 export const newtons = (animal) => `${animal.bite.newtons.toLocaleString('en-US')} N`;
@@ -65,7 +84,10 @@ export function rankingPage(category = null) {
         };
     }
     const ranked = category ? leaderboard(category) : animals;
-    const show = category ? category.show : (animal) => fmtScore(animal.powerIndex);
+    const show = category?.key === 'weight_kg' ? (animal) => {
+        const { imperial, metric } = fmtRankingWeight(animal.weight_kg);
+        return `${imperial}, ${metric}`;
+    } : category ? category.show : (animal) => fmtScore(animal.powerIndex);
     const heading = category ? category.label : 'Power rankings';
     // A title that fits a search result: the long labels drop "in the World", and every one drops the site name before it is cut off.
     const label = category ? titleCase(category.label) : '';

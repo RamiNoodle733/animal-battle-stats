@@ -15,6 +15,7 @@ import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
 import { getGame, videoGame } from '../lib/games.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
 import { robloxPreview } from '../lib/previews.js';
+import { AGES, ROBLOX_GAMES } from '../lib/five.mjs';
 
 const game = getGame('animal-battle-stats');
 const n = gameAnimals.length;
@@ -68,6 +69,7 @@ const jsonLd = [
                 <div class="rbx-id-text">
                     <span class={`rbx-status ${ROBLOX.live ? 'is-live' : ''}`}><i></i>{ROBLOX.live ? 'Live on Roblox' : 'Coming soon'}</span>
                     <h1 class="rbx-title">{game.name}</h1>
+                    {AGES && <small class="rbx-age">{ROBLOX_GAMES[0].name} and {ROBLOX_GAMES.length - 1} more · Ages {AGES}+</small>}
                     <p class="rbx-by"><RobloxMark size={14} /><span>Roblox experience</span><span data-creator></span></p>
                 </div>
             </div>
@@ -184,6 +186,7 @@ const jsonLd = [
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
     .rbx-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 2.2vw, 2.1rem); font-weight: 900; line-height: 0.92; letter-spacing: 0.02em; text-transform: uppercase; transform: skewX(-6deg); transform-origin: left bottom; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
     .rbx-by { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .rbx-age { font-size: 13px; color: var(--text-2); }
     .rbx-by span { white-space: nowrap; }
     .rbx-by :global(.rbx-mark) { color: var(--text-2); }
     .rbx-cta { display: grid; gap: 8px; }

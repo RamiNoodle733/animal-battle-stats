@@ -169,7 +169,11 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
             idea.resolve();
             await page.waitForFunction(name => document.querySelector('[data-week-join]')?.textContent === 'Take 14th place\n' + name, suggestion);
             assert.deepEqual(await geometry(page), before);
-            assert.deepEqual(await take.boundingBox(), rect);
+            // Nobody sees less than half a pixel, and fonts round differently from one computer to the next.
+            const now = await take.boundingBox();
+            for (const side of ['x', 'y', 'width', 'height']) assert.ok(Math.abs(now[side] - rect[side]) < 0.5, `${side} moves from ${rect[side]} to ${now[side]}`);
+            if (width === 1366) assert.ok(rect.y + rect.height <= height,
+                `Guest button ends at ${rect.y + rect.height}px on a ${height}px screen`);
         }
         assert.deepEqual(state.calls, member ? ['saving', 'paid', 'account'] : ['142']);
         assert.equal(await page.locator(block + ' h3').textContent(), member ? 'You’re 14th this week' : 'You’d be 14th this week');

@@ -8,12 +8,13 @@
 import UiIcon from './UiIcon.astro';
 import MoreToDo from './MoreToDo.astro';
 import WhoBarely from './WhoBarely.astro';
-import { qualified } from '../lib/measurements.mjs';
+import { fmtRankingWeight, qualified } from '../lib/measurements.mjs';
 import { barely } from '../lib/barely.js';
 import { animals, GROUPS, TIERS, STATS, researchedCount, fmtScore, fmtWeight, fmtSpeed, fmtLength, fmtBite } from '../lib/catalog.js';
 import AllRankings from './AllRankings.astro';
 
 const { sort = 'rank', heading = 'Animal Database', list = animals, about = null } = Astro.props;
+const ranking = Astro.url.pathname.startsWith('/rankings');
 // Every ranking is one sort of this table: [key, chip label, heading].
 const SORTS = [
     ['rank', 'Power', 'Power rankings'], ['attack', 'Strongest', 'Strongest animals'], ['defense', 'Toughest', 'Toughest animals'],
@@ -26,7 +27,7 @@ const headings = Object.fromEntries(SORTS.map(([key, , title]) => [key, title]))
 // the page's script gives the others theirs when they are laid out (347 rows of it would weigh more than the page may).
 const US_ROWS = 17;
 const columns = [
-    ['weight', (a) => fmtWeight(a.weight_kg, false, true)], ['speed', (a) => fmtSpeed(a.speed_mps)],
+    ['weight', (a) => ranking ? fmtRankingWeight(a.weight_kg) : fmtWeight(a.weight_kg, false, true)], ['speed', (a) => fmtSpeed(a.speed_mps)],
     ['length', (a) => fmtLength(a.length_cm)], ['bite', (a) => fmtBite(a.bite_force_n)]
 ];
 // Under the first five: who barely beats the last of them? If nobody barely beats any of the five, it waits for the first
@@ -38,7 +39,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 ---
 
 <div class="db screen-grid">
-    <section class="panel dbp" aria-labelledby="db-title" data-db data-sort={sort} data-default-sort={sort} data-heading={heading} data-headings={JSON.stringify(headings)} data-view="table">
+    <section class="panel dbp" aria-labelledby="db-title" data-db data-ranking={ranking || undefined} data-sort={sort} data-default-sort={sort} data-heading={heading} data-headings={JSON.stringify(headings)} data-view="table">
         {/* Before the table is drawn: lay out only the first rows (the style rule on data-win). Without scripts every row shows; if the page script never arrives, every row shows after ten seconds. */}
         <script is:inline>(function (db) { db.dataset.win = ''; setTimeout(function () { delete db.dataset.win; }, 10000); })(document.currentScript.parentElement);</script>
         <header class="db-head">
@@ -158,7 +159,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     import { loadVotes, castVote, rememberVote, flushPendingVotes } from '../scripts/votes.js';
     import { sfx } from '../scripts/sfx.js';
     import { afterPicture } from '../scripts/answer-first.js';
-    import { fmtWeight, fmtSpeed, fmtLength, fmtBite } from '../lib/measurements.mjs';
+    import { fmtRankingWeight, fmtWeight, fmtSpeed, fmtLength, fmtBite } from '../lib/measurements.mjs';
 
     const db = document.querySelector('[data-db]');
     const tbody = db.querySelector('[data-rows]');
@@ -204,7 +205,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     const animals = () => facts ||= rows.map((row) => ({ row, name: nameOf(row).toLowerCase(), n: nameOf(row).toLowerCase(), s: row.dataset.slug, r: Number(row.dataset.rank), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries([...NUMBERS.map((key) => [key, Number(row.dataset[key])]), ...ratingsOf(row)]) }));
     // Pounds, mph, feet: the same as the first rows have in the page itself.
     const US = document.documentElement.classList.contains('us-units') && {
-        weight: (kg) => fmtWeight(kg, false, true), speed: fmtSpeed, length: (cm) => fmtLength(cm), bite: (newtons) => fmtBite(newtons)
+        weight: db.hasAttribute('data-ranking') ? fmtRankingWeight : (kg) => fmtWeight(kg, false, true),
+        speed: fmtSpeed, length: (cm) => fmtLength(cm), bite: (newtons) => fmtBite(newtons)
     };
     function measure(row) {
         for (const key in US) {
@@ -551,6 +553,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .dbp [data-col="intelligence"] { --stat: var(--int); }
     .dbp [data-col="special"] { --stat: var(--spl); }
     .c-num { width: 84px; --us-size: .84rem; font-size: var(--us-size); color: var(--text-2); white-space: nowrap; }
+    .dbp[data-ranking] td[data-col="weight"], .dbp[data-ranking] td[data-col="weight"]::after { white-space: normal; }
     .c-pick { width: 48px; }
     .db-table thead th.c-pick { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.07em; color: var(--muted); }
     .c-pick button {
@@ -681,6 +684,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         .dbp[data-db] .c-rank { width: 30px; }
         .dbp[data-db] .c-tier { width: 32px; }
         .dbp[data-db] :is(.c-stat, .c-num) { width: 56px; }
+        .dbp[data-ranking] .c-num[data-col="weight"] { width: 64px; }
         .dbp[data-db] .c-pick { width: 38px; }
         .dbp[data-db] .db-table :is(th, td) { padding: 0 2px; }
         .dbp[data-db] .db-table .ask-row td { padding: 8px 6px 9px; }

@@ -14,6 +14,8 @@ from browsers that block it. It counts what happened and never who: no name, no 
 Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two weeks, `hours` today by the hour, both in Chicago's time.
 
     vs_band                                  taps into Extreme Diff from the matchup band, once per page view
+    many_fight                               first How many fight in a visit
+    many_enough                              first exact winning count found in a visit
     call_streak_3, call_streak_5, call_streak_10    guests and players reaching each run of right calls, once each per page view
     puzzle_start 23, puzzle_finish 19        Extreme Diff, today's seven fights
     xd_send                                  Each tap on Send for a highlighted animal in Extreme Diff

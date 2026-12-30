@@ -7,6 +7,7 @@ import path from 'node:path';
 import { speedKmh } from '../../lib/measurements.mjs';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
+import HowMany from '../../components/HowMany.astro';
 import RareAbroadLink from '../../components/RareAbroadLink.astro';
 import { MODEL, STATS, animals, getAnimal, matchup, rosterSize } from '../../lib/catalog.js';
 import { PREVIEW_FILE, matchupPreview } from '../../lib/card.js';
@@ -125,19 +126,7 @@ const jsonLd = [
                     </ul>
                 </div>
 
-                {takes && (
-                    <section class="fq-takes" style={`--across:${Math.ceil(Math.sqrt(fight.need))}`}>
-                        <h2 set:html={takes.replace(new RegExp(`(?<!\\d)${fight.need}(?!\\d)`), '<b>$&</b>')} />
-                        <div aria-hidden="true">
-                            <span class:list={['fq-many', { turned: turned(fight.loser, 0) }]}>
-                                {Array.from({ length: fight.need }, () => fight.need > 6
-                                    ? <img src={fight.loser.img.thumb} width={fight.loser.img.width} height={fight.loser.img.height} alt="" loading="lazy" decoding="async" />
-                                    : <AnimalImage animal={fight.loser} sizes="(max-width: 760px) 28vw, 210px" alt="" />)}
-                            </span>
-                            <span class:list={['fq-one', { turned: turned(fight.winner, 1) }]}><AnimalImage animal={fight.winner} sizes="(max-width: 760px) 40vw, 290px" alt="" /></span>
-                        </div>
-                    </section>
-                )}
+                <HowMany a={fight.a} b={fight.b} code={code} language={said} />
 
                 <section>
                     <h2 id="numbers">{said.numbers}</h2>
@@ -263,13 +252,6 @@ const jsonLd = [
     .fq-two .won strong { color: #ffc933; }
     .fq:lang(ru) .fq-two b { font-size: clamp(1.1rem, 4vw, 1.6rem); }
 
-    .fq .fq-takes h2 { margin-bottom: 16px; font-size: clamp(1.8rem, 6.4vw, 3rem); text-wrap: balance; }
-    .fq:lang(ru) .fq-takes h2 { font-size: clamp(1.5rem, 5.2vw, 2.4rem); }
-    .fq-takes h2 :global(b) { color: #ffc933; }
-    .fq-takes div { display: grid; grid-template-columns: 1.5fr 1fr; align-items: end; gap: 14px; }
-    .fq-many { display: flex; flex-wrap: wrap; justify-content: center; align-items: end; }
-    .fq-many :global(img) { width: calc(100% / var(--across)); height: auto; }
-    .fq-one :global(img) { display: block; width: 100%; height: auto; }
 
     .fq table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     .fq thead th { width: 33%; padding: 0 2px 8px; font: 800 clamp(.9rem, 4.4vw, 1.08rem)/1.1 var(--font-display); vertical-align: bottom; color: #fff; overflow-wrap: anywhere; }

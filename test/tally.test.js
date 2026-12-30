@@ -265,6 +265,10 @@ test('it takes the names we know from our own pages, and nothing else', async ()
     const said = await (await ask()).json();
     assert.equal(said.build, 'abc');
     assert.deepEqual(Object.values(said.days), [{ rare_start: 1, rare_untimed: 1 }]);
+    for (const name of ['many_fight', 'many_enough']) {
+        assert.equal((await send(name)).status, 204, name);
+        assert.ok(read('docs/tally.md').includes(name));
+    }
     for (const step of ['seen', 'tap', 'on', 'no', 'add', 'off']) {
         const name = 'remind_' + step;
         assert.equal((await send(name)).status, 204, name);
@@ -387,8 +391,8 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
     const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'table_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick'];
     names.push('home_seen', 'home_open', 'remind_seen');
-    assert.deepEqual([...ONCE], [...names, 'remind_new_seen', 'trial_seen']);
-    names.push('trial_seen');
+    assert.deepEqual([...ONCE], [...names, 'remind_new_seen', 'many_fight', 'many_enough', 'trial_seen']);
+    names.push('many_fight', 'many_enough', 'trial_seen');
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
     for (const webdriver of [false, true]) {
         const sent = [], analytics = [];

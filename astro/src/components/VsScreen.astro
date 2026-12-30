@@ -14,6 +14,7 @@ import AnimalImage from './AnimalImage.astro';
 import MoreToDo from './MoreToDo.astro';
 import LiveNow from './LiveNow.astro';
 import WhoBarely from './WhoBarely.astro';
+import HowMany from './HowMany.astro';
 import { barely, matchupBand, midnight } from '../lib/barely.js';
 import { stamped } from '../lib/games.js';
 import { STATS, BIOMES, fmtScore, fmtWeight, fmtSpeed, fmtBite } from '../lib/catalog.js';
@@ -306,6 +307,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <div class="pk-grid" data-pk-grid aria-busy="true"></div>
     </dialog>
 </div>
+{analysis && !a.human && !b.human && <HowMany a={a} b={b} />}
 {/* The same question for whoever looks further down without a fight. It is about the first of the two that has one, whoever
     wins: the result is still sealed. */}
 {under && <WhoBarely animal={under} class="vs-under" />}

@@ -369,6 +369,7 @@ function paintMatchup() {
     const ownMatchup = ownPage && builtVerdict.trim() !== '';
     // The question under the fight screen is about one of the page's own two.
     document.querySelector('.vs-under')?.toggleAttribute('hidden', !ownPage);
+    document.querySelector('[data-many]')?.toggleAttribute('hidden', a.s !== root.dataset.a || b.s !== root.dataset.b);
     if (verdict && ownMatchup && verdict.dataset.rewritten) {
         // Back on the page's own matchup: its written verdict, questions and links return.
         verdict.innerHTML = builtVerdict;
@@ -1255,6 +1256,21 @@ const HEAVY = ['vote-side', 'friend-side', 'fight', 'reveal-btn', 'hide-chance',
 for (const box of [root, picker]) answerFirst(box, HEAVY);
 
 fightButton.addEventListener('click', () => { if (callBox.dataset.state !== 'busy') fight(); });
+// Playing the underdog gives away the winner, just like tapping Show.
+root.addEventListener('many:peek', async () => {
+    await onScreen;
+    if (!state.fighting && root.classList.contains('is-sealed')) reveal();
+});
+root.addEventListener('many:watch', async ({ detail: { na, nb } }) => {
+    await onScreen;
+    if (state.fighting || callBox.dataset.state === 'busy') return;
+    state.na = na;
+    state.nb = nb;
+    for (const side of ['a', 'b']) paintCrowd(side, state.index.get(state[side]));
+    paintMatchup();
+    root.scrollIntoView({ block: 'start', behavior: 'instant' });
+    fight();
+});
 root.querySelectorAll('[data-ctab]').forEach((tab) => tab.addEventListener('click', () => {
     root.querySelectorAll('[data-ctab]').forEach((other) => other.setAttribute('aria-selected', String(other === tab)));
     root.querySelectorAll('[data-cpane]').forEach((pane) => { pane.hidden = pane.dataset.cpane !== tab.dataset.ctab; });
@@ -1298,6 +1314,10 @@ function missing() {
 // From the home page's "who wins?": the pick came along with the link (/compare/coyote-vs-bobcat#coyote), so the fight starts
 // right away. Only once: the address forgets it.
 function startPicked() {
+    if (opening && location.hash === '#watch-fight' && !challengeKey) {
+        history.replaceState(history.state, '', location.pathname + location.search);
+        return fight();
+    }
     const side = ['a', 'b'].find((each) => location.hash === `#${state[each]}`);
     if (!side || challengeKey) return;
     history.replaceState(history.state, '', location.pathname + location.search);

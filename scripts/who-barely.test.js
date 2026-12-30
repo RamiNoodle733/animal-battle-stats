@@ -81,7 +81,10 @@ async function tapAndWatch(page, link) {
     assert.deepEqual(await page.evaluate(() => [...window.seen]), [], `${foe}/${mine}: neither on the way to the fight`);
     const fought = rules.fight(engine, models[arena].get(mine), models[arena].get(foe), arena);
     const said = await page.locator('[data-line]').textContent();
-    if (fought.end !== 'draw') assert.match(said, new RegExp(`${animals.get(fought.end === 'win' ? mine : foe).n} won with ${fought.hp} HP left`));
+    if (fought.end === 'win') {
+        assert.ok(said.includes(animals.get(mine).n + ' won'));
+        assert.ok((await page.locator('[data-fight-math]').textContent()).startsWith(fought.hp + ' HP left'));
+    } else if (fought.end === 'loss') assert.ok(said.includes(`${animals.get(foe).n} won with ${fought.hp} HP left`));
     assert.match(said, new RegExp(`^${fought.points ? `\\+${fought.points}` : 0} ${fought.points === 1 ? '' : 'points'}`.trimEnd()));
     assert.equal(await page.locator('[data-next]').textContent(), 'Play today’s 7 fights');
     assert.deepEqual(page.wrong, []);

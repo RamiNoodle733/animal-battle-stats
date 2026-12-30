@@ -153,6 +153,14 @@ export function showRecord(box, stats, animals, streak, yours, guest = false, ga
             : stats.rounds ? recordHtml(stats, animals, streak, yours, guest, Number(box.dataset.roster))
                 : (streak ? '<div class="pr-tiles">' + streakTile(streak) + '</div>' : '') + '<p>Your stats start with your first round.</p>');
         bindKeep(box);
+        if (import.meta.env.PUBLIC_ABS_VIP === 'on' && yours && game === 'extreme' && stats.rounds) {
+            const spot = document.createElement('div');
+            spot.hidden = true;
+            box.querySelector('.pr-tiles').after(spot);
+            import('./career-review.js').then(({ showCareer }) => {
+                if (spot.isConnected) showCareer(spot, guest, animals, stats);
+            }).catch(() => {}); // Basic records work offline too.
+        }
     }
     for (const game of order) {
         const button = document.createElement('button');

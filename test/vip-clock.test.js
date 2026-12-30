@@ -134,8 +134,10 @@ test('choosing only updates the price, a double tap checks out once and Back res
     assert.equal(offer.buy.textContent, 'One moment...');
     assert.deepEqual(events, ['vip_tap_month']);
     assert.deepEqual(calls, ['vip&plan=month&first=0']);
-    pending.resolve({ ok: true, body: { data: { link: '#paying' } } });
+    pending.resolve({ ok: true, body: { data: { link: 'https://buy.stripe.com/test?client_reference_id=' + 'a'.repeat(24) } } });
     await paid;
+    assert.deepEqual(events, ['vip_tap_month', 'vip_handoff_month']);
+    assert.equal(offer.buy.disabled, true);
     restore({ persisted: true });
     assert.equal(offer.buy.textContent, 'Get it for $2.99');
     assert.equal(offer.buy.disabled, false);

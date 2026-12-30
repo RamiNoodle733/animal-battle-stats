@@ -127,7 +127,8 @@ test('a whole game scores what the battle engine says, on screen, in the save an
         total += game.pointsFor(hp);
         assert.equal(await text(page, '[data-fight-math]'), hp === 1 ? '1 HP left = 100 points'
             : `${hp} HP left · 100 − ${hp} = ${game.pointsFor(hp)} pts`);
-        assert.match(await text(page, '[data-line]'), new RegExp(`^\\+${game.pointsFor(hp)}.* won with ${hp} HP left`));
+        assert.match(await text(page, '[data-line]'), new RegExp(`^\\+${game.pointsFor(hp)}.* won`));
+        assert.doesNotMatch(await text(page, '[data-line]'), /HP left/);
         assert.equal(await text(page, '[data-score]'), String(total));
         used.push(mine.slug);
         await page.locator('[data-next]').tap();
@@ -440,7 +441,7 @@ test('a screen reader hears how the fight ended', ready, async () => {
     const { result } = await cdp.send('Runtime.evaluate', { expression: 'document.activeElement' });
     const { nodes } = await cdp.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
     assert.match(nodes[0].name.value, /^next fight$/i);
-    assert.match(nodes[0].description?.value || '', /\+1.*No diff.*Gorilla won with 99 HP left/);
+    assert.match(nodes[0].description?.value || '', /\+1.*No diff.*Gorilla won.*99 HP left · 100 − 99 = 1 pts/);
     await page.context().close();
 });
 
@@ -1144,19 +1145,46 @@ test('a browser that keeps nothing is told so, not that the day needs more anima
     await page.context().close();
 });
 
-test('with the keyboard up the opponent talks beside itself, not over itself', ready, async () => {
-    for (const day of [1, 2, 3, 4]) {
-        const page = await visit({ now: NOON + (day - 1) * 24 * 60 * MINUTE });
+test('the opponent speaks above its own picture as the keyboard opens and closes', ready, async () => {
+    for (const [day, width, height] of [[1, 320, 568], [2, 390, 844], [3, 430, 932], [4, 375, 667]]) {
+        const page = await visit({ now: NOON + (day - 1) * 24 * 60 * MINUTE, device: { viewport: { width, height } } });
         await play(page);
         await page.clock.runFor(1200);
-        const seen = await page.evaluate(() => {
+        // Virtual game time does not advance the browser's entrance and
+        // pop animations. Wait for those, never the continuous breathing.
+        const measure = () => page.evaluate(async () => {
+            const pit = document.querySelector('[data-pit]');
+            await new Promise((resolve) => {
+                const afterLayout = new ResizeObserver(() => { afterLayout.disconnect(); resolve(); });
+                afterLayout.observe(pit);
+            });
+            await Promise.all(pit.getAnimations({ subtree: true })
+                .filter((animation) => Number.isFinite(animation.effect.getComputedTiming().endTime))
+                .map((animation) => animation.finished.catch(() => {})));
             const box = (selector) => { const { left, right, top, bottom, width } = document.querySelector(selector).getBoundingClientRect(); return { left, right, top, bottom, width }; };
-            return { typing: document.querySelector('[data-extreme]').classList.contains('typing'), said: document.querySelector('[data-speech]').textContent, words: box('[data-speech]'), animal: box('[data-side="them"] [data-art]'), pit: box('[data-pit]') };
+            return { typing: document.querySelector('[data-extreme]').classList.contains('typing'), said: document.querySelector('[data-speech]').textContent, words: box('[data-speech]'), animal: box('[data-side="them"] [data-art]'), pit: box('[data-pit]'), tag: box('[data-tag="them"]'), input: box('[data-input]') };
         });
-        assert.ok(seen.typing && seen.said, 'the keyboard is up and it has something to say');
-        // (a picture's box has some empty edge, and a very wide animal reaches past the middle)
-        assert.ok(seen.words.right <= Math.max(seen.animal.left + 4, seen.pit.width * 0.56), `day ${day}: the words end at ${seen.words.right}, the animal starts at ${seen.animal.left}`);
-        assert.ok(seen.words.left >= 0 && seen.words.top >= seen.pit.top && seen.words.bottom <= seen.pit.bottom, `day ${day}: all of it is in sight ${JSON.stringify(seen)}`);
+        const check = ({ typing, said, words, animal, pit, tag }, expected) => {
+            const why = JSON.stringify({ day, width, typing, said, words, animal, pit, tag });
+            assert.equal(typing, expected, why);
+            assert.ok(said && words.width && animal.width, why);
+            assert.ok(words.left >= pit.left + pit.width / 2 && words.right <= pit.right, why);
+            assert.ok(words.top >= Math.max(pit.top, tag.bottom) && words.bottom + 7 <= animal.top, why);
+            assert.ok(Math.abs(words.left + words.width / 2 - animal.left - animal.width / 2) < 4, why);
+        };
+        check(await measure(), true);
+        await page.locator('[data-input]').blur();
+        await page.clock.runFor(200);
+        check(await measure(), false);
+        await page.fill('[data-input]', 's');
+        await page.clock.runFor(200);
+        const preview = await measure();
+        check(preview, true);
+        await page.clock.runFor(3500);
+        assert.deepEqual((await measure()).input, preview.input);
+        assert.ok(await page.locator('[data-speech]').isHidden());
+        assert.equal(await page.locator('[data-side="them"] .xd-body').evaluate((el) => el.style.scale), '');
+        assert.deepEqual(page.broken, []);
         await page.context().close();
     }
 });
@@ -1720,7 +1748,8 @@ test('the warm-up: after a fight on Versus somebody new taps who meets the winne
     await phase(page, 'verdict');
     assert.deepEqual(await page.evaluate(() => [...window.seen]), [], 'neither on the way to the fight');
     const fought = game.fight(engine, game.models.land.get(mine), game.models.land.get(foe), 'land');
-    const line = fought.end === 'draw' ? 'Both hit the floor. Nobody wins' : `${game.bySlug.get(fought.end === 'win' ? mine : foe).n} won with ${fought.hp} HP left`;
+    const line = fought.end === 'draw' ? 'Both hit the floor. Nobody wins' : fought.end === 'win'
+        ? `${game.bySlug.get(mine).n} won` : `${game.bySlug.get(foe).n} won with ${fought.hp} HP left`;
     assert.ok((await text(page, '[data-line]')).includes(line), line);
     assert.deepEqual(await save(page, 1), { picks: [], startedAt: null }, 'nothing counts yet');
     assert.equal(await text(page, '[data-next]'), 'Play today’s 7 fights');
@@ -1879,8 +1908,10 @@ test('the seven fights speak the browser’s language, save the same game, and t
     await pick(page, game.bySlug.get(best.slug).n); // the English name finds it too
     await page.clock.runFor(9000);
     await phase(page, 'verdict');
-    const said = lines[best.hp === 1 ? '{animal} won with {n} HP left. Perfect' : '{animal} won with {n} HP left'].replace('{animal}', names[best.slug].name).replace('{n}', best.hp);
-    assert.ok((await text(page, '[data-line]')).endsWith(said), await text(page, '[data-line]'));
+    const said = lines[best.hp === 1 ? '{animal} won. Perfect' : '{animal} won'].replace('{animal}', names[best.slug].name);
+    assert.ok((await text(page, '[data-line]')).includes(said), await text(page, '[data-line]'));
+    assert.equal(await text(page, '[data-fight-math]'), best.hp === 1 ? lines['1 HP left = 100 points'] :
+        lines['{hp} HP left · 100 − {hp} = {n} pts'].replaceAll('{hp}', best.hp).replace('{n}', game.pointsFor(best.hp)));
     const comments = await page.locator('[data-comments] li p span').allTextContents();
     const ours = new Set(Object.values(jokes).flat());
     assert.ok(comments.length);

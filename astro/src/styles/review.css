@@ -1,0 +1,58 @@
+/* One scroll surface, outside the arena's crop. Reuse the battle typography and actual animal art. */
+html:has(.rv-dialog[open]) { overflow:hidden; }
+.rv-dialog {
+    position:fixed; inset:0; z-index:1200; margin:auto; padding:0; border:0; border-radius:20px;
+    width:min(530px,calc(100vw - 20px)); max-width:none; max-height:92vh; max-height:92dvh;
+    overflow-y:auto; overscroll-behavior:contain; background:#161411; color:var(--text);
+    font:600 15px/1.35 var(--font-body); font-variant-numeric:tabular-nums; text-align:center; overflow-wrap:anywhere;
+}
+.rv-dialog::backdrop { background:rgba(0,0,0,.78); }
+.rv-dialog > header { display:flex; position:sticky; top:0; z-index:3; align-items:center; gap:10px; padding:5px 8px 5px 18px; background:#161411; }
+.rv-dialog h2, .rv-dialog h3 { text-transform:uppercase; margin:0; color:var(--text); font:900 1.55rem/1.08 var(--font-display); }
+.rv-dialog h3 { margin:20px 0 4px; font-size:1.22rem; text-align:left; }
+.rv-close, .rv-keep { border:0; background:none; color:var(--text); cursor:pointer; min-height:44px; }
+.rv-close { margin-left:auto; font:400 32px/1 var(--font-body); min-width:44px; }
+.rv-body { padding:0 16px max(16px,env(safe-area-inset-bottom)); }
+.rv-body > p { margin:14px auto; text-wrap:balance; }
+.rv-theatre { border-radius:14px; background:#241e17; color:var(--text); padding:14px 12px 12px; }
+.rv-setup, .rv-found { margin:6px 0; text-wrap:balance; }
+.rv-found { color:var(--gold-2); }
+.rv-score { display:grid; grid-template-columns:1fr 1fr; align-items:end; gap:10px; font:700 .9rem/1.2 var(--font-body); color:var(--text-2); }
+.rv-score span { display:grid; gap:3px; }
+.rv-score b { color:var(--extreme); font:900 clamp(2.25rem,11vw,3.35rem)/1 var(--font-display); }
+.rv-score small { font:800 1.22rem/1 var(--font-display); color:var(--text-2); margin-left:3px; }
+.rv-duel { display:grid; grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr); gap:5px; align-items:center; padding:6px 0; }
+.rv-side { min-width:0; text-wrap:balance; font:800 clamp(.97rem,4.2vw,1.18rem)/1.05 var(--font-display); }
+.rv-photo { display:block; object-fit:contain; max-width:100%; width:100%; height:100%; }
+.rv-turn { transform:scaleX(-1); }
+.rv-side .rv-photo { margin:0 auto 5px; height:clamp(54px,9vh,82px); }
+.rv-hit { font-size:.8rem; color:var(--text-2); }
+.rv-hit b { display:block; color:var(--orange-2); font:900 1.95rem/1.1 var(--font-display); }
+.rv-hit[data-win=true] b { color:var(--green); }
+.rv-hit small { font-size:12px; color:var(--text-2); }
+.rv-theatre .btn { margin:12px auto 2px; width:100%; white-space:normal; height:auto; min-height:48px; }
+.rv-theatre > small { display:block; margin-top:6px; font-size:.8rem; color:var(--text-2); }
+.rv-lines { margin:0; padding:0; list-style:none; }
+.rv-fight { display:grid; position:relative; grid-template-columns:12px 20% minmax(0,1fr) minmax(52px,22%); text-align:left;
+    align-items:center; gap:7px; min-height:66px; padding:9px 0; font-size:.9rem; line-height:1.25; font-weight:700; }
+.rv-fight + .rv-fight { border-top:1px solid var(--line); }
+.rv-num { color:var(--text-2); font-size:.8rem; }
+.rv-mini { display:grid; grid-template-columns:1fr 1fr; align-items:center; }
+.rv-mini .rv-photo { height:40px; min-width:0; }
+.rv-fight small, .ar-round small { display:block; font:500 .78rem/1.3 var(--font-body); color:var(--text-2); margin-top:2px; }
+.rv-vs b { font-weight:700; color:var(--gold-2); }
+.rv-value { font:900 1.45rem/1 var(--font-display); text-align:right; }
+.rv-value small { font-size:12px; text-wrap:balance; }
+.rv-links { margin-top:16px; display:flex; justify-content:space-around; align-items:center; gap:10px; }
+.rv-links a { display:grid; align-items:center; padding:12px 2px; text-decoration:underline; color:var(--gold-2); }
+.rv-links a, .rv-links .btn, .rv-body [data-retry] { min-height:44px; white-space:normal; }
+.rv-keep { font:700 1rem/1.3 var(--font-body); margin-top:8px; }
+@media (max-width:359px) {
+    .rv-body { padding-inline:10px; }
+    .rv-fight { gap:5px; font-size:.8rem; }
+    .rv-duel { grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr); }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .rv-dialog[open] { animation:rv-arrive .18s ease-out both; }
+    @keyframes rv-arrive { from { opacity:0; transform:translateY(12px); } }
+}

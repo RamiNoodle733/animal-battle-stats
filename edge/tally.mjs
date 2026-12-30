@@ -87,7 +87,7 @@ export class Tally {
     add(what, n = 1, now = Date.now(), chance = Math.random()) {
         const hour = Math.floor(now / HOUR);
         if (hour !== this.hour) [this.hour, this.sum] = [hour, this.sql.exec('SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE hour = ?', hour).toArray()[0].n];
-        const step = this.sum < BUSY || /^(vip_paid|dare|own|tier|came|fight|day|miss)_/.test(what) ? 1 : 10;
+        const step = this.sum < BUSY || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|miss)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sum += n * step;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
@@ -119,7 +119,7 @@ export async function tally(request, env) {
     if (from && from !== url.origin) return no(403);
     if (env.COUNTS && !(await env.COUNTS.limit({ key: request.headers.get('cf-connecting-ip') || 'nobody' })).success) return no(429);
     try {
-        const visible = name => env.PUBLIC_ABS_VIP === 'on' || !(/^(vip|trial|dare)_/.test(name) || name === 'account_limit');
+        const visible = name => env.PUBLIC_ABS_VIP === 'on' || !(/^(vip|trial|review|career|extra_slot|dare)_/.test(name) || name === 'account_limit');
         if (request.method === 'GET') {
             if (url.searchParams.has('missed')) return Response.json(await (await theOne(env).fetch('https://tally/missed')).json(), { headers });
             if (url.searchParams.has('tiers')) {

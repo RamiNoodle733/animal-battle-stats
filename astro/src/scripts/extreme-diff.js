@@ -518,9 +518,9 @@ function headline(result, mine, them) {
     if (result.end === 'loss') return say('{animal} won with {n} HP left', { animal: esc(them.n), n: result.hp });
     let row = 0;
     while (row < game.results.length && game.results[game.results.length - 1 - row].grade === 'extreme') row += 1;
-    const won = { animal: esc(mine.n), n: result.hp, row };
-    if (result.hp === 1) return row > 1 ? say('{animal} won with {n} HP left. Perfect. <em>{row} in a row</em>', won) : say('{animal} won with {n} HP left. Perfect', won);
-    return row > 1 ? say('{animal} won with {n} HP left. <em>{row} in a row</em>', won) : say('{animal} won with {n} HP left', won);
+    const won = { animal: esc(mine.n), row };
+    if (result.hp === 1) return row > 1 ? say('{animal} won. Perfect. <em>{row} in a row</em>', won) : say('{animal} won. Perfect', won);
+    return row > 1 ? say('{animal} won. <em>{row} in a row</em>', won) : say('{animal} won', won);
 }
 
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C6.3 16.5 2.6 13 2.6 8.9 2.6 6 4.8 4 7.4 4c1.9 0 3.6 1 4.6 2.6C13 5 14.7 4 16.6 4c2.6 0 4.8 2 4.8 4.9 0 4.1-3.7 7.6-9.4 11.6z"/></svg>';
@@ -541,6 +541,15 @@ function verdict(result, { mine, them, missed, words, wet }) {
         : say('{hp} HP left · 100 − {hp} = {n} pts', { hp: result.hp, n: result.points });
     // Somebody new hasn't seen what a fight counts yet.
     $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() && result.points !== 1 ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
+    if (mine && result.points && !game.warm) {
+        const played = game;
+        prepareReview().then(review => {
+            if (game === played && game.results.at(-1) === result && root.dataset.phase === 'verdict') {
+                if (review?.verdict($('[data-line] > span'), mine.s, them.s, wet ? 'water' : 'land', game.picks.slice(0, -1)))
+                    $('[data-missed-title]').textContent = say('Next best:');
+            }
+        }).catch(() => {}); // A failed optional download never changes the Next fight button.
+    }
     const chat = () => { if (game.results.at(-1) === result) $('[data-comments]').innerHTML = talk.comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join(''); };
     $('[data-comments]').innerHTML = '';
     if (talk) chat(); else prepareTalk().then(chat).catch(() => {});
@@ -589,6 +598,17 @@ function over({ replay = false } = {}) {
     const rank = finish.showRank($, game.results);
     $('[data-kind]').textContent = import.meta.env.PUBLIC_ABS_VIP === 'on' && game.past ? say('Day {n}, practice', { n: game.day + 1 }) : game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? finish.extraLine(score, account) : say('Day {n}', { n: game.day + 1 });
     finish.showRoundRecord($('[data-round-record]'), game, today);
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
+        const box = $('[data-round-review]');
+        const completed = game;
+        box.hidden = true;
+        box.replaceChildren();
+        if (!game.sent && !game.warm && !game.past && !game.themed) {
+            prepareReview().then(review => {
+                if (completed === game && root.dataset.phase === 'over') review?.finish(box, completed, today, animals);
+            }).catch(() => {});
+        }
+    }
     $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
     $('[data-pinned]').innerHTML = commentRow(talk.pinned(rank, game.results));
     finish.showRecap($, game, score, animals, thumb, labelOf);
@@ -773,6 +793,13 @@ function prepareTalk() {
 }
 const extras = extraRounds(root, today, drawAgain, visible => remind?.(visible), () => totalOf(game.results) >= 420, null,
     () => finish.challenge(game, today, made?.theme, world, animals.get(game.rounds[0].slug).i));
+let reviews;
+function prepareReview() {
+    return reviews ||= import('./fight-review.js').then(module => module.forGame(engine, models)).catch(() => {
+        reviews = null;
+        return null;
+    });
+}
 function prepareFinish() {
     loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk(), prepareWorld()]).then(([module]) => {
         finish = module;

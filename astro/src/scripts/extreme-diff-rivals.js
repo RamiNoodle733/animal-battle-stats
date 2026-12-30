@@ -58,7 +58,7 @@ export function makeRivals({ root, today, animalNamed, land }) {
         // A shared total says nothing about the seven picks or their HP.
         const rule = $('[data-score-rule]');
         rule.hidden = score === null || !dare;
-        if (!rule.hidden) rule.textContent = say('7 fights, {n} pts. Wins earn 100 − HP left (1 HP = 100). Otherwise 0.', { n: score });
+        if (!rule.hidden) rule.textContent = say('7 fights. Wins earn 100 − HP left (1 HP = 100). Otherwise 0.');
         node.hidden = !friend && !dare && !asking;
         if (node.hidden) return;
         if (asking) {

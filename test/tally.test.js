@@ -55,14 +55,18 @@ test('in a crowded hour it writes one row in ten, and the sum stays about right'
     assert.equal(tally.read(now + 3600000).days['2026-12-26'].share, share + 1); // a quiet hour counts everything again
 });
 
-test('dare counts are private to the enabled edition and never sampled', async () => {
+test('dare, review and extra round counts are private to the enabled edition and never sampled', async () => {
     const { Tally, tally } = await import('../edge/tally.mjs');
     const one = new Tally(storage());
     const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    const events = ['dare_seen', 'dare_send', 'dare_finish', 'dare_rounds'];
+    const events = ['dare_seen', 'dare_send', 'dare_finish', 'dare_rounds',
+        'review_seen', 'review_open', 'review_free', 'review_full', 'review_swap', 'review_demo', 'review_demo_swap',
+        'review_offer_seen', 'review_offer', 'review_vip_seen', 'career_open', 'career_offer',
+        'extra_slot_1', 'extra_slot_2', 'extra_slot_3', 'extra_slot_4', 'extra_slot_5'];
     for (const name of events) assert.equal((await send(name)).status, 400);
     env.PUBLIC_ABS_VIP = 'on';
+    for (const name of ['extra_slot_0', 'extra_slot_6', 'review_unknown']) assert.equal((await send(name)).status, 400);
     const now = Date.now();
     one.add('share', 600, now);
     for (const name of events) {
@@ -70,6 +74,41 @@ test('dare counts are private to the enabled edition and never sampled', async (
         one.add(name, 1, now, .99);
         assert.equal(Object.values(one.read(now).days).reduce((total, row) => total + (row[name] || 0), 0), 2);
     }
+});
+
+test('review impressions require a visible half, and stop after the first one or dismissal', () => {
+    const source = read('astro/src/scripts/review-seen.js').replace(/^import .*$/m, '').replace('export function', 'function');
+    let report, active;
+    const seen = [];
+    class Observer {
+        constructor(callback) { report = callback; }
+        observe(el) { active = el; }
+        disconnect() { active = null; }
+    }
+    const document = Object.assign(new EventTarget(), { hidden: true });
+    const whenSeen = require('node:vm').runInNewContext(source + '\nwhenSeen', {
+        document, window: { IntersectionObserver: Observer }, IntersectionObserver: Observer, measure: event => seen.push(event)
+    });
+    const node = { isConnected: true };
+    whenSeen(node, 'review_seen');
+    assert.equal(active, null);
+    document.hidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+    report([{ intersectionRatio: .49 }]);
+    assert.deepEqual(seen, []);
+    assert.equal(active, node);
+    report([{ intersectionRatio: .5 }]);
+    assert.deepEqual(seen, ['review_seen']);
+    document.dispatchEvent(new Event('visibilitychange'));
+    assert.equal(active, null);
+    whenSeen(node, 'review_offer_seen')();
+    document.dispatchEvent(new Event('visibilitychange'));
+    assert.equal(active, null);
+    whenSeen(node, 'review_vip_seen');
+    node.isConnected = false;
+    report([{ intersectionRatio: 1 }]);
+    assert.equal(active, null);
+    assert.deepEqual(seen, ['review_seen']);
 });
 
 test('game ratings stay exact, roll up across all days, and stay out of the daily details', async () => {

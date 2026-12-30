@@ -45,7 +45,6 @@
     .wall .door .btn { font-size: 1rem; letter-spacing: .02em; gap: 4px; padding-inline: 4px; }
     .wall .door strong { font-size: 1.25rem; }
     .wall .price { font-size: 2.55rem; }
-    .wall .flip small { font-size: 10px; }
 }
 
 /* The whole gold door is the submit button. Keep both actions legible while waiting. */

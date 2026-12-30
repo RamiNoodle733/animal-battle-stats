@@ -23,8 +23,14 @@ export const COUNTED = new Set([
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'trial_tap', 'vip_open', 'vip_parent', 'vip_gift',
+        'review_seen', 'review_open', 'review_free', 'review_full', 'review_swap', 'review_offer_seen', 'review_offer', 'career_open', 'career_offer',
+        'review_demo', 'review_demo_swap', 'review_vip_seen',
+        'extra_slot_1', 'extra_slot_2', 'extra_slot_3', 'extra_slot_4', 'extra_slot_5',
         'dare_seen', 'dare_send', 'dare_finish', 'dare_rounds',
-        ...['month', 'forever', 'friends'].flatMap((plan) => ['vip_tap_' + plan, 'vip_paid_' + plan])
+        ...['month', 'forever', 'friends'].flatMap((plan) => [
+            'vip_tap_' + plan, 'vip_join_' + plan, 'vip_reauth_' + plan,
+            'vip_failed_' + plan, 'vip_handoff_' + plan, 'vip_paid_' + plan
+        ])
     ] : []),
     'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',
     ...ZOOS.flatMap((slug) => ['open', 'guess', 'done', 'send', 'on'].map((step) => `zoo_${step}_${slug}`)),

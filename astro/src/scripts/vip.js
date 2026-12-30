@@ -19,11 +19,17 @@ let sharing = false;
 let showing = 0;
 let me;
 const ask = (query = '') => authApi('vip&' + query);
+// A blocked counter must never interrupt signup, checkout or a return from payment.
+function record(name) {
+    try { measure(name); } catch { /* best effort */ }
+}
+
 // Keep the chosen plan and return address across signup.
 function join(plan) {
     if (plan) params.set('plan', plan);
     const query = params.toString();
     location.assign('/signup?returnTo=' + encodeURIComponent(location.pathname + (query && '?' + query) + location.hash));
+    if (plan) record((me ? 'vip_reauth_' : 'vip_join_') + plan);
 }
 
 // The player as everybody will see them: their animal, their name in gold and their number.
@@ -50,6 +56,10 @@ function finish(number, mine = true) {
     let back;
     try { back = sessionStorage.getItem('abs-next-round'); sessionStorage.removeItem('abs-next-round'); } catch { /* unavailable */ }
     if (mine && (back === '/one-ton#more' || /^\/extreme-diff#(?:continue-\d{1,5}(?:-[\w-]+)?|past\d*)$/.test(back))) $('[data-keep]').href = back;
+    if (mine && back === 'career') {
+        $('[data-keep]').href = '/profile?game=extreme&review=1#record';
+        $('[data-keep]').textContent = 'Review my rounds';
+    }
     history.replaceState(null, '', '/vip');
 }
 
@@ -113,9 +123,9 @@ function busy(value) {
 async function pay(offer, name, counted = false) {
     if (paying) return;
     if (mine(name) && me.needsPassword) return secure(() => $('[data-checkout]').click(), $('[data-offers]'));
-    if (!counted) measure('vip_tap_' + offer.plan);
+    if (!counted) record('vip_tap_' + offer.plan);
     if (!me && !name) return join(offer.plan);
-    if (!counted && name && name !== me?.username) measure('vip_gift');
+    if (!counted && name && name !== me?.username) record('vip_gift');
     const query = new URLSearchParams({ plan: offer.plan, first: offer.left ? '1' : '0' });
     if (name) query.set('name', name);
     busy(true);
@@ -123,16 +133,30 @@ async function pay(offer, name, counted = false) {
     if (!result.ok) {
         busy(false);
         if (result.body.code === 'password_first') {
-            if (!mine(name)) return friend(name);
+            if (!mine(name)) {
+                record('vip_failed_' + offer.plan);
+                return friend(name);
+            }
             me.needsPassword = true;
             return secure(() => pay(offer, name, true), $('[data-offers]'));
         }
         if (!name && result.status === 401) return join(offer.plan);
+        record('vip_failed_' + offer.plan);
         await show(name);
         return note(result.body.error || 'Could not open payment. Try again.');
     }
-    try { sessionStorage.setItem('abs-next-round', params.get('back') || ''); } catch { /* unavailable */ }
-    location.assign(result.body.data.link);
+    // Match the link issued by lib/vip.js. Only count a navigation request, never a visit or a sale.
+    const link = result.body.data?.link;
+    if (typeof link === 'string' && /^https:\/\/buy\.stripe\.com\/\w+\?client_reference_id=[a-f\d]{24}$/i.test(link)) {
+        try { sessionStorage.setItem('abs-next-round', params.get('back') || ''); } catch { /* unavailable */ }
+        try {
+            location.assign(link);
+            return record('vip_handoff_' + offer.plan);
+        } catch { /* allow another attempt below */ }
+    }
+    busy(false);
+    record('vip_failed_' + offer.plan);
+    note('Could not open payment. Try again.');
 }
 
 function choices(offers, name) {
@@ -200,7 +224,25 @@ async function show(name) {
     await face(card, player?.name || 'Your name', player?.animal, number, mine ? '' : 'For ');
     if (showing !== attempt) return;
     note(!forever ? '' : mine ? 'You have VIP forever.' : 'This player already has VIP forever.');
-    $('[data-look]').textContent = 'How everybody sees ' + (mine ? 'you.' : 'them.');
+    $('[data-look]').textContent = mine ? '' : 'How everybody sees them.';
+    $('[data-review-preview]').hidden = Boolean(parent || !mine || forever);
+    if (mine && !parent && !forever) {
+        const demo = $('[data-review-example]');
+        demo.onclick = async () => {
+            if (demo.hasAttribute('aria-busy')) return;
+            demo.setAttribute('aria-busy', 'true');
+            try {
+                const { sample } = await import('./review-sample.js');
+                await sample(demo);
+            } catch { demo.textContent = 'Try the sample again'; }
+            finally { demo.removeAttribute('aria-busy'); }
+        };
+        if (params.get('back') === 'career') {
+            import('./review-preview.js').then(({ personalize }) => {
+                if (attempt === showing) personalize($('[data-review-preview]'), me);
+            }).catch(() => {});
+        }
+    }
     $('[data-buy]').hidden = false;
     $('[data-share-tools]').hidden = Boolean(parent);
     // Whoever has it forever needs no parent to buy it, but something to do with it.
@@ -255,7 +297,7 @@ addEventListener('pageshow', ({ persisted }) => {
 
 visitor.then((user) => {
     me = user;
-    measure('vip_open');
+    record('vip_open');
     if (params.get('paid')) return paid(params.get('paid'));
     if (invite) {
         note('');

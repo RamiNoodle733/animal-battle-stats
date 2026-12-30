@@ -49,6 +49,10 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
     assert.equal(trace.test(first), false);
     if (enabled) {
         const html = read('vip.html');
+        assert.match(html, /past days, unlimited custom rounds/);
+        assert.match(html, /VIP adds no points or prizes/);
+        assert.match(html, /data-review-example/);
+        assert.equal((game.match(/data-round-review hidden/g) || []).length, 1);
         assert.match(html, /noindex/);
         assert.equal((html.match(/<main\b/g) || []).length, 1);
         assert.ok(game.indexOf('data-calendar') > game.indexOf('data-rivals'), 'calendar is outside the result controls');

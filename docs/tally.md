@@ -104,6 +104,14 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     dare_seen, dare_send                     half the dare row in view, share or copy completed
     dare_finish                              a friend finished with at least five answers
     dare_rounds                              a free account received its first three extra rounds that day
+    review_seen, review_open                 half the review button in view, then a tap
+    review_free, review_full                 free review claimed, personal review displayed (including reopens)
+    review_demo, review_demo_swap            sample opened, sample swap shown
+    review_swap                              a swap shown on a player's own round
+    review_offer_seen, review_offer          half the locked review's VIP link in view, then a tap
+    review_vip_seen                          half the first plan in view after following that link
+    career_open, career_offer                personal picks opened, VIP link tapped from that record
+    extra_slot_1 to extra_slot_5             new limited-account starts by slot, excluding retries
     limit_typed                              first input in the form at that limit, once per wall
     limit_join                               new account made in that form (also sign_up)
     trial_seen                               free days notice in view after a round, once per page (VIP on)

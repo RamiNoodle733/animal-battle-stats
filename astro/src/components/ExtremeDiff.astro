@@ -193,6 +193,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             <p class="xd-friend" data-friend-result hidden></p>
             {/* The game itself comes first: whoever opens this page again wants to play. */}
             <div class="xd-actions">
+                {import.meta.env.PUBLIC_ABS_VIP === 'on' && <div data-round-review hidden></div>}
                 <button class="btn btn-gold btn-lg" type="button" data-again>Play 7 more fights</button>
                 <ExtraLimit dare />
                 <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
@@ -513,10 +514,8 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     @keyframes xd-low { 15% { transform: scale(1.25); } }
     .xd:not([data-phase="pick"]) .xd-clock { opacity: .4; }
 
-    .xd-speech { position: absolute; z-index: 4; padding: 7px 12px 8px; font-size: .95rem; font-weight: 600; line-height: 1.15; white-space: nowrap; color: #17120d; background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); translate: -50% 0; transform-origin: 50% 100%; }
-    .xd-speech::after { content: ""; position: absolute; top: 100%; left: calc(50% + var(--tail, 0px)); translate: -50% -1px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
-    .xd-speech.beside { width: max-content; max-width: 48%; white-space: normal; text-wrap: balance; transform-origin: 100% 50%; }
-    .xd-speech.beside::after { top: 50%; left: 100%; translate: -1px -50%; border: 8px solid transparent; border-right: 0; border-left-color: #fff; }
+    .xd-speech { position: absolute; z-index: 4; width: max-content; padding: 7px 12px 8px; font-size: .95rem; font-weight: 600; line-height: 1.15; text-align: center; text-wrap: balance; overflow-wrap: anywhere; color: #17120d; background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); translate: -50% 0; transform-origin: 50% 100%; pointer-events: none; }
+    .xd-speech::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% -1px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
     .xd-stamp { --size: min(8.4rem, 88vw / (var(--n) * .47)); position: absolute; top: 60%; left: 50%; z-index: 6; translate: -50% -50%; rotate: -5deg; font: 900 var(--size)/1 var(--font-display); text-transform: uppercase; white-space: nowrap; color: var(--g); -webkit-text-stroke: .1em #100b07; paint-order: stroke fill; filter: drop-shadow(0 .07em 0 #100b07) drop-shadow(0 .12em .16em rgba(0, 0, 0, .7)); pointer-events: none; transition: scale .35s cubic-bezier(.5, 0, .2, 1), top .35s cubic-bezier(.5, 0, .2, 1); }
     .xd-stamp.settle { top: calc(86px + var(--size) * .3); scale: .58; }
     .xd-skip { display: none; position: absolute; right: 12px; bottom: 8px; z-index: 4; font-size: .78rem; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 3px #000; }
@@ -580,6 +579,11 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-line small { font-weight: 800; font-size: .5em; letter-spacing: .02em; }
     @media (max-width: 345px) { .xd-line small { display: none; } }
     .xd-line em { color: var(--extreme); }
+    .xd-line .xd-feat { display:block; margin-top:5px; font:600 .88rem/1.28 var(--font-body); text-wrap:balance; color:var(--text); }
+    .xd-feat b { font:900 1.02rem/1.2 var(--font-display); color:var(--gold-2); text-transform:uppercase; }
+    @media (prefers-reduced-motion:no-preference) {
+        .xd-feat { animation: xd-up .26s var(--ease) both; }
+    }
     .xd-verdict .xd-comments { grid-row: 2 / 4; align-content: start; }
     .xd-verdict .btn { width: 100%; }
     .xd-missed p { margin-bottom: 7px; font-size: .86rem; color: var(--text-2); }
@@ -630,7 +634,8 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-over .is-me { position: relative; z-index: 1; }
     .xd-finish { height: 30px; display: grid; justify-items: center; align-content: start; gap: 2px; }
     .xd-finish:has(a:not([hidden])) li { width: 16px; height: 16px; border-radius: 3px; }
-    .xd-finish a { color: var(--extreme); font: 800 1rem/18px var(--font-display); text-decoration: underline; }
+    .xd-finish a { display:grid; align-items:center; min-height:44px; margin-top:-12px; color: var(--extreme); font: 800 1rem/18px var(--font-display); text-decoration: underline; }
+    .xd-finish:has(a:not([hidden])) { height:50px; }
     /* what it paid: each number drops in, then the bar that only ever goes up */
     .xd-pay { outline: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; width: 100%; padding: 12px 14px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
     .xd-pay:is([data-pay="saving"], [data-pay="paid"]) { min-height: 188px; }
@@ -682,6 +687,12 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-pinned b::after { content: var(--said, "Pinned"); font-weight: 500; }
     /* One under the other on every screen: side by side they don't fit into a tablet's half, and Russian needs the most room. */
     .xd-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 430px); gap: 8px; }
+    [data-round-review] { width:min(100%,430px); }
+    [data-round-review] .xd-open-review { display:grid; gap:4px; width:100%; justify-items:center; min-height:48px; color:var(--text); text-align:center; background:none; border:0; padding:4px 2px; cursor:pointer; }
+    [data-round-review] strong { font:900 1.3rem/1.14 var(--font-display); color:var(--gold-2); }
+    [data-round-review] strong::after { content:' ›'; }
+    [data-round-review] button:hover strong { text-decoration:underline; text-underline-offset:3px; }
+    [data-round-review] span { font:600 .91rem/1.3 var(--font-body); color:var(--text-2); text-wrap:balance; }
     .xd-actions small { display: block; margin-top: 1px; font: 700 .84rem/1.1 var(--font-body); letter-spacing: 0; opacity: .85; }
     .xd-actions [data-again] { min-height: 64px; font-size: 1.6rem; }
     .xd-actions > [data-dare-won] { margin: 0; font: 900 1.5rem/1.05 var(--font-display); text-transform: uppercase; white-space: pre-line; color: var(--gold-2); text-align: center; }
@@ -776,6 +787,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         .xd.typing .xd-name b { display: none; }
         .xd.typing .xd-aim { grid-column: 1 / -1; justify-self: end; }
         .xd.typing .xd-side { height: calc(93% - 34px); }
+        .xd.typing .xd-speech { padding: 4px 9px 5px; font-size: .84375rem; }
         .xd.typing .xd-panel { padding-top: 9px; }
         .xd.typing .xd-pick { gap: 8px; }
         .xd.typing .xd-field input { height: 46px; }
@@ -790,6 +802,33 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         }
         /* Reserve the rank and hint rows before the suggested name arrives. */
         .xd-over .wp-quick li.is-me { grid-template-rows: max(30px, 1.25rem) 1rem; }
+        .xd-result:has(.wp-quick:not([hidden])):has(.xd-open-review) {
+            row-gap: 3px;
+            & > h2 { font-size: 2rem; }
+            & > .xd-total b { font-size: 3.9rem; }
+            & .xd-actions { gap: 3px; }
+            & [data-again] { min-height: 52px; }
+            & [data-share] { min-height: 44px; }
+        }
+    }
+    @media (max-width:760px) and (max-height:844px) {
+        .xd-over:has(.xd-open-review) { padding-top:6px; }
+        .xd-over .xd-result:has(.xd-open-review), .xd-actions:has(.xd-open-review) { row-gap:4px; }
+        .xd-over .xd-result:has(.xd-open-review) h2[data-title] { font-size:1.7rem; }
+        .xd-over .xd-result:has(.xd-open-review) .xd-total b { font-size:3.35rem; }
+        [data-round-review] .xd-open-review { gap:2px; padding-block:2px; }
+        [data-round-review] span { font-size:13px; line-height:1.2; }
+        .xd-actions:has(.xd-open-review) .xd-limit.wall { margin-top:2px; }
+        .xd-actions .xd-limit.wall h3 { font-size:1.45rem; }
+        .xd-actions .xd-limit.wall h3 + p { margin:3px 0 6px; font-size:14px; }
+        .xd-actions .wall.free [data-free-round] { padding:8px; column-gap:5px; }
+        .xd-actions .wall.free [data-free-round] .btn { margin-top:5px; min-height:48px; }
+        .xd-actions .wall.free .door-level, .xd-actions .wall.free .door-level img { width:48px; height:48px; }
+        .xd-actions .wall.free .door-days { font-size:14px; }
+    }
+    @media (max-width:760px) and (max-height:700px) {
+        .xd-actions:has(.xd-open-review) [data-again] { min-height:52px; font-size:1.35rem; }
+        .xd-actions:has(.xd-open-review) [data-share] { min-height:44px; }
     }
     @media (max-width: 760px) and (max-height: 700px) {
         .xd-intro { gap: 8px; padding: 8px 14px; }

@@ -47,7 +47,8 @@ for (const width of [320, 390]) test('first visit at ' + width, { timeout: 60000
 
     for (const query of ['s=3', 'd=3']) {
         await visit('/score/412?' + query);
-        await fits('[data-score-rule]', /7 fights, 412 pts.*100 − HP left.*1 HP = 100.*Otherwise 0/);
+        await fits('[data-score-rule]', /7 fights\. Wins earn 100 − HP left.*1 HP = 100.*Otherwise 0/);
+        assert.equal(await page.locator('[data-friend] strong').textContent(), '412');
         assert.equal(await page.locator('[data-answers] li, [data-rows] li').count(), 0);
         assert.equal(await page.locator('[data-pick]').isVisible(), false);
     }

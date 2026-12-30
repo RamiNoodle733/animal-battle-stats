@@ -97,7 +97,8 @@ test('the seven fights of the day: every line in every language, and jokes for e
     const wanted = new Set();
     for (const line of linesIn(read('astro', 'src', 'lib', 'record-line.mjs'))) wanted.add(line);
     for (const file of ['lib/prize.mjs', 'scripts/levels.js', 'scripts/extreme-diff.js', 'scripts/extreme-diff-finish.js', 'scripts/extra-rounds.js', 'scripts/past-days.js', 'scripts/next-opponent.js', 'scripts/week-place.js', 'lib/week-standing.mjs', 'scripts/next-reveal.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-remind.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'scripts/extreme-diff-league.js', 'lib/league.mjs', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
-    for (const file of ['trial-end.js', 'round-wall.js', 'dare.js']) for (const line of linesIn(read('astro', 'src', 'scripts', file))) wanted.add(line);
+    for (const file of ['trial-end.js', 'round-wall.js', 'dare.js', 'fight-review.js', 'review-panel.js']) for (const line of linesIn(read('astro', 'src', 'scripts', file))) wanted.add(line);
+    for (const line of linesIn(read('astro', 'src', 'lib', 'fight-review.mjs'))) wanted.add(line);
     for (const line of linesIn(read('astro', 'src', 'pages', 'whats-new.astro'))) wanted.add(line);
     for (const line of ['account', 'hours', 'min', 'sec', 'for a free round', 'You were cooking.', 'Don’t stop now.']) wanted.add(line);
     for (const line of linesIn(read('astro', 'src', 'scripts', 'rivals.js').replaceAll('inWords(', 'say('))) wanted.add(line);

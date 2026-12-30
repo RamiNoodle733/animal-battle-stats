@@ -311,6 +311,52 @@ test('looks cost BattlePoints, are bought by name once, and only owned looks can
     }
 });
 
+test('the retired title is absent from the shop and cannot be bought or worn by a non-owner', async () => {
+    const id = 'title_bigcat';
+    const h = harness({ battlePoints: 1000, economy: { title: id } });
+    try {
+        await assert.rejects(rewards.buyItem(h.user._id, id, NOW), { status: 400 });
+        await assert.rejects(rewards.equipItem(h.user._id, 'title', id, NOW), { status: 409 });
+        assert.equal(h.saved.length, 0);
+        assert.equal(h.user.battlePoints, 1000);
+        assert.ok(!economy.ITEMS.some(item => item.id === id));
+        const hub = rewards.economyForUser(h.user, NOW);
+        assert.ok(!hub.items.some(item => item.id === id));
+        assert.equal(hub.title, null, 'a title ID alone is not proof of ownership');
+        const eco = economy.normalizeEconomy({ owned: ['frame_statcard'] }, TODAY);
+        assert.notEqual(economy.economySummary(eco, NOW).next?.id, id);
+    } finally {
+        h.restore();
+    }
+});
+
+test('a retired title stays equipped and can be worn again under its new name at no cost', async () => {
+    const id = 'title_bigcat';
+    const h = harness({ battlePoints: 777, economy: { owned: [id, 'title_wildcard'], title: id } });
+    const { publicLooks } = require('../lib/player-profile');
+    try {
+        const hub = rewards.economyForUser(h.user, NOW);
+        assert.equal(hub.title, id);
+        const kept = hub.items.find(item => item.id === id);
+        assert.equal(kept.name, 'Lion Tracker');
+        assert.ok(kept.owned && !kept.price && !kept.free);
+        assert.equal(publicLooks(h.user).title, kept.name);
+        await assert.rejects(rewards.buyItem(h.user._id, id, NOW), { status: 400 });
+        assert.equal(h.saved.length, 0);
+        for (const title of [null, 'title_wildcard', id]) {
+            await rewards.equipItem(h.user._id, 'title', title, NOW);
+            const saved = h.saved.at(-1);
+            assert.equal(saved.economy.title, title);
+            assert.deepEqual(saved.economy.owned, [id, 'title_wildcard']);
+            assert.equal(saved.battlePoints, 777);
+            assert.ok(rewards.economyForUser(saved, NOW).items.some(item => item.id === id && item.owned));
+        }
+        assert.equal(economy.economySummary(economy.normalizeEconomy(h.user.economy, TODAY), NOW).title, kept.name);
+    } finally {
+        h.restore();
+    }
+});
+
 test('a legacy grant lifts the save once without replaying old unlocks or changing the choice', async t => {
     const { totalXpForLevel, getBpForLevelUp } = require('../lib/xpSystem');
     const lifetimeXp = totalXpForLevel(8) + 2;

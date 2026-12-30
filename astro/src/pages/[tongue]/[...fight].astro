@@ -18,7 +18,6 @@ import { findPair, pairSlug } from '../../lib/matchups.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { TIER_WORDS, tierPath } from '../../lib/tiers-abroad.mjs';
 import { TONGUES } from '../../lib/tongue.mjs';
-import OtherRoblox from '../../components/OtherRoblox.astro';
 
 export function getStaticPaths() {
     // The game asks who beats an animal but only barely, so its question is about one that somebody does barely beat.
@@ -224,7 +223,6 @@ const jsonLd = [
                     <p>{cap(lines['Everybody in chat gets an animal for the day. They fight you, they fight each other, or they settle who beats who. It all happens in the chat, so you can keep playing whatever you play.'])}</p>
                     <a class="btn btn-lg" href={`/fight?lang=${code}`}>{cap(lines['Put it in your chat'])}</a>
                 </section>
-                <OtherRoblox code={code} />
             </Fragment>
         )}
         <nav aria-label={lines.Language}>

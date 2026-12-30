@@ -50,6 +50,10 @@ function finish(number, mine = true) {
     let back;
     try { back = sessionStorage.getItem('abs-next-round'); sessionStorage.removeItem('abs-next-round'); } catch { /* unavailable */ }
     if (mine && (back === '/one-ton#more' || /^\/extreme-diff#(?:continue-\d{1,5}(?:-[\w-]+)?|past\d*)$/.test(back))) $('[data-keep]').href = back;
+    if (mine && back === 'career') {
+        $('[data-keep]').href = '/profile?game=extreme&review=1#record';
+        $('[data-keep]').textContent = 'Review my rounds';
+    }
     history.replaceState(null, '', '/vip');
 }
 
@@ -200,7 +204,25 @@ async function show(name) {
     await face(card, player?.name || 'Your name', player?.animal, number, mine ? '' : 'For ');
     if (showing !== attempt) return;
     note(!forever ? '' : mine ? 'You have VIP forever.' : 'This player already has VIP forever.');
-    $('[data-look]').textContent = 'How everybody sees ' + (mine ? 'you.' : 'them.');
+    $('[data-look]').textContent = mine ? '' : 'How everybody sees them.';
+    $('[data-review-preview]').hidden = Boolean(parent || !mine || forever);
+    if (mine && !parent && !forever) {
+        const demo = $('[data-review-example]');
+        demo.onclick = async () => {
+            if (demo.hasAttribute('aria-busy')) return;
+            demo.setAttribute('aria-busy', 'true');
+            try {
+                const { sample } = await import('./review-sample.js');
+                await sample(demo);
+            } catch { demo.textContent = 'Try the sample again'; }
+            finally { demo.removeAttribute('aria-busy'); }
+        };
+        if (params.get('back') === 'career') {
+            import('./review-preview.js').then(({ personalize }) => {
+                if (attempt === showing) personalize($('[data-review-preview]'), me);
+            }).catch(() => {});
+        }
+    }
     $('[data-buy]').hidden = false;
     $('[data-share-tools]').hidden = Boolean(parent);
     // Whoever has it forever needs no parent to buy it, but something to do with it.

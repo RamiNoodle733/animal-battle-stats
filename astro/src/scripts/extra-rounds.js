@@ -173,6 +173,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
             if (!result.ok) return null;
             if (result.body.data.stale) return result.body.data;
             update(result.body.data);
+            if (import.meta.env.PUBLIC_ABS_VIP === 'on' && remaining.newSlot) measure('extra_slot_' + remaining.newSlot);
             if (remaining.accepted) position = remaining.position;
             player.allowance = remaining;
             return remaining;

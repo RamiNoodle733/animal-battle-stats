@@ -11,7 +11,7 @@ const sources = { video: 'one of our videos' };
 const date = (value) => new Date(value).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 const day = (value) => new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 const number = (value) => Number(value || 0).toLocaleString('en-US');
-const gifts = import.meta.env.PUBLIC_ABS_VIP === 'on' ? { give: 'Give VIP forever', back: 'Take the VIP back' } : {};
+const gifts = import.meta.env.PUBLIC_ABS_VIP === 'on' ? { give: 'Give VIP forever', back: 'Take the VIP back' } : null;
 const some = (n, word) => `${number(n)} ${word}${Number(n) === 1 ? '' : 's'}`;
 const row = (name, main, small = '') => `<div><dt>${name}</dt><dd>${main}${small ? `<small>${small}</small>` : ''}</dd></div>`;
 
@@ -50,7 +50,7 @@ export function showOwnerDetails(root, player, events = null) {
     </dl>
     ${events ? `<div class="oc-go">${player.deletedAt ? '' : `<a class="btn btn-gold" href="/profile/${encodeURIComponent(player.username)}">Open profile</a>`}<button class="btn" type="button" data-everybody>Everybody</button></div>` : ''}
     <details class="oc-more"><summary>More about the account</summary>
-        ${gifts[data.gift] && !player.deletedAt ? `<div class="oc-gift"><button class="btn btn-sm" type="button" data-gift>${gifts[data.gift]}</button><output role="status">${data.gift === 'give' ? 'Free, and not a sale.' : `VIP #${number(player.vipNumber)}, a gift from you.`}</output></div>` : ''}
+        ${gifts && gifts[data.gift] && !player.deletedAt ? `<div class="oc-gift"><button class="btn btn-sm" type="button" data-gift>${gifts[data.gift]}</button><output role="status">${data.gift === 'give' ? 'Free, and not a sale.' : `VIP #${number(player.vipNumber)}, a gift from you.`}</output></div>` : ''}
         <small>ID · ${escapeHtml(player.id)}</small>
         <small>Linked accounts · ${escapeHtml(data.linked.join(', ') || 'None')}${data.needsPublicName ? ' · Name pending' : ''}</small>
         <small>${number(data.lifetimeXp)} lifetime XP · Prestige ${number(data.prestige)} · Best streak of right calls ${number(data.bestCalls)}</small>
@@ -72,7 +72,7 @@ export function showOwnerDetails(root, player, events = null) {
         if (face) face.innerHTML = avatar;
     });
     root.querySelector('[data-everybody]')?.addEventListener('click', events?.everybody);
-    root.querySelector('[data-gift]')?.addEventListener('click', async (event) => {
+    if (gifts) root.querySelector('[data-gift]')?.addEventListener('click', async (event) => {
         const button = event.currentTarget;
         button.disabled = true;
         const { ok, body } = await authApi('admin', { method: 'POST', body: { op: 'vip', userId: player.id, on: data.gift === 'give' } });

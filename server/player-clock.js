@@ -24,7 +24,7 @@ function savedClock(headers) {
 async function accountDay(req, file) {
     if (!['auth.js', 'votes.js', 'battles.js', 'chat.js', 'community.js', 'rankings.js', 'comments.js'].includes(file)
         || req.method === 'OPTIONS'
-        || file === 'auth.js' && /^(providers|logout|unsubscribe|[a-z]+-start)$/.test(req.query.action)
+        || file === 'auth.js' && /^(providers|logout|unsubscribe|extreme-review|[a-z]+-start)$/.test(req.query.action)
         || file === 'rankings.js' && req.method === 'POST' && req.query.action === 'fight'
         || file === 'community.js' && req.query.action !== 'ton') return;
     const actor = require('../lib/auth').getAuthUser(req);

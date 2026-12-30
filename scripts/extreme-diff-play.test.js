@@ -1138,19 +1138,46 @@ test('a browser that keeps nothing is told so, not that the day needs more anima
     await page.context().close();
 });
 
-test('with the keyboard up the opponent talks beside itself, not over itself', ready, async () => {
-    for (const day of [1, 2, 3, 4]) {
-        const page = await visit({ now: NOON + (day - 1) * 24 * 60 * MINUTE });
+test('the opponent speaks above its own picture as the keyboard opens and closes', ready, async () => {
+    for (const [day, width, height] of [[1, 320, 568], [2, 390, 844], [3, 430, 932], [4, 375, 667]]) {
+        const page = await visit({ now: NOON + (day - 1) * 24 * 60 * MINUTE, device: { viewport: { width, height } } });
         await play(page);
         await page.clock.runFor(1200);
-        const seen = await page.evaluate(() => {
+        // Virtual game time does not advance the browser's entrance and
+        // pop animations. Wait for those, never the continuous breathing.
+        const measure = () => page.evaluate(async () => {
+            const pit = document.querySelector('[data-pit]');
+            await new Promise((resolve) => {
+                const afterLayout = new ResizeObserver(() => { afterLayout.disconnect(); resolve(); });
+                afterLayout.observe(pit);
+            });
+            await Promise.all(pit.getAnimations({ subtree: true })
+                .filter((animation) => Number.isFinite(animation.effect.getComputedTiming().endTime))
+                .map((animation) => animation.finished.catch(() => {})));
             const box = (selector) => { const { left, right, top, bottom, width } = document.querySelector(selector).getBoundingClientRect(); return { left, right, top, bottom, width }; };
-            return { typing: document.querySelector('[data-extreme]').classList.contains('typing'), said: document.querySelector('[data-speech]').textContent, words: box('[data-speech]'), animal: box('[data-side="them"] [data-art]'), pit: box('[data-pit]') };
+            return { typing: document.querySelector('[data-extreme]').classList.contains('typing'), said: document.querySelector('[data-speech]').textContent, words: box('[data-speech]'), animal: box('[data-side="them"] [data-art]'), pit: box('[data-pit]'), tag: box('[data-tag="them"]'), input: box('[data-input]') };
         });
-        assert.ok(seen.typing && seen.said, 'the keyboard is up and it has something to say');
-        // (a picture's box has some empty edge, and a very wide animal reaches past the middle)
-        assert.ok(seen.words.right <= Math.max(seen.animal.left + 4, seen.pit.width * 0.56), `day ${day}: the words end at ${seen.words.right}, the animal starts at ${seen.animal.left}`);
-        assert.ok(seen.words.left >= 0 && seen.words.top >= seen.pit.top && seen.words.bottom <= seen.pit.bottom, `day ${day}: all of it is in sight ${JSON.stringify(seen)}`);
+        const check = ({ typing, said, words, animal, pit, tag }, expected) => {
+            const why = JSON.stringify({ day, width, typing, said, words, animal, pit, tag });
+            assert.equal(typing, expected, why);
+            assert.ok(said && words.width && animal.width, why);
+            assert.ok(words.left >= pit.left + pit.width / 2 && words.right <= pit.right, why);
+            assert.ok(words.top >= Math.max(pit.top, tag.bottom) && words.bottom + 7 <= animal.top, why);
+            assert.ok(Math.abs(words.left + words.width / 2 - animal.left - animal.width / 2) < 4, why);
+        };
+        check(await measure(), true);
+        await page.locator('[data-input]').blur();
+        await page.clock.runFor(200);
+        check(await measure(), false);
+        await page.fill('[data-input]', 's');
+        await page.clock.runFor(200);
+        const preview = await measure();
+        check(preview, true);
+        await page.clock.runFor(3500);
+        assert.deepEqual((await measure()).input, preview.input);
+        assert.ok(await page.locator('[data-speech]').isHidden());
+        assert.equal(await page.locator('[data-side="them"] .xd-body').evaluate((el) => el.style.scale), '');
+        assert.deepEqual(page.broken, []);
         await page.context().close();
     }
 });

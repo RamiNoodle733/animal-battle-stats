@@ -521,6 +521,14 @@ function verdict(result, { mine, them, missed, words, wet }) {
     panel.className = `xd-verdict g-${result.grade}`;
     // Somebody new hasn't seen what a fight counts yet.
     $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() && result.points !== 1 ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
+    if (mine && result.points && !game.warm) {
+        const played = game;
+        prepareReview().then(review => {
+            if (game === played && game.results.at(-1) === result && root.dataset.phase === 'verdict') {
+                review?.verdict($('[data-line] > span'), mine.s, them.s, wet ? 'water' : 'land', game.picks.slice(0, -1));
+            }
+        }).catch(() => {}); // A failed optional download never changes the Next fight button.
+    }
     const chat = () => { if (game.results.at(-1) === result) $('[data-comments]').innerHTML = talk.comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join(''); };
     $('[data-comments]').innerHTML = '';
     if (talk) chat(); else prepareTalk().then(chat).catch(() => {});
@@ -570,6 +578,17 @@ function over({ replay = false } = {}) {
     const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
     $('[data-kind]').textContent = import.meta.env.PUBLIC_ABS_VIP === 'on' && game.past ? say('Day {n}, practice', { n: game.day + 1 }) : game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? finish.extraLine(score, account) : say('Day {n}', { n: game.day + 1 });
     finish.showRoundRecord($('[data-round-record]'), game, today);
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
+        const box = $('[data-round-review]');
+        const completed = game;
+        box.hidden = true;
+        box.replaceChildren();
+        if (!game.sent && !game.warm && !game.past && !game.themed) {
+            prepareReview().then(review => {
+                if (completed === game && root.dataset.phase === 'over') review?.finish(box, completed, today, animals);
+            }).catch(() => {});
+        }
+    }
     $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
     $('[data-pinned]').innerHTML = commentRow(talk.pinned(rank, game.results));
     $('[data-rows]').innerHTML = game.rounds.map((round, index) => {
@@ -761,6 +780,13 @@ function prepareTalk() {
 }
 const extras = extraRounds(root, today, drawAgain, visible => remind?.(visible), () => totalOf(game.results) >= 420, null,
     () => finish.challenge(game, today, made?.theme, world, animals.get(game.rounds[0].slug).i));
+let reviews;
+function prepareReview() {
+    return reviews ||= import('./fight-review.js').then(module => module.forGame(engine, models)).catch(() => {
+        reviews = null;
+        return null;
+    });
+}
 function prepareFinish() {
     loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk(), prepareWorld()]).then(([module]) => {
         finish = module;

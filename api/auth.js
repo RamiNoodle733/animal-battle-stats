@@ -24,6 +24,7 @@
  * POST /api/auth?action=place - Stand in an open place { slug }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }], rounds: [{ round, picks }] } and get paid for them
+ * GET/POST /api/auth?action=extreme-review - Read own saved rounds or choose the one free review { key }
  * GET / POST /api/auth?action=record - Lifetime Extreme Diff stats (?username=) or record { rounds: [{ d, r, p }] }
  * POST /api/auth?action=rare - Save finished Rare Spawn games { games: [{ day, typed }] } and get paid for them
  * POST /api/auth?action=mystery - Save finished Mystery Fighter games { games: [{ day, tries }] } and get paid for them
@@ -343,6 +344,7 @@ function buildUserPayload(user) {
 
 
 module.exports = async function handler(req, res) {
+    if (req.query?.action === 'extreme-review') res.setHeader('Cache-Control', 'private, no-store');
     if (req.query?.action === 'google-tap') return res.status(410).end();
     setCorsHeaders(req, res, {
         methods: 'GET, POST, PUT, OPTIONS',
@@ -370,6 +372,7 @@ module.exports = async function handler(req, res) {
     if (action === 'dare' && (!require('../lib/allowance.mjs').DARE || !vip.vipSettings()))
         return res.status(400).json({ success: false, error: 'Invalid action' });
     if (action === 'vip' && !settings) return res.status(400).json({ success: false, error: 'Invalid action' });
+    if (action === 'extreme-review' && !vip.vipSettings()) return res.status(400).json({ success: false, error: 'Invalid action' });
 
     // Only public choices. A sign-in can still use the original name.
     const body = req.body || {};
@@ -628,6 +631,8 @@ module.exports = async function handler(req, res) {
                 }
             }
 
+            case 'extreme-review':
+                return await require('../lib/extreme-review').handleReview(req, res, getRequestToken(req));
             case 'extreme':
                 if (req.method !== 'POST') {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });

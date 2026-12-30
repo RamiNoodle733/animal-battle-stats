@@ -22,6 +22,10 @@ function write(rows) {
 }
 
 export const deviceRecord = () => addUp(read());
+export const deviceReview = key => {
+    const rows = read();
+    return key ? rows.find(row => rowKey(row) === key) : rows.at(-1);
+};
 
 export function remember(game, today) {
     if (game.sent || game.past || game.warm || game.themed || game.picks.length !== 7) return;

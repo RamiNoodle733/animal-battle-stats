@@ -139,6 +139,25 @@ function paintToday() {
 /* ---------------------------------------------------------------- the shop */
 
 const worn = (kind) => (kind === 'frame' ? hub?.frame || '' : hub?.title || '');
+
+// Retired titles aren't in the public shop HTML. Restore the owner's Wear button
+// from their inventory, and remove it again on sign-out or a change of account.
+function syncRetiredTitle() {
+    const kept = hub?.items.find(item => item.retired && item.owned);
+    const previous = $('.rw-titles [data-retired]');
+    if (previous) {
+        const id = previous.dataset.look;
+        if (id === kept?.id) return;
+        LOOKS.delete(id);
+        previous.closest('li').remove();
+        if (picked?.id === id) picked = null;
+    }
+    if (!kept) return;
+    LOOKS.set(kept.id, kept);
+    $('.rw-titles').insertAdjacentHTML('beforeend', `<li><button class="pf-plate" type="button" data-retired data-kind="title" data-look="${esc(kept.id)}"><b>${esc(kept.name)}</b><small data-look-say></small></button></li>`);
+    if (location.hash === '#' + kept.id) follow();
+}
+
 // Season 1 can't be earned any more, and Day One only in the game's first week.
 const gone = ({ id, earn }) => (earn?.what === 'pass' || (earn?.what === 'extremeFirstWeek' && today() > 6)) && !owns(id);
 const have = ({ earn }) => Math.min(earn.value, hub?.have[earn.what] || 0);
@@ -288,6 +307,7 @@ function paintRoad() {
 
 function paint(data) {
     hub = data;
+    syncRetiredTitle();
     root.dataset.state = 'user';
     const { level, xp, xpToNext } = data.progression;
     me = { ...me, level, prestige: data.progression.prestige };
@@ -367,6 +387,7 @@ $('[data-things]').addEventListener('click', event => {
 
 function guest() {
     hub = null;
+    syncRetiredTitle();
     root.dataset.state = 'guest';
     paintRoad();
     showThings();

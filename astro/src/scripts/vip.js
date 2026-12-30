@@ -145,9 +145,10 @@ async function pay(offer, name, counted = false) {
         await show(name);
         return note(result.body.error || 'Could not open payment. Try again.');
     }
-    // Match the link issued by lib/vip.js. Only count a navigation request, never a visit or a sale.
+    // Stripe's payment page or an address of our own opens, whatever follows it: a counter must never cost a sale.
+    // What is counted is the way there, never a visit or a sale.
     const link = result.body.data?.link;
-    if (typeof link === 'string' && /^https:\/\/buy\.stripe\.com\/\w+\?client_reference_id=[a-f\d]{24}$/i.test(link)) {
+    if (typeof link === 'string' && /^(https:\/\/buy\.stripe\.com\/|\/(?!\/)|#)/.test(link)) {
         try { sessionStorage.setItem('abs-next-round', params.get('back') || ''); } catch { /* unavailable */ }
         try {
             location.assign(link);

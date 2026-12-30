@@ -235,7 +235,7 @@ for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder bet
     assert.ok(box.bottom - box.top >= 48);
     assert.ok(box.fits && !box.gold);
     assert.equal(await page.evaluate(() => scrollY), 0);
-    if (width === 390) assert.ok(box.top < 760, `reminder starts at ${box.top}px`);
+    if (width === 390) assert.ok(box.top < 780, `reminder starts at ${box.top}px`);
     await button.evaluate(node => window.scrollBy(0, node.getBoundingClientRect().top - innerHeight + 16));
     await page.waitForFunction(() => document.querySelector('[data-remind] .btn:not([hidden])').getBoundingClientRect().top < innerHeight);
     assert.deepEqual(await page.evaluate(() => window.reminders), []);

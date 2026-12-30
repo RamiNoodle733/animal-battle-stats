@@ -91,6 +91,18 @@ test('expired login returns to signup, failed or missing links never count as a 
     }
 });
 
+test('more behind the payment link never stops a purchase', async () => {
+    for (const longer of [link + '&locale=de', link + '&prefilled_promo_code=A-1', 'https://buy.stripe.com/a-b_c/d']) {
+        const buyer = await page({ response: { ok: true, body: { data: { link: longer } } } });
+        await buyer.click();
+        assert.deepEqual(buyer.destinations, [longer]);
+        assert.deepEqual(buyer.events, [['vip_open'], ['vip_tap_forever'], ['vip_handoff_forever']]);
+    }
+    const elsewhere = await page({ response: { ok: true, body: { data: { link: '//example.test/pay' } } } });
+    await elsewhere.click();
+    assert.deepEqual(elsewhere.destinations, []);
+});
+
 test('a named gift skips signup, and broken analytics cannot block opening, signup or payment', async () => {
     for (const blocked of [false, true]) {
         const gift = await page({ url: '/vip/for/Recipient', guest: true, blocked });

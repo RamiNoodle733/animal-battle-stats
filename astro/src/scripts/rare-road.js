@@ -21,10 +21,11 @@ function image(src) {
     return img;
 }
 
-// Keep the next tile off the stage until the edge comes into view. Leave a sub-pixel overlap at seams.
+// Fetch the next three tiles while somebody thinks, and keep them off the stage until the edge comes into view. Tiles overlap a
+// little, so no seam shows between them.
 function scenery(root, strip) {
-    const mounted = new Map();
-    let spare;
+    const mounted = new Map(), spare = new Map();
+    let top = -1;
     const tile = (i) => image(`/images/road/${map.tiles[i][0]}`);
     const overview = new Image();
     overview.className = 'rr-overview';
@@ -34,6 +35,12 @@ function scenery(root, strip) {
     overview.src = strip.src;
     overview.hidden = true;
     root.before(overview);
+    const edges = [0, 1].map(() => {
+        const edge = document.createElement('div');
+        edge.className = 'rr-edge';
+        root.after(edge);
+        return edge;
+    });
     return ({ left, bottom, scale, tiles, overview: far }) => {
         if (overview.hidden === far) overview.hidden = !far;
         if (far) overview.style.transform = `${move(left, bottom - map.height * scale)} scale(${scale * map.width / 192})`;
@@ -44,16 +51,28 @@ function scenery(root, strip) {
         }
         for (const i of tiles) {
             if (mounted.has(i)) continue;
-            const img = spare?.index === i ? spare.img : tile(i);
+            const img = spare.get(i) || tile(i);
+            spare.delete(i);
             const [, foot, tall] = map.tiles[i];
             img.style.bottom = `${foot}px`;
-            img.style.height = `${tall + 1}px`;
+            img.style.height = `${tall + 2}px`;
             mounted.set(i, img);
             root.append(img);
         }
-        const next = tiles.at(-1) + 1;
-        if (next < map.tiles.length && spare?.index !== next) spare = { index: next, img: tile(next) };
+        if (top !== tiles.at(-1)) {
+            top = tiles.at(-1);
+            for (const i of spare.keys()) if (i <= top || i > top + 3) spare.delete(i);
+            for (let i = top + 1; i <= top + 3 && i < map.tiles.length; i++) {
+                if (spare.has(i)) continue;
+                spare.set(i, tile(i));
+                spare.get(i).fetchPriority = 'low';
+            }
+        }
         root.style.transform = `${move(left, bottom)} scale(${scale})`;
+        // From 1% outside the road's picture to 15% inside it, on both sides.
+        const wide = map.width * scale;
+        edges[0].style.transform = `${move(left - wide * .01, 0)} scaleX(${wide * .0016})`;
+        edges[1].style.transform = `${move(left + wide * 1.01, 0)} scaleX(${-wide * .0016})`;
     };
 }
 

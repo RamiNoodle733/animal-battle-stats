@@ -165,8 +165,8 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
     await answer(page, picks[0][0]);
     await motion(page, 'drive');
     assert.equal(await page.locator('.dock').isVisible(), false);
-    await page.waitForFunction(() => parseInt(document.querySelector('[data-count]').textContent, 10) >= 36);
-    assert.ok(await page.locator('[data-signs] li:not([hidden])').count() >= 2);
+    // Both at the same instant: a slow computer can already have parked when the second question arrives.
+    await page.waitForFunction(() => parseInt(document.querySelector('[data-count]').textContent, 10) >= 36 && document.querySelectorAll('[data-signs] li:not([hidden])').length >= 2);
     await shot(page, 'mid-drive');
     await motion(page, 'stop');
     assert.equal(await text(page, 'points'), `+${miles[0]} miles`);

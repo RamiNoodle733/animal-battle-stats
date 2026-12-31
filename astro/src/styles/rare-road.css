@@ -43,11 +43,12 @@ body.game.road-page {
 [data-motion="drive"] .rr-stage::before { background: linear-gradient(#07090b38, transparent 25%, transparent 75%, #07090bc9); }
 [data-phase="end"] :is(.rr-stage, .rr-signs) { display: none; }
 .rr-map { position: absolute; top: 0; left: 0; width: 1024px; height: 0; transform-origin: 0 0; will-change: transform; }
-.rr-map img { position: absolute; width: 100%; left: 0; }
+/* A phone can hand each tile to its graphics chip as it is, but only without a mask. So the soft edges lie over the road. */
+.rr-map img { position: absolute; width: 100%; left: 0; will-change: transform; }
 .rr-overview { position: absolute; top: 0; left: 0; width: 192px; transform-origin: 0 0; }
-.rr-map img, .rr-overview {
-    -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 15% 85%, transparent 98%);
-    mask-image: linear-gradient(90deg, transparent 2%, #000 15% 85%, transparent 98%);
+.rr-edge {
+    position: absolute; left: 0; top: 0; width: 100px; height: 100%; transform-origin: 0 0; will-change: transform;
+    background: linear-gradient(90deg, #0b0c0e 18.75%, #0b0c0e00);
 }
 .rr-jeep, .rr-count, .rr-signs li { position: absolute; left: 0; top: 0; will-change: transform; }
 .rr-jeep { z-index: 2; filter: drop-shadow(5px 3px 2px #2517039e); }

@@ -32,7 +32,8 @@ test('all three builds restore pictures and only the security workflow saves the
         assert.match(save, /uses: actions\/cache\/save@v4/);
         assert.match(save, /github.event_name == 'push' && steps.drawn.outputs.hash != ''/);
         assert.ok(save.includes("format('drawn-{0}', steps.drawn.outputs.hash) != steps.pictures.outputs.cache-matched-key"));
-        assert.ok(save.includes("(github.ref == 'refs/heads/main' || steps.pictures.outputs.cache-matched-key == '')"));
+        // A branch looks into its own store first, so an old one there would hide the one of main.
+        assert.match(save, /&&\s+github\.ref == 'refs\/heads\/main'\n/);
         assert.ok(save.includes('key: drawn-${{ steps.drawn.outputs.hash }}'));
         const inputs = steps[build + 1].match(/hashFiles\(([^)]+)\)/)[1];
         assert.deepEqual(inputs.split(',').map(name => name.trim().slice(1, -1)).sort(), [

@@ -115,7 +115,7 @@ jobs:
         if: >-
           github.event_name == 'push' && steps.drawn.outputs.hash != '' &&
           format('drawn-{0}', steps.drawn.outputs.hash) != steps.pictures.outputs.cache-matched-key &&
-          (github.ref == 'refs/heads/main' || steps.pictures.outputs.cache-matched-key == '')
+          github.ref == 'refs/heads/main'
         uses: actions/cache/save@v4
         continue-on-error: true
         with:

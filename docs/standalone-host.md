@@ -22,7 +22,7 @@ Render's free tier.
   branch on every push. The bundle's `vercel.json` disables Vercel deployments of it.
 
 GitHub caches the resized photos, battle cards and size comparisons. Only
-`security.yml` saves them after a push. Browser checks and releases reuse
+`security.yml` saves them, after a push to `main`. Browser checks and releases reuse
 them when the inputs match. Deleting the cache entries on GitHub only makes
 the next build slower.
 

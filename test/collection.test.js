@@ -17,6 +17,7 @@ require.cache[siteEventsPath] = { id: siteEventsPath, filename: siteEventsPath, 
 const mongoose = require('mongoose');
 const User = require('../lib/models/User');
 const RewardClaim = require('../lib/models/RewardClaim');
+const Round = require('../lib/models/ExtremeRound');
 const economy = require('../lib/economy');
 const collection = require('../lib/collection');
 const rewards = require('../lib/rewards');
@@ -24,9 +25,14 @@ const rewards = require('../lib/rewards');
 const NOW = Date.UTC(2026, 9, 2, 12);
 const TODAY = economy.dayIndex(NOW);
 
-function harness(fields = {}) {
+function harness(fields = {}, rows = []) {
     const user = new User({ username: 'collector', email: 'collector@example.com', password: 'x'.repeat(12), level: 1, xp: 0, battlePoints: 0, ...fields });
     const claims = new Set();
+    const findRounds = Round.find;
+    Round.find = ({ u }) => {
+        assert.equal(String(u), String(user._id));
+        return { session() { return this; }, sort() { return this; }, lean: async () => rows };
+    };
     const original = { startSession: mongoose.startSession, findById: User.findById, save: User.prototype.save, create: RewardClaim.create };
     mongoose.startSession = async () => ({ withTransaction: async (work) => work(), endSession: async () => {} });
     User.findById = () => ({ session: async () => user, then: (resolve, reject) => Promise.resolve(user).then(resolve, reject) });
@@ -39,6 +45,7 @@ function harness(fields = {}) {
     return {
         user,
         restore() {
+            Round.find = findRounds;
             mongoose.startSession = original.startSession;
             User.findById = original.findById;
             User.prototype.save = original.save;
@@ -48,6 +55,43 @@ function harness(fields = {}) {
 }
 
 const owned = (user) => Object.keys(collection.normalizeCollection(user.economy).cards).sort();
+
+test('a close win prevents a purchase and survives another purchase without becoming a saved card', async () => {
+    const row = { d: 2, r: null, p: ['leopard'], o: ['elk'], h: [3], g: 'exxxxxx', s: 100 };
+    const h = harness({ battlePoints: 900 }, [row]);
+    try {
+        await assert.rejects(rewards.buyCard(h.user._id, 'leopard', NOW),
+            error => error.status === 409 && error.message === 'You already won the Leopard.');
+        assert.equal(h.user.battlePoints, 900);
+        const { collection: binder } = await rewards.buyCard(h.user._id, 'orca', NOW);
+        assert.deepEqual(binder.cards.leopard, { from: 'extreme', hp: 3, rim: 'silver' });
+        assert.equal(binder.count, 2);
+        assert.deepEqual(owned(h.user), ['orca']);
+    } finally {
+        h.restore();
+    }
+});
+
+test('a won starter stays free to choose another, a won daily pays once and gold is only wearable', async () => {
+    const bears = require('../astro/src/lib/win-keep.mjs').SETS[0].animals;
+    const daily = collection.dailyCard(TODAY);
+    const row = { d: 2, r: 1, p: [...bears, collection.STARTERS[0], daily.slug], o: Array(7).fill('elk'), h: Array(7).fill(6), g: 'eeeeeee', s: 700 };
+    const h = harness({}, [row]);
+    try {
+        await assert.rejects(rewards.claimStarter(h.user._id, collection.STARTERS[0], NOW), /already have/);
+        const result = await rewards.claimDailyCard(h.user._id, NOW);
+        assert.equal(result.added, false);
+        assert.equal(result.coins, Math.round(collection.priceOf(daily) / 4));
+        await assert.rejects(rewards.claimDailyCard(h.user._id, NOW), /already claimed/);
+        assert.deepEqual(owned(h.user), []);
+        await assert.rejects(rewards.buyItem(h.user._id, 'gold', NOW), /isn't in the shop/);
+        assert.deepEqual(await rewards.pickPlace(h.user._id, 'gold'), { place: 'gold' });
+        assert.equal(h.user.economy.place, 'gold');
+        assert.equal(h.user.battlePoints, result.coins);
+    } finally {
+        h.restore();
+    }
+});
 
 test('every animal is a card with a price by tier, and the starters are real cards', () => {
     assert.equal(collection.ROSTER.length, require('../animal_stats.json').length);

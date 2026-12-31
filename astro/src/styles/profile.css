@@ -11,7 +11,7 @@
 .pf[data-state="loading"] :is(.pf-id, .pf-tools, .pf-tag, .pf-xp, .pf-meta, .pf-rest) { visibility: hidden; }
 .pf[data-state="missing"] .pf-show { display: none; }
 .pf[data-state="guest"] .pf-show { grid-template-columns: minmax(0, 700px); justify-content: center; padding-top: 20px; }
-.pf[data-state="guest"] :is(.pf-who, .pf-rest > :not(#record)) { display: none; }
+.pf[data-state="guest"] :is(.pf-who, .pf-rest > :not(#record, [data-win-sets])) { display: none; }
 /* Said only when it takes a while. */
 .pf-wait { position: absolute; inset: 42% 0 auto; visibility: hidden; font: 800 1.4rem/1 var(--font-display); color: var(--text-2); animation: pf-wait 0s 1.2s forwards; }
 @keyframes pf-wait { to { visibility: visible; } }
@@ -37,6 +37,7 @@
 .pf-tools .btn { min-height: 40px; }
 .pf-id { position: absolute; inset: auto 12px 14px; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; container-type: inline-size; }
 .pf-id > div { min-width: 0; }
+.pf-id .set-mark { margin-left: 4px; }
 .pf-id [data-p-name] { font: 900 clamp(1.05rem, calc((100cqw - 74px) / var(--em, 5)), 3.1rem)/1 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 2px 0 #0a0706, 0 0 14px #000; }
 /* A VIP: the gold plate keeps air around the letters, and a name of several words may still take two lines. */
 .pf-id .prize-name { padding: 5px 13px 7px; font-size: clamp(1.05rem, calc((100cqw - 102px) / var(--em, 5)), 2.9rem); white-space: normal; }
@@ -155,6 +156,7 @@ button.pf-plate:hover { background: linear-gradient(100deg, #54400f, #2a2117 70%
 .pf-mains small { font-size: .82rem; color: var(--text-2); text-shadow: 0 1px 4px #000; }
 .pf-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .pf-cards img { width: 100%; height: auto; border-radius: 5px; box-shadow: 0 5px 12px rgba(0, 0, 0, .55); transition: transform .2s var(--ease); }
+.pf-cards img[data-win-rim] { box-shadow: 0 0 0 2px var(--win-color); }
 .pf-cards:hover img { transform: translateY(-3px); }
 
 @media (min-width: 640px) {

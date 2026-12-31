@@ -153,7 +153,8 @@ test("the game's week and events, as the game works them out", () => {
     assert.equal(frenzy.on, true);
 });
 
-test('syncing: the card is kept, game animals join the binder once, and a failed read keeps the last card', async () => {
+test('syncing: the card is kept, game animals join the binder once, and a failed read keeps the last card', async t => {
+    t.mock.method(require('../lib/models/ExtremeRound'), 'find', () => ({ session() {}, sort() { return this; }, lean: async () => [] }));
     process.env.ROBLOX_OPEN_CLOUD_KEY = 'test-key';
     const user = new User({ username: 'trainer', email: 'trainer@example.com', password: 'x'.repeat(12), roblox: { userId: '777', username: 'Trainer777' } });
     const original = { fetch: globalThis.fetch, updateOne: User.updateOne, startSession: mongoose.startSession, findById: User.findById, save: User.prototype.save, create: RewardClaim.create };

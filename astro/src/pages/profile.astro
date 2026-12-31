@@ -6,6 +6,8 @@ import { label as sundayLabel } from '../lib/sunday-mail.mjs';
 import { rosterSize, animals } from '../lib/catalog.js';
 import { cardFiles } from '../lib/card.js';
 import VipCard from '../components/VipCard.astro';
+import WinSets from '../components/WinSets.astro';
+import { WIN_KEEP } from '../lib/win-keep.mjs';
 import PlatformIcon from '../components/PlatformIcon.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -44,7 +46,7 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                 <a class="ground-next" href="/rewards#levels" data-ground-next></a>
                 <section class="pf-places" aria-labelledby="pf-places" hidden>
                     <h2 id="pf-places">Where you stand</h2>
-                    <div data-places tabindex="0" role="group" aria-label="Places by level"></div>
+                    <div data-places tabindex="0" role="group" aria-label={WIN_KEEP ? 'Places' : 'Places by level'}></div>
                     <p role="status"></p>
                 </section>
                 <p class="pf-meta"><span data-p-meta></span><span class="pf-rbx" data-p-rbx hidden><RobloxMark size={11} />Roblox</span></p>
@@ -83,6 +85,7 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                     <ol class="pf-mains" data-p-mains-list></ol>
                 </section>
 
+                {WIN_KEEP && <WinSets />}
                 <section data-p-cards hidden>
                     <h2>Cards <small><span data-p-cards-n>0</span> of {rosterSize}</small></h2>
                     <a class="pf-cards" href="/collection" data-p-cards-link aria-label="See every card"></a>

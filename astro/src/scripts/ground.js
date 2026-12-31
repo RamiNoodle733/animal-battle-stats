@@ -1,21 +1,25 @@
 // Only catalog slugs can become image URLs. A missing background leaves the
 // animal and label intact, or the usual arena behind it.
 import grounds from '../../../data/grounds.json';
+import { WIN_KEEP } from '../lib/win-keep.mjs';
 import { step } from '../lib/guest-level.mjs';
 import { say, tongue } from '../lib/tongue.mjs';
 
 export { grounds };
 export const highest = level => grounds.findLast(item => item.level <= level);
 export const nextGround = level => grounds.find(item => item.level > level);
-export const photo = (slug, width = 96) => grounds.some(item => item.slug === slug)
-    ? `/images/grounds/${slug}-${width}.webp` : '';
+export function photo(slug, width = 96) {
+    if (WIN_KEEP && slug === 'gold') return width === 96 ? '/images/grounds/gold-96.webp'
+        : '/images/games/extreme-diff/gold-land' + (width === 800 ? '-800' : '') + '.webp';
+    return grounds.some(item => item.slug === slug) ? `/images/grounds/${slug}-${width}.webp` : '';
+}
 export const shade = slug => photo(slug)
     ? ` style="background:linear-gradient(#0004,#0004),url('${photo(slug)}') center/cover"` : '';
 
 export function goal({ level, xp, prestige }) {
     const english = tongue() === 'en'; // the places have English names only
     const next = !prestige && nextGround(level);
-    if (!next) return english ? 'All places are open.' : '';
+    if (!next) return english ? (WIN_KEEP ? 'All places earned by level are open.' : 'All places are open.') : '';
     let left = -(xp || 0);
     for (let n = level; n < next.level; n++) left += step(n);
     const n = Math.max(0, left).toLocaleString(english ? 'en-US' : tongue());
@@ -30,7 +34,8 @@ export function guestScene(level) {
 // The existing scene stays underneath while the selected photo loads.
 export function scene(base, slug, width = 800) {
     if (!base) return;
-    const url = photo(slug, width);
+    const url = WIN_KEEP && slug === 'gold' && base.classList.contains('pf-water')
+        ? '/images/games/extreme-diff/gold-water-800.webp' : photo(slug, width);
     const previous = base.nextElementSibling;
     if (previous?.hasAttribute('data-ground')) {
         if (previous.getAttribute('src') === url) return;

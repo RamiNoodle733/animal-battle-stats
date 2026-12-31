@@ -49,7 +49,8 @@ test('profile updates validate against the current catalogue without a legacy da
         assert.equal(response.statusCode, 400);
     } finally { User.findById=old.user; Animal.findOne=old.animal; }
 });
-test('profile pictures require a collected card even when the animal is valid', async () => {
+test('profile pictures require a collected card even when the animal is valid', async t => {
+    t.mock.method(require('../lib/models/ExtremeRound'), 'find', () => ({ sort() { return this; }, lean: async () => [] }));
     const old=User.findById;
     const user=new User({username:'Preview',email:'preview@example.invalid',password:'testpassword',profileAnimal:'African Lion',economy:{profileGift:'african-lion',cards:{'african-lion':{at:1,from:'welcome'}}}});
     user.save=async()=>user;User.findById=async()=>user;

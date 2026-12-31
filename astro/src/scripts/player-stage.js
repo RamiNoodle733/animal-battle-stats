@@ -1,6 +1,7 @@
 import { paintBadge } from '../lib/prize.mjs';
 // Draws a player into components/PlayerStage.astro: their profile and the shop show the same card.
 import { scene } from './ground.js';
+import { setPicture } from './player-link.js';
 import { artVars, escapeHtml as esc } from './site.js';
 
 export const frameClass = (frame) => (/^frame_[a-z0-9]+$/.test(frame || '') ? ` look-frame ${frame}` : '');
@@ -17,10 +18,12 @@ function fitName(node, name) {
 }
 
 // animal: a row of the animal index. nobody: what stands in the arena without one.
-export function drawStage(root, { name, title, frame, animal, place, level = 1, prestige, nobody = '' }) {
+export function drawStage(root, { name, title, frame, animal, place, set, level = 1, prestige, nobody = '' }) {
     const $ = (selector) => root.querySelector(selector);
     const line = $('[data-p-name]');
     line.textContent = name;
+    const mark = setPicture({ set });
+    if (mark) line.insertAdjacentHTML('beforeend', mark);
     fitName(line, name);
     document.fonts.load(pen.font).then(() => { if (line.textContent === name) fitName(line, name); });
     $('[data-p-title]').textContent = title || '';
@@ -28,6 +31,7 @@ export function drawStage(root, { name, title, frame, animal, place, level = 1, 
     $('[data-p-frame]').className = `pf-frame${frameClass(frame)}`;
     $('[data-p-stage]').dataset.arena = animal?.g === 'sea' ? 'water' : 'land';
     scene($('.pf-land'), animal?.g === 'sea' ? null : place);
+    scene($('.pf-water'), animal?.g === 'sea' && place === 'gold' ? place : null);
     $('[data-p-animal]').innerHTML = animal ? `<img class="animal-art" src="${animal.m}" alt="${esc(animal.n)}" style="${artVars(animal)}" decoding="async" />` : nobody;
     paintBadge($('[data-p-level]'), level, prestige);
 }

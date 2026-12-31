@@ -1,5 +1,6 @@
 ---
 import VipCard from '../components/VipCard.astro';
+import { WIN_KEEP } from '../lib/win-keep.mjs';
 // Rewards is one page with two halves. Today: what there is to earn (Extreme Diff and its streak, three quests,
 // the daily gift). Shop: what to spend it on, tried on your own player card first. They stand side by side on a
 // laptop, with a switch between them on a phone. Built from lib/economy.js; scripts/rewards.js fills in the
@@ -160,6 +161,12 @@ const PAYS = [
                 </div>
             </div>
             <div class="rw-looks">
+                {WIN_KEEP && <div class="rw-row" data-gold-place>
+                    <img src="/images/grounds/gold-96.webp" width="64" height="44" alt="" loading="lazy" />
+                    <div><b>Gold arena</b><small>Win all five bears</small></div>
+                    <a class="btn" href="/collection#bears" aria-label="See the five bears">Bears</a>
+                    <button class="btn btn-gold" type="button" hidden>Wear</button>
+                </div>}
                 <h2>Frames</h2>
                 <ul class="rw-frames">
                     <li><button type="button" data-look="" data-kind="frame" aria-pressed="false"><span class="rw-mini"><span data-mini></span></span><b>No frame</b><small data-look-say>Free</small></button></li>

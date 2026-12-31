@@ -6,6 +6,8 @@ import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { dayNumber, onThisDevice, savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
 import { deviceRecord, prepareRecord, recordSaved } from './extreme-record.js';
 import { grounds, goal, photo } from './ground.js';
+import { WIN_KEEP } from '../lib/win-keep.mjs';
+import { paintSets } from './win-sets.js';
 import { stand } from './levels.js';
 import { drawStage, drawXp } from './player-stage.js';
 import { vipNumber } from './player-link.js';
@@ -36,7 +38,7 @@ function paintWho() {
     // Your own title and frame come with the economy; everyone else's are public fields.
     const { title, frame, place } = own ? player.economy : player;
     const animal = animals.get(String(player.profileAnimal || '').toLowerCase());
-    drawStage(root, { name, title, frame, animal, place, level: player.level || 1, prestige: player.prestige, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
+    drawStage(root, { name, title, frame, animal, place, set: player.set, level: player.level || 1, prestige: player.prestige, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
     if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
         if (player.vip) {
             $('[data-p-name]').classList.add('prize-name');
@@ -86,9 +88,11 @@ $('[data-p-prestige-btn]').onclick = async event => {
 function paintPlaces(place) {
     const strip = $('[data-places]');
     strip.parentElement.hidden = false;
-    if (strip.dataset.level !== String(player.level)) {
-        strip.dataset.level = player.level;
-        strip.innerHTML = grounds.map(item => {
+    const key = player.level + ':' + Boolean(player.economy.gold);
+    if (strip.dataset.level !== key) {
+        strip.dataset.level = key;
+        const places = WIN_KEEP && player.economy.gold ? [{ slug: 'gold', name: 'Gold arena' }, ...grounds] : grounds;
+        strip.innerHTML = places.map(item => {
             const locked = !player.prestige && item.level > player.level;
             return `<button type="button" data-place="${item.slug}" ${locked ? 'disabled' : ''} style="background-image:linear-gradient(#0002,#000b),url('${photo(item.slug)}')">
                 ${item.name}${locked ? `<small>Level ${item.level}</small>` : ''}</button>`;
@@ -256,7 +260,11 @@ $('[data-p-plates]').addEventListener('click', async (event) => {
     button.disabled = false;
     if (!result.ok) { sfx.error(); toast(result.body.error || 'That did not work. Try again.'); return; }
     sfx.select();
-    player.economy = result.body.data.economy;
+    const updated = result.body.data.economy;
+    // A title change has no new round data. Keep the private unlock and
+    // selection until the next full profile read.
+    if (WIN_KEEP && player.economy.gold) Object.assign(updated, { gold: true, place: player.economy.place });
+    player.economy = updated;
     paintWho();
     paintTitles();
 });
@@ -269,11 +277,15 @@ function paintMains() {
 
 function paintCards() {
     const { collection } = player;
+    if (!player.hidden) paintSets($('[data-win-sets]'), collection.kept, { profile: true, other: own ? null : player.username });
     const best = collection.best.filter((card) => thumbs[card.slug]);
     $('[data-p-cards]').hidden = player.hidden || !best.length;
     $('[data-p-cards-n]').textContent = count(collection.count);
     $('[data-p-cards-link]').href = own ? '/collection' : `/collection?u=${encodeURIComponent(player.username)}`;
-    $('[data-p-cards-link]').innerHTML = best.map((card) => `<img src="/images/cards/${card.slug}-thumb.webp?v=${thumbs[card.slug]}" alt="${esc(card.name)}" width="360" height="504" loading="lazy" />`).join('');
+    $('[data-p-cards-link]').innerHTML = best.map((card) => {
+        const won = WIN_KEEP && card.rim ? ` data-win-rim="${esc(card.rim)}" title="won with ${card.hp} HP left"` : '';
+        return `<img src="/images/cards/${card.slug}-thumb.webp?v=${thumbs[card.slug]}" alt="${esc(card.name)}"${won} width="360" height="504" loading="lazy" />`;
+    }).join('');
 }
 
 // Progress in the Roblox game, and the Roblox name if they chose to show it.
@@ -327,6 +339,7 @@ $('[data-p-show]').addEventListener('click', (event) => {
 async function openSettings(tab, { push = false } = {}) {
     const { makeSettings } = await import('./profile-settings.js');
     settings ||= makeSettings({ root, player, onChange(fields) {
+        if (WIN_KEEP && player.economy.gold && fields.economy) Object.assign(fields.economy, { gold: true, place: player.economy.place });
         player = { ...player, ...fields };
         Object.assign(window.ABS_USER, { displayName: player.displayName, profileAnimal: player.profileAnimal });
         paint();
@@ -434,6 +447,7 @@ async function guest() {
     const { streak } = onThisDevice(dayNumber(Date.now()));
     if (!stats.rounds && !streak && !Object.keys(games).length) return location.replace(loginHere());
     root.dataset.state = 'guest';
+    paintSets($('[data-win-sets]'), stats.kept, { profile: true, device: Boolean(Object.keys(stats.kept || {}).length) });
     showRecord($('[data-p-record]'), stats, animals, streak, true, true, games, requestedGame);
 }
 
@@ -484,6 +498,10 @@ if (own) window.addEventListener('pageshow', ({ persisted }) => {
 
 let paidMeanwhile = false; // a score was saved while the profile was still on its way
 async function loadOwn() {
+    if (WIN_KEEP) {
+        await waitingSaved;
+        await recordSaved();
+    }
     const result = await authApi('profile');
     if (!result.ok) return result.status === 401 ? location.replace(loginHere()) : missing('Profile unavailable', 'Your profile could not load. Refresh this page to try again.');
     player = result.body.data.user;

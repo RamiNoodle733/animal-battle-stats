@@ -814,7 +814,7 @@ module.exports = async function handler(req, res) {
     }
 };
 
-const RANK_FIELDS = `vip username displayName profileAnimal ${LEVEL_FIELDS} economy.place economy.title requiresUsernameChange`;
+const RANK_FIELDS = `vip username displayName profileAnimal ${LEVEL_FIELDS} economy.place economy.extreme.sets economy.title requiresUsernameChange`;
 const WEEK_ORDER = { 'week.xp': -1, 'week.at': 1, _id: 1 };
 const REVERSE_WEEK = { 'week.xp': 1, 'week.at': -1, _id: -1 };
 const thisWeek = (n) => ({ 'week.n': n, 'week.xp': { $gt: 0 } });
@@ -828,7 +828,7 @@ function rankedRow(user, rank, rankedXp, winner) {
     return {
         rank,
         ...require('../lib/week-winner').badge(winner, user),
-        ...require('../lib/vip').sign(user),
+        ...require('../lib/player-profile').publicSigns(user),
         username: user ? publicName(user) : null,
         profileUrl: publicProfileUrl(user),
         profileAnimal: user?.profileAnimal || null,
@@ -940,7 +940,7 @@ async function handleWeek(req, res) {
     const next = rows[before.length - 1];
     if (next) {
         const { username, profileUrl, profileAnimal, level, prestige, rankedXp } = next;
-        data.next = { username, profileUrl, profileAnimal, level, ...(prestige && { prestige }), place: next.place, ...(next.vip && { vip: true, vipNumber: next.vipNumber }), xp: rankedXp };
+        data.next = { username, profileUrl, profileAnimal, level, ...(prestige && { prestige }), place: next.place, ...(next.set && { set: next.set }), ...(next.vip && { vip: true, vipNumber: next.vipNumber }), xp: rankedXp };
         data.missing = rankedXp - xp + 1;
     }
     Object.assign(data, { xp, place, rows });
@@ -969,7 +969,7 @@ async function handleGetPresence(req, res) {
 
     const users = members.length
         ? await User.find({ _id: { $in: members.map((row) => row.userId) } })
-            .select(`vip username displayName profileAnimal requiresUsernameChange ${LEVEL_FIELDS} economy.place`)
+            .select(`vip username displayName profileAnimal requiresUsernameChange ${LEVEL_FIELDS} economy.place economy.extreme.sets`)
             .lean()
         : [];
     const usersById = new Map(users.map((user) => [String(user._id), user]));
@@ -980,7 +980,7 @@ async function handleGetPresence(req, res) {
         if (!user) continue;
         onlineUsers.push({
             ...medal(user),
-            ...require('../lib/vip').sign(user),
+            ...require('../lib/player-profile').publicSigns(user),
             username: publicName(user),
             profileUrl: publicProfileUrl(user),
             profileAnimal: user.profileAnimal || null,

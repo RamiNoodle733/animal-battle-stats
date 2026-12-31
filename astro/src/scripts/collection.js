@@ -3,7 +3,9 @@
 // and the shop. ?u=<name> shows someone else's collection, read-only. A linked
 // Roblox player's game animals are brought over by the server on load; the
 // binder shows each one's level in the game.
-import { authApi, escapeHtml, scoreVisitor, showReward, toast } from './site.js';
+import { authApi, escapeHtml, scoreVisitor, showReward, toast, waitingSaved } from './site.js';
+import { WIN_KEEP } from '../lib/win-keep.mjs';
+import { paintSets, wonCards } from './win-sets.js';
 import { playerLink } from './player-link.js';
 import { sfx } from './sfx.js';
 import { ago } from './roblox-trainer.js';
@@ -33,7 +35,8 @@ if (focusSlug) {
     root.dataset.focus = 'true';
     const note = $('[data-col-focus]');
     note.hidden = false;
-    note.append(`The ${nameOf(focusSlug)} card. `, Object.assign(document.createElement('a'), { href: '/collection', textContent: 'Browse every card' }));
+    const all = WIN_KEEP && other ? '/collection?u=' + encodeURIComponent(other) : '/collection';
+    note.append(`The ${nameOf(focusSlug)} card. `, Object.assign(document.createElement('a'), { href: all, textContent: 'Browse every card' }));
     root.querySelectorAll('[data-col-first] a[href]').forEach((link) => {
         const url = new URL(link.href);
         url.searchParams.set('returnTo', location.pathname + location.search);
@@ -132,7 +135,7 @@ function paintCounts() {
     for (const node of root.querySelectorAll('[data-col-tier]')) node.textContent = String(byTier[node.dataset.colTier] || 0);
 }
 
-function paintSlots() {
+function paintSlots(cards) {
     for (const [slug, slot] of slots) {
         const have = owned.has(slug);
         slot.classList.toggle('owned', have);
@@ -141,7 +144,23 @@ function paintSlots() {
         get.classList.toggle('short', Number(slot.dataset.price) > wallet);
         get.title = Number(slot.dataset.price) > wallet ? `You need ${Number(slot.dataset.price) - wallet} more BattlePoints` : `Buy the ${nameOf(slug)} card`;
         // a card not collected opens its page, not the 3D card
-        slot.querySelector('.slot-card').href = `/stats/${slug}${have ? '#card' : ''}`;
+        const link = slot.querySelector('.slot-card');
+        link.href = `/stats/${slug}${have ? '#card' : ''}`;
+        if (WIN_KEEP && (cards[slug]?.rim || link.dataset.winRim)) {
+            const win = cards[slug];
+            slot.querySelector('.win-hp')?.remove();
+            if (win?.rim) {
+                const line = document.createElement('small');
+                line.className = 'win-hp';
+                line.textContent = `won with ${win.hp} HP left`;
+                link.dataset.winRim = win.rim;
+                link.setAttribute('aria-label', `${nameOf(slug)} card, ${win.rim} rim, ${line.textContent}`);
+                slot.querySelector('.slot-meta').append(line);
+            } else {
+                delete link.dataset.winRim;
+                link.setAttribute('aria-label', nameOf(slug) + ' card');
+            }
+        }
     }
     filter();
 }
@@ -213,19 +232,34 @@ function paintGame() {
     if (play) play.hidden = box.hidden;
 }
 
+let kept = {};
+function sets() {
+    paintSets($('[data-win-sets]'), kept, { other, device: root.dataset.visitor === 'device' });
+}
+if (WIN_KEEP) window.addEventListener('hashchange', () => {
+    if (root.dataset.state === 'ready') sets();
+});
+
 function apply(data) {
-    owned = new Set(Object.keys(data.cards || {}));
+    const openCard = WIN_KEEP && root.dataset.state === 'loading' && focusSlug && location.hash === '#cards';
+    const cards = data.cards || {};
+    owned = new Set(Object.keys(cards).filter(slug => slots.has(slug)));
+    if (WIN_KEEP) {
+        kept = Object.fromEntries([...owned].filter(slug => cards[slug].rim).map(slug => [slug, [cards[slug].hp]]));
+        sets();
+    }
     if (typeof data.wallet === 'number') wallet = data.wallet;
     if (data.roblox) game = data.roblox;
     paintCounts();
     paintWallet();
-    paintSlots();
+    paintSlots(cards);
     paintGame();
     if (mine) {
         paintDaily(data.daily);
         paintStarter(data.starters);
     }
     root.dataset.state = 'ready';
+    if (openCard) slots.get(focusSlug).querySelector('.slot-card').focus();
 }
 
 // A card just added: flip it in and say so.
@@ -246,7 +280,7 @@ function bring(slot) {
     let last;
     const go = () => {
         tries -= 1;
-        slot.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        slot.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
         setTimeout(settled, 150);
     };
     const settled = () => {
@@ -297,6 +331,9 @@ function filter() {
     }
     $('[data-col-empty]').hidden = shown > 0;
 }
+$('[data-col-more]')?.addEventListener('click', ({ currentTarget }) => {
+    currentTarget.setAttribute('aria-expanded', String(currentTarget.getAttribute('aria-expanded') !== 'true'));
+});
 root.querySelectorAll('[data-show]').forEach((button) => button.addEventListener('click', () => {
     view.show = button.dataset.show;
     root.querySelectorAll('[data-show]').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
@@ -355,6 +392,25 @@ async function collectOne(body, button) {
 }
 
 root.addEventListener('click', async (event) => {
+    const link = event.target.closest('[data-win-card]');
+    if (link && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.button) {
+        const slot = slots.get(link.dataset.winCard);
+        if (!slot) return;
+        event.preventDefault();
+        if (slot.hidden) {
+            showAll();
+            view.tiers.clear();
+            view.q = view.group = $('[data-search]').value = $('[data-group-filter]').value = '';
+            view.show = 'all';
+            view.game = false;
+            root.querySelectorAll('[data-show], [data-tier-filter], [data-game-filter]').forEach(button =>
+                button.setAttribute('aria-pressed', String(button.dataset.show === 'all')));
+            filter();
+        }
+        slot.querySelector('.slot-card').focus({ preventScroll: true });
+        bring(slot);
+        return;
+    }
     const starter = event.target.closest('[data-starter]');
     if (starter) {
         await collect({ op: 'starter', slug: starter.dataset.starter }, starter);
@@ -392,19 +448,25 @@ async function loadOther(name) {
 }
 
 const NOT_LOADED = 'Your collection could not load. Your cards have not been changed. Please try again.';
-function guest() {
+async function guest() {
     // The server didn't say who this is. Whoever was signed in here before is most likely still a player.
     if (window.ABS_UNSURE && root.dataset.visitor === 'player') {
         showLoadError(NOT_LOADED);
         return;
     }
     mine = false;
-    root.dataset.visitor = 'guest';
-    apply({ cards: {} });
+    const cards = WIN_KEEP ? wonCards((await import('./extreme-record.js')).deviceRecord().kept) : {};
+    if (mine) return;
+    root.dataset.visitor = Object.keys(cards).some(slug => slots.has(slug)) ? 'device' : 'guest';
+    apply({ cards });
 }
 
 async function loadMine() {
     root.dataset.visitor = 'player';
+    if (WIN_KEEP) {
+        await waitingSaved;
+        await (await import('./extreme-record.js')).recordSaved();
+    }
     const result = await authApi('collection');
     if (!result.ok) {
         if (result.status === 401) guest();

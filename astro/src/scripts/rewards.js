@@ -6,6 +6,7 @@ import { FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
 import { ROUNDS, dayNumber, onThisDevice, savedGame, untilNext, waits } from '../lib/extreme-diff-day.mjs';
 import { measure } from './analytics.js';
 import { goal, grounds, nextGround, photo } from './ground.js';
+import { WIN_KEEP } from '../lib/win-keep.mjs';
 import credits from '../../../data/ground-credits.json';
 import { guestFrames, guestLevel, step } from '../lib/guest-level.mjs';
 import { drawStage, drawXp, frameClass } from './player-stage.js';
@@ -189,6 +190,7 @@ function paintTry() {
     const frame = kind === 'frame' ? id : worn('frame');
     const title = LOOKS.get(kind === 'title' ? id : worn('title'))?.name;
     drawStage($('[data-try]'), {
+        set: me?.set,
         name: me ? me.displayName || me.username : 'You', title, frame, animal, place: root.dataset.view === 'shop' || (root.dataset.view === 'today' && matchMedia('(min-width: 1000px)').matches) ? hub?.place : null, level: me?.level || 1, prestige: me?.prestige,
         nobody: me ? '<a class="btn" href="/profile?tab=animal">Pick your animal</a>' : ''
     });
@@ -305,8 +307,29 @@ function paintRoad() {
     }).join('');
 }
 
+function paintGold() {
+    if (!WIN_KEEP) return;
+    const row = $('[data-gold-place]');
+    const button = row.querySelector('button');
+    const open = Boolean(hub?.gold);
+    row.querySelector('a').hidden = open;
+    row.querySelector('small').textContent = open ? 'All five bears' : 'Win all five bears';
+    button.hidden = !open;
+    button.disabled = hub?.place === 'gold';
+    button.textContent = button.disabled ? 'Wearing' : 'Wear';
+    button.onclick = async () => {
+        const { stand } = await import('./levels.js');
+        if (!await stand(button, 'gold')) return;
+        hub.place = 'gold';
+        paintGold();
+        paintTry();
+        toast('Gold arena saved.');
+    };
+}
+
 function paint(data) {
     hub = data;
+    paintGold();
     syncRetiredTitle();
     root.dataset.state = 'user';
     const { level, xp, xpToNext } = data.progression;

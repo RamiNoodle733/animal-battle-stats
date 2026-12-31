@@ -42,6 +42,8 @@ const RUNTIME_FILES = [
     'astro/src/scripts/clip-quiz/questions.json',
     // Extreme Diff's rules: the server fights every game again before it pays (lib/extreme.js).
     'astro/src/lib/extreme-diff.mjs',
+    'astro/src/lib/win-keep.mjs',
+    'lib/win-sets.js',
     'data/first-fights.json',
     'lib/dare.js',
     'lib/indexes.js',

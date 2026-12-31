@@ -12,6 +12,8 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import GoogleMark from '../components/GoogleMark.astro';
+import WinSets from '../components/WinSets.astro';
+import { WIN_KEEP } from '../lib/win-keep.mjs';
 import gameData from '../../../data/roblox-game-data.json';
 import collection from '../../../lib/collection.js';
 import { animals, GROUPS } from '../lib/catalog.js';
@@ -36,6 +38,7 @@ const slots = animals.map((animal) => ({
 }));
 const starters = STARTERS.map((slug) => slots.find((slot) => slot.slug === slug));
 const WAYS = [
+    ...(WIN_KEEP ? [['target', 'Win barely:', 'beat an opponent in Extreme Diff with 15 HP or less left and the animal is yours', '/extreme-diff']] : []),
     ['cards', 'Welcome card', 'Your free profile animal card comes with your account.', '/profile'],
     ['cards', 'Pick a starter', 'One of three, to begin.'],
     ['star', 'Card of the day', 'Free every day, the same animal for everyone.'],
@@ -49,9 +52,10 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
 ---
 
 <Base title={title} description={description} path="/collection" image={sectionPreview('animals')} active="collection" biome="mountains" seed={23}>
-    <div class="col screen-grid flow" data-col data-state="loading" data-visitor="guest">
+    <div class="col screen-grid flow" data-col data-state="loading" data-visitor="guest" data-sets={WIN_KEEP ? '' : undefined}>
         {/* Whoever was signed in here before, and somebody else's collection, never start as a guest's page. */}
         <script is:inline>try { if (localStorage.getItem('abs:in') || /[?&](u|auth_event)=/.test(location.search)) document.currentScript.parentElement.dataset.visitor = 'player'; } catch (e) { /* storage is blocked */ }</script>
+        {WIN_KEEP && <WinSets />}
         <aside class="col-side">
             <div class="panel gold col-progress enter">
                 <p class="eyebrow" data-col-owner>Your collection</p>
@@ -149,6 +153,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
                     <button type="button" aria-pressed="false" data-show="have">Have</button>
                     <button type="button" aria-pressed="false" data-show="need">Need</button>
                 </div>
+                {WIN_KEEP && <button class="chip col-more" type="button" data-col-more aria-expanded="false">Filters</button>}
                 <div class="col-tierpick" role="group" aria-label="Tier">
                     {TIER_ORDER.map((tier) => <button type="button" class={`chip t-${tier.toLowerCase()}`} aria-pressed="false" data-tier-filter={tier}>{tier}</button>)}
                 </div>
@@ -353,5 +358,43 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
         .col[data-visitor="guest"] { grid-template-areas: "first" "side" "binder"; grid-template-rows: none; }
         .col-first { grid-template-columns: minmax(0, 1fr); padding: 14px; }
         .first-cards { grid-template-columns: repeat(3, minmax(0, 170px)); gap: 9px; }
+    }
+    .col[data-sets] { grid-template-areas: "side sets" "side binder"; grid-template-rows: auto minmax(0, 1fr); }
+    .col[data-sets][data-visitor="guest"] { grid-template-areas: "side sets" "side first" "side binder"; grid-template-rows: auto auto minmax(0, 1fr); }
+    .col[data-sets] :global([data-win-sets]) { grid-area: sets; padding: 0 6px 2px; }
+    .col[data-sets] .col-side { grid-area: side; }
+    .col[data-sets] .col-binder { grid-area: binder; }
+    .slot-meta :global(.win-hp) { color: var(--win-color, var(--gold-2)); font: 600 .75rem/1.25 var(--font-body); }
+    .col-more { display: none; }
+    .col[data-sets] .slot-get { min-height: 44px; }
+    .col[data-sets] .slot-card:focus { outline: 2px solid white; outline-offset: 3px; }
+    @media (min-width: 901px) {
+        .col[data-sets] .col-starters { grid-template-columns: repeat(3, minmax(0, 112px)); }
+        .col[data-sets] .col-binder { overflow-y: auto; }
+        .col[data-sets] .binder { min-height: 140px; }
+    }
+    .col[data-sets] .col-how a { display: inline-flex; align-items: center; min-height: 44px; }
+    @media (max-width: 900px) {
+        .col[data-sets] { grid-template-areas: "progress" "sets" "binder"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+        .col[data-sets]:not([data-visitor="guest"]) .col-side { display: contents; }
+        .col[data-sets]:not([data-visitor="guest"]) .col-progress { grid-area: progress; display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 8px 12px; }
+        .col[data-sets] .col-progress > :is(.eyebrow, .col-bar, .col-tiers, .col-wallet, .btn) { grid-column: 1 / -1; }
+        .col[data-sets] .col-title { font-size: 1.4rem; }
+        .col[data-sets] .col-count b { font-size: 1.45rem; }
+        .col[data-sets] .col-tiers li { display: flex; justify-content: center; padding: 2px 0; }
+        .col[data-sets] .col-tiers img { width: 14px; height: auto; }
+        .col[data-sets] .col-tiers b { font-size: .9rem; }
+        .col[data-sets] .col-tiers small { font-size: .6rem; }
+        .col[data-sets] .col-binder { padding: 8px; }
+        .col[data-sets] .col-filters { gap: 5px; }
+        .col[data-sets][data-visitor="guest"] { grid-template-areas: "sets" "first" "side" "binder"; grid-template-rows: none; }
+    }
+    @media (max-width: 600px) {
+        .col[data-sets]:not([data-visitor="guest"]) .col-more { display: inline-flex; align-items: center; margin-left: auto; }
+        .col[data-sets]:not([data-visitor="guest"]) .col-more[aria-expanded="false"] ~ * { display: none; }
+        .col[data-sets]:not([data-visitor="guest"]) .col-filters :is(button, input, select) { min-height: 44px; min-width: 44px; }
+        .col[data-sets]:not([data-visitor="guest"]) .col-tierpick { width: 100%; justify-content: space-between; gap: 0; }
+        .col[data-sets] .col-tiers li { display: grid; grid-template-columns: auto auto; }
+        .col[data-sets] .col-tiers small { grid-column: 1 / -1; }
     }
 </style>

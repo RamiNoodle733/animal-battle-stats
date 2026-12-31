@@ -54,6 +54,7 @@ const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../li
 const { canPick, placeOf } = require('../lib/grounds');
 const { RewardError, pickPlace, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimGames, claimMystery, claimNext, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, keepNext, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
+const { keptFor, goldOpen, setMark } = require('../lib/win-sets');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames, checkRounds, dayNumber } = require('../lib/extreme');
@@ -299,7 +300,7 @@ function robloxAccountPayload(user) {
     };
 }
 
-function buildUserPayload(user) {
+function buildUserPayload(user, kept) {
     const authProviders = (user.authProviders || []).map((provider) => ({
         provider: provider.provider,
         email: hasRealEmail(provider) ? provider.email : null,
@@ -311,7 +312,7 @@ function buildUserPayload(user) {
         id: user._id,
         username: publicUsername(user),
         hasStandIn: isMachineName(user.username),
-        ...vip.sign(user), allowance: access.state(user),
+        ...vip.sign(user), ...setMark(user, kept), allowance: access.state(user),
         email: hasRealEmail(user) ? user.email : null,
         hasEmail: hasRealEmail(user),
         ...(needsPassword(user) && { needsPassword: true }),
@@ -327,8 +328,9 @@ function buildUserPayload(user) {
         robloxLinked: Boolean(roblox),
         roblox,
         coins: user.battlePoints || 0,
-        economy: { ...economySummary(normalizeEconomy(user.economy)), place: placeOf(user), pickedPlace: canPick(user, user.economy?.place) },
-        ownedProfileAnimals: Object.keys(normalizeCollection(user.economy).cards),
+        economy: { ...economySummary(normalizeEconomy(user.economy)), place: placeOf(user, kept), pickedPlace: canPick(user, user.economy?.place, kept),
+            ...(goldOpen(user, kept) && { gold: true }) },
+        ownedProfileAnimals: Object.keys(normalizeCollection(user.economy, kept).cards),
         displayName: publicName(user),
         avatar: user.avatar,
         role: user.role,
@@ -1607,7 +1609,8 @@ async function handleHub(req, res) {
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
-    return res.status(200).json({ success: true, data: economyForUser(user) });
+    const kept = goldOpen(user) ? undefined : await keptFor(user, true);
+    return res.status(200).json({ success: true, data: economyForUser(user, Date.now(), kept) });
 }
 
 // Extreme Diff (/extreme-diff): the picks from finished games on this device. lib/extreme.js fights them
@@ -2498,13 +2501,14 @@ async function handleGetProfile(req, res) {
 
     // New XP system: xp is already progress toward next level
     const { xp: xpProgress, xpToNext: xpNeeded } = progressOf(user);
+    const kept = await keptFor(user, true);
 
     res.status(200).json({
         success: true,
         data: {
             user: {
-                ...buildUserPayload(user),
-                ...showcase(user.economy, { own: true }),
+                ...buildUserPayload(user, kept),
+                ...showcase(user.economy, { own: true, kept }),
                 number: await numberOf(user._id),
                 xpToNext: xpNeeded,
                 xpProgress,
@@ -2681,7 +2685,8 @@ async function handleUpdateProfile(req, res) {
             const canonicalAnimal = canonicalProfileAnimal(profileAnimal.trim());
             if (!canonicalAnimal) return res.status(400).json({ success: false, error: 'Unknown profile animal' });
             const { cardFor } = require('../lib/collection');
-            if (!normalizeCollection(user.economy).cards[cardFor(canonicalAnimal).slug]) {
+            const slug = cardFor(canonicalAnimal).slug;
+            if (!normalizeCollection(user.economy).cards[slug] && !(await keptFor(user, true))[slug]) {
                 return res.status(403).json({ success: false, error: 'Collect this animal’s card before using it as your profile picture.', code: 'card_required' });
             }
             user.profileAnimal = canonicalAnimal;
@@ -2961,7 +2966,7 @@ async function handleGetPublicProfile(req, res) {
                 ...publicLooks(user),
                 ...(await require('../lib/week-winner').medals())(user),
                 // Extreme Diff, earned titles, and the card collection
-                ...showcase(user.economy),
+                ...showcase(user.economy, { kept: await keptFor(user, false) }),
                 number: await numberOf(user._id),
                 // Only for the player looking: is this one of their rivals, and who is ahead.
                 you: viewer && !hidden ? await betweenUs(viewer.id, user) : null,
@@ -2978,21 +2983,23 @@ async function handleCollection(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
     const username = typeof req.query.username === 'string' ? req.query.username.trim().slice(0, 40) : '';
     if (username) {
-        let user = await User.findOne(nameQuery(username)).select('username displayName profileAnimal economy roblox robloxGame censoredAt requiresUsernameChange moderationReason censoredBy').lean();
+        const fields = 'username displayName profileAnimal economy gameDay roblox robloxGame censoredAt requiresUsernameChange moderationReason censoredBy';
+        let user = await User.findOne(nameQuery(username)).select(fields).lean();
         if (!user) return res.status(404).json({ success: false, error: 'Player not found' });
         // A stale game card is refreshed first, so cards from the game show up here too.
         if (user.roblox?.userId && (await syncPlayer(user, { maxAge: PUBLIC_MAX_AGE })).added?.length) {
-            user = await User.findById(user._id).select('username displayName profileAnimal economy roblox robloxGame censoredAt requiresUsernameChange moderationReason censoredBy').lean();
+            user = await User.findById(user._id).select(fields).lean();
         }
         const hidden = isNameHidden(user);
-        const { cards } = normalizeCollection(user.economy);
+        const kept = await keptFor(user, false);
+        const { cards } = normalizeCollection(user.economy, kept);
         return res.status(200).json({
             success: true,
             data: {
                 player: publicName(user),
                 username: hidden ? null : publicUsername(user),
-                ...collectionSummary(user.economy),
-                cards: Object.fromEntries(Object.entries(cards).map(([slug, entry]) => [slug, { from: entry.from }])),
+                ...collectionSummary(user.economy, { kept }),
+                cards: Object.fromEntries(Object.entries(cards).map(([slug, { from, hp, rim }]) => [slug, { from, ...(rim && { hp, rim }) }])),
                 roblox: robloxBinder(user)
             }
         });
@@ -3004,7 +3011,7 @@ async function handleCollection(req, res) {
     await ensureProfileCard(User, user);
     const game = user.roblox?.userId ? await syncPlayer(user, { maxAge: OWN_MAX_AGE }) : null;
     if (game?.added?.length) user = await User.findById(authUser.id);
-    return res.status(200).json({ success: true, data: { ...collectionForUser(user), roblox: robloxBinder(user, game) } });
+    return res.status(200).json({ success: true, data: { ...collectionForUser(user, Date.now(), await keptFor(user, true)), roblox: robloxBinder(user, game) } });
 }
 
 // What the binder shows from the Roblox game: each animal's level, stars and ascensions there, and

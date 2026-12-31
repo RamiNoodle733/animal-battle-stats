@@ -222,19 +222,31 @@ test('only positive grants enter the current week on the same save and session',
 });
 
 test('public profile, presence, chat, feed, comments and league keep balances private', async (t) => {
-    table(t);
+    const users = table(t);
+    const collector = users.find(user => user._id === id(0));
+    collector.economy.extreme = { sets: ['bears'] };
+    collector.economy.place = 'gold';
+    collector.gameDay = require('../lib/game-day.mjs').dayNumber();
     const mock = (model, rows) => t.mock.method(require('../lib/models/' + model).Query.prototype, 'exec', async function () {
         const found = rows.filter(sift(this.getFilter()));
         if (this.op === 'countDocuments') return found.length;
         return this.op === 'findOne' ? found[0] : found;
     });
     mock('PlayerNumbers', [{ _id: 'extreme-diff', players: [] }]);
+    mock('ExtremeRound', [0, 1].map(age => ({ u: collector._id, d: collector.gameDay - age, r: null, x: 1,
+        p: [age ? 'leopard' : 'jaguar'], o: ['elk'], g: 'exxxxxx', s: 100, h: [3] })));
     mock('Presence', [{ userId: id(0), lastSeen: new Date(Date.now()), page: '/' }]);
     const message = { _id: id(8), parentId: null, authorId: id(0), isHidden: false, content: 'test' };
     mock('ChatMessage', [message]);
     mock('Comment', [message]);
     const profile = await get({ action: 'user', username: 'Player_0' }, {}, require('../api/auth'));
     assert.equal(profile.data.user.username, 'Player_0');
+    assert.equal(profile.data.user.set, 'bears');
+    assert.equal(profile.data.user.place, 'gold');
+    assert.equal(profile.data.user.collection.count, 1);
+    const binder = await get({ action: 'collection', username: 'Player_0' }, {}, require('../api/auth'));
+    assert.deepEqual(binder.data.cards, { leopard: { from: 'extreme', hp: 3, rim: 'silver' } });
+    assert.equal(binder.data.count, 1);
     assert.equal((await get({ action: 'presence' })).data.length, 1);
     for (const [handler, query] of [['chat', {}], ['chat', { feed: 'true' }], ['comments', {}]]) {
         assert.equal((await get(query, {}, require('../api/' + handler))).data.length, 1);

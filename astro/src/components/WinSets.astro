@@ -1,0 +1,53 @@
+---
+import { getAnimal } from '../lib/catalog.js';
+import { SETS } from '../lib/win-keep.mjs';
+---
+<div class="win-sets" data-win-sets hidden>
+    {SETS.map(({ id, name, animals }) => (
+        <details id={id} open>
+            <summary>
+                <strong>{name} <span data-won>0</span> of {animals.length}</strong>
+                <span data-finished hidden>{id === 'bears' ? 'Gold arena' : 'Tiger earned'}</span>
+            </summary>
+            <div class="win-slots">
+                {animals.map(slug => {
+                    const animal = getAnimal(slug);
+                    return <a href={`/collection?animal=${slug}#cards`} data-win-card={slug} data-animal-name={animal.name}>
+                        <img width="44" height="44" alt={animal.name} src={animal.img.thumb} loading="lazy" />
+                    </a>;
+                })}
+            </div>
+            <p data-win-rule>Win with 15 HP or less and it's yours. {id === 'bears' ? 'All five turn your arena gold.' : 'All eight put a tiger at your name.'}</p>
+        </details>
+    ))}
+    <p data-win-device hidden><a href="/signup?returnTo=%2Fcollection">Kept on this phone. A free account keeps them everywhere.</a></p>
+</div>
+
+<style>
+    .win-sets { min-width: 0; color: var(--text-2); font-size: .84rem; line-height: 1.3; }
+    .win-sets [hidden], .win-sets[hidden] { display: none; }
+    details { scroll-margin-top: calc(var(--hud-h) + 8px); }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; color: var(--gold-2); font-weight: 900; }
+    details[open] summary::after { content: '−'; }
+    strong { font: 900 1.26rem/1 var(--font-display); color: white; margin-right: auto; }
+    [data-won], [data-finished], p a { color: var(--gold-2); }
+    [data-finished] { font-weight: 800; }
+    .win-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+    .win-slots a { display: grid; place-items: center; width: clamp(44px, 12vw, 54px); aspect-ratio: 1; border-radius: 50%; background: #64605a; }
+    .win-slots img { object-fit: contain; width: 86%; height: 86%; filter: brightness(0); }
+    .win-slots [data-win-rim] { background: #1e1b16; }
+    [data-win-rim] img { filter: none; }
+    summary:focus-visible, a:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    p { margin: 7px 0 0; }
+    p a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+    :global([data-win-rim="gold"]) { --win-color: #ffcb44; }
+    :global([data-win-rim="silver"]) { --win-color: #d9e4f4; }
+    :global([data-win-rim="bronze"]) { --win-color: #e69c61; }
+    :global([data-win-rim]) { box-shadow: 0 0 0 2px var(--win-color); }
+    @media (max-width: 500px) {
+        .win-slots { gap: 5px; }
+        #big-cats .win-slots { max-width: 240px; }
+    }
+</style>

@@ -12,6 +12,7 @@ function load(name, context) {
 }
 
 function loadPlayerNames(context) {
+    context.WIN_KEEP = require('../astro/src/lib/win-keep.mjs').WIN_KEEP;
     const source = script('player-link').replace(/^import .*;$/gm, '').replace(/^export /gm, '');
     vm.runInNewContext(source.replaceAll('import.meta.env', '({ PUBLIC_ABS_VIP: "on" })'), context);
 }
@@ -63,10 +64,14 @@ test('the person renderer uses only the public name and profile and suppresses a
     load('person', context);
     const data = { authorUsername: 'PlayerA', profileAnimal: 'Lion', profileUrl: '/profile/PlayerA', title: 'Rookie', vip: true, vipNumber: 17, nameColor: '#ffeeaa', wonLastWeek: true };
     const html = await context.person(data, 'row');
+    const marked = await context.person({ ...data, set: 'bears' }, 'comment');
+    assert.equal(marked.match(/All five bears/g)?.length, 2); // alt and title
+    assert.equal(marked.match(/class="set-mark"/g)?.length, 1);
     assert.match(html, / <span class="prize-number">VIP #17<\/span>/);
     assert.match(await context.person(data, 'comment'), / <span class="prize-number">VIP #17<\/span>/);
     for (const text of ['person-row', 'href="/profile/PlayerA"', '/photo', '#ffeeaa', 'Rookie', 'VIP #17', 'Won last week']) assert.ok(html.includes(text));
-    const anon = await context.person({ ...data, isAnonymous: true });
+    const anon = await context.person({ ...data, isAnonymous: true, set: 'big-cats' });
+    assert.doesNotMatch(anon, /set-mark|All eight big cats/);
     assert.match(anon, /Somebody/);
     assert.doesNotMatch(anon, /PlayerA|Rookie|VIP|href|photo|ffeeaa|Won last week/);
 });

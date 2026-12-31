@@ -36,7 +36,10 @@ async function checkLine(page, game) {
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await link.evaluate(el => {
         const style = getComputedStyle(el);
-        return el.scrollWidth <= el.clientWidth + 1 && el.offsetHeight <= parseFloat(style.lineHeight) + 1 &&
+        // One line of words. The link itself may be taller, so that a finger hits it.
+        const words = document.createRange();
+        words.selectNodeContents(el);
+        return el.scrollWidth <= el.clientWidth + 1 && words.getBoundingClientRect().height <= parseFloat(style.lineHeight) + 1 &&
             parseFloat(style.fontSize) >= 14 && el.offsetWidth <= 320 && document.documentElement.scrollWidth <= innerWidth + 1;
     }));
     assert.match(await link.textContent(), game === 'mystery' ? /You found 2 of 2|First try 2 times/ : /Rarest so far|Your best/);

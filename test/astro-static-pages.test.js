@@ -22,7 +22,7 @@ test('home offers each destination once outside the shared navigation', { skip: 
     assert.ok(menu.indexOf('data-daily-game') >= 0 && menu.indexOf('data-daily-game') < menu.indexOf('class="mm '));
     for (const href of ['/one-ton', '/rare-spawn', '/dont-wake-the-lion', '/animals-i-could-beat-in-a-fight', '/tier-list']) {
         const tile = menu.match(new RegExp(`<a [^>]*href="${href}"[^>]*>([\\s\\S]*?)</a>`))?.[1];
-        assert.match(tile, /<img [^>]*src="\/images\/(animals|lion)\//, href);
+        assert.match(tile, /<img [^>]*src="\/images\/(animals|lion|road)\//, href);
     }
 });
 

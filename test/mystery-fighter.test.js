@@ -173,7 +173,7 @@ test('Google and the rest of the site know the page', { skip: !fs.existsSync(pat
 
 test('the endless ones have their own pages, and Google knows them', { skip: !fs.existsSync(path.join(dist, 'mystery-fighter', 'unlimited.html')) && 'dist/ isn’t built' }, () => {
     const html = (name) => fs.readFileSync(path.join(dist, name), 'utf8');
-    for (const [game, title] of [['mystery-fighter', 'Guess the Animal Unlimited: a Free Game With No Daily Limit'], ['rare-spawn', 'Rare Spawn Unlimited: Free Animal Trivia With No Daily Limit']]) {
+    for (const [game, title] of [['mystery-fighter', 'Guess the Animal Unlimited: a Free Game With No Daily Limit'], ['rare-spawn', 'Never Heard Of It Unlimited (Rare Spawn): No Daily Limit']]) {
         const page = html(`${game}/unlimited.html`);
         assert.ok(page.includes(`<title>${title}</title>`), game);
         assert.ok(page.includes(`<link rel="canonical" href="https://animalbattlestats.com/${game}/unlimited"`) && !/content="noindex/.test(page));

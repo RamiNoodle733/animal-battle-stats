@@ -10,5 +10,6 @@ export const PICTURE = OPEN ? '/images/road/preview.jpg' : '/images/games/rare-s
 // the same road without a word on it, for the tiles that say the name themselves
 export const TILE = '/images/road/tile.webp';
 export const SMALL = '/images/road/tile-small.webp';
+export const STRIP = '/images/road/strip.webp';
 export const ALT = 'A jeep on a dirt road from a farm into the forest';
 export const chatOpen = day => OPEN && day >= 15;

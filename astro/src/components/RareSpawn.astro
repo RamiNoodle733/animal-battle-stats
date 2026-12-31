@@ -9,10 +9,8 @@ import OnRoblox from './OnRoblox.astro';
 import RobloxMark from './RobloxMark.astro';
 import UiIcon from './UiIcon.astro';
 import RareAnimalsLink from './RareAnimalsLink.astro';
-import AnimalImage from './AnimalImage.astro';
 import DailyThree from './DailyThree.astro';
-import { getAnimal } from '../lib/catalog.js';
-import { FACES, LONG } from '../lib/league.mjs';
+import { LONG } from '../lib/league.mjs';
 import { TONGUES_OF_RARE, pathIn } from '../lib/rare-tongues.js';
 import { SECONDS, SIZE } from '../lib/rare.mjs';
 import { atMile } from '../lib/rare-road.mjs';
@@ -39,7 +37,6 @@ const timer = { label: 'No timer', skip: 'Skip', note: 'Free, no sign-up, no dai
 const IN = { ru: 'Играть на русском', tr: 'Türkçe oyna', nl: 'Speel in het Nederlands', sv: 'Spela på svenska', id: 'Main dalam bahasa Indonesia', de: 'Auf Deutsch spielen', es: 'Jugar en español', fr: 'Jouer en français', it: 'Gioca in italiano', pl: 'Zagraj po polsku', pt: 'Jogar em português' };
 const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
 // Who stands beside the players of a league, on the card that offers one.
-const faces = FACES.slice(0, 4).map(getAnimal);
 ---
 {road && <style is:inline set:html={roadStyles}></style>}
 <section class="rs" data-rare data-look={look} data-drive={drive ? JSON.stringify(signs) : undefined} data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={road ? roadName : endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
@@ -224,7 +221,6 @@ const faces = FACES.slice(0, 4).map(getAnimal);
             </form>
         </section>}
         {!drive && <p class="rs-go rs-send"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>{say('Send it to a friend')}</span></button></p>}
-        {english && <p class="rs-go rs-live"><a class="btn btn-lg" href="/rare-spawn/chat#friends" data-live><UiIcon name="users" /><span>Play it live with friends</span></a></p>}
         <div class="rs-pay" data-pay hidden>
             <p data-pay-part="say" role="status" hidden></p>
             <ol class="rs-adds" data-pay-part="sum" data-pay-lines hidden></ol>
@@ -236,13 +232,13 @@ const faces = FACES.slice(0, 4).map(getAnimal);
                 <p><a class="rs-link" href="/login" data-join-login>{say('Log in')}</a></p>
             </div>
         </div>
+        {english && <p class="rs-go rs-live"><a class="btn btn-lg" href="/rare-spawn/chat#friends" data-live><UiIcon name="users" /><span>Play it live with friends</span></a></p>}
         {!endless && <DailyThree game="rare-spawn" tongue={english ? undefined : tongue} />}
         {!drive && <p class="rs-go rs-again"><button class="btn btn-lg" type="button" data-more>{say('{n} more questions', { n: SIZE })}</button></p>}
         {canSwitch && <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />{say(timer.label)}</label>}
         {english && <p><RareAnimalsLink kind="resultLink" /></p>}
         {english && <section class="xl-card" data-league-card hidden>
-            <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
-            <h2>Play this with your friends every day</h2>
+            <h2 class="xl-title">Play this with your friends every day</h2>
             <p>The same seven questions, one table, no sign-up.</p>
             <button class="btn btn-white" type="button" data-league-start>Start a league</button>
         </section>}
@@ -429,6 +425,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
     .rs .xl { margin: 14px 0 0; }
     .rs .xl-card { margin-top: 14px; }
     .rs :is(.xl, .xl-card) h2 { font: 900 1.75rem/1.02 var(--font-display); letter-spacing: .01em; overflow-wrap: anywhere; }
+    .rs .xl-card .xl-title { font-size: 1.25rem; }
     .rs .xl-card p { margin: 0; }
     .rs .rv-row { background: #23262d; }
     .rs .is-me > .rv-row { background: #4a3a12; }

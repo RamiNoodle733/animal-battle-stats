@@ -54,7 +54,7 @@ function linesIn(code) {
 
 test('every line of the game is there in every language, with its gaps and its links', () => {
     const wanted = new Set(['Playing today', 'Your points', 'Language', 'Name an owl']);
-    for (const file of [['scripts', 'rare-spawn.js'], ['scripts', 'day-pay.js'], ['scripts', 'week-place.js'], ['lib', 'week-standing.mjs'], ['components', 'RareSpawn.astro']]) for (const line of linesIn(source(...file))) wanted.add(line);
+    for (const file of [['scripts', 'rare-spawn.js'], ['scripts', 'day-pay.js'], ['scripts', 'week-place.js'], ['scripts', 'waiting-line.js'], ['lib', 'week-standing.mjs'], ['components', 'RareSpawn.astro']]) for (const line of linesIn(source(...file))) wanted.add(line);
     assert.ok(wanted.size > 50, `only ${wanted.size} lines found in the code`);
     const parts = (line) => (line.match(/\{\w+\}|<\/?\w+>/g) || []).sort();
     for (const code of CODES) {

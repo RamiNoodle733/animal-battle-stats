@@ -163,17 +163,23 @@ test('Extreme Diff keeps its duel after play without using up another game’s t
     const done = `for (const day of [${day}, ${day + 1}]) localStorage.setItem('abs-extreme-diff-' + day, JSON.stringify({ picks: Array(7).fill(null), startedAt: null, score: 0 }));
         if (!localStorage.getItem('abs-roblox-turn')) localStorage.setItem('abs-roblox-turn', '4');`;
     const page = await open(t, '/extreme-diff?lang=en', { size: { width: 390, height: 664 }, script: done });
-    for (let visit = 0; visit < (DUEL ? 2 : ROBLOX_GAMES.length); visit++) {
+    if (!DUEL) { // while its own game is closed, no other one stands here
+        await page.locator('[data-extreme][data-phase="over"] [data-again]').waitFor();
+        assert.equal(await page.locator('[data-on-roblox]').count(), 0);
+        assert.equal(await page.evaluate(() => localStorage.getItem('abs-roblox-turn')), '4');
+        return assert.deepEqual(page.wrong, []);
+    }
+    for (let visit = 0; visit < 2; visit++) {
         if (visit) await page.reload();
         const card = page.locator('[data-on-roblox]');
         await card.waitFor();
-        assert.equal(await cardUnder(page, 'Done for today?', visit ? '' : 'extreme'), (DUEL || ROBLOX_GAMES[(4 + visit) % ROBLOX_GAMES.length]).id);
+        assert.equal(await cardUnder(page, 'Done for today?', visit ? '' : 'extreme'), DUEL.id);
         await card.scrollIntoViewIfNeeded();
-        if (DUEL?.film === false) {
+        if (DUEL.film === false) {
             await page.waitForTimeout(1300);
             assert.deepEqual(page.films, []);
         } else await page.waitForFunction(() => document.querySelector('[data-on-roblox] .film.is-running'));
-        if (DUEL) assert.equal(await page.evaluate(() => localStorage.getItem('abs-roblox-turn')), '4');
+        assert.equal(await page.evaluate(() => localStorage.getItem('abs-roblox-turn')), '4');
     }
     await page.goto(`${origin}/extreme-diff?lang=de`);
     await page.waitForFunction(() => document.querySelector('[data-extreme]').lang === 'de');

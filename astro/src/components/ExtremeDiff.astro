@@ -18,7 +18,8 @@ import NextOpponent from './NextOpponent.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { ROUNDS, SECONDS, LABELS, fight } from '../lib/extreme-diff.mjs';
-import { FACES, LONG } from '../lib/league.mjs';
+import { DUEL } from '../lib/five.mjs';
+import { LONG } from '../lib/league.mjs';
 import '../styles/rivals.css';
 import '../styles/league.css';
 import '../styles/world.css';
@@ -32,8 +33,6 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .filter(Boolean)
     .map((animal) => ({ animal, ...fight(model, animal, wolf, 'land') }))
     .map((example) => ({ ...example, left: example.end === 'win' ? example.hp : 0 }));
-// Who stands beside the players of a league, on the card that offers one.
-const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
 ---
 <section class="xd" data-extreme data-phase="intro" data-arena="land" aria-label="Extreme Diff, the daily animal fight game">
     <div class="xd-back" aria-hidden="true"><picture>
@@ -240,14 +239,14 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             <DailyThree game="extreme-diff" />
             <RoundReminder home />
             <section class="xl-card" data-league-card hidden>
-                <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
-                <h3>Play this with your friends every day</h3>
+                <h3 class="xl-title">Play this with your friends every day</h3>
                 <p>The same seven fights, one table, no sign-up.</p>
                 <button class="btn btn-white" type="button" data-league-start>Start a league</button>
             </section>
-            {import.meta.env.PUBLIC_ABS_VIP === 'on' && <button class="xd-link" type="button" data-days>Play a past day</button>}
+            {import.meta.env.PUBLIC_ABS_VIP === 'on' && <button class="xd-link" type="button" data-days hidden>Play a past day</button>}
             <div class="xd-live"><LiveNow look="bar" /></div>
-            <OnRoblox done extreme />
+            {/* A card for our other Roblox games stood here for six days: 206 people saw it and 2 tapped it. */}
+            {DUEL && <OnRoblox done extreme />}
             <section class="xd-rivals" data-rivals aria-labelledby="xd-rivals-title" hidden>
                 <h3 id="xd-rivals-title" data-rivals-title></h3>
                 <p data-rivals-why>Add a friend and see who wins every day.</p>
@@ -255,7 +254,6 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <div data-rivals-more></div>
             </section>
             <textarea class="xd-copy" rows="4" readonly hidden data-copy aria-label="Your score to copy"></textarea>
-            <ul class="xd-comments xd-pinned" data-pinned aria-label="Pinned comment"></ul>
             <ul class="xd-stats" data-stats></ul>
             <a class="xd-link" href="/vs-chat">Watch a streamer? Their chat can play against them</a>
         </div>
@@ -264,6 +262,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             <ol class="wb-list" data-best-rows></ol>
         </section>
         <div class="xd-recap">
+            <ul class="xd-comments xd-pinned" data-pinned aria-label="Pinned comment"></ul>
             <p>Tap one to compare the two animals.</p>
             <ol class="xd-rows" data-rows></ol>
             <button class="xd-link" type="button" data-yesterday>See yesterday’s answers</button>
@@ -683,7 +682,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-rivals > p { margin-top: -2px; color: var(--text-2); }
     .xd-rivals > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; width: 100%; }
     .xd-rivals > div .btn:not(.btn-sm) { width: 100%; text-transform: none; }
-    .xd-pinned { margin: 4px 0; padding: 10px 6px 10px 12px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
+    .xd-pinned { width: 100%; margin: 4px 0; padding: 10px 6px 10px 12px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
     .xd-pinned b::after { content: var(--said, "Pinned"); font-weight: 500; }
     /* One under the other on every screen: side by side they don't fit into a tablet's half, and Russian needs the most room. */
     .xd-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 430px); gap: 8px; }
@@ -829,7 +828,11 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             & .xd-actions { gap: 3px; }
             & [data-again] { min-height: 52px; }
             & [data-share] { min-height: 44px; }
+            & > .xd-mark { display: none; }
         }
+        /* The day's place in one row, as on a phone, so the button for the week's place is in sight. */
+        .xd-over .week-place:not([hidden]) ~ .xd-place:has(~ [data-pay="guest"]) { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; }
+        .xd-over .week-place:not([hidden]) ~ .xd-place:has(a) b { font-size: 1.25rem; }
     }
     @media (max-width:760px) and (max-height:844px) {
         .xd-over:has(.xd-open-review) { padding-top:6px; }

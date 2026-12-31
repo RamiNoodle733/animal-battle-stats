@@ -27,11 +27,10 @@
 .xl-say:empty { display: none; }
 
 /* nobody to play with yet */
-.xl-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; text-align: left; }
-.xl-card > p { font-size: .92rem; line-height: 1.35; text-wrap: balance; color: var(--text-2); }
-.xl-card > span { grid-row: 1 / 3; display: grid; grid-template-columns: repeat(2, 42px); gap: 2px; }
-.xl-card img { width: 42px; height: 36px; object-fit: contain; }
-.xl-card .btn { grid-column: 1 / -1; margin-top: 8px; text-transform: none; }
+.xl-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 10px 12px; text-align: left; }
+.xl-card :is(h2, h3).xl-title { font-size: 1.25rem; }
+.xl-card > p { font-size: .84rem; line-height: 1.35; text-wrap: balance; color: var(--text-2); }
+.xl-card .btn { grid-area: 1 / 2 / 3; padding-inline: 14px; text-transform: none; }
 
 /* on the start screen its table stands where the worked example was */
 .xd.leagued :is([data-example], [data-lobby], [data-friend]) { display: none !important; }

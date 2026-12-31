@@ -300,13 +300,13 @@ test('a guest at midnight gets Play in place of both the door and the open form'
 });
 
 for (const width of [320, 375]) {
-    test(width + ' both offers share one name and five taps claim the weekly place here once', async t => {
+    test(width + ' the offer under the place has a name and five taps claim the place here once', async t => {
         const state = await phone(t, width, offer, { week: true });
         const { page } = state;
         await page.waitForFunction(name => document.querySelector('[data-week-join]')?.textContent === 'Take 19th place\n' + name &&
             document.querySelector('.xd-join [data-join-email]')?.textContent === 'Keep it as ' + name, suggestion);
         assert.equal(state.suggestions, 1);
-        await fits(page, '.week-place .join-other');
+        await fits(page, '.join-free .join-other');
         await fits(page, '[data-week-join]');
         const take = page.locator('[data-week-join]');
         assert.ok(await take.evaluate(button => {

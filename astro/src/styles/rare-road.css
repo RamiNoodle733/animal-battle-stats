@@ -33,6 +33,7 @@ body.game.road-page {
 .road-page .rs-legendary { --kind: var(--gold-2); }
 .road-page .rs .btn { width: min(100%, 336px); min-height: 54px; font-size: 1.44rem; letter-spacing: .04em; touch-action: manipulation; }
 .road-page .rs .btn:not(.btn-gold) { text-shadow: none; }
+.road-page .rs .orx .btn { width: 100%; }
 .rr-stage, .rr-signs, .rr-stage::before {
     position: absolute; inset: 0; overflow: hidden; pointer-events: none;
 }

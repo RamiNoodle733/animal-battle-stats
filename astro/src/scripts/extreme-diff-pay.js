@@ -13,6 +13,7 @@ import { authApi, escapeHtml as esc, loadAnimalIndex, paintStreak, showReward, t
 import { pendingKeys, prepareRecord, syncRecord } from './extreme-record.js';
 import { sfx } from './sfx.js';
 import { offerJoin, signIns } from './join.js';
+import { waitingLine } from './waiting-line.js';
 
 const linked = (line, href) => line.replace('<a>', `<a class="link" href="${esc(href)}">`);
 export const bonusFor = streak => Math.min(STREAK.days, Math.max(0, streak - 1)) * STREAK.coins;
@@ -36,7 +37,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         brief.querySelector('b').textContent = '+' + day.coins + ' BP';
         brief.querySelector('span').textContent = '+' + day.xp + ' XP';
     }
-    const week = makeWeek(root, (user) => arrive(user));
+    const week = makeWeek(root, (user) => arrive(user), join);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false; // the score screen is up
     let extra = null; // after an extra round { round, counts, few }. After the day's seven null
@@ -77,7 +78,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         root.querySelector('[data-ground-win]')?.remove();
         panel.dataset.pay = state;
         panel.hidden = false;
-        for (const node of panel.querySelectorAll('[data-pay-part]')) node.hidden = true;
+        for (const node of [join, ...panel.querySelectorAll('[data-pay-part]')]) node.hidden = true; // the offer may stand under the place in the week
     }
     function numbers(lines, xp, coins) {
         part('sum');
@@ -280,7 +281,10 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
             : friendName() ? say('Make a free account to keep it and take on {name} every day.', { name: friendName() }) : say('Make a free account to keep it and start your streak.'))
             // An account with a save of its own only takes the last two days (lib/extreme-pay.mjs).
             + (own.length < kept.length || paid.some(({ day }) => day < today - 1) ? ` ${say('An account you already have takes today’s and yesterday’s scores.')}` : '');
+        const waiting = waitingLine(total('coins'), total('xp'));
+        week.waits(waiting);
         drawJoin();
+        join.toggleAttribute('data-streak', !extra && streak > 1); // a reason worth a line under the place too
         offerJoin(join, back());
         const { xp } = guestLevel();
         const after = progress(xp);
@@ -291,7 +295,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
             daily: daily.coins, before: progress(Math.max(0, xp - daily.xp)), after
         });
         document.dispatchEvent(new CustomEvent('abs:waiting')); // the level in the header goes up with it
-        tell(say('{bp} BattlePoints and {xp} XP are waiting for you.', { bp: count(total('coins')), xp: count(total('xp')) }));
+        tell(waiting);
     }
 
     /* ---------------------------------------------------------------- the page */
@@ -380,9 +384,9 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         extra(played, round) {
             ending = round;
             open = true;
-            week.wait(ending);
             const waiting = keptRounds().wait.length;
             keepRound(played, played.pays !== false && more() > 0);
+            week.wait(ending);
             extra = { round: played.round, counts: keptRounds().wait.length > waiting, few: played.picks.filter(Boolean).length < FEWEST };
             hide();
             draw();
@@ -392,7 +396,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
                 target.append(join);
                 join.hidden = false;
                 offerJoin(join, target.closest('.xd-guess') ? encodeURIComponent(location.pathname + location.search + '#guess') : back());
-            } else if (!target && !panel.contains(join)) {
+            } else if (!target && join.closest('.xd-guess')) {
                 $('[data-pay-status]').before(join);
                 join.hidden = panel.dataset.pay !== 'guest';
             }

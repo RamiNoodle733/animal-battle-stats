@@ -928,7 +928,7 @@ async function calendar(day = null) {
     }
 }
 if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
-    $('[data-days]').hidden = today < 1;
+    visitor.then(user => { $('[data-days]').hidden = today < 1 || !user?.vip; }); // whoever has it finds it here
     $('[data-days]').addEventListener('click', () => calendar());
 }
 $('[data-again]').addEventListener('click', () => { if (offerToday()) { sfx.go(); start(); } else extra(); });

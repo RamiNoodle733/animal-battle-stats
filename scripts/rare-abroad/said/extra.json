@@ -3,43 +3,50 @@
   "Wikipedia has no page about it": "Hat auf der deutschen Wikipedia keine Seite",
   "Playing today": "Heute gespielt",
   "Your points": "Deine Punkte",
-  "No connection. Refresh the page.": "Keine Verbindung. Lade die Seite neu."
+  "No connection. Refresh the page.": "Keine Verbindung. Lade die Seite neu.",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints und {xp} XP warten auf dich."
  },
  "es": {
   "Wikipedia has no page about it": "No tiene página en la Wikipedia en español",
   "Playing today": "Jugar hoy",
   "Your points": "Tus puntos",
-  "No connection. Refresh the page.": "Sin conexión. Recarga la página."
+  "No connection. Refresh the page.": "Sin conexión. Recarga la página.",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints y {xp} XP te esperan."
  },
  "fr": {
   "Wikipedia has no page about it": "N’a pas de page sur Wikipédia en français",
   "Playing today": "Partie du jour",
   "Your points": "Tes points",
-  "No connection. Refresh the page.": "Pas de connexion. Recharge la page."
+  "No connection. Refresh the page.": "Pas de connexion. Recharge la page.",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints et {xp} XP t'attendent."
  },
  "it": {
   "Wikipedia has no page about it": "Non ha una pagina sulla Wikipedia in italiano",
   "Playing today": "Partita di oggi",
   "Your points": "I tuoi punti",
-  "No connection. Refresh the page.": "Nessuna connessione. Ricarica la pagina."
+  "No connection. Refresh the page.": "Nessuna connessione. Ricarica la pagina.",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints e {xp} XP ti aspettano."
  },
  "pl": {
   "Wikipedia has no page about it": "Nie ma strony na polskiej Wikipedii",
   "Playing today": "Dzisiejsza gra",
   "Your points": "Twoje punkty",
-  "No connection. Refresh the page.": "Brak połączenia. Odśwież stronę."
+  "No connection. Refresh the page.": "Brak połączenia. Odśwież stronę.",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "Czeka na ciebie {bp} BattlePoints i {xp} XP."
  },
  "pt": {
   "Wikipedia has no page about it": "Não tem página na Wikipédia em português",
   "Playing today": "Jogar hoje",
   "Your points": "Seus pontos",
-  "No connection. Refresh the page.": "Sem conexão. Recarregue a página."
+  "No connection. Refresh the page.": "Sem conexão. Recarregue a página.",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints e {xp} XP esperam por você."
  },
  "ru": {
   "Wikipedia has no page about it": "В русской Википедии нет такой статьи",
   "Playing today": "Сегодня играют",
   "Your points": "Твои очки",
-  "No connection. Refresh the page.": "Нет связи. Обнови страницу."
+  "No connection. Refresh the page.": "Нет связи. Обнови страницу.",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints и {xp} XP ждут тебя."
  },
  "tr": {
   "Wikipedia has no page about it": "Türkçe Vikipedi'de sayfası yok",
@@ -73,7 +80,8 @@
   "Play Extreme Diff": "Extreme Diff oyna",
   "+{n} XP and more": "+{n} XP ve fazlası",
   "Play Rare Spawn": "Rare Spawn oyna",
-  "Play Mystery Fighter": "Mystery Fighter oyna"
+  "Play Mystery Fighter": "Mystery Fighter oyna",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints ve {xp} XP seni bekliyor."
  },
  "nl": {
   "Wikipedia has no page about it": "Geen pagina op de Nederlandstalige Wikipedia",
@@ -107,7 +115,8 @@
   "Play Extreme Diff": "Speel Extreme Diff",
   "+{n} XP and more": "+{n} XP en meer",
   "Play Rare Spawn": "Speel Rare Spawn",
-  "Play Mystery Fighter": "Speel Mystery Fighter"
+  "Play Mystery Fighter": "Speel Mystery Fighter",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints en {xp} XP wachten op je."
  },
  "sv": {
   "Wikipedia has no page about it": "Ingen sida på svenska Wikipedia",
@@ -141,7 +150,8 @@
   "Play Extreme Diff": "Spela Extreme Diff",
   "+{n} XP and more": "+{n} XP eller mer",
   "Play Rare Spawn": "Spela Rare Spawn",
-  "Play Mystery Fighter": "Spela Mystery Fighter"
+  "Play Mystery Fighter": "Spela Mystery Fighter",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints och {xp} XP väntar på dig."
  },
  "id": {
   "Wikipedia has no page about it": "Belum ada halaman di Wikipedia bahasa Indonesia",
@@ -175,6 +185,7 @@
   "Play Extreme Diff": "Main Extreme Diff",
   "+{n} XP and more": "+{n} XP atau lebih",
   "Play Rare Spawn": "Main Rare Spawn",
-  "Play Mystery Fighter": "Main Mystery Fighter"
+  "Play Mystery Fighter": "Main Mystery Fighter",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePoints dan {xp} XP menunggumu."
  }
 }

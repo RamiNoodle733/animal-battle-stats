@@ -172,9 +172,6 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
         root.classList.toggle('tabled', Boolean(table));
         const card = $('[data-league-card]');
         card.hidden = Boolean(table) || !counted || asking;
-        if (game === EXTREME && !card.hidden && !card.querySelector('a')) {
-            card.insertAdjacentHTML('beforeend', '<a class="xd-link" href="/make-a-round" style="grid-column:1/-1;justify-content:center;min-height:44px">Or make your own round</a>');
-        }
         if (!table) return;
         // Somebody who came by the link sees where they'd stand, and their row waits for a name.
         const joining = Boolean(invite);

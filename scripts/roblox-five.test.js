@@ -94,7 +94,8 @@ test('the green button at the top and the home page’s tile lead there', async 
     const home = await open(t, '/', { motion: 'reduce' });
     for (const width of [320, 390]) {
         await home.setViewportSize({ width, height: 844 });
-        await home.evaluate(() => document.fonts.ready);
+        // With less motion switched on, a new size takes one frame to arrive.
+        await home.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
         for (const game of ['rare-spawn', 'one-ton']) {
             const size = await home.locator(`.mm[href="/${game}"] small`).evaluate(line => ({
                 lineHeight: line.offsetHeight, fontSize: parseFloat(getComputedStyle(line).fontSize),

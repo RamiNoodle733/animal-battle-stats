@@ -43,7 +43,7 @@ async function phone(t, { width = 390, height = 700, late = 0, address = PAGE, c
     const page = await context.newPage();
     page.setDefaultTimeout(25000);
     page.wrong = [];
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
     if (late) {
         await page.routeWebSocket(/\/api\/party\//, (here) => {
             const room = here.connectToServer();

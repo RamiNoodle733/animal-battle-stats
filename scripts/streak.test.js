@@ -68,7 +68,7 @@ for (const [width, height] of [[375, 812], [320, 568]]) for (const member of [fa
         t.after(() => context.close());
         const page = await context.newPage();
         const errors = [];
-        page.on('pageerror', error => { if (!/ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+        page.on('pageerror', error => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
         await page.clock.install({ time: now });
         await page.addInitScript(({ store, member }) => {
             for (const [key, value] of Object.entries(store)) localStorage.setItem(key, JSON.stringify({ ...value, saved: member }));

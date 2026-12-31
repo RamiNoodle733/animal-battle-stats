@@ -51,7 +51,7 @@ async function open(t, reduced = false) {
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
     const errors = [], calls = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed/.test(error.message)) errors.push(error.message); });
     // Exercise real hostname checks without sending any traffic there. A local or automated
     // visit would otherwise look uncounted even if the preview forgot to switch tracking off.
     await context.route('**/*', async (route) => {

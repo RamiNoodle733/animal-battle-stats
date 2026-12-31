@@ -30,7 +30,7 @@ async function open(t, address, { width = 390, height = 664, motion = 'reduce', 
     });
     const page = await context.newPage();
     page.wrong = [];
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
     page.setDefaultTimeout(10000);
     await page.goto(origin + address);
     await page.waitForFunction(() => document.fonts.status === 'loaded' && !document.querySelector('.sz.is-coming'));

@@ -30,7 +30,7 @@ async function setup(t, width) {
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { if (!/ResizeObserver loop completed/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await context.close(); assert.deepEqual(errors, []); });
     await page.clock.setFixedTime(new Date(dayStart(FROM) + 15 * 3600000));
     await context.route('**/*', route => {

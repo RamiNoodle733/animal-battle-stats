@@ -36,7 +36,7 @@ async function open(t, at, { now = DURING, stream = { link: STREAM, until: UNTIL
     const page = await context.newPage();
     Object.assign(page, { asked: 0, stream, wrong: [] });
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();

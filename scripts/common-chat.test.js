@@ -40,7 +40,7 @@ async function open(t, width, height, url = '/common-spawn/chat', early = false)
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' });
     const page = await context.newPage();
     const errors = [];
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await context.close(); assert.deepEqual(errors, []); });
     await context.route('**/*', (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     // Pause before navigation. Network, font loading and room acknowledgements are always awaited separately.

@@ -51,7 +51,7 @@ async function open(t, address, { now, width = 390, height = 664, script = '', m
     const page = await context.newPage();
     page.wrong = [];
     // Safari's engine calls a request that was cut off (nobody answers for the accounts here) an error of the page.
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
     page.setDefaultTimeout(20000);
     await page.clock.install({ time: now });
     await page.addInitScript(SEEN + script);

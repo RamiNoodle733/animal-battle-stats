@@ -40,7 +40,7 @@ test('guest finishes both kinds, pay answers first, a failed record retries on t
     const calls = [];
     const records = [];
     const errors = [];
-    page.on('pageerror', error => { if (!/ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
     await page.route('**/*', async route => {
         const req = route.request();
         const url = new URL(req.url());

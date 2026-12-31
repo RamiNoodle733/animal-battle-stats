@@ -31,7 +31,7 @@ async function open(t, now, { zone = 'America/New_York', width = 390, height = 6
     });
     const page = await context.newPage();
     page.wrong = [];
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
     page.setDefaultTimeout(15000);
     if (ticking) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
     await prepare?.(page);

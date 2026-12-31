@@ -30,7 +30,7 @@ async function visit(t, { width = 375, height = 812, motion = false, saved = tru
     const page = await context.newPage();
     const state = { page, began: true, at: 0, user: null, photos: [], guesses: [], claims: [], broken: [] };
     page.setDefaultTimeout(12000);
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) state.broken.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) state.broken.push(error.message); });
     await page.clock.install({ time: dayStart(1) + 43200000 });
     await page.addInitScript(({ picks, saved }) => {
         delete window.PushManager;

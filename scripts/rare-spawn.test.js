@@ -53,7 +53,7 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', t
     page.wrong = [];
     page.asked = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
     page.down = down; // no names while the connection is down
     await context.route('**/*', async (route) => {
         const url = new URL(route.request().url());

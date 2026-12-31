@@ -14,6 +14,7 @@ import { PREVIEW_FILE, matchupPreview } from '../../lib/card.js';
 import { fight as clash } from '../../lib/extreme-diff.mjs';
 import { ABROAD, FIGHTS, LENGTHS, known, pathOf, sentence, strengths } from '../../lib/fights-abroad.mjs';
 import { stamped } from '../../lib/games.js';
+import { fightOnGoogle } from '../../lib/google.mjs';
 import { LIKE, playFor, roomFor } from '../../lib/like-krillion.mjs';
 import { findPair, pairSlug } from '../../lib/matchups.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
@@ -98,7 +99,7 @@ const jsonLd = [
     }
 ];
 ---
-<Base title={title} description={description} path={here} lang={code} image={image} imageAlt={imageAlt} jsonLd={jsonLd} active="compare" biome="arena">
+<Base title={title} description={description} path={here} lang={code} image={image} imageAlt={imageAlt} jsonLd={jsonLd} active="compare" biome="arena" google={!fight || fightOnGoogle(here)}>
     <Fragment slot="head">
         {Object.keys(ABROAD).map((other) => <link rel="alternate" hreflang={other} href={absoluteUrl(pathOf(other, fight?.slugs))} />)}
     </Fragment>

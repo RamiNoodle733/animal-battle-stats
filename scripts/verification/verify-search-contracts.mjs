@@ -25,8 +25,8 @@ const sitemapResponse = await request('/sitemap.xml', { headers: { 'User-Agent':
 assert(sitemapResponse.status === 200, 'OAI-SearchBot could not fetch sitemap', { status: sitemapResponse.status });
 const sitemapText = await sitemapResponse.text();
 const urls = [...sitemapText.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1]);
-// Every animal and matchup page is listed: well over a thousand URLs, each once.
-assert(urls.length >= 1000 && new Set(urls).size === urls.length, 'sitemap URL count or uniqueness changed', { count: urls.length });
+// Every animal and every fight page Google keeps is listed, each once. The pages it leaves out are in sitemap-lists.xml.
+assert(urls.length >= 700 && new Set(urls).size === urls.length, 'sitemap URL count or uniqueness changed', { count: urls.length });
 urls.forEach((value) => {
     const url = new URL(value);
     assert(url.origin === SITE_ORIGIN && !url.search && !url.hash, 'sitemap contains a non-canonical URL', { value });

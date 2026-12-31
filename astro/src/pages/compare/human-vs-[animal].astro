@@ -7,6 +7,7 @@ import VsScreen from '../../components/VsScreen.astro';
 import { verdict } from '../../lib/matchups.js';
 import { fmtWeight } from '../../lib/catalog.js';
 import { HUMAN_FIGHTER, HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humanPercent, menToWin, animalsToWin } from '../../lib/human.js';
+import { fightOnGoogle } from '../../lib/google.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { matchupPreview } from '../../lib/card.js';
 import { fitTitle, fitDescription } from '../../lib/seo.js';
@@ -74,7 +75,7 @@ const jsonLd = [
     }
 ];
 ---
-<Base title={title} description={description} path={path} image={matchupPreview(`vs/${humanPairSlug(animal)}`, human, animal)} imageAlt={`Human vs ${aName} battle cards: who would win?`} jsonLd={jsonLd} active="compare" biome={animal.biome}>
+<Base title={title} description={description} path={path} image={matchupPreview(`vs/${humanPairSlug(animal)}`, human, animal)} imageAlt={`Human vs ${aName} battle cards: who would win?`} jsonLd={jsonLd} active="compare" biome={animal.biome} google={fightOnGoogle(path)}>
     <VsScreen a={human} b={animal} extraFaq={extraFaq} cardImage={{ src: matchupPreview(`vs/${humanPairSlug(animal)}`, human, animal), alt: `Human vs ${aName} battle cards: who would win?` }} />
 </Base>
 <script>

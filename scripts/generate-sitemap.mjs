@@ -16,6 +16,7 @@ const cardDates = new Map(games.filter(game => game.pages === true).flatMap(game
 
 const profiles = JSON.parse(fs.readFileSync(path.join(root, 'data', 'animal-profiles.json'), 'utf8')).animals;
 const pageUpdates = JSON.parse(fs.readFileSync(path.join(root, 'data', 'page-updates.json'), 'utf8'));
+const fights = JSON.parse(fs.readFileSync(path.join(root, 'data', 'fights-on-google.json'), 'utf8'));
 // ABS Originals episodes get video entries (Google video search).
 const showFile = path.join(root, 'data', 'show-episodes.json');
 const showEpisodes = fs.existsSync(showFile) ? JSON.parse(fs.readFileSync(showFile, 'utf8')).episodes : [];
@@ -89,7 +90,10 @@ for (const file of htmlFiles(dist)) {
         published: episode.uploadDate
     } : null;
     if (episode) images.push({ loc: `${SITE}/images/shows/${episode.id}.webp` });
-    (/<meta name="googlebot" content="noindex/i.test(html) ? leftOut : entries).push({ loc: canonical, lastmod: lastmodFor(pathname), images, video });
+    const left = /<meta name="googlebot" content="noindex/i.test(html);
+    // A list has the day it changed in page-updates.json, a fight page changed on the day the fights left.
+    const lastmod = [lastmodFor(pathname), left && !pageUpdates[pathname] && fights.left].filter(Boolean).sort().at(-1);
+    (left ? leftOut : entries).push({ loc: canonical, lastmod, images, video });
 }
 
 function write(name, list) {

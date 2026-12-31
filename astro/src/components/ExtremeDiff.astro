@@ -217,7 +217,6 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                     <div class="xl-foot" data-league-foot></div>
                 </form>
             </section>
-            <RoundReminder home />
             <div class="xd-pay" data-pay tabindex="-1" hidden>
                 <p class="xd-say" data-pay-part="say" hidden></p>
                 <div class="xd-sum" data-pay-part="sum" hidden>
@@ -239,6 +238,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <p class="visually-hidden" role="status" data-pay-status></p>
             </div>
             <DailyThree game="extreme-diff" />
+            <RoundReminder home />
             <section class="xl-card" data-league-card hidden>
                 <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
                 <h3>Play this with your friends every day</h3>

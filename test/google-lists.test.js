@@ -1,6 +1,7 @@
 'use strict';
 
-// Google leaves out the animal lists and the letter pages exactly as astro/src/lib/google.mjs says, and never any other page.
+// Google leaves out the animal lists, the letter pages and the fight pages nobody opened from there, exactly as
+// astro/src/lib/google.mjs says, and never any other page.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -23,6 +24,29 @@ const lists = () => new Set(JSON.parse(execFileSync(process.execPath, ['--no-war
         ...abroad.TONGUES_OF_LETTERS.flatMap(tongue => [abroad.allPath(tongue), ...abroad.lettersOf(tongue).map(letter => abroad.pathOf(tongue, letter))])
     ]));`], { cwd: root, encoding: 'utf8' })));
 
+const fights = () => JSON.parse(execFileSync(process.execPath, ['--no-warnings', '--import', './scripts/json-hook.mjs', '--input-type=module', '-e', `
+    const { PAIRS } = await import('./astro/src/lib/matchups.js');
+    const { HUMAN_OPPONENTS, humanPairSlug } = await import('./astro/src/lib/human.js');
+    const { ABROAD, FIGHTS, pathOf } = await import('./astro/src/lib/fights-abroad.mjs');
+    console.log(JSON.stringify([
+        ...[...PAIRS.map(pair => pair.slug), ...HUMAN_OPPONENTS.map(animal => humanPairSlug(animal))].map(slug => '/compare/' + slug),
+        ...Object.keys(ABROAD).flatMap(tongue => FIGHTS.map(slugs => pathOf(tongue, slugs)))
+    ]));`], { cwd: root, encoding: 'utf8' }));
+
+test('one switch covers the fight pages of every language, and only pages that exist stay', async () => {
+    for (const file of ['compare/[matchup].astro', 'compare/human-vs-[animal].astro', '[tongue]/[...fight].astro']) {
+        assert.match(fs.readFileSync(path.join(root, 'astro/src/pages', file), 'utf8'), /google=\{(?:!fight \|\| )?fightOnGoogle\((?:path|here)\)\}/, file);
+    }
+    const { fightOnGoogle } = await import('../astro/src/lib/google.mjs');
+    const { kept } = require('../data/fights-on-google.json');
+    const all = new Set(fights());
+    assert.ok(all.size > 1800);
+    assert.deepEqual(kept.filter(one => !all.has(one)), []);
+    assert.deepEqual([...new Set(kept)].sort(), kept);
+    for (const one of ['/compare/polar-bear-vs-siberian-tiger', '/compare/human-vs-gorilla', '/es/leon-vs-tigre']) assert.ok(all.has(one), one);
+    assert.equal(fightOnGoogle('/compare/polar-bear-vs-siberian-tiger'), true);
+});
+
 test('one switch covers the lists and the letter pages of every language', () => {
     for (const file of ['pages/[list].astro', 'pages/animals-that-start-with-[letter].astro', 'components/LettersAbroad.astro']) {
         assert.match(fs.readFileSync(path.join(root, 'astro/src', file), 'utf8'), /google=\{LISTS_ON_GOOGLE\}/, file);
@@ -37,13 +61,14 @@ const left = pathname => fs.readFileSync([pathname === '/' ? 'index.html' : path
     .map(name => path.join(dist, name)).find(name => fs.existsSync(name)), 'utf8').includes(TAG);
 
 test('Google leaves out these pages and nothing else, and they have a sitemap of their own', { skip: !built && 'dist/ not built' }, async () => {
-    const { LISTS_ON_GOOGLE } = await import('../astro/src/lib/google.mjs');
-    const all = lists();
+    const { LISTS_ON_GOOGLE, fightOnGoogle } = await import('../astro/src/lib/google.mjs');
+    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one))]);
     const main = locs('sitemap.xml');
     assert.deepEqual(main.filter(left), [], 'the main sitemap only names pages for Google');
-    assert.equal(fs.existsSync(path.join(dist, 'sitemap-lists.xml')), !LISTS_ON_GOOGLE);
-    assert.equal(fs.readFileSync(path.join(dist, 'robots.txt'), 'utf8').includes('/sitemap-lists.xml'), !LISTS_ON_GOOGLE);
-    if (LISTS_ON_GOOGLE) return assert.deepEqual([...all].filter(one => !main.includes(one)), []);
+    assert.equal(fs.existsSync(path.join(dist, 'sitemap-lists.xml')), all.size > 0);
+    assert.equal(fs.readFileSync(path.join(dist, 'robots.txt'), 'utf8').includes('/sitemap-lists.xml'), all.size > 0);
+    assert.deepEqual([...lists(), ...fights()].filter(one => !all.has(one) && !main.includes(one)), [], 'what stays is in the main sitemap');
+    if (!all.size) return;
     const own = locs('sitemap-lists.xml');
     assert.deepEqual([...own].sort(), [...all].sort());
     assert.deepEqual(own.filter(one => !left(one)), []);

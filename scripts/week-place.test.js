@@ -203,7 +203,7 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
     });
 }
 
-for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder between the table and coins at ${width} x ${height}`, async t => {
+for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder below the coins at ${width} x ${height}`, async t => {
     const world = { day, players: 10, finished: 11, top: [], mine: { place: 2, guest: true, score: game.score, below: 9 } };
     const { page, go, errors } = await visit(t, { width, height, world });
     // Hold back the control until after the rest of the score has settled.
@@ -219,7 +219,7 @@ for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder bet
     await go();
     await page.locator(ready).waitFor();
     await page.locator('[data-place] a').waitFor();
-    await page.locator('.xd-result > [data-remind] + [data-pay="guest"]').waitFor();
+    await page.locator('.xd-result > [data-pay="guest"] ~ [data-remind]').waitFor();
     const before = await geometry(page);
     await page.locator('#pending-reminder').evaluate(style => style.remove());
     const button = page.locator('.xd-result > [data-remind] > .btn:visible');
@@ -228,14 +228,14 @@ for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder bet
     const box = await button.evaluate(node => {
         const rect = node.getBoundingClientRect();
         const line = node.parentElement.querySelector('[data-countdown]').getBoundingClientRect();
-        return { top: rect.top, bottom: rect.bottom, line: line.toJSON(), gold: node.classList.contains('btn-gold'),
+        const coins = document.querySelector('.xd-result > [data-pay]').getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, coins: coins.bottom, line: line.toJSON(), gold: node.classList.contains('btn-gold'),
             fits: rect.left >= 0 && rect.right <= innerWidth && node.scrollWidth <= node.clientWidth && document.documentElement.scrollWidth <= innerWidth };
     });
-    assert.ok(before.bottom <= box.line.top && box.line.height > 0 && box.line.bottom <= box.top && box.bottom <= before.pay);
+    assert.ok(before.bottom <= before.pay && box.coins <= box.line.top && box.line.height > 0 && box.line.bottom <= box.top);
     assert.ok(box.bottom - box.top >= 48);
     assert.ok(box.fits && !box.gold);
     assert.equal(await page.evaluate(() => scrollY), 0);
-    if (width === 390) assert.ok(box.top < 780, `reminder starts at ${box.top}px`);
     await button.evaluate(node => window.scrollBy(0, node.getBoundingClientRect().top - innerHeight + 16));
     await page.waitForFunction(() => document.querySelector('[data-remind] .btn:not([hidden])').getBoundingClientRect().top < innerHeight);
     assert.deepEqual(await page.evaluate(() => window.reminders), []);
@@ -250,7 +250,7 @@ for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder bet
     await refresh(true);
     await page.waitForFunction(() => document.querySelector('[data-limit]:not([hidden]) [data-remind] .btn:not([hidden])'));
     await refresh(false);
-    await page.waitForFunction(() => document.querySelector('[data-limit]').hidden && document.querySelector('.xd-result > [data-remind] + .xd-pay'));
+    await page.waitForFunction(() => document.querySelector('[data-limit]').hidden && document.querySelector('.xd-result > .xd-pay ~ [data-remind] + [data-league-card]'));
     await button.waitFor();
     assert.deepEqual(await page.evaluate(() => window.reminders), ['remind_seen']);
     if (width === 320) {

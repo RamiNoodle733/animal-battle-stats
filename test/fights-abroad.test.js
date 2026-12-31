@@ -168,8 +168,12 @@ test('the pages know each other, fit into a search result, and their buttons kee
 
 test('people can find the pages', { skip }, async () => {
     const { ABROAD, FIGHTS, pathOf } = await words;
+    const { fightOnGoogle } = await import('../astro/src/lib/google.mjs');
     for (const code of Object.keys(ABROAD)) {
-        for (const fight of [undefined, ...FIGHTS]) assert.ok(read('sitemap.xml').includes(`https://animalbattlestats.com${pathOf(code, fight)}<`), pathOf(code, fight));
+        for (const fight of [undefined, ...FIGHTS]) {
+            const at = pathOf(code, fight);
+            assert.ok(read(!fight || fightOnGoogle(at) ? 'sitemap.xml' : 'sitemap-lists.xml').includes(`https://animalbattlestats.com${at}<`), at);
+        }
         assert.ok(read('llms.txt').includes(`https://animalbattlestats.com${pathOf(code)})`), code);
     }
 });

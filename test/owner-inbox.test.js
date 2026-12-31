@@ -45,12 +45,14 @@ test('private messages reject guests, staff, revoked sessions and off-site sends
     await call(request('owner-inbox'), 405);
 });
 
-test('an owner message is bounded plain text with a retry ID', async () => {
+test('the inbox is closed: an owner message is checked and then turned away', async () => {
     const user = { _id: ownerId, role: 'admin' };
     for (const text of [null, 5, '\0', '  ', {}, ['hello'], 'a'.repeat(2001)]) {
         await assert.rejects(ownerInbox(user, { id: crypto.randomUUID(), text }), { status: 400 });
     }
     await assert.rejects(ownerInbox(user, { id: 'invalid', text: 'hello' }), { status: 400 });
+    // Nothing new is taken in. What was written before stays readable for its owner.
+    await assert.rejects(ownerInbox(user, { id: crypto.randomUUID(), text: 'hello' }), { status: 410 });
 });
 
 test('only the paired receiver can authenticate a fresh, unchanged request', () => {

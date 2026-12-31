@@ -727,6 +727,10 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
 }
 .btn .rbx-mark { flex: none; width: 18px; height: 18px; }
 .btn-lg .rbx-mark { width: 22px; height: 22px; }
+/* Other languages need more letters: on a narrow phone their big button may take two lines. */
+@media (max-width: 480px) {
+    :root:not(:lang(en)) .btn-lg { max-width: 100%; padding: 5px 16px; line-height: 1.1; white-space: normal; text-wrap: balance; text-align: center; }
+}
 .btn[aria-disabled="true"] { opacity: 0.55; filter: none; transform: none; cursor: default; pointer-events: none; }
 .btn:disabled { filter: grayscale(0.7) brightness(0.7); transform: none; cursor: default; pointer-events: none; }
 

@@ -25,25 +25,11 @@ import { SITE } from '../lib/site.js';
                     <p class="eyebrow"><Icon name="shield" size={18} />Animal Battle Stats</p>
                     <h1 class="screen-title" style="font-size:clamp(1.8rem,3vw,2.6rem)">Player directory</h1>
                 </div>
-                <button type="button" class="btn btn-gold btn-sm" data-codex-toggle aria-controls="codex" aria-expanded="false" hidden>Message Codex</button>
                 <nav class="seg" aria-label="Activity" data-activity-links hidden>
                     <a href="/community#live">Live now</a><a href="/community#events">Recent events</a>
                 </nav>
                 <p class="adm-you" data-you></p>
             </header>
-
-            <section id="codex" class="panel" aria-label="Private messages with Codex" hidden>
-                <div class="panel-body">
-                    <label for="codex-note">Private message to Codex</label>
-                    <textarea id="codex-note" class="field" rows="3" maxlength="2000" autocomplete="off" spellcheck="false" placeholder="What do you need?"></textarea>
-                    <div class="adm-send">
-                        <button type="button" class="btn btn-gold btn-sm" data-codex-send disabled>Send</button>
-                        <span role="status" data-codex-status></span>
-                    </div>
-                    <small data-codex-checked></small>
-                    <div data-codex-thread tabindex="0" role="region" aria-label="Messages and replies" hidden></div>
-                </div>
-            </section>
 
             <div class="adm-stats" data-summary>
                 <div class="panel"><span>Players</span><b data-stat="players">–</b></div>
@@ -126,17 +112,6 @@ import { SITE } from '../lib/site.js';
     .adm-app[hidden] { display: none; }
     .adm-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; }
     .adm-you { margin: 0; color: var(--text-2); font-weight: 700; }
-    #codex { scroll-margin-top: 86px; }
-    #codex .panel-body { width: 100%; max-width: 760px; margin-inline: auto; }
-    #codex label { font-weight: 800; }
-    #codex-note { display: block; width: 100%; margin: 8px 0; padding: 10px; font-size: 16px; line-height: 1.4; resize: vertical; }
-    .adm-send { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: .9rem; }
-    .adm-send .btn, [data-codex-toggle] { min-height: 44px; }
-    #codex :global(small) { color: var(--text-2); }
-    [data-codex-thread] { max-height: 40vh; overflow: auto; margin-top: 10px; }
-    [data-codex-thread] :global(article) { border-top: 1px solid var(--line); padding: 10px 0 2px; }
-    [data-codex-thread] :global(p) { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 10px; line-height: 1.45; }
-    [data-codex-thread] :global(b) { color: var(--gold); }
     .adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .adm-stats .panel { padding: 12px 14px; }
     .adm-stats span { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }

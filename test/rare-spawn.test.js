@@ -10,17 +10,17 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(root, 'data', 'rare'
 const starts = fs.readdirSync(path.join(root, 'data', 'rare', 'names')).map((file) => file.replace('.json', ''));
 const names = (start) => (starts.includes(start) ? read(`names/${start}`) : { animals: [], names: [] });
 const answers = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rare-answers.json'), 'utf8'));
-const game = import('../astro/src/lib/rare.mjs');
+const game = import('../astro/src/lib/rare-daily.mjs');
 const days = import('../astro/src/lib/rare-day.mjs');
 const plan = require('../data/rare-days.json');
 const books = new Map();
-async function bookFor(typed) {
+async function bookFor(typed, id) {
     const { bookOf, filesFor } = await game;
-    const files = filesFor(typed);
-    if (!books.has(files.join())) books.set(files.join(), bookOf(...files.map(names)));
+    const files = filesFor(typed, id);
+    if (!books.has(files.join())) books.set(files.join(), bookOf(...files.map(start => start.startsWith('@') ? read('traits/' + start.slice(1)) : names(start))));
     return books.get(files.join());
 }
-const ask = async (id, typed) => (await game).judge(id, typed, await bookFor(typed));
+const ask = async (id, typed) => (await game).judge(id, typed, await bookFor(typed, id));
 
 test('it takes the right answers people type', async () => {
     const refused = [];

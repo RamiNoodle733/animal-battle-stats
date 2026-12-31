@@ -131,7 +131,7 @@ for (const code of codes) {
     for (const a of all) { a.name = nice(a.names[0]); a.entry = [a.name, a.looks, a.p || 0, a.g, ...(a.latin ? [1] : [])]; for (const n of a.names) add(n, a, a.entry); }
     const byHand = new Set(as.map(([word]) => keyOf(word))); // fix.as says which animal a word means: nothing found by itself comes in between
     const mine = new Set([...[...seen.keys()].map((id) => id.split('|')[0]), ...byHand]);
-    for (const a of all) for (const other of leads[a.q] || []) { const n = other.replace(/\s*\([^)]*\)/g, '').trim(), k = keyOf(n); if (!k || k.length < 3 || mine.has(k) || n.length > 40 || /[0-9:\/,;"]/.test(n) || n.split(/\s+/).length > 4 || THING[code].test(n) || never.has(flat(n))) continue; add(n, a, a.entry); mine.add(k); led += 1; }
+    for (const a of all) for (const other of leads[a.q] || []) { const n = other.replace(/\s*\([^)]*\)/g, '').trim(), k = keyOf(n); if (!k || k.length < 3 || mine.has(k) || n.length > 40 || /[0-9:/,;"]/.test(n) || n.split(/\s+/).length > 4 || THING[code].test(n) || never.has(flat(n))) continue; add(n, a, a.entry); mine.add(k); led += 1; }
     // "Ammenhai" is the "Atlantischer Ammenhai", and "erizo" the "erizo común": the best-known one that has no shorter name of its own
     const small = /^(de|del|della|dei|delle|degli|di|da|do|dos|das|du|des|d|la|le|les|el|los|las|il|lo|gli|a|o|os|as|al|au|aux|en|em|et|e|y|z|i|w|na|und|mit|von|der|die|das|zu)$/; let shorter = 0;
     for (const a of all.filter((one) => one.looks > 0 && !one.latin).sort((x, y) => y.looks - x.looks).slice(0, 3000)) for (const n of a.names) {
@@ -170,7 +170,8 @@ for (const code of codes) {
     const good = real.filter((a) => (!fresh || !FAMILY_NAME.test(a.name)) && !NO_KIND.test(a.n) && a.p && a.looks > 0 && a.name.length <= 26 && !BAD[code].test(a.name) && !/[ií]dol|(idae|inae|iformes?|id[ée]s?|[íi]deos?|idi|owate|oidea|oidei|odea|tini)$/i.test(a.name) && !FAMILY.has(a.n) && !/^(pig|boar|human)/i.test(a.n));
     const token = (name, list) => { const t = name.toLocaleLowerCase(code).split(/[^\p{L}]+/u); return list.some((w) => w.length > 2 && t.some((x) => (compounds(code) ? x.startsWith(w) || (w.length > 4 && x.endsWith(w)) : x === w))); };
     const letters = [...alphabet(code)], inside = code === 'ru' ? [...'жцчшщыфй'] : ['x', 'y', 'z', 'q', 'k', 'w', 'j'], kinds = Object.keys(raw.asks).filter((id) => !WORDS.includes(id) && !['four', 'five', 'six', 'long', 'double', 'same', 'has', 'starts'].includes(id));
-    const kept = NEW_DAYS ? null : read(`${out}/game.json`, {}).plan, asked = new Set(kept ? kept.days.join(' ').split(' ') : []);
+    const previous = NEW_DAYS ? null : read(`${out}/game.json`, {});
+    const kept = previous?.plan, asked = new Set(kept ? [...kept.days, ...(kept.dealt || [])].join(' ').split(' ') : []);
     const ladders = {}, enough = {}, report = [];
     for (const id of [...kinds, ...WORDS, 'four', 'five', 'six', 'long', 'double', 'same', ...inside.map((l) => `has${l}`), ...letters]) {
         const fit = good.filter((a) => T.fits(id, a.name, a.g) && (id !== 'job' || !token(a.name, CLERGY[code])) && (!WORDS.includes(id) || (id === 'beast' ? new Set(words.ends.filter((w) => token(a.name, [w])).map((w) => stem(flat(w)))).size > 1 : token(a.name, words[id]))));
@@ -187,6 +188,15 @@ for (const code of codes) {
     const EASY = ['cat', 'dog', 'bear', 'snake', 'anybird', 'insect', 'mammal', 'shark', 'whale', 'anyfish', 'duck', 'wolf'].filter((id) => ladders[id]);
     // Out since December 26, 2026: what friends compare never changes, and a round from a link stays the round it was. So a language keeps its days;
     // only a language that is new gets some (or all of them with --new-days, before a release).
+    // The daily pairs and common-letter examples come from rare-calendar.mjs.
+    // A names-only rebuild must keep them and the old shared rounds playable.
+    if (kept?.dealt) {
+        const published = read(`${out}/ladders.json`);
+        for (const id of asked) {
+            if (id.includes('+')) game.asks[id] = previous.asks[id];
+            if (!ladders[id] && (id.includes('+') || id.startsWith('has'))) ladders[id] = published[id];
+        }
+    }
     if (kept) { const gone = [...asked].filter((id) => !ladders[id]); if (gone.length) throw new Error(`${code}: its days ask for ${gone.join(', ')}, and that has no examples any more`); }
     const next = rng(code.charCodeAt(0) * 7919 + code.charCodeAt(1)); const last = new Map(); const days = [];
     for (let day = 0; day < 440 && !kept; day += 1) { const today = [];

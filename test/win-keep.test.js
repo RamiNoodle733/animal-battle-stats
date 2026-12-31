@@ -110,7 +110,7 @@ test('the seven private tiles, the one line below, the anonymous clue and the pu
     const $ = selector => nodes[selector] ||= { classList: { toggle() {} } };
     const animals = new Map(picks.map(s => [s, { n: s === 'leopard' ? 'Leopard' : s, i: s + '.webp' }]));
     function show(game, before = {}) {
-        showKeeps($, game, animals, { before: () => before, include() {} }, 4);
+        showKeeps($, game, animals, { before: () => before, include() {}, already: () => 0 }, 4);
         return $('[data-kept-line]').innerHTML;
     }
     assert.equal(show(played(1, 6, 7, 15, 23, 18, 0)), '<b>4 new animals are yours.</b> A bear is still missing.');

@@ -7,7 +7,7 @@ import { SITE, SOCIAL } from '../lib/site.js';
 
 // Written from what the code does (api/, lib/, astro/src/scripts/track.js, discord/src/boards.mjs). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
-const UPDATED = '2026-12-31'; // Local reminders after a round
+const UPDATED = '2026-12-31'; // Local reminders and the offer kept during sign-in
 // The Twitch lines appear by themselves once /vs-chat can connect to it.
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
 const SECTIONS = [
@@ -106,6 +106,7 @@ const SECTIONS = [
 
     {import.meta.env.PUBLIC_ABS_VIP === 'on' && <section>
         <h2>VIP payments</h2>
+        <p>This tab remembers your offer, price, preview number and tap time so you can continue to payment if you sign in within 30 minutes.</p>
         <p>Stripe handles the one-time payment for extra rounds, past days and a public gold name and number. We send an account identifier to credit the player. We keep the payment reference, offer, date, status and accounts using the places. Stripe handles your card. We can match a payment by the email used at checkout.</p>
         <p>The person sharing places sees the public names of players who took them. A parent link shows the player’s public name and animal. A parent or guardian buys this for you if you're under 18. Ask within 14 days for your money back. We also refund a purchase when a parent asks. Deletion ends VIP and removes the account link from the payment record.</p>
     </section>}

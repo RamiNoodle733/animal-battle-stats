@@ -66,9 +66,9 @@ function current(button) {
     return button.isConnected && !button.closest('[hidden]');
 }
 
-export async function quickOffer(button, panel, idea, words, joined) {
+export async function quickOffer(button, panel, idea, words, joined, order) {
     const say = await joinWords(button);
-    if (joined && !current(button)) return;
+    if ((joined && !current(button)) || (order && !button.isConnected)) return;
     const login = panel.querySelector('[data-join-login]');
     const another = document.createElement('button');
     another.type = 'button';
@@ -83,7 +83,12 @@ export async function quickOffer(button, panel, idea, words, joined) {
         if (login) login.before(another, ' ');
         else button.after(another);
         if (!panel.querySelector('[data-join-why], [data-pay-why]') && !/free account/i.test(panel.textContent)) {
-            line.textContent = say('Free account, no password needed.');
+            line.textContent = order?.hint || say('Free account, no password needed.');
+            if (order) {
+                button.lang = line.lang = 'en';
+                line.id = 'payment-next';
+                button.setAttribute('aria-describedby', line.id);
+            }
             button.after(line);
         }
     }
@@ -95,7 +100,15 @@ export async function quickOffer(button, panel, idea, words, joined) {
         another.disabled = button.disabled = true;
         if (joined) measure(button.closest('[data-table-place]') ? 'table_take' : 'week_take');
         note.remove();
-        await openJoin(button, joined);
+        try {
+            await openJoin(button, joined, order);
+        } catch {
+            if (!current(button)) return;
+            another.disabled = button.disabled = false;
+            note.textContent = say('Something went wrong. Please try again.');
+            button.after(note);
+            return;
+        }
         another.remove();
         line.remove();
     };
@@ -104,6 +117,8 @@ export async function quickOffer(button, panel, idea, words, joined) {
     function show(value) {
         username = value;
         if (joined && (button.disabled || !current(button))) return;
+        if (order && (button.hidden || !button.isConnected)) return;
+        order?.preview(value);
         button.textContent = value ? named.replace('{name}', value) : plain;
     }
     show();
@@ -132,8 +147,8 @@ export async function quickOffer(button, panel, idea, words, joined) {
     };
 }
 
-async function makeForm(button, joined, label, busy, door) {
-    const say = await joinWords(button);
+async function makeForm(button, joined, label, busy, { door, order } = {}) {
+    const say = await joinWords(order ? button.parentElement : button);
     const quick = canQuick();
     const form = document.createElement('form');
     form.method = 'post';
@@ -154,7 +169,8 @@ async function makeForm(button, joined, label, busy, door) {
         password.nextElementSibling.textContent = say('At least 8 characters.');
     } else {
         const line = document.createElement('small');
-        line.textContent = say('Free account, no password needed.');
+        line.textContent = order?.hint || say('Free account, no password needed.');
+        if (order) line.lang = submit.lang = 'en';
         submit.after(line);
     }
     submit.textContent = label || say('Keep it');
@@ -191,13 +207,21 @@ async function makeForm(button, joined, label, busy, door) {
         if (password && password.value.length < 8) return wrong(password, say('Passwords need at least 8 characters.'));
         working(true);
         const body = quick ? { username: username.value, quick: true } : { username: username.value, password: password.value };
-        const retry = quick && (suggested() || (door?.initial && username.value === door.initial)) && (value => { username.value = value; });
+        const retry = quick && (suggested() || (door?.initial && username.value === door.initial)) && (value => {
+            username.value = value;
+            preview(value);
+        });
         await create(body, retry, say, joined || (() => goBack(button)), (atName, message) => {
             working(false);
             wrong(atName ? username : null, message);
         });
     });
-    const suggested = nameField(username, undefined, !label, line => {
+    function preview(value) {
+        if (!order) return;
+        order.preview(value);
+        submit.textContent = value ? order.words[0].replace('{name}', value) : order.words[1];
+    }
+    const suggested = nameField(username, preview, !label, line => {
         if (line === 'Use 3 to 20 letters, numbers or underscores.') return say('Usernames are 3 to 20 letters, numbers or underscores.');
         if (line === 'Too many checks. Try again in a minute.') return say('Too many attempts. Wait a few minutes and try again.');
         return say(line);
@@ -311,7 +335,7 @@ function limitDoor(card, wall, door, line, say, label, busy, enter, typed) {
         if (editing || button.disabled) return;
         editing = true;
         note.remove();
-        form = await makeForm(card, enter, label, busy, door);
+        form = await makeForm(card, enter, label, busy, { door });
         if (wall.closed || !button.onclick) return;
         form.addEventListener('input', typed, { once: true });
         line.replaceWith(form);
@@ -344,9 +368,9 @@ function limitDoor(card, wall, door, line, say, label, busy, enter, typed) {
     };
 }
 
-export async function openJoin(button, joined) {
-    const form = await makeForm(button, joined);
-    if (joined && !current(button)) return;
+export async function openJoin(button, joined, order) {
+    const form = await makeForm(button, joined, undefined, undefined, { order });
+    if ((joined || order) && !current(button)) return;
     const { username } = form.elements;
     // Swap choices in place. Late provider responses cannot move the form under a finger.
     if (form.elements.password) button.parentElement.classList.add('joining');

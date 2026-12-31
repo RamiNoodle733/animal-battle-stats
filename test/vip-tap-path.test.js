@@ -9,11 +9,16 @@ const { countedAs } = require('../astro/src/lib/counted.mjs');
 const plans = ['month', 'forever', 'friends'];
 const link = 'https://buy.stripe.com/fixture?client_reference_id=' + 'a'.repeat(24);
 const success = { ok: true, body: { data: { link } } };
-const source = ['vip-price', 'vip'].map(name => fs.readFileSync('astro/src/scripts/' + name + '.js', 'utf8')
+const source = ['lib/vip-tap.mjs', 'scripts/vip-price.js', 'scripts/vip.js'].map(name => fs.readFileSync('astro/src/' + name, 'utf8')
     .replace(/^import .+$/gm, '').replaceAll('export function', 'function')).join('\n');
 
+function tab() {
+    const values = new Map();
+    return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) };
+}
+
 // Exercise the real offer, signup return and buy handler. Neither navigation nor the API leaves this VM.
-async function page({ url = '/vip', guest, quick, checkout, response = success, blocked, refuse } = {}) {
+async function page({ url = '/vip', guest, quick, checkout, response = success, blocked, refuse, sessionStorage, vip, price = 'test', listeners = {} } = {}) {
     const events = [], calls = [], destinations = [];
     const nodes = new Map();
     const node = () => ({
@@ -37,9 +42,9 @@ async function page({ url = '/vip', guest, quick, checkout, response = success, 
         destinations.push(value);
     };
     runInNewContext(source, {
-        URLSearchParams, location, document: { querySelector: () => root, createElement: node },
-        addEventListener() {}, playerName: name => name,
-        visitor: { then(fn) { ready = fn(guest ? null : { username: 'Fixture', needsPassword: quick }); } },
+        URLSearchParams, location, sessionStorage, document: { querySelector: () => root, createElement: node },
+        addEventListener(event, listener) { listeners[event] = listener; }, playerName: name => name,
+        visitor: { then(fn) { ready = fn(guest ? null : { username: 'Fixture', needsPassword: quick, vip }); } },
         measure(...args) {
             if (blocked) throw new Error('Analytics unavailable');
             events.push(args);
@@ -49,11 +54,12 @@ async function page({ url = '/vip', guest, quick, checkout, response = success, 
                 calls.push(action);
                 return checkout ? checkout(action, events) : response;
             }
-            return { ok: true, body: { data: { offers: plans.map(plan => ({ plan, price: 'test' })) } } };
+            return { ok: true, body: { data: { number: 2, offers: plans.map(plan => ({ plan, price })) } } };
         }
     });
     await ready;
-    return { click: () => buy.onclick(), events, calls, destinations, disabled: () => buy.disabled };
+    return { click: () => buy.onclick(), events, calls, destinations, disabled: () => buy.disabled,
+        label: () => buy.textContent, note: () => root.querySelector('[data-note]').textContent };
 }
 
 test('a quick account goes from one buy tap through checkout and a paid event to its own VIP number', async t => {
@@ -116,7 +122,7 @@ test('a quick account goes from one buy tap through checkout and a paid event to
     assert.equal(counts.sales, 3);
 });
 
-for (const plan of plans) test(plan + ' separates signup from the later checkout tap and handoff', async () => {
+for (const plan of plans) test(plan + ' without storage still needs a checkout tap after signup', async () => {
     const guest = await page({ guest: true, url: '/vip?back=play&plan=' + plan });
     await guest.click();
     assert.deepEqual(guest.calls, []);
@@ -132,6 +138,80 @@ for (const plan of plans) test(plan + ' separates signup from the later checkout
     assert.deepEqual(member.calls, ['vip&plan=' + plan + '&first=0']);
     assert.deepEqual(member.destinations, [link]);
     assert.deepEqual(member.events, [['vip_open'], ['vip_tap_' + plan], ['vip_handoff_' + plan]]);
+});
+
+for (const plan of plans) test(plan + ' continues one guest tap once, with no second tap on return or refresh', async () => {
+    const sessionStorage = tab();
+    const guest = await page({ guest: true, url: '/vip?back=career&plan=' + plan, sessionStorage });
+    await guest.click();
+    const url = new URL(guest.destinations[0], 'https://example.test').searchParams.get('returnTo');
+    const tap = JSON.parse(sessionStorage.getItem('abs:vip-tap'));
+    assert.deepEqual(tap, { plan, price: 'test', number: 2, time: tap.time });
+    assert.ok(Number.isSafeInteger(tap.time));
+    const member = await page({ url, sessionStorage, checkout() {
+        assert.equal(sessionStorage.getItem('abs:vip-tap'), null);
+        return success;
+    } });
+    assert.deepEqual(guest.events, [['vip_open'], ['vip_tap_' + plan], ['vip_join_' + plan]]);
+    assert.deepEqual(member.events, [['vip_open'], ['vip_handoff_' + plan]]);
+    assert.deepEqual(member.calls, ['vip&plan=' + plan + '&first=0']);
+    assert.deepEqual(member.destinations, [link]);
+    assert.equal(member.label(), 'One moment...');
+    assert.equal(sessionStorage.getItem('abs-next-round'), 'career');
+    assert.deepEqual((await page({ url, sessionStorage })).calls, []);
+});
+
+test('a changed offer, another recipient, invalid data or a guest consumes the tap without a checkout', async () => {
+    const url = '/vip?plan=forever';
+    for (const options of [{ price: 'new' }, { url: '/vip?plan=month' }, { guest: true }, { vip: true },
+        { url: url + '&gift=Friend' }, { url: '/vip/for/Friend?plan=forever' }, { url: '/vip#take-' + 'a'.repeat(48) },
+        { raw: '{' }, { raw: 'null' }, { raw: JSON.stringify({ plan: 'forever', time: 1, price: 'test', number: 1 }) }]) {
+        const sessionStorage = tab();
+        await (await page({ guest: true, url, sessionStorage })).click();
+        if (options.raw) sessionStorage.setItem('abs:vip-tap', options.raw);
+        const shop = await page({ url, sessionStorage, ...options });
+        assert.deepEqual(shop.calls, []);
+        assert.deepEqual(shop.events, [['vip_open']]);
+        assert.equal(sessionStorage.getItem('abs:vip-tap'), null);
+        if (options.price) assert.equal(shop.label(), 'Get it for new');
+    }
+});
+
+test('automatic errors including a new 401 leave a working shop without a new signup or automatic retry', async () => {
+    for (const status of [0, 401, 409]) {
+        const sessionStorage = tab();
+        const url = '/vip?plan=month';
+        await (await page({ guest: true, sessionStorage, url })).click();
+        const shop = await page({ url, sessionStorage, response: { ok: false, status, body: { error: 'Try again.' } } });
+        assert.deepEqual(shop.events, [['vip_open'], ['vip_failed_month']]);
+        assert.deepEqual(shop.destinations, []);
+        assert.equal(shop.note(), 'Try again.');
+        assert.equal(shop.label(), 'Get it for test');
+        assert.deepEqual((await page({ url, sessionStorage })).calls, []);
+    }
+});
+
+test('a page left during checkout cannot open a late link when restored', async () => {
+    const url = '/vip?plan=forever', sessionStorage = tab(), listeners = {};
+    await (await page({ guest: true, url, sessionStorage })).click();
+    const shop = await page({ url, sessionStorage, listeners, checkout() {
+        listeners.pagehide();
+        listeners.pageshow({ persisted: true });
+        return success;
+    } });
+    assert.equal(shop.calls.length, 1);
+    assert.deepEqual(shop.destinations, []);
+    assert.deepEqual(shop.events, [['vip_open']]);
+    assert.equal(shop.disabled(), false);
+});
+
+test('a storage error while consuming an offer prevents automatic checkout', async () => {
+    const url = '/vip?plan=forever', sessionStorage = tab();
+    await (await page({ guest: true, url, sessionStorage })).click();
+    sessionStorage.removeItem = () => { throw new Error('Unavailable'); };
+    const shop = await page({ url, sessionStorage });
+    assert.deepEqual(shop.calls, []);
+    assert.equal(shop.label(), 'Get it for test');
 });
 
 test('expired login returns to signup, failed or missing links never count as a handoff', async () => {

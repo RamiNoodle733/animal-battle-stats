@@ -84,7 +84,7 @@ async function phone(t, width, path, options = {}) {
         }
         if (!url.pathname.startsWith('/api/')) return route.continue();
         const q = url.searchParams;
-        if (['vip', 'password', 'signup', 'providers'].includes(q.get('action'))) assert.equal(req.headers()['x-clock'], '0');
+        if (['vip', 'password', 'signup', 'login', 'name', 'providers'].includes(q.get('action'))) assert.equal(req.headers()['x-clock'], '0');
         const send = (json, status = 200) => route.fulfill({ json, status });
         const ok = data => send({ success: true, data });
         switch (q.get('action')) {
@@ -114,6 +114,9 @@ async function phone(t, width, path, options = {}) {
                 return ok({ kept: rounds.map((_, index) => index), refused: [] });
             }
             case 'providers': return ok({ google: true, roblox: true });
+            case 'login':
+                state.user = Object.assign(account(req.postDataJSON().login, 0, day), { needsPassword: false, hasPassword: true });
+                return ok({ user: state.user });
             case 'name':
                 if (q.get('name') === '') state.suggestions++;
                 await options.idea;
@@ -154,12 +157,14 @@ async function phone(t, width, path, options = {}) {
                 if (q.has('seats')) return ok({ seats: [] });
                 if (q.get('plan')) {
                     state.plans++;
+                    state.plan = q.get('plan');
                     state.recipient = q.get('name');
+                    await options.payment;
                     return ok({ link: state.base + '/checkout-test' });
                 }
                 return ok({ offers: [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', left: 51, first: 100, later: '$9.99' },
                     { plan: 'friends', price: '$14.99', each: '$3.75' }], number: 1, forever: Boolean(state.user?.vip),
-                    player: { username: q.get('name') || state.user.username } });
+                    player: q.get('name') || state.user ? { username: q.get('name') || state.user.username } : undefined });
             default: return send({ success: false }, 400);
         }
     });
@@ -325,6 +330,72 @@ for (const width of [320, 375]) {
 }
 
 for (const width of [320, 390]) {
+    for (const login of [false, true]) test(width + ' guest keeps Forever through ' + (login ? 'login' : 'one tap signup'), async t => {
+        const payment = Promise.withResolvers();
+        const state = await phone(t, width, '/vip', { count: true, payment: payment.promise });
+        const { page, base } = state;
+        t.after(() => payment.resolve());
+        await page.locator('.plan').filter({ has: page.locator('input[value=forever]') }).click();
+        await page.click('[data-checkout]');
+        await page.waitForFunction(name => document.querySelector('[data-quick] [data-join-email]')?.textContent === 'Continue as ' + name, suggestion);
+        assert.equal(await page.textContent('#auth-title'), 'Your VIP name');
+        assert.equal(await page.textContent('.auth-offer .prize-name'), suggestion + ' VIP #1');
+        assert.equal(await page.textContent('.auth-offer [data-plan]'), 'Forever, $4.99. You pay once.');
+        assert.equal(await page.locator('.auth-benefits').isVisible(), false);
+        assert.equal(await page.textContent('[data-quick] .join-free'), 'Next: payment. This also makes your free account, no password needed.');
+        assert.ok(await page.locator('.auth-offer .prize-name').evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+        for (const provider of ['roblox', 'google']) {
+            const link = page.locator('[data-auth] [data-' + provider + ']');
+            await link.waitFor();
+            assert.equal(new URL(await link.getAttribute('href'), base).searchParams.get('returnTo'), '/vip?plan=forever');
+        }
+        const button = '[data-quick] [data-join-email]';
+        await fits(page, button);
+        assert.ok(await page.locator(button).evaluate(node => node.offsetHeight >= 44));
+        assert.equal(state.plans, 0);
+        if (login) {
+            await page.click('.auth-seg a[href^="/login"]');
+            await page.locator('.auth-offer [data-plan]').waitFor();
+            assert.equal(await page.textContent('#auth-title'), 'Log in for VIP');
+            assert.equal(await page.textContent('.auth-offer [data-plan]'), 'Forever, $4.99. You pay once.');
+            await page.fill('[data-form] [name=login]', 'QuietHeron');
+            await page.fill('[data-form] [name=password]', 'fixture-only');
+            await page.click('[data-auth] [data-submit]:enabled');
+        } else await page.click(button);
+        await page.waitForURL(base + '/vip?plan=forever');
+        await page.waitForFunction(() => document.querySelector('[data-checkout]')?.textContent === 'One moment...');
+        assert.ok(await page.locator('[data-checkout]').isDisabled());
+        payment.resolve();
+        await page.waitForURL(base + '/checkout-test');
+        assert.equal(state.plan, 'forever');
+        assert.equal(state.recipient, null);
+        assert.deepEqual(state.requests, login ? [] : [{ username: suggestion, quick: true }]);
+        await page.goBack();
+        await page.locator('[data-checkout]:enabled').waitFor();
+        await page.reload();
+        await page.locator('[data-checkout]:enabled').waitFor();
+        assert.equal(await page.locator('.plan input:checked').inputValue(), 'forever');
+        assert.equal(state.plans, 1);
+        for (const step of ['tap', 'handoff']) {
+            assert.equal(await page.evaluate(step => sessionStorage.getItem('tally:vip_' + step + '_forever'), step), '1');
+        }
+    });
+
+    test(width + ' another name updates the gold preview and a plain signup keeps its free offer', async t => {
+        const { page } = await phone(t, width, '/vip?plan=friends');
+        await page.click('[data-checkout]');
+        await page.click('[data-quick] .join-other');
+        await page.fill('[data-quick] [name=username]', 'MyHeron');
+        assert.equal(await page.textContent('.auth-offer .prize-name'), 'MyHeron VIP #1');
+        assert.equal(await page.textContent('.auth-offer [data-plan]'), 'You and 3 friends, $14.99. Forever.');
+        assert.equal(await page.textContent('[data-quick] [type=submit]'), 'Continue as MyHeron');
+        await page.goto(origin + '/signup');
+        await page.waitForFunction(name => document.querySelector('[data-quick] [data-join-email]')?.textContent === 'Play as ' + name, suggestion);
+        assert.equal(await page.textContent('#auth-title'), 'Make a free account');
+        assert.equal(await page.locator('.auth-benefits li:visible').count(), 3);
+        assert.equal(await page.locator('.auth-offer').isVisible(), false);
+    });
+
     test(width + ' wall starts the next round, five taps send once and the score keeps one countdown', async t => {
         const state = await phone(t, width, wall, { taken: 1, finished: true });
         const { page } = state;

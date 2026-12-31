@@ -21,6 +21,11 @@ Render's free tier.
   and force-pushes the bundle to the `render-deploy` branch. Render deploys that
   branch on every push. The bundle's `vercel.json` disables Vercel deployments of it.
 
+GitHub caches the resized photos, battle cards and size comparisons. Only
+`security.yml` saves them after a push. Browser checks and releases reuse
+them when the inputs match. Deleting the cache entries on GitHub only makes
+the next build slower.
+
 ## Behind the Cloudflare edge (built, not live)
 
 `cloudflare-edge.md` describes putting Cloudflare's free plan in front: it serves the

@@ -23,6 +23,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createCanvas, loadImage, GlobalFonts, DOMMatrix, Path2D } from '@napi-rs/canvas';
+import recipes from './recipe.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const brand = JSON.parse(fs.readFileSync(path.join(root, 'data', 'brand.json'), 'utf8'));
@@ -40,7 +41,10 @@ const THREADS = Math.max(2, Math.min(16, os.availableParallelism?.() || os.cpus(
 process.env.UV_THREADPOOL_SIZE ||= String(THREADS);
 const inflight = new Set();
 async function later(task) {
-    const running = task().catch((error) => { console.warn(`Battle card failed: ${error.message}`); });
+    const running = task().catch((error) => {
+        console.warn(`Battle card failed: ${error.message}`);
+        process.exitCode = 1;
+    });
     inflight.add(running);
     running.finally(() => inflight.delete(running));
     while (inflight.size >= THREADS * 2) await Promise.race(inflight);
@@ -85,10 +89,13 @@ const scenes = await import(pathToFileURL(path.join(lib, 'card-scenes.js')).href
 // Site paths to files: the repository's images, and the encoded animal photos.
 function fileFor(src) {
     const clean = String(src).split(/[?#]/)[0];
-    const file = clean.startsWith('/images/animals/v/')
+    const variant = clean.startsWith('/images/animals/v/');
+    const file = variant
         ? path.join(root, '.cache', 'image-variants', clean.slice('/images/animals/v/'.length))
         : path.join(root, clean);
-    return file.startsWith(root + path.sep) ? file : null;
+    if (!file.startsWith(root + path.sep)) return null;
+    if (!variant) inputs.remember(file);
+    return file;
 }
 setImageLoader(async (src) => {
     const file = fileFor(src);
@@ -113,8 +120,14 @@ const artFiles = [
 const base = digest(JSON.stringify([DESIGN, sources.map(digest), artFiles.map((file) => digest(fs.readFileSync(file)))]));
 const hash = (value) => digest(base + JSON.stringify(value)).slice(0, 16);
 
-let manifest = {};
-try { manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8')); } catch { manifest = {}; }
+const madeWith = path.join(out, 'made-with.json');
+const recipe = digest(base + recipes.recipe([fileURLToPath(import.meta.url)], recipes.canvasPackages) + recipes.photoRecipe());
+const inputs = recipes.cardInputs(root, madeWith, recipe);
+let previous = {};
+try { previous = JSON.parse(fs.readFileSync(manifestFile, 'utf8')) || {}; } catch { previous = {}; }
+const manifest = inputs.reusable ? previous : {};
+// An interrupted run can leave a mix of old and new files.
+fs.rmSync(madeWith, { force: true });
 const nextManifest = {};
 const fresh = (name, key) => manifest[name] === key && fs.existsSync(path.join(out, name));
 const write = (name, buffer) => {
@@ -183,10 +196,12 @@ function face(slug) {
         if (faces.size > 80) faces.delete(faces.keys().next().value);
         faces.set(slug, (async () => {
             if (faceFiles.has(slug)) return loadImage(faceFiles.get(slug));
-            // a card that was not redrawn this time: shrink its file
-            const small = shrink(await loadImage(fs.readFileSync(path.join(out, 'cards', `${slug}.webp`))));
+            // Match a fresh build even when only the opponent changed. WebP is lossy.
+            const card = bySlug.get(slug);
+            const front = renderSide(card, await cardAssets(card), 'front', CARD_WIDTH, { sheen: 0.32 });
+            const small = shrink(front);
             const file = await small.encode('png');
-            release(small);
+            release(front, small);
             faceFiles.set(slug, file);
             return loadImage(file);
         })());
@@ -306,10 +321,11 @@ for (const job of jobs.sections || []) {
 await drain();
 
 // Drop files for animals and pages that no longer exist.
-for (const name of Object.keys(manifest)) {
+for (const name of Object.keys(previous)) {
     if (!nextManifest[name]) fs.rmSync(path.join(out, name), { force: true });
 }
 fs.writeFileSync(manifestFile, JSON.stringify(nextManifest));
+if (!process.exitCode) fs.writeFileSync(madeWith, JSON.stringify({ recipe, files: inputs.files }) + '\n');
 const total = Object.keys(nextManifest).length;
 const seconds = (ms) => `${(ms / 1000).toFixed(1)}s`;
 console.log(`Battle cards: ${drawn} animals (${seconds(animalsDone - started)}), ${pairs} matchups and ${sections} section previews (${seconds(Date.now() - animalsDone)}) drawn, ${total - drawn * 6 - pairs - sections} files reused, ${THREADS} threads.`);

@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const sharp = require('sharp');
+const { photoRecipe } = require('./recipe');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(ROOT, '.cache', 'image-variants');
@@ -78,25 +79,34 @@ async function main() {
     fs.mkdirSync(OUT, { recursive: true });
     const animals = JSON.parse(fs.readFileSync(path.join(ROOT, 'animal_stats.json'), 'utf8'));
     const manifestPath = path.join(OUT, 'manifest.json');
-    const previous = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
-    const manifest = {};
-    const keep = new Set(['manifest.json']);
+    const madeWith = path.join(OUT, 'made-with.json');
+    const recipe = photoRecipe();
+    let previous = {};
+    try {
+        if (JSON.parse(fs.readFileSync(madeWith, 'utf8')).recipe === recipe) {
+            previous = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) || {};
+        }
+    } catch { previous = {}; }
+    // A failed run may have overwritten only some of the previous recipe's photos.
+    fs.rmSync(madeWith, { force: true });
+    const results = new Array(animals.length);
+    const keep = new Set(['manifest.json', 'made-with.json']);
     let encoded = 0;
 
-    for (const animal of animals) {
+    async function encode(animal, index) {
         const slug = slugify(animal.name);
         const file = resolveMaster(animal.image);
         if (!file) {
             console.warn(`No image file for ${animal.name}: ${animal.image}`);
-            continue;
+            return;
         }
         const hash = crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 10);
         const cached = previous[slug];
         if (cached && cached.hash === hash && typeof cached.fill === 'number' && cached.tiny && fs.existsSync(path.join(OUT, path.basename(cached.tiny.src))) && cached.variants.every((variant) => fs.existsSync(path.join(OUT, path.basename(variant.src))))) {
             keep.add(path.basename(cached.tiny.src));
-            manifest[slug] = cached;
+            results[index] = [slug, cached];
             cached.variants.forEach((variant) => keep.add(path.basename(variant.src)));
-            continue;
+            return;
         }
         const { pipeline, width, height, transparent, fill = 1 } = await prepare(file);
         const master = await pipeline.png().toBuffer();
@@ -118,14 +128,21 @@ async function main() {
             .webp({ quality: 80, alphaQuality: 90, effort: 5 })
             .toFile(path.join(OUT, tinyName));
         keep.add(tinyName);
-        manifest[slug] = { hash, width, height, transparent, fill, variants, tiny: { src: `${PUBLIC_PREFIX}${tinyName}`, width: tinyInfo.width, height: tinyInfo.height } };
+        results[index] = [slug, { hash, width, height, transparent, fill, variants, tiny: { src: `${PUBLIC_PREFIX}${tinyName}`, width: tinyInfo.width, height: tinyInfo.height } }];
         encoded += 1;
     }
 
+    // Claim work in source order and keep that order even when later photos finish first.
+    const queue = animals.entries();
+    await Promise.all(Array.from({ length: 4 }, async () => {
+        for (const [index, animal] of queue) await encode(animal, index);
+    }));
+    const manifest = Object.fromEntries(results.filter(Boolean));
     for (const entry of fs.readdirSync(OUT)) {
         if (!keep.has(entry)) fs.rmSync(path.join(OUT, entry), { force: true });
     }
     fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 1)}\n`);
+    fs.writeFileSync(madeWith, JSON.stringify({ recipe }) + '\n');
     console.log(`Image variants: ${Object.keys(manifest).length} animals (${encoded} newly encoded).`);
 }
 

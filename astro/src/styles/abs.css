@@ -525,7 +525,7 @@ body.game {
 .vp-card span { display: block;  font-size: .86rem; line-height: 1.3; color: #efe6d0; }
 .vp-card strong { font: 900 1.05rem/1 var(--font-display); color: #1a1204; background: linear-gradient(180deg, #ffd95e, #f0a800); border-radius: 9px; padding: 14px 10px; font-style: normal; white-space: nowrap; }
 
-.sheet-grid a { display:grid; grid-template-columns:50px minmax(0,1fr); gap:9px; align-items:center; min-height:58px; padding:5px 8px 5px 6px; border-radius:12px; background:#1c1d21; color:white; font:900 1.06rem/1.05 var(--font-display); overflow-wrap:anywhere; }
+.sheet-grid a { display:grid; text-wrap:balance; grid-template-columns:50px minmax(0,1fr); gap:9px; align-items:center; min-height:58px; padding:5px 8px 5px 6px; border-radius:12px; background:#1c1d21; color:white; font:900 1.06rem/1.05 var(--font-display); overflow-wrap:anywhere; }
 .sheet a:hover { filter:brightness(1.24); }
 .sheet-grid a[aria-current="page"] { box-shadow:inset 0 -3px var(--gold); }
 .sheet-grid a::before, .sheet .socials a::before { content:""; width:50px; height:46px; border-radius:9px; background:#2a2c32 no-repeat center calc(-46px * (var(--start,0) + var(--tile,0))); background-size:50px auto; }

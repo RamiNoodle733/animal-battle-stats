@@ -56,7 +56,12 @@ let rules = { plan, askOf: (id) => ASKS[id], judge, bookOf, filesFor, pointsOf, 
 const GAMES = import.meta.glob('../../../data/rare/abroad/??/game.json');
 playIn(code);
 let ladders = {}; // the examples of every question
-let credits = {}; // who took the photos
+let credits; // who took the photos: a long list, so it comes after everything on the first screen, or with the first question
+function getCredits() {
+    if (credits) return;
+    credits = {};
+    file('credits').then((all) => { credits = all; }).catch(() => {});
+}
 let today = dayNumber(Date.now());
 let game; // { kind: 'day' or 'more' (with its code), questions, typed, picks: [{ name, looks, photo, points } or null] }
 let dare = null; // what a friend got, from their link
@@ -103,6 +108,7 @@ function view(name) {
 const tile = (pick) => `<li class="rs-${kindOf(pick?.points || 0).id}">${pick?.photo ? `<img src="${small(pick.photo)}" width="60" height="46" alt="" />` : ''}</li>`;
 function ask() {
     const turn = game.typed.length;
+    getCredits();
     if (game.kind === 'day' && turn === SIZE - 1) preparePrizes();
     if (skip && !turn) {
         game.untimed = noTimer;
@@ -406,7 +412,7 @@ if (english && !preview) {
 if (roadLook) {
     import('./rare-road.js').then(({ makeRoad }) => {
         if (left || !box.isConnected) return;
-        road = makeRoad(box, $);
+        road = makeRoad(box, $, getCredits);
         if (preview) rules.plan = { ...plan, dealt: plan.days.slice(plan.repeatFrom - plan.first) };
         ready = true;
         open();
@@ -434,7 +440,8 @@ if (roadLook) {
     if (code === 'ru') import('./tongue-ru.js').catch(() => {});
     if (code === 'pl' || code === 'tr') import('./tongue-pl.js').catch(() => {}); // letters the site's fonts don't bring along
 }
-for (const [name, keep] of [[english ? 'ladders' : `${code}/ladders`, (all) => { ladders = all; }], ['credits', (all) => { credits = all; }]]) file(name).then(keep).catch(() => {});
+file(english ? 'ladders' : `${code}/ladders`).then((all) => { ladders = all; }).catch(() => {});
+if (!roadLook) { if (document.readyState === 'complete') getCredits(); else addEventListener('load', getCredits, { once: true }); }
 // (the tables and "Play with friends" need the animals' pictures, so they come a moment later)
 if (english && !preview) loadAnimalIndex().then((all) => {
     if (left || !all.length || !box.isConnected) return;

@@ -23,6 +23,8 @@ const box = document.querySelector('[data-rare]');
 const $ = (name) => box.querySelector(`[data-${name}]`);
 const views = [...box.querySelectorAll('[data-view]')];
 const endless = 'endless' in box.dataset;
+const roadLook = box.dataset.look === 'road';
+let road;
 const text = $('text');
 const code = box.dataset.tongue || 'en';
 const english = code === 'en';
@@ -72,6 +74,7 @@ if (skip) {
 function view(name) {
     box.dataset.phase = name;
     for (const one of views) one.hidden = one.dataset.view !== name;
+    road?.view(name, total(), ladders[game.questions[game.typed.length]]);
     window.scrollTo(0, 0);
     document.querySelector('.screen')?.scrollTo(0, 0);
 }
@@ -95,7 +98,7 @@ function ask() {
     $('clock').textContent = SECONDS;
     $('clock').classList.remove('last');
     text.value = '';
-    $('slots').innerHTML = game.questions.map((_, at) => (at < turn ? tile(game.picks[at]) : `<li${at === turn ? ' class="now"' : ''}></li>`)).join('');
+    if (!road) $('slots').innerHTML = game.questions.map((_, at) => (at < turn ? tile(game.picks[at]) : `<li${at === turn ? ' class="now"' : ''}></li>`)).join('');
     view('ask');
     text.focus({ preventScroll: true }); // inside the tap, so a phone brings its keyboard
     sfx.whoosh();
@@ -136,11 +139,12 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     // A connection that dropped for a moment gets a second chance before anybody has to press again.
     for (let go = 0; go < 2 && !got; go += 1) {
         if (go) await new Promise((resolve) => setTimeout(resolve, 700));
-        try { book = rules.bookOf(...await Promise.all(starts.map(names))); got = rules.judge(id, typed, book); } catch { /* no connection */ }
+        try { book = rules.bookOf(...await Promise.all(starts.map(names))); got = rules.judge(id, typed, book, english && (roadLook || (game.kind === 'day' && today >= plan.repeatFrom))); } catch { /* no connection */ }
     }
     if (mine !== round) return;
     judging = false;
     if (!got) no(say('No connection. Tap {go} again.', { go: say('Go') }));
+    else if (got.is === 'clue') no('Try the name of an animal.');
     else if (got.is !== 'yes') no((english && james(id, typed, book)) || not(got.is) || rules.askOf(id)[1]);
     else if (game.picks.some((pick) => pick?.name === got.name)) no(say('You had that one already.'));
     else done(got, typed);
@@ -148,6 +152,7 @@ box.querySelector('form').addEventListener('submit', async (event) => {
 
 // got: { name, looks, photo, points }, or null on a skip or timeout
 function done(got, typed = null) {
+    if (road && got) got = { ...got, points: road.milesOf(got.looks) };
     clearInterval(clock);
     drain?.cancel();
     const mine = ++round;
@@ -157,6 +162,11 @@ function done(got, typed = null) {
     game.picks.push(got && { name: got.name, looks: got.looks, photo: got.photo, points });
     if (game.kind === 'day') keepGame(today, game);
     text.blur();
+    if (road) {
+        const turn = game.typed.length - 1;
+        view('show');
+        return road.drive(got, total(), ladders[game.questions[turn]], turn + today, credits[got?.photo]);
+    }
     const card = $('card');
     card.classList.toggle('bare', !got?.photo);
     if (got?.photo) $('photo').src = photo(got.photo); else $('photo').removeAttribute('src');
@@ -187,7 +197,7 @@ function after(got) {
 
 /* ---------------------------------------------------------------- the score */
 
-const pay = makeRarePay({
+const pay = roadLook ? { hide() {} } : makeRarePay({
     root: box,
     today: () => today,
     finishedOn,
@@ -202,7 +212,7 @@ const pay = makeRarePay({
 // Friends who play this every day in one table. It is the same league as in Extreme Diff, with a table for each of the two games.
 const KIND = Object.fromEntries(KINDS.map(({ id }) => [id[0], `rs-${id}`]));
 let roster = new Map(); // the animals beside the names
-const league = !english ? { intro() {}, over() {} } : makeLeague({
+const league = !english || roadLook ? { intro() {}, over() {} } : makeLeague({
     root: box,
     today: () => today,
     animalOf: (slug) => roster.get(slug),
@@ -227,6 +237,7 @@ function end(fresh = false) {
     const sum = total();
     const day = game.kind === 'day';
     $('verdict').textContent = rules.verdict(sum);
+    if (road) { view('end'); return road.end(game.picks, sum, dare?.code === game.code && dare.points); }
     $('tiles').innerHTML = game.picks.map((pick, place) => `<li class="rs-${kindOf(pick?.points || 0).id}" style="--i:${place}">${pick?.photo ? `<img src="${photo(pick.photo)}" width="160" height="145" alt="" />` : '<i></i>'}<b>${esc(pick?.name || say('Nothing'))}</b><strong>+${pick?.points || 0}</strong></li>`).join('');
     box.querySelector('.rs-end').classList.toggle('rs-round', !day);
     $('more').classList.toggle('btn-gold', !day);
@@ -265,7 +276,7 @@ function end(fresh = false) {
     requestAnimationFrame(step);
 }
 function drawUntil() {
-    if (!game) return;
+    if (!game || roadLook) return;
     $('until').hidden = game.kind !== 'day';
     if (endless) return;
     if (dayNumber(Date.now()) !== today && ['start', 'end'].includes(box.dataset.phase)) { open(); return; }
@@ -277,14 +288,15 @@ const SIGNS = { common: '⬜', uncommon: '🟩', rare: '🟦', epic: '🟪', leg
 $('share').addEventListener('click', async () => {
     const sum = total();
     const day = game.kind === 'day';
-    const signs = game.picks.map((pick) => (pick ? SIGNS[kindOf(pick.points).id] : '⬛')).join('');
+    const signs = game.picks.map((pick) => (pick ? SIGNS[(road?.kindOf || kindOf)(pick.points).id] : '⬛')).join('');
     const what = day
         ? say('Rare Spawn No. {no}: {sum} of {max}', { no: numberOf(today, rules.plan), sum, max: SIZE * 100 })
         : say(game.untimed ? untimed.share : 'Rare Spawn: {sum} of {max}', { sum, max: SIZE * 100 });
     const whole = { text: `${what}\n${signs}\n${say(day ? 'Can you beat it?' : 'Same questions for you. Can you beat it?')}`, url: `${location.origin}${home}${day ? `#beat-${sum}-${today}` : `/unlimited#beat-${sum}-${game.code}`}` };
+    if (road) Object.assign(whole, { text: road.share(sum, signs), url: `${location.origin}${location.pathname}#beat-${sum}-${game.code}` });
     measure('share', { content_type: day ? 'rare_spawn' : 'rare_spawn_more' });
     try { await navigator.share(whole); return; } catch (error) { if (error?.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(`${whole.text}\n${whole.url}`); toast(say('Copied. Paste it to a friend.')); } catch { toast(whole.text); }
+    try { await navigator.clipboard.writeText(`${whole.text}\n${whole.url}`); toast(say('Copied. Paste it to a friend.')); } catch { toast(road ? whole.text.split('\n')[0] : whole.text); }
 });
 
 $('live')?.addEventListener('click', () => measure('rare_live'));
@@ -305,7 +317,7 @@ function openEndless() {
     deal(dare?.code);
     pay.hide();
     $('dare').hidden = !dare;
-    if (dare) $('dare').textContent = say('A friend got {points} with the same questions. Beat that.', dare);
+    if (dare) $('dare').textContent = road ? `A friend got ${dare.points} miles with the same questions. Beat that.` : say('A friend got {points} with the same questions. Beat that.', dare);
     view('start');
 }
 function open() {
@@ -324,14 +336,22 @@ function open() {
     league.intro();
 }
 // In another language the game waits for its words. Somebody who is quicker starts as soon as they are here.
-let ready = english;
+let ready = english && !roadLook;
 let early = false;
 $('play').addEventListener('click', () => { if (ready) ask(); else early = true; });
 $('next').addEventListener('click', () => { if (finished(game)) end(true); else ask(); });
 $('more').addEventListener('click', () => { deal(); ask(); });
 if (!endless) $('today').addEventListener('click', open);
 addEventListener('hashchange', () => { if (ready) open(); });
-if (english) {
+if (roadLook) {
+    import('./rare-road.js').then(({ makeRoad }) => {
+        road = makeRoad(box, $);
+        rules.plan = { ...plan, dealt: plan.days.slice(plan.repeatFrom - plan.first) };
+        ready = true;
+        open();
+        if (early) ask();
+    }).catch(() => toast('No connection. Refresh the page.'));
+} else if (english) {
     open();
     // The same game in the language of this browser, for whoever comes to the English one
     const own = $('tongue-ways')?.querySelector(`[lang="${(navigator.languages?.[0] || navigator.language || '').slice(0, 2).toLowerCase()}"]`);
@@ -357,7 +377,7 @@ if (english) {
 }
 for (const [name, keep] of [[english ? 'ladders' : `${code}/ladders`, (all) => { ladders = all; }], ['credits', (all) => { credits = all; }]]) file(name).then(keep).catch(() => {});
 // (the tables and "Play with friends" need the animals' pictures, so they come a moment later)
-if (english) loadAnimalIndex().then((all) => {
+if (english && !roadLook) loadAnimalIndex().then((all) => {
     if (!all.length) return;
     roster = new Map(all.map((animal) => [animal.s, animal]));
     if (box.dataset.phase === 'start') league.intro(); else if (box.dataset.phase === 'end') league.over(game.kind === 'day');

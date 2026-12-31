@@ -1,0 +1,345 @@
+// A plain CSS import here makes Astro link it from the old games too.
+import styles from '../styles/rare-road.css?inline';
+import map from '../../../images/road/road.json';
+import { SECONDS, lineFor } from '../lib/rare.mjs';
+import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
+import { photo, small, write } from './rare-card.js';
+import { buzz, sfx } from './sfx.js';
+
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const bestKey = 'abs-road-farthest'; // deliberately outside the account's game records
+const move = (x, y) => `translate3d(${x}px,${y}px,0)`;
+const mileage = (n) => `${n} ${n === 1 ? 'mile' : 'miles'}`;
+const ease = (part) => 1 - (1 - part) ** 2.2;
+const hits = [sfx.select, sfx.countdown, sfx.hit, sfx.crit, sfx.ko];
+
+function image(src) {
+    const img = new Image();
+    img.alt = '';
+    img.decoding = 'async';
+    img.src = src;
+    return img;
+}
+
+// Keep the next tile off the stage until the edge comes into view. Leave a sub-pixel overlap at seams.
+function scenery(root, strip) {
+    const mounted = new Map();
+    let spare;
+    const tile = (i) => image(`/images/road/${map.tiles[i][0]}`);
+    const overview = new Image();
+    overview.className = 'rr-overview';
+    overview.alt = '';
+    overview.fetchPriority = 'low';
+    overview.decoding = 'async';
+    overview.src = strip.src;
+    overview.hidden = true;
+    root.before(overview);
+    return ({ left, bottom, scale, tiles, overview: far }) => {
+        if (overview.hidden === far) overview.hidden = !far;
+        if (far) overview.style.transform = `${move(left, bottom - map.height * scale)} scale(${scale * map.width / 192})`;
+        for (const [i, img] of mounted) {
+            if (tiles.includes(i)) continue;
+            img.remove();
+            mounted.delete(i);
+        }
+        for (const i of tiles) {
+            if (mounted.has(i)) continue;
+            const img = spare?.index === i ? spare.img : tile(i);
+            const [, foot, tall] = map.tiles[i];
+            img.style.bottom = `${foot}px`;
+            img.style.height = `${tall + 1}px`;
+            mounted.set(i, img);
+            root.append(img);
+        }
+        const next = tiles.at(-1) + 1;
+        if (next < map.tiles.length && spare?.index !== next) spare = { index: next, img: tile(next) };
+        root.style.transform = `${move(left, bottom)} scale(${scale})`;
+    };
+}
+
+function makeSign([name, looks, id]) {
+    const points = milesOf(looks);
+    const el = document.createElement('li');
+    const face = document.createElement('div');
+    const label = document.createElement('b');
+    const value = document.createElement('strong');
+    el.className = `rs-${kindOf(points).id}`;
+    el.hidden = true;
+    write(label, name);
+    value.textContent = `+${points}`;
+    if (id) face.append(image(small(id)));
+    face.append(label, value);
+    el.append(face);
+    return { el, face, points, passed: false };
+}
+
+function stopLabel(pick) {
+    const li = document.createElement('li');
+    const label = document.createElement('div');
+    const name = document.createElement('b');
+    const value = document.createElement('strong');
+    const miles = pick?.points || 0;
+    li.className = `rs-${kindOf(miles).id}`;
+    write(name, pick?.name || 'Nothing');
+    value.textContent = `+${mileage(miles)}`;
+    label.append(name, value);
+    if (pick?.photo) li.append(image(small(pick.photo)));
+    li.append(label);
+    return li;
+}
+
+export function makeRoad(box, $) {
+    const sheet = document.createElement('style');
+    sheet.textContent = styles;
+    document.head.append(sheet);
+    const terrain = scenery($('map'), $('strip'));
+    const jeep = $('jeep'), car = $('car'), count = $('count'), banner = $('zone');
+    const number = document.createElement('span');
+    count.append(number);
+    const dust = $('dust');
+    for (let i = 0; i < 8; i++) dust.append(document.createElement('i'));
+    let size, phase, miles, lift, ahead, origin, arrival, stops;
+    let launch = 0;
+    let signs = [], better = [];
+    let animation, pause;
+    let best = 0;
+    try { best = Number(localStorage.getItem(bestKey)) || 0; } catch { /* tab only */ }
+
+    function arrange() {
+        const trip = $('trip');
+        const stripWidth = Math.min(164, trip.clientWidth * .3);
+        const layout = itinerary(stops, stripWidth, trip.clientHeight);
+        Object.assign($('strip').style, { width: `${stripWidth}px`, height: `${layout.tall}px`, top: `${layout.top}px` });
+        layout.stops.forEach(({ x, y }, i) => {
+            const label = $('stops').children[i];
+            label.style.top = `${y}px`;
+            label.style.setProperty('--bend', `${x}px`);
+        });
+    }
+
+    function placeSigns() {
+        const above = lookout(size, arrival, better.map(({ points }) => origin + points));
+        signs.forEach((sign, i) => {
+            sign.post = roadside(size, origin + sign.points, i);
+            sign.above = above[better.indexOf(sign)];
+            if (lift === 1) sign.el.hidden = !sign.above;
+        });
+    }
+
+    // No layout reads on the animation path. Camera, wheels, counter and signs share the same instant.
+    function paint() {
+        const c = camera(size, miles, phase, lift, ahead, launch);
+        terrain(c);
+        jeep.style.transform = `${move(c.x, c.y)} translate(-50%,-50%) rotate(${c.angle}rad) scale(${c.scale / size.scale})`;
+        if (!count.hidden) count.style.transform = `${move(c.x, c.y + c.jeep * 1.15)} translate(-50%,0)`;
+        for (const { el, post: passed, above } of signs) {
+            const post = lift ? above : passed;
+            if (lift && post && el.hidden) {
+                const x = c.left + post.edge * c.scale + post.side * size.signWidth;
+                if (x >= size.width - size.span && x <= size.width && c.bottom >= post.up * c.scale) el.hidden = false;
+            }
+            if (el.hidden || !post) continue;
+            const x = c.left + post.edge * c.scale + post.side * size.signWidth / 2;
+            el.style.transform = `${move(x, c.bottom - post.up * c.scale)} translate(-50%,-50%)`;
+        }
+    }
+
+    function fit() {
+        const viewport = window.visualViewport;
+        document.body.style.setProperty('--road-height', `${viewport?.height || innerHeight}px`);
+        document.body.style.setProperty('--road-top', `${viewport?.offsetTop || 0}px`);
+        size = frame(box.clientWidth, box.clientHeight);
+        box.toggleAttribute('data-split', size.split);
+        box.toggleAttribute('data-short', size.height < 560);
+        box.toggleAttribute('data-tight', size.height < 410);
+        box.toggleAttribute('data-keyboard', size.height < 210);
+        box.style.setProperty('--sign-width', `${size.signWidth}px`);
+        jeep.style.width = `${size.scale * map.road * .62}px`;
+        if (phase === 'end') {
+            if (stops) arrange();
+            return;
+        }
+        if (signs.length) placeSigns();
+        paint();
+    }
+    window.visualViewport?.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('scroll', fit);
+    window.addEventListener('resize', fit);
+
+    function view(name, distance, rows = []) {
+        // Next, replay and a replacement challenge all cancel the same frame and camera delay.
+        cancelAnimationFrame(animation);
+        clearTimeout(pause);
+        phase = name;
+        miles = ahead = distance;
+        launch = lift = 0;
+        stops = null;
+        signs = [];
+        better = [];
+        $('signs').replaceChildren();
+        $('result').hidden = count.hidden = banner.hidden = true;
+        for (const element of [car, banner, number, ...dust.children]) {
+            for (const effect of element.getAnimations?.() || []) effect.cancel();
+        }
+        $('credit').textContent = '';
+        delete box.dataset.motion;
+        document.body.classList.toggle('rr-playing', name === 'ask' || name === 'show');
+        box.hidden = false;
+        if (name === 'start') {
+            $('farthest').hidden = !best;
+            $('farthest').textContent = `Your farthest: ${mileage(best)}`;
+        } else if (name === 'ask') {
+            $('miles').textContent = mileage(miles);
+            for (const [, , id] of rows) if (id) image(small(id));
+        }
+        if (name !== 'show') fit();
+    }
+
+    function puff(strength) {
+        if (motion.matches) return;
+        [...dust.children].forEach((particle, i) => {
+            const side = i % 2 ? -1 : 1;
+            const dx = side * strength * (32 + 11 * i);
+            const dy = strength * (24 + 25 * (i % 3));
+            particle.animate([
+                { transform: `translateX(${side * 65}%) scale(.45)`, opacity: .8 },
+                { transform: `translate(${dx * 3}%,${dy * 4}%) scale(${strength * 3})`, opacity: 0 }
+            ], { duration: 330 + i * 40, delay: (i % 4) * 28, easing: 'ease-out' });
+        });
+    }
+
+    function land(index) {
+        banner.textContent = lands[index];
+        banner.hidden = false;
+        banner.animate([
+            { opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1.03)', offset: .18 },
+            { opacity: 1, transform: 'scale(1)', offset: .73 }, { opacity: 0, transform: 'scale(1.09)' }
+        ], { duration: 900, fill: 'forwards' });
+    }
+
+    function raise(now) {
+        box.dataset.motion = 'rise';
+        const step = (time) => {
+            const progress = Math.min(1, Math.max(0, time - now) / 560);
+            lift = ease(progress);
+            paint();
+            if (progress < 1) animation = requestAnimationFrame(step);
+            else box.dataset.motion = 'raised';
+        };
+        animation = requestAnimationFrame(step);
+    }
+
+    function drive(got, total, rows = [], turn, credit) {
+        const points = got?.points || 0;
+        const result = $('result'), pic = $('photo');
+        const kind = kindOf(points);
+        result.className = `rr-result rs-${kind.id}`;
+        pic.hidden = !got?.photo;
+        if (got?.photo) pic.src = photo(got.photo); else pic.removeAttribute('src');
+        write($('name'), got?.name || `${SECONDS} seconds, zero animals.`);
+        $('points').textContent = got ? `+${mileage(points)}` : '0 miles';
+        $('kind').textContent = got ? kind.name : '';
+        $('line').textContent = got ? lineFor(kind.id, got.name, turn) : 'next one. type anything.';
+        miles = origin = total - points;
+        arrival = total;
+        launch = points && !motion.matches ? 1 : 0;
+        signs = rows.filter(([name]) => name !== got?.name).map(makeSign);
+        better = signs.filter((sign) => sign.points > points).slice(0, 3);
+        ahead = origin + (better.at(-1)?.points ?? points);
+        $('signs').append(...signs.map((sign) => sign.el));
+        fit();
+
+        function arrive() {
+            launch = 0;
+            miles = total;
+            count.hidden = true;
+            result.hidden = false;
+            if (credit) {
+                const link = document.createElement('a');
+                link.href = `https://commons.wikimedia.org/wiki/${encodeURIComponent(credit[2].replace(/ /g, '_'))}`;
+                link.rel = 'noopener noreferrer';
+                link.target = '_blank';
+                link.textContent = `Photo: ${credit[0]}, ${credit[1]}`;
+                $('credit').append(link);
+            }
+            box.dataset.motion = motion.matches ? 'raised' : 'stop';
+            // Clear the passed signs for the photo. The camera then reveals the alternatives.
+            for (const sign of signs) sign.el.hidden = !motion.matches || !sign.above;
+            if (motion.matches) {
+                lift = 1;
+                $('map').animate([{ opacity: .45 }, { opacity: 1 }], 120);
+            } else {
+                car.animate(got ? [
+                    { transform: 'translateY(0)' }, { transform: 'translateY(-5%) scaleY(.88)' },
+                    { transform: 'translateY(2%) scaleY(1.03)' }, { transform: 'none' }
+                ] : [0, -7, 5, -4, 2, 0].map((x) => ({ transform: `translateX(${x}%)` })), 340);
+                puff(got ? .88 : .52);
+                pause = setTimeout(() => raise(performance.now()), 700);
+            }
+            if (got) { sfx.brake(); buzz(32); } else sfx.sputter();
+            paint();
+        }
+        if (!points || motion.matches) { arrive(); return; }
+
+        box.dataset.motion = 'drive';
+        count.hidden = false;
+        number.textContent = '';
+        car.animate([{ transform: 'none' }, { transform: 'translateY(6%) scaleY(.87)' }, { transform: 'none' }], 220);
+        puff(1);
+        const start = performance.now(), duration = 900 + 22 * points;
+        let stage = -1, numberShown = -1, pulse = 0, gravel = 0, crossed = false;
+        const step = (time) => {
+            if (motion.matches) { arrive(); return; }
+            launch = 1 - ease(Math.min(1, Math.max(0, time - start) / 365));
+            const part = Math.min(1, Math.max(0, time - start - 120) / (duration - 120));
+            const speed = (1 - part) ** 1.2 * (.35 + points * .0065);
+            const travelled = part === 1 ? points : points * ease(part);
+            miles = origin + travelled;
+            if (time >= pulse) { sfx.engine(speed); pulse = time + 127 - 74 * speed; }
+            if (time >= gravel && speed > .14) { sfx.pebble(); gravel = time + 190 - speed * 63; }
+            if (!crossed && zone(miles) > zone(origin)) { crossed = true; land(zone(miles)); }
+            for (const sign of signs) {
+                if (!sign.post || sign.points > travelled + 28 || sign.passed) continue;
+                sign.el.hidden = false;
+                if (sign.points <= travelled) {
+                    sign.passed = true;
+                    sfx.tick();
+                    sign.face.animate([0, 16, -9, 5, 0].map((angle) => ({ transform: `rotate(${angle * sign.post.side}deg)` })), 460);
+                }
+            }
+            const shown = Math.floor(travelled);
+            if (numberShown !== shown) {
+                numberShown = shown;
+                number.textContent = `+${shown} mi`;
+                while (stage + 1 < KINDS.length && KINDS[stage + 1].from <= shown) {
+                    stage++;
+                    count.className = `rr-count rs-${KINDS[stage].id}`;
+                    hits[stage]();
+                    if (stage) number.animate([{ transform: `scale(${1.2 + .07 * stage})` }, { transform: 'none' }], { duration: 245, easing: 'ease-out' });
+                }
+            }
+            if (part === 1) { arrive(); return; }
+            paint();
+            animation = requestAnimationFrame(step);
+        };
+        animation = requestAnimationFrame(step);
+    }
+
+    function end(picks, sum, theirs) {
+        stops = picks;
+        $('total').textContent = sum;
+        $('place').textContent = destination(sum);
+        $('best').hidden = sum <= best;
+        $('dared').hidden = !theirs;
+        if (theirs) $('dared').textContent = sum > theirs ? `You beat your friend, ${sum} to ${theirs}.` : sum === theirs ? `As far as your friend: ${mileage(theirs)}.` : `Your friend got ${mileage(theirs)}.`;
+        if (sum > best) {
+            best = sum;
+            try { localStorage.setItem(bestKey, String(best)); } catch { /* tab only */ }
+        }
+        $('stops').replaceChildren(...picks.map(stopLabel));
+        arrange();
+        sfx.win();
+    }
+    const share = (sum, signs) => `Never Heard Of It: ${sum} of ${MILES} miles. ${destination(sum, true)}\n${signs}`;
+    return { view, drive, end, share, milesOf, kindOf };
+}

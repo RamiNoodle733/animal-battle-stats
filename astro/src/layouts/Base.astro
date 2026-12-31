@@ -37,6 +37,7 @@ const {
     biome = 'arena',
     seed = 7,
     noindex = false,
+    preview = false, // Unlisted playtests have no analytics or account session.
     google = true, // false: Google leaves this page out, everybody else finds it (lib/google.mjs)
     // A page with two addresses (/rankings shows what /stats shows): the address search engines
     // should keep, when it is not this page's own. The sitemap lists a page under that address only.
@@ -140,7 +141,7 @@ const year = new Date().getFullYear();
 ---
 
 <!doctype html>
-<html lang={lang} style={{
+<html lang={lang} data-preview={preview ? '' : undefined} style={{
     '--level-small': `url(${PRIZE.level.small})`,
     '--level-large': `url(${PRIZE.level.full})`,
     '--name-plate': import.meta.env.PUBLIC_ABS_VIP === 'on' ? `url(${PRIZE.plate.full})` : undefined,
@@ -188,7 +189,7 @@ const year = new Date().getFullYear();
         })();</script>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
-        <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+        <meta name="robots" content={preview ? 'noindex, nofollow' : noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
         {!google && <meta name="googlebot" content="noindex, follow" />}
         <meta name="theme-color" content="#0b0c0e" />
         <meta name="color-scheme" content="dark" />
@@ -218,7 +219,7 @@ const year = new Date().getFullYear();
         <script type="application/ld+json" set:html={ldJson} />
         {/* GA4: the queue is ready at once so pages can send events; gtag.js itself
             loads after the page has finished loading, and only on the live site. */}
-        <script is:inline define:vars={{ GA_ID }}>
+        {!preview && <script is:inline define:vars={{ GA_ID }}>
             window.dataLayer = window.dataLayer || [];
             window.gtag = function gtag() { window.dataLayer.push(arguments); };
             window.gtag('js', new Date());
@@ -247,7 +248,7 @@ const year = new Date().getFullYear();
                 function later() { (window.requestIdleCallback || setTimeout)(load, { timeout: 2500 }); }
                 if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
             })();
-        </script>
+        </script>}
     </head>
     <body class={`game bio-${biome} ${bodyClass}`.trim()}>
         <a class="skip-link" href="#main">Skip to content</a>
@@ -270,7 +271,7 @@ const year = new Date().getFullYear();
             <div class="hud-right">
                 {/* Our own stream, while it's on. It shows the chat game, so that game's pages don't send anybody there; the home page and
                     the daily game have a line of their own. */}
-                {!['/', '/extreme-diff', '/vs-chat', '/join'].includes(path) && <LiveNow look="chip" />}
+                {!preview && !['/', '/extreme-diff', '/vs-chat', '/join'].includes(path) && <LiveNow look="chip" />}
                 <a class="hud-streak" href="/extreme-diff" data-hud-streak hidden><Icon name="fire" size={26} defer /><b data-hud-streak-n></b></a>
                 {vip ? <VipHeader /> :
                     <a class="hud-btn hud-social" href="/social" aria-label="Social media" aria-current={active === 'social' ? 'page' : undefined}><UiIcon name="users" /></a>}
@@ -284,9 +285,13 @@ const year = new Date().getFullYear();
                 <a class="hud-btn rewards-btn" href="/rewards" data-rewards-btn aria-label="Rewards" title="Rewards and shop" aria-current={active === 'rewards' ? 'page' : undefined}>
                     <UiIcon name="gift" /><span class="rw-badge" data-rewards-badge hidden>0</span>
                 </a>
+                {preview ? (
+                    <button class="hud-btn" type="button" data-sound-toggle aria-label="Sound effects" aria-pressed="true"><UiIcon name="sound" /></button>
+                ) : <>
                 <a class="player-chip" href="/login" aria-label="Log in" data-player-chip><span class="lvl">?</span><span class="who">Log in</span></a>
                 {/* Logged in here last time, or just now with Google and the like: it doesn't say "Log in" while the server answers. On a device that never had an account it says "Sign up" (scripts/site.js). */}
                 <script is:inline>try { ((chip) => { if (localStorage.getItem('abs:in') || /[?&]auth_event=/.test(location.search)) chip.classList.add('signed-in', 'is-asking'); else if (!localStorage.getItem('abs:been')) { chip.href = '/signup'; chip.lastElementChild.textContent = 'Sign up'; chip.setAttribute('aria-label', 'Sign up'); const level = localStorage.getItem('abs:level'); if (level) { chip.classList.add('has-level'); chip.firstElementChild.textContent = level; } } })(document.currentScript.previousElementSibling); } catch (e) { /* storage is blocked */ }</script>
+                </>}
                 <button class="hud-btn hud-menu" type="button" data-sheet-toggle aria-expanded="false" aria-controls="more-sheet" aria-label="Menu">
                     <UiIcon name="menu" />
                 </button>
@@ -340,8 +345,10 @@ const year = new Date().getFullYear();
                     <a href="/rare-spawn/unlimited">Rare Spawn Unlimited</a>
                     <a href="/tournament">Tournament</a>
                     <a href="/social">Social media</a>
-                    <a href="/games-like-krillion">Games like Krillion</a>
-                    <a href="/games-like-krillion/unlimited">Free games like Krillion Unlimited</a>
+                    {!preview && <>
+                        <a href="/games-like-krillion">Games like Krillion</a>
+                        <a href="/games-like-krillion/unlimited">Free games like Krillion Unlimited</a>
+                    </>}
                     <a href="/powerscaling">Animal powerscaling guide</a>
                     <a href="/rankings/strongest">Strongest animals</a>
                     <a href="/rankings/fastest">Fastest animals</a>

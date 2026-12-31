@@ -90,11 +90,21 @@ export function bookOf(...files) {
     }
     return book;
 }
-export function judge(id, typed, book) {
+// A clue can itself be a typo or nickname in the old list. A player needs to name the animal.
+// Keep the old contract for existing games, saved results and challenge codes.
+const clueWords = new Set(['letter', 'animal', 'wild', 'breed', 'stripe', 'shell', 'australia', 'reptile', 'night', 'an']);
+export function judge(id, typed, book, newDay = false) {
+    const key = newDay && base.keyOf(base.clean(typed));
+    if (newDay && clueWords.has(key)) return { is: 'clue' };
     if (base.ASKS[id]) return base.judge(id, typed, book);
     const { either } = ASKS[id][2];
     if (either) {
         const answers = either.map(part => base.judge(part, typed, book));
+        // For 'an insect or a spider', spider means Spider, even when Spider beetle matches first.
+        if (newDay) {
+            const exact = answers.find(got => got.is === 'yes' && base.keyOf(got.name) === key);
+            if (exact) return exact;
+        }
         return answers.find(got => got.is === 'yes' && !got.slip) || answers.find(got => got.is === 'yes') || answers[0];
     }
     if (!Object.hasOwn(TRAITS, id)) return base.judgeBy(ASKS[id][2], typed, book);

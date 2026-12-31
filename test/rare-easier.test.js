@@ -113,3 +113,19 @@ test('each new list takes familiar words and aliases, and refuses clear misses',
         assert.equal(got.name, 'Zebra');
     }
 });
+
+test('a word out of the question is no animal in the new days, and older rounds keep their rules', () => {
+    const judge = (id, typed, ...more) => daily.judge(id, typed, bookFor(typed, id, 'en'), ...more);
+    for (const typed of ['letter', 'Letters', 'a letter', 'wild', 'shell', 'an']) assert.equal(judge('hasa', typed, true).is, 'clue', typed);
+    assert.equal(judge('hasa', 'letter').is, 'yes');
+    assert.equal(judge('hasa', 'giraffe', true).name, 'Giraffe');
+    // the animal itself comes before a longer name that begins with it
+    assert.equal(judge('insect+spider', 'spider', true).name, 'Spider');
+    assert.equal(judge('insect+spider', 'spider beetle', true).name, 'Spider beetle');
+    const day = questionsOn(CHANGE, plans.en), at = day.findIndex((id) => id.startsWith('has'));
+    const ladders = require('../data/rare/ladders.json');
+    const typed = day.map((id, i) => ladders[id][i % 4][0]);
+    assert.ok(!replay({ day: CHANGE, typed }).kinds.includes('-'));
+    typed[at] = 'letter';
+    assert.equal(replay({ day: CHANGE, typed }).kinds.indexOf('-'), at);
+});

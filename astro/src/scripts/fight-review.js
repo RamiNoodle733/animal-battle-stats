@@ -1,5 +1,5 @@
 // The game and a saved round use the same definition of a great pick.
-import { createReview, reviewReason } from '../lib/fight-review.mjs';
+import { createReview, reviewFocus } from '../lib/fight-review.mjs';
 import { makeRow } from '../../../lib/extreme-record.mjs';
 import { say } from '../lib/tongue.mjs';
 import { escapeHtml as esc } from './site.js';
@@ -28,20 +28,24 @@ export function forGame(engine, models) {
             line.append(note);
             return true;
         },
-        finish(box, game, today, animals) {
+        finish(box, game, today, animals, thumb) {
             if (import.meta.env.PUBLIC_ABS_VIP !== 'on') return;
             const row = makeRow(game.practice ? today : game.day, game.practice ? game.day : null, game.picks, game.rounds, game.results);
             if (!row) return;
             if (game.animal) row.animal = game.animal;
             const fights = reviewer.inspect(row);
             if (!fights) return;
-            const swap = reviewer.exchange(row);
-            const prompt = reviewReason(fights, swap, say);
+            const { featured, line, all } = reviewFocus(fights, say);
+            const pick = animals.get(featured.pick);
+            const hint = all ? say('See the closest one') : pick ? say('Worst pick: {animal}', { animal: pick.n })
+                : say('Worst pick: nobody');
             const open = document.createElement('button');
             open.type = 'button';
-            open.className = 'xd-open-review';
+            open.className = 'btn xd-open-review';
             open.setAttribute('aria-haspopup', 'dialog');
-            open.innerHTML = `<strong>${esc(say('Review my round'))}</strong><span>${esc(prompt)}</span>`;
+            open.innerHTML = `<span class="xd-review-pair">${pick ? thumb(pick, 44, 44, 'you') : ''}${thumb(animals.get(featured.foe), 44, 44, 'them')}</span>
+                <span><strong>${esc(line)}</strong><small>${esc(hint)}</small></span>
+                <span aria-hidden="true">›</span>`;
             const status = document.createElement('span');
             status.setAttribute('role', 'status');
             box.replaceChildren(open, status);

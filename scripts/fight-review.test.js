@@ -95,7 +95,11 @@ for (const [width, height] of [[320, 568], [390, 700], [1366, 768]]) for (const 
         await page.locator('.xd-open-review').waitFor();
         await page.evaluate(() => document.fonts.ready);
         assert.equal(await page.locator('[data-total]').textContent(), '397');
-        assert.equal(await page.locator('.xd-open-review span').textContent(), 'Two of your picks could trade places for 136 more points.');
+        const review = page.getByRole('button', { name: 'You missed 3 extreme diffs Worst pick: Bonobo', exact: true });
+        assert.equal(await review.locator('img').count(), 2);
+        const { height: size } = await review.boundingBox();
+        assert.ok(width === 320 ? size >= 48 && size <= 54 : size >= 60 && size <= 66, 'review height ' + size);
+        assert.ok(await review.locator('small').evaluate(node => parseFloat(getComputedStyle(node).fontSize) >= 13));
         assert.equal(await page.locator('[data-sum]').count(), 1);
         for (const selector of ['[data-total]', '.xd-open-review', action]) {
             const box = await page.locator(selector).boundingBox();
@@ -108,14 +112,39 @@ for (const [width, height] of [[320, 568], [390, 700], [1366, 768]]) for (const 
     });
 }
 
+for (const skip of [true, false]) test(skip ? 'the skipped pick shows only the opponent' : 'seven extreme wins show the first closest duel', async t => {
+    const daily = replayRow({ d: 2, r: null, p: ['jackal', 'proboscis-monkey', 'nautilus', 'belgian-malinois',
+        skip ? null : 'bighorn-sheep', 'hammerhead-shark', 'komodo-dragon'] }, models);
+    const { page } = await visit(t, '/extreme-diff', 390, 'guest', null, daily);
+    await page.setViewportSize({ width: 390, height: 667 });
+    const name = skip ? 'You missed 1 extreme diff Worst pick: nobody' : 'All 7 were extreme diffs See the closest one';
+    const button = page.getByRole('button', { name, exact: true });
+    await button.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const { height } = await button.boundingBox();
+    assert.ok(height >= 48 && height <= 54, 'short phone height ' + height);
+    const photos = skip ? ['donkey'] : ['proboscis-monkey', 'beaver'];
+    assert.deepEqual(await button.locator('img').evaluateAll(nodes => nodes.map(n => n.getAttribute('src'))),
+        photos.map(slug => all.find(animal => animal.s === slug).i));
+    await button.press('Space');
+    await page.locator('.rv-lines').waitFor();
+    assert.equal(await page.locator('.rv-setup').first().textContent(), skip ? 'Your worst pick' : 'Your closest win');
+    assert.equal(await page.locator('.rv-hit small').first().textContent(), skip ? '#5' : '#2');
+    assert.equal(await page.locator('.rv-cards').count(), skip ? 1 : 0);
+    assert.equal(await page.locator('.rv-choices').count(), skip ? 1 : 0);
+    await page.keyboard.press('Escape');
+    await page.locator('.rv-dialog').waitFor({ state: 'detached' });
+    assert.ok(await button.evaluate(el => document.activeElement === el));
+});
+
 const missed = replayRow({ d: 2, r: null, p: ['leopard', 'proboscis-monkey', 'nautilus', 'bonobo', 'hyena', 'hammerhead-shark', 'komodo-dragon'] }, models);
 for (const width of [320, 390]) test('a small swap gives way to the biggest miss at ' + width, async t => {
     assert.equal(createReview(require('../js/battle-engine'), models).exchange(missed).gain, 7);
     const { page } = await visit(t, '/extreme-diff', width, 'guest', null, missed);
     const open = page.locator('.xd-open-review');
     await open.waitFor();
-    assert.equal(await open.locator('strong').textContent(), 'Review my round');
-    assert.equal(await open.locator('span').textContent(), 'Fight 1 had 93 more points in it.');
+    assert.equal(await open.locator('strong').textContent(), 'You missed 2 extreme diffs');
+    assert.equal(await open.locator('small').textContent(), 'Worst pick: Leopard');
     async function fits(selector) {
         const cut = await page.locator(selector).evaluateAll(elements => elements.filter(el => {
             const box = el.getBoundingClientRect();
@@ -127,19 +156,23 @@ for (const width of [320, 390]) test('a small swap gives way to the biggest miss
         assert.deepEqual(cut, []);
     }
     await shot(page, 'miss-line-' + width);
-    await fits('.xd-open-review, .xd-open-review strong, .xd-open-review span');
-    await open.click();
-    await page.locator('.rv-dialog [data-free]').click();
+    await fits('.xd-open-review, .xd-open-review strong, .xd-open-review span, .xd-open-review small');
+    await open.press('Enter');
     const card = page.locator('.rv-theatre');
     await card.locator('.rv-found').waitFor();
     assert.match(await card.locator('.rv-score').textContent(), /534\/700/);
-    assert.equal(await card.locator('.rv-setup').textContent(), 'Your biggest miss');
+    assert.equal(await card.locator('.rv-setup').textContent(), 'Your worst pick');
     assert.equal(await card.locator('.rv-duel').count(), 1);
     assert.deepEqual(await card.locator('.rv-side').allTextContents(), ['Leopard', 'Indian Cobra']);
     assert.equal(await card.locator('.rv-hit small').textContent(), '#1');
     assert.equal(await card.locator('.rv-hit b').textContent(), '+1');
     assert.equal(await card.locator('.rv-found').textContent(), '94 points were possible here.');
     assert.equal(await card.locator('button, [data-switch-picks]').count(), 0);
+    assert.equal(await page.locator('.rv-dialog [data-switch-picks]').count(), 0);
+    assert.deepEqual(await page.locator('.rv-cards b').allTextContents(), ['6 HP', '9 HP', '9 HP', '15 HP']);
+    assert.equal(await page.locator('.rv-fight .rv-choices').count(), 2);
+    assert.equal(await page.locator('.rv-fight').first().locator('.rv-choices img').count(), 4);
+    assert.equal(await page.locator('.rv-lines + .rv-offer [data-get]').count(), 1);
     assert.equal(await page.locator('.rv-fight').count(), 7);
     await shot(page, 'miss-open-' + width);
     await fits('.rv-theatre, .rv-score, .rv-setup, .rv-duel, .rv-side, .rv-hit, .rv-found');
@@ -196,6 +229,8 @@ for (const w of [390, 320, 1366]) test('the VIP example explains a real swap at 
     await trigger.click();
     await page.locator('dialog[open] .rv-lines').waitFor();
     const score = page.locator('.rv-score');
+    assert.equal(await page.locator('.rv-dialog [data-get]').count(), 0);
+    assert.equal(await page.locator('.rv-cards + .rv-swap').count(), 1);
     assert.match(await score.innerText(), /499/);
     assert.equal(await page.locator('.rv-fight').count(), 7);
     const original = await page.locator('.rv-lines').innerText();
@@ -237,12 +272,11 @@ test('a player gets the feat in a real fight and can spend one review, open it a
     await page.waitForFunction(() => !document.querySelector('[data-prize]:not([data-prize=done])'));
     assert.equal(await review.evaluate(e => getComputedStyle(e).display === 'grid' && e.getBoundingClientRect().bottom <= innerHeight), true);
     await shot(page, 'finish');
-    await review.click();
-    const free = page.locator('.rv-dialog [data-free]');
-    await free.waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem('abs-review-free')), null);
-    await free.click();
+    await review.click();
     await page.locator('.rv-lines').waitFor();
+    assert.equal(await page.locator('.rv-dialog [data-free]').count(), 0);
+    assert.equal(await page.locator('.rv-lines + .rv-offer [data-get]').getAttribute('href'), '/vip?back=career');
     await page.waitForFunction(key => localStorage.getItem('abs-review-free') === key, rowKey(played));
     assert.match(await page.locator('.rv-score').innerText(), new RegExp(played.s));
     await shot(page, 'mine');
@@ -276,25 +310,23 @@ test('closing while a free review loads costs nothing, a visible review is saved
         return route.fulfill({ json: { success: true, claimed: true, data: { ...data, rows: [dayThree], freeKey: key } } });
     });
     const open = page.locator('.xd-open-review');
-    await open.click();
     let request;
     try {
         [request] = await Promise.all([
             page.waitForRequest(req => req.url().includes('action=extreme-review') && req.method() === 'POST'),
-            page.locator('.rv-dialog [data-free]').click()
+            open.click()
         ]);
         await page.locator('.rv-close').click();
     } finally {
         release.resolve();
     }
     await request.response();
-    await open.click();
-    await page.locator('.rv-dialog [data-free]').waitFor();
     assert.equal(claims, 0);
     const saved = page.waitForResponse(res => res.url().endsWith('action=extreme-review') &&
         res.request().method() === 'POST' && !res.request().postDataJSON().check);
-    await page.locator('.rv-dialog [data-free]').click();
+    await open.click();
     await saved;
+    assert.equal(await page.locator('.rv-lines + .rv-offer [data-get]').count(), 1);
     await page.locator('.rv-close').click();
     await open.click();
     await page.locator('.rv-lines').waitFor();
@@ -319,6 +351,7 @@ for (const access of ['vip', 'trial', 'free']) test('the player can reopen an ea
     }
     await page.locator('dialog[open] .rv-lines').waitFor();
     assert.match(await page.locator('.rv-score').innerText(), /499/);
+    assert.equal(await page.locator('.rv-dialog [data-get]').count(), access === 'free' ? 1 : 0);
     assert.equal(calls.some(([q, method]) => q === 'extreme-review' && method === 'POST'), false);
 });
 
@@ -343,6 +376,10 @@ test('another guest round stays locked, keeps the score and previews it privatel
     await page.locator('.xd-open-review').click();
     const link = page.locator('.rv-dialog [data-get]');
     await link.waitFor();
+    assert.equal(await page.locator('.rv-setup').textContent(), await page.locator('.xd-open-review strong').textContent());
+    assert.equal('Worst pick: ' + await page.locator('.rv-side').first().textContent(), await page.locator('.xd-open-review small').textContent());
+    assert.match(await page.locator('.rv-dialog').textContent(), /You’ve used your free review\./);
+    assert.equal(await page.locator('.rv-lines').count(), 0);
     assert.equal(await link.getAttribute('href'), '/vip?back=career');
     assert.equal(await page.evaluate(() => localStorage.getItem('abs-review-free')), rowKey(previous));
     await page.waitForFunction(() => !document.querySelector('[data-prize]:not([data-prize=done])'));

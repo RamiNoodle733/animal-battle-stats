@@ -41,8 +41,8 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
         <p class="ab-press" data-press hidden><button class="btn btn-gold btn-lg" type="button" data-go></button></p>
         <div class="ab-end" data-end hidden>
             <p class="ab-press">
-                <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
-                <button class="btn btn-lg" type="button" data-next>Next bracket</button>
+                <button class="btn btn-gold btn-lg" type="button" data-next><span>Next bracket</span><small data-next-name></small></button>
+                <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
             </p>
             <WeekPlace />
             <div class="xd-pay ab-pay" data-pay hidden>
@@ -117,6 +117,8 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
     html .ab-two small { font: 600 .86rem/1.22 var(--font-body); letter-spacing: 0; text-transform: none; text-wrap: balance; }
     html .ab-press { display: flex; justify-content: center; gap: 9px; }
     html .ab-end .btn { min-width: 0; padding: 0 clamp(8px, 3vw, 24px); font-size: clamp(1.05rem, 4.6vw, 1.25rem); white-space: nowrap; }
+    html .ab-end [data-next] { flex-direction: column; gap: 2px; padding-block: 6px; }
+    html .ab-end [data-next] small { font: 700 .82rem/1.1 var(--font-body); letter-spacing: 0; text-transform: none; white-space: normal; text-wrap: balance; }
     html .ab-links { grid-area: links; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 0 12px 12px !important; }
     html .ab-links .xd-link { min-height: 34px; padding: 0; font-size: .92rem; }
     html .ab-said:not(:empty) { margin-top: 7px !important; font-weight: 700; overflow-wrap: anywhere; }

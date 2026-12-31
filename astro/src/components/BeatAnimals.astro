@@ -42,7 +42,10 @@ const [first] = list;
             <p class="bt-sum" data-sum></p>
         </div>
     </div>
-    <p class="bt-send" data-send hidden><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send my list</span></button></p>
+    <p class="bt-press" data-send hidden>
+        <button class="btn btn-gold btn-lg" type="button" data-next>20 more animals</button>
+        <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>Send my list</span></button>
+    </p>
     <WeekPlace />
     <p class="bt-name" style={`--n:${first.name.length}`}><b data-name>{first.name}</b> <span data-kg set:html={first.kg ? unitPair(first.kg, 'us-first') : ''} /></p>
     <ol class="bt-board" data-board>
@@ -56,10 +59,7 @@ const [first] = list;
     <div class="bt-end" data-end hidden>
         <p class="bt-fact" data-fact hidden></p>
         <p class="bt-friend" data-friend hidden></p>
-        <p class="bt-press">
-            <button class="btn btn-lg" type="button" data-save>Save picture</button>
-            <button class="btn btn-lg" type="button" data-next>20 more animals</button>
-        </p>
+        <p class="bt-again"><button class="btn" type="button" data-save>Save picture</button></p>
         <div class="xd-pay" data-pay hidden>
             <p class="xd-say" data-pay-part="say" role="status" hidden></p>
             <div class="xd-sum" data-pay-part="sum" hidden>
@@ -161,8 +161,7 @@ const [first] = list;
     .bt-friend b { display: block; font-size: 1.1em; }
     .bt-friend span { display: block; }
     .bt-press { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .bt-press .btn { min-width: 0; padding-inline: 6px; font-size: min(1.25rem, 5.5vw); }
-    .bt-send .btn { width: 100%; }
+    .bt-press .btn { min-width: 0; padding-inline: 6px; font-size: min(1.25rem, 5.1vw); }
     .bt-worst h2 { margin: 6px 0 8px; font: 900 1.5rem/1.05 var(--font-display); }
     .bt-worst ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; }
     .bt-worst a { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; align-items: center; height: 100%; padding: 9px 12px 9px 9px; color: inherit; text-decoration: none; background: rgba(255, 255, 255, .06); border-radius: 10px; }
@@ -229,7 +228,7 @@ const [first] = list;
         .bt-end { grid-area: end; }
         .bt[data-phase="done"]:has(> [data-week-place]:not([hidden])) { grid-template-areas: "head head" "stage board" "send board" "week board" "end board"; grid-template-rows: auto auto auto auto 1fr; }
         .bt > [data-week-place] { grid-area: week; }
-        .bt-send { grid-area: send; }
+        .bt-press { grid-area: send; }
         .bt-worst ul { grid-template-columns: minmax(0, 1fr); }
     }
 </style>

@@ -13,6 +13,7 @@ const { ASKS } = require('../astro/src/lib/rare-daily.mjs');
 const { replay } = require('../lib/rare');
 const plan = require('../data/rare-days.json');
 const ladders = require('../data/rare/ladders.json');
+const { LEFT } = require('./page-errors');
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin;
 before(async () => {
@@ -30,7 +31,7 @@ async function setup(t, width) {
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const errors = [];
-    page.on('pageerror', error => { if (!/ResizeObserver loop completed/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     t.after(async () => { await context.close(); assert.deepEqual(errors, []); });
     await page.clock.setFixedTime(new Date(dayStart(FROM) + 15 * 3600000));
     await context.route('**/*', route => {
@@ -204,7 +205,8 @@ for (const width of [320, 390]) {
         await item(page, 'pay-coins').waitFor();
         assert.equal(await text(page, 'pay-coins'), String(payFor(points, 1).coins));
         assert.equal(await text(page, 'pay-xp'), payFor(points, 1).xp + ' XP');
-        assert.match(await item(page, 'share').getAttribute('class'), /btn-gold/);
+        assert.match(await item(page, 'more').getAttribute('class'), /btn-gold/);
+        assert.doesNotMatch(await item(page, 'share').getAttribute('class'), /btn-gold/);
         await page.reload();
         await item(page, 'total').waitFor();
         assert.equal(await text(page, 'total'), String(points));

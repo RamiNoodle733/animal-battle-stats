@@ -112,9 +112,11 @@ test('a guest sorts 20 animals on a phone, the numbers judge them, and a reload 
     await page.waitForFunction((coins) => document.querySelector('[data-pay-coins]').textContent === String(coins), PAY.coins);
     for (const how of ['google', 'roblox']) assert.match(await page.locator(`[data-join-with="${how}"]`).getAttribute('href'), /returnTo=%2Fanimals-i-could-beat-in-a-fight/);
     assert.equal(await page.locator('[data-worst] li').count(), 3);
-    // The way to send it is on the first screen.
-    const send = await page.locator('[data-share]').boundingBox();
-    assert.ok(send.y > 0 && send.y + send.height < PHONE.height - 60, JSON.stringify(send));
+    // The next list and the way to send this one are on the first screen.
+    for (const button of ['[data-next].btn-gold', '[data-share]']) {
+        const place = await page.locator(button).boundingBox();
+        assert.ok(place.y > 0 && place.y + place.height < PHONE.height - 60, button + JSON.stringify(place));
+    }
     await fits(page);
     await photo(page, 'phone-end');
     await page.locator('[data-share]').click({ force: true });

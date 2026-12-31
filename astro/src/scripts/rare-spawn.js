@@ -267,13 +267,6 @@ function end(fresh = false) {
     if (preview) { view('end'); return road.end(game.picks, sum, dare?.code === game.code && dare.points); }
     if (!road) $('tiles').innerHTML = game.picks.map((pick, place) => `<li class="rs-${kindOf(pick?.points || 0).id}" style="--i:${place}">${pick?.photo ? `<img src="${photo(pick.photo)}" width="160" height="145" alt="" />` : '<i></i>'}<b>${esc(pick?.name || say('Nothing'))}</b><strong>+${pick?.points || 0}</strong></li>`).join('');
     box.querySelector('.rs-end').classList.toggle('rs-round', !day);
-    $('more').classList.toggle('btn-gold', !day);
-    if (drive) {
-        $('share').classList.toggle('btn-gold', day);
-        // Each line stands with its own button.
-        const friend = [$('share'), $('same')], next = [$('onward'), $('more')];
-        $('more').parentNode.prepend(...(day ? [...friend, ...next] : [...next, ...friend]));
-    }
     if (!endless) $('today').hidden = day;
     $('dared').hidden = !dare || (game.code ? dare.code !== game.code : dare.day !== game.day);
     const showBest = Boolean(game.code) && !game.untimed;
@@ -298,7 +291,6 @@ function end(fresh = false) {
         game: 'rare', d: today, code: game.code, tongue: code, typed: game.typed, ...(drive && game.untimed && { untimed: true })
     }, game.picks, fresh);
     league.over(day);
-    if (!day) $('share').classList.remove('btn-gold'); // one gold button: seven more
     if (!fresh) return;
     if (game.kind !== 'past') measure('rare_finish', { points: sum, game: game.kind, ...(!english && { tongue: code }) });
     sfx.win();

@@ -281,6 +281,7 @@ function finish(first) {
     const who = theirs && (points === theirs.points ? 'That’s a tie.' : points > theirs.points ? 'You knew more.' : 'Your friend knew more.');
     say(game.watch ? 'The champion' : `${count} of ${FIGHTS} right, ${points} of ${MOST} points`, `${champion.n} wins the bracket`, theirs ? `Your friend got ${theirs.count} right and ${theirs.points} points. ${who}` : why(14));
     buttons({ end: true });
+    $('[data-next-name]').textContent = data.themes[data.brackets[nextOf(id) - 1].theme].name;
     draw();
     if (game.watch) pay.hide(); else pay.show(first);
     gameLink($('[data-end] .ab-press'),

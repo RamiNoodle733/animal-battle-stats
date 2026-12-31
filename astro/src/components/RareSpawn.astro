@@ -220,7 +220,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
                 <div class="xl-foot" data-league-foot></div>
             </form>
         </section>}
-        {!drive && <p class="rs-go rs-send"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>{say('Send it to a friend')}</span></button></p>}
+        {!drive && <p class="rs-go rs-send"><button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>{say('Send it to a friend')}</span></button></p>}
         <div class="rs-pay" data-pay hidden>
             <p data-pay-part="say" role="status" hidden></p>
             <ol class="rs-adds" data-pay-part="sum" data-pay-lines hidden></ol>
@@ -234,7 +234,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
         </div>
         {english && <p class="rs-go rs-live"><a class="btn btn-lg" href="/rare-spawn/chat#friends" data-live><UiIcon name="users" /><span>Play it live with friends</span></a></p>}
         {!endless && <DailyThree game="rare-spawn" tongue={english ? undefined : tongue} />}
-        {!drive && <p class="rs-go rs-again"><button class="btn btn-lg" type="button" data-more>{say('{n} more questions', { n: SIZE })}</button></p>}
+        {!drive && <p class="rs-go rs-again"><button class="btn btn-gold btn-lg" type="button" data-more>{say('{n} more questions', { n: SIZE })}</button></p>}
         {canSwitch && <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />{say(timer.label)}</label>}
         {english && <p><RareAnimalsLink kind="resultLink" /></p>}
         {english && <section class="xl-card" data-league-card hidden>
@@ -362,7 +362,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
     .rs-card strong { font: 900 clamp(3.2rem, 17vw, 5rem)/.8 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
     .rs-line { margin-top: 9px; font-size: 1.2rem; line-height: 1.2; font-weight: 700; }
     /* the one button that counts stays in reach above the phone's menu bar */
-    .rs :is(.rs-show, .rs-start) .rs-go, .rs-end .rs-send { position: sticky; z-index: 2; bottom: calc(var(--dock-h, 0px) + 8px); }
+    .rs :is(.rs-show, .rs-start) .rs-go, .rs-end .rs-again { position: sticky; z-index: 3; bottom: calc(var(--dock-h, 0px) + 8px); }
     .rs-show .rs-go { margin-top: 10px; }
     .rs-looks { margin-top: 1px; font-size: .95rem; color: var(--text-2); }
     .rs-looks b { color: #fff; }
@@ -383,8 +383,8 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
     .rs-round > .rs-tiles { order: 1; }
     .rs-round > [data-day-run] { display: none; }
     .rs-round > .rs-dared { order: 1; }
-    .rs-round > .rs-again { order: 2; position: sticky; z-index: 3; bottom: calc(var(--dock-h, 0px) + 8px); }
-    .rs-round > .rs-send { position: static; margin-top: 9px; }
+    .rs-round > .rs-again { order: 2; }
+    .rs-round > .rs-send { margin-top: 9px; }
     .rs-best { margin-top: 4px; font-weight: 700; color: var(--gold-2); }
     .rs-until { margin-top: 12px !important; font-weight: 700; color: var(--text-2); }
     .rs :is(.rs-link, .xd-link) { min-height: 40px; padding: 0 8px; border: 0; background: none; color: #ffe9ad; font: 600 .95rem/1 var(--font-body, inherit); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -437,7 +437,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
     .rs :is(.xl, .rs-sheet) input:focus { border-color: var(--gold); }
     .rs .xl-link { background: #0f1013; }
     /* the table brings its own gold button, so the other one stays where it is */
-    .rs.tabled .rs-end .rs-send { position: static; }
+    .rs.tabled .rs-end .rs-again { position: static; }
     .rs.leagued :is([data-example], .rs-dare) { display: none; }
     .rs-lobby { display: grid; align-content: start; gap: 9px; margin-top: 14px; padding: 12px 10px; border-radius: 12px; background: #16181d; }
     .rs-lobby h2 { font: 900 1.5rem/1 var(--font-display); }

@@ -145,6 +145,7 @@ test('a guest fills in all 15 on a phone, changes one, sees the fights and what 
     await page.waitForFunction((coins) => document.querySelector('[data-pay-coins]').textContent === String(coins), PAY.coins);
     assert.equal(await text(page, '[data-pay-xp]'), `${PAY.xp} XP`);
     for (const how of ['google', 'roblox']) assert.match(await page.locator(`[data-join-with="${how}"]`).getAttribute('href'), /returnTo=%2Fanimal-bracket/);
+    assert.equal(await text(page, '[data-next].btn-gold small'), themes[brackets[1].theme].name);
     await fits(page);
     await photo(page, 'phone-end');
     await page.locator('[data-share]').click({ force: true });

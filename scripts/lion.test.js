@@ -157,7 +157,7 @@ describe('Don’t Wake the Lion', { concurrency: true, timeout: 240000 }, () => 
         for (const page of [ann, cat]) assert.ok((await page.locator('[data-table] li').evaluateAll((rows) => rows.map((row) => row.offsetHeight))).every((height) => height < 90), 'every row is one line');
         const points = Number(await ann.locator('[data-table] .me strong').textContent());
         await ann.waitForFunction((coins) => document.querySelector('[data-pay-coins]').textContent === coins, String(payFor({ points }).coins));
-        assert.equal(await ann.locator('[data-pay-part="join"]').isVisible(), true);
+        await ann.locator('[data-pay-part="join"]').waitFor(); // it comes with the place in the week
         await ann.shot('over');
         await cardUnder(ann, 'Enough animals?', 'lion');
 

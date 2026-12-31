@@ -37,8 +37,8 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
             <h3></h3>
             <p></p>
             <div class="gf-actions">
-                <button class="btn btn-gold" data-send>Send this fight</button>
-                <button class="btn" data-next>Next fight</button>
+                <button class:list={['btn', !game.daily && 'btn-gold']} data-next>Next fight</button>
+                <button class="btn" data-send>Send this fight</button>
             </div>
             <a data-compare>And the real animals?</a>
             <p data-copied></p>

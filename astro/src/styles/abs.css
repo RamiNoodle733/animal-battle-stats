@@ -155,7 +155,6 @@ body.game {
     inset: 0;
     background: radial-gradient(140% 100% at 50% 35%, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
 }
-.arena .horizon, .arena .motes { display: none; }
 
 /* Biome glows (animal pages tint the top of the screen very slightly). */
 .bio-savanna { --bio-glow: #ffb347; --biome-art: url("/images/ui/biome-savanna.webp"); }
@@ -346,7 +345,7 @@ body.game {
 .player-link b, .player-link strong { overflow-wrap: anywhere; }
 .player-link:hover { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
 .player-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.player-link .av, .player-link .cm-av { flex: none; }
+.player-link .av { flex: none; }
 @media (max-width: 440px) {
     .hud .hud-streak:not([hidden]) ~ .play-btn { display: none; }
 }
@@ -711,7 +710,6 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
 .btn-cyan, .btn-gold, .btn-hot { --plate: var(--plate-gold); --fg: #1d1400; background: #e2a520 padding-box; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
 .btn-danger { --plate: url("/images/ui/btn-red.png"); --fg: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); }
 .btn-white { --plate: url("/images/ui/btn-silver.png"); --fg: #111216; }
-.btn-ghost { border-image: none; border-color: var(--frame-2); box-shadow: none; }
 .btn-sm { min-height: 34px; padding: 0 12px; font-size: 0.92rem; border-radius: 8px; border-image-width: 9px; }
 .btn-sm img { width: 20px; height: 20px; }
 .btn-lg { min-height: 50px; padding: 0 26px; font-size: 1.25rem; border-radius: 10px; border-image-width: 14px; }
@@ -1100,14 +1098,6 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
 .facts-grid dd { margin: 2px 0 0; font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; line-height: 1.05; }
 .facts-grid dd small { display: block; font-family: var(--font-body); font-size: 0.68rem; font-weight: 600; color: var(--dim); }
 .facts-grid dd.na { font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; color: var(--dim); }
-
-.kit { display: grid; gap: 8px; }
-.kit-item { position: relative; padding: 10px 12px 10px 50px; background: rgba(9, 10, 12, 0.4); border: 1px solid var(--line); border-radius: 10px; }
-.kit-item img { position: absolute; left: 10px; top: 10px; width: 30px; height: 30px; }
-.kit-item b { display: block; font-family: var(--font-display); font-size: 1.12rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; }
-.kit-item small { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan-2); }
-.kit-item.trait small { color: var(--orange-2); }
-.kit-item p { margin: 4px 0 0; font-size: 0.84rem; color: var(--text-2); }
 
 .prose { color: var(--text-2); font-size: 0.92rem; }
 .prose h3 { margin: 16px 0 6px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 900; text-transform: uppercase; color: var(--text); letter-spacing: 0.03em; }

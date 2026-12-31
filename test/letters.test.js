@@ -271,7 +271,7 @@ test('Alldle finds its line on the four daily games', built, () => {
     for (const name of ['rare-spawn', 'extreme-diff', 'mystery-fighter', 'guess-the-animal']) assert.ok(html(name).includes('<meta name="alldle-verify" content="DDSCWP7bWxQOtcbOCautQr9sue_0orbV"'), name);
 });
 
-test('Don’t Wake the Lion is on the home page and in the menu', built, () => {
-    assert.match(html('index'), /<a class="mm[^"]*" href="\/dont-wake-the-lion"/);
+test('Don’t Wake the Lion is on the Games page and in the menu', built, () => {
+    assert.match(html('games'), /<a href="\/dont-wake-the-lion" class="gh-daily/);
     assert.match(html('about'), /class="sheet-grid"[\s\S]*?href="\/dont-wake-the-lion"[\s\S]*?<\/nav>/);
 });

@@ -211,7 +211,7 @@ test('misses count exact book names across days, separately from games', async t
 });
 
 test('only an external first page counts, with one rating and first play across pages', async () => {
-    const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
+    const { countedAs, ONCE, FRIENDS, linked } = await import('../astro/src/lib/counted.mjs');
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
     const store = () => {
         const values = new Map();
@@ -223,7 +223,7 @@ test('only an external first page counts, with one rating and first play across 
         let sessionStorage = store();
         function page(code, referrer = '', webdriver = false, animal = false) {
             return require('node:vm').runInNewContext(source + '\n({ measure, visitStep })', {
-                countedAs, ONCE, URL, URLSearchParams, localStorage, sessionStorage, window: {},
+                countedAs, ONCE, FRIENDS, linked, URL, URLSearchParams, localStorage, sessionStorage, window: {},
                 document: { referrer, addEventListener() {}, querySelector: () => code && { dataset: animal ? { gameAnimal: code } : { gameRate: code } } },
                 navigator: { webdriver, sendBeacon: (_, name) => { if (name.startsWith('came_')) sent.push(name); } },
                 location: { hostname: 'animalbattlestats.com', pathname: '/', search: '' }
@@ -256,6 +256,66 @@ test('only an external first page counts, with one rating and first play across 
         page('feral', '', false, true).visitStep('fight');
         assert.deepEqual(sent, ['came_feral', 'came_feral_animal', 'came_feral_fight', 'came_feral_play']);
     }
+});
+
+test('a sent link has the same name where it goes out and where it is opened', async () => {
+    const { countedAs, FRIENDS, LINKED, linked, ONCE } = await import('../astro/src/lib/counted.mjs');
+    const at = (address) => { const { pathname, search, hash } = new URL(address, 'https://animalbattlestats.com'); return FRIENDS.test(pathname + search + hash) ? linked(pathname) : ''; };
+    const links = {
+        '/score/412?d=10': 'extreme-diff', '/score/412?s=71234-lion': 'extreme-diff', '/beat/TestEmu?d=10': 'extreme-diff', '/extreme-diff?day=3&beat=412': 'extreme-diff',
+        '/league/bcdfghj': 'league', '/rare-spawn/bcdfghj': 'league', '/round/895hdtm': 'round', '/rare-spawn#beat-531-9': 'rare-spawn', '/de/rare-spawn#beat-300-9': 'rare-spawn',
+        '/rare-spawn/unlimited#beat-531-m369dh': 'rare-spawn', '/mystery-fighter/unlimited#run-369dh-6': 'mystery-fighter', '/mystery-fighter#hidden-abc': 'mystery-fighter',
+        '/guess-the-animal/n-halqdq#beat-320-369dh': 'guess-the-animal', '/wrong-size#beat-410-369dh': 'wrong-size', '/common-spawn#beat-21-369dh': 'common-spawn',
+        '/one-ton#beat-9-9': 'one-ton', '/dont-wake-the-lion#beat-17': 'dont-wake-the-lion', '/dont-wake-the-lion#48213': 'dont-wake-the-lion', '/animal-bracket#2-5a3c': 'animal-bracket',
+        '/animals-i-could-beat-in-a-fight#1-01234012340123401234': 'animals-i-could-beat-in-a-fight', '/tier-list#mine-cute-ab.cd': 'tier-list',
+        '/compare?a=lion&b=tiger&challenge=1&pick=a': 'compare', '/vote?ch=abc': 'vote'
+    };
+    for (const [link, name] of Object.entries(links)) assert.equal(at(link), name, link);
+    for (const own of ['/', '/extreme-diff', '/extreme-diff#play', '/extreme-diff?from=home', '/one-ton#more', '/one-ton#run-369dh', '/one-ton#continue-1', '/tier-list#make', '/tier-list#make-cute',
+        '/rare-spawn#languages', '/rare-spawn/unlimited', '/rare-spawn/chat?auto&live', '/animal-bracket#2', '/animals-i-could-beat-in-a-fight#2', '/compare?a=lion&b=tiger', '/vote?mode=rank',
+        '/guess-the-animal/n-halqdq', '/make-a-round', '/live', '/vs-chat?auto#famous', '/stats/lion']) assert.equal(at(own), '', own);
+    assert.deepEqual(['/extreme-diff', '/score/300', '/profile'].map((path) => linked(path, 'extreme_diff')), Array(3).fill('extreme-diff'));
+    assert.deepEqual([linked('/extreme-diff', 'league'), linked('/rare-spawn', 'rare_league'), linked('/make-a-round', 'own_round'), linked('/stats/lion', 'animal_card')], ['league', 'league', 'round', '']);
+
+    // The Worker takes these names and no others.
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const one = new Tally(storage());
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const post = async (body) => (await tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env)).status;
+    for (const place of LINKED) for (const name of ['sent_' + place, 'got_' + place, 'got_' + place + '_play']) assert.equal(await post(name), 204, name);
+    for (const name of ['sent_stats', 'got_profile', 'got_', 'sent_one-ton_play', 'got_one-ton_rate', 'got_one-ton_play_play', 'sent_score']) assert.equal(await post(name), 400, name);
+
+    // One browser: a friend's link, a game on the next page, and a result sent on.
+    const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
+    const visit = () => {
+        const values = new Map(), sent = [];
+        const store = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+        const page = (address, { game, webdriver = false } = {}) => {
+            const { pathname, search, hash, hostname } = new URL(address, 'https://animalbattlestats.com');
+            return require('node:vm').runInNewContext(source + '\n({ measure, visitStep })', {
+                countedAs, ONCE, FRIENDS, linked, URL, URLSearchParams, localStorage: store, sessionStorage: store, window: {},
+                document: { referrer: '', addEventListener() {}, querySelector: () => game && { dataset: { gameRate: game } } },
+                navigator: { webdriver, sendBeacon: (_, name) => sent.push(name) }, location: { hostname, pathname, search, hash }
+            });
+        };
+        return { page, sent };
+    };
+    let { page, sent } = visit();
+    page('/rare-spawn#beat-531-9');
+    page('/rare-spawn#beat-531-9');
+    page('/one-ton#beat-9-9').measure('ton_friend_start');
+    page('/one-ton#beat-9-9').measure('ton_start');
+    page('/rare-spawn').measure('rare_start', { game: 'day' });
+    page('/rare-spawn').measure('share', { method: 'copy', content_type: 'rare_spawn' });
+    assert.deepEqual(sent, ['got_rare-spawn', 'ton_friend_start', 'got_rare-spawn_play', 'ton_start', 'rare_start', 'share', 'sent_rare-spawn']);
+    ({ page, sent } = visit());
+    page('/tier-list/feral-animal-survival#beat-300-9', { game: 'feral' }).measure('day_feral_start');
+    assert.deepEqual(sent, ['got_tier-list', 'came_feral', 'got_tier-list_play', 'came_feral_play', 'day_feral_start']);
+    ({ page, sent } = visit());
+    page('/extreme-diff');
+    page('/score/412?d=10').measure('puzzle_start', { mode: 'friend' });
+    page('/one-ton#beat-9-9', { webdriver: true }).measure('ton_start');
+    assert.deepEqual(sent, ['puzzle_start'], 'a visit that began by itself, and an automated browser');
 });
 
 test('it takes the names we know from our own pages, and nothing else', async () => {

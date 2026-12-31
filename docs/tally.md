@@ -21,6 +21,11 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     xd_send                                  Each tap on Send for a highlighted animal in Extreme Diff
     xd_panic                                 Each tap on Panic! with no animal typed; a random one goes in
     friend_open, friend_finish               a friend’s score link opened and today’s seven fights finished there, once each per page view
+    sent_rare-spawn …                        a link sent or copied on that page, for every page in `LINKED` (counted.mjs). `extreme-diff` has the scores of
+                                             /score and /beat, `league` the leagues of both games, `round` the rounds people make
+    got_rare-spawn …                         a visit that began with such a link: a score to beat, a list, a party, a challenge. `round` also has the
+                                             links we give out ourselves (/live). Whoever opens their own link counts too
+    got_rare-spawn_play …                    a game started in that visit, on whatever page
     ton_start, ton_finish, ton_more          One Ton daily runs and taps on One more run
     ton_extra_start, ton_extra_finish        One Ton extra runs, including shared practice runs
     ton_friend_start, ton_join               Opened a friend's challenge, joined from the table
@@ -178,4 +183,4 @@ Run `node --test test/game-fight.test.js` before releasing.
 
 Nothing, on Cloudflare's free plan. Every event is one request and one row written, out of 100,000 of each a day that the whole site and the
 rooms share. After 500 events in an hour most events are sampled, one in ten written as ten.
-Ratings, player totals and the `came_`, `fight_` and `day_` steps always count exactly, as do shared rounds, team picks and completed purchases.
+Ratings, player totals and the `came_`, `fight_`, `day_`, `sent_` and `got_` steps always count exactly, as do shared rounds, team picks and completed purchases.

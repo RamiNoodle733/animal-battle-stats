@@ -85,9 +85,12 @@ test('Home → Games → guest games → Games, including fresh share recipients
         async function hub(page) {
             await page.waitForURL(origin + '/games');
             await settle(page);
-            const launch = await page.locator('[data-roblox-place="games"]').first().boundingBox();
             const dock = await page.locator('.dock').boundingBox();
-            assert.ok(launch.y + launch.height <= (dock?.y || height), 'first Roblox launch fits above the dock');
+            const tiles = await page.locator('.gh-rounds a').evaluateAll(all => all.map(a => { const r = a.getBoundingClientRect(); return [r.top, r.bottom, r.width, a.innerText]; }));
+            assert.equal(tiles.length, 11);
+            assert.ok(tiles.filter(([top, bottom]) => top >= 0 && bottom <= (dock?.y || height)).length >= 5, 'five browser games fit above the dock ' + JSON.stringify(tiles));
+            assert.ok(tiles.every(([, , wide]) => wide >= 140), 'a tile is wide enough to see its picture');
+            assert.ok(await page.locator('[data-roblox-place="games"]').first().isVisible());
             // The quiz, the wolves and the orcas stand further down, in the line "Also here".
             for (const route of [quiz, wolves, puzzle]) {
                 const also = await page.locator('main .gh-also a[href="' + route + '"]').boundingBox();
@@ -95,8 +98,9 @@ test('Home → Games → guest games → Games, including fresh share recipients
             }
             for (const route of ['/make-a-round', '/dont-wake-the-lion']) {
                 const el = page.locator('main a[href="' + route + '"]');
+                await el.scrollIntoViewIfNeeded();
                 const box = await el.boundingBox();
-                assert.ok(box.height >= 44 && box.y >= 0 && box.y + box.height <= height, JSON.stringify(box));
+                assert.ok(box.height >= 44, JSON.stringify(box));
                 assert.ok(await el.locator('img').first().evaluate(img => img.naturalWidth > 0));
             }
         }

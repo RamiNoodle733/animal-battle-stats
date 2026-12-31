@@ -6,7 +6,9 @@ import { stamped } from '../lib/games.js';
 
 const title = `More Clicks Than Animals Left: ${animals} Wild Mammals`;
 const description = `${more} of ${animals} wild mammals had their Wikipedia page opened more times in ${month} than there are animals left in the wild.`;
+// The page has the headline and the sentence itself, so it shows the chart without them. A tap opens the whole picture.
 const chart = stamped('/images/clicks/chart.webp');
+const plot = stamped('/images/clicks/plot.webp');
 const alt = `English Wikipedia clicks in ${month} compared with the number left in the wild. ${rows[0].name} had the most clicks per animal.`;
 const limit = 40;
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
@@ -19,9 +21,9 @@ const lists = ['List of carnivorans by population', 'List of primates by populat
     <article class="clicks screen-grid flow">
         <header>
             <h1 class="screen-title">More clicks than animals left</h1>
-            <p>{description}</p>
+            <p><i class="dot"></i><strong>{more} of {animals} wild mammals</strong> had their Wikipedia page opened more times in {month} than there are animals left in the wild. <i class="dot others"></i>The others didn’t.</p>
         </header>
-        <a class="chart" href={chart}><img src={chart} alt={alt} width="1600" height="2000" fetchpriority="high" /></a>
+        <a class="chart" href={chart}><img src={plot} alt={alt} width="1600" height="1664" fetchpriority="high" /></a>
         <div class="play">
             <a class="btn btn-gold" href="/rare-spawn">PLAY NEVER HEARD OF IT</a>
             <p>The fewer people look an animal up, the farther you drive.</p>
@@ -63,8 +65,9 @@ const lists = ['List of carnivorans by population', 'List of primates by populat
             <h2>Where the numbers come from</h2>
             <p><strong>Left:</strong> The highest or newest head count in Wikipedia’s population lists, mostly from the IUCN Red List, or in the animal’s own article.</p>
             <p><strong>Clicks:</strong> <a href="https://dumps.wikimedia.org/other/pageview_complete/">Wikimedia’s page views</a> for English Wikipedia, people only, no bots.</p>
-            <p>Tame animals and animals that are probably gone aren’t in it.</p>
+            <p>Tame animals, animals that are probably gone and the pig family aren’t in it.</p>
             <ul>{lists.map(name => <li><a href={wikipedia(name)}>{name}</a></li>)}</ul>
+            <p>Vaquita photo: Paula Olson, NOAA, public domain. The other photos are in our <a href="/credits">photo credits</a>.</p>
             <a href="/data/clicks.csv" download>Get the data (CSV)</a>
         </section>
     </article>
@@ -76,6 +79,9 @@ const lists = ['List of carnivorans by population', 'List of primates by populat
     .clicks header, .clicks .play { text-align: center; }
     .clicks .screen-title { font-size: clamp(2.25rem, 6vw, 4rem); text-wrap: balance; }
     .clicks header p, .clicks .play p { max-width: 62ch; margin: 10px auto 0; text-wrap: pretty; }
+    .clicks header strong { color: var(--text); }
+    .clicks .dot { display: inline-block; width: .62em; height: .62em; margin-right: .38em; border-radius: 50%; background: #fbb40b; }
+    .clicks .dot.others { background: #727782; }
     .clicks .chart img { display: block; width: 100%; height: auto; }
     .clicks .play a { min-height: 52px; max-width: 100%; padding: 6px 12px; font-size: clamp(1.16rem, 4vw, 1.5rem); white-space: normal; }
     .clicks h2 { margin: 0 0 12px; font: 900 clamp(1.55rem, 4vw, 2rem)/1.1 var(--font-display); }

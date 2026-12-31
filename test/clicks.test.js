@@ -15,7 +15,7 @@ test('the chart, table and CSV use the same count and stay out of Google', {
     assert.equal(rows.length, animals);
     assert.equal(rows.filter(row => row.clicks > row.left).length, more);
     assert.ok(html.includes('<title>More Clicks Than Animals Left: ' + animals + ' Wild Mammals</title>'));
-    assert.ok(html.includes('<p>' + more + ' of ' + animals + ' wild mammals had their Wikipedia page opened more times in ' + month + ' than there are animals left in the wild.</p>'));
+    assert.ok(html.includes('<strong>' + more + ' of ' + animals + ' wild mammals</strong> had their Wikipedia page opened more times in ' + month + ' than there are animals left in the wild.'));
     assert.match(html, /<meta name="googlebot" content="noindex, follow"/);
     assert.match(html, /<meta name="robots" content="index, follow/);
     for (const file of fs.readdirSync(dist).filter(name => /^sitemap.*\.xml$/.test(name))) {

@@ -203,14 +203,14 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
     });
 }
 
-for (const [width, height] of [[320, 568], [390, 664]]) test(`daily countdown between the table and coins and reminder at the limit at ${width} x ${height}`, async t => {
+for (const [width, height] of [[320, 568], [390, 664]]) test(`daily countdown below the coins and reminder at the limit at ${width} x ${height}`, async t => {
     const world = { day, players: 10, finished: 11, top: [], mine: { place: 2, guest: true, score: game.score, below: 9 } };
     const { page, go, errors } = await visit(t, { width, height, world });
     if (width === 320) await page.addInitScript(() => { delete window.PushManager; });
     await go();
     await page.locator(ready).waitFor();
     await page.locator('[data-place] a').waitFor();
-    await page.locator('.xd-result > [data-remind] + [data-pay="guest"]').waitFor();
+    await page.locator('.xd-result > [data-pay="guest"] ~ [data-remind]').waitFor();
     const before = await geometry(page);
     const countdown = page.locator('.xd-result > [data-remind] [data-countdown]');
     await countdown.waitFor();
@@ -219,7 +219,8 @@ for (const [width, height] of [[320, 568], [390, 664]]) test(`daily countdown be
         range.selectNodeContents(node);
         return { ...node.getBoundingClientRect().toJSON(), lines: range.getClientRects().length };
     });
-    assert.ok(before.bottom <= line.top && line.height > 0 && line.bottom <= before.pay);
+    const coins = await page.locator('.xd-result > [data-pay]').evaluate(node => node.getBoundingClientRect().bottom);
+    assert.ok(before.bottom <= before.pay && coins <= line.top && line.height > 0);
     assert.equal(line.lines, 1);
     assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
     assert.deepEqual(await page.evaluate(() => window.reminders), []);

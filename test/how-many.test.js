@@ -8,6 +8,7 @@ const { pairs } = require('../data/matchup-pages-frozen.json');
 const { howMany, LIMIT } = require('../astro/src/lib/how-many.mjs');
 const { question, resultText } = require('../astro/src/lib/how-many-words.mjs');
 const { ABROAD, FIGHTS } = require('../astro/src/lib/fights-abroad.mjs');
+const { plural } = require('../lib/animal-label.mjs');
 
 const traits = engine.traitIndex(require('../data/battle-traits.json'));
 const animals = new Map(rankAnimals(require('../animal_stats.json')).map(a =>
@@ -59,6 +60,56 @@ test('the result and the folded answer agree with the big fight whichever side h
         assert.equal(text(1), '1 gray wolf wins 26 times out of 100. Not enough.');
         assert.equal(text(2), '2 gray wolves win 53 times out of 100. Just enough.');
         assert.equal(text(6), "6 gray wolves: that's 4 more than it takes.");
+    }
+});
+
+test('proper names keep their capitals in questions, answers and results', () => {
+    const proper = "Africanized Bactrian Belgian Brazilian Cape Caucasian Coon Ethiopian Eurasian Gaboon Gila Greenland Humboldt Kangal Kodiak Maine Malinois Pallas's Portuguese Rottweiler Russell's South Steller's Sydney Syrian Tibetan".split(' ');
+    const seen = new Set();
+    for (const weak of animals.values()) {
+        const { heading, answer } = question({ weak, strong: animals.get('gray-wolf'), need: 2 });
+        const [score] = resultText('en', weak.name, 2, 51, 2);
+        for (const word of weak.name.split(' ').filter(w => proper.includes(w))) {
+            seen.add(word);
+            for (const text of [heading, answer, score]) assert.ok(text.includes(word), text);
+        }
+    }
+    assert.deepEqual(seen, new Set(proper));
+    assert.equal(question({ weak: animals.get('kodiak-bear'), strong: animals.get('south-american-coati') }).heading,
+        'How many Kodiak bears beat one South American coati?');
+});
+
+test('animal-label keeps fish and invariant names intact in labels and sentences', () => {
+    const names = [...animals.values()].map(a => a.name).filter(name => /fish$|Reindeer$|Malinois$/i.test(name));
+    for (const name of [...names, 'Fish', 'Moonfish']) {
+        assert.equal(plural(name), name);
+        assert.equal(plural(name.toLowerCase()), name.toLowerCase());
+    }
+    assert.equal(plural('Aardwolf'), 'Aardwolves');
+    assert.equal(plural('aardwolf'), 'aardwolves');
+    assert.equal(plural('Fisher'), 'Fishers');
+});
+
+test('translated wins and extra fighters use the local form for each count', () => {
+    // A rounded zero is shown as <1. Polish and Russian put the count after a fixed phrase.
+    const forms = {
+        de: ['# von 100 Kämpfen gewonnen.', 'Das ist 1 mehr als nötig.', 'Das sind 2 mehr als nötig.'],
+        es: ['# de 100 peleas ganadas.', 'sobra 1.', 'sobran 2.'],
+        fr: ['# victoire sur 100.', '1 de plus que nécessaire.', '2 de plus que nécessaire.', '# victoires sur 100.'],
+        it: ['# vittoria su 100.', '1 in più del necessario.', '2 in più del necessario.', '# vittorie su 100.'],
+        pl: ['wygrywa w # na 100 walk.', 'o 1 za dużo.', 'o 2 za dużo.'],
+        pt: ['# vitória em 100 lutas.', '1 a mais do que o necessário.', '2 a mais do que o necessário.', '# vitórias em 100 lutas.'],
+        ru: ['Побед: # из 100.', 'на 1 больше, чем нужно.', 'на 2 больше, чем нужно.'],
+        ja: ['100回中#回勝つ。', '1頭多い。', '2頭多い。']
+    };
+    assert.deepEqual(Object.keys(forms).sort(), Object.keys(ABROAD).sort());
+    for (const [code, [one, extra, extras, two = one]] of Object.entries(forms)) {
+        for (const p of [0, 1, '<1', 2]) {
+            const [score] = resultText(code, 'A', 1, p, 2);
+            assert.ok(score.endsWith((p === 2 ? two : one).replace('#', p || '<1')), score);
+        }
+        assert.ok(resultText(code, 'A', 3, 51, 2)[0].endsWith(extra), code);
+        assert.ok(resultText(code, 'A', 4, 51, 2)[0].endsWith(extras), code);
     }
 });
 

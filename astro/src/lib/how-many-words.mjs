@@ -1,8 +1,6 @@
-import { plural } from '../../../lib/animal-label.mjs';
+import { common, plural } from '../../../lib/animal-label.mjs';
 
-// Keep proper adjectives in the site's English animal names.
-const common = name => name.replace(/[A-Z][a-z]+/g, word =>
-    /^(African|American|Asian|Asiatic|Australian|Arctic|Antarctic|Atlantic|Amazon|Bengal|California|Canadian|Chinese|European|Galapagos|German|Indian|Indo|Japanese|Komodo|Malayan|Mexican|Nile|Pacific|Persian|Philippine|Russian|Siberian|Sumatran|Tasmanian)$/.test(word) ? word : word.toLowerCase());
+const singular = n => n === 1 || n === '<1';
 
 const words = {
     en: {
@@ -18,27 +16,27 @@ const words = {
         verdict: ['Zu wenig.', 'Genau genug.', 'Nicht einmal 1.000 reichen.'],
         ask: (w, s) => `Wie viele ${w.many} braucht man, um ${s.one} zu schlagen?`,
         score: (g, p) => `${g}: ${p} von 100 Kämpfen gewonnen.`,
-        over: (g, d) => `${g}: Das sind ${d} mehr als nötig.`
+        over: (g, d) => `${g}: Das ${singular(d) ? 'ist' : 'sind'} ${d} mehr als nötig.`
     },
     es: {
         buttons: ['LUCHAR', 'Ver la pelea', 'Ver la respuesta', 'Menos', 'Más', 'Cantidad'],
         verdict: ['No basta.', 'Justo lo necesario.', 'Ni con 1.000 basta.'],
         ask: (w, s) => `¿Cuánt${w.the.startsWith('la ') ? 'as' : 'os'} ${w.many} hacen falta para ganarle ${s.one}?`,
         score: (g, p) => `${g}: ${p} de 100 peleas ganadas.`,
-        over: (g, d) => `${g}: sobran ${d}.`
+        over: (g, d) => `${g}: ${singular(d) ? 'sobra' : 'sobran'} ${d}.`
     },
     fr: {
         buttons: ['COMBATTRE', 'Voir le combat', 'Voir la réponse', 'Moins', 'Plus', 'Nombre'],
         verdict: ['Pas assez.', 'Juste assez.', 'Même 1 000 ne suffisent pas.'],
         ask: (w, s) => `Combien ${w.the.startsWith('l’') ? 'd’' : 'de '}${w.many} faut-il pour battre ${s.one}\u00a0?`,
-        score: (g, p) => `${g}\u00a0: ${p} ${p === 1 || p === '<1' ? 'victoire' : 'victoires'} sur 100.`,
+        score: (g, p) => `${g}\u00a0: ${p} ${singular(p) ? 'victoire' : 'victoires'} sur 100.`,
         over: (g, d) => `${g}\u00a0: ${d} de plus que nécessaire.`
     },
     it: {
         buttons: ['COMBATTI', 'Guarda lo scontro', 'Mostra la risposta', 'Meno', 'Più', 'Numero'],
         verdict: ['Non basta.', 'Basta proprio così.', 'Non bastano nemmeno 1.000.'],
         ask: (w, s) => `Quant${w.the.startsWith('la ') ? 'e' : 'i'} ${w.many} servono per battere ${s.one}?`,
-        score: (g, p) => `${g}: ${p} vittorie su 100.`,
+        score: (g, p) => `${g}: ${p} ${singular(p) ? 'vittoria' : 'vittorie'} su 100.`,
         over: (g, d) => `${g}: ${d} in più del necessario.`
     },
     pl: {
@@ -52,7 +50,7 @@ const words = {
         buttons: ['LUTAR', 'Ver a luta', 'Ver a resposta', 'Menos', 'Mais', 'Quantidade'],
         verdict: ['Não basta.', 'Na medida certa.', 'Nem 1.000 bastam.'],
         ask: (w, s) => `Quant${w.the.startsWith('a ') ? 'as' : 'os'} ${w.many} são necessári${w.the.startsWith('a ') ? 'as' : 'os'} para vencer ${s.one}?`,
-        score: (g, p) => `${g}: ${p} vitórias em 100 lutas.`,
+        score: (g, p) => `${g}: ${p} ${singular(p) ? 'vitória' : 'vitórias'} em 100 lutas.`,
         over: (g, d) => `${g}: ${d} a mais do que o necessário.`
     },
     ru: {

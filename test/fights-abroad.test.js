@@ -32,6 +32,23 @@ function today([left, right]) {
     return { a, b, winner, loser, factors, draw: engine.outcome(probability) === 'draw', won: engine.percent(Math.abs(margin)) };
 }
 
+test('only the lion and elephant fight needs one more animal to break a displayed tie', async () => {
+    const { FIGHTS } = await words;
+    const { howMany } = await import('../astro/src/lib/how-many.mjs');
+    assert.equal(FIGHTS.length, 18);
+    const changed = [];
+    for (const pair of FIGHTS) {
+        const { a, b, loser, winner } = today(pair);
+        const chance = n => engine.compareGroups(loser, winner, n, 1).probability;
+        const counts = Array.from({ length: 500 }, (_, i) => i + 1);
+        const majority = counts.find(n => chance(n) > 0.5);
+        const win = counts.find(n => engine.outcome(chance(n)) === 'left');
+        assert.equal(howMany(a, b).need, win, pair.join('/'));
+        if (majority !== win) changed.push([loser.slug, winner.slug, majority, win]);
+    }
+    assert.deepEqual(changed, [['african-lion', 'african-elephant', 45, 46]]);
+});
+
 test('every language says everything, and knows every form of every animal', async () => {
     const { ABROAD, FIGHTS, LENGTHS } = await words;
     const { TONGUES } = await import('../astro/src/lib/tongue.mjs');
@@ -96,9 +113,7 @@ test('every page says who wins today, how often, and how many it would take', { 
             assert.equal(takes, written(said.takes(weak, strong, need)), at);
             assert.equal(engine.outcome(chance(need)), 'left', at);
             assert.notEqual(engine.outcome(chance(need - 1)), 'left', at);
-            // The existing description and FAQ use the first raw majority.
-            const majority = Array.from({ length: 500 }, (_, i) => i + 1).find(n => chance(n) > 0.5);
-            const told = [answer, !draw && majority && written(said.takes(weak, strong, majority))].filter(Boolean).join(code === 'ja' ? '' : ' ');
+            const told = [answer, !draw && takes].filter(Boolean).join(code === 'ja' ? '' : ' ');
             assert.ok(descriptionOf(html).startsWith(told), at);
             const asked = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1].replaceAll('\u00A0', ' '));
             const { mainEntity: [question] } = (asked['@graph'] || asked).find((item) => item['@type'] === 'FAQPage');
@@ -168,8 +183,12 @@ test('the pages know each other, fit into a search result, and their buttons kee
 
 test('people can find the pages', { skip }, async () => {
     const { ABROAD, FIGHTS, pathOf } = await words;
+    const { fightOnGoogle } = await import('../astro/src/lib/google.mjs');
     for (const code of Object.keys(ABROAD)) {
-        for (const fight of [undefined, ...FIGHTS]) assert.ok(read('sitemap.xml').includes(`https://animalbattlestats.com${pathOf(code, fight)}<`), pathOf(code, fight));
+        for (const fight of [undefined, ...FIGHTS]) {
+            const at = pathOf(code, fight);
+            assert.ok(read(!fight || fightOnGoogle(at) ? 'sitemap.xml' : 'sitemap-lists.xml').includes(`https://animalbattlestats.com${at}<`), at);
+        }
         assert.ok(read('llms.txt').includes(`https://animalbattlestats.com${pathOf(code)})`), code);
     }
 });

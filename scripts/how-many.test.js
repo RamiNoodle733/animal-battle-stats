@@ -118,8 +118,28 @@ for (const width of [320, 390, 1366]) for (const { at, number, odds, side, word,
 
 test('the folded answer works before any script runs', async t => {
     const { box } = await open(t, cases[0].at, 320, false);
+    assert.equal(await box.locator('.play').isVisible(), false);
+    assert.equal(await box.locator('.blind').isVisible(), false);
+    assert.ok(await box.locator('[data-question]').isVisible());
+    assert.equal(await box.locator('[data-question]').innerText(), 'How many gray wolves beat one hyena?');
     await box.locator('summary').click();
     assert.equal(await box.locator('[data-answer]').innerText(), 'It takes 2 gray wolves to beat one hyena in our battle calc.');
+});
+
+test('Enter keeps the result through blur, and the button submits a new count', async t => {
+    const { box } = await open(t, cases[0].at, 390);
+    const input = box.locator('input');
+    const status = box.locator('[role=status]');
+    await input.fill('2');
+    await input.press('Enter');
+    assert.match(await status.innerText(), /Just enough/);
+    await input.blur();
+    assert.match(await status.innerText(), /Just enough/);
+    assert.ok(await box.locator('[data-watch]').isVisible());
+    await input.fill('3');
+    assert.equal(await box.locator('[data-watch]').isVisible(), false);
+    await box.locator('[data-try]').click();
+    assert.match(await status.innerText(), /1 more than it takes/);
 });
 
 test('changing arena reverses the underdog and clears a previous answer', async t => {

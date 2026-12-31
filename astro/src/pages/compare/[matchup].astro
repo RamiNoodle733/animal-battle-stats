@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import VsScreen from '../../components/VsScreen.astro';
 import { PAIRS, verdict, notesFor, howManyFaq } from '../../lib/matchups.js';
+import { fightOnGoogle } from '../../lib/google.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { matchupPreview, PREVIEW_FILE } from '../../lib/card.js';
 import { matchupSeo } from '../../lib/seo.js';
@@ -57,7 +58,7 @@ const jsonLd = [
     }
 ];
 ---
-<Base title={title} description={description} path={path} image={preview} imageAlt={previewAlt} jsonLd={jsonLd} active="compare" biome={result.winner.biome}>
+<Base title={title} description={description} path={path} image={preview} imageAlt={previewAlt} jsonLd={jsonLd} active="compare" biome={result.winner.biome} google={fightOnGoogle(path)}>
     <VsScreen a={a} b={b} extraFaq={extraFaq} cardImage={{ src: preview, alt: previewAlt }} />
 </Base>
 <script>

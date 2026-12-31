@@ -23,7 +23,7 @@
 Why not from the site's own server: it naps when nobody visits. Cloudflare's alarm rings on time, and it costs nothing: one
 call and about four written rows a day for each reminder, of the free plan's 100,000 each.
 
-On the daily score the reminder sits below the weekly table and above the coins. [Our counter](tally.md) tracks `remind_seen`, `remind_tap`, `remind_on`, `remind_no`, `remind_add` and `remind_off`.
+On the daily score the reminder sits below the coins and the three animals, above the league card. From December 28 to 30, 2026 it stood under the weekly table, and nobody used it there. [Our counter](tally.md) tracks `remind_seen`, `remind_tap`, `remind_on`, `remind_no`, `remind_add` and `remind_off`.
 
 The first daily or extra score within 24 hours of making an account here (abs:new) puts the reminder above Play again, once.
 An existing reminder or calendar entry skips it. The password, home screen and free days offers wait for the next score.

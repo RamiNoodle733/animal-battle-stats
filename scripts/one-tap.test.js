@@ -342,6 +342,10 @@ for (const width of [320, 390]) {
         await finishSeven(page);
         await firstScore(page);
         await page.waitForFunction(() => document.querySelector('.safe-name [name=username]')?.value === 'NewHeron');
+        await page.waitForFunction(() => document.querySelector('[data-pay] ~ [data-remind] + [data-league-card]'));
+        assert.equal(await page.locator('[data-remind-new], [data-remind] .btn:visible').count(), 0);
+        assert.ok(await page.locator('[data-again].btn-gold').isVisible());
+        assert.match(await page.locator('[data-countdown]').textContent(), /1 day in a row/);
         if (await page.locator('[data-doors]').count()) await page.waitForFunction(() => document.querySelector('[data-trial-end]')?.offsetHeight);
         await fillPassword(page);
         await page.waitForFunction(() => !window.ABS_USER.needsPassword && document.querySelector('.safe-name')?.textContent === 'NewHeron is safe now.');

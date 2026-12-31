@@ -14,7 +14,9 @@ import { PREVIEW_FILE, matchupPreview } from '../../lib/card.js';
 import { fight as clash } from '../../lib/extreme-diff.mjs';
 import { ABROAD, FIGHTS, LENGTHS, known, pathOf, sentence, strengths } from '../../lib/fights-abroad.mjs';
 import { stamped } from '../../lib/games.js';
+import { fightOnGoogle } from '../../lib/google.mjs';
 import { LIKE, playFor, roomFor } from '../../lib/like-krillion.mjs';
+import { howMany } from '../../lib/how-many.mjs';
 import { findPair, pairSlug } from '../../lib/matchups.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { TIER_WORDS, tierPath } from '../../lib/tiers-abroad.mjs';
@@ -26,7 +28,7 @@ export function getStaticPaths() {
     const fights = FIGHTS.map((slugs) => {
         const [a, b] = slugs.map((slug) => getAnimal(slug));
         const { winner, loser, draw, odds, raw } = matchup(a, b);
-        const need = Array.from({ length: 500 }, (_, index) => index + 1).find((n) => MODEL.compareGroups(loser, winner, n, 1).probability > 0.5);
+        const { need } = howMany(a, b);
         return { slugs, a, b, winner, loser, draw, odds, need, factors: raw.factors, foe: [winner, loser].find(beatable) || winner };
     });
     return Object.keys(ABROAD).flatMap((code) => [undefined, ...fights].map((fight) => ({
@@ -98,7 +100,7 @@ const jsonLd = [
     }
 ];
 ---
-<Base title={title} description={description} path={here} lang={code} image={image} imageAlt={imageAlt} jsonLd={jsonLd} active="compare" biome="arena">
+<Base title={title} description={description} path={here} lang={code} image={image} imageAlt={imageAlt} jsonLd={jsonLd} active="compare" biome="arena" google={!fight || fightOnGoogle(here)}>
     <Fragment slot="head">
         {Object.keys(ABROAD).map((other) => <link rel="alternate" hreflang={other} href={absoluteUrl(pathOf(other, fight?.slugs))} />)}
     </Fragment>

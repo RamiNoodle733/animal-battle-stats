@@ -7,7 +7,7 @@ on:
   workflow_run:
     workflows: ['Standalone host bundle (Render)']
     types: [completed]
-    branches: [main]
+    branches: [claude/abs-render-host]
   workflow_dispatch:
     inputs:
       previous:
@@ -19,19 +19,43 @@ permissions:
   contents: read
   actions: read
 
+env:
+  INDEXNOW_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+
 jobs:
-  indexnow:
+  # A worker-only run must not cancel a real comparison, even on the same SHA.
+  release:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      live: ${{ steps.check.outputs.live }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.INDEXNOW_COMMIT }}
+          persist-credentials: false
+          sparse-checkout: scripts/seo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_RUN: ${{ github.event.workflow_run.id }}
+        run: node scripts/seo/indexnow-base.mjs --check >> "$GITHUB_OUTPUT"
+
+  indexnow:
+    needs: release
+    if: needs.release.outputs.live == 'true'
     concurrency:
       group: abs-indexnow
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env:
-      INDEXNOW_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,14 +66,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-
-      - name: Wait for this release to be public
-        run: |
-          set -eo pipefail
-          until curl -fsS --max-time 10 https://animalbattlestats.com/version.json |
-            jq -e --arg sha "$INDEXNOW_COMMIT" '.commit == $sha' >/dev/null; do
-            sleep 15
-          done
 
       - name: Find the last completed comparison or the previous release
         id: base
@@ -67,6 +83,7 @@ jobs:
           echo "commit=$previous" >> "$GITHUB_OUTPUT"
 
       - name: Render both sets of pages without rebuilding social cards
+        if: steps.base.outputs.commit != env.INDEXNOW_COMMIT
         env:
           PREVIOUS: ${{ steps.base.outputs.commit }}
           ASTRO_TELEMETRY_DISABLED: '1'
@@ -88,6 +105,7 @@ jobs:
             )
           done
       - name: Submit changed and removed pages
+        if: steps.base.outputs.commit != env.INDEXNOW_COMMIT
         env:
           INDEXNOW_PREVIOUS_DIST: ${{ runner.temp }}/before/dist
         run: node scripts/seo/indexnow.mjs

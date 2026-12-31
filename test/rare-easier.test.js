@@ -81,10 +81,11 @@ const no = {
     flippers: land, webbed: 'eagle cow zebra giraffe goat sheep horse donkey ant bee butterfly moth snail slug rabbit kangaroo koala monkey gorilla camel elephant rhino elk bison llama',
     nolegs: 'giraffe lion frog', legs8: land + ' chicken owl dog hawk duck dolphin',
     hooves: 'lion bear wolf cat eagle penguin shark dolphin ant dog snake frog', farm: 'orca whale narwhal',
-    ocean: 'lion giraffe camel', desert: 'whale octopus penguin', africa: 'kangaroo koala', australia: 'giraffe zebra',
+    ocean: 'lion giraffe camel', desert: 'whale octopus penguin', africa: 'kangaroo koala dog',
+    australia: 'giraffe zebra camel rabbit fox horse donkey cat dog',
     asia: 'gorilla kangaroo koala dingo wombat platypus emu llama alpaca sloth jaguar toucan capybara piranha armadillo okapi meerkat zebra giraffe',
     europe: 'zebra giraffe cheetah kangaroo koala gorilla orangutan sloth jaguar toucan capybara dingo platypus wombat emu',
-    northamerica: 'kangaroo koala', southamerica: 'giraffe koala kangaroo dingo zebra wombat platypus gorilla elephant okapi meerkat',
+    northamerica: 'kangaroo koala cat goat', southamerica: 'cat dog wolf alligator crow crane giraffe koala kangaroo dingo zebra wombat platypus gorilla elephant okapi meerkat',
     arctic: 'penguin ' + tropical, nocturnal: 'meerkat', noflight: land + ' eagle sparrow hawk',
     hibernate: 'whale dolphin orca shark tuna cod giraffe elephant zebra hippo gorilla orangutan kangaroo koala penguin ostrich cheetah rhino lion'
 };
@@ -122,6 +123,23 @@ test('a word out of the question is no animal in the new days, and older rounds 
     // the animal itself comes before a longer name that begins with it
     assert.equal(judge('insect+spider', 'spider', true).name, 'Spider');
     assert.equal(judge('insect+spider', 'spider beetle', true).name, 'Spider beetle');
+    // a dog at home is no wild dog
+    for (const id of ['wolf', 'bear+wolf']) {
+        for (const typed of ['dog', 'doggo']) assert.equal(judge(id, typed, true).is, 'no', `${id} ${typed}`);
+        assert.equal(judge(id, 'african wild dog', true).name, 'African wild dog');
+        assert.equal(judge(id, 'dog').is, 'yes');
+    }
+    // one animal typed, another one counted: only where people really say it like that
+    for (const [id, typed] of [['crab', 'horse'], ['crab', 'tiger'], ['shark', 'frog'], ['bear', 'dog'], ['spider', 'leopard'], ['insect', 'sheep']]) {
+        assert.equal(judge(id, typed, true).is, 'no', `${id} ${typed}`);
+        assert.equal(judge(id, typed).is, 'yes', `${id} ${typed} in an older round`);
+    }
+    for (const [id, typed, name] of [['shark', 'tiger', 'Tiger shark'], ['shark', 'bull', 'Bull shark'], ['bear', 'sloth', 'Sloth bear'], ['spider', 'wolf', 'Wolf spider'],
+        ['anyfish', 'cat', 'Catfish'], ['crab', 'horse crab', 'Horse crab'], ['shark', 'frog shark', 'Frog shark'], ['shark', 'goblin', 'Goblin shark'], ['owl', 'barn', 'Barn owl']]) {
+        assert.equal(judge(id, typed, true).name, name, `${id} ${typed}`);
+    }
+    assert.equal(judge('northamerica', 'mountain goat', true).name, 'Mountain goat');
+    assert.equal(judge('southamerica', 'maned wolf', true).name, 'Maned wolf');
     const day = questionsOn(CHANGE, plans.en), at = day.findIndex((id) => id.startsWith('has'));
     const ladders = require('../data/rare/ladders.json');
     const typed = day.map((id, i) => ladders[id][i % 4][0]);

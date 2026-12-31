@@ -9,12 +9,7 @@ import { whenSeen } from './review-seen.js';
 import { reviewFocus } from '../lib/fight-review.mjs';
 import { NEVER_OURS } from '../lib/extreme-diff.mjs';
 import { pendingKeys, recordSaved } from './extreme-record.js';
-import styles from '../styles/review.css?inline';
-
-// Only whoever opens a review needs its looks, so they come with it and not with every page.
-const sheet = document.createElement('style');
-sheet.textContent = styles;
-document.head.append(sheet);
+import './review-styles.js';
 
 const free = 'abs-review-free';
 let inMemory = null;

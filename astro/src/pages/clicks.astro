@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import UiIcon from '../components/UiIcon.astro';
+import { animals, month, more, rows, wikipedia } from '../lib/clicks.js';
+import { stamped } from '../lib/games.js';
+
+const title = `More Clicks Than Animals Left: ${animals} Wild Mammals`;
+const description = `${more} of ${animals} wild mammals had their Wikipedia page opened more times in ${month} than there are animals left in the wild.`;
+const chart = stamped('/images/clicks/chart.webp');
+const alt = `English Wikipedia clicks in ${month} compared with the number left in the wild. ${rows[0].name} had the most clicks per animal.`;
+const limit = 40;
+const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const tenth = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const lists = ['List of carnivorans by population', 'List of primates by population', 'List of even-toed ungulates by population',
+    'List of odd-toed ungulates by population', 'List of cetaceans'];
+---
+
+<Base title={title} description={description} path="/clicks" google={false} image={stamped('/images/clicks/preview.jpg')} imageAlt={alt} type="article" biome="jungle">
+    <article class="clicks screen-grid flow">
+        <header>
+            <h1 class="screen-title">More clicks than animals left</h1>
+            <p>{description}</p>
+        </header>
+        <a class="chart" href={chart}><img src={chart} alt={alt} width="1600" height="2000" fetchpriority="high" /></a>
+        <div class="play">
+            <a class="btn btn-gold" href="/rare-spawn">PLAY NEVER HEARD OF IT</a>
+            <p>The fewer people look an animal up, the farther you drive.</p>
+        </div>
+
+        <section>
+            <h2><label for="clicks-search">Find an animal</label></h2>
+            <div class="lookup" hidden>
+                <UiIcon name="search" />
+                <input id="clicks-search" type="search" placeholder="Type an animal name" autocomplete="off" spellcheck="false" aria-controls="clicks-rows" />
+            </div>
+            <table data-limit={limit}>
+                <caption>Left in the wild and Wikipedia clicks in {month}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col"><button type="button" disabled>Animal</button></th>
+                        <th scope="col"><button type="button" disabled>Left</button></th>
+                        <th scope="col"><button type="button" disabled>Clicks</button></th>
+                        <th scope="col" aria-sort="descending"><button type="button" disabled>Per animal</button></th>
+                    </tr>
+                </thead>
+                <tbody id="clicks-rows">
+                    {rows.map(({ name, url, left, clicks, perAnimal }, index) => (
+                        <tr hidden={index >= limit} data-left={left} data-clicks={clicks}>
+                            <td><a href={url} target="_blank" rel="noopener">{name}</a></td>
+                            <td>{whole.format(left)}</td>
+                            <td>{whole.format(clicks)}</td>
+                            <td>{(perAnimal < 10 ? tenth : whole).format(perAnimal)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            <p role="status"></p>
+            <button class="btn show-all" type="button" hidden>Show all {animals}</button>
+            <noscript><style is:inline>#clicks-rows tr[hidden] { display: table-row !important; }</style></noscript>
+        </section>
+
+        <section class="sources">
+            <h2>Where the numbers come from</h2>
+            <p><strong>Left:</strong> The highest or newest head count in Wikipedia’s population lists, mostly from the IUCN Red List, or in the animal’s own article.</p>
+            <p><strong>Clicks:</strong> <a href="https://dumps.wikimedia.org/other/pageview_complete/">Wikimedia’s page views</a> for English Wikipedia, people only, no bots.</p>
+            <p>Tame animals and animals that are probably gone aren’t in it.</p>
+            <ul>{lists.map(name => <li><a href={wikipedia(name)}>{name}</a></li>)}</ul>
+            <a href="/data/clicks.csv" download>Get the data (CSV)</a>
+        </section>
+    </article>
+</Base>
+
+<style is:global>
+    .clicks { width: 100%; max-width: 800px; height: auto; margin: 0 auto; padding: 12px 0 30px; align-content: start; gap: clamp(18px, 3vw, 32px); }
+    .clicks p, .clicks caption { margin: 0; color: var(--text-2); }
+    .clicks header, .clicks .play { text-align: center; }
+    .clicks .screen-title { font-size: clamp(2.25rem, 6vw, 4rem); text-wrap: balance; }
+    .clicks header p, .clicks .play p { max-width: 62ch; margin: 10px auto 0; text-wrap: pretty; }
+    .clicks .chart img { display: block; width: 100%; height: auto; }
+    .clicks .play a { min-height: 52px; max-width: 100%; padding: 6px 12px; font-size: clamp(1.16rem, 4vw, 1.5rem); white-space: normal; }
+    .clicks h2 { margin: 0 0 12px; font: 900 clamp(1.55rem, 4vw, 2rem)/1.1 var(--font-display); }
+    .clicks .lookup { position: relative; margin-bottom: 14px; }
+    .clicks .lookup svg { position: absolute; top: 14px; left: 14px; width: 20px; height: 20px; color: #5c6068; }
+    .clicks input { width: 100%; min-width: 0; height: 48px; padding: 0 12px 0 44px; border: 0; border-radius: 10px; font: 700 1rem var(--font-body); color: #111; background: white; }
+    .clicks table { border-collapse: collapse; width: 100%; table-layout: fixed; text-align: right; font-variant-numeric: tabular-nums; font-size: clamp(.75rem, 3.6vw, 1rem); }
+    .clicks caption { text-align: left; font-size: .94rem; }
+    .clicks th:first-child, .clicks td:first-child { text-align: left; width: 35%; }
+    .clicks th:nth-child(2) { width: 27%; }
+    .clicks th, .clicks td { padding: 0 3px; overflow-wrap: anywhere; }
+    .clicks th button { width: 100%; min-height: 48px; color: white; font: inherit; font-weight: 700; text-align: inherit; padding: 0; background: none; border: 0; }
+    .clicks th[aria-sort] button { color: var(--gold-2); }
+    .clicks th[aria-sort] button::after { content: ' ↓'; }
+    .clicks th[aria-sort="ascending"] button::after { content: ' ↑'; }
+    .clicks td { padding-block: 10px; border-top: 1px solid var(--line); }
+    .clicks td:first-child { font-weight: 700; }
+    .clicks td a:hover { text-decoration: underline; }
+    .clicks .show-all { display: flex; margin: 16px auto 0; }
+    .clicks .sources p { margin-bottom: 8px; }
+    .clicks .sources ul { padding-left: 1.2em; line-height: 1.8; }
+    .clicks .sources a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width: 420px) {
+        .clicks th:first-child { width: 31%; }
+        .clicks th:nth-child(2) { width: 29%; }
+        .clicks th:nth-child(3) { width: 22%; }
+        .clicks th, .clicks td { padding-inline: 2px; }
+    }
+</style>
+
+<script>
+    import '../scripts/clicks.js';
+</script>

@@ -111,6 +111,15 @@ test('review impressions require a visible half, and stop after the first one or
     assert.deepEqual(seen, ['review_seen']);
 });
 
+test('the chart accepts only its arrival and play counters', async () => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const one = new Tally(storage());
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
+    for (const name of ['came_clicks', 'clicks_play']) assert.equal((await send(name)).status, 204);
+    for (const name of ['came_clicks_play', 'came_clicks_rate', 'clicks_unknown']) assert.equal((await send(name)).status, 400);
+});
+
 test('game ratings stay exact, roll up across all days, and stay out of the daily details', async () => {
     const { Tally, tally } = await import('../edge/tally.mjs');
     const { countedAs, COUNTED } = await import('../astro/src/lib/counted.mjs');

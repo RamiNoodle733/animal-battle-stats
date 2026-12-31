@@ -106,6 +106,13 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
     const follow = (link, url) => {
         assert.ok(link, `invalid link on ${url}`);
         assert.equal(link.origin, SITE_ORIGIN);
+        if (link.pathname === '/clicks') {
+            assert.equal(url, SITE_ORIGIN + '/rare-animals');
+            assert.equal(link.href, SITE_ORIGIN + '/clicks');
+            assert.ok(fs.existsSync(fileFor(link.href)));
+            assert.ok(!sitemapPaths.has(link.pathname) && !leftOut.has(link.pathname));
+            return;
+        }
         // Only the intended game entry points. The games remain
         // out of the sitemap and arbitrary query combinations stay blocked.
         if (['/clip-quiz', '/six-orcas', '/pass-the-phone', '/nine-wolves'].includes(link.pathname)) {

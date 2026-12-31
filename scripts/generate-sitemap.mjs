@@ -70,6 +70,8 @@ for (const file of htmlFiles(dist)) {
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
     if (!canonical || !canonical.startsWith(SITE)) continue;
     const pathname = new URL(canonical).pathname;
+    // This chart stays out of both maps, including the one Google uses to revisit old lists.
+    if (pathname === '/clicks') continue;
     const images = [];
     const og = html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1];
     if (/^\/(stats|compare)\//.test(pathname)) {

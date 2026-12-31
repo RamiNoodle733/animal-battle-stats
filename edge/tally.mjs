@@ -11,6 +11,7 @@ import data from '../data/roblox-animal-games.json' with { type: 'json' };
 const rosters = new Map(data.games.map(({ code, animals }) => [code, new Set(animals)]));
 const letters = 'sabcdf';
 function known(name) {
+    if (name === 'came_clicks') return true;
     if (/^(came|fight|day)_/.test(name)) return rosters.has(name.split('_')[1]) && countedAs(name) === name;
     if (!name.startsWith('tier_')) return COUNTED.has(name);
     const [, code, animal, tier] = /^tier_([a-z]+)_([a-z0-9-]+)(?:_([a-z]))?$/.exec(name) || [];

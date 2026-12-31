@@ -19,7 +19,7 @@ export const ONCE = new Set([
 ]);
 export const COUNTED = new Set([
     // Only the pages with these controls register their steps in the browser.
-    ...(!import.meta.env ? ['xd_send', 'xd_panic', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
+    ...(!import.meta.env ? ['clicks_play', 'xd_send', 'xd_panic', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'trial_tap', 'vip_open', 'vip_parent', 'vip_gift',

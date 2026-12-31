@@ -98,3 +98,32 @@ for (const width of [320, 390]) test('first visit at ' + width, { timeout: 60000
     await fits('[data-sum]', /^0 \+ 100 \+ 100 \+ 97 \+ 45 \+ 100 \+ 91 = 533$/);
     assert.equal(await page.locator('[data-rows] li').count(), 7);
 });
+
+test('the gold buttons can be read before their picture has come, and One Ton keeps the place of its first fight', { timeout: 60000 }, async t => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
+    t.after(() => page.close());
+    let open;
+    const scripts = new Promise(resolve => { open = resolve; });
+    let held = false;
+    await page.route('**/*', async route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== origin || url.pathname.includes('btn-gold')) return route.abort();
+        if (held && /^\/_astro\/.*\.js$/.test(url.pathname)) await scripts;
+        return route.continue().catch(() => {}); // the page may have been left by now
+    });
+    for (const [path, button] of [['/', 'main .btn-gold'], ['/extreme-diff', '[data-play]'], ['/compare/siberian-tiger-vs-african-lion', '.call-pick']]) {
+        await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
+        const gold = page.locator(button + ':visible').first();
+        await gold.waitFor();
+        assert.equal(await gold.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(226, 165, 32)', path);
+    }
+    held = true;
+    await page.goto(origin + '/one-ton', { waitUntil: 'commit' });
+    const faq = page.locator('.ton-faq');
+    const top = () => faq.evaluate(el => el.getBoundingClientRect().top);
+    await faq.waitFor();
+    const before = await top();
+    open();
+    await page.locator('[data-ton] [data-playing]').waitFor();
+    assert.ok(Math.abs(await top() - before) <= 20, before + ' before the first fight, ' + await top() + ' with it');
+});

@@ -707,7 +707,8 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
 /* Metal icons read as dark engravings on the gold and silver plates. */
 .btn-gold img, .btn-hot img, .btn-cyan img, .btn-white img { filter: brightness(0) opacity(0.72); }
 .btn .ui-icon { width: 18px; height: 18px; margin-left: -2px; }
-.btn-cyan, .btn-gold, .btn-hot { --plate: var(--plate-gold); --fg: #1d1400; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+/* The flat gold stands below the plate, so the dark words can be read before the picture has come. */
+.btn-cyan, .btn-gold, .btn-hot { --plate: var(--plate-gold); --fg: #1d1400; background: #e2a520 padding-box; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
 .btn-danger { --plate: url("/images/ui/btn-red.png"); --fg: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); }
 .btn-white { --plate: url("/images/ui/btn-silver.png"); --fg: #111216; }
 .btn-ghost { border-image: none; border-color: var(--frame-2); box-shadow: none; }

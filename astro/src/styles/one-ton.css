@@ -12,7 +12,9 @@
 .ton [data-lives] { display: flex; }
 .ton [data-lives] img { width: clamp(20px, 6vw, 28px); }
 .ton .gone { filter: grayscale(1); opacity: .18; }
-.ton-arena { display: flex; height: clamp(130px, 24svh, 265px); overflow: hidden; justify-content: center; }
+.ton { --arena: clamp(130px, 24svh, 265px); }
+.ton:has([data-loading]:not([hidden])) { min-height: calc(var(--arena) + 284px); } /* the first fight's place, so nothing moves when it comes */
+.ton-arena { display: flex; height: var(--arena); overflow: hidden; justify-content: center; }
 .ton-arena div { width: 100%; min-width: 0; }
 .ton-arena img { width: 100%; height: 100%; object-fit: contain; }
 .ton [data-name] { font-size: clamp(1.6rem, 8vw, 2.65rem); }
@@ -72,7 +74,7 @@
     .ton.typing [data-pick] { margin-top: 2px; }
 }
 @media (max-height: 640px) {
-    .ton-arena { height: 100px; }
+    .ton { --arena: 100px; }
     .ton-top b, .ton-top div b, .ton [data-name] { font-size: 1.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {

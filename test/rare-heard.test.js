@@ -149,7 +149,7 @@ test('all twelve daily and unlimited pages use the correct name, units, links an
     for (const file of ['index', 'games']) {
         const html = fs.readFileSync('dist/' + file + '.html', 'utf8');
         assert.equal(html.includes('href="/rare-spawn">' + NAME + '</a>'), OPEN, file);
-        assert.equal(html.includes('/images/road/preview.jpg'), OPEN, file);
+        assert.equal(html.includes('/images/road/tile'), OPEN, file);
         assert.ok(!html.includes('/never-heard-of-it'));
     }
     assert.ok(!fs.readFileSync('dist/sitemap.xml', 'utf8').includes('/never-heard-of-it'));

@@ -264,8 +264,9 @@ function end(fresh = false) {
     $('more').classList.toggle('btn-gold', !day);
     if (drive) {
         $('share').classList.toggle('btn-gold', day);
-        const first = day ? $('share') : $('more');
-        first.parentNode.prepend(first);
+        // Each line stands with its own button.
+        const friend = [$('share'), $('same')], next = [$('onward'), $('more')];
+        $('more').parentNode.prepend(...(day ? [...friend, ...next] : [...next, ...friend]));
     }
     if (!endless) $('today').hidden = day;
     $('dared').hidden = !dare || (game.code ? dare.code !== game.code : dare.day !== game.day);

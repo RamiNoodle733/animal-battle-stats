@@ -253,7 +253,8 @@ body.game.road-page {
 .public-road .rs-end > * { margin-block: 12px; }
 .public-road .rs-end .rs-pay { padding: 0; background: none; }
 .public-road .rs-end .btn { font-size: 1.05rem; white-space: normal; }
-.public-road .rs-end .rs-link, .public-road [data-game-record] { display: inline-flex; align-items: center; min-height: 44px; }
+.public-road .rs-end .rs-link { display: inline-flex; align-items: center; min-height: 44px; }
+.public-road [data-game-record] { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin-inline: auto; }
 .public-road [data-skip] { grid-area: 1 / 2; }
 .public-road [data-miles] { grid-area: 1 / 3; }
 .public-road .rs-ask { overflow-y: auto; }

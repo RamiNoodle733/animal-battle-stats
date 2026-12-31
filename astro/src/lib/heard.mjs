@@ -7,5 +7,8 @@ export const DRIVE = 9;
 
 export const TITLE = OPEN ? NAME : 'Rare Spawn';
 export const PICTURE = OPEN ? '/images/road/preview.jpg' : '/images/games/rare-spawn/preview.jpg';
+// the same road without a word on it, for the tiles that say the name themselves
+export const TILE = '/images/road/tile.webp';
+export const SMALL = '/images/road/tile-small.webp';
 export const ALT = 'A jeep on a dirt road from a farm into the forest';
 export const chatOpen = day => OPEN && day >= 15;

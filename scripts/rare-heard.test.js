@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium, webkit } = require('playwright');
-const { FROM, NAME, OPEN } = require('../astro/src/lib/heard.mjs');
+const { DRIVE, FROM, NAME, OPEN } = require('../astro/src/lib/heard.mjs');
 const { dayStart } = require('../lib/game-day.mjs');
 const { questionsOn, roundOf, payFor } = require('../astro/src/lib/rare-day.mjs');
 const { ASKS } = require('../astro/src/lib/rare-daily.mjs');
@@ -121,7 +121,7 @@ for (const width of [320, 390]) {
             const link = page.locator(tile + '[href="/rare-spawn"]');
             await link.waitFor();
             assert.ok((await link.textContent()).includes(NAME));
-            if (!menu) assert.ok(await link.locator('img[src*="/images/road/preview.jpg"]').count());
+            if (!menu) assert.ok(await link.locator('img[src*="/images/road/tile"]').count());
             await link.tap();
             await page.waitForURL(origin + '/rare-spawn');
             await item(page, 'play').waitFor();
@@ -151,11 +151,11 @@ for (const width of [320, 390]) {
     });
     test('past challenges stay in points and future questions stay hidden at ' + width, { skip: !OPEN }, async t => {
         const page = await setup(t, width);
-        await start(page, '#beat-135-' + (FROM - 1));
+        await start(page, '#beat-135-' + (DRIVE - 1));
         assert.match(await text(page, 'dare'), /135 points/);
-        const sent = await play(page, questionsOn(FROM - 1, plan));
+        const sent = await play(page, questionsOn(DRIVE - 1, plan));
         assert.equal(await text(page, 'unit'), 'points');
-        assert.ok(sent.url.endsWith('-' + (FROM - 1)));
+        assert.ok(sent.url.endsWith('-' + (DRIVE - 1)));
         assert.ok(await item(page, 'pay-coins').isHidden());
         assert.equal(await page.evaluate(() => Object.keys(localStorage).some(key => /^abs-rare-\d/.test(key))), false);
         await start(page, '#beat-250-' + (FROM + 1));

@@ -21,7 +21,7 @@ import { FIRST } from '../lib/week.mjs';
 import { saveKey } from '../lib/extreme-diff-day.mjs';
 import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
 import { mirrorArt } from '../../../lib/challenge.mjs';
-import { TITLE, OPEN, ALT, PICTURE } from '../lib/heard.mjs';
+import { TITLE, OPEN, SMALL } from '../lib/heard.mjs';
 
 const ring = [...animals.filter((animal) => animal.tier === 'S'), ...animals.filter((animal) => animal.tier === 'A')].slice(0, 12);
 const fresh = animals
@@ -117,7 +117,7 @@ const jsonLd = [
                 {MENU.map((item) => (
                     <a class={`mm ${item.cls || ''}`} href={item.href}>
                         {OPEN && item.href === '/rare-spawn'
-                            ? <i class="mm-art"><img src={PICTURE} width="1200" height="630" alt={ALT} style="object-position:center" /></i>
+                            ? <img class="mm-road" src={stamped(SMALL)} width="40" height="40" alt="" decoding="async" />
                             : item.animal
                             ? <img class="mm-animal" src={getAnimal(item.animal).img.thumb} width="40" height="40" alt="" decoding="async" />
                             : <Icon name={item.icon} size={40} />}
@@ -408,6 +408,7 @@ const jsonLd = [
     .mm-new { display: inline-block; margin-left: 8px; padding: 1px 7px 2px; font-style: normal; font-family: var(--font-body); font-size: 0.62rem; font-weight: 900; letter-spacing: 0.08em; vertical-align: middle; color: #1d1400; background: var(--gold); border-radius: 5px; transform: translateY(-2px); }
     .mm small .mm-new { transform: none; }
     .mm-animal { object-fit: contain; }
+    .mm-road { border-radius: 7px; }
     /* The lion: his photo stands where the others have their icon. On phones he gets a row of his own. */
     .mm-art { position: relative; flex: none; width: 46px; height: 38px; border-radius: 6px; overflow: hidden; }
     .mm .mm-art img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }

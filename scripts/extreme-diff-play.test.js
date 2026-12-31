@@ -57,6 +57,8 @@ after(async () => {
 
 /* ---------------------------------------------------------------- playing */
 
+// Somebody who won an animal before: the first one ever says "finish the round to keep it" in place of the sum.
+const wonBefore = "localStorage.setItem('abs-rounds',JSON.stringify([{d:0,r:1,p:['sun-bear'],h:[11],g:'exxxxxx',s:89,o:[]}]));";
 async function visit({ now = NOON, link = '/extreme-diff', device = {}, script = null, route = null, context = null } = {}) {
     const visitor = context || await browser.newContext({ ...PHONE, ...device });
     const page = await visitor.newPage();
@@ -127,7 +129,7 @@ test('a whole game scores what the battle engine says, on screen, in the save an
         const { probability } = engine.compareGroups(game.models[arena].get(mine.slug), game.models[arena].get(slug), 1, 1, { arena });
         const hp = game.healthLeft(Math.round(probability * 100));
         total += game.pointsFor(hp);
-        assert.equal(await text(page, '[data-fight-math]'), hp === 1 ? '1 HP left = 100 points'
+        assert.equal(await text(page, '[data-fight-math]'), !at ? `${hp} HP left · finish the round to keep it` : hp === 1 ? '1 HP left = 100 points'
             : `${hp} HP left · 100 − ${hp} = ${game.pointsFor(hp)} ${game.pointsFor(hp) === 1 ? 'pt' : 'pts'}`);
         assert.match(await text(page, '[data-line]'), new RegExp(`^\\+${game.pointsFor(hp)}.* won`));
         assert.doesNotMatch(await text(page, '[data-line]'), /HP left/);
@@ -1483,7 +1485,7 @@ test('only the daily verdict uses the start screen percentage, with Next fight i
         [0, 320, 568], [9, 390, 700], [40, 700, 390], [41, 390, 700], [undefined, 320, 568], [9, 390, 700, 'es-ES']
     ]) {
         const rare = n === undefined ? undefined : [n, 95, 95, 95, 95, 95, 95];
-        const page = await visit({ now: crowdNoon, device: { viewport: { width, height }, locale }, route: api(crowdStart(rare)) });
+        const page = await visit({ now: crowdNoon, device: { viewport: { width, height }, locale }, route: api(crowdStart(rare)), script: wonBefore });
         await page.waitForSelector('[data-world] span');
         await play(page);
         const hp = await closeWin(page, game.deal(crowdDay, pools)[0]);
@@ -2154,7 +2156,7 @@ test('the seven fights speak the browser’s language, save the same game, and t
     const [round] = game.deal(1, pools);
     const [best] = game.closest(engine, game.models[round.arena], round.slug, round.arena, [], 1);
     const context = await browser.newContext({ ...PHONE, locale: 'de-DE' });
-    const page = await visit({ context });
+    const page = await visit({ context, script: wonBefore });
     await page.waitForFunction(() => document.querySelector('[data-extreme]').lang === 'de');
     await page.waitForSelector('[data-play]:not([disabled])');
     assert.equal(await text(page, '[data-play-text]'), lines.Play);

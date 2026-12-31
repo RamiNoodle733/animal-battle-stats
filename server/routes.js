@@ -50,6 +50,8 @@ function compileRules(rules = []) {
     return rules.map((rule) => ({ ...rule, compiled: compilePattern(rule.source) }));
 }
 
+const { OPEN } = require('../astro/src/lib/heard.mjs');
+
 function createRouter(config) {
     const redirects = compileRules(config.redirects);
     const rewrites = compileRules(config.rewrites);
@@ -64,6 +66,8 @@ function createRouter(config) {
             return result;
         },
         redirectFor(pathname) {
+            if (OPEN && pathname === '/never-heard-of-it') return { destination: '/rare-spawn', status: 307 };
+            if (OPEN && pathname === '/rare-spawn/road') return { destination: '/rare-spawn/unlimited', status: 307 };
             for (const rule of redirects) {
                 const params = matchPattern(rule.compiled, pathname);
                 if (params) {

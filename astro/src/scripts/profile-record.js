@@ -6,6 +6,7 @@ import { artVars, escapeHtml as esc } from './site.js';
 import { canQuick } from '../lib/one-tap.mjs';
 import { offerName } from './join.js';
 import { measure } from './analytics.js';
+import { OPEN } from '../lib/heard.mjs';
 
 const format = new Intl.NumberFormat('en-US');
 const count = n => `<span data-count="${Number(n)}">${format.format(n)}</span>`;
@@ -60,9 +61,9 @@ function otherHtml(game, s, animals, guest) {
         number(s.run, 'Most found in a row');
         if (game === 'zoom') number(s.best, 'Best points');
     } else if (game === 'rare') {
-        number(s.best, 'Best points');
-        number(s.average, 'Points on average');
-        animal(s.rarest, 'Rarest named', s.rarest?.points + ' points');
+        number(s.best, OPEN ? 'Best score' : 'Best points');
+        number(s.average, OPEN ? 'Average score' : 'Points on average');
+        animal(s.rarest, 'Rarest named', s.rarest?.points + (OPEN ? '' : ' points'));
     } else if (game === 'common') {
         number(s.best, 'Best board', ' of 10');
         number(s.average, 'Found per board');

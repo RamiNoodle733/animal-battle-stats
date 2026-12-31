@@ -2,6 +2,7 @@
 // Spawn's rules and its names only come once somebody goes to the box. Nothing here is paid or kept. On "Tiere mit N"
 // (components/LettersAbroad.astro) the rules, the names and the words are those of its language (lib/rare-abroad.mjs).
 import { measure } from './analytics.js';
+import { OPEN } from '../lib/heard.mjs';
 
 const form = document.querySelector('[data-letter-try]');
 const $ = (name) => form.querySelector(`[data-${name}]`);
@@ -13,7 +14,7 @@ const GAMES = import.meta.glob('../../../data/rare/abroad/??/game.json');
 
 // What this page asks for, in English. The game has no question about X, "an X in its name" stands in for it.
 async function english() {
-    const [rules, cards] = await Promise.all([import('../lib/rare.mjs'), import('./rare-card.js')]);
+    const [rules, cards, scale] = await Promise.all([import('../lib/rare.mjs'), import('./rare-card.js'), OPEN && import('../lib/rare-scale.mjs')]);
     const not = { pig: 'No pigs in this one. Try another.', human: 'nice try.', unknown: 'We don’t know that one. Try another.' };
     if (page === 'baby') {
         const [{ asked, babyList, babyAnswer }, { default: data }] = await Promise.all([import('../lib/baby-names.mjs'), import('../../../data/baby-names.json')]);
@@ -26,12 +27,12 @@ async function english() {
     const looked = ({ looks }) => `${looks.toLocaleString('en-US')} look-ups on Wikipedia in November`;
     if (compare) {
         const { anyAnimal, comparison } = await import('../lib/rare-answer.mjs');
-        return { rules, cards, names: cards.names, not, judge: anyAnimal, looked, comparison };
+        return { rules, cards, scale, names: cards.names, not, judge: anyAnimal, looked, comparison };
     }
     const { traitWord } = await import('../lib/trait-word.mjs');
     const rule = only ? { only: await cards.file(`traits/${only}`).then(({ names, also }) => new Set([...names, ...also])) } : rules.ASKS[ask][2];
     return {
-        rules: { ...rules, filesFor: (typed) => rules.filesFor(traitWord(only, typed)) }, cards, names: cards.names,
+        scale, rules: { ...rules, filesFor: (typed) => rules.filesFor(traitWord(only, typed)) }, cards, names: cards.names,
         judge: (typed, book) => rules.judgeBy(rule, traitWord(only, typed), book),
         starts: (name) => rules.flat(name)[0] === letter,
         not, looked
@@ -79,7 +80,7 @@ form.addEventListener('submit', async (event) => {
         now = await load();
         got = now.judge(typed, now.rules.bookOf(...await Promise.all(now.rules.filesFor(typed).map(now.names))));
     } catch { if (mine === turn) no(form.dataset.offline); return; }
-    if (mine !== turn) return;
+    if (mine !== turn || !form.isConnected) return;
     if (page === 'baby' && got.is === 'yes') {
         measure('letters_try', { letter: page });
         $('says').textContent = got.text;
@@ -94,17 +95,19 @@ form.addEventListener('submit', async (event) => {
     if (letter && got.is === 'yes' && !now.starts(got.name)) got = { is: 'no' };
     if (got.is !== 'yes') { no(now.not[got.is] || form.dataset.no); return; }
     const { rules, cards } = now;
+    const miles = now.scale;
+    if (miles) got = { ...got, points: miles.milesOf(got.looks) };
     if (compare) {
         measure('rare_animals_try');
         $('comparison').textContent = now.comparison(got.looks, compare);
     } else measure('letters_try', { letter: page, tongue });
-    $('says').textContent = rules.lineFor(rules.kindOf(got.points).id, got.name, turn);
+    $('says').textContent = rules.lineFor((miles ? miles.stepOf : rules.kindOf)(got.points).id, got.name, turn);
     $('looks').textContent = `${now.looked(got)}${got.as ? ` (${got.as})` : ''}`;
     $('name').textContent = got.name;
     if (got.photo) $('photo').src = cards.photo(got.photo); else $('photo').removeAttribute('src');
     $('got').hidden = false;
     input.select();
-    cards.climb({ card: $('card'), number: $('points'), kind: $('kind'), nameOf: rules.kindName }, got.points, () => mine === turn);
+    cards.climb({ card: $('card'), number: $('points'), kind: $('kind'), steps: miles?.STEPS, unit: miles ? ' miles' : '', nameOf: rules.kindName }, got.points, () => mine === turn);
 });
 
 // From here into the game, with the box or without it

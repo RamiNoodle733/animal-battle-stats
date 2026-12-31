@@ -159,7 +159,7 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     const rare = await handle(visit('/rare-spawn/k7m2x9p'), env);
     assert.equal(rare.status, 200);
     assert.match(rare.headers.get('x-robots-tag'), /noindex/);
-    assert.ok((await rare.text()).includes(`<meta property="og:image" content="${SITE}/images/games/rare-spawn/preview.jpg">`));
+    assert.ok((await rare.text()).includes(`<meta property="og:image" content="${SITE}${require('../astro/src/lib/heard.mjs').PICTURE}">`));
     assert.equal((await handle(visit('/league-card/k7m2x9p.jpg?d=5&n=3'), env)).status, 200);
     assert.equal(seen.pop().url, '/league-card/k7m2x9p.jpg?d=5&n=3');
     assert.equal((await handle(visit('/player-card/some_user.jpg?d=37'), env)).status, 200);

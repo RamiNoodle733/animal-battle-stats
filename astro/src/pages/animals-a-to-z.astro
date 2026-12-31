@@ -8,6 +8,7 @@ import MoreToDo from '../components/MoreToDo.astro';
 import { ALL as path, LETTERS, headingOf, letterPage, pathOf } from '../lib/letters.js';
 import { stamped } from '../lib/games.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
+import { OPEN, PICTURE, ALT } from '../lib/heard.mjs';
 
 const letters = LETTERS.map(letterPage);
 const total = letters.reduce((sum, { names }) => sum + names.length, 0);
@@ -21,8 +22,8 @@ const jsonLd = [
     title="Animals A to Z: Names and Photos for Every Letter"
     description={`${total.toLocaleString('en-US')} animals from A to Z, with photos, by kind, and points for how rare each one is. Pick a letter, from aardvark to zebra, or try your own animal.`}
     path={path}
-    image={stamped('/images/games/rare-spawn/preview.jpg')}
-    imageAlt="Three owls, and the rarest one gets the most points"
+    image={stamped(PICTURE)}
+    imageAlt={OPEN ? ALT : "Three owls, and the rarest one gets the most points"}
     jsonLd={jsonLd}
     active="animals"
     biome="arena"

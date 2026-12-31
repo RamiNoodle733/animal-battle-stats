@@ -22,6 +22,7 @@ import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import { GA_ID, SITE, SOCIAL, BRAND, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
+import { TITLE } from '../lib/heard.mjs';
 
 const {
     title,
@@ -88,7 +89,7 @@ const groups = [
     [w[0], [
         ['/extreme-diff', 'Extreme Diff', 'extreme-diff', 0],
         ['/one-ton', 'One Ton', 'one-ton', 2],
-        ['/rare-spawn', 'Rare Spawn', 'rare-spawn', 1],
+        ['/rare-spawn', lang === 'en' ? TITLE : 'Rare Spawn', 'rare-spawn', 1],
         ['/mystery-fighter', 'Mystery Fighter', 'mystery-fighter', 4, 'Mystery Fighter: guess the animal'],
         ['/dont-wake-the-lion', 'Don’t Wake the Lion', 'lion', 3],
         ['/animal-bracket', 'Animal Bracket', 'bracket', 10, 'Animal Bracket: play or print'],
@@ -342,7 +343,7 @@ const year = new Date().getFullYear();
                     <a href="/">Home</a>
                     <a href="/stats">Animals &amp; rankings</a>
                     <a href="/compare">Who would win?</a>
-                    <a href="/rare-spawn/unlimited">Rare Spawn Unlimited</a>
+                    <a href="/rare-spawn/unlimited">{lang === 'en' ? TITLE : 'Rare Spawn'} Unlimited</a>
                     <a href="/tournament">Tournament</a>
                     <a href="/social">Social media</a>
                     {!preview && <>

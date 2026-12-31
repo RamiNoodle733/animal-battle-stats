@@ -154,7 +154,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
         const table = invite ? null : league();
         const example = $('[data-example]');
         const lobby = $('[data-league-lobby]');
-        if (table && lobby.hidden && example.offsetHeight) lobby.style.minHeight = `${example.offsetHeight}px`;
+        if (table && lobby.hidden && example?.offsetHeight) lobby.style.minHeight = `${example.offsetHeight}px`;
         root.classList.toggle('leagued', Boolean(table));
         lobby.hidden = !table;
         $('[data-league-new]').hidden = Boolean(table || link || !animalOf(FACES[0]));

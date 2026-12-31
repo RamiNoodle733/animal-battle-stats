@@ -6,6 +6,7 @@ export { FINISH } from '../../../lib/daily-run.mjs';
 export { FEWEST } from '../../../lib/extreme-pay.mjs';
 import { dealer, newCode } from './again.mjs';
 import { SIZE, kindOf } from './rare.mjs';
+import { isDrive, newRules, stepOf } from './rare-scale.mjs';
 
 /* ------------------------------------------------------------------ which questions */
 
@@ -21,7 +22,8 @@ export const numberOf = (day, { first }) => day - first + 1;
 // A round between the days (/rare-spawn/unlimited): for each place the question any day has there. The code of a round deals the same seven
 // to a friend, so only the days that were there from the start take part.
 const DEALT = 420;
-export function roundOf(code, { days, dealt = days }) {
+export function roundOf(code, { days, first, repeatFrom, dealt = days, drives }) {
+    if (isDrive(code)) dealt = drives || days.slice(repeatFrom - first);
     const next = dealer(code);
     const picked = [];
     for (let at = 0; at < SIZE; at += 1) {
@@ -32,10 +34,10 @@ export function roundOf(code, { days, dealt = days }) {
     return picked;
 }
 // A new one, without any of today's questions
-export function newRound(day, plan) {
+export function newRound(day, plan, drive = false) {
     const own = questionsOn(day, plan) || [];
     let code;
-    do code = newCode(); while (roundOf(code, plan).some((id) => own.includes(id)));
+    do code = (drive ? 'm' : '') + newCode(); while (roundOf(code, plan).some((id) => own.includes(id)));
     return code;
 }
 
@@ -43,7 +45,7 @@ export function newRound(day, plan) {
 
 // Something for finishing, the points as BattlePoints with a tenth of them as XP, and the same extra for days in a row as in the other
 // daily games (docs/ECONOMY.md). The browser shows it, the server pays it.
-export const payFor = (points, streak) => dailyPay(points, streak, 'points');
+export const payFor = (points, streak) => dailyPay(Math.min(SIZE * 100, points), streak, 'points');
 export const newSave = () => ({ last: null, streak: 0, best: 0, shield: null, played: 0, total: 0, top: 0, rarest: null, days: [] });
 // Adds finished games to a save, oldest first, and says what each one pays. The save is changed.
 // games: [{ day, points, kinds: 'curelc-' (a letter for each answer), best: [name, points] }]
@@ -97,7 +99,8 @@ export const counts = DAILY.rare.finished;
 export function finishedOn(day) {
     const game = savedGame(day);
     if (!counts(game)) return null;
+    const grade = !own && newRules(day) ? stepOf : kindOf;
     const good = game.picks.filter(Boolean);
     const best = good.reduce((top, pick) => (pick.points > top.points ? pick : top), { name: '', points: 0 });
-    return { day, ...game, points: good.reduce((sum, pick) => sum + pick.points, 0), kinds: game.picks.map((pick) => (pick ? kindOf(pick.points).id[0] : '-')).join(''), best: [best.name, best.points] };
+    return { day, ...game, points: good.reduce((sum, pick) => sum + pick.points, 0), kinds: game.picks.map((pick) => (pick ? grade(pick.points).id[0] : '-')).join(''), best: [best.name, best.points] };
 }

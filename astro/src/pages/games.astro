@@ -12,6 +12,7 @@ import photos from '../../../data/zoom.json';
 import { FIRST, WORTH, roundOf } from '../lib/zoom.mjs';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
+import { TITLE, OPEN, ALT, PICTURE } from '../lib/heard.mjs';
 
 const live = GAMES.filter((game) => game.live);
 const soon = GAMES.filter((game) => !game.live);
@@ -94,9 +95,9 @@ const jsonLd = [
                     <small>7 free fights daily</small>
                 </a>
                 <a href="/rare-spawn" class="gh-daily gh-rare">
-                    <img class="gh-arena" src={rarest.photo} width="640" height="480" alt="" />
-                    <i aria-hidden="true">+{rarest.points}</i>
-                    <span><b>Rare Spawn</b><small>New daily</small></span>
+                    {OPEN ? <img class="gh-arena" src={stamped(PICTURE)} width="1200" height="630" alt={ALT} style="object-position:center" /> : <img class="gh-arena" src={rarest.photo} width="640" height="480" alt="" />}
+                    {!OPEN && <i aria-hidden="true">+{rarest.points}</i>}
+                    <span><b>{TITLE}</b><small>New daily</small></span>
                 </a>
                 <a href="/one-ton" class="gh-daily gh-beat">
                     <i aria-hidden="true"><img src={getAnimal('african-lion').img.thumb} width="76" height="54" alt="" /></i>

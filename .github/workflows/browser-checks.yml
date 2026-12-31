@@ -28,6 +28,10 @@ jobs:
       fail-fast: false
       matrix:
         part:
+          - name: Public road on phones
+            os: ubuntu-24.04
+            road: true
+            run: bash scripts/install-safari.sh && node --import ./scripts/rare-open-test.mjs --test test/rare-heard.test.js && node --import ./scripts/rare-open-test.mjs --test --test-name-pattern='signed-in player|friends play it' scripts/rare-spawn.test.js && node --import ./scripts/rare-open-test.mjs --test scripts/rare-heard.test.js && BROWSER=webkit node --import ./scripts/rare-open-test.mjs --test scripts/rare-heard.test.js
           - { name: Versus, run: node --test scripts/compare-startup.test.js scripts/big-fight.test.js scripts/how-many.test.js scripts/letters.test.js scripts/ranking-answer.test.js scripts/vote-game.test.js scripts/preferred-units.test.js }
           - { name: Links and rounds, run: node --test scripts/early-tap.test.js scripts/random-animal.test.js scripts/animal-wheel.test.js scripts/animal-sizes.test.js scripts/animal-names-search.test.js scripts/animal-day.test.js scripts/games-path.test.js scripts/clip-preview.test.js scripts/clip-quiz.test.js scripts/animal-bracket.test.js scripts/beat-animals.test.js scripts/live-now.test.js scripts/own-round.test.js scripts/game-rate.test.js scripts/game-fight.test.js scripts/feral-animal.test.js scripts/game-day.test.js scripts/one-tap.test.js }
           - { name: Shared links, run: node --test scripts/rankings-list.test.js scripts/roblox-five.test.js scripts/shared-links.test.js scripts/six-orcas.test.js scripts/style-order.test.js scripts/team-relay.test.js scripts/team-round.test.js scripts/tier-maker.test.js scripts/who-barely.test.js }
@@ -63,6 +67,8 @@ jobs:
           key: drawn-${{ github.sha }}
           restore-keys: drawn-
       - run: npm run build
+        env:
+          ABS_TEST_HEARD: ${{ matrix.part.road && '1' || '0' }}
       - name: Prove shared rounds with a fresh database
         if: matrix.part.name == 'Links and rounds'
         run: |

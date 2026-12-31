@@ -1,3 +1,5 @@
+
+const { TITLE } = require('../astro/src/lib/heard.mjs');
 /**
  * API Route: /api/community
  * Handles community features: leaderboard, presence, site stats
@@ -69,7 +71,7 @@ const PAGE_LABELS = Object.freeze({
     '/tier-list': 'Tier List',
     '/extreme-diff': 'Extreme Diff',
     '/mystery-fighter': 'Mystery Fighter',
-    '/rare-spawn': 'Rare Spawn',
+    '/rare-spawn': TITLE,
     '/animal-bracket': 'Animal Bracket',
     '/animals-i-could-beat-in-a-fight': 'Animals I could beat',
     '/vote': 'Vote',

@@ -110,9 +110,12 @@ test('type an animal and see its points, then play', async (t) => {
     await says(page, 'We don’t know that one.');
     await type(page, 'nurse shark');
     await at(page, 'got').waitFor();
-    await page.waitForFunction(() => document.querySelector('[data-letter-try] [data-points]').textContent === '+45');
+    const { OPEN } = require('../astro/src/lib/heard.mjs');
+    const { milesOf, stepOf } = require('../astro/src/lib/rare-scale.mjs');
+    const miles = milesOf(require('../data/rare/names/n.json').animals.find(row => row[0] === 'Nurse shark')[1]);
+    await page.waitForFunction(expected => document.querySelector('[data-letter-try] [data-points]').textContent === expected, OPEN ? '+' + miles + ' miles' : '+45');
     assert.equal(await at(page, 'name').textContent(), 'Nurse shark');
-    assert.equal(await at(page, 'kind').textContent(), 'Uncommon');
+    assert.equal(await at(page, 'kind').textContent(), OPEN ? stepOf(miles).name : 'Uncommon');
     assert.match(await at(page, 'looks').textContent(), /^[\d,]+ look-ups on Wikipedia in November$/);
     assert.match(await at(page, 'photo').getAttribute('src'), /^\/images\/rare\/\w+\.webp$/);
     assert.deepEqual(page.wrong, []);

@@ -1,10 +1,11 @@
 // A plain CSS import here makes Astro link it from the old games too.
 import styles from '../styles/rare-road.css?inline';
 import map from '../../../images/road/road.json';
-import { SECONDS, lineFor } from '../lib/rare.mjs';
+import { SECONDS, lineFor, KINDS as oldKinds, pointsOf, kindOf as oldKind } from '../lib/rare.mjs';
 import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf, onward, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
 import { photo, small, write } from './rare-card.js';
 import { buzz, sfx } from './sfx.js';
+import { NAME } from '../lib/heard.mjs';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const bestKey = 'abs-road-farthest'; // deliberately outside the account's game records
@@ -76,13 +77,13 @@ function scenery(root, strip) {
     };
 }
 
-function makeSign([name, looks, id]) {
-    const points = milesOf(looks);
+function makeSign([name, looks, id], score = milesOf, grade = kindOf) {
+    const points = score(looks);
     const el = document.createElement('li');
     const face = document.createElement('div');
     const label = document.createElement('b');
     const value = document.createElement('strong');
-    el.className = `rs-${kindOf(points).id}`;
+    el.className = `rs-${grade(points).id}`;
     el.hidden = true;
     write(label, name);
     value.textContent = `+${points}`;
@@ -92,15 +93,15 @@ function makeSign([name, looks, id]) {
     return { el, face, points, passed: false };
 }
 
-function stopLabel(pick) {
+function stopLabel(pick, grade, format) {
     const li = document.createElement('li');
     const label = document.createElement('div');
     const name = document.createElement('b');
     const value = document.createElement('strong');
     const miles = pick?.points || 0;
-    li.className = `rs-${kindOf(miles).id}`;
+    li.className = `rs-${grade(miles).id}`;
     write(name, pick?.name || 'Nothing');
-    value.textContent = `+${mileage(miles)}`;
+    value.textContent = `+${format(miles)}`;
     label.append(name, value);
     if (pick?.photo) li.append(image(small(pick.photo)));
     li.append(label);
@@ -108,6 +109,9 @@ function stopLabel(pick) {
 }
 
 export function makeRoad(box, $) {
+    const preview = !box.dataset.drive;
+    const examples = preview ? [] : JSON.parse(box.dataset.drive);
+    let grade, score, format, kinds, skipped;
     const sheet = document.createElement('style');
     sheet.textContent = styles;
     document.head.append(sheet);
@@ -123,6 +127,8 @@ export function makeRoad(box, $) {
     let animation, pause;
     let best = 0;
     try { best = Number(localStorage.getItem(bestKey)) || 0; } catch { /* tab only */ }
+    // Whoever has finished a trip knows what counts (rare-spawn.js marks it).
+    const known = () => { if (preview) return best; try { return localStorage.getItem('abs-rare-driven'); } catch { return null; } };
 
     function arrange() {
         const trip = $('trip');
@@ -137,6 +143,17 @@ export function makeRoad(box, $) {
     }
 
     function placeSigns() {
+        if (phase === 'start') {
+            const c = camera(size, miles, phase);
+            const top = box.querySelector('.rr-start > div');
+            signs.forEach((sign, i) => {
+                const y = c.y - Math.min(84, size.height * .1);
+                const x = c.x + (i ? 1 : -1) * (size.signWidth * .62 + c.jeep * .9);
+                sign.el.hidden = !size.split && (y - 50 < top.offsetTop + top.offsetHeight || y + 50 > top.nextElementSibling.offsetTop);
+                sign.el.style.transform = move(Math.max(size.width - size.span + size.signWidth / 2, Math.min(x, size.width - size.signWidth / 2)), y) + ' translate(-50%,-50%)';
+            });
+            return;
+        }
         const markers = better.map(({ points }) => origin + points);
         let above = lookout(size, arrival, markers);
         // In a tight bend all three signs matter more than the words above them.
@@ -177,6 +194,7 @@ export function makeRoad(box, $) {
     }
 
     function fit() {
+        if (!phase || !box.isConnected) return;
         const viewport = window.visualViewport;
         document.body.style.setProperty('--road-height', `${viewport?.height || innerHeight}px`);
         document.body.style.setProperty('--road-top', `${viewport?.offsetTop || 0}px`);
@@ -199,7 +217,13 @@ export function makeRoad(box, $) {
     window.visualViewport?.addEventListener('scroll', fit);
     window.addEventListener('resize', fit);
 
-    function view(name, distance, rows = []) {
+    function view(name, distance, rows = [], useMiles = true, untimed = false) {
+        grade = useMiles ? kindOf : oldKind;
+        score = useMiles ? milesOf : pointsOf;
+        format = useMiles ? mileage : n => n + ' points';
+        kinds = useMiles ? KINDS : oldKinds;
+        skipped = untimed;
+        if (!preview) $('unit').textContent = useMiles ? 'miles' : 'points';
         // Next, replay and a replacement challenge all cancel the same frame and camera delay.
         cancelAnimationFrame(animation);
         clearTimeout(pause);
@@ -219,11 +243,15 @@ export function makeRoad(box, $) {
         document.body.classList.toggle('rr-playing', name === 'ask' || name === 'show');
         box.hidden = false;
         if (name === 'start') {
-            $('farthest').hidden = !best;
+            if (!preview) {
+                signs = examples.map(row => makeSign(row, score, grade));
+                $('signs').append(...signs.map(sign => sign.el));
+            }
+            $('farthest').hidden = !preview || !best;
             $('farthest').textContent = `Your farthest: ${mileage(best)}`;
         } else if (name === 'ask') {
-            $('miles').textContent = mileage(miles);
-            if (!miles && !best) $('says').textContent = 'The fewer people know it, the farther you get.';
+            $('miles').textContent = format(miles);
+            if (useMiles && !miles && !known()) $('says').textContent = 'The fewer people know it, the farther you get.';
             for (const [, , id] of rows) if (id) image(small(id));
         }
         if (name !== 'show') fit();
@@ -268,18 +296,18 @@ export function makeRoad(box, $) {
     function drive(got, total, rows = [], turn, credit) {
         const points = got?.points || 0;
         const result = $('result'), pic = $('photo');
-        const kind = kindOf(points);
+        const kind = grade(points);
         result.className = `rr-result rs-${kind.id}`;
         pic.hidden = !got?.photo;
         if (got?.photo) pic.src = photo(got.photo); else pic.removeAttribute('src');
-        write($('name'), got?.name || `${SECONDS} seconds, zero animals.`);
-        $('points').textContent = got ? `+${mileage(points)}` : '0 miles';
+        write($('name'), got?.name || (skipped ? 'Skipped.' : `${SECONDS} seconds, zero animals.`));
+        $('points').textContent = got ? `+${format(points)}` : format(0);
         $('kind').textContent = got ? kind.name : '';
         $('line').textContent = got ? lineFor(kind.id, got.name, turn) : 'next one. type anything.';
         miles = origin = total - points;
         arrival = total;
         launch = points && !motion.matches ? 1 : 0;
-        signs = rows.filter(([name]) => name !== got?.name).map(makeSign);
+        signs = rows.filter(([name]) => name !== got?.name).map(row => makeSign(row, score, grade));
         better = signs.filter((sign) => sign.points > points).slice(0, 3);
         ahead = origin + (better.at(-1)?.points ?? points);
         $('signs').append(...signs.map((sign) => sign.el));
@@ -347,10 +375,10 @@ export function makeRoad(box, $) {
             const shown = Math.floor(travelled);
             if (numberShown !== shown) {
                 numberShown = shown;
-                number.textContent = `+${shown} mi`;
-                while (stage + 1 < KINDS.length && KINDS[stage + 1].from <= shown) {
+                number.textContent = `+${shown} ${score === milesOf ? 'mi' : 'pts'}`;
+                while (stage + 1 < kinds.length && kinds[stage + 1].from <= shown) {
                     stage++;
-                    count.className = `rr-count rs-${KINDS[stage].id}`;
+                    count.className = `rr-count rs-${kinds[stage].id}`;
                     hits[stage]();
                     if (stage) number.animate([{ transform: `scale(${1.2 + .07 * stage})` }, { transform: 'none' }], { duration: 245, easing: 'ease-out' });
                 }
@@ -365,8 +393,11 @@ export function makeRoad(box, $) {
     function end(picks, sum, theirs) {
         stops = picks;
         $('total').textContent = sum;
-        $('place').textContent = destination(sum);
-        $('onward').textContent = onward(sum);
+        $('place').textContent = score === milesOf ? destination(sum) : 'Original scoring';
+        $('onward').textContent = score === milesOf ? onward(sum) : '';
+        $('stops').replaceChildren(...picks.map(pick => stopLabel(pick, grade, format)));
+        arrange();
+        if (!preview) return;
         $('best').hidden = sum <= best;
         $('dared').hidden = !theirs;
         if (theirs) $('dared').textContent = sum > theirs ? `You beat your friend, ${sum} to ${theirs}.` : sum === theirs ? `As far as your friend: ${mileage(theirs)}.` : `Your friend got ${mileage(theirs)}.`;
@@ -374,10 +405,8 @@ export function makeRoad(box, $) {
             best = sum;
             try { localStorage.setItem(bestKey, String(best)); } catch { /* tab only */ }
         }
-        $('stops').replaceChildren(...picks.map(stopLabel));
-        arrange();
         sfx.win();
     }
-    const share = (sum, signs) => `Never Heard Of It: ${sum} of ${MILES} miles. ${destination(sum, true)}\n${signs}`;
+    const share = (sum, signs) => `${NAME}: ${sum} of ${MILES} miles. ${destination(sum, true)}\n${signs}`;
     return { view, drive, end, share, milesOf, kindOf };
 }

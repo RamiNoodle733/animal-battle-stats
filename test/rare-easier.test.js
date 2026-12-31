@@ -8,29 +8,32 @@ const daily = require('../astro/src/lib/rare-daily.mjs');
 const { questionsOn } = require('../astro/src/lib/rare-day.mjs');
 const { dateKey } = require('../lib/game-day.mjs');
 const { replay, bookFor } = require('../lib/rare');
+const { FROM } = require('../astro/src/lib/heard.mjs');
 const { CHANGE, edition, banks } = require('../scripts/rare-calendar.mjs');
 const samples = require('./fixtures/rare-traits.json');
 const plans = { en: require('../data/rare-days.json') };
 for (const code of ABROAD) plans[code] = require('../data/rare/abroad/' + code + '/game.json').plan;
 const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 
-test('published dates through January 5 and all original challenge deals stay fixed', () => {
+test('published dates before each change and all original challenge deals stay fixed', () => {
     assert.equal(dateKey(CHANGE), '2027-01-06');
+    assert.equal(plans.en.repeatFrom, FROM);
     const rows = Object.entries(plans).map(([code, p]) => [code, p.first,
-        p.days.slice(0, CHANGE - p.first).map((_, i) => questionsOn(i + p.first, p).join(' '))]);
-    assert.equal(hash(rows), '76c3df4a78334ae3eb0f245bcdac400b3c1e48e94e56129b4c47370f869b3b5b');
+        p.days.slice(0, (code === 'en' ? FROM : CHANGE) - p.first).map((_, i) => questionsOn(i + p.first, p).join(' '))]);
+    assert.equal(hash(rows), '26171290a8b4054237a9fb5b047add43daead1e3ff65c8aacc6283b091767df5');
     assert.equal(hash(Object.values(plans).map(p => p.dealt)), 'b71dd7bf17f3ce0a28298e487ed9c3efdc838e22dac7cea3353952884a3ec64e');
 });
 
 const retired = new Set('direction tool clothes sky water double same long number size plant place hasq hasx marsupial rodent raptor amphibian named job body'.split(' '));
 const finalWords = new Set(['food', 'colour', 'beast']);
 for (const [code, plan] of Object.entries(plans)) test(code + ' daily questions, typed answers, wrap and server replay', () => {
+    const start = code === 'en' ? FROM : CHANGE;
     const e = edition(code);
     const { easy, simple, fun, animals, spelling } = banks(e);
-    const size = plan.days.length + plan.first - CHANGE;
+    const size = plan.days.length + plan.first - start;
     assert.ok(size >= 90);
     const used = new Set();
-    for (let day = CHANGE; day < CHANGE + size + 10; day++) {
+    for (let day = start; day < start + size + 10; day++) {
         const row = questionsOn(day, plan);
         const label = code + ' ' + dateKey(day) + ' ' + row.join(' ');
         assert.equal(new Set(row).size, 7, label);
@@ -46,7 +49,7 @@ for (const [code, plan] of Object.entries(plans)) test(code + ' daily questions,
         }
         for (const id of row) used.add(id);
     }
-    assert.deepEqual(questionsOn(CHANGE + size, plan), questionsOn(CHANGE, plan));
+    assert.deepEqual(questionsOn(start + size, plan), questionsOn(start, plan));
     if (code === 'en') for (const id of Object.keys(daily.TRAITS)) assert.ok(used.has(id), id);
     // Count only names the live judge accepts, never synonyms or an "also"
     // from a list. Type at least 60 real inputs per question, including misses.
@@ -64,12 +67,12 @@ for (const [code, plan] of Object.entries(plans)) test(code + ' daily questions,
         assert.ok(tried >= 60 && yes.size >= 15, code + ' ' + id + ' only ' + yes.size + ' familiar names');
     }
     const typed = [], shown = new Set();
-    for (const id of questionsOn(CHANGE, plan)) {
+    for (const id of questionsOn(start, plan)) {
         const [name] = e.ladders[id].find(([name]) => !shown.has(name));
         typed.push(name);
         shown.add(name);
     }
-    const game = replay({ day: CHANGE, tongue: code, typed });
+    const game = replay({ day: start, tongue: code, typed });
     assert.deepEqual(game?.picks.map(p => p?.[0]), typed);
 });
 
@@ -140,10 +143,15 @@ test('a word out of the question is no animal in the new days, and older rounds 
     }
     assert.equal(judge('northamerica', 'mountain goat', true).name, 'Mountain goat');
     assert.equal(judge('southamerica', 'maned wolf', true).name, 'Maned wolf');
-    const day = questionsOn(CHANGE, plans.en), at = day.findIndex((id) => id.startsWith('has'));
+    const day = questionsOn(FROM, plans.en), at = day.findIndex((id) => id.startsWith('has'));
     const ladders = require('../data/rare/ladders.json');
-    const typed = day.map((id, i) => ladders[id][i % 4][0]);
-    assert.ok(!replay({ day: CHANGE, typed }).kinds.includes('-'));
+    const taken = new Set();
+    const typed = day.map(id => {
+        const [name] = ladders[id].find(([name]) => !taken.has(name));
+        taken.add(name);
+        return name;
+    });
+    assert.ok(!replay({ day: FROM, typed }).kinds.includes('-'));
     typed[at] = 'letter';
-    assert.equal(replay({ day: CHANGE, typed }).kinds.indexOf('-'), at);
+    assert.equal(replay({ day: FROM, typed }).kinds.indexOf('-'), at);
 });

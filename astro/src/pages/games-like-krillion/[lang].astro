@@ -23,10 +23,12 @@ import { TONGUES_OF_RARE, nameOf as languageName, rareIn } from '../../lib/rare-
 import { ABROAD, pathOf } from '../../lib/fights-abroad.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import RobloxDuelLink from '../../components/RobloxDuelLink.astro';
+import { OPEN, TITLE } from '../../lib/heard.mjs';
 
 export const getStaticPaths = () => Object.keys(LIKE).map((code) => ({ params: { lang: pathFor(code).split('/').pop() }, props: { code } }));
 const { code } = Astro.props;
 const said = LIKE[code];
+const drive = code === 'en' && OPEN;
 // The animals and the short lines are the ones of the game itself (data/tongues).
 const file = !TONGUES[code] || code === 'en' ? { names: {}, lines: {} } : JSON.parse(fs.readFileSync(path.resolve('data/tongues', `${code}.json`), 'utf8'));
 const say = (line, n) => (file.lines[line] || line).replace('{n}', n);
@@ -35,24 +37,24 @@ const nameOf = (animal) => { if (!TONGUES[code]) return animal.name; const name 
 
 // Rare Spawn in this language, on top: its two lines are the game's own
 const own = TONGUES_OF_RARE.includes(code) ? rareIn(code) : null;
-const rare = code === 'en' ? ['Name an animal nobody else thinks of. The fewer people look it up, the more points.', `Rare Spawn: ${SIZE} questions a day, ${SECONDS} seconds each. In Unlimited, play as often as you like, with or without a timer. Free, no sign-up.`]
+const rare = code === 'en' ? [drive ? 'Name an animal. The fewer people know it, the farther you drive.' : 'Name an animal nobody else thinks of. The fewer people look it up, the more points.', `${TITLE}: ${SIZE} questions a day, ${SECONDS} seconds each. In Unlimited, play as often as you like, with or without a timer. Free, no sign-up.`]
     : own && [own.game.lines['Name an animal nobody else thinks of. The fewer people look it up, the more points.'], own.text(own.game.lines['Free, no sign-up. {s} seconds each, the same {n} for everyone.'])];
 
 const wolf = getAnimal('gray-wolf');
 const [far, near] = ['leopard', 'ibex'].map((slug) => { const animal = getAnimal(slug); return { animal, ...fight(MODEL, animal, wolf, 'land') }; });
 if (near.hp !== 1 || far.end !== 'win') throw new Error('The ibex doesn’t beat the wolf with 1 HP left anymore: pick another example for /games-like-krillion');
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
-const different = said.different[1].replace('{animals}', rosterSize);
+const different = drive ? said.different[1].replace('Rare Spawn', TITLE).replace('points', 'miles').replace('{animals}', rosterSize) : said.different[1].replace('{animals}', rosterSize);
 const jsonLd = [
     {
         '@type': 'WebApplication',
-        name: rare ? 'Rare Spawn' : 'Extreme Diff',
+        name: drive ? TITLE : rare ? 'Rare Spawn' : 'Extreme Diff',
         url: absoluteUrl(pathFor(code)),
         inLanguage: code,
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any (web browser)',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        description: said.description
+        description: drive ? rare[0] : said.description
     },
     {
         '@type': 'BreadcrumbList',

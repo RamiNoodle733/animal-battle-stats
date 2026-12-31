@@ -1,5 +1,7 @@
 'use strict';
 
+const { OPEN, TITLE, ALT, PICTURE: ROAD_PICTURE } = require('../astro/src/lib/heard.mjs');
+
 // Links with a player's name in them: /profile/<name>, and /beat/<name>, which opens Extreme Diff with that
 // player's score to beat. This is what a chat app shows for one. The name in the address never goes into the
 // words, because anybody can type anything there. The picture looks the player up (server/player-card.js).
@@ -65,9 +67,9 @@ function linkPreview(html, pathname, params) {
     }
     const rare = RARE.exec(pathname)?.[1].toLowerCase();
     if (rare) return withHead(html, {
-        title: 'Can you beat us?', alt: 'Rare Spawn: name an animal nobody else thinks of',
-        description: 'Rare Spawn is seven questions a day, the same for everyone. Name an animal nobody else thinks of.',
-        url: `${SITE}/rare-spawn/${rare}`, image: `${SITE}/images/games/rare-spawn/preview.jpg`
+        title: 'Can you beat us?', alt: OPEN ? ALT : 'Rare Spawn: name an animal nobody else thinks of',
+        description: TITLE + ' is seven questions a day, the same for everyone. Name an animal nobody else thinks of.',
+        url: `${SITE}/rare-spawn/${rare}`, image: `${SITE}${ROAD_PICTURE}`
     });
     const code = LEAGUE.exec(pathname)?.[1].toLowerCase();
     const score = scoreOf(pathname);

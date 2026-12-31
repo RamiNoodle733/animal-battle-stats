@@ -2,6 +2,8 @@
 import { CODE, dealer } from './again.mjs';
 import { ASKS, judgeBy } from './rare.mjs';
 
+// Name of the opposite game linked from a finished board.
+export { TITLE as oppositeTitle } from './heard.mjs';
 export const SECONDS = 60;
 export const FIRST = 'rw2r6'; // Farm animals, stripes, extinct animals
 export const ORDER = `a b c d e f g h k l m o p r s t w

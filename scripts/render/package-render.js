@@ -60,6 +60,8 @@ const RUNTIME_FILES = [
     // The same for Mystery Fighter (lib/mystery.js).
     'astro/src/lib/mystery.mjs',
     // And for Rare Spawn (lib/rare.js).
+    'astro/src/lib/heard.mjs',
+    'astro/src/lib/rare-scale.mjs',
     'astro/src/lib/rare.mjs',
     'astro/src/lib/rare-daily.mjs',
     'astro/src/lib/rare-day.mjs',

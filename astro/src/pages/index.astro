@@ -21,6 +21,7 @@ import { FIRST } from '../lib/week.mjs';
 import { saveKey } from '../lib/extreme-diff-day.mjs';
 import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
 import { mirrorArt } from '../../../lib/challenge.mjs';
+import { TITLE, OPEN, ALT, PICTURE } from '../lib/heard.mjs';
 
 const ring = [...animals.filter((animal) => animal.tier === 'S'), ...animals.filter((animal) => animal.tier === 'A')].slice(0, 12);
 const fresh = animals
@@ -40,7 +41,7 @@ const title = `${SITE.name}: Who Would Win? Animal Matchups, Stats & Powerscalin
 const description = `Who would win? Compare any two of ${animals.length} real animals with research-backed battle stats, tier lists and power rankings, sources on every profile. Group fights like 100 men vs a gorilla, and an animated fight.`;
 const MENU = [
     { href: '/dont-wake-the-lion', label: 'Don’t Wake the Lion', sub: 'Play with friends', icon: 'friends', photo: stamped('/images/lion/strip.webp'), badge: 'New', cls: 'lion' },
-    { href: '/rare-spawn', label: 'Rare Spawn', sub: 'Name one nobody thinks of', animal: 'okapi', cls: 'explain' },
+    { href: '/rare-spawn', label: TITLE, sub: OPEN ? 'Rare answers drive you farther' : 'Name one nobody thinks of', animal: 'okapi', cls: 'explain' },
     { href: '/one-ton', label: 'One Ton', sub: 'How far can 2,000 lb go?', animal: 'wolverine', cls: 'explain' },
     { href: '/compare', label: 'Who would win?', sub: 'Pick two animals and fight', icon: 'vs' },
     { href: '/animals-i-could-beat-in-a-fight', label: 'Could you beat it?', sub: 'You against 20 animals', animal: 'goose' },
@@ -115,7 +116,9 @@ const jsonLd = [
                 </div>
                 {MENU.map((item) => (
                     <a class={`mm ${item.cls || ''}`} href={item.href}>
-                        {item.animal
+                        {OPEN && item.href === '/rare-spawn'
+                            ? <i class="mm-art"><img src={PICTURE} width="1200" height="630" alt={ALT} style="object-position:center" /></i>
+                            : item.animal
                             ? <img class="mm-animal" src={getAnimal(item.animal).img.thumb} width="40" height="40" alt="" decoding="async" />
                             : <Icon name={item.icon} size={40} />}
                         {item.photo && <i class="mm-art"><img src={item.photo} width="456" height="199" alt="" decoding="async" /></i>}

@@ -1,6 +1,6 @@
 // What the screens of Rare Spawn share: the names, the photos, and the card whose number climbs from common to legendary.
 // rare-spawn.js is somebody alone, rare-chat.js a stream, join-rare.js a viewer's phone.
-import { KINDS, kindOf } from '../lib/rare.mjs';
+import { KINDS } from '../lib/rare.mjs';
 import { still } from './extreme-diff-show.js';
 import { sfx } from './sfx.js';
 
@@ -28,11 +28,11 @@ export const again = (element, name) => { element.classList.remove(name); void e
 
 // The number runs up and slows down at the end. At every new kind the whole card changes color and takes a hit, each one harder.
 // alive(): false once something else is on the card. nameOf: what a kind is called in another language.
-export function climb({ card, number, kind, nameOf = (id) => KINDS.find((one) => one.id === id).name }, points, alive = () => true, pace = 1) {
+export function climb({ card, number, kind, steps = KINDS, unit = '', nameOf = (id) => steps.find((one) => one.id === id).name }, points, alive = () => true, pace = 1) {
     let stage = -1;
     const paint = (now) => {
-        const next = KINDS.indexOf(kindOf(now));
-        number.textContent = `+${now}`;
+        const next = steps.filter(step => step.from <= now).length - 1;
+        number.textContent = `+${now}${unit}`;
         if (next === stage) return;
         stage = next;
         card.className = card.className.replace(/ ?rs-(common|uncommon|rare|epic|legendary)/g, '');

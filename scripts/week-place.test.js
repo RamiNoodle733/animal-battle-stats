@@ -350,7 +350,7 @@ for (const all of [false, true]) test('extra rounds used up, all three done ' + 
     await state.go();
     await state.page.locator(ready).waitFor();
     if (all) assert.equal(await state.page.locator('[data-week-play]').count(), 0);
-    else assert.equal(await state.page.locator('[data-week-play]').textContent(), 'Play Rare Spawn');
+    else assert.equal(await state.page.locator('[data-week-play]').textContent(), 'Play ' + require('../astro/src/lib/heard.mjs').TITLE);
     assert.ok(await state.page.locator('[data-again]').isVisible());
 });
 

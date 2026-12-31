@@ -119,7 +119,7 @@ test('a streamer alone: seven questions, the rarest animal on the card, the resu
         await phase(page, 'won');
         assert.equal(await text(page, 'how'), 'You take it');
         await page.waitForTimeout(650); // for a moment the button takes nothing
-        total += Number((await text(page, 'points')).slice(1));
+        total += Number.parseInt((await text(page, 'points')).slice(1), 10);
         if (turn === 1) await photo(page, 'won');
         assert.equal(await text(page, 'next'), turn === SIZE ? 'See who won' : 'Next question');
         await press(page, 'next');
@@ -132,7 +132,8 @@ test('a streamer alone: seven questions, the rarest animal on the card, the resu
     assert.ok(await at(page, 'more').evaluate((button) => button.getBoundingClientRect().bottom <= innerHeight), 'the next round is in reach');
     await press(page, 'share');
     await says(page, 'status', 'Copied');
-    assert.match(await page.evaluate(() => window.copied[0]), new RegExp(`^Rare Spawn with my chat\\n1\\. You: ${total}\\nRarest animal: .+, \\+\\d+, from You\\nhttp.*/rare-spawn/chat$`));
+    const title = (await page.locator('[data-rare-chat]').getAttribute('aria-label')).replace(/ for your chat$/, '');
+    assert.match(await page.evaluate(() => window.copied[0]), new RegExp(`^${title} with my chat\\n1\\. You: ${total}\\nRarest animal: .+, \\+\\d+, from You\\nhttp.*/rare-spawn/chat$`));
     await press(page, 'more');
     await phase(page, 'ask');
     assert.equal(await text(page, 'turn'), `1 of ${SIZE}`);

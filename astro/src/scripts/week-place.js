@@ -14,6 +14,7 @@ import { person } from './person.js';
 import { rankedName, weekPlace } from './player-link.js';
 import { label as sundayLabel } from '../lib/sunday-mail.mjs';
 import { authApi, escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
+import { TITLE } from '../lib/heard.mjs';
 
 function hint(place) {
     if (place.next) return passLine(place.missing, place.next.username);
@@ -34,7 +35,7 @@ function play(user, again) {
     const available = user ? user.allowance?.left !== 0 : starts?.day !== dayNumber(Date.now());
     if (available && left > 0 && (user?.allowance?.used || 0) < EXTRA.most) return { label: say('One more round'), pay: '+' + EXTRA.xp + ' XP', href: diff + '#more', more: true };
     const game = THREE.find((one) => one !== 'extreme-diff' && !done.includes(one));
-    if (game === 'rare-spawn') return { label: say('Play Rare Spawn'), href: (code === 'en' || code === 'ja' ? '' : '/' + code) + '/rare-spawn' };
+    if (game === 'rare-spawn') return { label: code === 'en' ? 'Play ' + TITLE : say('Play Rare Spawn'), href: (code === 'en' || code === 'ja' ? '' : '/' + code) + '/rare-spawn' };
     if (game) return { label: say('Play Mystery Fighter'), href: '/mystery-fighter' };
     return null;
 }

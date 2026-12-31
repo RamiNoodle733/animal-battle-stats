@@ -2,7 +2,7 @@
 import DailyThree from './DailyThree.astro';
 import UiIcon from './UiIcon.astro';
 import boards from '../../../data/boards.json';
-import { FIRST, SECONDS, roundOf } from '../lib/common-spawn.mjs';
+import { FIRST, SECONDS, oppositeTitle, roundOf } from '../lib/common-spawn.mjs';
 
 const { taste = false } = Astro.props;
 const first = taste ? 'stripes' : roundOf(FIRST)[0];
@@ -46,7 +46,7 @@ const board = boards[first];
             <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Send it to a friend</button>
         </div>
         <p data-sent role="status"></p>
-        <a class="link" href="/rare-spawn">Now the other way round: Rare Spawn</a>
+        <a class="link" href="/rare-spawn">Now the other way round: {oppositeTitle}</a>
         <DailyThree game="common-spawn" />
     </div>}
     <details hidden><summary>Photo credits</summary><div data-credits></div></details>

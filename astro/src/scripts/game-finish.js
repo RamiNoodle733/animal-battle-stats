@@ -4,6 +4,7 @@ import { dayNumber } from '../lib/extreme-diff-day.mjs';
 import { deviceGames, pending, prepareGames, rarePicks, remember, syncGames } from './game-record.mjs';
 import { authApi, loadAnimalIndex, scoresSettled, visitor } from './site.js';
 import '../styles/game-finish.css';
+import { OPEN } from '../lib/heard.mjs';
 
 const total = list => list.reduce((a, b) => a + b, 0);
 const SEE = 'See your stats';
@@ -18,7 +19,7 @@ function sentence(game, s, v) {
     }
     // After the first round every total would only repeat the result right above it.
     if (n === 1) return SEE;
-    if (game === 'rare') return 'Your best is ' + best + ' points.';
+    if (game === 'rare') return best ? 'Your best is ' + best + (OPEN ? '.' : ' points.') : SEE;
     if (game === 'mystery') {
         if (v?.found && v.tries.length === 1 && s.first > 1) return 'First try ' + s.first + ' times.';
         return 'You found ' + s.found + ' of ' + n + ' so far.';
@@ -47,7 +48,7 @@ export async function finish(anchor, answer, value, fresh = true) {
     const input = { d: dayNumber(Date.now()), ...answer };
     let v = value;
     if (fresh) {
-        if (game === 'rare') v = { picks: rarePicks(value) };
+        if (game === 'rare') v = { picks: rarePicks(value), ...(input.untimed && { untimed: true }) };
         if (game === 'beat') {
             const [{ listResult }, list] = await Promise.all([import('../../../lib/game-replay.mjs'), loadAnimalIndex()]);
             v = listResult(input, new Map(list.map(a => [a.s, { weight_kg: a.w }])));

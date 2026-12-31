@@ -3,11 +3,12 @@
 // (scripts/letter-try.js). letter: its letter, ask: a question of the game, or only: a list in data/rare/traits. words: what it asks for,
 // no: what it says to an animal that doesn't fit. tongue: another language, with its own `say` (components/LettersAbroad.astro).
 import { SECONDS, SIZE } from '../lib/rare.mjs';
+import { OPEN, TITLE } from '../lib/heard.mjs';
 
 const { letter, ask, only, words, no, tongue, say, compare } = Astro.props;
 const text = say || {
-    know: 'Know a rarer one?', go: 'Go', hint: 'The fewer people look it up, the more points.', play: `Play today’s ${SIZE} questions`,
-    game: `That’s Rare Spawn, our free daily game. ${SECONDS} seconds each, no sign-up.`, offline: 'No connection. Tap Go again.'
+    know: 'Know a rarer one?', go: 'Go', hint: OPEN ? 'The fewer people look it up, the more miles.' : 'The fewer people look it up, the more points.', play: `Play today’s ${SIZE} questions`,
+    game: `That’s ${TITLE}, our free daily game. ${SECONDS} seconds each, no sign-up.`, offline: 'No connection. Tap Go again.'
 };
 // the game's question for this letter
 const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;

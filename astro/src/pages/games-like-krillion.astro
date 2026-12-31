@@ -9,6 +9,7 @@ import { stamped } from '../lib/games.js';
 import { KINDS, OTHERS } from '../lib/krillion-list.mjs';
 import { LIST as path, pathFor } from '../lib/like-krillion.mjs';
 import { TRIES } from '../lib/mystery.mjs';
+import { OPEN, PICTURE, ALT, TITLE } from '../lib/heard.mjs';
 
 const count = OTHERS.length + OURS.length;
 const heading = 'Games like Krillion';
@@ -23,13 +24,17 @@ const questions = [
     { q: 'I like Wordle more. Anything for me?', a: `Mystery Fighter, also ours. One animal hides every day, you send others to fight it, and every fight tells you more. You get ${TRIES} tries.`, link: { href: '/mystery-fighter', text: 'Guess the animal' } },
     { q: 'What is Krillion?', a: 'A free trivia game in the browser, out since July 2026. Seven questions a day, 25 seconds each, the same for everybody, and the rarer your answer, the more it’s worth.' }
 ];
+if (OPEN) for (const item of questions) {
+    if (item.a.includes('Rare Spawn')) item.a = item.a.replace('Rare Spawn', TITLE).replace('points', 'miles');
+    if (item.link) item.link.text = item.link.text.replace('Rare Spawn', TITLE);
+}
 ---
 <Base
     title={`Games Like Krillion: ${count} Free Ones, Daily or Unlimited`}
     description={`Done with today’s dive? ${count} free games like Krillion, no account needed: with animals, without a daily limit, with friends, for Minecraft and for maps.`}
     path={path}
-    image={stamped('/images/games/rare-spawn/preview.jpg')}
-    imageAlt="Rare Spawn: three owls, and the rarest one gets the most points"
+    image={stamped(PICTURE)}
+    imageAlt={OPEN ? ALT : "Rare Spawn: three owls, and the rarest one gets the most points"}
     jsonLd={dataOf({ heading, path, games: OTHERS, questions })}
     active="extreme-diff"
     biome="arena"

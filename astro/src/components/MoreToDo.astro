@@ -2,8 +2,8 @@
 // What people can do with animals here, under the pages Google brings them to: every tool and game by the words they look for, with a photo.
 // here: the page it stands on, which it leaves out. name: an animal's page leads to the lists it is on, and to the others with its letter.
 import { getAnimal } from '../lib/catalog.js';
-import { ALL, headingOf, listsOf, pathOf, rarePhotos } from '../lib/letters.js';
-import { called } from '../lib/rare-lists.mjs';
+import { ALL, called, headingOf, listsOf, pathOf, rarePhotos } from '../lib/letters.js';
+import { NAME, OPEN, ALT, PICTURE } from '../lib/heard.mjs';
 
 const { here, class: className, name, namePhotos = false, shown } = Astro.props;
 const letter = name?.[0].toLowerCase();
@@ -16,7 +16,7 @@ const like = (name ? listsOf(name) : []).slice(0, 6).map((list) => {
 });
 
 const THINGS = [
-    ['/rare-spawn', 'Rare animal trivia', 'okapi'],
+    ['/rare-spawn', OPEN ? NAME : 'Rare animal trivia', 'okapi'],
     ['/one-ton', 'One Ton', 'wolverine'],
     ['/dont-wake-the-lion', 'Party game with friends', 'african-lion'],
     [letter ? pathOf(letter) : ALL, letter ? headingOf(letter) : 'Animals A to Z', 'narwhal'],
@@ -39,7 +39,7 @@ const THINGS = [
 )}
 {THINGS.length > 0 && <nav class:list={['todo', className]} aria-labelledby="todo-title">
     <h2 id="todo-title">More to do with animals</h2>
-    <ul>{THINGS.map(([href, words, slug]) => <li><a href={href} data-sfx><img src={getAnimal(slug).img.thumb} width="58" height="52" alt={namePhotos ? getAnimal(slug).name : ''} loading="lazy" /><b>{words}</b></a></li>)}</ul>
+    <ul>{THINGS.map(([href, words, slug]) => <li><a href={href} data-sfx>{OPEN && href === '/rare-spawn' ? <img src={PICTURE} alt={ALT} width="58" height="52" class="is-photo" loading="lazy" /> : <img src={getAnimal(slug).img.thumb} width="58" height="52" alt={namePhotos ? getAnimal(slug).name : ''} loading="lazy" />}<b>{words}</b></a></li>)}</ul>
 </nav>}
 
 <style>

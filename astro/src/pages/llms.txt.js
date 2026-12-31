@@ -102,7 +102,7 @@ export function GET() {
     lines.push('## Popular matchups (model winner and win chance, one against one)');
     for (const pair of PAIRS.filter((item) => item.classic)) {
         const result = matchup(pair.a, pair.b);
-        lines.push(`- [${pair.a.name} vs ${pair.b.name}](${SITE.url}/compare/${pair.slug}): ${result.draw ? 'a draw (50-50)' : `${result.winner.name} wins ${result.odds}% (${result.strength.toLowerCase()})`}; [card face-off](${SITE.url}${matchupPreview(`vs/${pair.slug}`, pair.a, pair.b)})`);
+        lines.push(`- [${pair.a.name} vs ${pair.b.name}](${SITE.url}/compare/${pair.slug}): ${result.draw ? 'a draw (50-50)' : `${result.winner.name} wins ${oddsInWords(result.odds)}% (${result.strength.toLowerCase()})`}; [card face-off](${SITE.url}${matchupPreview(`vs/${pair.slug}`, pair.a, pair.b)})`);
     }
     lines.push('');
     lines.push('## Human vs animal (an average unarmed man)');

@@ -354,7 +354,7 @@
     ],
     "table": {
       "heading": "{bites} animals by bite force",
-      "note": "One number per animal, for most a typical adult and not the record. “Measured” means a live animal bit a force meter. “Estimated” means it was worked out from a skull, the jaw muscles, the teeth or a computer model. Front teeth give lower numbers than back teeth."
+      "note": "One number per animal, for most a typical adult and not the record. “Measured” means a live animal bit a force meter. Only the rabbit’s jaw muscles were made to bite with electricity. “Estimated” means it was worked out from a skull, the jaw muscles, the teeth or a computer model. Front teeth give lower numbers than back teeth."
     },
     "ask": "saltwater-crocodile"
   },

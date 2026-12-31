@@ -1290,7 +1290,7 @@ test('only the daily verdict uses the start screen percentage, with Next fight i
         await play(page);
         const hp = await closeWin(page, game.deal(crowdDay, pools)[0]);
         const expected = locale === 'es-ES' ? `${hp} HP al final · solo el 9% lo logró`
-            : n === 0 ? `${hp} HP left · first to get it today`
+            : n === 0 ? `${hp} HP left · nobody had it so far`
             : n <= 40 ? `${hp} HP left · only ${n}% got this one` : oldMath(hp);
         assert.equal(await text(page, '[data-fight-math]'), expected);
         assert.equal(page.asked.filter(key => key === 'GET world').length, 1);

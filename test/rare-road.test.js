@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const map = require('../images/road/road.json');
-const { MILES, atMile, camera, destination, frame, itinerary, lands, lookout, roadside, zone } = require('../astro/src/lib/rare-road.mjs');
+const { MILES, atMile, camera, destination, frame, itinerary, lands, lookout, milesOf, roadside, stepOf, zone } = require('../astro/src/lib/rare-road.mjs');
+const { kindOf, pointsOf } = require('../astro/src/lib/rare.mjs');
 
 const sizes = [[320, 568], [390, 844], [390, 400], [430, 932], [844, 390], [1920, 991]];
 const length = ([x, y], [a, b]) => Math.hypot(a - x, b - y);
@@ -38,6 +39,17 @@ test('a new landscape begins on each 140th mile, including a perfect score in no
     assert.equal(destination(0), 'You’re still on the farm.');
     assert.equal(destination(512, true), 'I made it to the jungle.');
     assert.equal(destination(700), 'You made it to the middle of nowhere.');
+});
+
+test('a well-known animal gets farther than its old points, with the same word and the same 100', () => {
+    assert.deepEqual([5e6, 250000, 1000, 1, 0].map(milesOf), [10, 10, 100, 100, 100]);
+    for (let looks = 1000, last = 100; looks < 400000; looks = Math.round(looks * 1.01)) {
+        const far = milesOf(looks), points = pointsOf(looks);
+        assert.ok(far <= last && far >= points, String(looks));
+        // Both round to whole numbers, so a word may change one step earlier or later.
+        assert.ok([stepOf(far - 1).id, stepOf(far).id, stepOf(far + 1).id].includes(kindOf(points).id), `${looks}: ${far}, ${points}`);
+        last = far;
+    }
 });
 
 for (const [width, height] of sizes) test(`${width} × ${height}: jeep, tile budget and both sides of every bend`, () => {

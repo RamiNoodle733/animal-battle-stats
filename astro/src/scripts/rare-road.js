@@ -1,8 +1,8 @@
 // A plain CSS import here makes Astro link it from the old games too.
 import styles from '../styles/rare-road.css?inline';
 import map from '../../../images/road/road.json';
-import { KINDS, SECONDS, kindOf, lineFor, pointsOf } from '../lib/rare.mjs';
-import { MILES, camera, destination, frame, itinerary, lands, lookout, roadside, zone } from '../lib/rare-road.mjs';
+import { SECONDS, lineFor } from '../lib/rare.mjs';
+import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
 import { photo, small, write } from './rare-card.js';
 import { buzz, sfx } from './sfx.js';
 
@@ -58,7 +58,7 @@ function scenery(root, strip) {
 }
 
 function makeSign([name, looks, id]) {
-    const points = pointsOf(looks);
+    const points = milesOf(looks);
     const el = document.createElement('li');
     const face = document.createElement('div');
     const label = document.createElement('b');
@@ -325,11 +325,13 @@ export function makeRoad(box, $) {
         animation = requestAnimationFrame(step);
     }
 
-    function end(picks, sum) {
+    function end(picks, sum, theirs) {
         stops = picks;
         $('total').textContent = sum;
         $('place').textContent = destination(sum);
         $('best').hidden = sum <= best;
+        $('dared').hidden = !theirs;
+        if (theirs) $('dared').textContent = sum > theirs ? `You beat your friend, ${sum} to ${theirs}.` : sum === theirs ? `As far as your friend: ${mileage(theirs)}.` : `Your friend got ${mileage(theirs)}.`;
         if (sum > best) {
             best = sum;
             try { localStorage.setItem(bestKey, String(best)); } catch { /* tab only */ }
@@ -339,5 +341,5 @@ export function makeRoad(box, $) {
         sfx.win();
     }
     const share = (sum, signs) => `Never Heard Of It: ${sum} of ${MILES} miles. ${destination(sum, true)}\n${signs}`;
-    return { view, drive, end, share };
+    return { view, drive, end, share, milesOf, kindOf };
 }

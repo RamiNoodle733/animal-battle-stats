@@ -2,12 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import RareSpawn from '../../components/RareSpawn.astro';
 import map from '../../../../images/road/road.json';
+import { stamped } from '../../lib/games.js';
 import { atMile } from '../../lib/rare-road.mjs';
 
 const start = atMile(0).up;
 const first = map.tiles.filter(([, foot, tall]) => foot + tall > start - 1024 && foot < start + 1024);
 ---
 <Base preview title="Never Heard Of It" path="/rare-spawn/road" bodyClass="road-page"
+    image={stamped('/images/road/preview.jpg')} imageAlt="A jeep on a dirt road from a farm into the forest"
     description="Name an animal. The fewer people know it, the farther you get.">
     <Fragment slot="head">
         <meta name="referrer" content="no-referrer" />

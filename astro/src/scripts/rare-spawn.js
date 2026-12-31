@@ -139,11 +139,12 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     // A connection that dropped for a moment gets a second chance before anybody has to press again.
     for (let go = 0; go < 2 && !got; go += 1) {
         if (go) await new Promise((resolve) => setTimeout(resolve, 700));
-        try { book = rules.bookOf(...await Promise.all(starts.map(names))); got = rules.judge(id, typed, book); } catch { /* no connection */ }
+        try { book = rules.bookOf(...await Promise.all(starts.map(names))); got = rules.judge(id, typed, book, english && (roadLook || (game.kind === 'day' && today >= plan.repeatFrom))); } catch { /* no connection */ }
     }
     if (mine !== round) return;
     judging = false;
     if (!got) no(say('No connection. Tap {go} again.', { go: say('Go') }));
+    else if (got.is === 'clue') no('Try the name of an animal.');
     else if (got.is !== 'yes') no((english && james(id, typed, book)) || not(got.is) || rules.askOf(id)[1]);
     else if (game.picks.some((pick) => pick?.name === got.name)) no(say('You had that one already.'));
     else done(got, typed);
@@ -151,6 +152,7 @@ box.querySelector('form').addEventListener('submit', async (event) => {
 
 // got: { name, looks, photo, points }, or null on a skip or timeout
 function done(got, typed = null) {
+    if (road && got) got = { ...got, points: road.milesOf(got.looks) };
     clearInterval(clock);
     drain?.cancel();
     const mine = ++round;
@@ -235,7 +237,7 @@ function end(fresh = false) {
     const sum = total();
     const day = game.kind === 'day';
     $('verdict').textContent = rules.verdict(sum);
-    if (road) { view('end'); return road.end(game.picks, sum); }
+    if (road) { view('end'); return road.end(game.picks, sum, dare?.code === game.code && dare.points); }
     $('tiles').innerHTML = game.picks.map((pick, place) => `<li class="rs-${kindOf(pick?.points || 0).id}" style="--i:${place}">${pick?.photo ? `<img src="${photo(pick.photo)}" width="160" height="145" alt="" />` : '<i></i>'}<b>${esc(pick?.name || say('Nothing'))}</b><strong>+${pick?.points || 0}</strong></li>`).join('');
     box.querySelector('.rs-end').classList.toggle('rs-round', !day);
     $('more').classList.toggle('btn-gold', !day);
@@ -286,12 +288,12 @@ const SIGNS = { common: '⬜', uncommon: '🟩', rare: '🟦', epic: '🟪', leg
 $('share').addEventListener('click', async () => {
     const sum = total();
     const day = game.kind === 'day';
-    const signs = game.picks.map((pick) => (pick ? SIGNS[kindOf(pick.points).id] : '⬛')).join('');
+    const signs = game.picks.map((pick) => (pick ? SIGNS[(road?.kindOf || kindOf)(pick.points).id] : '⬛')).join('');
     const what = day
         ? say('Rare Spawn No. {no}: {sum} of {max}', { no: numberOf(today, rules.plan), sum, max: SIZE * 100 })
         : say(game.untimed ? untimed.share : 'Rare Spawn: {sum} of {max}', { sum, max: SIZE * 100 });
     const whole = { text: `${what}\n${signs}\n${say(day ? 'Can you beat it?' : 'Same questions for you. Can you beat it?')}`, url: `${location.origin}${home}${day ? `#beat-${sum}-${today}` : `/unlimited#beat-${sum}-${game.code}`}` };
-    if (road) whole.text = road.share(sum, signs); // same questions at the public Unlimited address
+    if (road) Object.assign(whole, { text: road.share(sum, signs), url: `${location.origin}${location.pathname}#beat-${sum}-${game.code}` });
     measure('share', { content_type: day ? 'rare_spawn' : 'rare_spawn_more' });
     try { await navigator.share(whole); return; } catch (error) { if (error?.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(`${whole.text}\n${whole.url}`); toast(say('Copied. Paste it to a friend.')); } catch { toast(road ? whole.text.split('\n')[0] : whole.text); }
@@ -315,7 +317,7 @@ function openEndless() {
     deal(dare?.code);
     pay.hide();
     $('dare').hidden = !dare;
-    if (dare) $('dare').textContent = say('A friend got {points} with the same questions. Beat that.', dare);
+    if (dare) $('dare').textContent = road ? `A friend got ${dare.points} miles with the same questions. Beat that.` : say('A friend got {points} with the same questions. Beat that.', dare);
     view('start');
 }
 function open() {
@@ -344,6 +346,7 @@ addEventListener('hashchange', () => { if (ready) open(); });
 if (roadLook) {
     import('./rare-road.js').then(({ makeRoad }) => {
         road = makeRoad(box, $);
+        rules.plan = { ...plan, dealt: plan.days.slice(plan.repeatFrom - plan.first) };
         ready = true;
         open();
         if (early) ask();

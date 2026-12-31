@@ -8,13 +8,20 @@ const path = require('node:path');
 const playwright = require('playwright');
 const plan = require('../data/rare-days.json');
 const { roundOf } = require('../astro/src/lib/rare-day.mjs');
-const { ASKS, SECONDS, verdict } = require('../astro/src/lib/rare.mjs');
+const { ASKS, SECONDS, verdict } = require('../astro/src/lib/rare-daily.mjs');
+const { destination, milesOf, stepOf } = require('../astro/src/lib/rare-road.mjs');
+const ladders = require('../data/rare/ladders.json');
 
 const safari = process.env.BROWSER === 'webkit';
 const site = 'https://animalbattlestats.com';
 const phone = { width: 390, height: 844 };
 const narrow = { width: 320, height: 568 };
-const questions = roundOf('k7m2x', plan);
+const questions = roundOf('k7m2x', { ...plan, dealt: plan.days.slice(plan.repeatFrom - plan.first) });
+// One of the four examples of each question, and nothing for the third
+const picks = [2, 3, null, 0, 1, 3, 2].map((row, i) => (row === null ? null : ladders[questions[i]][row]));
+const miles = picks.map((row) => (row ? milesOf(row[1]) : 0));
+const sum = miles.reduce((a, b) => a + b, 0);
+const squares = { common: '⬜', uncommon: '🟩', rare: '🟦', epic: '🟪', legendary: '🟨' };
 let browser, server, origin;
 before(async () => {
     origin = process.env.ORIGIN;
@@ -155,28 +162,28 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
     await page.locator('[data-text]').fill('chair');
     await page.locator('[data-box] button').click();
     await page.waitForFunction(() => document.querySelector('[data-says]').textContent.length > 0);
-    await answer(page, 'Qinling panda');
+    await answer(page, picks[0][0]);
     await motion(page, 'drive');
     assert.equal(await page.locator('.dock').isVisible(), false);
     await page.waitForFunction(() => parseInt(document.querySelector('[data-count]').textContent, 10) >= 36);
     assert.ok(await page.locator('[data-signs] li:not([hidden])').count() >= 2);
     await shot(page, 'mid-drive');
     await motion(page, 'stop');
-    assert.equal(await text(page, 'points'), '+67 miles');
-    assert.equal(await text(page, 'kind'), 'Rare');
+    assert.equal(await text(page, 'points'), `+${miles[0]} miles`);
+    assert.equal(await text(page, 'kind'), stepOf(miles[0]).name);
     await shot(page, 'stop');
     await motion(page, 'raised');
-    assert.deepEqual(await page.locator('[data-signs] li:not([hidden]) b').allTextContents(), ['Malayan sun bear']);
+    assert.deepEqual(await page.locator('[data-signs] li:not([hidden]) b').allTextContents(), [ladders[questions[0]][3][0]]);
     await shot(page, 'risen-camera');
     await press(page, 'next');
     await page.setViewportSize(narrow);
     await question(page, 1);
-    await answer(page, 'Amur carp');
+    await answer(page, picks[1][0]);
     await motion(page, 'drive');
     await fits(page);
     await press(page, 'next');
     await question(page, 2);
-    assert.equal(await text(page, 'miles'), '159 miles');
+    assert.equal(await text(page, 'miles'), `${miles[0] + miles[1]} miles`);
     await page.clock.fastForward((SECONDS + 1) * 1000);
     await motion(page, 'stop');
     assert.equal(await text(page, 'points'), '0 miles');
@@ -185,7 +192,7 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
     assert.equal(await page.locator('[data-signs] li:not([hidden])').count(), 3);
     await fits(page);
     await press(page, 'next');
-    for (const [i, name] of ['Clownfish', 'Crested porcupine', 'Sunbeam snake', 'Red-flanked bluetail'].entries()) {
+    for (const [i, [name]] of picks.slice(3).entries()) {
         await question(page, i + 3);
         await answer(page, name);
         await motion(page, 'stop');
@@ -193,9 +200,10 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
         await press(page, 'next');
     }
     await page.locator('[data-view="end"]').waitFor();
-    assert.equal(await text(page, 'total'), '442');
-    assert.equal(await text(page, 'verdict'), verdict(442));
-    assert.equal(await text(page, 'place'), 'You made it to the jungle.');
+    assert.equal(await text(page, 'total'), String(sum));
+    assert.equal(await text(page, 'verdict'), verdict(sum));
+    assert.equal(await text(page, 'place'), destination(sum));
+    assert.equal(await text(page, 'dared'), `You beat your friend, ${sum} to 150.`);
     assert.equal(await page.locator('[data-stops] li').count(), 7);
     assert.equal(await page.locator('[data-stops] img').count(), 6);
     assert.ok(await page.locator('[data-best]').isVisible());
@@ -206,14 +214,14 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
     await shot(page, 'end');
     await press(page, 'share');
     await page.waitForFunction(() => window.copied);
-    assert.match(await page.evaluate(() => window.copied), /^Never Heard Of It: 442 of 700 miles\. I made it to the jungle\.\n🟦🟨⬛🟩🟦🟨🟨\nhttps:\/\/animalbattlestats\.com\/rare-spawn\/unlimited#beat-442-k7m2x$/u);
+    assert.equal(await page.evaluate(() => window.copied), `Never Heard Of It: ${sum} of 700 miles. ${destination(sum, true)}\n${miles.map((far) => (far ? squares[stepOf(far).id] : '⬛')).join('')}\n${site}/rare-spawn/road#beat-${sum}-k7m2x`);
     await press(page, 'more');
     await page.locator('[data-view="ask"]').waitFor();
     assert.equal(await text(page, 'miles'), '0 miles');
     await clean();
     await page.reload();
     await page.locator('[data-farthest]').waitFor();
-    assert.equal(await text(page, 'farthest'), 'Your farthest: 442 miles');
+    assert.equal(await text(page, 'farthest'), `Your farthest: ${sum} miles`);
 });
 
 test('reduced motion lands immediately with the better answers, sideways and wide', async (t) => {
@@ -221,9 +229,9 @@ test('reduced motion lands immediately with the better answers, sideways and wid
     await page.setViewportSize({ width: 844, height: 390 });
     await press(page, 'play');
     await question(page, 0);
-    await answer(page, 'Giant panda');
+    await answer(page, ladders[questions[0]][0][0]);
     assert.equal(await page.locator('[data-rare]').getAttribute('data-motion'), 'raised');
-    assert.equal(await text(page, 'points'), '+10 miles');
+    assert.equal(await text(page, 'points'), `+${milesOf(ladders[questions[0]][0][1])} miles`);
     assert.equal(await page.locator('[data-signs] li:not([hidden])').count(), 3);
     assert.equal(await page.locator('[data-count]').isVisible(), false);
     await fits(page);

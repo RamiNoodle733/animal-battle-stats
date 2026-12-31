@@ -1,20 +1,22 @@
 import { authApi, visitor, loadAnimalIndex } from './site.js';
-import { planDetail, priceLabel, priceSign } from './vip-price.js';
+import { planName, planDetail, priceLabel, priceSign } from './vip-price.js';
+import { readTap, rememberTap, canResume } from '../lib/vip-tap.mjs';
 import '../styles/vip-price.css';
 import { measure } from './analytics.js';
 import { playerName } from './player-link.js';
 
+let pending = readTap(location.pathname + location.search + location.hash, true);
 const root = document.querySelector('[data-membership]');
 const $ = (selector) => root.querySelector(selector);
 const note = (words) => { $('[data-note]').textContent = words; };
 const params = new URLSearchParams(location.search);
 const parent = /^\/vip\/for\/([^/]+)\/?$/.exec(location.pathname);
 const invite = /^#take-([a-f0-9]{48})$/.exec(location.hash);
-const labels = { month: '30 days', forever: 'Forever', friends: 'You and 3 friends' };
 const form = $('form');
 let target = parent?.[1] || params.get('gift') || '';
 let selected = params.get('plan') || 'forever';
 let paying = false;
+let visit = 0;
 let sharing = false;
 let showing = 0;
 let me;
@@ -25,10 +27,13 @@ function record(name) {
 }
 
 // Keep the chosen plan and return address across signup.
-function join(plan) {
+function join(offer, number) {
+    const plan = offer?.plan;
     if (plan) params.set('plan', plan);
     const query = params.toString();
-    location.assign('/signup?returnTo=' + encodeURIComponent(location.pathname + (query && '?' + query) + location.hash));
+    const path = location.pathname + (query && '?' + query) + location.hash;
+    if (offer) rememberTap(path, offer, number);
+    location.assign('/signup?returnTo=' + encodeURIComponent(path));
     if (plan) record((me ? 'vip_reauth_' : 'vip_join_') + plan);
 }
 
@@ -54,7 +59,7 @@ function finish(number, mine = true) {
         protect($('[data-result]'));
         for (const part of root.querySelectorAll('[data-now]')) part.hidden = false;
         face($('div[data-now]'), me.displayName || me.username, me.profileAnimal, number);
-        import('./vip-profile.js').then(({ seats }) => seats($('[data-seats]')));
+        showSeats($('[data-seats]'));
     }
     let back;
     try { back = sessionStorage.getItem('abs-next-round'); sessionStorage.removeItem('abs-next-round'); } catch { /* unavailable */ }
@@ -76,12 +81,16 @@ async function paid(id) {
     note('Payment is still being checked. Refresh to check again.');
 }
 
+function showSeats(panel) {
+    import('./vip-profile.js').then(({ seats }) => panel.isConnected && seats(panel)).catch(() => {});
+}
+
 function protect(anchor) {
     if (!me.needsPassword) return;
     const slot = $('[data-safe-slot]') || document.createElement('div');
     slot.dataset.safeSlot = '';
     anchor.after(slot);
-    import('./safe-name.js').then(({ safeName }) => safeName(slot, { vip: true }));
+    import('./safe-name.js').then(({ safeName }) => slot.isConnected && safeName(slot, { vip: true })).catch(() => {});
 }
 
 const mine = name => me && (!name || name.toLowerCase() === me.username.toLowerCase());
@@ -113,18 +122,20 @@ function busy(value) {
     if (buy) buy.textContent = value ? 'One moment...' : buy.dataset.checkout;
 }
 
-async function pay(offer, name) {
+async function pay(offer, name, number, automatic = false) {
     if (paying) return;
-    record('vip_tap_' + offer.plan);
-    if (!me && !name) return join(offer.plan);
+    if (!automatic) record('vip_tap_' + offer.plan);
+    if (!me && !name) return join(offer, number);
     if (name && !mine(name)) record('vip_gift');
     const query = new URLSearchParams({ plan: offer.plan, first: offer.left ? '1' : '0' });
     if (name) query.set('name', name);
+    const started = visit;
     busy(true);
     const result = await ask(query);
+    if (started !== visit) return;
     if (!result.ok) {
         busy(false);
-        if (!name && result.status === 401) return join(offer.plan);
+        if (!automatic && !name && result.status === 401) return join(offer, number);
         record('vip_failed_' + offer.plan);
         await show(name);
         return note(result.body.error || 'Could not open payment. Try again.');
@@ -144,7 +155,7 @@ async function pay(offer, name) {
     note('Could not open payment. Try again.');
 }
 
-function choices(offers, name) {
+function choices(offers, name, number) {
     const plans = document.createElement('div');
     plans.className = 'plans';
     const buy = document.createElement('button');
@@ -157,7 +168,7 @@ function choices(offers, name) {
             radio.parentElement.classList.toggle('is-on', radio.checked);
         }
         buy.textContent = buy.dataset.checkout = 'Get it for ' + offer.price;
-        buy.onclick = () => pay(offer, name);
+        buy.onclick = () => pay(offer, name, number);
     }
     for (const offer of offers) {
         const card = document.createElement('label');
@@ -168,7 +179,7 @@ function choices(offers, name) {
         radio.checked = offer === initial;
         radio.onchange = () => { if (radio.checked) choose(offer); };
         const title = document.createElement('strong');
-        title.textContent = labels[offer.plan];
+        title.textContent = planName(offer.plan);
         const detail = document.createElement('small');
         detail.textContent = planDetail(offer);
         title.append(detail);
@@ -184,6 +195,7 @@ function choices(offers, name) {
     }
     choose(initial);
     $('[data-offers]').replaceChildren(plans, buy);
+    return initial;
 }
 
 async function show(name) {
@@ -232,11 +244,11 @@ async function show(name) {
     // Whoever has it forever needs no parent to buy it, but something to do with it.
     $('[data-parent]').hidden = forever && mine;
     $('[data-past]').hidden = !(forever && mine);
-    if (!forever && offers.length) choices(offers, name);
+    const offer = !forever && offers.length && choices(offers, name, number);
     form.hidden = true;
     const places = $('[data-places]');
     places.hidden = !mine || !me?.vip;
-    if (!places.hidden && !places.childElementCount) import('./vip-profile.js').then(({ seats }) => seats(places));
+    if (!places.hidden && !places.childElementCount) showSeats(places);
     const picked = $('[data-offers] input:checked');
     if (picked && me && params.get('plan') === picked.value) {
         picked.parentElement.scrollIntoView({ block: 'center' });
@@ -245,6 +257,10 @@ async function show(name) {
     if (sharing && player) {
         sharing = false;
         note('Check the player, then tap “Send this to a parent”.');
+    }
+    if (attempt === 1 && mine && !name && canResume(pending, me, offer)) {
+        pending = null;
+        return pay(offer, name, number, true);
     }
 }
 
@@ -270,8 +286,13 @@ $('[data-take]').onclick = async () => {
 };
 
 // Back from the payment page the browser shows this one as it was left, with every button still off.
+addEventListener('pagehide', () => {
+    pending = null;
+    visit++;
+});
 addEventListener('pageshow', ({ persisted }) => {
     if (!persisted) return;
+    readTap('', true);
     busy(false);
     if (me?.vip) protect($('[data-success]').hidden ? $('h1') : $('[data-result]'));
 });

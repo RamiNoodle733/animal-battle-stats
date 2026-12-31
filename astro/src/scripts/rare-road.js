@@ -2,7 +2,7 @@
 import styles from '../styles/rare-road.css?inline';
 import map from '../../../images/road/road.json';
 import { SECONDS, lineFor, KINDS as oldKinds, pointsOf, kindOf as oldKind } from '../lib/rare.mjs';
-import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
+import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf, onward, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
 import { photo, small, write } from './rare-card.js';
 import { buzz, sfx } from './sfx.js';
 import { NAME } from '../lib/heard.mjs';
@@ -127,6 +127,8 @@ export function makeRoad(box, $) {
     let animation, pause;
     let best = 0;
     try { best = Number(localStorage.getItem(bestKey)) || 0; } catch { /* tab only */ }
+    // Whoever has finished a trip knows what counts (rare-spawn.js marks it).
+    const known = () => { if (preview) return best; try { return localStorage.getItem('abs-rare-driven'); } catch { return null; } };
 
     function arrange() {
         const trip = $('trip');
@@ -152,12 +154,25 @@ export function makeRoad(box, $) {
             });
             return;
         }
-        const above = lookout(size, arrival, better.map(({ points }) => origin + points));
+        const markers = better.map(({ points }) => origin + points);
+        let above = lookout(size, arrival, markers);
+        // In a tight bend all three signs matter more than the words above them.
+        if (size.heading && above.includes(null)) {
+            const bare = { ...size, heading: false }, all = lookout(bare, arrival, markers);
+            if (all.filter(Boolean).length > above.filter(Boolean).length) { size = bare; above = all; }
+        }
         signs.forEach((sign, i) => {
             sign.post = roadside(size, origin + sign.points, i);
             sign.above = above[better.indexOf(sign)];
             if (lift === 1) sign.el.hidden = !sign.above;
         });
+    }
+
+    // The signs alone don't say what they are: a first-time player took them for other people.
+    function headline() {
+        const shown = size.heading && lift ? better.filter(({ above }) => above).length : 0;
+        $('better').hidden = !shown;
+        $('better').textContent = shown === 1 ? 'A better answer' : 'Better answers';
     }
 
     // No layout reads on the animation path. Camera, wheels, counter and signs share the same instant.
@@ -195,6 +210,7 @@ export function makeRoad(box, $) {
             return;
         }
         if (signs.length) placeSigns();
+        headline();
         paint();
     }
     window.visualViewport?.addEventListener('resize', fit);
@@ -218,7 +234,7 @@ export function makeRoad(box, $) {
         signs = [];
         better = [];
         $('signs').replaceChildren();
-        $('result').hidden = count.hidden = banner.hidden = true;
+        $('result').hidden = count.hidden = banner.hidden = $('better').hidden = true;
         for (const element of [car, banner, number, ...dust.children]) {
             for (const effect of element.getAnimations?.() || []) effect.cancel();
         }
@@ -235,6 +251,7 @@ export function makeRoad(box, $) {
             $('farthest').textContent = `Your farthest: ${mileage(best)}`;
         } else if (name === 'ask') {
             $('miles').textContent = format(miles);
+            if (useMiles && !miles && !known()) $('says').textContent = 'The fewer people know it, the farther you get.';
             for (const [, , id] of rows) if (id) image(small(id));
         }
         if (name !== 'show') fit();
@@ -264,6 +281,8 @@ export function makeRoad(box, $) {
 
     function raise(now) {
         box.dataset.motion = 'rise';
+        lift = .001;
+        headline();
         const step = (time) => {
             const progress = Math.min(1, Math.max(0, time - now) / 560);
             lift = ease(progress);
@@ -312,6 +331,7 @@ export function makeRoad(box, $) {
             for (const sign of signs) sign.el.hidden = !motion.matches || !sign.above;
             if (motion.matches) {
                 lift = 1;
+                headline();
                 $('map').animate([{ opacity: .45 }, { opacity: 1 }], 120);
             } else {
                 car.animate(got ? [
@@ -374,6 +394,7 @@ export function makeRoad(box, $) {
         stops = picks;
         $('total').textContent = sum;
         $('place').textContent = score === milesOf ? destination(sum) : 'Original scoring';
+        $('onward').textContent = score === milesOf ? onward(sum) : '';
         $('stops').replaceChildren(...picks.map(pick => stopLabel(pick, grade, format)));
         arrange();
         if (!preview) return;

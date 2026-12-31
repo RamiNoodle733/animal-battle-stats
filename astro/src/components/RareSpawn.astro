@@ -119,6 +119,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
 
     {road ? <>
         <div class="rr-show" data-view="show" hidden>
+            <p class="rr-better" data-better hidden></p>
             <div class="rr-result" data-result hidden role="status">
                 <img data-photo width="110" height="110" alt="" />
                 <div>
@@ -145,8 +146,10 @@ const faces = FACES.slice(0, 4).map(getAnimal);
                 </div>
             </div>
             <div>
-                <button class="btn btn-gold btn-lg" type="button" data-more>{SIZE} more</button>
+                <p data-onward></p>
+                <button class="btn btn-gold btn-lg" type="button" data-more>Play {SIZE} more</button>
                 <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Challenge a friend</button>
+                <p data-same>Your friend gets the same {SIZE} questions.</p>
             </div>
         </div>
     </> : <>

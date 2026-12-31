@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { FROM, OPEN, NAME, ALT, chatOpen } = require('../astro/src/lib/heard.mjs');
+const { DRIVE, FROM, OPEN, NAME, ALT, chatOpen } = require('../astro/src/lib/heard.mjs');
 const { newRules, milesOf, stepOf } = require('../astro/src/lib/rare-scale.mjs');
 const { questionsOn, roundOf, newRound, payFor, FINISH, keepGame, finishedOn, playIn } = require('../astro/src/lib/rare-day.mjs');
 const { pointsOf, kindOf } = require('../astro/src/lib/rare.mjs');
@@ -29,8 +29,8 @@ function answers(ids) {
 
 test('daily saves, league replay and profile replay agree on each side of the switch', async () => {
     playIn('en');
-    for (const day of [plan.first, FROM - 1, FROM]) {
-        const drive = OPEN && day >= FROM;
+    for (const day of [plan.first, DRIVE - 1, DRIVE, FROM - 1, FROM]) {
+        const drive = OPEN && day >= DRIVE;
         assert.equal(newRules(day), drive);
         assert.equal(newRules(day, null, 'de'), false);
         const rows = answers(questionsOn(day, plan));

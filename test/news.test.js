@@ -15,7 +15,7 @@ test('a line for everybody shows once to each account that was there, and lines 
         if (href === '/rare-spawn' && words.startsWith('Rare Spawn is now ')) {
             const { NAME, OPEN } = require('../astro/src/lib/heard.mjs');
             assert.ok(OPEN);
-            assert.equal(words, 'Rare Spawn is now ' + NAME + '. Every answer drives you down one long road, from the farm to the middle of nowhere. The questions got easier too.');
+            assert.equal(words, 'Rare Spawn is now ' + NAME + '. Every answer drives you down one long road, from the farm to the middle of nowhere. The questions are getting easier too.');
         } else assert.ok(words.length < 90, words);
     }
     const now = Date.UTC(2026, 11, 29);

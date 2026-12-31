@@ -20,7 +20,7 @@ test('published dates before each change and all original challenge deals stay f
     assert.equal(plans.en.repeatFrom, FROM);
     const rows = Object.entries(plans).map(([code, p]) => [code, p.first,
         p.days.slice(0, (code === 'en' ? FROM : CHANGE) - p.first).map((_, i) => questionsOn(i + p.first, p).join(' '))]);
-    assert.equal(hash(rows), '76c3df4a78334ae3eb0f245bcdac400b3c1e48e94e56129b4c47370f869b3b5b');
+    assert.equal(hash(rows), '26171290a8b4054237a9fb5b047add43daead1e3ff65c8aacc6283b091767df5');
     assert.equal(hash(Object.values(plans).map(p => p.dealt)), 'b71dd7bf17f3ce0a28298e487ed9c3efdc838e22dac7cea3353952884a3ec64e');
 });
 

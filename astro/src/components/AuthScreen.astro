@@ -46,6 +46,12 @@ const PERKS = [
         <section class="panel hot auth-panel" aria-labelledby="auth-title">
             <div class="panel-head"><Icon name={mode === 'signup' ? 'plus' : mode === 'login' ? 'lock' : 'scroll'} size={28} /><h1 id="auth-title" class="panel-title">{copy.heading}</h1></div>
             <div class="panel-body auth-body">
+                {limited && (mode === 'signup' || mode === 'login') && (
+                    <div class="auth-offer" lang="en" hidden>
+                        {mode === 'signup' && <div data-preview role="status"></div>}
+                        <span data-plan></span>
+                    </div>
+                )}
                 {(mode === 'login' || mode === 'signup') && (
                     <nav class="auth-seg" aria-label="Account">
                         <a href="/login" aria-current={mode === 'login' ? 'page' : undefined} data-keep-return>Log in</a>
@@ -162,6 +168,11 @@ const PERKS = [
     .auth-why img { flex: none; width: 92px; height: auto; border-radius: 7px; }
     .auth-why img[hidden] { display: none; }
     .auth-sub { margin: 0; font-size: 0.9rem; color: var(--text-2); }
+    .auth-offer { display: grid; gap: 6px; text-align: center; overflow-wrap: anywhere; }
+    .auth-offer :global(.prize-name) { white-space: normal; font: 900 1.4rem/1.1 var(--font-display); }
+    .auth-offer:not([hidden]) ~ .auth-quick { grid-template-columns: minmax(0, 1fr); text-align: center; }
+    .auth-offer:not([hidden]) ~ .auth-quick :global(.join-other) { grid-area: auto; justify-self: center; max-width: none; }
+    .auth-offer:not([hidden]) ~ .auth-quick :global(.join-form .btn) { white-space: normal; overflow-wrap: anywhere; text-transform: none; letter-spacing: normal; }
     .auth-benefits { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; text-align: left; font: 600 .86rem/1.2 var(--font-body); }
     .auth-benefits li { display: grid; grid-template-columns: 20px 1fr; gap: 7px; align-items: center; }
     .auth-note { scroll-margin: calc(var(--hud-h) + 14px) 0 calc(var(--dock-h) + 40px); margin: 0; padding: 9px 12px; font-size: 0.86rem; border-radius: 8px; border: 1px solid rgba(53, 220, 143, 0.45); background: rgba(53, 220, 143, 0.08); color: #b8f5d8; }

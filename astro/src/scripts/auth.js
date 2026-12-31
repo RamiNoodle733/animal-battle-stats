@@ -16,6 +16,9 @@ import { firstCard } from '../lib/first-card.mjs';
 import { guestScene } from './ground.js';
 import { guestLevel } from '../lib/guest-level.mjs';
 import { watchSignup } from './signup-seen.js';
+import { readTap } from '../lib/vip-tap.mjs';
+import { offerLine } from './vip-price.js';
+import { playerName } from './player-link.js';
 
 const SERVICES = { google: 'Google', github: 'GitHub', roblox: 'Roblox' };
 const root = document.querySelector('[data-auth]');
@@ -28,6 +31,27 @@ const params = new URLSearchParams(location.search);
 const connect = mode === 'login' && ['google', 'github', 'roblox'].includes(params.get('connect')) ? params.get('connect') : null;
 const returnTo = authReturn.safeReturnPath(params.get('returnTo'));
 const afterSignup = returnTo === '/' ? '/collection' : returnTo;
+
+function purchase() {
+    const panel = root.querySelector('.auth-offer');
+    const tap = panel && readTap(returnTo);
+    if (!tap) return;
+    const title = root.querySelector('#auth-title');
+    title.lang = 'en';
+    title.textContent = mode === 'signup' ? 'Your VIP name' : 'Log in for VIP';
+    root.querySelector('.auth-why').hidden = true;
+    panel.querySelector('[data-plan]').textContent = offerLine(tap);
+    panel.hidden = false;
+    const plate = panel.querySelector('[data-preview]');
+    return {
+        words: ['Continue as {name}', 'Continue'],
+        hint: 'Next: payment. This also makes your free account, no password needed.',
+        preview(name) {
+            if (plate) plate.replaceChildren(playerName(name || 'Your name', { vip: true, vipNumber: tap.number }));
+        }
+    };
+}
+const order = import.meta.env.PUBLIC_ABS_VIP === 'on' ? purchase() : undefined;
 
 // The player's own language, when we have the words (data/tongues/account).
 const learned = learn(import.meta.glob('../../../data/tongues/account/??.json'));
@@ -74,7 +98,7 @@ if (card) {
 }
 // And whoever has played enough for a level or more sees what they keep, in their own language once it is here.
 const pot = guestLevel();
-if (mode === 'signup' && (waiting || going || card || pot.level > 1)) {
+if (mode === 'signup' && !order && (waiting || going || card || pot.level > 1)) {
     root.querySelector('.auth-benefits').remove();
     root.querySelector('.auth-sub').hidden = false;
 }
@@ -82,7 +106,7 @@ function keepLevel() {
     if (!spot && !going) root.querySelector('#auth-title').textContent = say('Keep level {n}', { n: pot.level });
     root.querySelector('.auth-sub').textContent = say('{bp} BattlePoints and {xp} XP are waiting. Make a free account and it pays out right away.', { bp: count(pot.coins), xp: count(pot.xp) });
 }
-if (mode === 'signup' && !card && pot.level > 1) {
+if (mode === 'signup' && !order && !card && pot.level > 1) {
     keepLevel();
     learned.then(keepLevel);
     root.querySelector('.auth-why').insertAdjacentHTML('afterend', guestScene(pot.level));
@@ -100,7 +124,9 @@ async function signupChoices() {
         form.hidden = false;
         const input = form.elements.username;
         if (focus) input.focus();
-        Promise.all([import('./name-field.js'), learned]).then(([{ nameField }]) => nameField(input, undefined, true, say));
+        Promise.all([import('./name-field.js'), learned]).then(([{ nameField }]) => {
+            if (input.isConnected) nameField(input, order?.preview, true, say);
+        }).catch(() => { /* The password form also works without name suggestions. */ });
     }
 
     if (!canQuick()) return password(false);
@@ -109,9 +135,14 @@ async function signupChoices() {
     const open = { name: '{name}' };
     button.dataset.back = encodeURIComponent(afterSignup);
     const make = await Promise.all([import('./join-form.js'), learned])
-        // "Keep it" only where something is waiting to be kept.
-        .then(([{ quickOffer }]) => canQuick() && quickOffer(button, quick, idea, !waiting && !card && pot.level < 2 && [say('Play as {name}', open), say('Sign up')]))
+        .then(([{ quickOffer }]) => {
+            if (!button.isConnected || !canQuick()) return;
+            // "Keep it" only where something is waiting to be kept.
+            const words = order?.words || (!waiting && !card && pot.level < 2 && [say('Play as {name}', open), say('Sign up')]);
+            return quickOffer(button, quick, idea, words, undefined, order);
+        })
         .catch(() => null);
+    if (!quick.isConnected) return;
     if (!make) return password(false);
     button.onclick = async () => {
         if (button.disabled) return;

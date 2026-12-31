@@ -5,7 +5,7 @@ import { getAnimal } from '../lib/catalog.js';
 import { ALL, headingOf, listsOf, pathOf, rarePhotos } from '../lib/letters.js';
 import { called } from '../lib/rare-lists.mjs';
 
-const { here, class: className, name, namePhotos = false } = Astro.props;
+const { here, class: className, name, namePhotos = false, shown } = Astro.props;
 const letter = name?.[0].toLowerCase();
 const seen = new Set();
 // each with the photo of a rare one from it, never the same twice
@@ -29,7 +29,7 @@ const THINGS = [
     ['/tier-list', 'Animal tier list', 'bengal-tiger'],
     ['/tier-list#make', 'Animal tier list maker', 'giant-panda'],
     ['/animal-size-comparison', 'Animal size comparison', 'giraffe']
-];
+].filter(([href]) => href.split('#')[0] !== here && !shown?.has(href));
 ---
 {like.length > 0 && (
     <nav class:list={['todo', className]} aria-labelledby="like-title">
@@ -37,10 +37,10 @@ const THINGS = [
         <ul>{like.map(([href, words, photo]) => <li><a href={href} data-sfx><img src={photo} width="58" height="44" alt="" loading="lazy" class="is-photo" /><b>{words}</b></a></li>)}</ul>
     </nav>
 )}
-<nav class:list={['todo', className]} aria-labelledby="todo-title">
+{THINGS.length > 0 && <nav class:list={['todo', className]} aria-labelledby="todo-title">
     <h2 id="todo-title">More to do with animals</h2>
-    <ul>{THINGS.filter(([href]) => href.split('#')[0] !== here).map(([href, words, slug]) => <li><a href={href} data-sfx><img src={getAnimal(slug).img.thumb} width="58" height="52" alt={namePhotos ? getAnimal(slug).name : ''} loading="lazy" /><b>{words}</b></a></li>)}</ul>
-</nav>
+    <ul>{THINGS.map(([href, words, slug]) => <li><a href={href} data-sfx><img src={getAnimal(slug).img.thumb} width="58" height="52" alt={namePhotos ? getAnimal(slug).name : ''} loading="lazy" /><b>{words}</b></a></li>)}</ul>
+</nav>}
 
 <style>
     .todo { max-width: 1560px; margin: 18px auto 0; }

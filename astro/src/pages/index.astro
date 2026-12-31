@@ -26,6 +26,7 @@ const ring = [...animals.filter((animal) => animal.tier === 'S'), ...animals.fil
 const fresh = animals
     .filter((animal) => animal.profile.researchedAt)
     .sort((a, b) => String(b.profile.researchedAt).localeCompare(String(a.profile.researchedAt)) || a.rank - b.rank)
+    .filter((animal) => !ring.includes(animal))
     .slice(0, 8);
 // TODAY'S MATCHUP: the pair the Roblox game's own stage shows today (the game's daily rule over its famous pairs), the
 // same for everyone and turning at midnight, your time. The page carries the build day's; the browser counts its own day.
@@ -39,13 +40,13 @@ const title = `${SITE.name}: Who Would Win? Animal Matchups, Stats & Powerscalin
 const description = `Who would win? Compare any two of ${animals.length} real animals with research-backed battle stats, tier lists and power rankings, sources on every profile. Group fights like 100 men vs a gorilla, and an animated fight.`;
 const MENU = [
     { href: '/dont-wake-the-lion', label: 'Don’t Wake the Lion', sub: 'Play with friends', icon: 'friends', photo: stamped('/images/lion/strip.webp'), badge: 'New', cls: 'lion' },
-    { href: '/rare-spawn', label: 'Rare Spawn', sub: 'Name one nobody thinks of', icon: 'star', cls: 'explain' },
-    { href: '/one-ton', label: 'One Ton', sub: 'How far can 2,000 lb go?', icon: 'shield', cls: 'explain' },
+    { href: '/rare-spawn', label: 'Rare Spawn', sub: 'Name one nobody thinks of', animal: 'okapi', cls: 'explain' },
+    { href: '/one-ton', label: 'One Ton', sub: 'How far can 2,000 lb go?', animal: 'wolverine', cls: 'explain' },
     { href: '/compare', label: 'Who would win?', sub: 'Pick two animals and fight', icon: 'vs' },
-    { href: '/animals-i-could-beat-in-a-fight', label: 'Could you beat it?', sub: 'You against 20 animals', icon: 'target' },
+    { href: '/animals-i-could-beat-in-a-fight', label: 'Could you beat it?', sub: 'You against 20 animals', animal: 'goose' },
     { href: '/stats', label: 'Animals', sub: `All ${animals.length}: stats & rankings`, icon: 'paw' },
     { href: '/vote', label: 'Vote', sub: 'Who wins? Who’s overrated?', icon: 'medal', cls: 'vote' },
-    { href: '/tier-list', label: 'Tier list', sub: `S to F, all ${animals.length}`, icon: 'crown' },
+    { href: '/tier-list', label: 'Tier list', sub: `S to F, all ${animals.length}`, animal: 'bengal-tiger' },
     { href: '/collection', label: 'Collect cards', sub: 'Your animal card binder', icon: 'cards' },
     { href: '/community', label: 'Community', sub: 'This week’s best players', icon: 'friends', cls: 'off-phones' } // a phone has it in the bar below
 ];
@@ -114,7 +115,9 @@ const jsonLd = [
                 </div>
                 {MENU.map((item) => (
                     <a class={`mm ${item.cls || ''}`} href={item.href}>
-                        <Icon name={item.icon} size={40} />
+                        {item.animal
+                            ? <img class="mm-animal" src={getAnimal(item.animal).img.thumb} width="40" height="40" alt="" decoding="async" />
+                            : <Icon name={item.icon} size={40} />}
                         {item.photo && <i class="mm-art"><img src={item.photo} width="456" height="199" alt="" decoding="async" /></i>}
                         <span><b>{item.label}</b><small>{item.sub}{item.badge && <em class="mm-new">{item.badge}</em>}</small></span>
                     </a>
@@ -128,7 +131,7 @@ const jsonLd = [
                 <span>Settle a classic debate</span>
                 <div class="debate-strip">
                     {DEBATES.map(({ slug, a, b }) => (
-                        <a href={`/compare/${slug}`}>
+                        <a href={today.href === `/compare/${slug}` ? undefined : `/compare/${slug}`} data-debate={slug}>
                             <span class="duo" aria-hidden="true">
                                 <span class="dart"><AnimalImage animal={a} sizes="80px" alt="" class={facingArt(a, 'a')} /></span>
                                 <span class="dart"><AnimalImage animal={b} sizes="80px" alt="" class={facingArt(b, 'b')} /></span>
@@ -182,10 +185,10 @@ const jsonLd = [
     </div>
     {/* A computer shows the home page as one screen; a phone scrolls anyway. */}
     <OtherRoblox />
-    <MoreToDo class="home-todo" />
-    <p class="new-animals">New animals: {fresh.map((animal, index) => (
+    <MoreToDo class="home-todo" shown={new Set(MENU.map(item => item.href))} />
+    {fresh.length > 0 && <p class="new-animals">New animals: {fresh.map((animal, index) => (
         <>{index > 0 && ', '}<a href={`/stats/${animal.slug}`}>{animal.name}</a></>
-    ))}</p>
+    ))}</p>}
     <script type="application/json" id="home-data" set:html={JSON.stringify({ today: TODAY })}></script>
 </Base>
 
@@ -197,6 +200,21 @@ const jsonLd = [
     import { pairForDay, pairHref, utcDay } from '../lib/matchup-link.js';
 
     startWeekHome(visitor, waitingSaved, measure);
+
+    // After a finished round the stage can lead to either game. Restore its
+    // usual tile if signing in changes where the stage points.
+    const stage = document.querySelector('[data-daily-game]');
+    const nextGames = [...document.querySelectorAll('.mm[href="/rare-spawn"], .home-todo a[href="/mystery-fighter"]')].map(link => ({
+        tile: link.closest('li') || link, slot: document.createComment(''), href: link.getAttribute('href')
+    }));
+    function showNextGameOnce() {
+        for (const { tile, href, slot } of nextGames) {
+            if (stage.getAttribute('href') === href) tile.replaceWith(slot);
+            else slot.replaceWith(tile);
+        }
+    }
+    new MutationObserver(showNextGameOnce).observe(stage, { attributes: true, attributeFilter: ['href'] });
+    showNextGameOnce();
 
     // Swap a server-rendered image for another animal, keeping equal-area sizing.
     function swapArt(img, animal) {
@@ -306,11 +324,23 @@ const jsonLd = [
     const { today } = JSON.parse(document.getElementById('home-data').textContent);
     // TODAY'S MATCHUP: the Roblox game's own daily rule, so the page is right on any day without a new build.
     const pair = pairForDay(today.pairs, today.step, day);
+    // The featured vote takes the place of a matching debate, including after a day change.
+    const daily = document.querySelector('[data-daily]');
+    function featureMatchup(href) {
+        for (const link of document.querySelectorAll('[data-debate]')) {
+            const path = `/compare/${link.dataset.debate}`;
+            if (path === href) {
+                link.removeAttribute('href');
+                document.querySelector('.home-debates').before(daily);
+            } else if (!link.hasAttribute('href')) {
+                link.href = path;
+            }
+        }
+    }
     loadAnimalIndex().then((list) => {
         const bySlug = new Map(list.map((animal) => [animal.s, animal]));
         const a = bySlug.get(pair[0]);
         const b = bySlug.get(pair[1]);
-        const daily = document.querySelector('[data-daily]');
         if (a && b && daily.dataset.pair !== `${a.s}~${b.s}`) {
             daily.dataset.pair = `${a.s}~${b.s}`;
             daily.querySelector('[data-daily-link]').href = pairHref(pair);
@@ -324,7 +354,7 @@ const jsonLd = [
             }
             daily.querySelector('[data-daily-title]').textContent = `${a.n} vs ${b.n}`;
         }
-    });
+    }).finally(() => featureMatchup(daily.querySelector('[data-daily-link]').getAttribute('href')));
 </script>
 
 <style>
@@ -374,6 +404,7 @@ const jsonLd = [
     .mm small { font-size: 0.74rem; color: var(--muted); }
     .mm-new { display: inline-block; margin-left: 8px; padding: 1px 7px 2px; font-style: normal; font-family: var(--font-body); font-size: 0.62rem; font-weight: 900; letter-spacing: 0.08em; vertical-align: middle; color: #1d1400; background: var(--gold); border-radius: 5px; transform: translateY(-2px); }
     .mm small .mm-new { transform: none; }
+    .mm-animal { object-fit: contain; }
     /* The lion: his photo stands where the others have their icon. On phones he gets a row of his own. */
     .mm-art { position: relative; flex: none; width: 46px; height: 38px; border-radius: 6px; overflow: hidden; }
     .mm .mm-art img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
@@ -415,6 +446,7 @@ const jsonLd = [
     .ring-hint { position: absolute; bottom: 4px; margin: 0; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
 
     .tiles { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+    .tiles .mid:only-child { grid-column: 1 / -1; }
     .tile { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-height: 150px; transition: transform 0.18s var(--ease), filter 0.18s; }
     .tile:hover { transform: translateY(-3px); filter: brightness(1.1); }
     .tile-k { display: flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan-2); }
@@ -453,6 +485,7 @@ const jsonLd = [
     @media (min-width: 901px) {
         .menu-col { overflow-y: auto; }
         .main-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        .mm.off-phones:nth-child(even) { grid-column: 1 / -1; }
         .mm { gap: 10px; min-height: 52px; padding: 6px 12px; }
         .mm > :global(svg), .mm > :global(img) { flex: none; width: 34px; height: 34px; }
         .mm.lion b { font-size: clamp(1.1rem, 3.9cqw, 1.55rem); letter-spacing: 0.02em; }
@@ -499,6 +532,7 @@ const jsonLd = [
         .mm.explain { padding: 4px 7px; gap: 5px; }
         .mm.explain small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.12; color: var(--text-2); }
         .mm.off-phones { display: none; }
+        .mm.lion + .mm[href="/one-ton"] { grid-column: 1 / -1; }
         .mm.lion { grid-column: 1 / -1; gap: 12px; min-height: 60px; overflow: hidden; }
         .mm.lion > :global(:first-child), .mm.lion small { display: block; }
         .mm.lion b { font-size: clamp(1.04rem, 5vw, 1.4rem); }
@@ -552,4 +586,5 @@ const jsonLd = [
     @media (min-width: 901px) {
         :global(.home-todo), .new-animals { display: none; }
     }
+    .debate-strip a:not([href]) { display: none; }
 </style>

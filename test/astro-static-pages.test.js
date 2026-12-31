@@ -12,6 +12,20 @@ const built = fs.existsSync(path.join(dist, 'stats', 'salamander.html'));
 const read = (file) => fs.readFileSync(path.join(dist, file), 'utf8');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 
+test('home offers each destination once outside the shared navigation', { skip: !built && 'dist/ not built' }, () => {
+    const main = read('index.html').match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+    // A pick starts the fight with that side selected. The tier maker also has its own action.
+    const links = [...main.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(links, [...new Set(links)]);
+    for (const href of ['/stats', '/vote', '/tier-list#make', '/mystery-fighter']) assert.ok(links.includes(href), href);
+    const menu = main.slice(main.indexOf('class="main-menu"'), main.indexOf('class="home-search'));
+    assert.ok(menu.indexOf('data-daily-game') >= 0 && menu.indexOf('data-daily-game') < menu.indexOf('class="mm '));
+    for (const href of ['/one-ton', '/rare-spawn', '/dont-wake-the-lion', '/animals-i-could-beat-in-a-fight', '/tier-list']) {
+        const tile = menu.match(new RegExp(`<a [^>]*href="${href}"[^>]*>([\\s\\S]*?)</a>`))?.[1];
+        assert.match(tile, /<img [^>]*src="\/images\/(animals|lion)\//, href);
+    }
+});
+
 test('the homepage and shared navigation promote Roblox and social accounts', { skip: !built && 'dist/ not built' }, () => {
     const home = read('index.html');
     assert.match(home, /class="rbx-way" href="\/roblox-games"/);

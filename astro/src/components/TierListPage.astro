@@ -65,15 +65,15 @@ const pct = (value) => `${Math.round(value * 100)}%`;
 const bestOf = game && GROUPS.filter(({ key }) => key !== top[0].group).map(({ key, label }) => [label.toLowerCase(), list.find((animal) => animal.group === key)]).filter(([, animal]) => animal)
     .map(([label, animal], i) => `${i ? 'a' : 'A'}mong the ${label} ${i ? '' : 'it’s '}the ${animal.name}`);
 const rosterQuestions = game && !ranked && [
-    { q: `What animals are in ${game.short}?`, a: `${list.map((animal) => animal.name).sort((a, b) => a.localeCompare(b)).join(', ')}. That’s ${game.except ? `${list.length} of the ${game.listed}` : `all ${game.listed}`} names on its Roblox page.` },
-    ...(game.added ? [{ q: `What’s new in ${game.short}?`, a: `When we looked on ${game.day}, ${game.added.length === 1 ? 'one name was' : `${game.added.length} names were`} new on its page: ${new Intl.ListFormat('en-GB').format(game.added.map((slug) => getAnimal(slug).name))}.` }] : []),
+    { q: `What animals are in ${game.short}?`, a: `${list.map((animal) => animal.name).sort((a, b) => a.localeCompare(b)).join(', ')}. ${game.of ? `Those are the ${list.length} we’ve seen in it so far, and its Roblox page says there are ${game.of}.` : `That’s ${game.except ? `${list.length} of the ${game.listed}` : `all ${game.listed}`} names on its Roblox page.`}` },
+    ...(game.added ? [{ q: `What’s new in ${game.short}?`, a: `When we looked on ${game.day}, ${game.added.length === 1 ? 'one name was' : `${game.added.length} names were`} new ${game.of ? 'in it' : 'on its page'}: ${new Intl.ListFormat('en-GB').format(game.added.map((slug) => getAnimal(slug).name))}.` }] : []),
 ];
 const faq = ranked ? gameQuestions(game, ranked, date, cards, buys) : game ? [
     { q: `What is the best animal in ${game.short}?`, a: `If real strength decides, the ${top[0].name}. ${bestOf.length > 1 ? `${bestOf.slice(0, -1).join(', ')} and ${bestOf.at(-1)}` : bestOf}. How well each one does inside the game is up to its makers.` },
     ...rosterQuestions,
     { q: `What is the strongest animal in ${game.short}, in real life?`, a: `The ${top[0].name}, with a power index of ${fmtScore(top[0].powerIndex)} out of 100. Next come ${names(top.slice(1, 4))}.` },
     { q: `Is this ${game.short}’s own ranking?`, a: `No. In the game every animal has health and damage of its own, and those can be different. This page looks at the real animals: six researched ratings each, from 0 to 100. ${game.maker} makes ${game.short} and has nothing to do with this page.` },
-    { q: `Where does the list of animals come from?`, a: `From ${game.short}’s page on Roblox, read on ${game.day}.${game.except ? ` It names ${game.listed}, and all but ${game.except} are here.` : ''} Where the game only says a short name, like rhino or elephant, this is the one we have the numbers for.` },
+    { q: `Where does the list of animals come from?`, a: `From ${game.short}’s page on Roblox${game.of ? ' and the videos of people who play it' : ''}, read on ${game.day}.${game.except ? ` It names ${game.listed}, and all but ${game.except} are here.` : ''} Where the game only says a short name, like rhino or elephant, this is the one we have the numbers for.` },
     ...game.fights.slice(0, 3).map(({ a, b, result }) => ({ q: `Who would win, ${a.name} or ${b.name}?`, a: result.draw ? 'Neither: it is dead even.' : `The ${result.winner.name}, in ${oddsInWords(result.odds)}% of fights in our model.` }))
 ] : [
     { q: group ? `What is the strongest ${group.label.toLowerCase().replace(/s$/, '')}?` : 'What is the strongest animal in the world?', a: `By fighting power, the ${top[0].name} tops ${group ? `the ${group.label.toLowerCase()}` : 'the Animal Battle Stats roster'} with a power index of ${fmtScore(top[0].powerIndex)}, followed by the ${top[1].name} (${fmtScore(top[1].powerIndex)}) and the ${top[2].name} (${fmtScore(top[2].powerIndex)}).` },
@@ -153,7 +153,7 @@ const jsonLd = [
                     <p class="tl-game">{game.except ? `${list.length} of the ${game.listed}` : `All ${list.length}`} animals by {game.short}’s own numbers, read in the game on {date}. We’re not connected with its makers, {game.maker}.</p>
                     {!guide && <GameFight game={game} ranked={ranked} looksLeft={looksLeft} />}
                 </>) : game && (<>
-                    <p class="tl-game">{game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
+                    <p class="tl-game">{game.of ? `${list.length} of ${game.short}’s ${game.of} animals` : game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
                     <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>
                 </>)}
                 {game && <GameRate game={ratingGame} numbers={Boolean(ranked)} />}

@@ -23,6 +23,7 @@ test('every game’s list is of animals we have, each once, and its fights are b
         assert.match(game.read, /^\d{4}-\d\d-\d\d$/, game.key);
         assert.equal(new Set(game.animals).size, game.animals.length, `${game.key}: twice in it`);
         assert.equal(game.listed, game.animals.length + (game.except ? 1 : 0), `${game.key}: the number the page tells`);
+        if (game.of) assert.ok(game.of > game.animals.length, `${game.key}: more in the game than on our page`);
         for (const slug of game.animals) assert.ok(roster.has(slug), `${game.key}: ${slug}`);
         for (const slug of game.added || []) assert.ok(game.animals.includes(slug), `${game.key}: ${slug} is new but not on the list`);
         if (game.first) assert.equal(new Set(game.first.filter(slug => game.animals.includes(slug))).size, 2);
@@ -45,6 +46,7 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
             assert.match(text, /Who barely wins\? 30 seconds each/);
         }
         if (game.except) assert.ok(text.includes(game.except), `${game.key}: names the omitted animal`);
+        if (game.of) assert.ok(text.includes(`${game.animals.length} of ${game.short}’s ${game.of} animals`), `${game.key}: says that some are missing`);
         assert.ok(list.includes(`href="/tier-list/${game.key}"`), `${game.key}: the tier list leads there`);
         const title = html.match(/<title>([^<]*)<\/title>/)[1];
         assert.ok(title.startsWith(`${game.name} Tier List`) && title.length <= 65, title);

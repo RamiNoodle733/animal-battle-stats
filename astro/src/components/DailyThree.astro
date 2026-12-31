@@ -11,7 +11,7 @@ import { TONGUES_OF_RARE, fightIn, pathIn, rareIn } from '../lib/rare-tongues.js
 import { stamped } from '../lib/games.js';
 import { FIRST, roundOf } from '../lib/zoom.mjs';
 import photos from '../../../data/zoom.json';
-import { OPEN, NAME, PICTURE, ALT } from '../lib/heard.mjs';
+import { OPEN, NAME, TILE } from '../lib/heard.mjs';
 
 const { game, tongue } = Astro.props;
 const arena = stamped('/images/games/extreme-diff/land-800.webp');
@@ -21,7 +21,7 @@ const GAMES = [
     { id: 'mystery-fighter', name: 'Mystery Fighter', words: 'Guess today’s hidden animal', photo: arena, sign: '?' }
 ];
 const [diff, rare] = GAMES;
-if (OPEN && !tongue) GAMES[1] = { ...rare, name: NAME, photo: stamped(PICTURE), sign: '' };
+if (OPEN && !tongue) GAMES[1] = { ...rare, name: NAME, photo: stamped(TILE), sign: '' };
 const daily = (code) => JSON.parse(fs.readFileSync(path.resolve('data', 'tongues', 'daily', `${code}.json`), 'utf8')).lines;
 const abroad = game === 'extreme-diff'
     ? TONGUES_OF_RARE.filter((code) => TONGUES[code]).map((code) => ({ ...rare, code, href: pathIn(code), words: rareIn(code).game.lines['Name an animal nobody else thinks of. The fewer people look it up, the more points.'].split(/(?<=[.!])\s/)[0].replace(/\.$/, '') }))
@@ -42,7 +42,7 @@ const abroad = game === 'extreme-diff'
     <h2 id="dt-title" data-three-count></h2>
     {GAMES.filter(({ id }) => id !== game).map(({ id, name, words, photo, logo, sign }) => (
         <a class={`dt-${id}`} href={`/${id}`} data-three-game={id} data-sfx="go">
-            {OPEN && id === 'rare-spawn' ? <img src={photo} width="1200" height="630" alt={ALT} loading="lazy" style="object-position:center" /> : <img src={photo} width="800" height="450" alt="" loading="lazy" />}
+            {OPEN && id === 'rare-spawn' ? <img src={photo} width="640" height="480" alt="" loading="lazy" style="object-position:50% 58%" /> : <img src={photo} width="800" height="450" alt="" loading="lazy" />}
             {logo ? <img class="dt-logo" src={logo} width="400" height="265" alt="" loading="lazy" /> : <i aria-hidden="true">{sign}</i>}
             <span><b>{name}</b><small>{words}</small></span>
         </a>

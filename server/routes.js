@@ -51,6 +51,8 @@ function compileRules(rules = []) {
 }
 
 const { OPEN } = require('../astro/src/lib/heard.mjs');
+// Two addresses of one game. Pages built there stay out of Cloudflare's files (scripts/edge/prepare-assets.js), or they would answer first.
+const MOVED = OPEN ? { '/never-heard-of-it': '/rare-spawn', '/rare-spawn/road': '/rare-spawn/unlimited' } : {};
 
 function createRouter(config) {
     const redirects = compileRules(config.redirects);
@@ -66,8 +68,7 @@ function createRouter(config) {
             return result;
         },
         redirectFor(pathname) {
-            if (OPEN && pathname === '/never-heard-of-it') return { destination: '/rare-spawn', status: 307 };
-            if (OPEN && pathname === '/rare-spawn/road') return { destination: '/rare-spawn/unlimited', status: 307 };
+            if (Object.hasOwn(MOVED, pathname)) return { destination: MOVED[pathname], status: 307 };
             for (const rule of redirects) {
                 const params = matchPattern(rule.compiled, pathname);
                 if (params) {
@@ -92,4 +93,4 @@ function createRouter(config) {
     };
 }
 
-module.exports = { createRouter, compilePattern, matchPattern, fillDestination };
+module.exports = { createRouter, compilePattern, matchPattern, fillDestination, MOVED };

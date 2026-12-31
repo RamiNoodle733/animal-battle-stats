@@ -18,6 +18,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { isStreamed, onMediaHost, MEDIA_ROOT } = require('../../edge/media.cjs');
+const { MOVED } = require('../../server/routes');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -102,11 +103,10 @@ function isFile(file) {
     }
 }
 
-// Built files that sit at an address vercel.json redirects.
+// Built files that sit at an address vercel.json or server/routes.js redirects.
 function redirectedFiles(vercelConfig, distDir) {
     const found = [];
-    for (const rule of vercelConfig.redirects || []) {
-        const source = String(rule.source || '');
+    for (const source of [...(vercelConfig.redirects || []).map((rule) => String(rule.source || '')), ...Object.keys(MOVED)]) {
         if (!source.startsWith('/') || /[:(*]/.test(source)) continue;
         for (const candidate of [source, `${source}.html`, `${source}/index.html`]) {
             if (isFile(path.join(distDir, candidate))) found.push(candidate);

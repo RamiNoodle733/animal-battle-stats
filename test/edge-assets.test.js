@@ -141,6 +141,7 @@ test('preparing a built site writes the settings files and leaves out files a re
         '404.html': '<h1>missing</h1>',
         'stats/orca.html': '<h1>orca</h1>',
         'battle.html': 'an old page at an address vercel.json now redirects',
+        'rare-spawn/road.html': 'the same at an address server/routes.js redirects',
         'images/games/some-game/trailer.mp4': 'a video',
         'images/games/some-game/cover.webp': 'a picture',
         '.gitkeep': ''
@@ -149,7 +150,7 @@ test('preparing a built site writes the settings files and leaves out files a re
     const result = prepare({ distDir: directory, log: (line) => lines.push(line) });
 
     assert.equal(result.files, 4, 'home, 404, the orca page and the picture');
-    assert.deepEqual(result.ignored.sort(), ['/.gitkeep', '/battle.html', '/images/games/some-game/trailer.mp4']);
+    assert.deepEqual(result.ignored.sort(), ['/.gitkeep', '/battle.html', '/images/games/some-game/trailer.mp4', '/rare-spawn/road.html']);
     assert.deepEqual(result.streamed, ['/images/games/some-game/trailer.mp4']);
     assert.equal(fs.readFileSync(path.join(directory, '_headers'), 'utf8'), headersFile(vercelConfig));
     const ignore = fs.readFileSync(path.join(directory, '.assetsignore'), 'utf8').split('\n');
@@ -158,7 +159,7 @@ test('preparing a built site writes the settings files and leaves out files a re
     assert.ok(ignore.includes('/images/games/some-game/trailer.mp4'));
     assert.equal(ignore.includes('/images/games/some-game/cover.webp'), false);
     assert.match(lines[0], /4 files of 20000 allowed/);
-    assert.match(lines[0], /3 left out \(1 video or sound/);
+    assert.match(lines[0], /4 left out \(1 video or sound/);
 
     // A second run counts the same: its own two files are settings, not pages.
     assert.equal(prepare({ distDir: directory, log: () => {} }).files, 4);

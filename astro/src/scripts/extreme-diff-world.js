@@ -19,6 +19,7 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
     const place = $('[data-place]');
     const open = today >= FIRST_DAY;
     let world = null; // what the server said last
+    let rare;
     let before = null; // how many were ahead when this score was new
     let own = null; // this player's number, which the save may bring after the ten best are up
     let asked = 0;
@@ -78,11 +79,14 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
     });
 
     return {
+        rareAt: index => rare?.[index],
         async intro() {
             if (!open) return;
             if (world) { drawStart(); return; }
             const { ok, body } = await authApi('world', { token: null });
-            if (!ok || root.dataset.phase !== 'intro') return;
+            if (!ok || body.data?.day !== today) return;
+            rare = body.data.rare;
+            if (root.dataset.phase !== 'intro') return;
             world = body.data;
             drawStart();
         },
@@ -106,6 +110,7 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
             before = at && mine?.score === score ? mine.ahead : null;
             if (at && mine && before === null) try { keep({ ...mine, score, ahead: at - 1 }); } catch { /* storage is blocked */ }
             drawOver();
+            if (world.day === today) return world.crowd;
         },
         // Their number, as soon as the save has answered.
         numbered(number) {

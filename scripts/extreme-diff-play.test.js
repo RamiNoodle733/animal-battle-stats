@@ -1263,6 +1263,126 @@ test('while the server is down nobody is told to make an account they may alread
     }
 });
 
+const crowdDay = 2;
+const crowdNoon = NOON + 24 * 60 * MINUTE;
+const crowdStart = rare => ({
+    'GET me': () => [200, { user: null }],
+    'GET world': () => [200, { day: crowdDay, finished: rare ? 100 : 9, players: 0, best: null, top: [], mine: null, rare }]
+});
+const oldMath = hp => hp === 1 ? '1 HP left = 100 points' : `${hp} HP left · 100 − ${hp} = ${game.pointsFor(hp)} pts`;
+async function closeWin(page, round) {
+    await phase(page, 'pick');
+    const [best] = game.closest(engine, game.models[round.arena], round.slug, round.arena, [], 1);
+    assert.equal(best.grade, 'extreme');
+    await pick(page, game.bySlug.get(best.slug).n);
+    await page.clock.runFor(9000);
+    await phase(page, 'verdict');
+    return best.hp;
+}
+
+test('only the daily verdict uses the start screen percentage, with Next fight in reach', ready, async () => {
+    for (const [n, width, height, locale = 'en-US'] of [
+        [0, 320, 568], [9, 390, 700], [40, 700, 390], [41, 390, 700], [undefined, 320, 568], [9, 390, 700, 'es-ES']
+    ]) {
+        const rare = n === undefined ? undefined : [n, 95, 95, 95, 95, 95, 95];
+        const page = await visit({ now: crowdNoon, device: { viewport: { width, height }, locale }, route: api(crowdStart(rare)) });
+        await page.waitForSelector('[data-world] span');
+        await play(page);
+        const hp = await closeWin(page, game.deal(crowdDay, pools)[0]);
+        const expected = locale === 'es-ES' ? `${hp} HP al final · solo el 9% lo logró`
+            : n === 0 ? `${hp} HP left · first to get it today`
+            : n <= 40 ? `${hp} HP left · only ${n}% got this one` : oldMath(hp);
+        assert.equal(await text(page, '[data-fight-math]'), expected);
+        assert.equal(page.asked.filter(key => key === 'GET world').length, 1);
+        const fit = await page.evaluate(async () => {
+            await document.fonts.ready;
+            const math = document.querySelector('[data-fight-math]');
+            const lines = Math.round(math.getBoundingClientRect().height / parseFloat(getComputedStyle(math).lineHeight));
+            const button = document.querySelector('[data-next]').getBoundingClientRect();
+            const dock = document.querySelector('.dock')?.getBoundingClientRect();
+            return { lines, bottom: button.bottom, limit: dock?.height ? Math.min(innerHeight, dock.top) : innerHeight };
+        });
+        assert.ok(fit.lines <= (width === 320 ? 2 : 1), JSON.stringify(fit));
+        assert.ok(fit.bottom > 0 && fit.bottom <= fit.limit, JSON.stringify(fit));
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('the daily percentage stays out of extra rounds and the calendar', ready, async () => {
+    for (const past of [false, true]) {
+        const page = await visit({ now: crowdNoon, route: api({
+            ...crowdStart(Array(7).fill(9)), 'GET vip': () => [200, { days: [], replays: {} }], 'POST vip': () => [200, {}]
+        }) });
+        await page.waitForSelector('[data-world] span');
+        // A second tab finished while the start screen was up. The start percentages are still in memory.
+        const picks = game.answers(engine, game.models, game.deal(crowdDay, pools)).map(answer => answer.slug);
+        await page.evaluate(picks => localStorage.setItem('abs-extreme-diff-2', JSON.stringify({ picks })), picks);
+        await play(page);
+        await phase(page, 'over');
+        if (past && !await page.locator('[data-days]').count()) { await page.context().close(); continue; }
+        if (past) {
+            await page.locator('[data-days]').tap();
+            await page.locator('[data-calendar] li button').first().tap();
+        } else await page.locator('[data-again]').tap();
+        await phase(page, 'pick');
+        const slug = await page.locator('[data-side="them"] [data-art]').getAttribute('data-slug');
+        const arena = await page.locator('[data-extreme]').getAttribute('data-arena');
+        const hp = await closeWin(page, { slug, arena });
+        assert.equal(await text(page, '[data-fight-math]'), oldMath(hp));
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('late daily recap counts fit the original seven rows, including a skip, and name only the closest rare winner', ready, async () => {
+    const answers = game.answers(engine, game.models, game.deal(crowdDay, pools));
+    const picks = answers.map(({ slug }, i) => i === 6 ? null : slug);
+    const rare = [9, 25, 26, 40, 41, 100, 0];
+    const winner = game.bySlug.get(picks[1]).n;
+    assert.ok(answers[0].hp > answers[1].hp);
+    for (const [width, height, others, expected] of [
+        [320, 568, 0, `Only you sent the ${winner} today.`],
+        [390, 700, 1, `Only one other person sent the ${winner} today.`],
+        [1366, 768, 2, `Only 2 other people sent the ${winner} today.`],
+        [390, 700, 3, '']
+    ]) for (const known of [true, false]) {
+        let release;
+        const wait = new Promise(resolve => { release = resolve; });
+        const script = `localStorage.setItem('abs-extreme-diff-2', JSON.stringify({ picks: ${JSON.stringify(picks)} }));`;
+        const page = await visit({ now: crowdNoon, script, device: { viewport: { width, height } }, route: async page => {
+            await api(crowdStart())(page);
+            await page.route('**/api/**', async route => {
+                if (route.request().method() !== 'POST' || new URL(route.request().url()).searchParams.get('action') !== 'world') return route.fallback();
+                await wait;
+                const crowd = known ? { rare, same: [others, others, 4, 5, 6, 7, null] } : undefined;
+                const mine = { place: 1, score: 500, below: 0, guest: true };
+                return route.fulfill({ json: { success: true, data: { day: crowdDay, finished: known ? 100 : 9, players: 0, top: [], mine, crowd } } });
+            });
+        } });
+        await phase(page, 'over');
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+        const sizes = () => page.locator('[data-rows] li').evaluateAll(rows => rows.map(row => row.offsetHeight));
+        const before = await sizes();
+        assert.equal(before.length, 7);
+        const notes = page.locator('[data-rows] .xd-pair small');
+        assert.equal(await notes.count(), 0);
+        release();
+        await page.waitForSelector('[data-place] b');
+        assert.deepEqual(await sizes(), before);
+        assert.deepEqual(await notes.allTextContents(), known ? rare.map(n => `${n}% got it`) : []);
+        if (known) {
+            assert.equal(await text(page, '[data-rows] li:first-child .visually-hidden'), '9% of players got an extreme diff here');
+            assert.deepEqual(await notes.evaluateAll(lines => lines.map(line => line.classList.contains('xd-gold'))), [true, true, false, false, false, false, false]);
+            assert.ok(await notes.evaluateAll(lines => lines.every(line => getComputedStyle(line).fontSize === '13px' && line.scrollWidth <= line.clientWidth)));
+        }
+        assert.deepEqual(await page.locator('[data-unique-pick]').allTextContents(), known && expected ? [expected] : []);
+        assert.ok(await page.locator('[data-rows]').evaluate(rows => rows.scrollWidth <= rows.clientWidth));
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
 test('the place among everybody who finished today, and the ten best', ready, async () => {
     const day = 2;
     const now = NOON + 24 * 60 * MINUTE;

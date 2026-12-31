@@ -59,7 +59,7 @@ export async function plate(box) {
         name.setAttribute('aria-label', 'View ' + row.username + '’s profile');
         if (import.meta.env.PUBLIC_ABS_VIP === 'on' && row.vip && Number.isInteger(row.vipNumber)) name.className = 'prize-name';
         label.replaceChildren('Held by ', name);
-        play.textContent = 'Won with ' + row.hp + ' HP left. Win just as close and it’s yours.';
+        play.textContent = 'Won with ' + row.hp + ' HP left. Win just as close and take it.';
     }
     label.hidden = false;
     box.setAttribute('aria-label', 'Extreme Diff in ' + monthName(data.month));

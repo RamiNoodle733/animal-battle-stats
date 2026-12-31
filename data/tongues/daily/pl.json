@@ -2,7 +2,7 @@
 "You took the {animal} from {name}.":"{animal} przechodzi od gracza {name} do ciebie.",
 "The {animal} carries your name now.":"{animal} nosi teraz twoją nazwę.",
 "{n} animals carry your name now.":"Liczba zwierząt z twoją nazwą to teraz {n}.",
-"If nobody gets closer today, the {animal} carries your name tomorrow.":"Jeśli nikt dziś nie wygra z mniejszą liczbą HP, jutro {animal} będzie nosić twoją nazwę.",
+"If nobody else gets this close today, the {animal} carries your name tomorrow.":"Jeśli nikt inny nie wygra dziś z tak małą liczbą HP, jutro {animal} będzie nosić twoją nazwę.",
 "The {animal} can carry your name.":"{animal} może nosić twoją nazwę.",
 "Make a free account":"Załóż darmowe konto",
 "Win with 15 HP or less and it's yours.":"Wygraj z maks. 15 HP, a zwierzę jest twoje.",

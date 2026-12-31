@@ -2,7 +2,7 @@
 "You took the {animal} from {name}.":"{name}から{animal}を奪った。",
 "The {animal} carries your name now.":"{animal}に君の名前が付いた。",
 "{n} animals carry your name now.":"君の名前が付いた動物は{n}匹。",
-"If nobody gets closer today, the {animal} carries your name tomorrow.":"今日、もっと少ないHPで勝つ人がいなければ、明日は{animal}に君の名前が付く。",
+"If nobody else gets this close today, the {animal} carries your name tomorrow.":"今日、ほかに同じくらい少ないHPで勝つ人がいなければ、明日は{animal}に君の名前が付く。",
 "The {animal} can carry your name.":"{animal}に君の名前を付けられる。",
 "Make a free account":"無料でアカウントを作ろう",
 "Win with 15 HP or less and it's yours.":"残り15HP以下で勝てば君のもの。",

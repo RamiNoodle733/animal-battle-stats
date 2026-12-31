@@ -2,7 +2,7 @@
 "You took the {animal} from {name}.":"Você tomou {animal} de {name}.",
 "The {animal} carries your name now.":"Agora {animal} leva seu nome.",
 "{n} animals carry your name now.":"Agora {n} animais levam seu nome.",
-"If nobody gets closer today, the {animal} carries your name tomorrow.":"Se ninguém vencer com menos HP hoje, amanhã {animal} levará seu nome.",
+"If nobody else gets this close today, the {animal} carries your name tomorrow.":"Se mais ninguém vencer com tão poucos HP hoje, amanhã {animal} levará seu nome.",
 "The {animal} can carry your name.":"{animal} pode levar seu nome.",
 "Make a free account":"Crie uma conta grátis",
 "Win with 15 HP or less and it's yours.":"Vença com 15 HP ou menos e ele é seu.",

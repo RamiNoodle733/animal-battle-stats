@@ -2,7 +2,7 @@
 "You took the {animal} from {name}.":"Теперь {animal} у тебя, а не у игрока {name}.",
 "The {animal} carries your name now.":"Теперь у животного «{animal}» твоё имя.",
 "{n} animals carry your name now.":"Животных с твоим именем теперь {n}.",
-"If nobody gets closer today, the {animal} carries your name tomorrow.":"Если сегодня никто не победит с меньшим запасом HP, завтра у животного «{animal}» будет твоё имя.",
+"If nobody else gets this close today, the {animal} carries your name tomorrow.":"Если сегодня больше никто не победит с таким малым запасом HP, завтра у животного «{animal}» будет твоё имя.",
 "The {animal} can carry your name.":"У животного «{animal}» может быть твоё имя.",
 "Make a free account":"Создай бесплатный аккаунт",
 "Win with 15 HP or less and it's yours.":"Победа с 15 HP или меньше, и зверь твой.",

@@ -195,7 +195,7 @@ async function showHeld($, game, animals, rims, today, line, signal) {
         if (!live() || !answer?.targets) return;
         const win = wins.find(({ slug, hp }) => hp <= (answer.targets[slug] ?? Infinity));
         if (!win) return;
-        text = player ? say('If nobody gets closer today, the {animal} carries your name tomorrow.', { animal: animal(win.slug) })
+        text = player ? say('If nobody else gets this close today, the {animal} carries your name tomorrow.', { animal: animal(win.slug) })
             : say('The {animal} can carry your name.', { animal: animal(win.slug) });
     }
     const missing = say('A bear is still missing.');

@@ -30,7 +30,7 @@ export function forGame(engine, models) {
         },
         finish(box, game, today, animals, thumb) {
             if (import.meta.env.PUBLIC_ABS_VIP !== 'on') return;
-            const row = makeRow(game.practice ? today : game.day, game.practice ? game.day : null, game.picks, game.rounds, game.results);
+            const row = makeRow(game.practice ? today : game.day, game.practice ? game.day : null, game.picks, game.rounds, game.results, game.z);
             if (!row) return;
             if (game.animal) row.animal = game.animal;
             const fights = reviewer.inspect(row);

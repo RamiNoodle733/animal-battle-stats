@@ -5,7 +5,7 @@ import { showLevel } from './levels.js';
 // player's finished games go to the server, which fights them again and pays (lib/extreme.js, lib/rewards.js).
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
 import { makeWeek } from './week-place.js';
-import { EXTRA, FEWEST, KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed } from '../../../lib/extreme-pay.mjs';
+import { EXTRA, FEWEST, KEPT_DAYS, STREAK, addGames, newSave, panicField, reallyPlayed } from '../../../lib/extreme-pay.mjs';
 import { preview } from '../lib/device-run.mjs';
 import { canKeep, onThisDevice, dropRounds, finished, keepRound, keptRounds, markSaved, roundsFor, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
 import { count, say, tongue } from '../lib/tongue.mjs';
@@ -159,8 +159,10 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
     // The account's own game for today takes the place of the one on this device. False when storage is blocked.
     function keep(game) {
         try {
-            const elsewhere = !finished(savedGame(today));
-            localStorage.setItem(saveKey(today), JSON.stringify({ picks: game.picks, startedAt: null, score: game.score, saved: true, ...(elsewhere && { elsewhere }) }));
+            const here = savedGame(today);
+            const elsewhere = !finished(here);
+            const z = game.z ?? (here?.picks.join() === game.picks.join() ? here.z : undefined);
+            localStorage.setItem(saveKey(today), JSON.stringify({ picks: game.picks, ...panicField(z), startedAt: null, score: game.score, saved: true, ...(elsewhere && { elsewhere }) }));
             return true;
         } catch { return false; }
     }
@@ -187,7 +189,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         }
         // A browser that keeps nothing still has the game that just ended.
         const now = savedGame(today) ? null : scored(today);
-        if (now && account.last !== today && reallyPlayed(now.grades)) games.push({ day: today, picks: now.picks });
+        if (now && account.last !== today && reallyPlayed(now.grades)) games.push({ day: today, picks: now.picks, ...panicField(now.z) });
         if (!games.length && !rounds.length && !account.game && savedGame(today)?.saved) {
             // Saved in another tab since this page was opened, so the account has to be asked what it paid.
             note(say('Getting what it paid…'));

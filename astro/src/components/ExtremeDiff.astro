@@ -18,6 +18,7 @@ import NextOpponent from './NextOpponent.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { ROUNDS, SECONDS, LABELS, fight } from '../lib/extreme-diff.mjs';
+import { SETS, WIN_KEEP } from '../lib/win-keep.mjs';
 import { DUEL } from '../lib/five.mjs';
 import { LONG } from '../lib/league.mjs';
 import '../styles/rivals.css';
@@ -84,6 +85,11 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <ul class="rv-list" data-lobby-rows></ul>
         </div>
         <div class="xd-lobby" data-league-lobby hidden></div>
+        {WIN_KEEP && <a class="xd-set" data-goal href="/collection#bears"
+            data-photos={JSON.stringify(Object.fromEntries(SETS.flatMap(set => set.animals.map(slug => [slug, getAnimal(slug).img.thumb]))))}>
+            <ul>{SETS[0].animals.map(slug => <li><AnimalImage animal={getAnimal(slug)} sizes="42px" alt="" /></li>)}</ul>
+            <span><b>Win with 15 HP or less and it's yours.</b></span>
+        </a>}
         <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled><span data-play-text>Loading…</span></button>
         <a class="xd-link" href="#guess" data-guess-next hidden>Guess the next one</a>
         <p class="xd-running" data-running hidden></p>
@@ -184,6 +190,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <h2 data-title tabindex="-1"></h2>
             <p class="xd-total"><b data-total>0</b><small>/ {ROUNDS * 100}</small></p>
             <p class="xd-fine" data-sum></p>
+            {WIN_KEEP && <ol class="xd-kept" data-kept hidden></ol>}
+            {WIN_KEEP && <p class="xd-kept-line" data-kept-line hidden></p>}
             <div class="xd-finish">
                 <ol class="xd-strip" data-strip aria-hidden="true"></ol>
                 <a href="/profile#record" data-round-record hidden></a>
@@ -192,6 +200,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <p class="xd-friend" data-friend-result hidden></p>
             {/* The game itself comes first: whoever opens this page again wants to play. */}
             <div class="xd-actions">
+                {WIN_KEEP && <button class="btn" type="button" data-gold hidden>Fight in it</button>}
                 {import.meta.env.PUBLIC_ABS_VIP === 'on' && <div data-round-review hidden></div>}
                 <button class="btn btn-gold btn-lg" type="button" data-again>Play 7 more fights</button>
                 <ExtraLimit dare />
@@ -413,6 +422,25 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-lobby h2 { font: 900 1.4rem/1 var(--font-display); letter-spacing: .015em; }
     .xd-lobby .rv-row { min-height: 47px; padding-block: 3px; }
     .xd-play { min-width: min(100%, 320px); min-height: 58px; font-size: 1.45rem; }
+    .xd-set, .xd-kept-line { font: 700 14px/1.25 var(--font-body); color: #fff; text-align: center; }
+    .xd-set { display: grid; gap: 5px; text-decoration: none; }
+    .xd-set b, .xd-kept-line b { color: var(--gold-2); }
+    .xd-set ul { display: flex; gap: 7px; justify-content: center; align-items: center; height: 46px; }
+    .xd-set li, .xd-kept span { display: grid; place-items: center; overflow: hidden; border: 2px solid var(--rim,#45413b); background: #1b1a19; }
+    .xd-set li { width: 46px; height: 46px; border-radius: 50%; }
+    .xd-set .cats { gap: 4px; }
+    .xd-set .cats li { width: min(9vw,34px); height: min(9vw,34px); }
+    .xd-set img, .xd-kept img { width: 86%; height: 86%; object-fit: contain; }
+    .xd-set li:not([class]) img { filter: brightness(0) invert(.36); }
+    .xd .gold { --rim: #ffcf40; }
+    .xd .silver { --rim: #cfd6df; }
+    .xd .bronze { --rim: #d88d56; }
+    .xd-kept { display: grid; width: 100%; grid-template-columns: repeat(7,minmax(0,1fr)); }
+    .xd-kept a, .xd-kept div { display: grid; justify-items: center; gap: 2px; color: var(--rim,var(--text-2)); font: 900 15px/1 var(--font-display); text-decoration: none; }
+    .xd-kept span { width: calc(100% - 5px); aspect-ratio: 1; border-radius: 9px; }
+    .xd-kept .gray img { filter: grayscale(1) brightness(.6); }
+    .xd-stamp small { position: absolute; top: 100%; left: 50%; translate: -50%; font-size: .48em; }
+    .xd-actions .goal small { font-size: clamp(11px,3.25vw,14px); text-transform: none; white-space: normal; }
     .xd-play:not(:disabled) { animation: xd-pulse 1.9s ease-in-out infinite; }
     @keyframes xd-pulse { 50% { transform: scale(1.035); filter: brightness(1.1); } }
     /* opened with a theme (lib/extreme-sets.mjs): only what these seven are */
@@ -869,6 +897,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     }
     @media (max-width: 760px) and (max-height: 700px) {
         .xd-intro { gap: 8px; padding: 8px 14px; }
+        .xd-intro:has(.xd-set) { gap: 4px; }
+        .xd-intro:has(.xd-set) .xd-logo { width: clamp(72px,70vh - 317px,40vw); }
         .xd-pic { height: 40px; }
         .xd-logo { width: 50vw; }
         .xd-foe { margin-bottom: 4px; }
@@ -885,6 +915,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd-comments li + li { display: none; }
     }
     @media (max-width: 350px) {
+        .xd-set, .xd-kept-line { font-size: 13px; }
+        .xd-ending .xd-result > .xd-kept { max-width: none !important; width: calc(100% - 12px); }
         .xd-top { grid-template-columns: auto 1fr; }
         .xd-top .xd-mark { display: none; }
         .xd-purse { gap: 5px; font-size: .88rem; }

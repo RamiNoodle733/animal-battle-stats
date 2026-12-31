@@ -107,22 +107,36 @@ export const secretOn = (today, pools) => new Set([today, today + 1].flatMap((da
 
 export const validFirst = (day, pools, slug) => starters.includes(slug) && !secretOn(day, pools).has(slug);
 
+const firstKey = 'abs:first-fights';
+// A clue can look through the unseen cards without spending one. An empty deck
+// means the regular shuffle gets the next turn.
+export function unseenFirst() {
+    try {
+        const saved = JSON.parse(globalThis.localStorage.getItem(firstKey));
+        if (Array.isArray(saved) && saved.every(s => starters.includes(s))) return [...new Set(saved)];
+    } catch { /* first visit, or storage unavailable */ }
+    return null;
+}
+
 // Hold any protected cards until they can be shown. If only those are left,
 // play from the next shuffle until the date changes.
-export function firstExtra(day, pools) {
+export function firstExtra(day, pools, preferred) {
     const secret = secretOn(day, pools);
-    const key = 'abs:first-fights';
+    if (starters.includes(preferred) && !secret.has(preferred)) {
+        const left = (unseenFirst() || starters).filter(s => s !== preferred);
+        try { globalThis.localStorage.setItem(firstKey, JSON.stringify(left)); } catch { /* play it anyway */ }
+        return preferred;
+    }
     const fresh = () => shuffled(starters, String(Math.random()));
     try {
-        const saved = JSON.parse(globalThis.localStorage.getItem(key));
-        const left = Array.isArray(saved) && saved.every(s => starters.includes(s)) ? [...new Set(saved)] : [];
+        const left = unseenFirst() || [];
         let i = left.findIndex(s => !secret.has(s));
         if (i < 0) {
             left.push(...fresh().filter(s => !left.includes(s)));
             i = left.findIndex(s => !secret.has(s));
         }
         const [slug] = left.splice(i, 1);
-        globalThis.localStorage.setItem(key, JSON.stringify(left));
+        globalThis.localStorage.setItem(firstKey, JSON.stringify(left));
         return slug;
     } catch { return fresh().find(s => !secret.has(s)); }
 }

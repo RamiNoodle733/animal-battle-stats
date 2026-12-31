@@ -198,9 +198,14 @@ export function makeShow(root) {
     }
 
     let settling = 0;
-    function stamp(text, grade) {
+    function stamp(text, grade, yours) {
         const node = $('[data-stamp]');
         node.textContent = text;
+        if (yours) {
+            const line = document.createElement('small');
+            line.textContent = yours;
+            node.append(line);
+        }
         node.className = `xd-stamp g-${grade}`;
         node.style.setProperty('--n', Math.max(text.length, wide(text) / 0.47).toFixed(1));
         node.hidden = false;

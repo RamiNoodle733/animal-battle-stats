@@ -1,6 +1,6 @@
 import { recordLine } from '../lib/record-line.mjs';
 import { rowKey } from '../../../lib/extreme-record.mjs';
-import { deviceRecord, pendingKeys, prepareRecord } from './extreme-record.js';
+import { accountRecord, deviceRecord, pendingKeys, prepareRecord } from './extreme-record.js';
 import { authApi, loadAnimalIndex, visitor } from './site.js';
 
 let current;
@@ -24,7 +24,7 @@ export async function showRoundRecord(link, game, today) {
     }
     const key = rowKey({ d: game.practice ? today : game.day, r: game.practice ? game.day : null });
     async function read() {
-        const result = await authApi('record');
+        const result = await accountRecord(authApi, user.id);
         if (result.ok) show(result.body.data?.grades?.extreme);
     }
     if (!pendingKeys().has(key)) return read();

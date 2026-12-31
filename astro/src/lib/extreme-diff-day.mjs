@@ -1,6 +1,6 @@
 // Which day's Extreme Diff it is, and the game saved on this device. Kept apart from the rules
 // (extreme-diff.mjs) so every page can show whether today's is played without loading them.
-import { EXTRA, FEWEST, KEPT_DAYS } from '../../../lib/extreme-pay.mjs';
+import { EXTRA, FEWEST, KEPT_DAYS, panicField } from '../../../lib/extreme-pay.mjs';
 import { DAILY } from '../../../lib/daily-run.mjs';
 import { readTon } from '../scripts/one-ton-save.js';
 import { deviceRun } from './device-run.mjs';
@@ -21,6 +21,7 @@ export const saveKey = (day) => `abs-extreme-diff-${day}`;
 export function savedGame(day) {
     try {
         const game = JSON.parse(globalThis.localStorage.getItem(saveKey(day)));
+        if (game?.z !== undefined && !panicField(game.z).z) delete game.z;
         return Array.isArray(game?.picks) ? game : null;
     } catch { return null; }
 }
@@ -37,7 +38,7 @@ export function unsaved(last, today) {
     const games = [];
     for (let day = Math.max(0, last === null ? today - 59 : Math.max(last + 1, today - 1)); day <= today; day += 1) {
         const game = savedGame(day);
-        if (counts(game) && !game.saved) games.push({ day, picks: game.picks });
+        if (counts(game) && !game.saved) games.push(DAILY.extreme.send({ ...game, day }));
     }
     return games;
 }
@@ -51,7 +52,9 @@ export function canKeep() {
 export function keptRounds() {
     let kept = inHand;
     if (!kept) try { kept = JSON.parse(globalThis.localStorage.getItem(ROUNDS_KEY)); } catch { /* storage is blocked */ }
-    return { ...(Array.isArray(kept?.starts?.starts) && { starts: kept.starts }), top: Number(kept?.top) || 0, wait: Array.isArray(kept?.wait) ? kept.wait.slice(0, EXTRA.most) : [] };
+    const wait = Array.isArray(kept?.wait) ? kept.wait.slice(0, EXTRA.most) : [];
+    for (const row of wait) if (row?.z !== undefined && !panicField(row.z).z) delete row.z;
+    return { ...(Array.isArray(kept?.starts?.starts) && { starts: kept.starts }), top: Number(kept?.top) || 0, wait };
 }
 export function keepStarts(starts) {
     writeRounds({ ...keptRounds(), starts });
@@ -64,10 +67,10 @@ function writeRounds(kept) {
 // The ones an account is still paid for today (extremeState in lib/economy.js).
 export const roundsFor = (account) => keptRounds().wait.slice(0, account.extra?.left || 0);
 // `pays`: false once an account has had all of today's.
-export function keepRound({ round, picks, score, start, animal }, pays = true) {
+export function keepRound({ round, picks, score, start, animal, z }, pays = true) {
     const { top, wait } = keptRounds();
     const counted = pays && picks.filter(Boolean).length >= FEWEST && !wait.some((one) => one.round === round);
-    writeRounds({ top: Math.max(top, score), wait: counted ? [...wait, { round, picks, ...(start && { start }), ...(animal && { animal }) }].slice(0, EXTRA.most) : wait });
+    writeRounds({ top: Math.max(top, score), wait: counted ? [...wait, { round, picks, ...panicField(z), ...(start && { start }), ...(animal && { animal }) }].slice(0, EXTRA.most) : wait });
 }
 export function dropRounds(sent) {
     const { top, wait } = keptRounds();

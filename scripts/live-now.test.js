@@ -12,7 +12,7 @@ const STREAM = 'https://www.youtube.com/watch?v=test_stream';
 const BEFORE = Date.parse('2026-12-25T05:30Z'); // half an hour too early, on the same day of the game
 const DURING = Date.parse('2026-12-25T20:00Z'); // Friday, 2 PM Central
 const UNTIL = Date.parse('2026-12-26T00:43Z');
-const AFTER = Date.parse('2027-01-04T06:00Z'); // the days in lib/live-hours.mjs are over
+const AFTER = Date.parse('2027-04-01T05:00Z'); // the days in lib/live-hours.mjs are over
 const PHONE = [390, 664];
 const COMPUTER = [1366, 768];
 const DAY = 3; // of the daily game at that time

@@ -32,7 +32,7 @@ test('the Worker answers with its build, and with the stream while it is on', as
 test('pages ask only on the days of a stream', async () => {
     const { mayBeLive } = await import('../astro/src/lib/live-hours.mjs');
     const at = (text) => mayBeLive(Date.parse(text));
-    assert.deepEqual(['2026-12-25T05:59Z', '2026-12-25T06:00Z', '2026-12-26T05:28Z', '2027-01-04T05:59Z', '2027-01-04T06:00Z'].map(at), [false, true, true, true, false]);
+    assert.deepEqual(['2026-12-25T05:59Z', '2026-12-25T06:00Z', '2026-12-26T05:28Z', '2027-04-01T04:59Z', '2027-04-01T05:00Z'].map(at), [false, true, true, true, false]);
 });
 
 test('what the workflow saves is what the Worker shows, and a wrong address is refused', () => {

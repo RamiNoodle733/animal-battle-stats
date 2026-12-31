@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const map = require('../images/road/road.json');
-const { MILES, atMile, camera, destination, frame, itinerary, lands, lookout, milesOf, roadside, stepOf, zone } = require('../astro/src/lib/rare-road.mjs');
+const { MILES, atMile, camera, destination, frame, itinerary, lands, lookout, milesOf, onward, roadside, stepOf, zone } = require('../astro/src/lib/rare-road.mjs');
 const { kindOf, pointsOf } = require('../astro/src/lib/rare.mjs');
 
 const sizes = [[320, 568], [390, 844], [390, 400], [430, 932], [844, 390], [1920, 991]];
@@ -89,8 +89,13 @@ for (const [width, height] of sizes) test(`${width} × ${height}: jeep, tile bud
     }
 });
 
+test('the end names the next place, down to the last mile', () => {
+    for (const [miles, words] of [[0, '140 more miles to the forest.'], [139, '1 more mile to the forest.'], [339, '81 more miles to the jungle.'], [420, '140 more miles to the middle of nowhere.'],
+        [560, '140 more miles to the end of the road.'], [699, '1 more mile to the end of the road.'], [700, '']]) assert.equal(onward(miles), words);
+});
+
 test('the raised camera fits three better answers on a hairpin and on a short landscape screen', () => {
-    for (const [width, height, miles, signs] of [[320, 516, 159, [177, 198, 224]], [844, 334, 10, [35, 67, 90]]]) {
+    for (const [width, height, miles, signs] of [[320, 516, 159, [177, 198, 224]], [844, 334, 10, [35, 67, 90]], [390, 792, 0, [58, 76, 81]], [390, 792, 31, [89, 106, 125]], [375, 615, 159, [177, 198, 224]]]) {
         const size = frame(width, height);
         const c = camera(size, miles, 'show', 1, signs.at(-1));
         const posts = lookout(size, miles, signs);
@@ -99,7 +104,7 @@ test('the raised camera fits three better answers on a hairpin and on a short la
         for (const { up, side, edge } of posts) {
             const y = c.bottom - up * c.scale;
             const x = c.left + edge * c.scale + side * size.signWidth;
-            assert.ok(x >= width - size.span && x <= width && y >= 49 && y < height - 49);
+            assert.ok(x >= width - size.span && x <= width && y >= (size.heading ? 91 : 49) && y < height - 49);
             if (sameSide.has(side)) assert.ok(sameSide.get(side) - y >= 87);
             sameSide.set(side, y);
         }

@@ -15,6 +15,14 @@ export function destination(miles, share = false) {
     return `${share ? 'I' : 'You'} made it to the ${place === 4 ? 'middle of nowhere' : lands[place]}.`;
 }
 
+// The next thing to reach, for the end of a trip.
+export function onward(miles) {
+    const place = zone(miles) + 1;
+    const left = (place < lands.length ? place * MILES / lands.length : MILES) - miles;
+    const goal = place < 4 ? lands[place] : place === 4 ? 'middle of nowhere' : 'end of the road';
+    return left > 0 ? `${left} more ${left === 1 ? 'mile' : 'miles'} to the ${goal}.` : '';
+}
+
 const clamp = (low, value, high) => Math.max(low, Math.min(value, high));
 const mix = (a, b, t) => a + (b - a) * t;
 const path = map.path;
@@ -44,7 +52,8 @@ export function frame(width, height) {
     const center = width - span / 2;
     // The moving view is shorter than two full tiles, so it intersects at most three.
     const scale = Math.max(height / (2 * map.tiles[0][2] - 2), span / 970);
-    return { width, height, split, span, center, scale, signWidth: Math.min(129, Math.floor(span * (height < 410 ? .22 : .234))) };
+    // heading: room above the better answers for the words that say so
+    return { width, height, split, span, center, scale, heading: !split && height >= 560, signWidth: Math.min(129, Math.floor(span * (height < 410 ? .22 : .234))) };
 }
 
 // The jeep and signs live in the same coordinate system as the tiles. Only the camera moves.
@@ -56,7 +65,7 @@ export function camera(size, miles, phase, lift = 0, ahead = miles, launch = 0) 
     const high = split ? .75 : height < 450 ? .48 : .595;
     const follow = mix(mix(stop, high, lift), waiting, launch);
     const focus = phase === 'start' ? .51 : phase === 'ask' ? waiting : follow;
-    const headroom = height < 410 ? 56 : 80;
+    const headroom = height < 410 ? 56 : size.heading ? 98 : 80;
     const room = (height * high - headroom) / Math.max(1, atMile(ahead).up - point.up);
     const scale = mix(size.scale, clamp(height / map.height, room, size.scale * .93), lift);
     const y = clamp(height - point.up * scale, height * focus, (map.height - point.up) * scale);
@@ -109,16 +118,17 @@ export function lookout(size, miles, markers) {
     const c = camera(size, miles, 'show', 1, markers.at(-1));
     const gap = size.height < 410 ? 88 : 104;
     const previous = [Infinity, Infinity];
+    const top = size.heading ? 94 : 52;
     return markers.map((mile, i) => {
         const y = c.bottom - c.scale * atMile(mile).up;
         for (const bank of [i % 2, 1 - i % 2]) {
-            const target = Math.min(previous[bank] - gap, Math.max(y, 52 + (i === 0 && markers.length === 3 ? gap : 0)));
-            if (target < 50) continue;
+            const target = Math.min(previous[bank] - gap, Math.max(y, top + (i === 0 && markers.length === 3 ? gap : 0)));
+            if (target < top - 2) continue;
             const post = roadside(size, mile, bank, c.scale, (c.bottom - target) / c.scale);
             if (!post) continue;
             const at = c.bottom - post.up * c.scale;
             const side = post.side === 1 ? 1 : 0;
-            if (at < 49 || previous[side] - at < gap - 1) continue;
+            if (at < top - 3 || previous[side] - at < gap - 1) continue;
             previous[side] = at;
             return post;
         }

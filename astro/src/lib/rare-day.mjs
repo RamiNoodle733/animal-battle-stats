@@ -9,19 +9,24 @@ import { SIZE, kindOf } from './rare.mjs';
 
 /* ------------------------------------------------------------------ which questions */
 
-// plan: data/rare-days.json, { first, days: ["cat job owl …", …] }. A day that has been never changes, so new days go to the end.
-export const questionsOn = (day, { first, days }) => (day < first ? null : days[(day - first) % days.length].split(' '));
+// Keep the published prefix for old dates. Only the new calendar loops.
+export function questionsOn(day, { first, days, repeatFrom = first }) {
+    if (day < first) return null;
+    const skip = repeatFrom - first;
+    const index = day < repeatFrom ? day - first : skip + (day - repeatFrom) % (days.length - skip);
+    return days[index].split(' ');
+}
 export const numberOf = (day, { first }) => day - first + 1;
 
 // A round between the days (/rare-spawn/unlimited): for each place the question any day has there. The code of a round deals the same seven
 // to a friend, so only the days that were there from the start take part.
 const DEALT = 420;
-export function roundOf(code, { days }) {
+export function roundOf(code, { days, dealt = days }) {
     const next = dealer(code);
     const picked = [];
     for (let at = 0; at < SIZE; at += 1) {
         let id;
-        do id = days[Math.floor(next() * Math.min(DEALT, days.length))].split(' ')[at]; while (picked.includes(id));
+        do id = dealt[Math.floor(next() * Math.min(DEALT, dealt.length))].split(' ')[at]; while (picked.includes(id));
         picked.push(id);
     }
     return picked;

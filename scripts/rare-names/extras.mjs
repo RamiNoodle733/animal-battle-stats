@@ -52,6 +52,12 @@ for (const id of Object.keys(ASKS)) {
     ladders[id] = ladder.sort((x, y) => x.pts - y.pts).map((a) => [a.shown, a.v, original.has(a.p) ? a.p : 0]);
     report.push(`${id} ${list.length}/${well}/${pool.length} ${ladder.map((a) => `${a.n} ${a.pts}`).join(', ')}`);
 }
+// Preserve daily-only examples from scripts/rare-calendar.mjs on a names rebuild.
+if (fs.existsSync(output + 'ladders.json')) {
+    for (const [id, rows] of Object.entries(readJSON(output + 'ladders.json'))) {
+        if (!ASKS[id]) ladders[id] = rows;
+    }
+}
 fs.writeFileSync(output + 'ladders.json', JSON.stringify(ladders));
 fs.writeFileSync(output + 'credits.json', JSON.stringify(Object.fromEntries([...used].map((q) => [q, [photo[q].by || 'Wikimedia Commons', photo[q].l, photo[q].f.replace('File:', '')]]))));
 fs.writeFileSync(output + 'count.json', JSON.stringify({ animals: all.length }));

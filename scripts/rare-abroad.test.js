@@ -35,6 +35,21 @@ const phase = (page, name) => page.waitForFunction((want) => document.querySelec
 const press = (page, name) => page.locator(`[data-${name}]`).evaluate((button) => button.click());
 const photo = async (page, called) => { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `rare-${called}${safari ? '-safari' : ''}.png`) }); };
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+// The big button on a small and a normal phone: what stands on it, if any of it sticks out.
+const cutOff = async (page) => {
+    const found = [];
+    for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 664 });
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))); // with less motion a new size takes a frame
+        found.push(...await page.evaluate(() => [...document.querySelectorAll('.btn-lg')].filter((button) => {
+            const words = document.createRange();
+            words.selectNodeContents(button);
+            const [inner, outer] = [words, button].map((box) => box.getBoundingClientRect());
+            return button.offsetWidth && (inner.left < outer.left || inner.right > outer.right || outer.left < 0 || outer.right > window.innerWidth);
+        }).map((button) => `${window.innerWidth}: ${button.textContent.trim()}`)));
+    }
+    return found;
+};
 const fill = (line, values) => line.replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
 async function open(t, address, day) {
@@ -78,6 +93,7 @@ for (const code of CODES) test(`${code}: a whole day, the score, the text for a 
     assert.equal(await page.evaluate(() => document.documentElement.lang), code);
     assert.equal(await wide(page), 0);
     await photo(page, `${code}-start`);
+    assert.deepEqual(await cutOff(page), [], 'words stick out of the button');
     await press(page, 'play');
     let score = 0;
     const questions = plan.days[0].split(' ');

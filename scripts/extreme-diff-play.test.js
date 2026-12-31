@@ -574,6 +574,15 @@ test('the opening HTML reserves the five slots and the finish fits above the fol
     const html = fs.readFileSync(path.join(dist, 'extreme-diff.html'), 'utf8');
     const row = html.match(/<a[^>]+data-goal[^>]*>(.*?)<\/a>/s)?.[1];
     assert.equal(row?.match(/<img /g)?.length, 5);
+    // What the browsers really leave of a screen: a Pixel in Chrome, two iPhones in Safari.
+    for (const [width, height] of [[393, 727], [390, 664], [375, 553], [360, 560], [412, 780]]) {
+        const page = await visit({ device: { viewport: { width, height }, reducedMotion: 'reduce' }, route: quietGuest() });
+        await page.waitForSelector('[data-play]:enabled');
+        await page.evaluate(() => document.fonts.ready);
+        const play = await page.locator('[data-play]').boundingBox();
+        assert.ok(play.y + play.height <= height - 60, width + ' x ' + height + ' ' + JSON.stringify(play));
+        await page.context().close();
+    }
     for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
         const page = await visit({ device: { viewport: { width, height }, reducedMotion: 'reduce' }, route: quietGuest() });
         await page.waitForSelector('[data-play]:enabled');

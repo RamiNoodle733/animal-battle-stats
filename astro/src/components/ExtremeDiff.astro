@@ -898,7 +898,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     @media (max-width: 760px) and (max-height: 700px) {
         .xd-intro { gap: 8px; padding: 8px 14px; }
         .xd-intro:has(.xd-set) { gap: 4px; }
-        .xd-intro:has(.xd-set) .xd-logo { width: clamp(72px,70vh - 317px,40vw); }
+        .xd-intro:has(.xd-set) .xd-logo { width: clamp(72px,70svh - 317px,40vw); }
         .xd-pic { height: 40px; }
         .xd-logo { width: 50vw; }
         .xd-foe { margin-bottom: 4px; }
@@ -906,6 +906,12 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd-tag { font-size: 1.3rem; }
         .xd-verdict { gap: 10px; }
         .xd-comments { gap: 7px; }
+    }
+    @media (max-width: 760px) and (min-height: 701px) {
+        .xd-intro:has(.xd-set) .xd-logo { width: min(66vw,100svh - 535px); }
+    }
+    @media (max-width: 900px) and (max-height: 480px) {
+        .xd-set ul { display: none; }
     }
     @media (max-width: 760px) and (max-height: 580px) {
         .xd-logo { width: 38vw; }

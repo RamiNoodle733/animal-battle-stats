@@ -103,7 +103,7 @@ test('the seven private tiles, the one line below, the anonymous clue and the pu
     const events = [];
     const { showKeeps, drawAgain, shareText } = runInNewContext(source + '\n({showKeeps, drawAgain, shareText})', {
         ...rules, ...require('../astro/src/lib/tongue.mjs'), ...require('../astro/src/lib/kept-fights.mjs'),
-        SETS, complete, rimOf, roundKeeps, EXTRA: require('../lib/extreme-pay.mjs').EXTRA,
+        SETS, complete, rimOf, wonOf, roundKeeps, EXTRA: require('../lib/extreme-pay.mjs').EXTRA,
         esc: s => s, measure: e => events.push(e), window: {}, URL, location: { origin: 'https://example.invalid' }
     });
     const nodes = {};
@@ -113,7 +113,7 @@ test('the seven private tiles, the one line below, the anonymous clue and the pu
         showKeeps($, game, animals, { before: () => before, include() {}, already: () => 0 }, 4);
         return $('[data-kept-line]').innerHTML;
     }
-    assert.equal(show(played(1, 6, 7, 15, 23, 18, 0)), '<b>4 new animals are yours.</b> A bear is still missing.');
+    assert.equal(show(played(1, 6, 7, 15, 23, 18, 0)), '<b>4 new animals are yours.</b> Bears 4 of 5.');
     assert.equal(show(played(1, 6, 7, 15, 5, 18, 0)), '<b>All five bears are yours.</b> Your arena is gold now.');
     const one = { ...played(0, 0, 0, 0, 1, 6, 0), day: 4, z: 16, picks: [...picks.slice(0, 6), null] };
     assert.equal(show(one), 'New: Leopard, silver');

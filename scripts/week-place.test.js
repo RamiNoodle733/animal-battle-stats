@@ -1,6 +1,7 @@
 'use strict';
 
 const { test, before, after } = require('node:test');
+const { WIN_KEEP } = require('../astro/src/lib/win-keep.mjs');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
@@ -182,7 +183,7 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
         assert.equal(await page.locator('.wp-hint').textContent(), '60 XP more and you pass rhino_szn');
         assert.match(await page.locator(block + ' .is-me').textContent(), /You/);
         assert.equal(await page.locator('[data-week-play]').count(), 0, 'the big button above is the way to one more round');
-        assert.equal(await page.locator('[data-again].btn-gold').textContent(), 'Play 7 more fights+50 BP +40 XP' + (member ? '' : ' · 1 left today'));
+        assert.equal(await page.locator('[data-again].btn-gold').textContent(), 'Play 7 more fights' + (WIN_KEEP ? 'A bear can win the first one' : '+50 BP +40 XP') + (member ? '' : ' · 1 left today'));
         assert.equal(await page.locator('[data-week-join]').count(), member ? 0 : 1);
         assert.ok(await page.evaluate(rowHeight => {
             const mine = document.querySelector('.week-place .is-me');

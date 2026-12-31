@@ -11,7 +11,7 @@ export { roundEnd } from './load-effects.js';
 
 import { MAX_SCORE, NEVER_OURS, LABELS, answers, deal, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
 import { collecting } from '../lib/kept-fights.mjs';
-import { SETS, complete, rimOf } from '../lib/win-keep.mjs';
+import { SETS, complete, rimOf, wonOf } from '../lib/win-keep.mjs';
 import { roundKeeps } from '../lib/kept-score.mjs';
 export { firstGoal } from '../lib/kept-score.mjs';
 import { keptRounds, onThisDevice, savedGame } from '../lib/extreme-diff-day.mjs';
@@ -176,14 +176,17 @@ export function showKeeps($, game, animals, keeps, today) {
         return `<li class="g-${grade} ${rims[i] || 'gray'}">${body}</li>`;
     }).join('');
     const name = slug => esc(animals.get(slug).n);
+    const [bears] = SETS;
+    const bear = fresh.some(slug => bears.animals.includes(slug));
     let message = '';
     if (gold) message = say('<b>All five bears are yours.</b> Your arena is gold now.');
     else if (fresh.length > 1) {
         message = '<b>' + say('{n} new animals are yours.', { n: fresh.length }) + '</b>';
-        if (!complete(SETS[0], after)) message += ' ' + say('A bear is still missing.');
+        if (!complete(bears, after)) message += ' ' + (bear ? say('Bears {n} of 5.', { n: wonOf(bears, after) }) : say('A bear is still missing.'));
     } else if (fresh.length) {
         const [slug] = fresh;
         message = say('New: {animal}, {rim}', { animal: name(slug), rim: medal(rimOf(after[slug][0])) });
+        if (bear && !complete(bears, after)) message += '. ' + say('Bears {n} of 5.', { n: wonOf(bears, after) });
     } else if (better) {
         const { slug, hp } = better;
         message = say(rimOf(before[slug][0]) === rimOf(hp) ? '{animal}, {rim} with {n} HP.' : '{animal} is {rim} now.',

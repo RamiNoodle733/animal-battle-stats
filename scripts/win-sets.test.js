@@ -187,6 +187,7 @@ for (const [width, height] of [[390, 844], [1366, 768]]) {
             g: 'eeeeexx', h: [1, 2, 3, 4, 5, 0, 0], x: 5, s: 500 };
         await page.evaluate(saved => localStorage.setItem('abs-rounds', JSON.stringify([saved])), round);
         await go('/extreme-diff');
+        await page.locator('[data-play]:enabled').click();
         const stage = page.locator('[data-stage][data-gold]');
         await stage.waitFor({ state: 'attached' });
         for (const arena of ['land', 'water']) {

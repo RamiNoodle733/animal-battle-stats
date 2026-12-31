@@ -47,7 +47,7 @@ async function main() {
             console.log(`Backend runs ${commit.slice(0, 12)}`);
             return;
         }
-        await new Promise((resolve) => setTimeout(resolve, 15 * 1000));
+        await new Promise((resolve) => setTimeout(resolve, 5 * 1000));
     }
     console.error(`Backend did not reach ${commit.slice(0, 12)} in ${minutes} minutes. The pages were not uploaded.`);
     process.exit(1);

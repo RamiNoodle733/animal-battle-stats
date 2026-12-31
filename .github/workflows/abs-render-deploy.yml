@@ -197,6 +197,17 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Restore pictures
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: |
+            .cache/image-variants
+            .cache/cards
+            .cache/sizes
+          key: drawn-${{ github.sha }}
+          restore-keys: drawn-
+
       - name: Build site
         env:
           VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
@@ -306,14 +317,6 @@ jobs:
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" render-deploy
 
       # --- Cloudflare edge (docs/cloudflare-edge.md) ---------------------------
-      # Reuse already required an exact live answer in select-server.js.
-      - name: Wait for the published backend
-        if: env.EDGE_ENABLED == 'true' && steps.backend.outputs.move == 'true'
-        run: >
-          node scripts/edge/wait-for-backend.js --url "$ABS_BACKEND_URL"
-          --commit "${{ steps.backend.outputs.commit }}" --built-at "${{ steps.backend.outputs.built_at }}"
-          --fingerprint "${{ steps.backend.outputs.fingerprint }}" --minutes 12
-
       # A page somebody still has open asks for the later pieces of the build it came from.
       - name: Keep the backend pieces and the last three days
         if: env.EDGE_ENABLED == 'true'
@@ -324,6 +327,14 @@ jobs:
       - name: Prepare edge assets
         if: env.EDGE_ENABLED == 'true'
         run: node scripts/edge/prepare-assets.js --dist dist
+
+      # Reuse already required an exact live answer in select-server.js.
+      - name: Wait for the published backend
+        if: env.EDGE_ENABLED == 'true' && steps.backend.outputs.move == 'true'
+        run: >
+          node scripts/edge/wait-for-backend.js --url "$ABS_BACKEND_URL"
+          --commit "${{ steps.backend.outputs.commit }}" --built-at "${{ steps.backend.outputs.built_at }}"
+          --fingerprint "${{ steps.backend.outputs.fingerprint }}" --minutes 12
 
       - name: Deploy to Cloudflare
         if: env.EDGE_ENABLED == 'true'

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import { lineUp, THINGS } from '../../astro/src/lib/line-up.mjs';
+import recipes from './recipe.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const jobsFile = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root, '.cache', 'astro-dist', 'data', 'size-jobs.json');
@@ -96,7 +97,10 @@ async function draw(job) {
 }
 
 const digest = (value) => crypto.createHash('sha1').update(value).digest('hex').slice(0, 16);
-const self = digest([fileURLToPath(import.meta.url), path.join(root, 'astro', 'src', 'lib', 'line-up.mjs'), path.join(root, 'images', 'human', 'human.svg'), ...Object.values(THINGS).map((file) => path.join(root, file.slice(1)))].map((file) => digest(fs.readFileSync(file))).join());
+const self = digest(recipes.photoRecipe() + recipes.recipe([
+    fileURLToPath(import.meta.url), path.join(root, 'astro', 'src', 'lib', 'line-up.mjs'),
+    path.join(root, 'images', 'human', 'human.svg'), ...Object.values(THINGS).map(file => path.join(root, file.slice(1)))
+], recipes.canvasPackages));
 let manifest = {};
 try { manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8')); } catch { manifest = {}; }
 fs.mkdirSync(out, { recursive: true });

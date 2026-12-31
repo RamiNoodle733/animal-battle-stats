@@ -84,9 +84,46 @@ jobs:
       - name: Lint JavaScript
         run: npm run lint
 
+      - name: Restore pictures
+        id: pictures
+        if: steps.deployment.outputs.required != 'false'
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: |
+            .cache/image-variants
+            .cache/cards
+            .cache/sizes
+          key: drawn-${{ github.sha }}
+          restore-keys: drawn-
+
       - name: Build allowlisted deployment artifact
         if: steps.deployment.outputs.required != 'false'
         run: npm run build
+
+      - name: Hash the picture inputs
+        id: drawn
+        if: github.event_name == 'push' && steps.deployment.outputs.required != 'false'
+        continue-on-error: true
+        env:
+          HASH: >-
+            ${{ hashFiles('.cache/image-variants/manifest.json', '.cache/image-variants/made-with.json',
+                         '.cache/cards/manifest.json', '.cache/cards/made-with.json', '.cache/sizes/manifest.json') }}
+        run: echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+
+      - name: Save pictures
+        if: >-
+          github.event_name == 'push' && steps.drawn.outputs.hash != '' &&
+          format('drawn-{0}', steps.drawn.outputs.hash) != steps.pictures.outputs.cache-matched-key &&
+          (github.ref == 'refs/heads/main' || steps.pictures.outputs.cache-matched-key == '')
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            .cache/image-variants
+            .cache/cards
+            .cache/sizes
+          key: drawn-${{ steps.drawn.outputs.hash }}
 
       - name: Run unit and contract tests
         run: npm test

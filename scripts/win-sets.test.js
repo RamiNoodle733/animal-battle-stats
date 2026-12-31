@@ -123,12 +123,28 @@ for (const [width, height] of [[320, 568], [390, 844], [1366, 768]]) {
         assert.deepEqual(choices, ['gold']);
         await go('/profile');
         await page.locator('[data-p-name] img[alt="All five bears"]').waitFor();
+        await page.locator('[data-win-card]').last().waitFor();
         assert.equal(await page.locator('[data-win-card]:visible').count(), 13);
         assert.equal(await page.locator('[data-p-cards-n]').textContent(), '7');
         assert.equal(await page.locator('[data-place="gold"]').getAttribute('aria-pressed'), 'true');
         await fits();
     });
 }
+
+test('old rounds count: said once, until the next round starts', { skip: !WIN_KEEP }, async t => {
+    const { page, go } = await visit(t, 320, 568, { guest: true, rows: [guestRound] });
+    await go('/extreme-diff');
+    const goal = page.locator('[data-goal]');
+    await page.waitForFunction(() => /2 animals are already yours/.test(document.querySelector('[data-goal]').innerText));
+    assert.equal(await goal.getAttribute('href'), '/collection');
+    const play = await page.locator('[data-play]').boundingBox();
+    assert.ok(play.y + play.height <= 505, 'the button stays above the bottom bar');
+    await page.locator('[data-play]').click();
+    await page.locator('[data-extreme][data-phase="pick"]').waitFor();
+    await go('/extreme-diff');
+    await page.waitForFunction(() => /Bears 2 of 5/.test(document.querySelector('[data-goal]')?.innerText) || document.querySelector('[data-extreme]')?.dataset.phase === 'pick');
+    assert.ok(!/already yours/.test(await goal.innerText().catch(() => '')));
+});
 
 test('a guest starts with the original first card and gold cannot be bought', { skip: !WIN_KEEP }, async t => {
     const { page, go } = await visit(t, 390, 844, { guest: true });

@@ -11,6 +11,7 @@ import { measure } from './analytics.js';
 
 const [bears, cats] = SETS;
 const cache = 'abs:xd-kept';
+const told = 'abs:kept-told';
 
 export function makeKeeps(root, today, redraw) {
     const $ = selector => root.querySelector(selector);
@@ -22,7 +23,16 @@ export function makeKeeps(root, today, redraw) {
 
     let id, revision = 0, server = {}, local = deviceRecord().kept, mask;
     const current = () => together(server, local);
-    let arena;
+    // Rounds from before this counted too. Whoever has some reads it until the next round starts.
+    function already() {
+        try { if (localStorage.getItem(told)) return 0; } catch { return 0; }
+        const kept = current();
+        const n = Object.keys(kept).filter(slug => has(kept, slug)).length;
+        if (n < 2) return 0;
+        shown = true;
+        return n;
+    }
+    let arena, shown;
     function preload() {
         if (complete(bears, current())) arena ||= import('./gold-arena.js').catch(() => { arena = null; });
     }
@@ -79,14 +89,15 @@ export function makeKeeps(root, today, redraw) {
             list.classList.toggle('cats', set === cats);
             const pictures = JSON.parse(link.dataset.photos);
             list.innerHTML = set.animals.map(slug => `<li><img src="${pictures[slug]}" alt=""></li>`).join('');
-            link.href = '/collection#' + set.id;
         }
+        const old = already();
+        link.href = '/collection' + (old ? '' : '#' + set.id);
         set.animals.forEach((slug, i) => {
             const slot = list.children[i];
             if (has(kept, slug)) slot.className = rimOf(kept[slug][0]);
             else slot.removeAttribute('class');
         });
-        link.lastElementChild.innerHTML = set === cats
+        link.lastElementChild.innerHTML = old ? say('<b>{n} animals are already yours.</b> See them', { n: old }) : set === cats
             ? say('<b>Big cats {n} of 8</b> · all eight put a tiger at your name', { n })
             : n ? say('<b>Bears {n} of 5</b> · all five turn your arena gold', { n })
                 : '<b>' + say(`Win with 15 HP or less and it's yours.`) + '</b>';
@@ -96,6 +107,7 @@ export function makeKeeps(root, today, redraw) {
     intro();
 
     function start(game) {
+        if (shown) try { localStorage.setItem(told, '1'); } catch { /* the line stays */ }
         if (game.arenaReady || !complete(bears, current())) return;
         arena ||= import('./gold-arena.js');
         game.arenaReady = arena.then(module => module?.goldArena($('[data-stage]'))).catch(() => { arena = null; });
@@ -130,5 +142,5 @@ export function makeKeeps(root, today, redraw) {
         local = together(deviceRecord().kept, after);
         preload();
     }
-    return { intro, start, award, before, include, current, refresh };
+    return { intro, start, award, before, include, current, refresh, already };
 }

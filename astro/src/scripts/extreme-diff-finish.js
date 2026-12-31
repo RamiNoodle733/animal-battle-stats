@@ -192,6 +192,9 @@ export function showKeeps($, game, animals, keeps, today) {
         message = say(`{animal}, {hp} HP left. {n} less and it's yours.`, { animal: name(miss.slug), hp: miss.hp, n: miss.hp - 15 });
         measure('near_miss_seen');
     }
+    // The round was over before this visit: first what the old rounds brought.
+    const old = !game.before && keeps.already();
+    if (old) message = '<a href="/collection">' + say('<b>{n} animals are already yours.</b> See them', { n: old }) + '</a>';
     line.innerHTML = message;
     line.hidden = !message;
     game.gold = gold;

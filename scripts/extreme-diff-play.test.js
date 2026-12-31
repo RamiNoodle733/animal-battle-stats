@@ -620,6 +620,7 @@ test('the opening HTML reserves the five slots and the finish fits above the fol
 test('the account sees its own cached bears, then the server and pending device wins together', collecting, async () => {
     const page = await visit({ device: { viewport: { width: 320, height: 568 } },
         script: () => {
+            localStorage.setItem('abs:kept-told', '1');
             localStorage.setItem('abs:xd-kept', JSON.stringify({ id: 'p1', kept: { 'black-bear': [1, 0] } }));
             localStorage.setItem('abs-rounds', JSON.stringify([{ d: 0, r: 1, p: ['sun-bear'], h: [11], g: 'exxxxxx', s: 89, o: [] }]));
         },

@@ -20,6 +20,11 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     puzzle_start 23, puzzle_finish 19        Extreme Diff, today's seven fights
     xd_send                                  Each tap on Send for a highlighted animal in Extreme Diff
     xd_panic                                 Each tap on Panic! with no animal typed; a random one goes in
+    held_seen, held_free_seen                Saw a named or unclaimed monthly animal plate
+    held_tap                                 Followed a plate to a player or to Extreme Diff
+    held_took, held_guest                    Saw a confirmed takeover or a guest's account offer
+    held_bell, held_list                     Opened a loss notice or saw the monthly table
+                                             (each of these seven steps counts once per page, with no names or picks)
     bears_seen                               First view of the five bears above Play
     animal_kept                              First new animal won by hand
     bear_first, bear_second, bear_all         First, second and fifth bear won

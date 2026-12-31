@@ -8,6 +8,7 @@ import { cardFiles } from '../lib/card.js';
 import VipCard from '../components/VipCard.astro';
 import WinSets from '../components/WinSets.astro';
 import { WIN_KEEP } from '../lib/win-keep.mjs';
+import { HELD } from '../lib/held.mjs';
 import PlatformIcon from '../components/PlatformIcon.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -85,6 +86,7 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                     <ol class="pf-mains" data-p-mains-list></ol>
                 </section>
 
+                {HELD && <a class="pf-held" data-p-held href="/community#held" hidden></a>}
                 {WIN_KEEP && <WinSets />}
                 <section data-p-cards hidden>
                     <h2>Cards <small><span data-p-cards-n>0</span> of {rosterSize}</small></h2>

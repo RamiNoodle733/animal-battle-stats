@@ -15,7 +15,8 @@ import { dayNumber, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { FIRST, began, weekOf, weekEnd } from '../lib/week.mjs';
 import { answerEarly } from './early-tap.js';
 import { highest } from './ground.js';
-import { rankedName } from './player-link.js';
+import { rankedName, playerName } from './player-link.js';
+import { HELD } from '../lib/held.mjs';
 import { ordinal, passLine } from '../lib/week-standing.mjs';
 
 const hub = document.querySelector('[data-hub]');
@@ -67,16 +68,66 @@ function showHub(name, mid = began(Date.now()) ? 'week' : 'all') {
 }
 const smallScreen = matchMedia('(max-width: 1100px)');
 let board;
+const rankingTabs = ['trending', 'leaders', 'week', 'all', ...(HELD ? ['held'] : [])];
+let heldRequest;
 const visited = new Set();
 function showMid(name) {
+    heldRequest?.abort();
     hub.querySelectorAll('[data-mid-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.midTab === name)));
     const players = name === 'all' || name === 'week';
     hub.querySelectorAll('[data-mid]').forEach((pane) => { pane.hidden = pane.dataset.mid !== (players ? 'players' : name); });
     if (players && !board) showLeague();
     if (players && board?.name !== name) openBoard(name);
+    if (HELD && name === 'held') {
+        heldRequest = new AbortController();
+        showHeld(hub.querySelector('[data-mid="held"]'), heldRequest.signal).catch(() => {});
+    }
     if (!visited.has(name) && name === 'trending') loadFavorites();
     if (!visited.has(name) && name === 'leaders') loadLeaders();
     visited.add(name);
+}
+
+async function showHeld(box, signal) {
+    box.textContent = 'Loading…';
+    try {
+        const { held, countHeld, monthName, pictures } = await import('./held.js');
+        if (signal.aborted || !box.isConnected) return;
+        const [table, list] = await Promise.all([held({}, signal), loadAnimalIndex()]);
+        if (signal.aborted || !box.isConnected) return;
+        const animals = new Map(list.map(a => [a.s, a]));
+        const title = document.createElement('p');
+        title.className = 'sub-h';
+        title.textContent = 'Held in ' + monthName(table.month);
+        const note = document.createElement('p');
+        const rows = document.createElement('ol');
+        rows.className = 'players';
+        rows.setAttribute('aria-label', title.textContent);
+        if (table.own) table.rows.push(table.own);
+        for (const row of table.rows) {
+            const item = document.createElement('li');
+            item.value = row.rank;
+            const link = document.createElement('a');
+            link.className = 'held-row' + (row.you ? ' is-me' : '');
+            if (/^\/profile\/[^/?#]+$/.test(row.profileUrl)) link.href = row.profileUrl;
+            const number = document.createElement('strong');
+            number.textContent = fmt(row.count);
+            number.setAttribute('aria-label', row.count + (row.count === 1 ? ' animal' : ' animals'));
+            link.append(String(row.rank), playerName(row.username + (row.you ? ' (you)' : ''), row), number, pictures(row, animals));
+            item.append(link);
+            rows.append(item);
+        }
+        const free = Number(box.dataset.total) - table.count;
+        note.textContent = table.count ? fmt(free) + (free === 1 ? ' animal is still free.' : ' animals are still free.')
+            : 'Nobody holds an animal yet this month.';
+        const play = document.createElement('a');
+        play.href = '/extreme-diff';
+        play.className = 'btn btn-gold';
+        play.textContent = 'Play Extreme Diff';
+        box.replaceChildren(title, rows, note, play);
+        countHeld('held_list');
+    } catch {
+        if (!signal.aborted && box.isConnected) box.textContent = 'Could not load the animals. Try again.';
+    }
 }
 function showSide(name) {
     hub.querySelectorAll('[data-side-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.sideTab === name)));
@@ -91,7 +142,7 @@ function loadColumns() {
 }
 function selectSection(name) {
     if (matchMedia('(max-width:760px)').matches) window.scrollTo({ top: 0, behavior: 'instant' });
-    if (['trending', 'leaders', 'week', 'all'].includes(name)) showHub('players', name);
+    if (rankingTabs.includes(name)) showHub('players', name);
     else showHub(name);
     const section = name === 'week' && began(Date.now()) ? 'players' : name;
     if (name !== 'stats') history.replaceState(history.state, '', location.pathname + location.search + (section === 'talk' ? '' : '#' + section));
@@ -568,7 +619,7 @@ function openLocation() {
         const mounted = stats;
         showHub('stats');
         mounted?.navigate();
-    } else if (['trending', 'leaders', 'week', 'all'].includes(name)) {
+    } else if (rankingTabs.includes(name)) {
         showHub('players', name);
     } else if (['talk', 'players', 'comments', 'roblox'].includes(name)) showHub(name);
     else showHub(legacy === 'feed' ? 'comments' : 'talk');

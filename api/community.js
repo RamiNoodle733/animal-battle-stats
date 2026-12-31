@@ -770,6 +770,12 @@ module.exports = async function handler(req, res) {
         await connectToDatabase();
 
         switch (action) {
+            case 'held': {
+                res.setHeader('Cache-Control', 'private, no-store');
+                if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                const data = await require('../lib/held').view(getAuthUser(req)?.id, req.query);
+                return data ? res.status(200).json({ success: true, data }) : res.status(404).json({ success: false });
+            }
             case 'ton': {
                 res.setHeader('Cache-Control', 'private, no-store');
                 if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });

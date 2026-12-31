@@ -11,7 +11,7 @@ const mongoose = require('mongoose');
 const User = require('../lib/models/User');
 const { signToken } = require('../lib/auth');
 
-const MODELS = ['User', 'WeekWinner', 'SundayMail', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'TonRun', 'LeagueMember', 'OwnRound', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity', 'Notice'];
+const MODELS = ['User', 'WeekWinner', 'SundayMail', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'HeldMonth', 'GameRound', 'TonRun', 'LeagueMember', 'OwnRound', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity', 'Notice'];
 
 function response() {
     return {
@@ -75,6 +75,11 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.equal(String(rounds[1][2].user), String(userId));
         assert.deepEqual(deleted('GameRound'), [{ u: userId }]);
         assert.deepEqual(deleted('ExtremeRound'), [{ u: userId }]);
+        const [, , months, pipeline, options] = calls.find(([name]) => name === 'HeldMonth');
+        assert.equal(months.$or[1].$expr.$in[0], String(userId));
+        assert.equal(pipeline[0].$set.holders.$arrayToObject.$filter.cond.$ne[1], String(userId));
+        assert.deepEqual(pipeline[0].$set.version.$add, ['$version', 1]);
+        assert.ok(options.updatePipeline);
         assert.deepEqual(deleted('TonRun'), [{ u: userId }]);
         assert.equal(String(deleted('SaveBackup')[0]._id), String(userId), 'the copy of their save');
         const [, , { players }, left] = calls.find(([name]) => name === 'PlayerNumbers');
@@ -86,7 +91,7 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.deepEqual(deleted('Notice')[0], { to: userId });
         assert.deepEqual(deleted('Notice')[1].post.$in, [ownComment, replyToIt, ownMessage]);
         assert.deepEqual(all.find(([name]) => name === 'Notice').slice(2), [{ from: userId }, { $unset: { from: 1 } }]);
-        const updates = all.filter(([, , query]) => query.$or);
+        const updates = all.filter(([, , query]) => query.$or?.some(clause => clause.upvotes || clause.downvotes));
         assert.deepEqual(updates.map(([name]) => name).sort(), ['ChatMessage', 'Comment'], 'their votes on other posts are taken back');
         assert.ok(updates.every(([, , , , options]) => options.updatePipeline), 'pipeline updates are allowed explicitly');
         const last = calls.at(-1);
@@ -181,7 +186,10 @@ test("the owner's account can't be deleted this way", () => withApi(async (handl
     assert.deepEqual(deletedIds, []);
 }));
 
-test('the profile says whether the account has a password, never the hash', () => withApi(async (handler) => {
+test('the profile says whether the account has a password, never the hash', t => withApi(async (handler) => {
+    // A profile also reads the binder and the list of early players.
+    t.mock.method(require('../lib/models/ExtremeRound'), 'find', () => ({ sort: () => ({ lean: async () => [] }) }));
+    t.mock.method(require('../lib/models/PlayerNumbers'), 'findById', () => ({ lean: async () => ({ players: [] }) }));
     for (const [player, expected] of [
         [new User({ username: 'zebra_fan', email: 'z@example.com', password: '$2a$10$abcdefghijklmnopqrstuv' }), true],
         [new User({ username: 'TigerKid_22', email: 'roblox-1@no-email.invalid', authProviders: [{ provider: 'roblox', providerUserId: '1' }] }), false]

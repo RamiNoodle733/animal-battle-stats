@@ -26,12 +26,14 @@ import { speedKmh } from '../../lib/measurements.mjs';
 import { vitals } from '../../lib/body.js';
 import { animalSizePicture } from '../../lib/sizes.js';
 import { mirrorArt } from '../../../../lib/challenge.mjs';
+import { holdable } from '../../lib/barely.js';
 
 export function getStaticPaths() {
     return animals.map((animal) => ({ params: { slug: animal.slug }, props: { animal } }));
 }
 
 const { animal } = Astro.props;
+const hasPlate = holdable().has(animal.slug);
 const profile = animal.profile;
 const researched = animal.researched;
 const tier = tierInfo(animal.tier);
@@ -206,7 +208,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
 
 <Base title={title} description={description} path={path} image={cardFile.preview} imageAlt={cardAlt(animal)} jsonLd={jsonLd} active="animals" biome={animal.biome} seed={seed}>
     <div class="profile screen-grid">
-        <section class={`stage cb tier-${tierCls} bio-${animal.biome}`} aria-labelledby="animal-name">
+        <section class={`stage cb tier-${tierCls} bio-${animal.biome}`} data-has-plate={hasPlate || undefined} aria-labelledby="animal-name">
             <div class="cb-top">
                 <nav class="crumbs" aria-label="Breadcrumb"><a href="/stats">Animals</a><span>/</span><a href={`/stats?group=${animal.group}`}>{group?.label}</a></nav>
                 <span class="cb-code" aria-hidden="true">{barcode.map((width) => <i style={`--w:${width}`}></i>)}</span>
@@ -228,6 +230,12 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                 <div class="cb-plate">
                     <h1 id="animal-name" class="cb-name">{animal.name}</h1>
                     <p class="sci"><em>{animal.scientific_name}</em><span>{animal.tier} tier · {tier.name}</span><span>{ordinal(inGroup.rank)} of {inGroup.total} {group?.label.toLowerCase()}</span></p>
+                    {hasPlate && (
+                        <div class="held-plate" data-held-plate={animal.slug} data-nosnippet role="group" aria-label="Extreme Diff" aria-live="polite">
+                            <b hidden></b>
+                            <a data-held-play href="/extreme-diff">Win with it at 15 HP or less and it can carry your name.</a>
+                        </div>
+                    )}
                 </div>
             </div>
             <QuickFacts animal={animal} phone />
@@ -451,6 +459,14 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     import { toast, showReward } from '../../scripts/site.js';
     import { mountComments } from '../../scripts/comments.js';
     import { loadVotes, castVote, fanRanking, rememberVote, flushPendingVotes } from '../../scripts/votes.js';
+    import { HELD } from '../../lib/held.mjs';
+
+    const heldPlate = HELD && document.querySelector('[data-held-plate]');
+    if (heldPlate) {
+        const show = () => import('../../scripts/held.js').then(({ plate }) => plate(heldPlate)).catch(() => {});
+        if (document.readyState === 'complete') show();
+        else window.addEventListener('load', show, { once: true });
+    }
 
     // The fan vote: is this animal underrated or overrated at its rank? One vote a day per animal
     // for signed-in players (it earns BattlePoints); a guest's vote is kept and cast after they log in.
@@ -712,6 +728,23 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .cb-name { font-family: var(--font-display); font-size: clamp(2rem, 3.6vw, 3.2rem); font-weight: 900; line-height: 0.92; letter-spacing: 0.02em; text-transform: uppercase; }
     .sci { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 5px 0 0; font-size: 0.84rem; color: var(--muted); }
     .sci em { color: var(--text-2); }
+    .held-plate {
+        position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center;
+        height: max(102px, 6.5rem); max-width: 360px; margin: 10px auto 0; padding: 0 10px;
+        background: linear-gradient(#2c220f, #17130c); border: 1px solid #af8000; border-radius: 10px;
+        font: 800 .9rem/1.18 var(--font-body); color: white; text-align: center;
+    }
+    .held-plate b:not([hidden]) {
+        display: flex; align-items: center; justify-content: center; gap: .22em; white-space: nowrap;
+        color: var(--gold); font: 900 1.35rem/1 var(--font-display); text-transform: uppercase;
+    }
+    .held-plate b :global(a) {
+        position: relative; z-index: 1; line-height: 44px; min-width: 44px; overflow: hidden; text-overflow: ellipsis; color: white;
+    }
+    .held-plate b :global(.prize-name) { color: var(--gold); }
+    [data-held-play] { display: grid; align-items: center; min-height: 44px; text-wrap: balance; color: inherit; }
+    [data-held-play]::after { content: ""; position: absolute; inset: 0; }
+    .held-plate :global(a:focus-visible) { outline: 2px solid var(--gold); outline-offset: 1px; }
 
     .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .chip.status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -859,6 +892,12 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     }
     @media (max-width: 900px) and (max-height: 700px) {
         .stage { grid-template-rows: auto clamp(120px, 22vh, 220px) auto auto auto auto; }
+    }
+    @media (min-width: 761px) and (max-width: 900px) {
+        .stage[data-has-plate] { grid-template-rows: auto minmax(345px, auto) auto auto auto auto; }
+    }
+    @media (min-width: 901px) {
+        .stage[data-has-plate] { grid-template-rows: auto minmax(350px, 1fr) auto auto auto auto; }
     }
     /* Phones: the page scrolls (abs.css), so the card is big again and nothing is squeezed. */
     @media (max-width: 760px) {

@@ -6,13 +6,22 @@ import names from '../../../data/known-animals.json';
 import { GET as roster } from '../pages/data/animals-lite.json.js';
 import { getAnimal } from './catalog.js';
 import { arenaOf, askAbout, bandFor, three } from './barely.mjs';
-import { canFight, dayNumber, dayStart, secretOn } from './extreme-diff.mjs';
+import { canFight, dayNumber, dayStart, fight, NEVER_OURS, secretOn } from './extreme-diff.mjs';
+import { HELD } from './held.mjs';
 import { toModel } from '../scripts/fighter.js';
 
 const model = engine || globalThis.ABSBattleEngine;
 const known = new Set(names);
 const lite = await roster().json();
 const models = Object.fromEntries(['land', 'water'].map((arena) => [arena, new Map(lite.filter((animal) => canFight(animal, arena)).map((animal) => [animal.s, toModel(animal)]))]));
+
+// Same roster and arenas as the seven fights. Stop at the first possible win.
+let possible;
+export function holdable() {
+    return possible ||= new Set(HELD ? lite.map(a => a.s).filter(slug => !NEVER_OURS.includes(slug) &&
+        Object.entries(models).some(([arena, roster]) => roster.has(slug) && pools[arena].some(foe =>
+            foe !== slug && roster.has(foe) && fight(model, roster.get(slug), roster.get(foe), arena).grade === 'extreme'))) : []);
+}
 
 // The answers of a day nobody has played yet stay secret: on the day an animal is an opponent, and on the day before,
 // its card shows the day's game instead. The site is built often, so the next hundred days travel with the pages.

@@ -1,4 +1,11 @@
 {"lines":{
+"first to get it today":"сегодня ты первый",
+"only {n}% got this one":"удалось лишь {n}%",
+"{n}% got it":"удалось {n}%",
+"{n}% of players got an extreme diff here":"Здесь {n}% игроков получили Extreme Diff",
+"Only you sent the {animal} today.":"Сегодня только у тебя такой выбор: {animal}.",
+"Only one other person sent the {animal} today.":"Сегодня ещё у одного игрока такой выбор: {animal}.",
+"Only {n} other people sent the {animal} today.":"Сегодня ещё только у {n} игроков такой выбор: {animal}.",
 "1 point":"1 очко",
 "{hp} HP left · 100 − {hp} = 1 pt":"Осталось {hp} HP · 100 − {hp} = 1 очко",
 "Fight {n}: {label}, 1 point":"Бой {n}: {label}, 1 очко",

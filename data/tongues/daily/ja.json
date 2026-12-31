@@ -1,4 +1,11 @@
 {"lines":{
+"first to get it today":"今日はあなたが初達成",
+"only {n}% got this one":"達成したのはわずか{n}%",
+"{n}% got it":"{n}%が達成",
+"{n}% of players got an extreme diff here":"ここでエクストリームディフを達成したプレイヤーは{n}%です",
+"Only you sent the {animal} today.":"今日{animal}を選んだのはあなただけ。",
+"Only one other person sent the {animal} today.":"今日{animal}を選んだのは他に1人だけ。",
+"Only {n} other people sent the {animal} today.":"今日{animal}を選んだのは他に{n}人だけ。",
 "1 point":"1点",
 "{hp} HP left · 100 − {hp} = 1 pt":"残り{hp} HP · 100 − {hp} = 1点",
 "Fight {n}: {label}, 1 point":"バトル{n}：{label}、1点",

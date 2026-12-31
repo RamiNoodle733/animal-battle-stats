@@ -24,7 +24,6 @@
 .wb-list .p-tag small { display: none; }
 .wb-list li > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .98rem; }
 .wb-list b a { color: inherit; }
-.wb-list .is-guest b { font-weight: 500; color: var(--text-2); }
 .wb-list strong { font: 900 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 @media (min-width: 761px) {
     .xd-over .xd-result { grid-row: 1 / span 2; align-self: start; }

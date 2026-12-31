@@ -10,6 +10,8 @@ process.env.JWT_SECRET ||= 'test-secret-that-is-long-enough-for-hmac-verificatio
 process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/world-test';
 
 const ExtremeFinish = require('../lib/models/ExtremeFinish');
+const Crowd = require('../lib/models/ExtremeCrowd');
+const Bucket = require('../lib/models/RateLimitBucket');
 const PlayerNumbers = require('../lib/models/PlayerNumbers');
 const User = require('../lib/models/User');
 const world = require('../lib/world');
@@ -21,7 +23,8 @@ const TOKEN = 'a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8';
 
 // The one question lib/world.js asks about a day, answered from a list.
 async function withFinishers(rows, users, work) {
-    const before = [ExtremeFinish.aggregate, User.find, PlayerNumbers.findById];
+    const before = [ExtremeFinish.aggregate, User.find, PlayerNumbers.findById, Crowd.findById];
+    Crowd.findById = () => ({ lean: async () => null });
     PlayerNumbers.findById = () => ({ lean: async () => ({ players: [null, ...users.map(({ _id }) => _id)] }) });
     ExtremeFinish.aggregate = async ([{ $match: { day } }, { $facet: { listed: [who, { $group: group }], top: [same] } }]) => {
         assert.deepEqual([who, same], Array(2).fill({ $match: { userId: { $ne: null } } }), 'only accounts are on the list');
@@ -31,8 +34,120 @@ async function withFinishers(rows, users, work) {
         return [{ all: finished ? [{ finished }] : [], listed: all.length ? [{ players: all.length, best: all[0].score, above: all.filter(({ score }) => score > mine).length, below: all.filter(({ score }) => score < mine).length }] : [], top: all.slice(0, 10) }];
     };
     User.find = () => ({ select: () => ({ lean: async () => users }) });
-    try { return await work(); } finally { [ExtremeFinish.aggregate, User.find, PlayerNumbers.findById] = before; }
+    try { return await work(); } finally { [ExtremeFinish.aggregate, User.find, PlayerNumbers.findById, Crowd.findById] = before; }
 }
+
+// Run the real replay and Mongoose update casting. Only the collections are in memory.
+test('one anonymous daily count per finisher, shared only after ten', {
+    skip: !require('node:fs').existsSync(require('node:path').join(__dirname, '../dist/data/animals-lite.json'))
+}, async t => {
+    const day = 2, now = dayStart(day) + 3600000;
+    const picks = ['jackal', 'proboscis-monkey', 'nautilus', 'belgian-malinois', 'bighorn-sheep', 'hammerhead-shark', null];
+    const game = await world.fought(day, picks, now);
+    const users = Array.from({ length: 6 }, (_, i) => ({ _id: String(i + 1).padStart(24, '0'), username: 'player' + i }));
+    const rows = [];
+    const submit = (i, extra = {}) => world.finish({ day, picks, token: TOKEN + i, address: 'local', ...extra }, now);
+    const account = (i, device, extra) => submit(device, { userId: users[i]._id, ...extra });
+    const find = id => rows.find(row => row._id === id);
+    const write = ({ _id }, update) => {
+        const old = find(_id);
+        const row = old || { _id, ...update.$setOnInsert };
+        if (!old) rows.push(row);
+        Object.assign(row, update.$set);
+        for (const key of Object.keys(update.$unset || {})) delete row[key];
+        return { upsertedCount: Number(!old) };
+    };
+    t.mock.method(ExtremeFinish.collection, 'findOne', async ({ _id }) => find(_id) || null);
+    t.mock.method(ExtremeFinish.collection, 'updateOne', async (...args) => write(...args));
+    t.mock.method(ExtremeFinish.collection, 'deleteOne', async ({ _id }) => {
+        const row = find(_id);
+        if (row) rows.splice(rows.indexOf(row), 1);
+        return { deletedCount: Number(Boolean(row)) };
+    });
+    t.mock.method(ExtremeFinish.collection, 'findOneAndUpdate', async (filter, update) => {
+        const old = find(filter._id);
+        const before = old && { ...old };
+        write(filter, update);
+        return before || null;
+    });
+    t.mock.method(Bucket, 'findOneAndUpdate', () => ({ lean: async () => ({ count: 1 }) }));
+    t.mock.method(User, 'findById', id => ({ select: () => ({ lean: async () => users.find(u => u._id === id) }) }));
+    const totals = { _id: day, n: 0, x: {}, p: {} };
+    let fail = false;
+    const writes = t.mock.method(Crowd.collection, 'updateOne', async ({ _id }, update) => {
+        if (fail) throw Error('unavailable');
+        for (const [path, amount] of Object.entries(update.$inc)) {
+            const keys = path.split('.');
+            const key = keys.pop();
+            const dest = keys.reduce((object, name) => object[name] ||= {}, totals);
+            dest[key] = (dest[key] || 0) + amount;
+        }
+        for (const key of Object.keys(update.$setOnInsert || {})) totals.p[key.split('.')[1]] ||= {};
+        return { upsertedCount: Number(totals.n === 1) };
+    });
+    await withFinishers(rows, users, async () => {
+        const reads = [];
+        Crowd.findById = (id, fields) => ({ lean: async () => { reads.push(fields); return totals; } });
+        for (let i = 0; i < 9; i++) assert.ok(!('crowd' in await submit(i)));
+        assert.equal(totals.n, 9);
+        assert.ok(!('rare' in await world.today(now)));
+        assert.deepEqual(reads.at(-1), { n: 1, x: 1 });
+        const [a, b] = await Promise.all([submit(9), submit(9)]);
+        const expected = { rare: [100, 100, 100, 100, 100, 100, 0], same: [9, 9, 9, 9, 9, 9, null] };
+        assert.deepEqual((a.crowd || b.crowd), expected);
+        assert.deepEqual((await submit(9)).crowd, expected);
+        assert.equal(writes.mock.callCount(), 10);
+        assert.deepEqual(writes.mock.calls[0].arguments[0], { _id: day });
+        assert.equal(writes.mock.calls[0].arguments[2].upsert, true);
+        assert.deepEqual(totals.p[6], {});
+        assert.equal(totals.p[0].jackal, 10);
+        assert.equal(totals.n, 10);
+        const before = reads.length;
+        assert.ok(!('rare' in await world.today(now + 1000)));
+        const start = await world.today(now + 6000);
+        assert.equal(reads.length, before + 1);
+        assert.deepEqual(start.rare, expected.rare);
+        assert.doesNotMatch(JSON.stringify(start), /jackal|nautilus|crowd|"p":|same/);
+        assert.ok(!('crowd' in await submit(9, { picks: ['impossible'] })));
+        assert.deepEqual((await account(0, 9)).crowd, expected);
+        await account(0, 10);
+        await submit(9); // stale guest request after sign-in
+        assert.equal(totals.n, 10);
+        await Promise.all([account(1, 11), account(1, 12)]);
+        await Promise.all([account(2, 13), submit(13)]);
+        assert.equal(totals.n, 12);
+        users[3].role = 'moderator';
+        const staff = await account(3, 14);
+        assert.equal(staff.mine.staff, true);
+        assert.deepEqual(staff.crowd.same, [12, 12, 12, 12, 12, 12, null], 'staff see the numbers and stand in none of them');
+        assert.equal(totals.n, 12);
+        assert.equal(find(world.guestRow(day, TOKEN + 14)), undefined);
+        const different = ['golden-eagle', ...picks.slice(1)];
+        const mixed = await submit(18, { picks: different });
+        assert.equal(mixed.crowd.same[0], 0);
+        assert.equal(mixed.crowd.rare[0], 92);
+        assert.equal((await submit(19, { picks: different })).crowd.same[0], 1);
+        users[4].economy = { extreme: { days: [[day, game.score]] } };
+        const mismatch = await account(4, 15, { picks: [null, ...picks.slice(1)] });
+        assert.equal(mismatch.mine.score, game.score);
+        assert.ok(!('crowd' in mismatch));
+        assert.equal(totals.n, 14);
+        users[5].economy = users[4].economy;
+        const short = (await account(5, 16)).crowd;
+        assert.deepEqual(short.same, Array(7).fill(null), 'one finisher was never counted, so nobody hears that nobody else sent it');
+        assert.equal(short.rare[0], 87);
+        assert.ok(!('crowd' in await account(5, 16, { picks: [] })));
+        fail = true;
+        const missed = await submit(17);
+        assert.equal(missed.mine.score, game.score);
+        assert.ok(!('crowd' in missed));
+        assert.equal(totals.n, 15);
+        assert.ok(!('rare' in await world.today(now + 11500)), 'two of 17 are missing: too many for a share');
+        totals.n = 300;
+        totals.x = [0, 1, 299, 300, 121, 124, 128];
+        assert.deepEqual((await world.today(now + 18000)).rare, [0, 1, 99, 100, 40, 41, 43]);
+    });
+});
 
 test('same world URL, different player days, including an overnight finish', async () => {
     const { withClock } = require('../server/player-clock');

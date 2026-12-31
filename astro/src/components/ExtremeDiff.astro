@@ -577,7 +577,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-line > b { white-space: nowrap; }
     .xd-line small { font-weight: 800; font-size: .5em; letter-spacing: .02em; }
     @media (max-width: 345px) { .xd-line small { display: none; } }
-    .xd-line em { color: var(--extreme); }
+    .xd-line em, [data-fight-math] b, [data-unique-pick], .xd-pair .xd-gold { color: var(--extreme); }
     .xd-line .xd-feat { display:block; margin-top:5px; font:600 .88rem/1.28 var(--font-body); text-wrap:balance; color:var(--text); }
     .xd-feat b { font:900 1.02rem/1.2 var(--font-display); color:var(--gold-2); text-transform:uppercase; }
     @media (prefers-reduced-motion:no-preference) {
@@ -731,6 +731,21 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     @media (min-width: 761px) { .xd-recap { align-self: start; } }
     @media (max-width: 760px) and (max-height: 660px) { .extra .xd-mark { display: none; } }
     .xd-recap > p { font-size: .92rem; text-align: center; color: var(--text-2); }
+    /* The way on stays in reach, at the same place after every fight: on a short phone above the comments, on a turned one beside the result. */
+    @media (max-width: 760px) and (max-height: 600px) {
+        #xd-line { order: -2; }
+        [data-next] { order: -1; }
+    }
+    @media (orientation: landscape) and (max-height: 540px) {
+        .xd[data-phase="verdict"] .xd-game { height: auto; min-height: 0; grid-template-rows: auto calc(100vh - 256px) auto; }
+        .xd .xd-verdict { display: grid; grid-template-columns: 1fr 34%; gap: 10px; }
+        #xd-line { grid-column: 1; }
+        [data-next] { grid-area: 1 / 2; align-self: start; }
+    }
+    /* The last two columns share their existing space, even before the count arrives. */
+    .xd-pair { grid-column: 3 / 5; display: grid; grid-template-columns: 46px 44px; column-gap: 9px; align-items: center; height: 42px; }
+    .xd-counted { grid-template-rows: 28px 14px; }
+    .xd-rows .xd-counted img { height: 28px; }
     .xd-rows { width: 100%; display: grid; gap: 5px; }
     .xd-rows > li > a, .xd-sheet .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px 44px; align-items: center; gap: 9px; min-height: 52px; padding: 4px 12px 4px 8px; color: #fff; text-align: left; text-decoration: none; background: rgba(12, 9, 7, .84); border-radius: 8px; }
     .xd-rows > li > a { box-shadow: inset 5px 0 0 var(--g); padding-left: 13px; }
@@ -743,6 +758,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-rows small { display: block; font-size: .78rem; font-weight: 600; color: var(--g, var(--extreme)); }
     .xd-rows small i { display: block; font-weight: 500; color: var(--text-2); }
     .xd-rows strong { font: 900 1.6rem/1 var(--font-display); text-align: right; color: var(--g); }
+    .xd-pair small { grid-column: 1 / -1; font: 600 13px/14px var(--font-body); text-align: right; white-space: nowrap; color: var(--text-2); }
     .xd-sheet { width: min(100% - 24px, 520px); max-height: calc(100dvh - 32px); padding: 18px 14px; color: #fff; text-align: center; background: #1b1512; border: 0; border-radius: 14px; box-shadow: 0 24px 80px #000; }
     .xd-sheet::backdrop { background: rgba(6, 4, 3, .78); }
     .xd-sheet h2 { font: 900 2rem/1 var(--font-display); text-transform: uppercase; }

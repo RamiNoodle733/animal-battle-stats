@@ -9,7 +9,7 @@ export { makeNext } from './next-opponent.js';
 export { drawThree } from './daily-three.js';
 export { roundEnd } from './load-effects.js';
 
-import { MAX_SCORE, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
+import { MAX_SCORE, NEVER_OURS, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
 import { keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { EXTRA } from '../../../lib/extreme-pay.mjs';
 import { escapeHtml as esc } from './site.js';
@@ -119,6 +119,7 @@ export function showRank($, results) {
 }
 
 export function showRecap($, game, score, animals, thumb, labelOf) {
+    $('[data-unique-pick]')?.remove();
     $('[data-sum]').textContent = game.results.map(result => result.points).join(' + ') + ' = ' + score;
     const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
     $('[data-rows]').innerHTML = game.rounds.map((round, index) => {
@@ -127,8 +128,37 @@ export function showRecap($, game, score, animals, thumb, labelOf) {
         const them = animals.get(round.slug);
         const link = mine ? `/compare?${new URLSearchParams({ a: mine.s, b: them.s, arena: round.arena })}` : `/stats/${them.s}`;
         const how = result.end === 'win' ? say('{label}, {n} HP left', { label: labelOf(result.grade), n: result.hp }) : labelOf(result.grade);
-        return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></a></li>`;
+        return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span><div class="xd-pair">${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></div></a></li>`;
     }).join('');
+}
+
+export function showCrowd($, game, animals, { rare, same }) {
+    let pick;
+    const rows = $('[data-rows]');
+    game.results.forEach(({ grade, end, hp }, i) => {
+        const n = rare[i];
+        const pair = rows.children[i].querySelector('.xd-pair');
+        const line = document.createElement('small');
+        line.setAttribute('aria-hidden', 'true');
+        line.textContent = say('{n}% got it', { n });
+        if (grade === 'extreme' && n <= 25) line.className = 'xd-gold';
+        const read = document.createElement('i');
+        read.className = 'visually-hidden';
+        read.textContent = say('{n}% of players got an extreme diff here', { n });
+        pair.classList.add('xd-counted');
+        pair.append(line, read);
+        const slug = game.picks[i], others = same[i];
+        if (end !== 'win' || !slug || NEVER_OURS.includes(slug) || ![0, 1, 2].includes(others)) return;
+        if (!pick || others < pick.others || (others === pick.others && hp < pick.hp)) pick = { slug, others, hp };
+    });
+    if (!pick) return;
+    const animal = animals.get(pick.slug).n;
+    const line = document.createElement('strong');
+    line.dataset.uniquePick = '';
+    line.textContent = pick.others === 0 ? say('Only you sent the {animal} today.', { animal })
+        : pick.others === 1 ? say('Only one other person sent the {animal} today.', { animal })
+        : say('Only {n} other people sent the {animal} today.', { n: pick.others, animal });
+    rows.previousElementSibling.before(line); // under the pinned comment, over "Tap one to compare the two animals."
 }
 
 export function extraLine(score, account) {

@@ -1,4 +1,11 @@
 {"lines":{
+"first to get it today":"oggi sei il primo",
+"only {n}% got this one":"solo il {n}% ci è riuscito",
+"{n}% got it":"{n}% ci è riuscito",
+"{n}% of players got an extreme diff here":"Il {n}% dei giocatori ha ottenuto un Extreme Diff qui",
+"Only you sent the {animal} today.":"Oggi solo tu hai scelto {animal}.",
+"Only one other person sent the {animal} today.":"Oggi solo un’altra persona ha scelto {animal}.",
+"Only {n} other people sent the {animal} today.":"Oggi solo altre {n} persone hanno scelto {animal}.",
 "1 point":"1 punto",
 "{hp} HP left · 100 − {hp} = 1 pt":"{hp} HP rimasti · 100 − {hp} = 1 pt",
 "Fight {n}: {label}, 1 point":"Scontro {n}: {label}, 1 punto",

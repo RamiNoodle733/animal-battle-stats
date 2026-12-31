@@ -18,6 +18,7 @@ process.chdir(require('node:path').join(__dirname, '..'));
 const mongoose = require('mongoose');
 const world = require('../lib/world');
 const Finish = require('../lib/models/ExtremeFinish');
+const Crowd = require('../lib/models/ExtremeCrowd');
 const User = require('../lib/models/User');
 const Bucket = require('../lib/models/RateLimitBucket');
 const PlayerNumbers = require('../lib/models/PlayerNumbers');
@@ -36,7 +37,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     await mongoose.connect(process.env.MONGODB_URI);
     assert.match(mongoose.connection.name, /-test$/);
     await mongoose.connection.dropDatabase();
-    await Promise.all([Finish.init(), User.init(), Bucket.init()]);
+    await Promise.all([Finish.init(), Crowd.init(), User.init(), Bucket.init()]);
     const now = Date.now();
     const day = dayNumber(now);
     const fighters = await loadFighters();
@@ -47,7 +48,8 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     const plain = async (score, on = day) => { const all = await Finish.find({ day: on }).lean(); const listed = all.filter((r) => r.userId); return { finished: all.length, players: listed.length, place: listed.filter((r) => r.score > score).length + 1, below: listed.filter((r) => r.score < score).length }; };
     const matches = async (data, on = day) => { const p = await plain(data.mine.score, on); assert.deepEqual({ finished: data.finished, players: data.players, place: data.mine.place, below: data.mine.below }, p); };
     const newUser = (name, more = {}) => User.create({ username: name, displayName: name, email: `${name}@example.test`, password: 'x'.repeat(60), ...more });
-    const fresh = () => Promise.all([Finish.deleteMany({}), Bucket.deleteMany({})]);
+    const fresh = () => Promise.all([Finish.deleteMany({}), Bucket.deleteMany({}), Crowd.deleteMany({})]);
+    const total = () => Crowd.findById(day).lean();
 
     // 0, 1 and 2 people
     let d = await world.standing(day);
@@ -87,6 +89,48 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     for (const bad of [day + 1, day - 1, day - 2, -1, 1.5, '1', null, undefined, { $gt: 0 }]) assert.equal(await world.finish({ day: bad, picks: some(5), token: token(), address: '10.0.0.2' }, dayStart(day) + 3 * 3600000), null, String(bad));
     ok('only today can be finished');
 
+    await fresh();
+    const close = rules.answers(require('../js/battle-engine.js'), fighters, rounds).map(({ slug }, i) => i === 6 ? null : slug);
+    const played = await world.fought(day, close, now);
+    const rare = played.grades.map(grade => grade === 'extreme' ? 100 : 0);
+    const submit = (key = token(), more = {}) => world.finish({ day, picks: close, token: key, address: '10.0.0.3', ...more }, now);
+    const start = dayStart(day);
+    for (let i = 0; i < 9; i++) assert.ok(!('crowd' in await submit()));
+    assert.ok(!('rare' in await world.today(start)));
+    const last = token();
+    const ten = await submit(last);
+    assert.deepEqual(ten.crowd, { rare, same: [9, 9, 9, 9, 9, 9, null] });
+    assert.deepEqual((await submit(last)).crowd, ten.crowd);
+    assert.ok(!('crowd' in await submit(last, { picks: ['impossible'] })));
+    const intro = await world.today(start + 6000);
+    assert.deepEqual(intro.rare, rare);
+    assert.ok(!close.some(slug => slug && JSON.stringify(intro).includes(slug)));
+    assert.ok(!('crowd' in intro || 'p' in intro));
+    const stored = await total();
+    assert.deepEqual(Object.keys(stored).sort(), ['_id', 'n', 'p', 'x']);
+    assert.equal(stored.n, 10);
+    assert.deepEqual(Object.values(stored.x), rare.map(n => n / 10));
+    assert.deepEqual(Object.values(stored.p), close.map(slug => slug ? { [slug]: 10 } : {}));
+    assert.deepEqual((await Crowd.collection.indexes()).map(index => index.name), ['_id_']);
+    const saved = await newUser('saved_game');
+    await claimExtreme(saved._id, [played], now);
+    const other = [null, ...close.slice(1)];
+    assert.notEqual((await world.fought(day, other, now)).score, played.score);
+    const mismatch = await submit(token(), { userId: saved._id, picks: other });
+    assert.equal(mismatch.mine.score, played.score);
+    assert.ok(!('crowd' in mismatch));
+    assert.equal((await total()).n, 10);
+    const write = Crowd.updateOne;
+    try {
+        Crowd.updateOne = async () => { throw Error('unavailable'); };
+        const failed = await submit();
+        assert.equal(failed.mine.score, played.score);
+        assert.ok(!('crowd' in failed));
+    } finally { Crowd.updateOne = write; }
+    await Crowd.updateOne({ _id: day }, { $set: { n: 300, x: { 0: 0, 1: 1, 2: 299, 3: 300, 4: 121, 5: 124, 6: 128 } } });
+    assert.deepEqual((await world.today(start + 12000)).rare, [0, 1, 99, 100, 40, 41, 43]);
+    ok('daily totals, private picks, ten finishers, skipped fight, score mismatch, failed write and rounding');
+
     // 50 people in the same second
     await fresh();
     const fifty = await Promise.all(Array.from({ length: 50 }, (_, i) => world.finish({ day, picks: some(i + 10), token: token(), address: `10.1.${i}.1` }, now)));
@@ -96,6 +140,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     const t2 = token();
     const twenty = await Promise.all(Array.from({ length: 20 }, () => world.finish({ day, picks: some(99), token: t2, address: '10.2.0.1' }, now)));
     assert.equal(await Finish.countDocuments({ day }), 51);
+    assert.equal((await total()).n, 51);
     assert.ok(twenty.every((e) => e.mine));
     await matches(await world.finish({ day, picks: some(99), token: t2, address: '10.2.0.1' }, now));
     ok('one person sent 20 times at once is one person');
@@ -110,6 +155,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     d = await world.finish({ userId: ann._id, day, picks, token: t3, address: '10.3.0.1' }, now);
     assert.equal(d.finished, 2);
     assert.equal(d.mine.score, asGuest.mine.score);
+    assert.equal((await total()).n, 2);
     assert.equal(d.top.find((r) => r.you).name, 'ann_test');
     await matches(d);
     await claimExtreme(ann._id, await checkGames([{ day, picks }], now), now);
@@ -123,6 +169,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     assert.equal(d.finished, 2);
     assert.equal(d.mine.score, asGuest.mine.score);
     ok('two devices on one account are one person, with the score the account has');
+    assert.equal((await total()).n, 2);
     // The other device was faster here, but its game isn't the one the account kept
     const bob = await newUser('bob_test');
     d = await world.finish({ userId: bob._id, day, picks: some(31), token: token(), address: '10.3.1.1' }, now);
@@ -135,11 +182,14 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     // Both at once: a guest's result and the account's, 10 times
     for (let i = 0; i < 10; i += 1) { const who = await newUser(`race_${i}`); const t = token(); const p = some(40 + i); await Promise.all([world.finish({ day, picks: p, token: t, address: '10.4.0.1' }, now), world.finish({ userId: who._id, day, picks: p, token: t, address: '10.4.0.1' }, now), claimExtreme(who._id, await checkGames([{ day, picks: p }], now), now)]); await world.finish({ userId: who._id, day, picks: p, token: t, address: '10.4.0.1' }, now); }
     assert.equal(await Finish.countDocuments({ day }), 13);
+    assert.equal((await total()).n, 13);
     ok('guest, account and saving at the same moment: still one person each');
 
     // Staff
     const mod = await newUser('mod_test', { role: 'moderator' });
     const tm = token();
+    await world.finish({ userId: mod._id, day, picks: some(60), token: token(), address: '10.5.0.1' }, now);
+    assert.equal((await total()).n, 13);
     await world.finish({ day, picks: some(60), token: tm, address: '10.5.0.1' }, now);
     assert.equal(await Finish.countDocuments({ day }), 14);
     d = await world.finish({ userId: mod._id, day, picks: some(60), token: tm, address: '10.5.0.1' }, now);

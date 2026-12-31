@@ -538,7 +538,13 @@ function verdict(result, { mine, them, missed, words, wet }) {
     const panel = $('[data-verdict]');
     panel.hidden = false;
     panel.className = `xd-verdict g-${result.grade}`;
-    $('[data-fight-math]').textContent = result.end !== 'win' ? say('No win = 0 points')
+    const math = $('[data-fight-math]');
+    const rare = result.grade === 'extreme' && ownDaily() ? world?.rareAt(game.results.length - 1) : null;
+    if (rare === 0 || (rare > 0 && rare <= 40)) {
+        const note = document.createElement('b');
+        note.textContent = rare === 0 ? say('first to get it today') : say('only {n}% got this one', { n: rare });
+        math.replaceChildren(say('{n} HP left', { n: result.hp }) + ' · ', note);
+    } else math.textContent = result.end !== 'win' ? say('No win = 0 points')
         : result.hp === 1 ? say('1 HP left = 100 points')
         : result.points === 1 ? say('{hp} HP left · 100 − {hp} = 1 pt', { hp: result.hp })
         : say('{hp} HP left · 100 − {hp} = {n} pts', { hp: result.hp, n: result.points });
@@ -617,7 +623,11 @@ function over({ replay = false } = {}) {
     finish.showRecap($, game, score, animals, thumb, labelOf);
     finish.drawThree();
     ending = finish.roundEnd(root, score, replay || still);
-    world.over(game.practice ? null : { day: game.day, picks: game.picks }, ending);
+    const completed = game;
+    const daily = ownDaily();
+    world.over(game.practice ? null : { day: game.day, picks: game.picks }, ending).then(crowd => {
+        if (crowd && daily && game === completed && root.dataset.phase === 'over' && !newDay()) finish.showCrowd($, game, animals, crowd);
+    });
     league.over(!game.practice);
     rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) }, replay, game.sent ? score : null);
     if (game.sent) { if (!replay) rivals.finishDare(game.picks); }
@@ -782,6 +792,7 @@ function prepareWorld() {
     }).catch(error => { loadingWorld = null; throw error; });
 }
 const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals?.dared() ? 'friend' : league?.invited() ? 'league' : 'daily');
+const ownDaily = () => mode() === 'daily' && game.day === today && !newDay() && !game.sent && !game.warm && !game.past;
 // A new visitor can start without downloading the score and guess screens.
 // Start fetching them at the first pick, well before the seventh verdict.
 let finish, pay, opponent, remind, loadingFinish, nextNumber;
@@ -850,7 +861,7 @@ $('[data-guess-play]').addEventListener('click', async () => {
 // Today's game, from the fight it has got to.
 function goOn() {
     start(); // another tab may have played on
-    if (root.dataset.phase === 'over') return toast(say('You already finished today.'));
+    if (game.picks.length >= ROUNDS) return toast(say('You already finished today.')); // the score may still be loading
     sfx.go();
     startRound();
 }

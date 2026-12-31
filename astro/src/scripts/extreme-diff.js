@@ -542,7 +542,7 @@ function verdict(result, { mine, them, missed, words, wet }) {
     const rare = result.grade === 'extreme' && ownDaily() ? world?.rareAt(game.results.length - 1) : null;
     if (rare === 0 || (rare > 0 && rare <= 40)) {
         const note = document.createElement('b');
-        note.textContent = rare === 0 ? say('first to get it today') : say('only {n}% got this one', { n: rare });
+        note.textContent = rare === 0 ? say('nobody had it so far') : say('only {n}% got this one', { n: rare });
         math.replaceChildren(say('{n} HP left', { n: result.hp }) + ' · ', note);
     } else math.textContent = result.end !== 'win' ? say('No win = 0 points')
         : result.hp === 1 ? say('1 HP left = 100 points')

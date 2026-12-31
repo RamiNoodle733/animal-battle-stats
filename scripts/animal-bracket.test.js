@@ -122,8 +122,9 @@ test('a guest fills in all 15 on a phone, changes one, sees the fights and what 
     await page.waitForFunction((place) => document.querySelector(`[data-place="${place}"]`).classList.contains('off'), picks[0]);
     await slot(page, picks[0]).click();
     await phase(page, 'pick', 'ready');
-    for (let more = 0; more < 6 && await page.evaluate(() => document.querySelector('[data-bracket]').dataset.phase) === 'pick'; more += 1) {
-        const open = await page.evaluate(() => [...document.querySelectorAll('[data-place]')].map((node) => Number(node.dataset.place)).filter((place) => place > 15 && document.querySelector(`[data-place="${place}"]`).disabled).sort((a, b) => a - b)[0]);
+    for (let more = 0; more < 6; more += 1) {
+        const open = await page.evaluate(() => document.querySelector('[data-bracket]').dataset.phase === 'pick' && [...document.querySelectorAll('[data-place]')].map((node) => Number(node.dataset.place)).filter((place) => place > 15 && document.querySelector(`[data-place="${place}"]`).disabled).sort((a, b) => a - b)[0]);
+        if (!open) break;
         await page.locator(`[data-side-pick="${picks[open - 16]}"]`).click();
         await page.waitForFunction((place) => !document.querySelector(`[data-place="${place}"]`).disabled, open);
         await page.waitForTimeout(40);
@@ -357,8 +358,10 @@ test('quick fingers: another answer and the start in the same moment', async (t)
     // Put back, and filled in again: now they start, and nothing calls them off.
     await slot(page, first).click();
     await page.waitForTimeout(400);
-    for (let more = 0; more < 5 && await page.evaluate(() => document.querySelector('[data-bracket]').dataset.phase) === 'pick'; more += 1) {
-        const open = await page.evaluate(() => [...document.querySelectorAll('[data-place]')].map((node) => Number(node.dataset.place)).filter((place) => place > 15 && document.querySelector(`[data-place="${place}"]`).disabled).sort((a, b) => a - b)[0]);
+    // The phase and the open place are read in one moment: on a slow machine the last answer lands between two looks.
+    for (let more = 0; more < 5; more += 1) {
+        const open = await page.evaluate(() => document.querySelector('[data-bracket]').dataset.phase === 'pick' && [...document.querySelectorAll('[data-place]')].map((node) => Number(node.dataset.place)).filter((place) => place > 15 && document.querySelector(`[data-place="${place}"]`).disabled).sort((a, b) => a - b)[0]);
+        if (!open) break;
         await page.locator(`[data-side-pick="${picks[open - 16]}"]`).click();
         await page.waitForTimeout(400);
     }

@@ -95,7 +95,9 @@ for (const width of [320, 390]) test('first visit at ' + width, { timeout: 60000
         startedAt: null, score: 533
     })));
     await visit('/extreme-diff');
-    await fits('[data-sum]', /^0 \+ 100 \+ 100 \+ 97 \+ 45 \+ 100 \+ 91 = 533$/);
+    const points = ['0', '100', '100', '97', '45', '100', '91'];
+    for (const [index, expected] of points.entries()) await fits('[data-kept] li >> nth=' + index, new RegExp('^\\s*' + expected + '\\s*$'));
+    assert.equal(await page.locator('[data-total]').textContent(), '533');
     assert.equal(await page.locator('[data-rows] li').count(), 7);
 });
 

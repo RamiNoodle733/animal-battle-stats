@@ -96,7 +96,7 @@ function friendScene(t) {
     const total = { textContent: 350, animate };
     const style = () => ({ removeProperty(name) { delete this[name]; } });
     const children = Array.from({ length: 7 }, () => ({ animate, classList: { contains: () => false }, style: style() }));
-    const root = { dataset: {}, querySelector: selector => selector === '[data-strip]' ? { children } : total };
+    const root = { dataset: {}, querySelector: selector => selector.startsWith('[data-kept]') ? null : selector === '[data-strip]' ? { children } : total };
     const medal = { animate: t.mock.fn(animate), style: style(), getBoundingClientRect: () => ({ left: 13, width: 108 }) };
     const place = { animate, firstChild: medal, querySelector: tag => tag === 'img' ? medal : null };
     return { root, total, children, medal, place, motion, knock, slam, setSound, start: () => friendEffect(root, 350) };

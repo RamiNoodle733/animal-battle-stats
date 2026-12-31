@@ -23,8 +23,11 @@ function response() {
 async function withAuthApi(rateLimitMock, run, connectToDatabase = async () => {}) {
     const databasePath = require.resolve('../lib/mongodb');
     const rateLimitPath = require.resolve('../lib/distributed-rate-limit');
+    const setsPath = require.resolve('../lib/win-sets');
     const apiPath = require.resolve('../api/auth');
+    const sets = require('../lib/win-sets');
     const prior = {
+        sets: require.cache[setsPath],
         database: require.cache[databasePath],
         rateLimit: require.cache[rateLimitPath],
         api: require.cache[apiPath]
@@ -42,6 +45,7 @@ async function withAuthApi(rateLimitMock, run, connectToDatabase = async () => {
         loaded: true,
         exports: rateLimitMock
     };
+    require.cache[setsPath] = { id: setsPath, filename: setsPath, loaded: true, exports: { ...sets, keptFor: async () => ({}) } };
     delete require.cache[apiPath];
 
     try {
@@ -49,6 +53,7 @@ async function withAuthApi(rateLimitMock, run, connectToDatabase = async () => {
     } finally {
         delete require.cache[apiPath];
         for (const [cachePath, cached] of [
+            [setsPath, prior.sets],
             [databasePath, prior.database],
             [rateLimitPath, prior.rateLimit],
             [apiPath, prior.api]

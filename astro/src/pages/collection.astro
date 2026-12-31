@@ -387,7 +387,8 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
         .col[data-sets] .col-tiers small { font-size: .6rem; }
         .col[data-sets] .col-binder { padding: 8px; }
         .col[data-sets] .col-filters { gap: 5px; }
-        .col[data-sets][data-visitor="guest"] { grid-template-areas: "sets" "first" "side" "binder"; grid-template-rows: none; }
+        .col[data-sets][data-visitor="guest"] { grid-template-areas: "first" "sets" "side" "binder"; grid-template-rows: none; }
+        .col[data-sets][data-visitor="guest"]:has([data-win-sets] :target) { grid-template-areas: "sets" "first" "side" "binder"; }
     }
     @media (max-width: 600px) {
         .col[data-sets]:not([data-visitor="guest"]) .col-more { display: inline-flex; align-items: center; margin-left: auto; }

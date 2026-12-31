@@ -1,4 +1,4 @@
-// Rare Spawn (/rare-spawn; components/RareSpawn.astro): seven questions a day, the same for everybody, 25 seconds each, and as many rounds
+// Rare Spawn (/rare-spawn; components/RareSpawn.astro): seven questions per day and language, 25 seconds each, and as many rounds
 // as somebody wants on /rare-spawn/unlimited, with an optional timer in English. You type an animal, its photo comes, and the points climb from common to legendary
 // (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device. /de/rare-spawn is the same game in German: its questions,
 // its animals and its words come from data/rare/abroad/de (lib/rare-abroad.mjs), and what the game says goes through say().
@@ -7,7 +7,7 @@ import plan from '../../../data/rare-days.json';
 import { CODE } from '../lib/again.mjs';
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
 import { finished, finishedOn, keepBest, keepGame, newRound, numberOf, playIn, questionsOn, roundOf, savedGame } from '../lib/rare-day.mjs';
-import { ASKS, KINDS, SECONDS, SIZE, bookOf, filesFor, james, judge, kindOf, lineFor, pointsOf, verdict } from '../lib/rare.mjs';
+import { ASKS, KINDS, SECONDS, SIZE, TRAITS, bookOf, filesFor, james, judge, kindOf, lineFor, pointsOf, verdict } from '../lib/rare-daily.mjs';
 import { count, say, speak, until } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 import { makeLeague } from './extreme-diff-league.js';
@@ -27,7 +27,9 @@ const text = $('text');
 const code = box.dataset.tongue || 'en';
 const english = code === 'en';
 const home = english ? '/rare-spawn' : `/${code}/rare-spawn`;
-const names = namesIn(english ? 'names' : `${code}/names`);
+const words = namesIn(english ? 'names' : `${code}/names`);
+const traits = namesIn('traits');
+const names = start => start.startsWith('@') ? traits(start.slice(1)) : words(start);
 // What a language does its own way. English is in this script already, the others come as a file.
 let rules = { plan, askOf: (id) => ASKS[id], judge, bookOf, filesFor, pointsOf, lineFor, verdict };
 const GAMES = import.meta.glob('../../../data/rare/abroad/??/game.json');
@@ -88,6 +90,7 @@ function ask() {
     judging = false;
     $('turn').textContent = say('{i} of {n}', { i: turn + 1, n: SIZE });
     [$('ask').textContent] = rules.askOf(game.questions[turn]);
+    if (english && TRAITS[game.questions[turn]]) traits(game.questions[turn]).catch(() => {});
     $('says').textContent = '';
     $('clock').textContent = SECONDS;
     $('clock').classList.remove('last');

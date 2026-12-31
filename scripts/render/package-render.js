@@ -54,6 +54,7 @@ const RUNTIME_FILES = [
     'astro/src/lib/mystery.mjs',
     // And for Rare Spawn (lib/rare.js).
     'astro/src/lib/rare.mjs',
+    'astro/src/lib/rare-daily.mjs',
     'astro/src/lib/rare-day.mjs',
     'astro/src/lib/rare-abroad.mjs',
     // Shared daily saves and the games the lifetime record replays.

@@ -86,7 +86,7 @@ export function makeTongue(code, said, count) {
     // what somebody typed, without "der" or "mi" in front
     const clean = (typed) => { const parts = plain(typed).split(' '); while (parts.length > 1 && articles.has(parts[0])) parts.shift(); return parts.join(' '); };
     const heads = new Map(Object.entries(count.heads)); // "hai": "s", the word that says what kind of animal it is, by its stem
-    const headsOf = (group) => [...heads].filter(([, of]) => of === group).map(([word]) => word);
+    const headsOf = (group) => [...heads].filter(([, of]) => group.includes(of)).map(([word]) => word);
 
     /* ---------------------------------------------------------------- the questions */
 
@@ -106,6 +106,14 @@ export function makeTongue(code, said, count) {
     // [the question, what it says to a real animal that doesn't fit, who fits]
     function askOf(id) {
         if (rules.has(id)) return rules.get(id);
+        if (id.includes('+')) {
+            const parts = id.split('+');
+            const rule = KIND[parts[0]] ? { group: parts.map(part => KIND[part]).join('') }
+                : { fits: name => parts.includes(whole(name)[0]) };
+            const ask = [...said.asks[id], rule];
+            rules.set(id, ask);
+            return ask;
+        }
         const [, way, letter] = /^(has)?(\p{L})$/u.exec(id) || [];
         const fill = (lines) => lines.map((line) => line.replace('{letter}', letter.toLocaleUpperCase(code)));
         const ask = letter ? [...fill(said.asks[way || 'starts']), { fits: way ? (name) => whole(name).includes(letter) : (name) => whole(name)[0] === letter }]
@@ -113,7 +121,7 @@ export function makeTongue(code, said, count) {
         rules.set(id, ask);
         return ask;
     }
-    const right = (rule, name, groups) => (rule.group ? belongs(groups, rule.group) : rule.fits(name));
+    const right = (rule, name, groups) => (rule.group ? [...rule.group].some(group => belongs(groups, group)) : rule.fits(name));
     const fits = (id, name, groups) => right(askOf(id)[2], name, groups);
 
     /* ---------------------------------------------------------------- the names */

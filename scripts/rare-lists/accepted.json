@@ -1,0 +1,20 @@
+{
+    "stripes": ["Tapir", "Mongoose", "Squirrel", "Butterfly", "Iguana", "Cheetah", "Meerkat", "Hoopoe", "Raccoon dog", "Tiger salamander", "Antelope"],
+    "spots": ["Horse", "Dog", "Cat", "Harlequin shrimp", "Snowy owl", "Peafowl", "Toad", "Octopus", "Axolotl", "Fish", "Manta ray"],
+    "horns": ["Zebu"],
+    "shell": ["Sand dollar", "Cuttlefish", "Roly poly", "Woodlouse", "Beetle", "Ladybug", "Mantis shrimp", "Emerita analoga", "Aliger gigas", "Slug"],
+    "flippers": ["Sea otter", "Great auk"],
+    "webbed": ["Pinniped", "Newt", "Dog", "Coot", "Grebe"],
+    "nolegs": ["Starfish", "Octopus", "Squid", "Cuttlefish", "Pinniped", "Walrus", "Sea lion"],
+    "hooves": ["Calf"],
+    "farm": ["Emu", "Goldfish", "Carp", "Salmon", "Trout", "Tilapia", "Border Collie", "Belgian Shepherd", "Foal", "Labrador Retriever"],
+    "ocean": ["Plankton", "Pelican", "Conch"],
+    "desert": ["Gecko", "Gazelle", "Falcon", "Bighorn sheep", "Donkey", "Monitor lizard", "Wolf", "Cerastes vipera", "Mule deer", "Jackal", "Black widow", "Hyena", "Desert rat-kangaroo", "Egyptian cobra", "Sand boa"],
+    "africa": ["Dung beetle"],
+    "australia": ["Sea turtle", "Monitor lizard", "Coral", "Clownfish"],
+    "asia": ["Tiger shark"],
+    "europe": ["Gull"],
+    "northamerica": ["Orca", "Possum"],
+    "southamerica": ["River dolphin", "Boa"],
+    "nocturnal": ["Coyote", "Tiger", "Jaguar", "Lynx", "Hyena", "Mosquito", "Tarantula", "Gecko", "Rabbit", "Lemur", "Deer", "Armadillo", "Otter", "Cougar", "Bobcat", "Crocodile", "Elephant", "Kangaroo", "Shark", "Squid", "Black bear", "Wood mouse", "Ferret", "Bear"]
+}

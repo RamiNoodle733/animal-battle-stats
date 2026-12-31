@@ -201,6 +201,11 @@ for (const [i, { name, views, groups }] of breeds.entries()) {
     else T.farm.delete(name);
 }
 ALSO.farm += ', ' + [...breeds.slice(60).map(b => b.name), 'Bantam', 'Saanen'].join(', ');
+// Broad answers that can fit, but aren't always true of every species or age.
+// Keep these in the answer box, never in the examples on the page.
+for (const [id, extra] of Object.entries(json('scripts/rare-lists/accepted.json'))) {
+    ALSO[id] = [ALSO[id], ...extra].filter(Boolean).join(', ');
+}
 for (const [id, s] of Object.entries(T)) { if (!s.size) { console.log(id, 'empty'); continue; } const also = [...new Set(`${ALSO[id] || ''}, ${/^(africa|australia|southamerica|northamerica|asia|europe)$/.test(id) ? ALSO.all : ''}`.split(', ').filter(Boolean))].filter((n) => !s.has(n)); for (const n of also) if (!own.has(n)) console.log(id, 'also: not in our data', n); fs.writeFileSync(`data/rare/traits/${id}.json`, JSON.stringify({ names: [...s].sort(), also: also.filter((n) => own.has(n)).sort() })); const all = [...s].map((n) => own.get(n)).filter((a) => !a[4] && a[1] > 120).sort((a, b) => b[1] - a[1]); const p = (from, to) => all.filter((a) => pointsOf(a[1]) >= from && pointsOf(a[1]) < to);
     const pick = (l, n) => l.filter((_, i) => i % Math.max(1, Math.floor(l.length / n)) === 0).slice(0, n).map((a) => a[0]).join(', ');
     console.log(`${id}: ${s.size} in all, ${all.length} everyday, ${all.filter((a) => a[2]).length} photos\n   ${pick(p(0, 30), 9)} | ${pick(p(30, 70), 9)} | ${pick(p(70, 101), 14)}`); }

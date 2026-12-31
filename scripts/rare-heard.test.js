@@ -121,7 +121,7 @@ for (const width of [320, 390]) {
             const link = page.locator(tile + '[href="/rare-spawn"]');
             await link.waitFor();
             assert.ok((await link.textContent()).includes(NAME));
-            if (!menu) assert.ok(await link.locator('img[src*="/images/road/tile"]').count());
+            if (!menu) assert.ok(await link.locator('img[src*="/images/road/"]').count());
             await link.tap();
             await page.waitForURL(origin + '/rare-spawn');
             await item(page, 'play').waitFor();

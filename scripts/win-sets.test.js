@@ -5,7 +5,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 const { SETS, setsDone, WIN_KEEP } = require('../astro/src/lib/win-keep.mjs');
 const { collectionState } = require('../lib/collection');
 const { showcase } = require('../lib/player-profile');
@@ -21,7 +21,8 @@ before(async () => {
     server = http.createServer(require('./pages-only'));
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     origin = 'http://127.0.0.1:' + server.address().port;
-    browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+    browser = process.env.BROWSER === 'webkit' ? await webkit.launch()
+        : await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 });
 after(async () => { await browser?.close(); server?.close(); });
 

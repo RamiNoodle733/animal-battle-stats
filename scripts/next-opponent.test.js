@@ -130,7 +130,7 @@ test('the direct photo opens first, and the score comes without it', async (t) =
     }
     await page.locator('[data-phase="over"] [data-again].btn-gold').waitFor();
     assert.equal(await page.locator('[data-next-opponent]').isVisible(), false);
-    await page.waitForFunction(() => document.querySelector('.xd-result > [data-remind] + .xd-pay'));
+    await page.waitForFunction(() => document.querySelector('.xd-result > .xd-pay ~ [data-remind] + [data-league-card]'));
     assert.equal(await page.locator('.xd-result > [data-remind] .btn-gold').count(), 0);
     assert.deepEqual(broken, []);
 });

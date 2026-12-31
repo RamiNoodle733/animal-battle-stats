@@ -25,7 +25,7 @@ export function placeReminder($, game, extras) {
     if (first) $('.xd-actions').before(box);
     else {
         $('[data-remind-streak]').hidden = true;
-        $('[data-pay]').before(box);
+        $('[data-league-card]').before(box);
     }
 }
 

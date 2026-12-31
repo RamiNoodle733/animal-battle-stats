@@ -845,7 +845,7 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     if (!doors) assert.ok(await wall.getByText('Free account, no password needed.').isVisible());
     await submit.evaluate(button => button.click());
     await phase(page, 'pick');
-    await page.waitForFunction(() => document.querySelector('.xd-result > [data-remind] + .xd-pay'));
+    await page.waitForFunction(() => document.querySelector('.xd-result > .xd-pay ~ [data-remind] + [data-league-card]'));
     assert.equal(page.asked.filter(key => key === 'POST signup').length, 1);
     assert.deepEqual(saved.flatMap(body => body.rounds), wait);
     assert.deepEqual((await keptRounds(page)).wait, []);

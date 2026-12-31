@@ -327,7 +327,7 @@ for (const width of [320, 390]) {
         await phase(page, 'pick');
         await finishSeven(page);
         await page.waitForFunction(() => document.querySelector('.safe-name [name=username]')?.value === 'NewHeron');
-        await page.waitForFunction(() => document.querySelector('[data-week-place] ~ [data-remind] + [data-pay]') &&
+        await page.waitForFunction(() => document.querySelector('[data-pay] ~ [data-remind] + [data-league-card]') &&
             document.querySelector('[data-remind] .btn:not([hidden])')?.offsetHeight);
         assert.equal(await page.locator('[data-remind-new]').count(), 0);
         assert.ok(await page.locator('[data-again].btn-gold').isVisible());

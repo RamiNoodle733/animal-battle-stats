@@ -41,8 +41,9 @@ function play(user, again) {
 }
 
 // door: the page's own ways to an account (Google, Roblox, a log-in). A guest finds them right under the place, below one button that takes
-// it, so there is one offer and not two. What it shows is up to its page. When the place goes, the door is back where it was.
-export function makeWeek(root, signedIn, door) {
+// it, so there is one offer and not two. What it shows is up to its page. When the place goes, the door is back where it was,
+// and returned() says so: the box it stands in may have been empty and hidden meanwhile.
+export function makeWeek(root, signedIn, door, returned) {
     const box = root.querySelector('[data-week-place]');
     const back = () => root.dataset.resume || location.pathname + location.search;
     const again = root.matches('[data-extreme]') && root.querySelector('[data-again]');
@@ -64,6 +65,7 @@ export function makeWeek(root, signedIn, door) {
         while (slot.nextElementSibling !== box.lastElementChild) slot.nextElementSibling.remove(); // what a tap has added
         slot.remove();
         slot = null;
+        returned?.();
     }
     function hide() {
         clearTimeout(timer);
@@ -93,6 +95,7 @@ export function makeWeek(root, signedIn, door) {
 
     async function joined() {
         measure(table ? 'table_join' : 'week_join');
+        if (door) door.hidden = true; // there is an account now
         wait();
         if (root.dataset.resume) return location.assign(back());
         const user = await joinedHere().catch(() => null);

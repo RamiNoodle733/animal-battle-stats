@@ -24,17 +24,20 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => root.querySelector(selector);
     const join = panel.querySelector('[data-pay-part="join"]');
-    const week = makeWeek(root, (user) => { player = user; draw(); }, join);
+    const week = makeWeek(root, (user) => { player = user; draw(); }, join, tidy);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false;
     let sending = null;
 
-    // A guest's ways to an account stand under the place in the week. The panel shows as long as one of its own parts does.
+    // A guest's ways to an account stand under the place in the week.
     function part(...names) {
         root.querySelector('[data-ground-win]')?.remove();
-        const parts = [...root.querySelectorAll('[data-pay-part]')];
-        for (const node of parts) node.hidden = !names.includes(node.dataset.payPart);
-        panel.hidden = !parts.some((node) => !node.hidden && panel.contains(node));
+        for (const node of root.querySelectorAll('[data-pay-part]')) node.hidden = !names.includes(node.dataset.payPart);
+        tidy();
+    }
+    // The panel shows as long as one of the parts standing in it does.
+    function tidy() {
+        panel.hidden = !panel.querySelector('[data-pay-part]:not([hidden])');
     }
     function note(html) {
         part('say');

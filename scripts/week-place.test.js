@@ -409,25 +409,36 @@ test('German place and offer', async (t) => {
 
 const rare = { typed: Array(7).fill('tiger'), picks: Array(7).fill(null) };
 const mystery = { tries: [hiddenOn(day, require('../data/mystery-fighters.json'))], over: true };
-for (const [url, store] of [
+const games = [
     ['/mystery-fighter', { ['abs-mystery-' + day]: mystery }],
     ['/rare-spawn', { ['abs-rare-' + day]: rare }],
     ['/de/rare-spawn', { ['abs-rare-de-' + day]: rare }],
     ['/animal-bracket#1', { 'abs-bracket-1': { picks: '0'.repeat(15), shown: 15 } }],
     ['/animals-i-could-beat-in-a-fight', { 'abs:beat': { on: 1, picks: { 1: '2'.repeat(20) } } }],
     ['/dont-wake-the-lion#12345', {}]
-]) test(url + ' has a guest place even on the first round', async (t) => {
+];
+// The room of a finished party.
+const party = (page) => page.routeWebSocket(/\/api\/party\//, (socket) => socket.onMessage((message) => {
+    if (message === 'ping') return socket.send('pong');
+    const player = { id: 1, name: 'Tiger', in: true, place: 1, points: 90, named: 3, color: 1 };
+    socket.send(JSON.stringify({ t: 'you', id: 1 }));
+    socket.send(JSON.stringify({ t: 'now', s: { people: [player], phase: 'over', winner: 1, left: 0 } }));
+    const data = Buffer.from(JSON.stringify({ at: now / 1000, points: 90 })).toString('base64url');
+    socket.send(JSON.stringify({ t: 'pay', token: data + '.fixture' }));
+}));
+for (const [url, store] of games) test(url + ' keeps its offer when the place does not load', async (t) => {
+    const { page, go, calls, errors } = await visit(t, { store, width: 320, height: 568, failure: 'missing' });
+    if (url.startsWith('/dont-wake')) await party(page);
+    await go(url);
+    await page.waitForFunction(() => document.querySelector('[data-week-place]').hidden && document.querySelector('[data-pay] [data-pay-part=join]:not([hidden])'));
+    assert.ok(calls.length > 0);
+    assert.ok(await page.locator('[data-pay] [data-join-email]').isVisible());
+    assert.equal(await page.locator('.wp-door').count(), 0);
+    assert.deepEqual(errors, []);
+});
+for (const [url, store] of games) test(url + ' has a guest place even on the first round', async (t) => {
     const { page, go, calls, errors } = await visit(t, { store, width: 320, height: 568 });
-    if (url.startsWith('/dont-wake')) {
-        await page.routeWebSocket(/\/api\/party\//, (socket) => socket.onMessage((message) => {
-            if (message === 'ping') return socket.send('pong');
-            const player = { id: 1, name: 'Tiger', in: true, place: 1, points: 90, named: 3, color: 1 };
-            socket.send(JSON.stringify({ t: 'you', id: 1 }));
-            socket.send(JSON.stringify({ t: 'now', s: { people: [player], phase: 'over', winner: 1, left: 0 } }));
-            const data = Buffer.from(JSON.stringify({ at: now / 1000, points: 90 })).toString('base64url');
-            socket.send(JSON.stringify({ t: 'pay', token: data + '.fixture' }));
-        }));
-    }
+    if (url.startsWith('/dont-wake')) await party(page);
     await go(url);
     await page.waitForFunction(name => document.querySelector('[data-week-join]')?.textContent.endsWith(name), suggestion);
     await page.evaluate(() => document.fonts.ready);

@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const playwright = require('playwright');
+const { NAME, OPEN } = require('../astro/src/lib/heard.mjs');
 const plan = require('../data/rare-days.json');
 const { roundOf } = require('../astro/src/lib/rare-day.mjs');
 const { ASKS, SECONDS, verdict } = require('../astro/src/lib/rare-daily.mjs');
@@ -59,6 +60,8 @@ async function open(t, reduced = false) {
             calls.push(url.pathname);
             return route.abort();
         }
+        // The public URL redirects after launch. Continue testing the isolated, uncounted preview itself.
+        if (OPEN && url.pathname === '/rare-spawn/road') return route.fulfill({ path: path.resolve('dist/rare-spawn/road.html'), contentType: 'text/html' });
         const response = await context.request.get(origin + url.pathname + url.search);
         if (!response.ok() && /^\/(images\/road|images\/rare|_astro)\//.test(url.pathname)) errors.push(url.pathname);
         return route.fulfill({ response });
@@ -81,7 +84,7 @@ async function open(t, reduced = false) {
         const tiles = document.querySelectorAll('[data-map] img');
         return tiles.length && [...tiles, document.querySelector('[data-car]')].every((img) => img.naturalWidth);
     });
-    assert.equal(await page.title(), 'Never Heard Of It');
+    assert.equal(await page.title(), NAME);
     assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow');
     assert.equal(await page.locator('[data-pay], [data-player-chip], [data-league], [data-no-timer]').count(), 0);
     assert.equal(await page.locator('[data-farthest]').isVisible(), false);
@@ -214,7 +217,7 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
     await shot(page, 'end');
     await press(page, 'share');
     await page.waitForFunction(() => window.copied);
-    assert.equal(await page.evaluate(() => window.copied), `Never Heard Of It: ${sum} of 700 miles. ${destination(sum, true)}\n${miles.map((far) => (far ? squares[stepOf(far).id] : '⬛')).join('')}\n${site}/rare-spawn/road#beat-${sum}-k7m2x`);
+    assert.equal(await page.evaluate(() => window.copied), `${NAME}: ${sum} of 700 miles. ${destination(sum, true)}\n${miles.map((far) => (far ? squares[stepOf(far).id] : '⬛')).join('')}\n${site}/rare-spawn/road#beat-${sum}-k7m2x`);
     await press(page, 'more');
     await page.locator('[data-view="ask"]').waitFor();
     assert.equal(await text(page, 'miles'), '0 miles');

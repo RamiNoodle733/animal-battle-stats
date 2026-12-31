@@ -14,6 +14,7 @@ import { absoluteUrl } from '../lib/site.js';
 import words from '../../../data/rare-animals.json';
 import '../styles/rare-list.css';
 import '../styles/rare-animals.css';
+import { OPEN, PICTURE, ALT, TITLE } from '../lib/heard.mjs';
 
 const path = '/rare-animals';
 const [first] = animals;
@@ -52,8 +53,8 @@ const jsonLd = [
     title={fitTitle(fill(words.title))}
     description={fitDescription(words.description)}
     path={path}
-    image={stamped('/images/games/rare-spawn/preview.jpg')}
-    imageAlt="Three owls, and the rarest one gets the most points"
+    image={stamped(PICTURE)}
+    imageAlt={OPEN ? ALT : "Three owls, and the rarest one gets the most points"}
     jsonLd={jsonLd}
     active="animals"
     biome="arena"
@@ -62,7 +63,7 @@ const jsonLd = [
         <header>
             <h1>{words.h1}</h1>
             <p class="rar-lead">{fill(words.lead)}</p>
-            <p class="rar-means">{words.means} <a href="/rare-spawn">Rare Spawn</a>. {words.meaning}</p>
+            <p class="rar-means">{OPEN ? words.means.replace('points', 'miles') : words.means} <a href="/rare-spawn">{TITLE}</a>. {words.meaning}</p>
             <nav aria-label="Rare animals" class="rar-jump">
                 {words.jump.map(([label, href]) => <a href={href}>{label}</a>)}
             </nav>

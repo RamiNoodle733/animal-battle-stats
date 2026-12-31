@@ -19,10 +19,12 @@ import '../styles/rivals.css';
 import '../styles/league.css';
 
 // endless: /rare-spawn/unlimited, one round after the other and no day
-const { example, look, endless = false, tongue = 'en', lines = {} } = Astro.props;
+const { example, look, roadName, signs, endless = false, tongue = 'en', lines = {} } = Astro.props;
 const road = look === 'road';
 const english = tongue === 'en';
-const canSwitch = endless && english && !road;
+const drive = road && Boolean(signs);
+const preview = road && !drive;
+const canSwitch = endless && english && !preview;
 // Optional lines for languages that offer untimed rounds.
 const timer = { label: 'No timer', skip: 'Skip', note: 'Free, no sign-up, no daily limit. {n} questions a round, as long as you like for each.' };
 // for somebody whose browser speaks it (scripts/rare-spawn.js)
@@ -31,7 +33,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
 // Who stands beside the players of a league, on the card that offers one.
 const faces = FACES.slice(0, 4).map(getAnimal);
 ---
-<section class="rs" data-rare data-look={look} hidden={road} data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={road ? 'Never Heard Of It' : endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
+<section class="rs" data-rare data-look={look} data-drive={drive ? JSON.stringify(signs) : undefined} hidden={road} data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={road ? roadName : endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
     {road ? <>
         <div class="rr-stage" aria-hidden="true">
             <div class="rr-map" data-map></div>
@@ -45,14 +47,30 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         <p class="rr-zone" data-zone role="status"></p>
         <div class="rr-start" data-view="start">
             <div>
-                <h1>Never Heard Of It</h1>
+                <h1>{roadName}{drive && endless && <small> Unlimited</small>}</h1>
                 <p>Name an animal. The fewer people know it, the farther you get.</p>
-                <p data-dare hidden></p>
+                {preview && <p data-dare hidden></p>}{drive && <p data-renamed hidden>Rare Spawn has a new name.</p>}
             </div>
             <div>
                 <button class="btn btn-gold btn-lg" type="button" data-play>Drive</button>
-                <p>{SIZE} questions, {SECONDS} seconds each.</p>
-                <p data-farthest hidden></p>
+                {preview && <p>{SIZE} questions, {SECONDS} seconds each.</p>}{drive && <>
+                    {canSwitch ? <>
+                        <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />No timer</label>
+                        <p data-untimed-note="No daily limit. Untimed rounds don’t count for your best.">No daily limit. {SIZE} questions, {SECONDS} seconds each.</p>
+                    </> : <p><span data-label>Today’s {SIZE}</span> · No. <span data-number></span> · {SECONDS} seconds each</p>}
+                    {!endless && <p data-day-run hidden></p>}
+                    <p data-dare hidden></p>
+                    <p class="rs-league-dare" data-league-dare hidden></p>
+                </>}
+                <p data-farthest hidden></p>{drive && <>
+                    <nav>
+                        <a href={endless ? '/rare-spawn' : '/rare-spawn/unlimited'}>{endless ? 'Today’s 7' : 'Unlimited'}</a>
+                        <button class="rs-link" type="button" data-league-new hidden>Play with friends</button>
+                        <a href="#languages">Languages</a>
+                    </nav>
+                    {english && <p data-tongue-ways hidden>{TONGUES_OF_RARE.map((code) => <a class="rs-link" href={pathIn(code, endless)} lang={code} hreflang={code} hidden>{IN[code]}</a>)}</p>}
+                    <div class="rs-lobby" data-league-lobby hidden></div>
+                </>}
             </div>
         </div>
     </> : (
@@ -114,7 +132,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         </div>
         <div class="rr-end" data-view="end" hidden tabindex="-1">
             <div>
-                <h2><b data-total></b> miles</h2>
+                <h2><b data-total></b> {drive ? <span data-unit>miles</span> : 'miles'}</h2>
                 <p data-place></p>
                 <p data-verdict></p>
                 <p data-dared hidden></p>
@@ -148,16 +166,16 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         <p class="rs-credit" data-credit></p>
     </div>
 
-    <div class="rs-end" data-view="end" hidden tabindex="-1">
-        <p class="rs-total"><b data-total>0</b> {say('of {max}', { max: SIZE * 100 })}</p>
+    </>}{!preview && <><div class="rs-end" data-view="end" hidden tabindex="-1">
+        {!drive && <p class="rs-total"><b data-total>0</b> {say('of {max}', { max: SIZE * 100 })}</p>}
         {!endless && <WeekPlace />}
-        <p class="rs-line" data-verdict></p>
+        {!drive && <p class="rs-line" data-verdict></p>}
         {!endless && <p class="rs-best" data-day-run hidden></p>}
-        <p class="rs-best" data-best hidden></p>
+        {!drive && <p class="rs-best" data-best hidden></p>}
         <p class="rs-purse" data-pay-part="sum" hidden><Icon name="coin" size={30} lazy /><span><b data-pay-coins>0</b> BattlePoints</span><b data-pay-xp></b></p>
         <p class="rs-level" data-pay-part="levels" hidden><b data-pay-level></b><span data-pay-bar><i></i></span><small data-pay-left></small></p>
-        <ol class="rs-tiles" data-tiles></ol>
-        <p class="rs-dared" data-dared hidden></p>
+        {!drive && <ol class="rs-tiles" data-tiles></ol>}
+        {!drive && <p class="rs-dared" data-dared hidden></p>}
         {/* The friends somebody plays with every day (scripts/extreme-diff-league.js). */}
         {english && <section class="xl" data-league aria-labelledby="rs-league" hidden>
             <h2 id="rs-league" data-league-name></h2>
@@ -172,7 +190,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
                 <div class="xl-foot" data-league-foot></div>
             </form>
         </section>}
-        <p class="rs-go rs-send"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>{say('Send it to a friend')}</span></button></p>
+        {!drive && <p class="rs-go rs-send"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>{say('Send it to a friend')}</span></button></p>}
         {english && <p class="rs-go rs-live"><a class="btn btn-lg" href="/rare-spawn/chat#friends" data-live><UiIcon name="users" /><span>Play it live with friends</span></a></p>}
         <div class="rs-pay" data-pay hidden>
             <p data-pay-part="say" role="status" hidden></p>
@@ -186,7 +204,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
             </div>
         </div>
         {!endless && <DailyThree game="rare-spawn" tongue={english ? undefined : tongue} />}
-        <p class="rs-go rs-again"><button class="btn btn-lg" type="button" data-more>{say('{n} more questions', { n: SIZE })}</button></p>
+        {!drive && <p class="rs-go rs-again"><button class="btn btn-lg" type="button" data-more>{say('{n} more questions', { n: SIZE })}</button></p>}
         {canSwitch && <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />{say(timer.label)}</label>}
         {english && <p><RareAnimalsLink kind="resultLink" /></p>}
         {english && <section class="xl-card" data-league-card hidden>

@@ -13,7 +13,13 @@ export default defineConfig({
     vite: {
         cacheDir: '.cache/vite', // each working copy its own: copies that share node_modules hung in each other's cache
         define: { 'import.meta.env.ROBLOX_DUEL': Boolean(DUEL) },
-        plugins: [{
+        plugins: [process.env.ABS_TEST_HEARD === '1' && {
+            name: 'test-public-road',
+            enforce: 'pre',
+            transform(source, id) {
+                if (id.endsWith('/astro/src/lib/heard.mjs')) return source.replace('export const OPEN = false;', 'export const OPEN = true;');
+            }
+        }, {
             name: 'roblox-ids',
             load(id) {
                 if (id.endsWith('/lib/five.mjs?ids')) return `export const ROBLOX_IDS = ${JSON.stringify(ROBLOX_IDS)};`;

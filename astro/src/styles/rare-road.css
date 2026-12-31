@@ -215,3 +215,46 @@ body.game.road-page {
     @keyframes rr-idle { 20% { transform: translate(.4px, -.55px); } 65% { transform: translate(-.35px,.2px); } }
     @keyframes rr-land { from { opacity: 0; transform: rotate(-7deg) scale(.57); } }
 }
+
+/* The public start and recap share the page's scroll with the questions below. */
+.public-road:not(.rr-playing) .screen { overflow-y: auto; overflow-x: hidden; display: block; }
+.public-road [data-drive]:is([data-phase="start"], [data-phase="end"]) {
+    height: auto; min-height: 100%; overflow: visible;
+}
+.public-road [data-drive] .rr-start {
+    position: relative; min-height: calc(var(--road-height, 100vh) - var(--hud-h) - var(--dock-h));
+    padding-block: clamp(12px, 3vh, 36px) 8px; gap: 100px;
+}
+.public-road .rr-start > div { min-width: 0; }
+.public-road .rr-start h1 { font-size: clamp(2.15rem, min(11vw, 8vh), 5.6rem); }
+.public-road .rr-start :is(p, [data-farthest]) { margin-top: 5px; }
+.public-road .rr-start nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+.public-road .rr-start nav :is(a, button) {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin: 0;
+    font: 700 .88rem/1.15 var(--font-body); color: #fff; text-decoration: underline; text-underline-offset: 3px;
+}
+.public-road .rr-start [data-play] { text-transform: uppercase; }
+.public-road .rr-start [data-day-run], .public-road .rr-start [data-renamed] { color: var(--gold-2); font-size: .92rem; }
+.public-road .rr-start [data-league-lobby] { margin-inline: auto; background: #0b0c0e; }
+.public-road [data-drive] .rr-end {
+    position: relative; grid-template-rows: auto clamp(290px, 46vh, 510px) auto;
+    grid-template-columns: minmax(0, 1fr); padding-inline: var(--gutter);
+}
+.public-road .rr-end .rr-trip { grid-area: auto; }
+.public-road .rs-end { width: min(100%, 560px); margin: auto; padding: 0 12px 24px; text-shadow: none; }
+.public-road .rs-end > * { margin-block: 12px; }
+.public-road .rs-end .rs-pay { padding: 0; background: none; }
+.public-road .rs-end .btn { font-size: 1.05rem; white-space: normal; }
+.public-road .rs-end .rs-link, .public-road [data-game-record] { display: inline-flex; align-items: center; min-height: 44px; }
+.public-road [data-skip] { grid-area: 1 / 2; }
+.public-road [data-miles] { grid-area: 1 / 3; }
+.public-road .rs-ask { overflow-y: auto; }
+.public-road .rs-box :is(input, button) { min-height: 44px; }
+.public-road [data-split] .rr-start { gap: 8px; }
+.public-road [data-split] .rr-start h1 { font-size: 2rem; }
+.public-road [data-split] .rr-start p { font-size: .9rem; }
+@media (max-height: 600px) {
+    .public-road [data-drive] .rr-start { gap: 50px; }
+    .public-road .rr-start p { font-size: .91rem; }
+    .public-road [data-drive][data-split] .rr-start { gap: 6px; }
+}

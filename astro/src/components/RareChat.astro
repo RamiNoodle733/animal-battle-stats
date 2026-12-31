@@ -6,18 +6,19 @@ import './RareSpawn.astro';
 import UiIcon from './UiIcon.astro';
 import { CHAT_SECONDS, TWITCH_CLIENT_ID } from '../lib/extreme-chat.mjs';
 import { SIZE } from '../lib/rare.mjs';
+import { OPEN, NAME } from '../lib/heard.mjs';
 
 const { example } = Astro.props;
 ---
 <section class="rs rc" data-rare-chat data-twitch={TWITCH_CLIENT_ID} data-phase="start" aria-label="Rare Spawn for your chat">
     <div class="rc-start" data-view="start">
-        <h1>Rare Spawn{' '}<small data-whom>for your chat</small></h1>
+        {OPEN && <a class="rs-link" data-chat-change href="/rare-spawn">Rare Spawn is now called {NAME}.</a>}<h1>Rare Spawn{' '}<small data-whom>for your chat</small></h1>
         <p class="rs-pitch" data-pitch>You read out the question, your chat types animals. The rarest one takes the round.</p>
         <div class="rs-example" data-example>
             <h2>{example.ask}</h2>
             <ol>
                 {example.rows.map((row) => (
-                    <li class={`rs-${row.kind}`}>
+                    <li class={`rs-${row.kind}`} data-looks={OPEN ? row.looks : undefined}>
                         <img src={row.photo} width="320" height="240" alt="" />
                         <b>{row.name}</b>
                         <strong>+{row.points}</strong>

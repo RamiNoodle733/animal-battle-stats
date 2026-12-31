@@ -13,6 +13,7 @@ import { ALL, creditOf } from '../lib/letters.js';
 import { keyOf, SIZE } from '../lib/rare.mjs';
 import { fitTitle, fitDescription } from '../lib/seo.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
+import { TITLE } from '../lib/heard.mjs';
 
 const path = '/baby-animal-names';
 const heading = 'Rare and niche baby animal names';
@@ -29,7 +30,7 @@ const sections = [
 ];
 const say = {
     know: 'What’s a baby … called?', go: 'Go', hint: 'Try an animal or a baby name.', play: `Play today’s ${SIZE} questions`,
-    game: 'Rare Spawn is our free daily animal game.', offline: 'No connection. Tap Go again.'
+    game: TITLE + ' is our free daily animal game.', offline: 'No connection. Tap Go again.'
 };
 const credits = [...new Set(Object.values(photos))].map((id) => ({
     names: index.filter(([name]) => photos[name] === id).map(([name]) => name).join(' / '), ...creditOf(id)

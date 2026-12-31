@@ -98,7 +98,7 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
     }
     const unlimited = read('games-like-krillion/unlimited.html');
     assert.doesNotMatch(unlimited, /Extreme Diff, where they fight|"name":"Extreme Diff","url":/);
-    assert.match(unlimited, /Rare Spawn Unlimited/);
+    assert.ok(unlimited.includes(require('../astro/src/lib/heard.mjs').TITLE + ' Unlimited'));
 });
 
 test('only the website has membership code', () => {

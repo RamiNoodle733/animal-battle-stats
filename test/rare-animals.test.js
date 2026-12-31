@@ -6,6 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { registerHooks } = require('node:module');
 const { gzipSync } = require('node:zlib');
+const { OPEN, TITLE } = require('../astro/src/lib/heard.mjs');
+const { milesOf } = require('../astro/src/lib/rare-scale.mjs');
+const worth = got => OPEN ? milesOf(got.looks) : got.points;
 const words = require('../data/rare-animals.json');
 const credits = require('../data/rare/credits.json');
 const endangered = require('../data/rare/traits/endangered.json').names;
@@ -56,7 +59,7 @@ test('48 different answers with exact names, photos, credits and the scores on t
         assert.ok(looks >= last && looks <= 12000, name);
         last = looks;
         const got = rows.judged(rules.ASKS[rules.flat(name)[0]][2], name);
-        assert.deepEqual([got.is, got.name, got.looks, got.points, got.photo], ['yes', name, looks, points, id], name);
+        assert.deepEqual([got.is, got.name, got.looks, worth(got), got.photo], ['yes', name, looks, points, id], name);
         assert.ok(says && says.length <= 70, name);
         assert.doesNotMatch(says, /—/);
         assert.ok(hints && hints.split(', ').length <= 3, name);
@@ -110,7 +113,7 @@ test('the open question takes known animals and compares strictly by look-ups, i
     }
     for (const { name, points, looks } of page.animals) {
         const got = judge(name);
-        assert.deepEqual([got.name, got.points, got.looks], [name, points, looks], name);
+        assert.deepEqual([got.name, worth(got), got.looks], [name, points, looks], name);
     }
     const line = (n) => answers.comparison(n, page.compare);
     assert.equal(line(849), 'Rarer than all 48 here.');
@@ -122,7 +125,7 @@ test('the open question takes known animals and compares strictly by look-ups, i
 
 test('built Rare animals has one play button, visible answers in schema order, links and credits', built, () => {
     const body = html('rare-animals');
-    assert.match(body, /points the animal gives you in our game <a href="\/rare-spawn">Rare Spawn<\/a>\. It doesn’t mean nearly gone\./);
+    assert.ok(body.includes((OPEN ? 'miles' : 'points') + ' the animal gives you in our game <a href="/rare-spawn">' + TITLE + '</a>. It doesn’t mean nearly gone.'));
     assert.ok(gzipSync(body).length < 70 * 1024);
     assert.equal((body.match(/data-letter-play/g) || []).length, 1);
     assert.match(body, /850 look-ups in a month\. The lion had 91,102\./);

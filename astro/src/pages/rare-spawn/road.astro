@@ -4,18 +4,19 @@ import RareSpawn from '../../components/RareSpawn.astro';
 import map from '../../../../images/road/road.json';
 import { stamped } from '../../lib/games.js';
 import { atMile } from '../../lib/rare-road.mjs';
+import { NAME, ALT } from '../../lib/heard.mjs';
 
 const start = atMile(0).up;
 const first = map.tiles.filter(([, foot, tall]) => foot + tall > start - 1024 && foot < start + 1024);
 ---
-<Base preview title="Never Heard Of It" path="/rare-spawn/road" bodyClass="road-page"
-    image={stamped('/images/road/preview.jpg')} imageAlt="A jeep on a dirt road from a farm into the forest"
+<Base preview title={NAME} path="/rare-spawn/road" bodyClass="road-page"
+    image={stamped('/images/road/preview.jpg')} imageAlt={ALT}
     description="Name an animal. The fewer people know it, the farther you get.">
     <Fragment slot="head">
         <meta name="referrer" content="no-referrer" />
         {first.map(([file]) => <link rel="preload" as="image" href={`/images/road/${file}`} />)}
     </Fragment>
-    <RareSpawn look="road" endless />
+    <RareSpawn roadName={NAME} look="road" endless />
 </Base>
 <script>
     import '../../scripts/rare-spawn.js';

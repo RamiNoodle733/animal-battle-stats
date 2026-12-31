@@ -105,8 +105,9 @@ for (const [width, height] of [[375, 812], [320, 568]]) for (const account of [f
         await page.locator('[data-rare][data-phase=show] [data-next]').click();
         await checkLine(page, 'rare');
         const bar = page.getByRole('group', { name: 'Game records' });
-        assert.deepEqual(await bar.locator('button').allTextContents(), ['Mystery Fighter', 'Rare Spawn', 'Way Too Close', 'Don’t Wake the Lion']);
-        assert.match(await page.locator('#record').textContent(), /Best points.*Rarest named/s);
+        const { OPEN, TITLE } = require('../astro/src/lib/heard.mjs');
+        assert.deepEqual(await bar.locator('button').allTextContents(), ['Mystery Fighter', TITLE, 'Way Too Close', 'Don’t Wake the Lion']);
+        assert.match(await page.locator('#record').textContent(), OPEN ? /Best score.*Rarest named/s : /Best points.*Rarest named/s);
         const mystery = bar.getByRole('button', { name: 'Mystery Fighter' });
         await mystery.press('Enter');
         assert.equal(await mystery.getAttribute('aria-pressed'), 'true');

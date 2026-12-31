@@ -7,8 +7,9 @@ import { medal } from '../lib/prize.mjs';
 import plan from '../../../data/rare-days.json';
 import { BOTS, makeBoard } from '../lib/extreme-chat.mjs';
 import { qrSvg } from '../lib/qr.mjs';
-import { LOBBY, dealAsks, makeHunt, makeReader, shareText, slugOf, wordsOf, wrong } from '../lib/rare-chat.mjs';
-import { ASKS, SIZE, james, kindOf, pointsOf } from '../lib/rare.mjs';
+import { dayNumber } from '../../../lib/game-day.mjs';
+import { chatJudge, LOBBY, dealAsks, makeHunt, makeReader, shareText, slugOf, wordsOf, wrong } from '../lib/rare-chat.mjs';
+import { ASKS, SIZE, james, kindOf as grade, pointsOf as points } from '../lib/rare.mjs';
 import { measure } from './analytics.js';
 import { keepAwake } from './awake.js';
 import { still } from './extreme-diff-show.js';
@@ -17,9 +18,32 @@ import { hostRoom, openRoom, roomFromBefore } from './room-link.js';
 import { sfx, shake } from './sfx.js';
 import { escapeHtml as esc } from './site.js';
 import { backFromTwitch, makeTwitch } from './twitch-chat.js';
+import { NAME, chatOpen } from '../lib/heard.mjs';
+import { milesOf, STEPS, stepOf } from '../lib/rare-scale.mjs';
 
 const root = document.querySelector('[data-rare-chat]');
 const $ = (name) => root.querySelector(`[data-${name}]`);
+// Keep a room on the host's rules, even if viewers are across midnight.
+const miles = chatOpen(dayNumber());
+const kindOf = miles ? stepOf : grade;
+const pointsOf = miles ? milesOf : points;
+if (miles) {
+    $('chat-change')?.remove();
+    for (const schema of document.querySelectorAll('script[type="application/ld+json"]')) {
+        const rename = (_, text) => typeof text === 'string' ? text.replaceAll('Rare Spawn', NAME).replaceAll('points', 'miles') : text;
+        schema.textContent = JSON.stringify(JSON.parse(schema.textContent, rename));
+    }
+    root.setAttribute('aria-label', NAME + ' for your chat');
+    for (const el of root.querySelectorAll('h1, .rc-top b')) el.firstChild.textContent = NAME + ' ';
+    for (const row of root.querySelectorAll('[data-looks]')) {
+        const score = milesOf(Number(row.dataset.looks));
+        row.className = 'rs-' + stepOf(score).id;
+        row.querySelector('strong').textContent = '+' + score;
+    }
+    for (const el of document.querySelectorAll('.rs-more section p')) {
+        el.textContent = el.textContent.replaceAll('Rare Spawn', NAME).replaceAll('points', 'miles');
+    }
+}
 const fromTwitch = backFromTwitch(); // first, because it brings back the address somebody left from
 const asked = new URLSearchParams(location.search);
 const auto = asked.has('auto');
@@ -53,7 +77,7 @@ const stayAwake = keepAwake(() => auto || root.dataset.phase !== 'start');
 
 /* ---------------------------------------------------------------- what the chat says */
 
-const read = makeReader(names);
+const read = makeReader(names, miles ? chatJudge : undefined);
 let heardBy = new Set();
 // Somebody wrote something, wherever that was. Resolves with what became of it, for the box on this page.
 async function answer(person, name, text) {
@@ -107,7 +131,7 @@ function lead(claim, taken = false, pace = .45) {
     $('by').textContent = by(name);
     again(card, 'in');
     if (taken) { sfx.impact(); if (got.points >= 70) shake(root, .6); }
-    return climb({ card, number: $('points'), kind: $('kind') }, got.points, () => shown === claim, pace);
+    return climb({ card, steps: miles ? STEPS : undefined, unit: miles ? ' mi' : '', number: $('points'), kind: $('kind') }, got.points, () => shown === claim, pace);
 }
 let drawing = 0;
 const drawSoon = () => { drawing ||= setTimeout(() => { drawing = 0; if (turn) drawList(); }, 120); };
@@ -226,6 +250,7 @@ async function pressed() {
 }
 const from = () => (twitchState === 'on' ? 'twitch' : room ? 'room' : heardBy.size ? 'given' : 'alone');
 async function play() {
+    if (!miles && chatOpen(dayNumber())) { location.reload(); return; }
     board = makeBoard();
     match = { number: 1 + Math.floor(Math.random() * 999999), asks: dealAsks(plan, lately), at: 0, claims: [] };
     lately = [...lately, ...match.asks].slice(-56);
@@ -265,7 +290,7 @@ function over() {
     $('status').textContent = '';
     view('over');
     if (top.length) { sfx.win(); sfx.roar(); measure('rare_chat_finish', { chat: from(), people: everybody.length >= 50 ? '50+' : everybody.length >= 10 ? '10-49' : '1-9' }); }
-    match.share = shareText(top, rarest);
+    match.share = shareText(top, rarest, miles ? NAME : 'Rare Spawn');
     if (!auto) $('title').focus({ preventScroll: true });
 }
 
@@ -288,7 +313,7 @@ function hostIt({ code, key }) {
     drawStart();
 }
 function tellRoom(step, more = {}, each = null) {
-    room?.link.tell({ match: match.number, step, round: Math.min(match.at, SIZE - 1), slug: slugOf(match.asks[Math.min(match.at, SIZE - 1)]), ...more }, each);
+    room?.link.tell({ match: match.number, step, round: Math.min(match.at, SIZE - 1), slug: slugOf((miles ? 'm-' : '') + match.asks[Math.min(match.at, SIZE - 1)]), ...more }, each);
 }
 
 /* ---------------------------------------------------------------- Twitch */
@@ -352,7 +377,7 @@ $('open').addEventListener('click', async () => {
 });
 $('close').addEventListener('click', () => { room.link.close(); room = null; drawStart(); });
 $('send').addEventListener('click', async () => {
-    const [text, url] = ['Play Rare Spawn with me, live. Name an animal nobody else thinks of.', `${location.origin}/join?c=${room.code}`];
+    const [text, url] = ['Play ' + (miles ? NAME : 'Rare Spawn') + ' with me, live. Name an animal nobody else thinks of.', `${location.origin}/join?c=${room.code}`];
     measure('share', { content_type: 'rare_live' });
     if (matchMedia('(pointer: coarse)').matches) try { await navigator.share({ text, url }); return; } catch (error) { if (error?.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(`${text}\n${url}`); note = 'Copied. Paste it to your friends.'; } catch { note = url; }

@@ -9,6 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const playwright = require('playwright');
 const cardUnder = require('./on-roblox-card');
+const { OPEN, TITLE } = require('../astro/src/lib/heard.mjs');
 const plan = require('../data/rare-days.json');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { ASKS, SECONDS, SIZE } = require('../astro/src/lib/rare.mjs');
@@ -39,7 +40,7 @@ const PHONE = { width: 390, height: 664 };
 const TYPED = ['tabby', 'kingfisher', 'goblin', 'kookaburra', 'honey badger', 'westie', 'tiger'];
 const NAMES = ['Tabby cat', 'Kingfisher', 'Goblin shark', 'Kookaburra', 'Honey badger', 'West Highland White Terrier', 'Tiger'];
 const text = async (page, name) => (await page.locator(`[data-${name}]`).first().textContent()).trim();
-const phase = (page, name) => page.waitForFunction((want) => document.querySelector('[data-rare]').dataset.phase === want, name);
+const phase = (page, name) => page.waitForFunction((want) => !document.querySelector('[data-rare]').hidden && document.querySelector('[data-rare]').dataset.phase === want, name);
 const photo = async (page, called) => { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `rare-${called}${safari ? '-safari' : ''}.png`) }); };
 const press = (page, name) => page.locator(`[data-${name}]`).evaluate((button) => button.click());
 
@@ -76,7 +77,7 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', t
     const now = new Date(dayStart(day) + hour * 3600000);
     if (ticking) await page.clock.install({ time: now }); else await page.clock.setFixedTime(now);
     await page.goto(`${origin}${address}${hash}`);
-    await page.waitForFunction(() => ['start', 'end'].includes(document.querySelector('[data-rare]').dataset.phase) && document.querySelector('[data-play]').textContent);
+    await page.waitForFunction(() => !document.querySelector('[data-rare]').hidden && ['start', 'end'].includes(document.querySelector('[data-rare]').dataset.phase) && document.querySelector('[data-play]').textContent);
     return page;
 }
 async function say(page, words) {
@@ -95,20 +96,23 @@ async function playAll(page) {
     await phase(page, 'end');
 }
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const sum = async (page) => (await page.locator('[data-tiles] strong').allTextContents()).reduce((total, points) => total + Number(points), 0);
+const sum = async (page) => (await page.locator(OPEN ? '[data-stops] strong' : '[data-tiles] strong').allTextContents()).reduce((total, points) => total + Number.parseInt(points, 10), 0);
 
 test('a whole day: seven answers, the page closed in the middle, the score, the text for a friend, seven more', async (t) => {
     const page = await open(t);
     assert.equal(await page.locator('[data-no-timer], [data-skip]').count(), 0);
-    assert.match(await text(page, 'play'), /^Play today’s 7$/);
+    assert.match(await text(page, 'play'), OPEN ? /^Drive$/ : /^Play today’s 7$/);
     await press(page, 'play');
     for (const [at, typed] of TYPED.entries()) {
         await phase(page, 'ask');
         assert.equal(await text(page, 'turn'), `${at + 1} of ${SIZE}`);
         assert.equal(await text(page, 'ask'), ASKS[plan.days[0].split(' ')[at]][0]);
         await answer(page, typed, NAMES[at]);
-        assert.match(await text(page, 'looks'), /look-ups on Wikipedia in November( \(.+\))?$/);
-        assert.ok(await page.locator('[data-ladder] .you').count() === 1, 'the answer stands among the examples');
+        if (OPEN) assert.match(await text(page, 'points'), /^\+\d+ points$/);
+        else {
+            assert.match(await text(page, 'looks'), /look-ups on Wikipedia in November( \(.+\))?$/);
+            assert.ok(await page.locator('[data-ladder] .you').count() === 1, 'the answer stands among the examples');
+        }
         assert.equal(await wide(page), 0);
         if (at === 1) await photo(page, 'answer');
         if (at === 2) {
@@ -127,7 +131,8 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
     await press(page, 'share');
     await page.waitForFunction(() => window.copied.length === 1);
     const [words] = await page.evaluate(() => window.copied);
-    assert.match(words, new RegExp(`^Rare Spawn No\\. 1: ${score} of 700\\n[⬜🟩🟦🟪🟨⬛]{7}\\nCan you beat it\\?\\nhttp.*/rare-spawn#beat-${score}-${plan.first}$`, 'u'));
+    if (OPEN) assert.equal(words.split('\n')[0], TITLE + ' No. 1: ' + score + ' of 700 points');
+    else assert.match(words, new RegExp(`^Rare Spawn No\\. 1: ${score} of 700\\n[⬜🟩🟦🟪🟨⬛]{7}\\nCan you beat it\\?\\nhttp.*/rare-spawn#beat-${score}-${plan.first}$`, 'u'));
     await page.reload();
     await phase(page, 'end');
     assert.equal(await text(page, 'total'), String(score), 'today’s score stays');
@@ -160,7 +165,7 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
 test('without a daily limit: a friend’s round, one more, the best score, and nothing of it counts for today', async (t) => {
     const page = await open(t, { path: '/rare-spawn/unlimited', hash: '#beat-150-k7m2x' });
     assert.equal(await page.locator('[data-league-dare]').isVisible(), false, 'no league here');
-    assert.match(await text(page, 'dare'), /^A friend got 150 with the same questions/);
+    assert.match(await text(page, 'dare'), OPEN ? /^A friend got 150 points with the same questions/ : /^A friend got 150 with the same questions/);
     await photo(page, 'endless');
     await press(page, 'play');
     const asked = [];
@@ -184,7 +189,8 @@ test('without a daily limit: a friend’s round, one more, the best score, and n
     await press(page, 'share');
     await page.waitForFunction(() => window.copied.length === 1);
     const [words] = await page.evaluate(() => window.copied);
-    assert.match(words, new RegExp(`^Rare Spawn: ${score} of 700\\n[⬜🟩🟦🟪🟨⬛]{7}\\nSame questions for you\\. Can you beat it\\?\\nhttp.*/rare-spawn/unlimited#beat-${score}-k7m2x$`, 'u'));
+    if (OPEN) assert.equal(words.split('\n')[0], TITLE + ': ' + score + ' of 700 points');
+    else assert.match(words, new RegExp(`^Rare Spawn: ${score} of 700\\n[⬜🟩🟦🟪🟨⬛]{7}\\nSame questions for you\\. Can you beat it\\?\\nhttp.*/rare-spawn/unlimited#beat-${score}-k7m2x$`, 'u'));
     await press(page, 'more');
     await phase(page, 'ask');
     assert.equal(await page.evaluate(() => Object.keys(localStorage).some((key) => /^abs-rare-\d/.test(key))), false, 'today’s seven are still open');
@@ -199,14 +205,14 @@ test('Unlimited remembers No timer, protects an answer in flight and times the n
     const pause = async () => page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
     const best = () => page.evaluate(() => localStorage.getItem('abs-rare-best'));
     assert.equal(await toggle.isChecked(), false);
-    await page.locator('.rs-start .rs-switch').click({ position: { x: 70, y: 22 } });
+    await page.locator('[data-view="start"] .rs-switch').click({ position: { x: 70, y: 22 } });
     assert.deepEqual(await settings(), [true, true]);
     await page.evaluate(() => localStorage.setItem('abs-rare-best', '1'));
     await pause();
     await page.reload();
     await page.clock.runFor(10); // Let Base.astro release taps before Play.
     assert.equal(await toggle.isChecked(), true);
-    assert.equal(await text(page, 'untimed-note'), `Free, no sign-up, no daily limit. ${SIZE} questions a round, as long as you like for each.`);
+    assert.equal(await text(page, 'untimed-note'), OPEN ? 'No daily limit. Untimed rounds don’t count for your best.' : `Free, no sign-up, no daily limit. ${SIZE} questions a round, as long as you like for each.`);
     await press(page, 'play');
     const question = await text(page, 'ask');
     assert.equal(question, ASKS.bear[0]);
@@ -219,7 +225,7 @@ test('Unlimited remembers No timer, protects an answer in flight and times the n
     assert.equal(await text(page, 'ask'), question);
     await press(page, 'skip');
     assert.equal(await text(page, 'name'), 'Skipped.');
-    assert.equal(await text(page, 'points'), '+0');
+    assert.equal(await text(page, 'points'), OPEN ? '0 points' : '+0');
     await page.clock.resume();
     await press(page, 'next');
 
@@ -233,7 +239,7 @@ test('Unlimited remembers No timer, protects an answer in flight and times the n
     } finally { release(); }
     await phase(page, 'show');
     assert.equal(await text(page, 'name'), 'Komodo dragon');
-    const score = Number(await text(page, 'points'));
+    const score = Number.parseInt(await text(page, 'points'), 10);
     assert.ok(score > 0);
     await press(page, 'next');
     for (let turn = 2; turn < SIZE; turn++) {
@@ -242,7 +248,7 @@ test('Unlimited remembers No timer, protects an answer in flight and times the n
     }
     await phase(page, 'end');
     assert.equal(await text(page, 'total'), String(score));
-    assert.equal(await page.locator('[data-best]').isHidden(), true);
+    assert.equal(await page.locator('[data-best]').isHidden(), !OPEN);
     assert.equal(await best(), '1');
     assert.equal(await toggle.isChecked(), true);
     await toggle.click();
@@ -251,7 +257,7 @@ test('Unlimited remembers No timer, protects an answer in flight and times the n
     await press(page, 'share');
     await page.waitForFunction(() => window.copied.length === 1);
     const lines = await page.evaluate(() => window.copied[0].split('\n'));
-    assert.equal(lines[0], `Rare Spawn: ${score} of ${SIZE * 100}, no timer`);
+    assert.equal(lines[0], OPEN ? TITLE + ': ' + score + ' of 700 points, no timer (doesn’t count for my best)' : `Rare Spawn: ${score} of ${SIZE * 100}, no timer`);
     assert.equal(lines.at(-1), `${origin}/rare-spawn/unlimited#beat-${score}-k7m2x`);
 
     await pause();
@@ -275,7 +281,7 @@ test('Play and No timer fit above the dock on the first screen', async (t) => {
         const fits = await page.evaluate(() => {
             const dock = document.querySelector('.dock').getBoundingClientRect();
             const bottom = dock.height ? dock.top : innerHeight;
-            const start = document.querySelector('.rs-start');
+            const start = document.querySelector('[data-view="start"]');
             const controls = [...start.querySelectorAll('[data-play], .rs-switch')];
             return controls.length === 2 && controls.every((control) => {
                 const rect = control.getBoundingClientRect();
@@ -314,12 +320,12 @@ test('what it says to a wrong answer, and to the same animal twice', async (t) =
 
 test('a friend’s link names their score, and a made-up one says nothing', async (t) => {
     const page = await open(t, { hash: `#beat-431-${plan.first}` });
-    assert.equal(await text(page, 'dare'), 'A friend got 431 today. Beat that.');
+    assert.equal(await text(page, 'dare'), OPEN ? 'A friend got 431 points. Beat that.' : 'A friend got 431 today. Beat that.');
     await photo(page, 'dare');
     const other = await open(t, { hash: `#beat-9999-${plan.first}` });
     assert.equal(await other.locator('[data-dare]').isHidden(), true);
     const old = await open(t, { day: plan.first + 1, hash: `#beat-431-${plan.first}` });
-    assert.equal(await text(old, 'dare'), 'A friend got 431. Beat that.');
+    assert.equal(await text(old, 'dare'), OPEN ? 'A friend got 431 points. Beat that.' : 'A friend got 431. Beat that.');
 });
 
 test('the time runs out, the connection drops, and at midnight the next seven are there', async (t) => {
@@ -329,14 +335,14 @@ test('the time runs out, the connection drops, and at midnight the next seven ar
     await page.clock.runFor(26000);
     await phase(page, 'show');
     assert.equal(await text(page, 'name'), '25 seconds, zero animals.');
-    assert.equal(await text(page, 'points'), '+0');
+    assert.equal(await text(page, 'points'), OPEN ? '0 points' : '+0');
     await press(page, 'next');
     await phase(page, 'ask');
     assert.equal(await text(page, 'turn'), '2 of 7');
 
     const late = await open(t, { ticking: true, hour: 23 });
     await late.clock.runFor(3700000);
-    assert.match(await text(late, 'play'), /^Play today’s 7$/);
+    assert.match(await text(late, 'play'), OPEN ? /^Drive$/ : /^Play today’s 7$/);
     await press(late, 'play');
     await phase(late, 'ask');
     assert.equal(await text(late, 'ask'), ASKS[plan.days[1].split(' ')[0]][0], 'the next day’s first question');
@@ -389,7 +395,7 @@ test('a signed-in player is paid once, another device shows the same game, and a
     const other = await open(t, { user: player(after), size: { width: 1366, height: 768 } });
     await phase(other, 'end');
     assert.equal(await text(other, 'total'), String(mine.points));
-    assert.deepEqual(await other.locator('[data-tiles] b').allTextContents(), NAMES);
+    assert.deepEqual(await other.locator(OPEN ? '[data-stops] b' : '[data-tiles] b').allTextContents(), NAMES);
     assert.equal(await text(other, 'pay-coins'), String(pays.coins));
     assert.deepEqual(other.asked.filter(([action]) => action === 'POST rare'), []);
     await photo(other, 'other-device');

@@ -8,7 +8,10 @@ import lists from '../../../data/rare-lists.json';
 import { animals } from './catalog.js';
 import { bookOf, filesFor, fits, keyOf, kindOf, pointsOf } from './rare.mjs';
 import { GROUPS, LISTS, called, example } from './rare-lists.mjs';
+import { OPEN } from './heard.mjs';
+import { milesOf, stepOf } from './rare-scale.mjs';
 
+export { called };
 export const ALL = '/animals-a-to-z';
 export const LETTERS = Object.keys(letters);
 export const pathOf = (letter) => `/animals-that-start-with-${letter}`;
@@ -27,8 +30,8 @@ export const creditOf = (photo) => {
     return { by, license, href: `https://commons.wikimedia.org/wiki/${encodeURIComponent(file.replace(/ /g, '_'))}` };
 };
 const show = ([name, looks, photo]) => {
-    const points = pointsOf(looks);
-    return { name, points, kind: kindOf(points).id, href: pages.get(keyOf(name)), ...(photo && { photo: `/images/rare/${photo}.webp`, credit: creditOf(photo) }) };
+    const points = OPEN ? milesOf(looks) : pointsOf(looks);
+    return { name, points, kind: (OPEN ? stepOf : kindOf)(points).id, href: pages.get(keyOf(name)), ...(photo && { photo: `/images/rare/${photo}.webp`, credit: creditOf(photo) }) };
 };
 
 function page({ count, known, uncommon, rare, kinds }, cover, words, only) {

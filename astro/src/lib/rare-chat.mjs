@@ -1,10 +1,12 @@
 // Rare Spawn for a stream (/rare-spawn/chat): one question for a whole chat. An animal belongs to whoever says it first, and the rarest one
 // takes the round. The questions, the names and the points are the daily game's (rare.mjs). scripts/rare-chat.js runs the screen,
 // scripts/join-rare.js a viewer's phone (/join).
+import { judge as dailyJudge } from './rare-daily.mjs';
 import { newCode } from './again.mjs';
 import { roundOf } from './rare-day.mjs';
 import { ASKS, bookOf, clean, filesFor, flat, james, judge, keyOf } from './rare.mjs';
 import { isRare } from './rare-room.mjs';
+import { milesOf } from './rare-scale.mjs';
 
 export { LOBBY, isRare, slugOf } from './rare-room.mjs';
 
@@ -41,6 +43,10 @@ const isSlip = (line, name, { of, far }) => {
     return rest > 2 && far <= Math.ceil(rest / 3) && (of.startsWith(name) || of.endsWith(name));
 };
 // Reads what a chat writes. load(start): the names that start like this (data/rare/names). Gives back what judge() says.
+export function chatJudge(id, typed, book) {
+    const got = dailyJudge(id, typed, book, true);
+    return got.is === 'yes' ? { ...got, points: milesOf(got.looks) } : got;
+}
 export function makeReader(load, decide = judge, normalize = (_id, words) => words) {
     const books = new Map();
     const open = (...starts) => {
@@ -106,7 +112,10 @@ export function makeHunt() {
 
 /* ---------------------------------------------------------------- the phones (lib/room.mjs) */
 
-export const askOf = (slug) => (isRare(slug) && Object.hasOwn(ASKS, slug.slice(5)) ? slug.slice(5) : null);
+export const askOf = slug => {
+    const id = isRare(slug) && slug.replace(/^rare-(?:m-)?/, '');
+    return id && Object.hasOwn(ASKS, id) ? id : null;
+};
 export function sendable(...names) {
     for (const name of names) {
         const slug = flat(clean(name)).replace(/ /g, '-');
@@ -116,8 +125,8 @@ export function sendable(...names) {
 }
 export const wordsOf = (slug) => slug.replace(/-/g, ' ');
 
-export const shareText = (top, rarest) => [
-    'Rare Spawn with my chat',
+export const shareText = (top, rarest, name = 'Rare Spawn') => [
+    name + ' with my chat',
     ...top.slice(0, 3).map(({ name, points }, index) => `${index + 1}. ${name}: ${points}`),
     rarest && `Rarest animal: ${rarest.got.name}, +${rarest.got.points}, from ${rarest.name}`
 ].filter(Boolean).join('\n');

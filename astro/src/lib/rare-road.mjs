@@ -1,12 +1,8 @@
 import map from '../../../images/road/road.json' with { type: 'json' };
-import { KINDS, SIZE } from './rare.mjs';
+import { SIZE } from './rare.mjs';
 
 export const MILES = SIZE * 100;
-// A drive needs kinder steps than the points of the seven questions: a lion is 26 miles there, not 10. 1,000 look-ups a month or fewer are 100 in both.
-export const milesOf = (looks) => Math.round(clamp(10, 10 + 90 * Math.log(250000 / Math.max(1, looks)) / Math.log(250), 100));
-// the same look-ups keep their word and their color
-export const STEPS = [0, 50, 65, 79, 93].map((from, i) => ({ ...KINDS[i], from }));
-export const stepOf = (miles) => STEPS.filter(({ from }) => miles >= from).pop();
+export { milesOf, stepOf, STEPS } from './rare-scale.mjs';
 export const lands = ['farm', 'forest', 'savanna', 'jungle', 'nowhere'];
 export const zone = (miles) => Math.min(lands.length - 1, Math.floor(miles / (MILES / lands.length)));
 export function destination(miles, share = false) {

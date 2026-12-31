@@ -15,6 +15,7 @@ import '../styles/rare-list.css';
 import { stamped } from '../lib/games.js';
 import { SIZE } from '../lib/rare.mjs';
 import { SITE, absoluteUrl } from '../lib/site.js';
+import { OPEN, PICTURE, ALT } from '../lib/heard.mjs';
 
 const { path, list, heading, title, description, called, box, knows, wanted, note, up, google = true } = Astro.props;
 const { rows: [known, uncommon, rare], lists, photos, names, three, count } = list;
@@ -22,7 +23,7 @@ const [first, last] = [three[0], three.at(-1)];
 // what somebody came for, right under the heading; the hint further down has three others
 const best = bestOf(list).map(({ name }) => name);
 const parts = [
-    { heading: called('Rare'), row: rare, note: 'Obscure as an answer: hardly anybody looks these up, so they get the most points.' },
+    { heading: called('Rare'), row: rare, note: 'Obscure as an answer: hardly anybody looks these up, so they get the most ' + (OPEN ? 'miles.' : 'points.') },
     { heading: called('Less common'), row: uncommon },
     { heading: called('Well-known'), row: known }
 ].map((part) => ({ ...part, row: part.row.filter((one) => !three.includes(one)) })).filter(({ row }) => row.length);
@@ -42,8 +43,8 @@ const jsonLd = [
     title={title}
     description={description}
     path={path}
-    image={stamped('/images/games/rare-spawn/preview.jpg')}
-    imageAlt="Three owls, and the rarest one gets the most points"
+    image={stamped(PICTURE)}
+    imageAlt={OPEN ? ALT : "Three owls, and the rarest one gets the most points"}
     jsonLd={jsonLd}
     active="animals"
     biome="arena"
@@ -52,7 +53,7 @@ const jsonLd = [
         <header>
             <div class="ln-say">
                 <h1>{heading}</h1>
-                <p>Here are {names.length} of them, each with its points: the fewer people look an animal up, the more it’s worth. {first.name} gets {first.points}{last !== first && `, ${last.name} ${last.points}`}.</p>
+                <p>Here are {names.length} of them, each with its {OPEN ? 'miles' : 'points'}: the fewer people look an animal up, the more it’s worth. {first.name} gets {first.points}{last !== first && `, ${last.name} ${last.points}`}.</p>
                 {best.length > 4 && <p><b>Hardly anybody looks up:</b> {best.slice(0, 5).join(', ')}.</p>}
             </div>
             <ol class="ln-three">

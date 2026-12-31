@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import CommonChat from '../../components/CommonChat.astro';
 import { stamped } from '../../lib/games.js';
 import { absoluteUrl } from '../../lib/site.js';
+import { TITLE } from '../../lib/heard.mjs';
 
 const path = '/common-spawn/chat';
 const title = 'Common Spawn for Your Chat: Free Live Game | Animal Battle Stats';
@@ -29,7 +30,7 @@ const jsonLd = [
     <div class="cc-more">
         {questions.map(([q, a]) => <section><p><strong>{q}</strong></p><p>{a}</p></section>)}
         <p><a class="link" href="/common-spawn/chat?auto">Run in OBS</a></p>
-        <p><a class="link" href="/rare-spawn/chat">Play Rare Spawn with your chat</a></p>
+        <p><a class="link" href="/rare-spawn/chat">Play {TITLE} with your chat</a></p>
         <p><a class="link" href="/common-spawn">Play Common Spawn on your own</a></p>
         <details><summary>Photo credits</summary><div data-credits></div></details>
     </div>

@@ -136,11 +136,12 @@ test('measure and visit tracking do nothing even on the production hostname with
     assert.deepEqual(sent, []);
 });
 
+const { NAME, OPEN } = require('../astro/src/lib/heard.mjs');
 const dist = path.join(__dirname, '../dist');
 test('only the preview opts in, with no tracking script, session, listing or early stylesheet', { skip: !fs.existsSync(path.join(dist, 'sitemap.xml')) }, () => {
     const read = (file) => fs.readFileSync(path.join(dist, file), 'utf8');
     const html = read('rare-spawn/road.html');
-    assert.match(html, /<title>Never Heard Of It<\/title>/);
+    assert.ok(html.includes('<title>' + NAME + '</title>'));
     assert.ok(require('node:zlib').gzipSync(html).length < 70 * 1024);
     assert.ok(fs.statSync(path.join(dist, 'data/rare/road-strip.webp')).size > 0);
     assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
@@ -150,7 +151,10 @@ test('only the preview opts in, with no tracking script, session, listing or ear
     for (const file of fs.readdirSync(dist, { recursive: true })) {
         const page = file.replaceAll('\\', '/');
         if (/^(?:[a-z]{2}\/)?rare-spawn(?:\/unlimited)?\.html$/.test(page)) {
-            assert.doesNotMatch(read(file), /data-look="road"|data-preview|rare-road\.|rr-stage|Never Heard Of It/, page);
+            const enabled = OPEN && page.startsWith('rare-spawn');
+            assert.equal(read(file).includes(NAME), enabled, page);
+            if (enabled) assert.match(read(file), /data-look="road"/, page);
+            else assert.doesNotMatch(read(file), /data-look="road"|data-preview|rare-road\.|rr-stage/, page);
         }
         if (/^(sitemap.*\.xml|llms.*\.txt|index\.html|games\.html)$/.test(page)) assert.ok(!read(file).includes('/rare-spawn/road'), file);
     }

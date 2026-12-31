@@ -8,13 +8,14 @@ import RareTongues from '../../components/RareTongues.astro';
 import MoreToDo from '../../components/MoreToDo.astro';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { stamped } from '../../lib/games.js';
-import { known, owls } from '../../lib/rare-pictures.js';
+import { known, signs, owls } from '../../lib/rare-pictures.js';
 import { SECONDS, SIZE } from '../../lib/rare.mjs';
 import { versions } from '../../lib/rare-tongues.js';
+import { OPEN, NAME, TITLE, PICTURE, ALT } from '../../lib/heard.mjs';
 
 const here = '/rare-spawn/unlimited';
-const title = 'Rare Spawn Unlimited: Free Animal Trivia With No Daily Limit';
-const description = 'Name an animal nobody else thinks of, as many rounds as you like. Free, no sign-up, no daily limit, and you can switch the timer off.';
+const title = OPEN ? `${NAME} Unlimited (Rare Spawn): No Daily Limit` : 'Rare Spawn Unlimited: Free Animal Trivia With No Daily Limit';
+const description = OPEN ? 'Name an animal. The fewer people know it, the farther you drive, as many rounds as you like. Free, no sign-up, no daily limit, and you can switch the timer off.' : 'Name an animal nobody else thinks of, as many rounds as you like. Free, no sign-up, no daily limit, and you can switch the timer off.';
 const count = (number) => number.toLocaleString('en-US');
 const questions = [
     { q: 'Is it really unlimited?', a: `Yes. A round has ${SIZE} questions, and when it’s over you get ${SIZE} new ones. There’s no daily limit, nothing to pay and no account.` },
@@ -25,10 +26,20 @@ const questions = [
     { q: 'Which animals count?', a: `About ${count(Math.floor(known / 1000) * 1000)}: species, breeds, whole groups like “owl”, and the names people use every day. Small spelling mistakes are fine.` },
     { q: 'Is it like Krillion Unlimited?', a: 'The idea is the same, rare answers win, but ours is only about animals and costs nothing. In Krillion the first endless dive is free and then it’s $5, once (we looked on December 26, 2026). It’s our own game, and Krillion has nothing to do with it.', link: { href: '/games-like-krillion/unlimited', text: 'More unlimited games' } }
 ];
+if (OPEN) {
+    questions[2].a = questions[2].a.replace('an animal that fits the question', 'an animal that fits a question like “A cat, wild or tame”')
+        .replace('the more it gets, from 10 to 100 points.', 'the farther you drive. 250,000 look-ups or more are 10 miles, 1,000 or fewer are 100 miles. The most you can get is 700 miles.');
+    for (const item of questions) {
+        item.q = item.q.replace('Rare Spawn', NAME).replace('points', 'miles');
+        item.a = item.a.replace('Rare Spawn', NAME).replace('Send it to a friend', 'Challenge a friend')
+            .replace('7 more questions', '7 more').replace('their points', 'their miles');
+        if (item.link) item.link.text = item.link.text.replace('Rare Spawn', NAME);
+    }
+}
 const jsonLd = [
     {
         '@type': 'WebApplication',
-        name: 'Rare Spawn Unlimited',
+        name: TITLE + ' Unlimited',
         url: absoluteUrl(here),
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any (web browser)',
@@ -38,15 +49,15 @@ const jsonLd = [
     { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     {
         '@type': 'BreadcrumbList',
-        itemListElement: [['Home', `${SITE.url}/`], ['Games', absoluteUrl('/games')], ['Rare Spawn', absoluteUrl('/rare-spawn')], ['Unlimited', absoluteUrl(here)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+        itemListElement: [['Home', `${SITE.url}/`], ['Games', absoluteUrl('/games')], [TITLE, absoluteUrl('/rare-spawn')], ['Unlimited', absoluteUrl(here)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
     }
 ];
 ---
-<Base title={title} description={description} path={here} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn: three owls, from Uncommon to Legendary" active="rare-unlimited" biome="arena" jsonLd={jsonLd}>
+<Base title={title} description={description} path={here} bodyClass={OPEN ? 'road-page public-road' : ''} image={stamped(PICTURE)} imageAlt={OPEN ? ALT : 'Rare Spawn: three owls, from Uncommon to Legendary'} active="rare-unlimited" biome="arena" jsonLd={jsonLd}>
     <Fragment slot="head">
         {versions(true).map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
     </Fragment>
-    <RareSpawn example={{ ask: 'Name an owl', rows: owls.slice(-3) }} endless />
+    <RareSpawn roadName={NAME} signs={OPEN ? signs : undefined} look={OPEN ? 'road' : undefined} example={{ ask: 'Name an owl', rows: owls.slice(-3) }} endless />
     <div class="rs-more">
         {questions.map(({ q, a, link }) => (
             <section>

@@ -1,21 +1,26 @@
 // A viewer's phone while the stream plays Rare Spawn (scripts/rare-chat.js): the question, a box for as many animals as somebody can think
 // of, and what each of theirs is worth. Who was first and who takes the round is on the stream. It runs a few seconds behind, and nobody
 // wants to read it here before they see it there. join-room.js holds the line to the room and loads this once it's needed.
-import { askOf, makeReader, sendable, wordsOf, wrong } from '../lib/rare-chat.mjs';
-import { ASKS, SIZE, kindOf } from '../lib/rare.mjs';
+import { chatJudge, askOf, makeReader, sendable, wordsOf, wrong } from '../lib/rare-chat.mjs';
+import { ASKS, SIZE, kindOf as grade } from '../lib/rare.mjs';
 import { measure } from './analytics.js';
 import { again, names, small } from './rare-card.js';
 import { sfx } from './sfx.js';
 import { escapeHtml as esc } from './site.js';
+import { stepOf } from '../lib/rare-scale.mjs';
 
 const KEPT = 'abs:rare-said'; // in this tab, so a reload in the middle of a question still knows them
 const nth = (place) => `${place}${{ 1: 'st', 2: 'nd', 3: 'rd' }[place % 100 > 10 && place % 100 < 14 ? 0 : place % 10] || 'th'}`;
-const read = makeReader(names);
+const original = makeReader(names);
+const drive = makeReader(names, chatJudge);
 
 // send(round, slug): one answer to the room. leave(): back to the code.
 export function makeRare({ box, send, leave }) {
     const $ = (name) => box.querySelector(`[data-rare-${name}]`);
     let at = null; // { now, ends, mine, me }: where the round stands, and at the end this phone's points and place
+    const miles = () => at?.now.slug?.startsWith('rare-m-');
+    const read = (...args) => (miles() ? drive : original)(...args);
+    const kindOf = value => (miles() ? stepOf : grade)(value);
     let shown = '';
     let said = []; // this question's animals: { name, points, photo, slug, sent }
     let asked = ''; // the question they belong to
@@ -128,7 +133,7 @@ export function makeRare({ box, send, leave }) {
     function theEnd() {
         ending = true;
         const [points, place] = at.mine || [];
-        card(`${place ? `<p class="jr-place"><span>You finished</span><b>${nth(place)}</b><span>${at.now.people > 1 ? `of ${at.now.people}, with` : 'with'} ${points} points</span></p>` : '<p class="jr-big">You didn’t get any points this time</p>'}<a class="btn btn-gold btn-lg" href="/rare-spawn">Play today’s ${SIZE} questions</a><p class="jr-soft">The same game on your own. Everybody gets the same ${SIZE}.</p><p class="jr-stay" data-rare-stay>Stay here for the next round.</p>`);
+        card(`${place ? `<p class="jr-place"><span>You finished</span><b>${nth(place)}</b><span>${at.now.people > 1 ? `of ${at.now.people}, with` : 'with'} ${points} ${miles() ? 'miles' : 'points'}</span></p>` : miles() ? '<p class="jr-big">You didn’t get any miles this time</p>' : '<p class="jr-big">You didn’t get any points this time</p>'}<a class="btn btn-gold btn-lg" href="/rare-spawn">Play today’s ${SIZE} questions</a><p class="jr-soft">The same game on your own. Everybody gets the same ${SIZE}.</p><p class="jr-stay" data-rare-stay>Stay here for the next round.</p>`);
         if (!place) return;
         sfx.win();
         measure('room_finish', { rounds: answered, game: 'rare_spawn' });

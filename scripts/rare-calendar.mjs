@@ -10,6 +10,7 @@ import { example } from '../astro/src/lib/rare-lists.mjs';
 import { utcDay } from '../lib/game-day.mjs';
 import { SHY, NEVER } from './rare-names/exclude.mjs';
 
+import { FROM } from '../astro/src/lib/heard.mjs';
 export const CHANGE = utcDay(Date.UTC(2027, 0, 6));
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const words = line => line.split(' ');
@@ -165,9 +166,9 @@ export function banks(e) {
 
 // A closed cycle: each of the first twelve days uses fresh questions. Mix
 // neighbouring dates and unused questions only where both ten-day gaps hold.
-export function calendar(e, bank) {
+export function calendar(e, bank, change = e.en ? FROM : CHANGE) {
     const { easy, simple, animals, spelling, fun } = bank;
-    const history = e.plan.days.slice(0, CHANGE - e.plan.first);
+    const history = e.plan.days.slice(0, change - e.plan.first);
     const before = history.map(words);
     let state = [...e.code].reduce((n, c) => n * 31 + c.charCodeAt(0), 37);
     const next = () => (state = Math.imul(1664525, state) + 1013904223 >>> 0) / 4294967296;
@@ -175,7 +176,7 @@ export function calendar(e, bank) {
     const decks = [easy, simple, animals, spelling, [...animals, ...spelling], spelling, fun];
     // Introduce the new lists with a familiar first answer. B and bird only
     // become available later in the week because of the published dates.
-    const opening = e.en ? [
+    const opening = e.en && change === CHANGE ? [
         ['cat', 'hasa', 'stripes'], ['farm', 'm', 'spots'], ['anybird', 's', 'shell'],
         ['ocean', 'hase', 'horns'], ['africa', 'g', 'noflight'], ['australia', 'b', 'flippers'],
         ['anyfish', 'haso', 'nocturnal']
@@ -235,7 +236,7 @@ export function calendar(e, bank) {
     const lines = days.map(([a, b, c, d, f, g, h], day) => [
         ...(day < opening.length || next() < 0.7 ? [a, b] : [b, a]), ...(next() < 0.5 ? [c, d, f, g] : [g, c, d, f]), h
     ].join(' '));
-    return { first: e.plan.first, days: [...history, ...lines], repeatFrom: CHANGE, dealt: e.plan.dealt || e.plan.days.slice(0, 420) };
+    return { first: e.plan.first, days: [...history, ...lines], repeatFrom: change, ...(e.plan.drives && { drives: e.plan.drives }), dealt: e.plan.dealt || e.plan.days.slice(0, 420) };
 }
 
 function build(code) {
@@ -252,7 +253,7 @@ function build(code) {
     }
     fs.writeFileSync(e.file, e.en ? JSON.stringify(plan, null, 1).replaceAll('\n', '\r\n') + '\r\n' : JSON.stringify(e.game));
     fs.writeFileSync(e.folder + 'ladders.json', JSON.stringify(e.ladders));
-    const active = unique(plan.days.slice(CHANGE - plan.first).flatMap(words));
+    const active = unique(plan.days.slice(plan.repeatFrom - plan.first).flatMap(words));
     console.log(code, active.length, 'questions, minimum', Math.min(...active.map(id => bank.available.get(id))), 'familiar answers');
 }
 

@@ -487,9 +487,10 @@ test('Rare Spawn in the same room: the phones come along, whoever is first owns 
         await laptop.locator('[data-next]').click({ force: true });
     }
     await laptop.says('[data-title]', new RegExp(`^${two.name} wins$`));
+    const unit = await laptop.locator('[data-rare-chat]').getAttribute('aria-label') === 'Rare Spawn for your chat' ? 'points' : 'miles';
     for (const [page, place] of [[one, '2nd'], [two, '1st']]) {
         await box(page, 'end').tap();
-        await page.says('[data-rare-card]', new RegExp(`You finished ${place} of 2, with \\d+ points`));
+        await page.says('[data-rare-card]', new RegExp(`You finished ${place} of 2, with \\d+ ${unit}`));
     }
     // And back again
     await laptop.goto(`${SITE}/vs-chat`);
@@ -508,7 +509,8 @@ test('Rare Spawn with friends: a room, its link to send, and they are in', slow,
     await host.locator('[data-send]').tap({ force: true });
     const { url, text } = await host.evaluate(() => window.shared);
     assert.match(url, /\/join\?c=[1-9]\d{4}$/);
-    assert.match(text, /Play Rare Spawn with me/);
+    const name = (await host.locator('[data-rare-chat]').getAttribute('aria-label')).replace(/ for your chat$/, '');
+    assert.ok(text.includes('Play ' + name + ' with me'));
     const friend = await open(new URL(url).pathname + new URL(url).search, PHONE);
     await friend.says('[data-rare-card]', /You’re \w+/);
     await host.says('[data-inside]', /^1 person is in$/);

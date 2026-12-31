@@ -13,6 +13,7 @@ import { LIKE, LIST, pathFor, playFor } from '../lib/like-krillion.mjs';
 import { SIZE, SECONDS as TIME } from '../lib/rare.mjs';
 import { nameOf } from '../lib/rare-tongues.js';
 import RobloxDuelLink from './RobloxDuelLink.astro';
+import { TITLE, OPEN } from '../lib/heard.mjs';
 
 const { heading, lead, animal, kinds, questions, path, endless = false, checkedOn = CHECKED } = Astro.props;
 const checked = new Date(`${checkedOn}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -27,8 +28,8 @@ const ways = [['/extreme-diff', `Play today’s ${ROUNDS} fights`], [playFor('en
 
     {Astro.slots.has('default') ? <slot /> : <Fragment>
     <section class="gl-ours">
-        <h2>Rare Spawn, the one with animals</h2>
-        <p>Name an animal nobody else thinks of. The fewer people look it up, the more points. {endless ? `${SIZE} questions a round, as many rounds as you like. You can switch the ${TIME}-second timer off.` : `${SIZE} questions a day, ${TIME} seconds each, the same for everybody. Play Unlimited with or without a timer.`} We made this one.</p>
+        <h2>{TITLE}, the one with animals</h2>
+        <p>Name an animal nobody else thinks of. The fewer people look it up, the more {OPEN ? 'miles' : 'points'}. {endless ? `${SIZE} questions a round, as many rounds as you like. You can switch the ${TIME}-second timer off.` : `${SIZE} questions a day, ${TIME} seconds each, the same for everybody. Play Unlimited with or without a timer.`} We made this one.</p>
         <RareTaste endless={endless} />
         {endless && <p><RareAnimalsLink /></p>}
         <p><a class="gl-chat" href="/games-like-krillion/animals#lists">Stuck on an animal in Krillion? Here are the rare ones</a></p>

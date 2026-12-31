@@ -8,6 +8,7 @@ import { stamped } from '../../lib/games.js';
 import { ENDLESS, OTHERS } from '../../lib/krillion-list.mjs';
 import { LIST, pathFor } from '../../lib/like-krillion.mjs';
 import { absoluteUrl } from '../../lib/site.js';
+import { OPEN, PICTURE, ALT, TITLE } from '../../lib/heard.mjs';
 
 const path = `${LIST}/unlimited`;
 const games = ENDLESS.flatMap((kind) => kind.games);
@@ -23,13 +24,17 @@ const questions = [
     { q: 'Is there an unlimited one with animals?', a: 'Yes, Rare Spawn. The rarest animal gets the most points.', link: { href: pathFor('en'), text: 'How it works' } },
     { q: 'Are there more games like Krillion?', a: `Yes, some of them once a day and some about one thing, like Ireland or maps. We have a list of ${OTHERS.length + OURS.length}.`, link: { href: LIST, text: 'See the list' } }
 ];
+if (OPEN) for (const item of questions) {
+    if (item.a.includes('Rare Spawn')) item.a = item.a.replace('Rare Spawn', TITLE).replace('points', 'miles');
+    if (item.link) item.link.text = item.link.text.replace('Rare Spawn', TITLE);
+}
 ---
 <Base
     title={`Krillion Unlimited Costs $5: ${count} Free Games With No Daily Limit`}
     description={`On krillion.io the first endless dive is free, then it’s $5. These ${count} games like it have no daily limit, cost nothing and need no account. Play one right here.`}
     path={path}
-    image={stamped('/images/games/rare-spawn/preview.jpg')}
-    imageAlt="Rare Spawn: three owls, and the rarest one gets the most points"
+    image={stamped(PICTURE)}
+    imageAlt={OPEN ? ALT : "Rare Spawn: three owls, and the rarest one gets the most points"}
     jsonLd={dataOf({ heading, path, games, questions, above: [['Games like Krillion', absoluteUrl(LIST)]], endless: true })}
     active="extreme-diff"
     biome="arena"

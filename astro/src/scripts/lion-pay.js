@@ -6,6 +6,7 @@ import { GAMES, KEPT_DAYS, paying, payFor } from '../../../lib/lion-pay.mjs';
 import { still } from './extreme-diff-show.js';
 import { offerJoin, signIns } from './join.js';
 import { kept } from './room-link.js';
+import { waitingLine } from './waiting-line.js';
 import { authApi, showReward, scoreVisitor } from './site.js';
 import { sfx } from './sfx.js';
 
@@ -19,7 +20,8 @@ const keep = (tokens) => kept.set('localStorage', KEY, tokens.length ? tokens.sl
 export function makeLionPay(root) {
     const $ = (selector) => root.querySelector(selector);
     const panel = $('[data-pay]');
-    const week = makeWeek(root, (user) => { player = user; draw(); });
+    const join = panel.querySelector('[data-pay-part="join"]');
+    const week = makeWeek(root, (user) => { player = user; draw(); }, join);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false;
     let sending = false;
@@ -91,7 +93,8 @@ export function makeLionPay(root) {
         week.show(null, { coins: total('coins'), xp: total('xp') });
         part('sum', 'join');
         $('[data-pay-why]').textContent = pays.length > 1 ? `That’s from your last ${pays.length} games. Make a free account to keep it.` : 'Make a free account to keep it.';
-        offerJoin(panel, encodeURIComponent(location.pathname));
+        week.waits(waitingLine(total('coins'), total('xp')));
+        offerJoin(join, encodeURIComponent(location.pathname));
         numbers({ coins: total('coins'), xp: total('xp') });
     }
     function draw() {

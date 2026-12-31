@@ -431,23 +431,16 @@ for (const [url, store] of [
     await go(url);
     await page.waitForFunction(name => document.querySelector('[data-week-join]')?.textContent.endsWith(name), suggestion);
     await page.evaluate(() => document.fonts.ready);
-    // The daily games have one offer, under the three rows. The next game to play stays in the gold one.
-    if (/mystery|rare/.test(url)) {
-        assert.ok(await page.locator('.week-place').evaluate(box => {
-            const [row, play, take, line] = ['.is-me', '.is-me [data-week-play]', '.wp-door > .btn', '.join-free'].map(what => box.querySelector(what));
-            const [mine, next, button, free] = [row, play, take, line].map(node => node.getBoundingClientRect());
-            return next.bottom <= mine.bottom && button.top >= mine.bottom && free.top >= button.bottom && [play, take, line].every(node => node.scrollWidth <= node.clientWidth + 1);
-        }));
-        assert.equal(await page.locator('[data-pay] [data-pay-part=join]').count(), 0);
-        assert.match(await page.locator('.wp-waits').textContent(), /^\d+ BP .*\d+ XP/);
-    } else assert.ok(await page.locator('.week-place .is-me').evaluate(row => {
-        const [take, play] = row.querySelectorAll('.wp-actions button');
-        const line = row.querySelector('.join-free');
-        return take.offsetTop === play.offsetTop && take.getBoundingClientRect().right <= play.getBoundingClientRect().left &&
-            line.getBoundingClientRect().top >= play.getBoundingClientRect().bottom &&
-            line.getBoundingClientRect().bottom <= row.getBoundingClientRect().bottom &&
-            [take, play, line].every(node => node.scrollWidth <= node.clientWidth + 1);
+    // Every game has one offer, under the three rows. The next game to play stays in the gold one.
+    assert.ok(await page.locator('.week-place').evaluate(box => {
+        const [row, play, take, line] = ['.is-me', '.is-me [data-week-play]', '.wp-door > .btn', '.join-free'].map(what => box.querySelector(what));
+        const [mine, next, button, free] = [row, play, take, line].map(node => node.getBoundingClientRect());
+        return next.bottom <= mine.bottom && button.top >= mine.bottom && free.top >= button.bottom && [play, take, line].every(node => node.scrollWidth <= node.clientWidth + 1);
     }));
+    assert.equal(await page.locator('[data-pay] [data-pay-part=join]').count(), 0);
+    assert.match(await page.locator('.wp-waits').textContent(), /^\d+ BP .*\d+ XP/);
+    // Sending the result to a friend comes before the place.
+    if (/bracket|beat-in|lion/.test(url)) assert.ok(await page.evaluate(() => document.querySelector('[data-share]').getBoundingClientRect().bottom <= document.querySelector('.week-place').getBoundingClientRect().top + 1));
     assert.ok(Number(calls[0]) > 0);
     assert.equal(await page.locator('[data-week-play]').textContent(), url.startsWith('/de/') ? 'Extreme Diff spielen+100 XP und mehr' : 'Play Extreme Diff+100 XP and more');
     assert.deepEqual(errors, []);

@@ -8,6 +8,7 @@ import { PAY as BRACKET_PAY } from '../lib/bracket.mjs';
 import { untilNext } from '../lib/extreme-diff-day.mjs';
 import { still } from './extreme-diff-show.js';
 import { offerJoin, signIns } from './join.js';
+import { waitingLine } from './waiting-line.js';
 import { authApi, escapeHtml as esc, showReward, scoreVisitor } from './site.js';
 import { sfx } from './sfx.js';
 
@@ -21,16 +22,19 @@ const BRACKET = { action: 'bracket', sent: 'brackets', one: 'bracket', pay: BRAC
 // null. markSaved(ids): these are on an account now.
 export function makeBracketPay({ root, pending, here, markSaved, game: { action, sent, one, pay: PAY } = BRACKET }) {
     const panel = root.querySelector('[data-pay]');
-    const $ = (selector) => panel.querySelector(selector);
-    const week = makeWeek(root, (user) => { player = user; draw(); });
+    const $ = (selector) => root.querySelector(selector);
+    const join = panel.querySelector('[data-pay-part="join"]');
+    const week = makeWeek(root, (user) => { player = user; draw(); }, join);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false;
     let sending = null;
 
+    // A guest's ways to an account stand under the place in the week. The panel shows as long as one of its own parts does.
     function part(...names) {
         root.querySelector('[data-ground-win]')?.remove();
-        panel.hidden = false;
-        for (const node of panel.querySelectorAll('[data-pay-part]')) node.hidden = !names.includes(node.dataset.payPart);
+        const parts = [...root.querySelectorAll('[data-pay-part]')];
+        for (const node of parts) node.hidden = !names.includes(node.dataset.payPart);
+        panel.hidden = !parts.some((node) => !node.hidden && panel.contains(node));
     }
     function note(html) {
         part('say');
@@ -121,11 +125,12 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         if (!pending().length) return here()?.saved ? note(`This one is on an account. <a class="link" href="${logIn()}">Log in</a>`) : hide();
         week.show(null, PAY);
         part('sum', 'join');
-        offerJoin(panel, back());
+        week.waits(waitingLine(PAY.coins, PAY.xp));
+        offerJoin(join, back());
         await numbers(PAY, first);
     }
 
-    function hide() { panel.hidden = true; }
+    function hide() { part(); }
     function draw(first = false) {
         if (player === undefined) return;
         if (player) settle(first);

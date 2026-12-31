@@ -42,8 +42,8 @@ const [first] = list;
             <p class="bt-sum" data-sum></p>
         </div>
     </div>
-    <WeekPlace />
     <p class="bt-send" data-send hidden><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send my list</span></button></p>
+    <WeekPlace />
     <p class="bt-name" style={`--n:${first.name.length}`}><b data-name>{first.name}</b> <span data-kg set:html={first.kg ? unitPair(first.kg, 'us-first') : ''} /></p>
     <ol class="bt-board" data-board>
         {TIERS.map((tier, index) => (
@@ -161,7 +161,7 @@ const [first] = list;
     .bt-friend b { display: block; font-size: 1.1em; }
     .bt-friend span { display: block; }
     .bt-press { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .bt-press .btn { padding-inline: 8px; }
+    .bt-press .btn { min-width: 0; padding-inline: 6px; font-size: min(1.25rem, 5.5vw); }
     .bt-send .btn { width: 100%; }
     .bt-worst h2 { margin: 6px 0 8px; font: 900 1.5rem/1.05 var(--font-display); }
     .bt-worst ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; }
@@ -227,7 +227,7 @@ const [first] = list;
         .bt[data-phase="done"] .bt-row li { flex-basis: calc((100% - 15px) / 6); height: 82px; }
         .bt[data-phase="done"] .bt-row li img { height: 56px; }
         .bt-end { grid-area: end; }
-        .bt[data-phase="done"]:has(> [data-week-place]:not([hidden])) { grid-template-areas: "head head" "stage board" "week board" "send board" "end board"; grid-template-rows: auto auto auto auto 1fr; }
+        .bt[data-phase="done"]:has(> [data-week-place]:not([hidden])) { grid-template-areas: "head head" "stage board" "send board" "week board" "end board"; grid-template-rows: auto auto auto auto 1fr; }
         .bt > [data-week-place] { grid-area: week; }
         .bt-send { grid-area: send; }
         .bt-worst ul { grid-template-columns: minmax(0, 1fr); }

@@ -15,6 +15,10 @@ import { getAnimal } from '../lib/catalog.js';
 import { FACES, LONG } from '../lib/league.mjs';
 import { TONGUES_OF_RARE, pathIn } from '../lib/rare-tongues.js';
 import { SECONDS, SIZE } from '../lib/rare.mjs';
+import { atMile } from '../lib/rare-road.mjs';
+import { stamped } from '../lib/games.js';
+import roadStyles from '../styles/rare-road.css?inline';
+import map from '../../../images/road/road.json';
 import '../styles/rivals.css';
 import '../styles/league.css';
 
@@ -25,6 +29,10 @@ const english = tongue === 'en';
 const drive = road && Boolean(signs);
 const preview = road && !drive;
 const canSwitch = endless && english && !preview;
+// The first screen stands before any script has come: its styles, a small picture of the road's beginning and where all of it goes
+// (the same sums as frame() and camera() in lib/rare-road.mjs; scripts/rare-heard.test.js holds them together).
+const begin = road && { ...atMile(0), wide: map.width, tile: map.tiles[0][2], jeep: map.road * .62 };
+const first = { from: 640, to: 2720 }; // the part of the road in images/road/start.webp
 // Optional lines for languages that offer untimed rounds.
 const timer = { label: 'No timer', skip: 'Skip', note: 'Free, no sign-up, no daily limit. {n} questions a round, as long as you like for each.' };
 // for somebody whose browser speaks it (scripts/rare-spawn.js)
@@ -33,10 +41,12 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
 // Who stands beside the players of a league, on the card that offers one.
 const faces = FACES.slice(0, 4).map(getAnimal);
 ---
-<section class="rs" data-rare data-look={look} data-drive={drive ? JSON.stringify(signs) : undefined} hidden={road} data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={road ? roadName : endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
+{road && <style is:inline set:html={roadStyles}></style>}
+<section class="rs" data-rare data-look={look} data-drive={drive ? JSON.stringify(signs) : undefined} data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={road ? roadName : endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
     {road ? <>
         <div class="rr-stage" aria-hidden="true">
-            <div class="rr-map" data-map></div>
+            <div class="rr-map" data-map><img data-first src={stamped('/images/road/start.webp')} alt="" fetchpriority="high" style={`bottom:${first.from}px;height:${first.to - first.from}px`} /></div>
+            <div class="rr-edge"></div><div class="rr-edge"></div>
             <div class="rr-jeep" data-jeep>
                 <div data-dust></div>
                 <img data-car src="/images/road/car.webp" alt="" width="229" height="420" />
@@ -73,6 +83,26 @@ const faces = FACES.slice(0, 4).map(getAnimal);
                 </>}
             </div>
         </div>
+        {/* The first paint already has the road, the jeep and the right layout. */}
+        <script is:inline define:vars={{ begin }}>
+            var box = document.querySelector('[data-rare]'), seen = window.visualViewport, body = document.body.style;
+            body.setProperty('--road-height', (seen && seen.height || innerHeight) + 'px');
+            body.setProperty('--road-top', (seen && seen.offsetTop || 0) + 'px');
+            // Room for what a friend got, so the button doesn't move when it comes.
+            var dare = box.querySelector('[data-dare]');
+            if (/^#beat-/.test(location.hash)) { dare.hidden = false; dare.textContent = '\u00a0'; }
+            var w = box.clientWidth, h = box.clientHeight, split = w >= 540 && h < w * .74, span = split ? Math.round(w * .55) : w;
+            var scale = Math.max(h / (2 * begin.tile - 2), span / 970), wide = begin.wide * scale, left = w - span / 2 - wide / 2;
+            var y = Math.max(h - begin.up * scale, h * .51), jeep = box.querySelector('[data-jeep]'), edges = box.querySelectorAll('.rr-edge');
+            box.toggleAttribute('data-split', split);
+            box.toggleAttribute('data-short', h < 560);
+            box.toggleAttribute('data-tight', h < 410);
+            box.querySelector('[data-map]').style.transform = 'translate3d(' + left + 'px,' + (y + begin.up * scale) + 'px,0) scale(' + scale + ')';
+            edges[0].style.transform = 'translate3d(' + (left - wide * .01) + 'px,0,0) scaleX(' + wide * .0016 + ')';
+            edges[1].style.transform = 'translate3d(' + (left + wide * 1.01) + 'px,0,0) scaleX(' + -wide * .0016 + ')';
+            jeep.style.width = scale * begin.jeep + 'px';
+            jeep.style.transform = 'translate3d(' + (left + begin.x * scale) + 'px,' + y + 'px,0) translate(-50%,-50%) rotate(' + begin.angle + 'rad)';
+        </script>
     </> : (
     <div class:list={['rs-start', { 'rs-choice': canSwitch }]} data-view="start">
         <h1>Rare Spawn{endless && <small>{' '}{say('Unlimited')}</small>}</h1>
@@ -141,7 +171,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
             </div>
             <div class="rr-trip" data-trip>
                 <div data-pan>
-                    <img data-strip src="/data/rare/road-strip.webp" fetchpriority="low" decoding="async" alt="" />
+                    <img data-strip src="/data/rare/road-strip.webp" loading="lazy" decoding="async" alt="" />
                     <ol data-stops aria-label="Your seven stops"></ol>
                 </div>
             </div>

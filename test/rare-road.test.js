@@ -152,7 +152,8 @@ test('only the preview opts in, with no tracking script, session, listing or ear
     assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
     assert.match(html, /data-look="road"[^>]*data-endless/);
     assert.doesNotMatch(html, /data-player-chip|googletagmanager/);
-    assert.doesNotMatch(html.split('<main ')[1].split('</main>')[0], /data-pay-part|data-league|data-no-timer|data-limit-text/);
+    // (its styles name parts that only the public page has)
+    assert.doesNotMatch(html.split('<main ')[1].split('</main>')[0].replace(/<style>[\s\S]*?<\/style>/g, ''), /data-pay-part|data-league|data-no-timer|data-limit-text/);
     for (const file of fs.readdirSync(dist, { recursive: true })) {
         const page = file.replaceAll('\\', '/');
         if (/^(?:[a-z]{2}\/)?rare-spawn(?:\/unlimited)?\.html$/.test(page)) {

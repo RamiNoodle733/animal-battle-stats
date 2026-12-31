@@ -1,5 +1,3 @@
-// A plain CSS import here makes Astro link it from the old games too.
-import styles from '../styles/rare-road.css?inline';
 import map from '../../../images/road/road.json';
 import { SECONDS, lineFor, KINDS as oldKinds, pointsOf, kindOf as oldKind } from '../lib/rare.mjs';
 import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf, onward, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
@@ -22,9 +20,10 @@ function image(src) {
     return img;
 }
 
-// Fetch the next three tiles while somebody thinks, and keep them off the stage until the edge comes into view. Tiles overlap a
-// little, so no seam shows between them.
-function scenery(root, strip) {
+// What stands on the stage comes first. Then fetch the next three tiles while somebody thinks, and keep them off the stage until the
+// edge comes into view, and the strip for the view from high up. Tiles overlap a little, so no seam shows between them.
+// here: called when everything on the stage has come.
+function scenery(root, strip, here) {
     const mounted = new Map(), spare = new Map();
     let top = -1;
     const tile = (i) => image(`/images/road/${map.tiles[i][0]}`);
@@ -33,17 +32,13 @@ function scenery(root, strip) {
     overview.alt = '';
     overview.fetchPriority = 'low';
     overview.decoding = 'async';
-    overview.src = strip.src;
     overview.hidden = true;
     root.before(overview);
-    const edges = [0, 1].map(() => {
-        const edge = document.createElement('div');
-        edge.className = 'rr-edge';
-        root.after(edge);
-        return edge;
-    });
+    const edges = root.parentNode.querySelectorAll('.rr-edge');
+    let small = root.querySelector('[data-first]'); // the page's own small picture lies under the tiles until they're here
     return ({ left, bottom, scale, tiles, overview: far }) => {
         if (overview.hidden === far) overview.hidden = !far;
+        if (far) overview.src ||= strip.src;
         if (far) overview.style.transform = `${move(left, bottom - map.height * scale)} scale(${scale * map.width / 192})`;
         for (const [i, img] of mounted) {
             if (tiles.includes(i)) continue;
@@ -61,13 +56,15 @@ function scenery(root, strip) {
             root.append(img);
         }
         if (top !== tiles.at(-1)) {
-            top = tiles.at(-1);
+            const now = top = tiles.at(-1);
             for (const i of spare.keys()) if (i <= top || i > top + 3) spare.delete(i);
-            for (let i = top + 1; i <= top + 3 && i < map.tiles.length; i++) {
-                if (spare.has(i)) continue;
-                spare.set(i, tile(i));
-                spare.get(i).fetchPriority = 'low';
-            }
+            Promise.all([...mounted.values()].map((img) => img.decode().catch(() => {}))).then(() => {
+                if (small && [...mounted.values()].every((img) => img.naturalWidth)) small = small.remove();
+                if (top !== now) return;
+                for (let i = top + 1; i <= top + 3 && i < map.tiles.length; i++) if (!spare.has(i)) spare.set(i, tile(i));
+                overview.src ||= strip.src;
+                here();
+            });
         }
         root.style.transform = `${move(left, bottom)} scale(${scale})`;
         // From 1% outside the road's picture to 15% inside it, on both sides.
@@ -108,14 +105,11 @@ function stopLabel(pick, grade, format) {
     return li;
 }
 
-export function makeRoad(box, $) {
+export function makeRoad(box, $, here) {
     const preview = !box.dataset.drive;
     const examples = preview ? [] : JSON.parse(box.dataset.drive);
     let grade, score, format, kinds, skipped;
-    const sheet = document.createElement('style');
-    sheet.textContent = styles;
-    document.head.append(sheet);
-    const terrain = scenery($('map'), $('strip'));
+    const terrain = scenery($('map'), $('strip'), here);
     const jeep = $('jeep'), car = $('car'), count = $('count'), banner = $('zone');
     const number = document.createElement('span');
     count.append(number);

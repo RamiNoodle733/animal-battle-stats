@@ -91,6 +91,66 @@ async function play(page, ids, pause = false) {
     return shared;
 }
 
+// Where everything on the first screen stands
+const places = page => page.evaluate(() => {
+    const box = name => { const { left, top, width, height } = document.querySelector(name).getBoundingClientRect(); return [left, top, width, height]; };
+    const moved = el => { const { a, e, f } = new DOMMatrix(getComputedStyle(el).transform); return [a * 100, e, f]; };
+    return [...box('.rr-start h1'), ...box('[data-play]'), ...box('[data-jeep]'), ...moved(document.querySelector('[data-map]')), ...[...document.querySelectorAll('.rr-edge')].flatMap(moved)];
+});
+test('the first screen stands before any script has come, and nothing moves when they do', { skip: !OPEN }, async t => {
+    for (const [width, height, link] of [[320, 568, ''], [390, 844, ''], [390, 844, '#beat-312-8'], [844, 390, ''], [1366, 768, '']]) {
+        const seen = [];
+        for (const scripts of [false, true]) {
+            const page = await setup(t, width);
+            await page.setViewportSize({ width, height });
+            if (!scripts) await page.route('**/_astro/*.js', route => route.abort());
+            await start(page, link);
+            await page.waitForFunction(ready => ready ? document.querySelector('[data-number]').textContent && document.querySelector('[data-signs]').children.length
+                : document.querySelector('[data-first]').naturalWidth && document.querySelector('[data-car]').naturalWidth, scripts);
+            await page.evaluate(() => document.fonts.ready.then(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))));
+            seen.push(await places(page));
+        }
+        seen[0].forEach((value, i) => assert.ok(Math.abs(value - seen[1][i]) <= 1, width + 'x' + height + link + ': ' + JSON.stringify(seen)));
+    }
+});
+
+test('what stands on the first screen comes before the rest of the road', { skip: !OPEN }, async t => {
+    const page = await setup(t, 390);
+    const asked = new Set();
+    let open;
+    const gate = new Promise(resolve => { open = resolve; });
+    await page.route(/\/road\/\d\d\.webp|road-strip|credits\.json/, async route => {
+        const name = new URL(route.request().url()).pathname.split('/').pop();
+        asked.add(name);
+        if (/^0[0-2]/.test(name)) await gate;
+        await route.continue();
+    });
+    await page.goto(origin + '/rare-spawn', { waitUntil: 'commit' });
+    await page.waitForFunction(() => document.querySelectorAll('[data-map] img').length === 4); // three pieces over the small picture
+    await page.waitForTimeout(500);
+    assert.deepEqual([...asked].sort(), ['00.webp', '01.webp', '02.webp']);
+    open();
+    await page.waitForFunction(() => !document.querySelector('[data-first]'));
+    for (const name of ['03.webp', '05.webp', 'road-strip.webp', 'credits.json']) {
+        for (let i = 0; i < 40 && !asked.has(name); i++) await page.waitForTimeout(50);
+        assert.ok(asked.has(name), name);
+    }
+});
+
+test('a tap on the button before the scripts are there starts the round when they come', { skip: !OPEN }, async t => {
+    const page = await setup(t, 390);
+    let open;
+    const gate = new Promise(resolve => { open = resolve; });
+    await page.route('**/_astro/*.js', async route => { await gate; await route.continue(); });
+    await page.goto(origin + '/rare-spawn', { waitUntil: 'commit' });
+    await item(page, 'play').tap();
+    assert.ok(await item(page, 'play').evaluate(button => button.classList.contains('is-waiting')));
+    assert.equal(await page.locator('[data-rare]').getAttribute('data-phase'), 'start');
+    open();
+    await item(page, 'text').waitFor();
+    assert.equal(await page.locator('[data-rare]').getAttribute('data-phase'), 'ask');
+});
+
 test('the two signs show the real scores, and rotating mid-question keeps the input in reach', { skip: !OPEN }, async t => {
     const page = await setup(t, 390);
     await page.setViewportSize({ width: 1920, height: 991 });

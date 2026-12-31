@@ -11,6 +11,7 @@ const { collectionState } = require('../lib/collection');
 const { showcase } = require('../lib/player-profile');
 const { economyForUser } = require('../lib/rewards');
 const { addUp } = require('../lib/extreme-record.mjs');
+const { LEFT } = require('./page-errors');
 
 const bears = SETS[0].animals;
 const cats = SETS[1].animals;
@@ -32,7 +33,7 @@ async function visit(t, width, height, { guest = false, rows = [], kept = {} } =
     const errors = [];
     const choices = [];
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
-    page.on('pageerror', error => { if (!/ResizeObserver loop|ViewTransition/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     await page.addInitScript(saved => {
         localStorage.setItem('abs-rounds-import', 'done');
         if (!localStorage.getItem('abs-rounds')) localStorage.setItem('abs-rounds', JSON.stringify(saved));
@@ -200,3 +201,16 @@ for (const [width, height] of [[390, 844], [1366, 768]]) {
         }
     });
 }
+
+test('a guest on a phone gets the three free cards first, and the bears first when they came for them', { skip: !WIN_KEEP }, async t => {
+    const { page, go, fits } = await visit(t, 390, 844, { guest: true });
+    const top = selector => page.locator(selector).evaluate(node => node.getBoundingClientRect().top);
+    await go('/collection#bears');
+    const bearsAt = await top('#bears');
+    assert.ok(bearsAt >= 0 && bearsAt < 160 && bearsAt < await top('[data-col-first]'), String(bearsAt));
+    await fits();
+    await go('/whats-new');
+    await go('/collection');
+    assert.ok(await top('[data-col-first]') < await top('[data-win-sets]'));
+    await fits();
+});

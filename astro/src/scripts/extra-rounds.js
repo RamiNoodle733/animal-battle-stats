@@ -120,7 +120,10 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
         } else {
             waiting = null;
             delete root.dataset.resume;
-            if (home && card.contains(bell)) home.before(bell);
+            if (home && card.contains(bell)) {
+                home.before(bell);
+                remind(true); // What it offers depends on where it stands.
+            }
         }
         if (daily || stopped || player === undefined || (asking && (days || remaining?.ends))) return '';
         if (import.meta.env.PUBLIC_ABS_VIP === 'on' && !force && player && !player.vip && remaining.ends && !muted) {

@@ -534,7 +534,7 @@ async function send(slug, automatic = false) {
         show.cameras(26);
     } else if (result.end === 'win') sfx.impact();
     else sfx.lose();
-    verdict(result, { mine, them, missed, words, wet: round.arena === 'water' });
+    verdict(result, { mine, them, missed, words, wet: round.arena === 'water', first: yours === 'first' });
     sending = false;
 }
 
@@ -555,7 +555,7 @@ function commentRow({ slug, name = null, text, hp = null }) {
     return `<li>${thumb(animal, 40, 40)}<p><b>${esc(name || animal.n)}${hp === null ? '' : `<i${hp ? '' : ' class="out"'}>${hp} HP</i>`}</b><span>${esc(text)}</span></p><button type="button" data-like aria-pressed="false" aria-label="${say('Like this comment')}">${HEART}</button></li>`;
 }
 
-function verdict(result, { mine, them, missed, words, wet }) {
+function verdict(result, { mine, them, missed, words, wet, first }) {
     root.dataset.phase = 'verdict';
     drawScore();
     $('[data-chat]').hidden = true;
@@ -564,7 +564,8 @@ function verdict(result, { mine, them, missed, words, wet }) {
     panel.className = `xd-verdict g-${result.grade}`;
     const math = $('[data-fight-math]');
     const rare = result.grade === 'extreme' && ownDaily() ? world?.rareAt(game.results.length - 1) : null;
-    if (rare === 0 || (rare > 0 && rare <= 40)) {
+    if (first) math.textContent = say('{n} HP left', { n: result.hp }) + ' · ' + say('finish the round to keep it');
+    else if (rare === 0 || (rare > 0 && rare <= 40)) {
         const note = document.createElement('b');
         note.textContent = rare === 0 ? say('nobody had it so far') : say('only {n}% got this one', { n: rare });
         math.replaceChildren(say('{n} HP left', { n: result.hp }) + ' · ', note);

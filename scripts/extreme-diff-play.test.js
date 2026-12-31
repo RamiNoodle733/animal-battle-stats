@@ -653,7 +653,7 @@ test('a hand-picked win lands in the stamp once, and the existing math and Next 
         await pick(page, game.bySlug.get(best.slug).n);
         await phase(page, 'verdict');
         assert.deepEqual(await page.locator('[data-stamp] small').allTextContents(), owned ? [] : ["IT'S YOURS"]);
-        assert.equal(await text(page, '[data-fight-math]'), oldMath(best.hp));
+        assert.equal(await text(page, '[data-fight-math]'), owned ? oldMath(best.hp) : `${best.hp} HP left · finish the round to keep it`);
         assert.equal(await page.locator('[data-side="you"] [data-art]').evaluate(img => img.getAnimations().length), 0);
         await page.setViewportSize({ width: 667, height: 375 });
         await page.clock.runFor(400);

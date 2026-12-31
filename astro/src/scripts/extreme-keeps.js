@@ -124,7 +124,8 @@ export function makeKeeps(root, today, redraw) {
             if (n === 1 || n === 2 || n === 5) measure(n === 1 ? 'bear_first' : n === 2 ? 'bear_second' : 'bear_all');
         }
         if (!i && game.goal?.set.animals.includes(slug)) measure('chase_won');
-        return true;
+        // A round only counts once it's over. Somebody's very first animal says so.
+        return Object.keys(before).length || game.picks.some((s, j) => j < i && earned(game, j)) ? true : 'first';
     }
 
     function before(game) {

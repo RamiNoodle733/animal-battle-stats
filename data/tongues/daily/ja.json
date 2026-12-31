@@ -3,6 +3,7 @@
 "<b>Bears {n} of 5</b> · all five turn your arena gold":"<b>クマ {n}/5</b> · 5頭でアリーナが金色に",
 "<b>Big cats {n} of 8</b> · all eight put a tiger at your name":"<b>大型ネコ科 {n}/8</b> · 8頭で名前の横にトラが付く",
 "<b>{n} animals are already yours.</b> See them":"<b>もう{n}頭が君のもの。</b>見てみる",
+"finish the round to keep it":"最後まで戦えば君のもの",
 "IT'S YOURS":"君のものだ",
 "PANIC! picked it, so it isn't yours yet":"おまかせ！が選んだので、まだ君のものじゃない",
 "Gold":"金",

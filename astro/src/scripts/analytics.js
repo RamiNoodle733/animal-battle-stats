@@ -2,7 +2,8 @@ import { countedAs, ONCE, quickStep } from '../lib/counted.mjs';
 
 // Product outcomes only: never send account names, emails, messages or tokens to GA.
 const site = /(^|\.)animalbattlestats\.com$/;
-export const live = site.test(location.hostname) && !navigator.webdriver;
+const preview = document.documentElement?.hasAttribute('data-preview');
+export const live = !preview && site.test(location.hostname) && !navigator.webdriver;
 const pagePath = location.pathname.replace(/\/for\/[^/]+\/?$/, '').replace(/^\/(profile|beat|league)\/.*/, '/$1');
 const sent = new Set();
 
@@ -40,6 +41,7 @@ export function visitStep(step) {
 }
 
 export function measure(name, parameters = {}) {
+    if (preview) return;
     // Every way to an account comes past here. Its first score asks for the daily reminder (firstReminder in lib/reminder.mjs).
     if (name === 'sign_up') try { localStorage.setItem('abs:new', Date.now()); } catch { /* storage is blocked */ }
     if (name.endsWith('_finish') && countedAs(name, parameters)) {

@@ -88,6 +88,21 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 export function buzz(pattern) { if (enabled && !still.matches && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern); }
 
 export const sfx = {
+    // Short, unpitched bursts. A skipped drive never leaves a motor playing.
+    engine(speed) {
+        noise({ duration: .18, volume: .32 + speed * .3, from: 150 + speed * 220, to: 90, type: 'lowpass', attack: .018 });
+        thump({ from: 68 + speed * 36, to: 34, duration: .095, volume: .1 + speed * .12 });
+    },
+    brake() {
+        noise({ duration: .42, from: 2100, to: 250, q: .55, volume: .27, attack: .05 });
+        thump({ from: 110, to: 34, duration: .23, volume: .38, delay: .06 });
+    },
+    sputter() {
+        for (const delay of [0, .1, .27]) {
+            noise({ duration: .17, volume: .4, from: 470, to: 105, type: 'lowpass', delay });
+            thump({ from: 86, to: 37, duration: .09, volume: .24, delay });
+        }
+    },
     grain() { noise({ duration: .014, volume: .16, from: 5200, type: 'highpass', q: .7, attack: .002 }); },
     knock() {
         thump({ from: 200, to: 95, duration: .06, volume: .3 });

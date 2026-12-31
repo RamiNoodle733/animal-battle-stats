@@ -21,7 +21,7 @@ const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
 // Retire the old owner exclusion flag: event filtering now affects the view only.
 try { localStorage.removeItem(UNTRACKED_KEY); } catch { /* storage blocked */ }
-const untracked = false;
+const untracked = document.documentElement?.hasAttribute('data-preview');
 
 function read(key) {
     try { return sessionStorage.getItem(key); } catch { return null; }
@@ -193,7 +193,7 @@ export function trackLogout() {
 
 // A signed-in player ran a Versus fight (server rate-limits one per matchup per 5 minutes).
 export function trackFight(animal1, animal2) {
-    if (automated || local || !window.ABS_USER) return;
+    if (automated || local || untracked || !window.ABS_USER) return;
     fetch('/api/rankings?action=fight', {
         method: 'POST',
         credentials: 'same-origin',

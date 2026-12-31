@@ -19,9 +19,10 @@ import '../styles/rivals.css';
 import '../styles/league.css';
 
 // endless: /rare-spawn/unlimited, one round after the other and no day
-const { example, endless = false, tongue = 'en', lines = {} } = Astro.props;
+const { example, look, endless = false, tongue = 'en', lines = {} } = Astro.props;
+const road = look === 'road';
 const english = tongue === 'en';
-const canSwitch = endless && english;
+const canSwitch = endless && english && !road;
 // Optional lines for languages that offer untimed rounds.
 const timer = { label: 'No timer', skip: 'Skip', note: 'Free, no sign-up, no daily limit. {n} questions a round, as long as you like for each.' };
 // for somebody whose browser speaks it (scripts/rare-spawn.js)
@@ -30,7 +31,31 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
 // Who stands beside the players of a league, on the card that offers one.
 const faces = FACES.slice(0, 4).map(getAnimal);
 ---
-<section class="rs" data-rare data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
+<section class="rs" data-rare data-look={look} hidden={road} data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={road ? 'Never Heard Of It' : endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
+    {road ? <>
+        <div class="rr-stage" aria-hidden="true">
+            <div class="rr-map" data-map></div>
+            <div class="rr-jeep" data-jeep>
+                <div data-dust></div>
+                <img data-car src="/images/road/car.webp" alt="" width="229" height="420" />
+            </div>
+            <strong class="rr-count" data-count></strong>
+        </div>
+        <ol class="rr-signs" data-signs aria-label="Other answers"></ol>
+        <p class="rr-zone" data-zone role="status"></p>
+        <div class="rr-start" data-view="start">
+            <div>
+                <h1>Never Heard Of It</h1>
+                <p>Name an animal. The fewer people know it, the farther you get.</p>
+                <p data-dare hidden></p>
+            </div>
+            <div>
+                <button class="btn btn-gold btn-lg" type="button" data-play>Drive</button>
+                <p>{SIZE} questions, {SECONDS} seconds each.</p>
+                <p data-farthest hidden></p>
+            </div>
+        </div>
+    </> : (
     <div class:list={['rs-start', { 'rs-choice': canSwitch }]} data-view="start">
         <h1>Rare Spawn{endless && <small>{' '}{say('Unlimited')}</small>}</h1>
         <p class="rs-pitch">{say('Name an animal nobody else thinks of. The fewer people look it up, the more points.')}</p>
@@ -55,12 +80,12 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         <p class="rs-small" data-untimed-note={canSwitch ? say(timer.note, { n: SIZE }) : undefined}>{say(endless ? 'Free, no sign-up, no daily limit. {n} questions a round, {s} seconds each.' : 'Free, no sign-up. {s} seconds each, the same {n} for everyone.', { n: SIZE, s: SECONDS })}</p>
         {english && <p><button class="rs-link" type="button" data-league-new hidden>Play with friends</button></p>}
         {english && <p data-tongue-ways hidden>{TONGUES_OF_RARE.map((code) => <a class="rs-link" href={pathIn(code, endless)} lang={code} hreflang={code} hidden>{IN[code]}</a>)}</p>}
-    </div>
-
+    </div>)}
     <form class="rs-ask" data-view="ask" hidden autocomplete="off">
         <p class="rs-top">
             <span data-turn>{say('{i} of {n}', { i: 1, n: SIZE })}</span>
             <b data-clock aria-hidden="true">{SECONDS}</b>
+            {road && <span data-miles></span>}
             {canSwitch && <button type="button" data-skip hidden>{say(timer.skip)}</button>}
         </p>
         <h2><small>{say('Name an animal')}</small><span data-ask></span></h2>
@@ -71,9 +96,41 @@ const faces = FACES.slice(0, 4).map(getAnimal);
             <button type="submit">{say('Go')}</button>
         </label>
         <p class="rs-says" data-says role="status"></p>
-        <ol class="rs-slots" data-slots aria-hidden="true"></ol>
+        {!road && <ol class="rs-slots" data-slots aria-hidden="true"></ol>}
     </form>
 
+    {road ? <>
+        <div class="rr-show" data-view="show" hidden>
+            <div class="rr-result" data-result hidden role="status">
+                <img data-photo width="110" height="110" alt="" />
+                <div>
+                    <b data-name></b>
+                    <strong data-points></strong> <span data-kind></span>
+                    <p data-line></p>
+                </div>
+            </div>
+            <button class="btn btn-gold btn-lg" type="button" data-next>Next</button>
+            <small data-credit></small>
+        </div>
+        <div class="rr-end" data-view="end" hidden tabindex="-1">
+            <div>
+                <h2><b data-total></b> miles</h2>
+                <p data-place></p>
+                <p data-verdict></p>
+                <p data-best hidden>New record!</p>
+            </div>
+            <div class="rr-trip" data-trip>
+                <div data-pan>
+                    <img data-strip src="/data/rare/road-strip.webp" fetchpriority="low" decoding="async" alt="" />
+                    <ol data-stops aria-label="Your seven stops"></ol>
+                </div>
+            </div>
+            <div>
+                <button class="btn btn-gold btn-lg" type="button" data-more>{SIZE} more</button>
+                <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Challenge a friend</button>
+            </div>
+        </div>
+    </> : <>
     <div class="rs-show" data-view="show" hidden>
         <figure class="rs-card" data-card>
             <img data-photo alt="" width="640" height="480" />
@@ -168,6 +225,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
             <button class="rs-link" type="button" data-close>Done</button>
         </div>
     </dialog>}
+    </>}
 </section>
 
 <style is:global>

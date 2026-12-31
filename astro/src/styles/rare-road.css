@@ -1,0 +1,216 @@
+/* One viewport, even when the keyboard moves Safari's visual viewport above the page. */
+body.game.road-page {
+    position: fixed;
+    inset: var(--road-top, 0px) 0 auto;
+    height: var(--road-height, 100vh);
+    min-height: 0;
+    overflow: hidden;
+    grid-template-rows: var(--hud-h) minmax(0, 1fr) var(--dock-h);
+    background: #0b0c0e;
+}
+.road-page .arena, .road-page.rr-playing .dock { display: none; }
+.road-page.rr-playing { --dock-h: 0px; }
+.road-page .screen { padding: 0; overflow: hidden; }
+.rs[data-look="road"] {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 900px);
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    text-align: center;
+    color: #fff;
+    line-height: 1.2;
+    font-weight: 650;
+    text-shadow: 0 2px 3px #080909, 0 1px 9px #080909;
+    --gutter: max(4%, env(safe-area-inset-left), env(safe-area-inset-right));
+    --floor: max(12px, env(safe-area-inset-bottom));
+}
+.road-page .rs-common { --kind: #e2e6ec; }
+.road-page .rs-uncommon { --kind: #9dda82; }
+.road-page .rs-rare { --kind: #84c5ff; }
+.road-page .rs-epic { --kind: #d4a4ff; }
+.road-page .rs-legendary { --kind: var(--gold-2); }
+.road-page .rs .btn { width: min(100%, 336px); min-height: 54px; font-size: 1.44rem; letter-spacing: .04em; touch-action: manipulation; }
+.road-page .rs .btn:not(.btn-gold) { text-shadow: none; }
+.rr-stage, .rr-signs, .rr-stage::before {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.rr-stage::before { content: ''; z-index: 1; }
+.rr-stage::before { background: linear-gradient(#07090bee, #07090b85 27%, transparent 44%, transparent 63%, #07090be8 95%); }
+[data-phase="ask"] .rr-stage::before { background: linear-gradient(#07090bf5, #07090bb5 37%, transparent 68%, #07090b55); }
+[data-phase="show"] .rr-stage::before { background: linear-gradient(#07090b4d, transparent 19%, transparent 57%, #07090bf5 92%); }
+[data-motion="drive"] .rr-stage::before { background: linear-gradient(#07090b38, transparent 25%, transparent 75%, #07090bc9); }
+[data-phase="end"] :is(.rr-stage, .rr-signs) { display: none; }
+.rr-map { position: absolute; top: 0; left: 0; width: 1024px; height: 0; transform-origin: 0 0; will-change: transform; }
+.rr-map img { position: absolute; width: 100%; left: 0; }
+.rr-overview { position: absolute; top: 0; left: 0; width: 192px; transform-origin: 0 0; }
+.rr-map img, .rr-overview {
+    -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 15% 85%, transparent 98%);
+    mask-image: linear-gradient(90deg, transparent 2%, #000 15% 85%, transparent 98%);
+}
+.rr-jeep, .rr-count, .rr-signs li { position: absolute; left: 0; top: 0; will-change: transform; }
+.rr-jeep { z-index: 2; filter: drop-shadow(5px 3px 2px #2517039e); }
+.rr-jeep img { width: 100%; height: auto; }
+.rr-jeep [data-dust] { position: absolute; inset: 76% 0 0; }
+.rr-jeep i {
+    position: absolute; left: 29%; top: 0; width: 42%; height: 90%; opacity: 0;
+    background: radial-gradient(closest-side, #f9dda2, #c8a57299 55%, transparent);
+}
+.rr-count, .rr-signs li, .rr-zone {
+    font: 900 clamp(2rem, 10vw, 4rem)/1 var(--font-display);
+    text-shadow: 0 2px 1px #161309, 0 3px 6px #100c04, 0 0 9px #100c04;
+}
+.rr-count { z-index: 3; white-space: nowrap; color: var(--kind); }
+.rr-count span { display: block; -webkit-text-stroke: .055em #241b0e; paint-order: stroke fill; }
+.rr-zone { position: absolute; z-index: 3; top: 18%; width: 100%; text-transform: uppercase; color: white; font-size: clamp(3.1rem, 15vw, 7rem); pointer-events: none; }
+.rr-signs { z-index: 1; }
+.rr-signs li { width: var(--sign-width); font-size: clamp(.94rem, 4.2vw, 1.26rem); }
+.rr-signs li > div { transform-origin: 50% 100%; }
+.rr-signs img, .rr-result img, .rr-trip li img {
+    object-fit: cover; border-radius: 50%; border: 2px solid var(--kind); box-shadow: 3px 4px 4px #18110680;
+}
+.rr-signs img { width: clamp(34px, 10vw, 48px); height: clamp(34px, 10vw, 48px); margin: 0 auto 2px; }
+.rr-signs b, .rr-trip b, .rr-result b { display: block; overflow-wrap: anywhere; text-wrap: balance; }
+.rr-signs b { font-size: clamp(.75rem, calc(var(--sign-width) * 2.13 / var(--long)), 1em); }
+.rr-signs strong { display: block; color: var(--kind); font-size: 1.35em; }
+
+/* The start and the landing leave the middle of the picture for the jeep. */
+.rr-start, .rr-show, .road-page .rs-ask, .rr-end {
+    position: absolute; inset: 0; z-index: 2; padding: 0 var(--gutter); min-width: 0;
+}
+.rr-start, .rr-show { display: flex; flex-direction: column; align-items: center; }
+.rr-start { justify-content: space-between; padding-block: 8% 5%; }
+.rr-start > div { width: 100%; }
+.road-page .rr-start h1 { font-size: clamp(2.7rem, 14.5vw, 6.75rem); letter-spacing: -.014em; line-height: 1; }
+.rr-start p { margin: 10px auto 0; font-size: clamp(1rem, 4.65vw, 1.4rem); max-width: 23em; text-wrap: balance; }
+.rr-start > div:last-child p { font-size: clamp(.88rem, 4vw, 1.04rem); }
+.rr-start :is([data-farthest], [data-dare]) { color: var(--gold-2); }
+.rr-start [data-farthest] { margin-top: 5px; }
+.road-page .rs-ask { width: min(100%, 636px); margin-inline: auto; padding-top: min(9%, 58px); }
+.road-page .rs-top { display: grid; grid-template-columns: 1fr auto 1fr; font-size: 1.35rem; color: #fff; }
+.road-page .rs-top span:first-child { text-align: left; }
+.road-page .rs-top [data-miles] { text-align: right; color: var(--gold-2); }
+.road-page .rs-ask h2 { margin-top: 16px; font-size: clamp(2rem, 10.6vw, 3.65rem); line-height: 1; }
+.road-page .rs-ask h2 small { font-size: 1.22rem; }
+.road-page .rs-box { margin-top: 20px; text-shadow: none; }
+.road-page .rs-box input { font-size: 1.52rem; }
+.road-page .rs-ask .rs-says { margin-top: 6px; font-weight: 750; line-height: 1.15; }
+.rr-show { justify-content: flex-end; gap: 9px; padding-bottom: var(--floor); pointer-events: none; }
+.rr-show :is(button, a) { pointer-events: auto; }
+.rr-show small {
+    display: block; font: 500 .7rem/1 var(--font-body); color: #d8d5d1; max-width: 100%;
+    height: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rr-result { display: flex; align-items: center; justify-content: center; gap: 13px; width: min(100%, 490px); }
+.rr-result img { flex: none; width: clamp(76px, 23vw, 110px); height: clamp(76px, 23vw, 110px); border-width: 3px; }
+.rr-result > div { min-width: 0; text-align: left; }
+.rr-result img[hidden] + div { text-align: center; }
+.rr-result b { font: 900 clamp(1.52rem, 6.9vw, 2.36rem)/1 var(--font-display); }
+.rr-result strong, .rr-result span { font: 900 clamp(1.5rem, 6.2vw, 2.1rem)/1.15 var(--font-display); color: var(--kind); }
+.rr-result span { margin-left: .3em; font-size: 1.1rem; text-transform: uppercase; }
+.rr-result p { margin-top: .22em; font-size: clamp(.87rem, 3.8vw, 1.06rem); overflow-wrap: anywhere; }
+
+/* The actual travelled section of the strip runs bottom to top. Each side has room for four stops. */
+.rr-end {
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding-block: 18px 14px;
+    margin: auto; width: min(100%, 670px); background: #0b0c0e;
+}
+.rr-end h2 { font: 900 clamp(3rem, 14vw, 5.4rem)/1 var(--font-display); color: var(--gold-2); }
+.rr-end [data-place] { margin: 5px 0 3px; font: 850 clamp(1.15rem, 5.3vw, 1.8rem)/1.08 var(--font-display); }
+.rr-end [data-verdict] { color: var(--text-2); }
+.rr-end [data-best] { margin-top: 4px; color: var(--gold-2); font-weight: 850; }
+.rr-end > div:last-child { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; }
+.road-page .rr-end [data-share] { font-size: 1.06rem; }
+.rr-trip { position: relative; min-height: 0; overflow: hidden; }
+.rr-trip [data-pan], .rr-trip ol { position: absolute; inset: 0; }
+.rr-trip [data-strip] {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24% 76%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 24% 76%, transparent);
+}
+.rr-trip li {
+    position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: 6px;
+    font: 800 clamp(.91rem, 4.1vw, 1.26rem)/1.03 var(--font-display); text-align: left;
+}
+.rr-trip li:nth-child(odd) { left: calc(50% + var(--bend)); right: 0; transform-origin: left center; }
+.rr-trip li:nth-child(even) { right: calc(50% - var(--bend)); left: 0; flex-direction: row-reverse; text-align: right; transform-origin: right center; }
+.rr-trip li img { flex: none; width: clamp(32px, 10vw, 48px); height: clamp(32px, 10vw, 48px); }
+.rr-trip li div { min-width: 0; }
+.rr-trip li strong { display: block; color: var(--kind); margin-top: 2px; }
+
+/* Height follows the visible viewport, which often differs from CSS media queries by a whole keyboard. */
+.road-page [data-short] .btn { min-height: 46px; }
+[data-short] .rr-start { padding-block: 5% 3%; }
+[data-short] .rs-ask { padding-top: 12px; }
+[data-short] .rs-ask h2 { margin-top: 8px; font-size: clamp(1.85rem, 9.3vw, 2.5rem); }
+[data-short] .rs-box { margin-top: 12px; }
+[data-short] .rs-box input { height: 48px; }
+[data-short] .rr-show { gap: 6px; }
+[data-short] .rr-result img { width: 72px; height: 72px; }
+[data-short] .rr-result b { font-size: 1.4rem; }
+[data-short] .rr-result strong { font-size: 1.45rem; }
+[data-short] .rr-end { padding-block: 8px; gap: 6px; }
+[data-short] .rr-end h2 { font-size: 2.65rem; }
+[data-short] .rr-end p { font-size: .85rem; }
+[data-short] .rr-trip li { font-size: .9rem; }
+[data-short] .rr-trip li img { width: 32px; height: 32px; }
+.road-page [data-tight] .rs-ask { padding-top: 6px; }
+[data-tight] .rs-top b { font-size: 1.8rem; }
+.road-page [data-tight] .rs-ask h2 { font-size: 1.7rem; margin-top: 4px; }
+[data-tight] .rs-ask h2 small { font-size: 1rem; margin-bottom: 2px; }
+[data-tight] .rs-box { margin-top: 7px; }
+[data-tight] .rs-box input { height: 42px; }
+[data-tight] .rs-ask .rs-says { font-size: .88rem; }
+[data-tight] .rr-start p { margin-top: 5px; font-size: .96rem; }
+.road-page [data-tight] .rr-start h1 { font-size: 2.75rem; }
+[data-tight] .rr-result img { width: 58px; height: 58px; }
+[data-tight] .rr-result b, [data-tight] .rr-result strong { font-size: 1.2rem; }
+[data-tight] .rr-result span { font-size: .93rem; }
+[data-tight] .rr-result p { font-size: .8rem; }
+[data-tight] .rr-signs img { width: 32px; height: 32px; }
+[data-tight] .rr-signs li { font-size: .91rem; }
+
+/* Landscape keeps a full-height road beside the controls. */
+.road-page [data-split] :is(.rr-start, .rr-show, .rs-ask) {
+    width: 45%; margin: 0; padding-inline: 2%; padding-block: 8px; justify-content: center;
+}
+[data-split] .rr-stage::before { background: linear-gradient(90deg, #0b0c0e 39%, transparent 59%); }
+[data-split] .rr-start { gap: 16px; }
+.road-page [data-split] .rr-start h1 { font-size: clamp(2.2rem, 5.6vw, 3.15rem); }
+[data-split] .rs-ask { display: flex; flex-direction: column; }
+[data-split] .rr-zone { width: 55%; left: 45%; top: 8%; font-size: 3.5rem; }
+[data-split] .rr-count { font-size: 2rem; }
+[data-split] .rr-show { gap: 12px; }
+[data-split] .rr-result { flex-direction: column; gap: 5px; }
+[data-split] .rr-result > div { text-align: center; }
+[data-split] .rr-end { width: 100%; grid-template-columns: 43% minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 6px 16px; padding-inline: 2%; }
+[data-split] .rr-end > div:first-child { align-self: end; }
+[data-split] .rr-end > div:last-child { align-self: start; }
+[data-split] .rr-trip { grid-area: 1 / 2 / 3 / 3; }
+.road-page [data-keyboard] .rs-ask h2 { font-size: 1.28rem; margin-top: 2px; }
+[data-keyboard] .rs-ask h2 small, [data-keyboard] .rs-says:empty { display: none; }
+[data-keyboard] .rs-top, [data-keyboard] .rs-top b { font-size: 1.1rem; }
+[data-keyboard] .rs-box { margin-top: 4px; flex: none; }
+[data-keyboard] .rs-box input { height: 36px; }
+@media (prefers-reduced-motion: no-preference) {
+    .road-page [data-phase="show"][data-motion="drive"] .rs-ask[hidden] { display: block !important; animation: rr-out 120ms both; pointer-events: none; }
+    [data-phase="start"] .rr-jeep img, [data-phase="ask"] .rr-jeep img { animation: rr-idle .16s steps(2) infinite; }
+    .rr-result img { animation: rr-land .31s cubic-bezier(.18, 1.48, .42, 1); }
+    .rr-signs li > div { animation: rr-land .19s ease-out; }
+    /* Pan from the farm to the finish, then pull back. Counter-scale the captions as we fly. */
+    .rr-trip [data-pan] { animation: rr-pan 2.5s ease-in-out; }
+    .rr-trip li { animation: rr-read 2.5s ease-in-out; }
+    @keyframes rr-pan {
+        from { transform: translateY(-40%) scale(1.8); }
+        72% { transform: translateY(40%) scale(1.8); }
+        to { transform: none; }
+    }
+    @keyframes rr-read {
+        0%, 72% { transform: translateY(-50%) scale(.55556); }
+        to { transform: translateY(-50%); }
+    }
+    @keyframes rr-out { to { opacity: 0; visibility: hidden; } }
+    @keyframes rr-idle { 20% { transform: translate(.4px, -.55px); } 65% { transform: translate(-.35px,.2px); } }
+    @keyframes rr-land { from { opacity: 0; transform: rotate(-7deg) scale(.57); } }
+}

@@ -216,6 +216,8 @@ export function makeRoad(box, $) {
     window.visualViewport?.addEventListener('resize', fit);
     window.visualViewport?.addEventListener('scroll', fit);
     window.addEventListener('resize', fit);
+    // With less motion switched on, a new height takes effect a moment after the event. The screen's own size is known when it has it.
+    new ResizeObserver(fit).observe(box.closest('.screen'));
 
     function view(name, distance, rows = [], useMiles = true, untimed = false) {
         grade = useMiles ? kindOf : oldKind;

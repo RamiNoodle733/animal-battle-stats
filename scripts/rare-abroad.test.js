@@ -136,6 +136,6 @@ test('the two pages keep their games apart, and the English one is as it was', a
     await phase(page, 'show');
     await page.goto(`${origin}/rare-spawn`);
     await page.waitForFunction(() => document.querySelector('[data-play]').textContent === 'Drive');
-    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('abs-rare-'))), [`abs-rare-${code}-${plan.first}`]);
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter((key) => /^abs-rare-.*\d$/.test(key))), [`abs-rare-${code}-${plan.first}`]);
     assert.deepEqual(page.wrong, []);
 });

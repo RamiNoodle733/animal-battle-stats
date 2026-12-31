@@ -10,7 +10,6 @@ import { ROUNDS, SECONDS, LABELS, NOBODY, NEVER_OURS, dayNumber, deal, dealExtra
 import { whom, firstExtra } from '../lib/extreme-diff.mjs';
 import { WIN_KEEP, has } from '../lib/win-keep.mjs';
 import { byHand, collecting } from '../lib/kept-fights.mjs';
-import { makeKeeps } from './extreme-keeps.js';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { say, tongue, named, heavy } from '../lib/tongue.mjs';
 import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
@@ -92,7 +91,9 @@ let game = null; // { day, practice, rounds, picks, startedAt, results, said, cr
 let matches = [];
 let active = 0;
 let ticking = 0;
-const keeps = WIN_KEEP ? makeKeeps(root, today, () => {
+// The animals won so far. They come after the page: until then, and without a signal, the empty row and the old finish stay.
+let keeps = null;
+function drawKeeps() {
     if (root.dataset.phase === 'intro') keeps.intro(game, wanted);
     if (!game) return;
     if (root.dataset.phase === 'pick') keeps.start(game);
@@ -100,7 +101,11 @@ const keeps = WIN_KEEP ? makeKeeps(root, today, () => {
         if (!game.before) finish.showKeeps($, game, animals, keeps, today);
         drawAgain();
     }
-}) : null;
+}
+const loadingKeeps = WIN_KEEP && import('./extreme-keeps.js').then(({ makeKeeps }) => {
+    keeps = makeKeeps(root, today, drawKeeps);
+    drawKeeps();
+}).catch(() => {});
 
 /* ---------------------------------------------------------------- saving */
 
@@ -573,7 +578,7 @@ function verdict(result, { mine, them, missed, words, wet, first }) {
         : result.hp === 1 ? say('1 HP left = 100 points')
         : result.points === 1 ? say('{hp} HP left · 100 − {hp} = 1 pt', { hp: result.hp })
         : say('{hp} HP left · 100 − {hp} = {n} pts', { hp: result.hp, n: result.points });
-    if (collecting(game) && result.grade === 'extreme' && !byHand(game, game.picks.length - 1) &&
+    if (keeps && collecting(game) && result.grade === 'extreme' && !byHand(game, game.picks.length - 1) &&
         !has(keeps.current(), mine.s)) math.append(' · ' + say(`PANIC! picked it, so it isn't yours yet`));
     // Somebody new hasn't seen what a fight counts yet.
     $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() && result.points !== 1 ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
@@ -831,7 +836,7 @@ function prepareReview() {
     });
 }
 function prepareFinish() {
-    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk(), prepareWorld()]).then(([module]) => {
+    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk(), prepareWorld(), loadingKeeps]).then(([module]) => {
         finish = module;
         const { makePay, makeNext, makeReminder } = module;
         remind = makeReminder({ box: $('[data-remind]'), today, back: finishedOn(today - 1), run: () => dayRun().streak, home });

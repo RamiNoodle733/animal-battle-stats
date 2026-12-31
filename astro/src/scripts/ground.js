@@ -2,6 +2,7 @@
 // animal and label intact, or the usual arena behind it.
 import grounds from '../../../data/grounds.json';
 import { step } from '../lib/guest-level.mjs';
+import { say, tongue } from '../lib/tongue.mjs';
 
 export { grounds };
 export const highest = level => grounds.findLast(item => item.level <= level);
@@ -12,12 +13,13 @@ export const shade = slug => photo(slug)
     ? ` style="background:linear-gradient(#0004,#0004),url('${photo(slug)}') center/cover"` : '';
 
 export function goal({ level, xp, prestige }) {
-    if (prestige) return 'All places are open.';
-    const next = nextGround(level);
-    if (!next) return 'All places are open.';
+    const english = tongue() === 'en'; // the places have English names only
+    const next = !prestige && nextGround(level);
+    if (!next) return english ? 'All places are open.' : '';
     let left = -(xp || 0);
     for (let n = level; n < next.level; n++) left += step(n);
-    return `${Math.max(0, left).toLocaleString('en-US')} XP to level ${next.level}: the ${next.name.toLowerCase()}`;
+    const n = Math.max(0, left).toLocaleString(english ? 'en-US' : tongue());
+    return english ? `${n} XP to level ${next.level}: the ${next.name.toLowerCase()}` : say('{n} XP to level {level}', { n, level: next.level });
 }
 
 export function guestScene(level) {

@@ -5,6 +5,7 @@
 /* Room for the words from the start. A medal, which only three get, brings its own. */
 .xd-place { display: grid; align-content: center; gap: 3px; min-height: calc(2em + 1.5rem + 6px); width: 100%; justify-items: center; }
 .xd-place b { font: 900 clamp(1.75rem, 7.7vw, 2.1rem)/1 var(--font-display); letter-spacing: .01em; text-transform: uppercase; }
+.xd-place > * { text-wrap: balance; }
 .xd-place img { height: 108px; width: 108px; object-fit: contain; }
 /* The staff's words and those for a big day are longer. */
 .xd-place.long b { font-size: clamp(1.5rem, 6.8vw, 1.9rem); }

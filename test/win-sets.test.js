@@ -94,10 +94,10 @@ test('only finished days or accepted extras can append a permanent set, includin
     await saveSets(owner, undefined, now);
     assert.deepEqual(saved, [['bears'], ['big-cats']]);
     // The rounds are saved by then, so a note that fails must not turn the answer into an error.
-    t.mock.method(console, 'error', () => {});
+    t.mock.method(console, 'warn', () => {});
     t.mock.method(User, 'updateOne', async () => { throw new Error('busy'); });
     await saveSets(player, [four, last], now + DAY);
-    assert.equal(console.error.mock.callCount(), 1);
+    assert.equal(console.warn.mock.callCount(), 1);
 });
 
 test('the bear or tiger appears once on names and named comments and never on an anonymous post', async t => {

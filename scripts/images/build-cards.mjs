@@ -324,8 +324,10 @@ await drain();
 for (const name of Object.keys(previous)) {
     if (!nextManifest[name]) fs.rmSync(path.join(out, name), { force: true });
 }
-fs.writeFileSync(manifestFile, JSON.stringify(nextManifest));
-if (!process.exitCode) fs.writeFileSync(madeWith, JSON.stringify({ recipe, files: inputs.files }) + '\n');
+// Sorted, so that two builds of the same pictures leave the same files behind: GitHub's store goes by their hash.
+const sorted = (record) => Object.fromEntries(Object.keys(record).sort().map((name) => [name, record[name]]));
+fs.writeFileSync(manifestFile, JSON.stringify(sorted(nextManifest)));
+if (!process.exitCode) fs.writeFileSync(madeWith, JSON.stringify({ recipe, files: sorted(inputs.files) }) + '\n');
 const total = Object.keys(nextManifest).length;
 const seconds = (ms) => `${(ms / 1000).toFixed(1)}s`;
 console.log(`Battle cards: ${drawn} animals (${seconds(animalsDone - started)}), ${pairs} matchups and ${sections} section previews (${seconds(Date.now() - animalsDone)}) drawn, ${total - drawn * 6 - pairs - sections} files reused, ${THREADS} threads.`);

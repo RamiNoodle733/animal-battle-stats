@@ -5,6 +5,8 @@
 const { handle } = require('../server/standalone');
 
 module.exports = (req, res) => {
+    // As long as the real server keeps a connection. Node's own five seconds end one just when a test asks for the next file.
+    req.socket.server.keepAliveTimeout = 120 * 1000;
     if (!req.url.startsWith('/api/')) return handle(req, res);
     res.writeHead(401, { 'Content-Type': 'application/json' });
     return res.end('{"success":false}');

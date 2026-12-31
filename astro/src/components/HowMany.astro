@@ -47,7 +47,9 @@ const pair = [a, b].map(({ slug, name, attack, defense, agility, stamina, intell
 <script>
     const box = document.querySelector('[data-many]');
     if (box) {
-        const load = () => import('../scripts/how-many.js').then(({ mount }) => mount(box));
+        // Left the page meanwhile, or no signal: the next tap tries again.
+        const load = () => import('../scripts/how-many.js')
+            .then(({ mount }) => mount(box), () => box.addEventListener('pointerdown', load, { once: true }));
         if ('IntersectionObserver' in window) {
             const observer = new IntersectionObserver(entries => {
                 if (!entries.some(entry => entry.isIntersecting)) return;

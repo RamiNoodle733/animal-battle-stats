@@ -1,19 +1,33 @@
 ---
 // Browser rounds open here without an account, then our Roblox games, then the two with this site's animals.
-import { rarest } from '../lib/rare-pictures.js';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import AnimalImage from '../components/AnimalImage.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import RobloxGames from '../components/RobloxFive.astro';
 import { AGES, DUEL, ROBLOX_GAMES } from '../lib/five.mjs';
 import { GAMES, stamped, videoGame } from '../lib/games.js';
 import { animals, getAnimal } from '../lib/catalog.js';
-import photos from '../../../data/zoom.json';
-import { FIRST, WORTH, roundOf } from '../lib/zoom.mjs';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
-import { TITLE, OPEN, TILE } from '../lib/heard.mjs';
+import { TITLE, TILE } from '../lib/heard.mjs';
 
+// The browser games, the ones people play most first (/api/tally counts the rounds). `art` stands in the arena.
+const arena = stamped('/images/games/extreme-diff/land-800.webp');
+const tile = (game, name = 'tile') => stamped(`/images/games/${game}/${name}.webp`);
+const PLAY = [
+    { href: '/extreme-diff', name: 'Extreme Diff', line: '7 free fights daily', photo: tile('extreme-diff', 'wide'), at: '50% 6%', cls: 'gh-first' },
+    { href: '/rare-spawn', name: TITLE, line: 'Name a rare animal', photo: stamped(TILE), at: '50% 100%', cls: 'gh-rare' },
+    { href: '/animal-bracket', name: 'Animal Bracket', line: 'Pick all 15 winners', art: ['grizzly-bear', 'bengal-tiger'] },
+    { href: '/animals-i-could-beat-in-a-fight', name: 'Could you beat it?', line: 'You vs 20 animals', art: ['YOU', 'goose'] },
+    { href: '/guess-the-animal', name: 'Way Too Close', line: 'What animal is it?', photo: tile('way-too-close') },
+    { href: '/mystery-fighter', name: 'Mystery Fighter', line: 'Guess the animal', photo: tile('mystery-fighter'), at: '50% 100%' },
+    { href: '/wrong-size', name: 'Wrong Size', line: 'Fix the animal', photo: tile('wrong-size'), cls: 'gh-size' },
+    { href: '/one-ton', name: 'One Ton', line: 'How far can 2,000 lb go?', photo: tile('one-ton') },
+    { href: '/dont-wake-the-lion', name: 'Don’t Wake the Lion', line: 'Play with friends', photo: stamped('/images/lion/roar-s.webp'), at: '60% 40%' },
+    { href: '/common-spawn', name: 'Common Spawn', line: 'Find the top ten', art: ['1', 'zebra'] },
+    { href: '/make-a-round', name: 'Your own round', line: 'Pick 7 for friends', art: ['snow-leopard', '?'] }
+];
 const live = GAMES.filter((game) => game.live);
 const soon = GAMES.filter((game) => !game.live);
 const names = (list) => list.map((game) => game.name).join(' and ');
@@ -89,58 +103,13 @@ const jsonLd = [
                 <span>2 players<small>Pass the phone</small></span>
             </a>
             <nav class="gh-rounds" aria-label="Browser games">
-                <a href="/extreme-diff" class="gh-daily">
-                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
-                    <img class="gh-logo" src={stamped('/images/games/extreme-diff/logo-400.webp')} width="400" height="265" alt="Extreme Diff" />
-                    <small>7 free fights daily</small>
-                </a>
-                <a href="/rare-spawn" class="gh-daily gh-rare">
-                    {OPEN ? <img class="gh-arena" src={stamped(TILE)} width="640" height="480" alt="" style="object-position:50% 58%;filter:brightness(.78)" /> : <img class="gh-arena" src={rarest.photo} width="640" height="480" alt="" />}
-                    {!OPEN && <i aria-hidden="true">+{rarest.points}</i>}
-                    <span><b>{TITLE}</b><small>New daily</small></span>
-                </a>
-                <a href="/one-ton" class="gh-daily gh-beat">
-                    <i aria-hidden="true"><img src={getAnimal('african-lion').img.thumb} width="76" height="54" alt="" /></i>
-                    <span><b>One Ton</b><small>2,000 lb a day</small></span>
-                </a>
-                <a href="/common-spawn" class="gh-daily gh-beat">
-                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
-                    <i aria-hidden="true">1<img src={getAnimal('zebra').img.thumb} width="76" height="54" alt="" /></i>
-                    <span><b>Common Spawn</b><small>Find the top ten</small></span>
-                </a>
-                <a href="/mystery-fighter" class="gh-daily gh-mystery">
-                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
-                    <i aria-hidden="true">?</i>
-                    <span><b>Mystery Fighter</b><small>Guess the animal</small></span>
-                </a>
-                <a href="/guess-the-animal" class="gh-daily gh-close">
-                    <img class="gh-arena" src={`/images/zoom/${roundOf(FIRST, photos)[0].id}/1.webp`} width="800" height="600" alt="" />
-                    <i aria-hidden="true">+{WORTH[0]}</i>
-                    <span><b>Way Too Close</b><small>What animal is it?</small></span>
-                </a>
-                <a href="/wrong-size" class="gh-daily gh-bracket">
-                    <i aria-hidden="true"><img src="/images/human/human.svg" width="20" height="48" alt="" /><img src={getAnimal('raccoon').img.thumb} width="76" height="54" alt="" /></i>
-                    <span><b>Wrong Size</b><small>Fix the animal</small></span>
-                </a>
-                <a href="/dont-wake-the-lion" class="gh-daily gh-lion">
-                    <img class="gh-arena" src="/images/lion/roar-s.webp" width="720" height="524" alt="" />
-                    <span><b>Don’t Wake the Lion</b><small>Party game</small></span>
-                </a>
-                <a href="/animals-i-could-beat-in-a-fight" class="gh-daily gh-beat">
-                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
-                    <i aria-hidden="true">YOU<img src={getAnimal('goose').img.thumb} width="76" height="54" alt="" /></i>
-                    <span><b>Could you beat it?</b><small>20 animals</small></span>
-                </a>
-                <a href="/animal-bracket" class="gh-daily gh-bracket">
-                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
-                    <i aria-hidden="true"><img src={getAnimal('grizzly-bear').img.thumb} width="76" height="54" alt="" /><img src={getAnimal('bengal-tiger').img.thumb} width="76" height="54" alt="" /></i>
-                    <span><b>Animal Bracket</b><small>Who’s stronger?</small></span>
-                </a>
-                <a href="/make-a-round" class="gh-daily gh-bracket">
-                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
-                    <i aria-hidden="true"><img src={getAnimal('snow-leopard').img.thumb} width="76" height="54" alt="" />?</i>
-                    <span><b>Your own round</b><small>Pick 7 for friends</small></span>
-                </a>
+                {PLAY.map(({ href, name, line, photo, at, art = [], cls }) => (
+                    <a href={href} class:list={['gh-daily', cls]}>
+                        <img class="gh-photo" src={photo || arena} width="480" height="300" alt="" style={at && `object-position:${at}`} />
+                        {art.length > 0 && <i aria-hidden="true">{art.map((one) => (getAnimal(one) ? <AnimalImage animal={getAnimal(one)} sizes="110px" alt="" /> : one))}</i>}
+                        <b class={cls === 'gh-first' ? 'visually-hidden' : undefined}>{name}</b><small>{line}</small>
+                    </a>
+                ))}
             </nav>
         </header>
 
@@ -190,30 +159,20 @@ const jsonLd = [
     .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
-    .gh-rounds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
-    .gh-rounds a {
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 100px; padding: 5px 2px;
-        border: 1px solid var(--line-2); border-radius: 12px; color: var(--text-2); text-align: center;
-        background: linear-gradient(160deg, #164e6ac9, #11151be8 70%);
-    }
-    .gh-rounds a.gh-daily { position: relative; overflow: hidden; isolation: isolate; background: #17100b; border-color: rgba(246, 180, 0, .6); color: #f3ead9; text-shadow: 0 1px 4px #000; }
-    .gh-rounds a.gh-daily .gh-arena { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; filter: brightness(.8); }
-    .gh-daily .gh-logo { width: min(96px, 88%); height: auto; filter: drop-shadow(0 4px 6px #000a); }
-    :is(.gh-mystery, .gh-rare, .gh-close) i { height: 38px; font: 900 3rem/.82 var(--font-display); color: var(--gold-2); }
-    .gh-rounds a.gh-rare .gh-arena { object-position: 50% 32%; filter: brightness(.62); }
-    .gh-rounds a.gh-close .gh-arena { filter: brightness(.72); }
-    .gh-close i { letter-spacing: -.02em; }
-    .gh-rounds a.gh-lion { justify-content: flex-end; }
-    .gh-rounds a.gh-lion .gh-arena { object-position: 80% 30%; filter: brightness(.86); }
-    .gh-beat i { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 38px; font: 900 2.6rem/.8 var(--font-display); color: var(--gold-2); }
-    .gh-beat i img { width: auto; min-width: 0; height: 84%; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
-    .gh-bracket i { display: flex; justify-content: center; gap: 6px; height: 38px; }
-    .gh-bracket i img { width: auto; min-width: 0; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
-    .gh-rounds a[href="/wrong-size"] i img:first-child { height: 52%; align-self: flex-end; }
+    /* The browser games: a picture as big as its tile, the name and what you do at its foot. Twelve cells fill two, four or six columns. */
+    .gh-rounds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .gh-rounds a { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; height: 150px; padding: 8px 10px; border: 1px solid rgba(246, 180, 0, .5); border-radius: 12px; background: #17100b; color: #f3ead9; text-shadow: 0 1px 4px #000; }
+    .gh-rounds a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 38%, rgba(9, 8, 7, .9) 76%); }
+    .gh-rounds a.gh-first { grid-column: span 2; align-items: center; font-weight: 700; } /* its name is the logo in the picture */
+    .gh-rounds a.gh-first::before { background: linear-gradient(transparent 60%, rgba(9, 8, 7, .85) 88%); }
+    .gh-rounds a.gh-size::before { background: radial-gradient(110% 100% at 0 100%, rgba(9, 8, 7, .92) 40%, transparent 74%); } /* the person for scale stands on the right */
     .gh-rounds a:hover, .gh-rounds a:focus-visible { border-color: var(--gold-2); }
-    .gh-rounds a:not(.gh-daily) > img { width: 76px; height: 38px; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
-    .gh-rounds b { display: block; color: white; font: 900 clamp(1.15rem, 1.5vw, 1.45rem)/1 var(--font-display); text-transform: uppercase; text-wrap: balance; }
-    .gh-rounds small { font-size: .84rem; line-height: 1.2; }
+    .gh-photo { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; transition: transform .2s var(--ease); }
+    .gh-rounds a:hover .gh-photo { transform: scale(1.04); }
+    .gh-rounds i { position: absolute; inset: 9px 8px 42px; z-index: -2; display: flex; align-items: flex-end; justify-content: center; gap: 6px; font: 900 3.9rem/.76 var(--font-display); color: var(--gold-2); }
+    .gh-rounds i :global(img) { flex: 0 1 auto; min-width: 0; max-width: 60%; width: auto; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 3px 4px #0009); }
+    .gh-rounds b { color: #fff; font: 900 1.3rem/1 var(--font-display); letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
+    .gh-rounds small { margin-top: 2px; font-size: .84rem; line-height: 1.15; }
     .gh-five { margin-top: 6px; }
     .gh-five h2, .gh-animal { display: flex; align-items: center; gap: 8px; margin: 0; font: 900 1.7rem/1 var(--font-display); letter-spacing: .01em; }
     .gh-five h2 :global(.rbx-mark) { flex: none; color: #35dc8f; }
@@ -244,53 +203,33 @@ const jsonLd = [
     .gh-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: .8125rem; line-height: 1.4; color: var(--text-2); }
     .gh-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
     .gh-legal a { color: var(--text-2); text-decoration: underline; }
-    /* On a small laptop the second line would wrap. */
-    @media (min-width: 1041px) and (max-width: 1279px) {
-        .gh-rounds small { display: none; }
-    }
     @media (max-width: 1040px) {
         .gh-head { grid-template-columns: 1fr auto; gap: 6px; }
-        .gh-rounds { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-        .gh-rounds a:not(.gh-daily) > img { max-width: 100%; }
-        .gh-rounds a { min-height: 84px; }
+        .gh-rounds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .gh-rounds a { height: 132px; }
         .gh-team { min-height: 44px; padding: 0 10px; gap: 4px; font-size: 1.08rem; }
         .gh-team small { font-size: .68rem; }
         .gh-head .screen-title { font-size: clamp(1.25rem, 6.3vw, 1.9rem); }
         .gh-head .screen-sub { font-size: clamp(.7rem, 3.4vw, .88rem); margin: 3px 0 0; }
     }
     @media (max-width: 760px) {
-        .gh-rounds { column-gap: 3px; }
-        .gh-rounds a { min-height: 66px; padding-block: 2px; }
-        .gh-rounds small { display: none; }
-        .gh-rounds a:not(.gh-daily) > img { height: 34px; }
-        :is(.gh-mystery, .gh-rare, .gh-close) i { height: 34px; font-size: 2.6rem; }
-        .gh-bracket i { height: 34px; }
-        .gh-beat i { height: 34px; font-size: 2.3rem; }
         .faq summary { font-size: 0.95rem; padding: 10px 12px; }
         .faq p { font-size: 0.86rem; padding: 0 12px 12px; }
     }
-    @media (max-width: 560px) {
-        .gh-rounds { row-gap: 5px; }
-        .gh-rounds a { gap: 1px; min-height: 48px; padding: 3px 1px; }
-        .gh-rounds a:not(.gh-daily) > img { width: 56px; height: 26px; }
-        .gh-rounds b { font-size: clamp(.82rem, 3.9vw, 1.2rem); }
-        :is(.gh-mystery, .gh-rare, .gh-close) i { height: 27px; font-size: 2.05rem; }
-        .gh-bracket i { height: 27px; }
-        .gh-beat i { height: 27px; font-size: 1.85rem; }
-        .gh-rounds b { font-size: clamp(.76rem, 3.4vw, 1.1rem); }
-    }
-    @media (max-width: 340px) {
-        .gh-rounds a:not(.gh-daily) > img, .gh-mystery i, .gh-rare i, .gh-close i, .gh-bracket i, .gh-beat i { height: 22px; }
-        :is(.gh-mystery, .gh-rare, .gh-close) i { font-size: 1.6rem; }
-        .gh-beat i { font-size: 1.45rem; }
-        .gh-daily .gh-logo { width: auto; height: 44px; }
+    @media (max-width: 640px) {
+        .gh-rounds { grid-template-columns: 1fr 1fr; }
+        .gh-rounds a { height: 116px; }
+        .gh-rounds a.gh-first { height: auto; aspect-ratio: 5 / 2; }
     }
     @media (max-width: 360px) {
         .gh-team :global(img) { display: none; }
         .gh-five { margin-top: 0; }
         .gh-five h2 { font-size: 1.3rem; }
         .gh-five p { margin: 1px 0 7px; font-size: .82rem; }
-        .gh-rounds a { padding-block: 1px; }
+        .gh-rounds { gap: 6px; }
+        .gh-rounds a { height: 104px; padding: 7px 8px; }
+        .gh-rounds b { font-size: 1.15rem; }
+        .gh-rounds small { font-size: .78rem; }
         .gh { gap: 6px; }
     }
 </style>

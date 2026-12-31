@@ -41,15 +41,15 @@ const title = `${SITE.name}: Who Would Win? Animal Matchups, Stats & Powerscalin
 const description = `Who would win? Compare any two of ${animals.length} real animals with research-backed battle stats, tier lists and power rankings, sources on every profile. Group fights like 100 men vs a gorilla, and an animated fight.`;
 const MENU = [
     { href: '/rare-spawn', label: TITLE, sub: 'Name a rare animal', photo: stamped(STRIP), badge: 'New', cls: 'wide' },
-    { href: '/dont-wake-the-lion', label: 'Don’t Wake the Lion', sub: 'Play with friends', square: stamped('/images/lion/strip.webp'), cls: 'explain' },
+    { href: '/animal-bracket', label: 'Animal Bracket', sub: 'Pick all 15 winners', icon: 'trophy', cls: 'explain' },
     { href: '/one-ton', label: 'One Ton', sub: 'How far can 2,000 lb go?', animal: 'wolverine', cls: 'explain' },
     { href: '/compare', label: 'Who would win?', sub: 'Pick two animals and fight', icon: 'vs' },
     { href: '/animals-i-could-beat-in-a-fight', label: 'Could you beat it?', sub: 'You against 20 animals', animal: 'goose' },
     { href: '/stats', label: 'Animals', sub: `All ${animals.length}: stats & rankings`, icon: 'paw' },
-    { href: '/vote', label: 'Vote', sub: 'Who wins? Who’s overrated?', icon: 'medal', cls: 'vote' },
+    { href: '/vote', label: 'Vote', sub: 'Who wins? Who’s overrated?', icon: 'medal', cls: 'vote off-phones' }, // a phone has it in the bar below
+    { href: '/guess-the-animal', label: 'Way Too Close', sub: 'What animal is it?', square: stamped('/images/games/way-too-close/tile-small.webp'), cls: 'explain' },
     { href: '/tier-list', label: 'Tier list', sub: `S to F, all ${animals.length}`, animal: 'bengal-tiger' },
-    { href: '/collection', label: 'Collect cards', sub: 'Your animal card binder', icon: 'cards' },
-    { href: '/community', label: 'Community', sub: 'This week’s best players', icon: 'friends', cls: 'off-phones' } // a phone has it in the bar below
+    { href: '/collection', label: 'Collect cards', sub: 'Your animal card binder', icon: 'cards' }
 ];
 const jsonLd = [
     {
@@ -488,7 +488,6 @@ const jsonLd = [
     @media (min-width: 901px) {
         .menu-col { overflow-y: auto; }
         .main-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-        .mm.off-phones:nth-child(even) { grid-column: 1 / -1; }
         .mm { gap: 10px; min-height: 52px; padding: 6px 12px; }
         .mm > :global(svg), .mm > :global(img) { flex: none; width: 34px; height: 34px; }
         .mm.wide b { font-size: clamp(1.1rem, 3.9cqw, 1.55rem); letter-spacing: 0.02em; }
@@ -533,7 +532,7 @@ const jsonLd = [
         .mm b { font-size: clamp(1.04rem, 4vw, 1.4rem); letter-spacing: 0.025em; }
         .mm :global(svg) { flex-shrink: 0; width: 28px; height: 28px; }
         .mm.explain { padding: 4px 7px; gap: 5px; }
-        .mm.explain small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.12; color: var(--text-2); }
+        .mm.explain small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.12; color: var(--text-2); text-wrap: balance; }
         .mm.off-phones { display: none; }
         .mm.wide { grid-column: 1 / -1; gap: 12px; min-height: 60px; padding-left: 14px; overflow: hidden; }
         .mm.wide small { display: block; }

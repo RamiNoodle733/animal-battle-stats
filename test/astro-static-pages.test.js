@@ -20,9 +20,9 @@ test('home offers each destination once outside the shared navigation', { skip: 
     for (const href of ['/stats', '/vote', '/tier-list#make', '/mystery-fighter']) assert.ok(links.includes(href), href);
     const menu = main.slice(main.indexOf('class="main-menu"'), main.indexOf('class="home-search'));
     assert.ok(menu.indexOf('data-daily-game') >= 0 && menu.indexOf('data-daily-game') < menu.indexOf('class="mm '));
-    for (const href of ['/one-ton', '/rare-spawn', '/dont-wake-the-lion', '/animals-i-could-beat-in-a-fight', '/tier-list']) {
+    for (const href of ['/one-ton', '/rare-spawn', '/guess-the-animal', '/animals-i-could-beat-in-a-fight', '/tier-list']) {
         const tile = menu.match(new RegExp(`<a [^>]*href="${href}"[^>]*>([\\s\\S]*?)</a>`))?.[1];
-        assert.match(tile, /<img [^>]*src="\/images\/(animals|lion|road)\//, href);
+        assert.match(tile, /<img [^>]*src="\/images\/(animals|games|road)\//, href);
     }
 });
 

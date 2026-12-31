@@ -588,7 +588,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .fight-btn[disabled] { filter: grayscale(0.6) brightness(0.8); pointer-events: none; }
     /* data-now (scripts/versus.js): who wins, the fight, and what came of it. While the question is open, watching without a pick is
        the smaller offer. */
-    .c-foot[data-now="ask"] .fight-btn { --plate: var(--plate-steel); --fg: #fff; min-height: 42px; font-size: 1.05rem; text-shadow: none; }
+    .c-foot[data-now="ask"] .fight-btn { --plate: var(--plate-steel); --fg: #fff; background: none; min-height: 42px; font-size: 1.05rem; text-shadow: none; }
     .call { display: grid; gap: 6px; }
     .vs.friend-round .call, .friend-picks [hidden], .vs.friend-round.is-sealed .reveal, .vs.friend-round.is-sealed .verdict-body { display:none; }
     .friend-picks:not([hidden]) { display:flex; gap:6px; min-width:0; }
@@ -731,10 +731,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .ff { display: none; align-items: center; gap: 7px; white-space: nowrap; }
     .vs.is-fighting .ff { display: inline-flex; animation: ff-in 0.3s var(--ease) both; }
     .vs.is-fighting :global(.fight-icon), .vs.is-fighting .fight-say, .ff-fast { display: none; }
-    .vs.is-fighting .fight-btn { --plate: var(--plate-steel); --fg: var(--text-2); filter: none; text-shadow: none; }
+    .vs.is-fighting .fight-btn { --plate: var(--plate-steel); --fg: var(--text-2); background: none; filter: none; text-shadow: none; }
     .vs.is-fast .ff-slow { display: none; }
     .vs.is-fast .ff-fast { display: inline; }
-    .vs.is-fast .fight-btn { --plate: var(--plate-gold); --fg: #1d1400; }
+    .vs.is-fast .fight-btn { --plate: var(--plate-gold); --fg: #1d1400; background: #e2a520 padding-box; }
     @keyframes ff-in { from { opacity: 0; } }
 
     /* Short laptop windows: tighter rows so the whole tape and the actions fit. */
@@ -998,7 +998,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .wb-vs, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-foot:not([data-now="seen"]) .has-three > .fight-btn { grid-column: 1 / -1; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-daily { display: none; }
     /* The same fight again is the smaller offer now. */
-    :global(.daily-new) .vs.has-fought:not(.is-sealed, .is-fighting) .has-three > .fight-btn { --plate: var(--plate-steel); --fg: #fff; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
+    :global(.daily-new) .vs.has-fought:not(.is-sealed, .is-fighting) .has-three > .fight-btn { --plate: var(--plate-steel); --fg: #fff; background: none; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
     :global(.vs-under) { max-width: 1560px; margin: 14px auto 0; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting):has(.has-three) ~ :global(.vs-under) { display: none; }
     @keyframes up-next { from { opacity: 0; transform: translateY(45%) scale(.6); } }
@@ -1009,7 +1009,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .send-btn, .friend-next { min-height: 44px; padding: 0 6px; font-size: 1.1rem; white-space: nowrap; }
     .c-foot[data-now="told"] .c-actions.c-actions, .c-foot[data-now="seen"] .c-actions.c-actions, .c-foot[data-now="answered"] .c-actions.c-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .c-foot[data-now="told"] .result-next, .c-foot[data-now="seen"] .result-next, .c-foot[data-now="answered"] .result-next, .c-foot[data-now="answered"] .friend-picks { grid-column: 1 / -1; }
-    .c-foot[data-now="told"] .fight-btn, .c-foot[data-now="seen"] .fight-btn, .c-foot[data-now="answered"] .fight-btn { --plate: var(--plate-steel); --fg: #fff; grid-column: auto !important; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
+    .c-foot[data-now="told"] .fight-btn, .c-foot[data-now="seen"] .fight-btn, .c-foot[data-now="answered"] .fight-btn { --plate: var(--plate-steel); --fg: #fff; background: none; grid-column: auto !important; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
     .vs:not(.is-sealed, .is-fighting) .fight-btn { grid-column: auto; padding-inline: 4px; }
     @media (max-width: 380px) {
         .vs:not(.is-sealed, .is-fighting) .fight-btn, .send-btn, .friend-next { gap: 4px; font-size: .96rem; }

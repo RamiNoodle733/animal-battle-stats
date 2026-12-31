@@ -81,6 +81,7 @@ jobs:
           node scripts/own-round.proof.cjs mongodb://127.0.0.1:27017/own-round-test
           node scripts/one-tap.proof.cjs 'mongodb://127.0.0.1:27017/one-tap-test?replicaSet=rs'
           node scripts/game-day.proof.cjs 'mongodb://127.0.0.1:27017/game-day-test?replicaSet=rs'
+          node scripts/extreme-world.proof.cjs 'mongodb://127.0.0.1:27017/abs-world-test?replicaSet=rs'
       - name: Serve the site with its rooms
         if: matrix.part.rooms
         run: |

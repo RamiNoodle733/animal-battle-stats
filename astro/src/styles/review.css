@@ -27,6 +27,8 @@ html:has(.rv-dialog[open]) { overflow:hidden; }
 .rv-cards b { display:block; margin-top:2px; font:900 1rem/1.15 var(--font-display); color:var(--extreme); }
 .rv-cards .rv-photo, .rv-choices .rv-photo { height:40px; margin:0 auto 3px; }
 .rv-choices { grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); font-size:12px; }
+/* Long names break where the language breaks them. */
+.rv-choices:lang(de), .rv-choices:lang(pl), .rv-choices:lang(ru) { -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-chars:12 4 4; }
 .rv-choices .rv-photo { height:34px; }
 .rv-found { color:var(--gold-2); }
 .rv-score { display:grid; grid-template-columns:1fr 1fr; align-items:end; gap:10px; font:700 .9rem/1.2 var(--font-body); color:var(--text-2); }

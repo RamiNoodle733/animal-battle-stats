@@ -12,6 +12,42 @@ const [lite, page] = [path.join(dist, 'data', 'animals-lite.json'), path.join(di
 const room = import('../astro/src/lib/room.mjs');
 const chat = import('../astro/src/lib/extreme-chat.mjs');
 const names = import('../astro/src/lib/animal-names.mjs');
+
+test('signup and login preview only the fresh personal offer, never a link on its own', async () => {
+    const { tapFor, canResume, readTap } = await import('../astro/src/lib/vip-tap.mjs');
+    const now = Date.now();
+    const path = '/vip?back=career&plan=forever';
+    const tap = { plan: 'forever', price: '5 €', number: 2, time: now - 1799999 };
+    assert.equal(readTap(path), null);
+    assert.equal(tapFor(path, tap, now), tap);
+    assert.equal(tapFor(path, tap, now + 1), null);
+    for (const bad of [null, false, {}, { ...tap, time: now + 1 }, { ...tap, time: String(now) },
+        { ...tap, price: 5 }, { ...tap, price: ' ' }, { ...tap, number: 0 }, { ...tap, number: 1.2 }]) {
+        assert.equal(tapFor(path, bad, now), null);
+    }
+    for (const other of ['/', '/vip', '/vip?plan=month', '/vip/for/Other?plan=forever', path + '&gift=Other',
+        path + '&paid=fixture', path + '#take-' + 'a'.repeat(48), path + '&plan=forever']) {
+        assert.equal(tapFor(other, tap, now), null);
+    }
+    assert.equal(tapFor('/vip?plan=unknown', { ...tap, plan: 'unknown' }, now), null);
+    const offer = { plan: tap.plan, price: tap.price };
+    assert.equal(canResume(tap, {}, offer, now), true);
+    assert.equal(canResume(tap, {}, offer, now + 1), false);
+    assert.equal(canResume(tap, null, offer, now), false);
+    assert.equal(canResume(tap, { vip: true }, offer, now), false);
+    assert.equal(canResume(tap, {}, { ...offer, plan: 'month' }, now), false);
+    assert.equal(canResume(tap, {}, { ...offer, price: '6 €' }, now), false);
+});
+
+test('the account step uses the shop’s total and terms without a daily or per-person price', () => {
+    const { offerLine } = require('../astro/src/scripts/vip-price.js');
+    for (const [plan, expected] of [['month', "30 days, $2.99. Doesn't renew."], ['forever', 'Forever, $2.99. You pay once.'],
+        ['friends', 'You and 3 friends, $2.99. Forever.']]) {
+        const offer = { plan, price: '$2.99' };
+        assert.equal(offerLine(offer), expected);
+    }
+});
+
 // The site's own search, near enough (searchAnimals in scripts/site.js): the last word says what an animal is.
 const search = (list, query, limit) => list.filter((animal) => animal.n.toLowerCase().includes(query.toLowerCase()))
     .sort((a, b) => Number(b.n.toLowerCase().endsWith(query.toLowerCase())) - Number(a.n.toLowerCase().endsWith(query.toLowerCase()))).slice(0, limit);

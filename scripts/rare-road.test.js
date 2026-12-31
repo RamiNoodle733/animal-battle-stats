@@ -9,7 +9,7 @@ const playwright = require('playwright');
 const plan = require('../data/rare-days.json');
 const { roundOf } = require('../astro/src/lib/rare-day.mjs');
 const { ASKS, SECONDS, verdict } = require('../astro/src/lib/rare-daily.mjs');
-const { destination, milesOf, stepOf } = require('../astro/src/lib/rare-road.mjs');
+const { destination, onward, milesOf, stepOf } = require('../astro/src/lib/rare-road.mjs');
 const ladders = require('../data/rare/ladders.json');
 
 const safari = process.env.BROWSER === 'webkit';
@@ -190,6 +190,10 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
     assert.equal(await text(page, 'name'), '25 seconds, zero animals.');
     await motion(page, 'raised');
     assert.equal(await page.locator('[data-signs] li:not([hidden])').count(), 3);
+    // Where there is room, words above the signs say what they are.
+    const tall = await page.locator('[data-rare]').evaluate((el) => el.clientHeight >= 560 && !el.hasAttribute('data-split'));
+    assert.equal(await page.locator('[data-better]').isVisible(), tall);
+    if (tall) assert.equal(await text(page, 'better'), 'Better answers');
     await fits(page);
     await press(page, 'next');
     for (const [i, [name]] of picks.slice(3).entries()) {
@@ -203,6 +207,7 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
     assert.equal(await text(page, 'total'), String(sum));
     assert.equal(await text(page, 'verdict'), verdict(sum));
     assert.equal(await text(page, 'place'), destination(sum));
+    assert.equal(await text(page, 'onward'), onward(sum));
     assert.equal(await text(page, 'dared'), `You beat your friend, ${sum} to 150.`);
     assert.equal(await page.locator('[data-stops] li').count(), 7);
     assert.equal(await page.locator('[data-stops] img').count(), 6);

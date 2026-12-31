@@ -141,6 +141,7 @@ test('choosing only updates the price, a double tap checks out once and Back res
     let restore;
     const pending = Promise.withResolvers();
     const context = {
+        ...require('../astro/src/lib/vip-tap.mjs'),
         URLSearchParams, document: { querySelector: () => root, createElement: node },
         location: { pathname: '/vip', search: '', hash: '', assign() {} },
         visitor: new Promise(() => {}), user: me,

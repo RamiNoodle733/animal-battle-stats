@@ -12,12 +12,20 @@ export function priceLabel(text) {
     return label;
 }
 
-export function planDetail({ plan, price, each }) {
+export function planName(plan) {
+    return { month: '30 days', forever: 'Forever', friends: 'You and 3 friends' }[plan];
+}
+
+export function planDetail({ plan, price, each }, brief = false) {
     if (plan === 'forever') return 'You pay once.';
-    if (plan === 'friends') return 'Forever. ' + each + ' each.';
+    if (plan === 'friends') return 'Forever.' + (brief ? '' : ' ' + each + ' each.');
     const dollars = /^\$\d+(?:\.\d{1,2})?$/.test(price);
     const cents = dollars && Math.round(Math.round(Number(price.slice(1)) * 100) / 30);
-    return (cents ? cents + '¢ a day. ' : '') + "Doesn't renew.";
+    return (!brief && cents ? cents + '¢ a day. ' : '') + "Doesn't renew.";
+}
+
+export function offerLine(offer) {
+    return planName(offer.plan) + ', ' + offer.price + '. ' + planDetail(offer, true);
 }
 
 export function priceSign({ plan, left, first, price, later }) {

@@ -1,4 +1,4 @@
-import { countedAs, ONCE, quickStep } from '../lib/counted.mjs';
+import { countedAs, FRIENDS, linked, ONCE, quickStep } from '../lib/counted.mjs';
 
 // Product outcomes only: never send account names, emails, messages or tokens to GA.
 const site = /(^|\.)animalbattlestats\.com$/;
@@ -7,11 +7,14 @@ export const live = !preview && site.test(location.hostname) && !navigator.webdr
 const pagePath = location.pathname.replace(/\/for\/[^/]+\/?$/, '').replace(/^\/(profile|beat|league)\/.*/, '/$1');
 const sent = new Set();
 
-// Mark the first page even if it isn't a game. Keep only the entry code for the visit.
+// Mark the first page even if it isn't a game. Keep only the entry codes for the visit.
 if (live) {
     try {
         if (!sessionStorage.getItem('abs:entry')) {
-            sessionStorage.setItem('abs:entry', '-');
+            const friend = FRIENDS.test(location.pathname + location.search + (location.hash || '')) && linked(location.pathname);
+            const came = friend ? 'got_' + friend : '';
+            sessionStorage.setItem('abs:entry', came || '-');
+            if (came) navigator.sendBeacon?.('/api/tally', came);
             const entry = document.querySelector('[data-game-rate], [data-game-animal]')?.dataset;
             const code = entry?.gameRate || entry?.gameAnimal;
             if (code && !(document.referrer && site.test(new URL(document.referrer).hostname))) {
@@ -19,7 +22,7 @@ if (live) {
                 const today = new Date().toDateString();
                 if (name && localStorage.getItem(name) !== today) {
                     localStorage.setItem(name, today);
-                    sessionStorage.setItem('abs:entry', name);
+                    sessionStorage.setItem('abs:entry', (came + ' ' + name).trim());
                     navigator.sendBeacon?.('/api/tally', name);
                     if (entry.gameAnimal) visitStep('animal');
                 }
@@ -31,12 +34,12 @@ if (live) {
 export function visitStep(step) {
     if (!live) return;
     try {
-        const entry = sessionStorage.getItem('abs:entry');
-        if (!entry || entry === '-') return;
-        const name = countedAs(entry + '_' + step);
-        if (!name || sessionStorage.getItem(name)) return;
-        sessionStorage.setItem(name, '1');
-        navigator.sendBeacon?.('/api/tally', name);
+        for (const entry of (sessionStorage.getItem('abs:entry') || '').split(' ')) {
+            const name = countedAs(entry + '_' + step);
+            if (!name || sessionStorage.getItem(name)) continue;
+            sessionStorage.setItem(name, '1');
+            navigator.sendBeacon?.('/api/tally', name);
+        }
     } catch { /* Storage is blocked. */ }
 }
 
@@ -53,11 +56,14 @@ export function measure(name, parameters = {}) {
     const own = countedAs(name, parameters);
     const once = name === 'remind_seen' ? own : name;
     if (sent.has(once)) return;
-    if (name.endsWith('_start') || name === 'own_play' || name === 'matchup_play') visitStep('play');
+    // One Ton says ton_friend_start as soon as a friend's link is open.
+    if ((name.endsWith('_start') && name !== 'ton_friend_start') || name === 'own_play' || name === 'matchup_play') visitStep('play');
     if (ONCE.has(name) || ['offer_view', 'offer_click', 'offer_close', 'sign_up'].includes(name)) sent.add(once);
     window.gtag?.('event', name, parameters);
     // Our own counter gets the name alone, so today's games can be counted today (edge/tally.mjs).
     if (own) navigator.sendBeacon?.('/api/tally', own);
+    const out = name === 'share' && linked(location.pathname, parameters.content_type);
+    if (out) navigator.sendBeacon?.('/api/tally', 'sent_' + out);
 }
 
 document.addEventListener('click', (event) => {

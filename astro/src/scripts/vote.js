@@ -2,6 +2,7 @@
 // the Versus screen's call and the rankings' arrows (scripts/votes.js), so it moves the same fan
 // numbers; a guest's picks are kept on the device and cast once they log in. ?m=<a>-vs-<b> opens on a
 // shared matchup, ?mode=rank&a=<slug> on a shared animal, and ?ch=<code> plays a friend's challenge.
+import { measure } from './analytics.js';
 import { loadAnimalIndex, escapeHtml, toast, showReward, visitor } from './site.js';
 import { loadVotes, castVote, matchupCrowd, callFight, fanRanking, rememberVote, flushPendingVotes, pendingCount } from './votes.js';
 import { sfx } from './sfx.js';
@@ -429,10 +430,11 @@ async function pickRank(type) {
 
 // ---------------------------------------------------------------- sharing
 
-async function share({ title, text, url }) {
+async function share({ title, text, url }, kind) {
     try {
         if (navigator.share) {
             await navigator.share({ title, text, url });
+            measure('share', { method: 'native', content_type: kind });
             return;
         }
     } catch (error) {
@@ -441,6 +443,7 @@ async function share({ title, text, url }) {
     try {
         await navigator.clipboard.writeText(`${text} ${url}`);
         toast('Link copied. Paste it anywhere.');
+        measure('share', { method: 'copy', content_type: kind });
     } catch {
         toast(url);
     }
@@ -456,12 +459,11 @@ function shareCurrent() {
             title: `${a.n} vs ${b.n}: who would win?`,
             text: `Who would win, ${a.n} or ${b.n}?${mine ? ` I picked the ${mine}.` : ''} Vote:`,
             url: `${location.origin}/vote?m=${current.a}-vs-${current.b}`
-        });
+        }, 'fight');
     } else {
         const animal = current.animal;
-        share({ title: `Is the ${animal.n} overrated?`, text: `Is the ${animal.n} overrated or underrated at #${animal.r}? Vote:`, url: `${location.origin}/vote?mode=rank&a=${animal.s}` });
+        share({ title: `Is the ${animal.n} overrated?`, text: `Is the ${animal.n} overrated or underrated at #${animal.r}? Vote:`, url: `${location.origin}/vote?mode=rank&a=${animal.s}` }, 'rank');
     }
-    window.gtag?.('event', 'share', { method: 'vote', content_type: current.kind });
 }
 
 function makeChallenge() {
@@ -472,7 +474,7 @@ function makeChallenge() {
         title: 'Animal Battle Stats challenge',
         text: `I picked the winners of ${picks.length} animal fights${name ? ` (${name})` : ''}. Can you match my picks?`,
         url: `${location.origin}/vote?ch=${encodeChallenge({ n: name, p: picks })}`
-    });
+    }, 'challenge');
 }
 
 // ---------------------------------------------------------------- wiring

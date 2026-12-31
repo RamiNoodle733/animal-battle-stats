@@ -91,7 +91,9 @@ function build() {
 }
 
 function track(method, config, format) {
-    window.gtag?.('event', 'share', { method, content_type: config.contentType, item_id: config.name, format });
+    const what = { method, content_type: config.contentType, item_id: config.name, format };
+    if (method.startsWith('save')) window.gtag?.('event', 'share', what); // kept on the device, not sent
+    else measure('share', what);
 }
 
 const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

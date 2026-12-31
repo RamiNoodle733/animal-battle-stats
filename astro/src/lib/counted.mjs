@@ -53,12 +53,26 @@ export const COUNTED = new Set([
     ...ABROAD.flatMap((code) => ['rare_start', 'rare_finish', 'letters_try', 'letters_play'].map((name) => `${name}_${code}`))
 ]);
 
+// Links people send each other, under the page's own name at both ends: sent_rare-spawn where one goes out, got_rare-spawn where a visit
+// begins with one, got_rare-spawn_play when that visit starts a game.
+export const LINKED = ['extreme-diff', 'league', 'round', 'rare-spawn', 'mystery-fighter', 'guess-the-animal', 'wrong-size', 'common-spawn', 'one-ton',
+    'dont-wake-the-lion', 'animal-bracket', 'animals-i-could-beat-in-a-fight', 'tier-list', 'compare', 'vote'];
+export function linked(path, kind = '') {
+    const page = path.replace(/^\/[a-z]{2}(?=\/)/, '').split('/')[1];
+    const name = /league/.test(kind) || /rare-spawn\/\w{7}$/.test(path) ? 'league' : kind === 'extreme_diff' || /^(score|beat)$/.test(page) ? 'extreme-diff' : page === 'make-a-round' ? 'round' : page;
+    return LINKED.includes(name) ? name : '';
+}
+// A score to beat, a list, a party or a challenge, and nothing that only leads to a place on a page
+export const FRIENDS = /^\/(score|beat|league|round)\/.|rare-spawn\/\w{7}($|[?#])|#(beat|hidden|mine)-|unlimited#run-|#\d{1,3}-[\da-f]|#\d{5}$|[?&](beat|ch|challenge)=/;
+
 // The name something is counted under, or nothing. "Six orcas" and "Nine wolves" say puzzle_start as well (mode "team"): they are games of their own.
 export function countedAs(name, { game, mode, entry_point: place, tongue } = {}) {
     // The Worker checks the code against the current games.
     if (/^came_[a-z]+(?:_play|_rate|_animal)?$/.test(name)) return name;
     // Only pages with complete cards register these names in the browser.
     if (!import.meta.env && /^(?:came_[a-z]+_fight|fight_[a-z]+(?:_send)?|day_[a-z]+_(start|finish|send|join))$/.test(name)) return name;
+    const [, out, back] = /^(?:sent_([a-z-]+)|got_([a-z-]+)(?:_play)?)$/.exec(name) || [];
+    if (out || back) return LINKED.includes(out || back) ? name : '';
     if (mode === 'team') return '';
     if (tongue && COUNTED.has(`${name}_${tongue}`)) return `${name}_${tongue}`;
     const roblox = { roblox_play_click: game ? `roblox_${place}_${game}` : 'roblox_animals', roblox_card: `roblox_seen_${game}`, roblox_interest: `roblox_${place}` }[name];

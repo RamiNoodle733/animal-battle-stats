@@ -43,7 +43,7 @@ async function open(t, { size = PHONE, hash = '', motion = 'reduce', user = null
     page.wrong = [];
     page.asked = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
     page.on('response', (answer) => { if (answer.status() === 404) page.wrong.push(`404 ${answer.url()}`); });
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());

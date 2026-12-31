@@ -176,7 +176,8 @@ async function compress() {
         const body = fs.readFileSync(destination);
         fs.writeFileSync(`${destination}.br`, await brotli(body, {
             params: {
-                [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
+                // 11 takes ten times as long for a tenth less, and people get their pages from Cloudflare.
+                [zlib.constants.BROTLI_PARAM_QUALITY]: 9,
                 [zlib.constants.BROTLI_PARAM_SIZE_HINT]: body.length
             }
         }));

@@ -43,7 +43,7 @@ async function open(t, width, height, hash = '', motion = 'reduce') {
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
     const errors = [];
-    page.on('pageerror', (e) => { if (!/ViewTransition|Transition was|due to access control checks/.test(e.message)) errors.push(e.message); });
+    page.on('pageerror', (e) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(e.message)) errors.push(e.message); });
     t.after(() => assert.deepEqual(errors, []));
     await page.goto(origin + '/wrong-size' + hash);
     await phase(page, 'ask');

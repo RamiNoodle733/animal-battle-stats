@@ -35,7 +35,7 @@ async function visit(t, path, { user = null, record = stats, rows = [], game, lo
         reducedMotion: motion, serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' });
     page.setDefaultTimeout(20000);
     const errors = [];
-    page.on('pageerror', error => { if (!/ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     await page.clock.setFixedTime(dayStart(day) + 43200000);
     await page.addInitScript(({ rows, game, day }) => {

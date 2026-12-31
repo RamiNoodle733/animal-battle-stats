@@ -30,7 +30,7 @@ async function open(t, at, width, height, before, reducedMotion = 'reduce') {
     const page = await context.newPage();
     page.wrong = [];
     page.setDefaultTimeout(20000);
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();

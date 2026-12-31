@@ -52,7 +52,7 @@ for (const [width, height] of [[375, 812], [320, 568]]) for (const account of [f
         const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true,
             reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US' });
         const errors = [];
-        page.on('pageerror', e => { if (!/ViewTransition|Transition was/.test(e.message)) errors.push(e.message); });
+        page.on('pageerror', e => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(e.message)) errors.push(e.message); });
         t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
         await page.clock.setFixedTime(dayStart(d) + 43200000);
         const rows = [

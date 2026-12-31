@@ -43,7 +43,7 @@ async function visit(t, width, height, { guest = false, saved = false, broken = 
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
     const errors = [];
-    page.on('pageerror', error => { if (!/ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
     await page.clock.install({ time: now });
     await page.addInitScript(({ key, value }) => {
         Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });

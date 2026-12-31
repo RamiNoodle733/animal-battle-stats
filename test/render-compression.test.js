@@ -49,7 +49,7 @@ test('the finished bundle matches synchronous compression byte for byte', t => {
         const file = output('dist/' + name);
         assert.deepEqual(fs.readFileSync(file), body);
         assert.deepEqual(fs.readFileSync(file + '.br'), zlib.brotliCompressSync(body, {
-            params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: body.length }
+            params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: body.length }
         }));
         assert.deepEqual(fs.readFileSync(file + '.gz'), zlib.gzipSync(body, { level: 9 }));
     }

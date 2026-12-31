@@ -89,7 +89,6 @@ body.game.road-page {
 .rr-start > div:last-child p { font-size: clamp(.88rem, 4vw, 1.04rem); }
 .rr-start :is([data-farthest], [data-dare]) { color: var(--gold-2); }
 .rr-start p:has(> [data-number]:empty) { visibility: hidden; }
-.rr-start .btn-gold { background: #e2a520 padding-box; } /* gold before its picture has come */
 .rr-start [data-farthest] { margin-top: 5px; }
 .road-page .rs-ask { width: min(100%, 636px); margin-inline: auto; padding-top: min(9%, 58px); }
 .road-page .rs-top { display: grid; grid-template-columns: 1fr auto 1fr; font-size: 1.35rem; color: #fff; }

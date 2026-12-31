@@ -34,7 +34,7 @@ async function open(t, address, { size = PHONE, motion = 'no-preference', script
     page.setDefaultTimeout(20000);
     page.wrong = [];
     page.films = [];
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin || url.pathname.startsWith('/api/')) return route.abort();

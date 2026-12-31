@@ -447,6 +447,8 @@ async function loadOther(name) {
     apply(data);
 }
 
+// Without this file the binder still shows every card the account has.
+const record = () => WIN_KEEP ? import('./extreme-record.js').catch(() => null) : null;
 const NOT_LOADED = 'Your collection could not load. Your cards have not been changed. Please try again.';
 async function guest() {
     // The server didn't say who this is. Whoever was signed in here before is most likely still a player.
@@ -455,7 +457,7 @@ async function guest() {
         return;
     }
     mine = false;
-    const cards = WIN_KEEP ? wonCards((await import('./extreme-record.js')).deviceRecord().kept) : {};
+    const cards = wonCards((await record())?.deviceRecord().kept);
     if (mine) return;
     root.dataset.visitor = Object.keys(cards).some(slug => slots.has(slug)) ? 'device' : 'guest';
     apply({ cards });
@@ -465,7 +467,7 @@ async function loadMine() {
     root.dataset.visitor = 'player';
     if (WIN_KEEP) {
         await waitingSaved;
-        await (await import('./extreme-record.js')).recordSaved();
+        await (await record())?.recordSaved();
     }
     const result = await authApi('collection');
     if (!result.ok) {

@@ -127,6 +127,7 @@ async function withApi(run) {
     const restores = [
         stub('../lib/mongodb', { connectToDatabase: async () => {} }),
         stub('../lib/site-events', { recordSiteEvent: async () => {} }),
+        stub('../lib/win-sets', { ...require('../lib/win-sets'), keptFor: async () => ({}) }),
         stub('../lib/distributed-rate-limit', { ...require('../lib/distributed-rate-limit'), consumeRateLimit: async () => ({ allowed: true }) }),
         stub('../lib/account-deletion', { deleteAccount: async (id, options) => { deletedIds.push(options.copy ? 'copy' : String(id)); return { username: 'x', removed: {} }; } })
     ];

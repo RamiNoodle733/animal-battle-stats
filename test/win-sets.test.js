@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { resolve } = require('node:path');
 const { SETS } = require('../astro/src/lib/win-keep.mjs');
-const { startAt, DAY } = require('../lib/game-day.mjs');
+const { startAt, setClock, DAY } = require('../lib/game-day.mjs');
 const { makeRow, addUp } = require('../lib/extreme-record.mjs');
 const { keptFor, saveSets, setMark, goldOpen } = require('../lib/win-sets');
 const { collectionState, collectionSummary, cardFor } = require('../lib/collection');
@@ -62,10 +62,20 @@ test('a viewer a day ahead cannot reveal a daily win or improve an older rim, bu
     assert.ok((await keptFor(player, false, { now: now + DAY })).jaguar);
 });
 
+test('a viewer whose day is still open sees nothing of it on a player whose midnight has passed', async t => {
+    mockRounds(t, [row(['leopard'], 10), row(['jaguar'], 11), row(['cheetah'], 11, 200)]);
+    const ahead = { ...player, gameDay: 12 };
+    assert.deepEqual(Object.keys(await keptFor(ahead, false, { now })).sort(), ['cheetah', 'jaguar', 'leopard']);
+    setClock(() => ({ offset: 300 }));
+    t.after(() => setClock(() => undefined));
+    assert.deepEqual(Object.keys(await keptFor(ahead, false, { now })).sort(), ['cheetah', 'leopard']);
+    assert.ok((await keptFor(ahead, true, { now })).jaguar, 'their own binder has it at once');
+});
+
 test('only finished days or accepted extras can append a permanent set, including on read after a save', async t => {
     const saved = [];
     t.mock.method(User, 'updateOne', async (filter, update) => {
-        assert.deepEqual(filter, { _id: player._id });
+        assert.deepEqual(filter, { _id: player._id, 'economy.extreme.days.0': { $exists: true } }, 'never makes a save of its own');
         assert.deepEqual(Object.keys(update), ['$addToSet']);
         saved.push(update.$addToSet['economy.extreme.sets'].$each);
     });
@@ -83,6 +93,11 @@ test('only finished days or accepted extras can append a permanent set, includin
     mockRounds(t, [row(cats.slice(0, 7), 10), row(cats.slice(7), 12, 6)]);
     await saveSets(owner, undefined, now);
     assert.deepEqual(saved, [['bears'], ['big-cats']]);
+    // The rounds are saved by then, so a note that fails must not turn the answer into an error.
+    t.mock.method(console, 'warn', () => {});
+    t.mock.method(User, 'updateOne', async () => { throw new Error('busy'); });
+    await saveSets(player, [four, last], now + DAY);
+    assert.equal(console.warn.mock.callCount(), 1);
 });
 
 test('the bear or tiger appears once on names and named comments and never on an anonymous post', async t => {

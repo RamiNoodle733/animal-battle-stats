@@ -80,7 +80,7 @@ export function mount(box) {
         if (input.value) change(input.value);
         else clear();
     };
-    input.onchange = () => change(input.value);
+    input.onchange = () => { if (Number(input.value) !== count) change(input.value); };
     input.onkeydown = event => { if (event.key === 'Enter') play.click(); };
     details.ontoggle = () => {
         if (!details.open) return;

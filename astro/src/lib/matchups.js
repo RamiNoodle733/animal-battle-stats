@@ -1,6 +1,6 @@
 // "Who would win" pages: which pairs get a static page, and the written verdict.
 import { animals, getAnimal, rivals, matchup, STATS, MODEL, fmtWeight, fmtSpeed, fmtScore, oddsInWords } from './catalog.js';
-import { plural } from '../../../lib/animal-label.mjs';
+import { searchPlural as plural } from '../../../lib/animal-label.mjs';
 import { fewest } from './tale.mjs';
 import publishedPages from '../../../data/matchup-pages-frozen.json';
 

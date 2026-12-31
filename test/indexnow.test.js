@@ -6,6 +6,53 @@ const path = require('node:path');
 const test = require('node:test');
 
 const site = 'https://animalbattlestats.com';
+const compared = async () => ({ jobs: [{ name: 'indexnow', conclusion: 'success' }] });
+
+test('IndexNow follows the publishing branch, but its own history lives on the default branch', async () => {
+    const { runs } = await import('../scripts/seo/indexnow-base.mjs');
+    const workflow = file => fs.readFileSync(path.join(__dirname, '../.github/workflows', file), 'utf8');
+    const deploy = workflow('abs-render-deploy.yml');
+    const notify = workflow('indexnow.yml');
+    const branch = deploy.match(/push:\s+branches: \[([^\]]+)\]/)[1];
+    assert.ok(notify.includes(`branches: [${branch}]`));
+    assert.ok(notify.includes(`workflows: ['${deploy.match(/^name: (.+)/)[1]}']`));
+    assert.match(notify, /workflow_run\.conclusion == 'success'/);
+    assert.match(notify, /workflow_run\.head_repository\.full_name == github\.repository/);
+    assert.match(notify, /indexnow-base\.mjs --check[\s\S]+needs: release\s+if: needs\.release\.outputs\.live == 'true'\s+concurrency:/);
+    assert.doesNotMatch(deploy, /indexnow/i);
+    for (const [name, expected] of [['abs-render-deploy.yml', branch], ['indexnow.yml', 'main']]) {
+        const history = runs(name, async url => {
+            assert.equal(new URL(url, site).searchParams.get('branch'), expected);
+            return { workflow_runs: [] };
+        });
+        assert.equal((await history.next()).done, true);
+    }
+});
+
+test('a worker-only, failed, unpublished or superseded bundle cannot submit pages', async () => {
+    const { liveRelease } = await import('../scripts/seo/indexnow-base.mjs');
+    const jobs = (conclusion, step, outcome = 'success') => async path => {
+        assert.equal(path, 'runs/123/jobs');
+        return { jobs: [
+            { name: 'discord', conclusion: 'success' }, { name: 'rooms', conclusion: 'success' },
+            { name: 'bundle', conclusion, steps: [{ name: step, conclusion: outcome }] }
+        ] };
+    };
+    const live = async url => {
+        assert.equal(url, site + '/version.json');
+        return { ok: true, json: async () => ({ commit: 'current' }) };
+    };
+    for (const read of [jobs('skipped'), jobs('failure'), jobs('success', 'Deploy to Cloudflare', 'skipped')]) {
+        assert.equal(await liveRelease('current', 123, read, assert.fail), false);
+    }
+    for (const step of ['Deploy to Cloudflare', 'Publish render-deploy branch']) {
+        const read = jobs('success', step);
+        assert.equal(await liveRelease('old', 123, read, live), false);
+        assert.equal(await liveRelease('current', 123, read, live), true);
+    }
+    assert.equal(await liveRelease('old', '', assert.fail, live), false);
+    assert.equal(await liveRelease('current', '', assert.fail, live), true);
+});
 
 test('IndexNow resumes from the release it submitted, even when main had moved ahead', async () => {
     const { previousCommit } = await import('../scripts/seo/indexnow-base.mjs');
@@ -14,12 +61,14 @@ test('IndexNow resumes from the release it submitted, even when main had moved a
         assert.equal(workflow, 'indexnow.yml');
         return [
             { display_title: 'IndexNow ' + d, conclusion: null },
+            { id: 123, display_title: 'IndexNow ' + d, conclusion: 'success' },
             { display_title: 'IndexNow ' + c, conclusion: 'cancelled' },
             { display_title: 'IndexNow ' + b, head_sha: c, conclusion: 'success' },
             { display_title: 'IndexNow ' + a, conclusion: 'success' }
         ];
     };
-    assert.equal(await previousCommit(d, history), b);
+    const read = path => path === 'runs/123/jobs' ? { jobs: [{ name: 'indexnow', conclusion: 'skipped' }] } : compared();
+    assert.equal(await previousCommit(d, history, undefined, read), b);
 });
 
 test('IndexNow starts before the first interrupted comparison and never marks a failed release as its base', async () => {
@@ -29,11 +78,11 @@ test('IndexNow starts before the first interrupted comparison and never marks a 
     const releases = [d, c, b, a].map(head_sha => ({ head_sha, conclusion: head_sha === b ? 'failure' : 'success' }));
     const history = workflow => workflow === 'indexnow.yml' ? attempts : releases;
     const before = (run, target) => run.head_sha < target;
-    assert.equal(await previousCommit(d, history, before), c);
+    assert.equal(await previousCommit(d, history, before, compared), c);
     attempts.push({ display_title: 'IndexNow ' + c, conclusion: 'cancelled' });
-    assert.equal(await previousCommit(d, history, before), a);
+    assert.equal(await previousCommit(d, history, before, compared), a);
     releases.pop();
-    await assert.rejects(previousCommit(d, history, before), /earlier commit/);
+    await assert.rejects(previousCommit(d, history, before, compared), /earlier commit/);
 });
 
 test('IndexNow compares both maps by page content, including removed addresses', async t => {

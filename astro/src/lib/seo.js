@@ -5,7 +5,7 @@
 // results loses the site name (Google shows the site name on its own line).
 import { qualified } from './measurements.mjs';
 import { SITE } from './site.js';
-import { plural } from '../../../lib/animal-label.mjs';
+import { searchPlural as plural } from '../../../lib/animal-label.mjs';
 import { saysSimulator, asksHowMany, asksHowStrong } from './title-try.mjs';
 import { fmtWeight, fmtSpeed, fmtBite, fmtLength, fmtScore, oddsInWords, statRank } from './catalog.js';
 

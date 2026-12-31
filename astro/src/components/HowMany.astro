@@ -42,7 +42,10 @@ const pair = [a, b].map(({ slug, name, attack, defense, agility, stamina, intell
         <p data-answer>{answer}</p>
     </details>
 </section>
-<noscript><style is:inline>.many .play { display:none }</style></noscript>
+<noscript><style is:inline>
+    .many .play, .many .blind { display: none !important; }
+    .many [data-question] { visibility: visible !important; }
+</style></noscript>
 
 <script>
     const box = document.querySelector('[data-many]');

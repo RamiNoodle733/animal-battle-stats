@@ -146,21 +146,25 @@ test('the dialog waits for a paint before spending a guest or account review, in
         .replace(/^import .+$/gm, '').replaceAll('export function', 'function');
     const frames = [], events = [], storage = new Map();
     const window = {};
-    let panel, delay;
+    let panel, delay, resume;
+    const document = { createElement: dialog, body: { append() {} },
+        addEventListener(event, fn) { assert.equal(event, 'visibilitychange'); resume = fn; } };
     function dialog() {
         const nodes = new Map();
         const part = key => {
-            if (key === '[data-get]' || key === '[data-switch-picks]') return null;
-            if (!nodes.has(key)) nodes.set(key, { querySelector: part, querySelectorAll: () => [], getClientRects: () => [{}] });
+            if (key === '[data-switch-picks]') return null;
+            if (!nodes.has(key)) nodes.set(key, { querySelector: part, querySelectorAll: () => [], getClientRects: () => [{}],
+                closest: () => panel, addEventListener() {} });
             return nodes.get(key);
         };
         return panel = { isConnected: true, querySelector: part, setAttribute() {}, addEventListener() {},
             hasAttribute() { return this.open; }, showModal() { this.open = true; }, close() { this.open = false; this.isConnected = false; } };
     }
     const openReview = require('node:vm').runInNewContext(source + '\nopenReview', {
-        document: { createElement: dialog, body: { append() {} } }, window, rowKey, say: String, esc: String,
+        document, window, rowKey, say: String, esc: String, whenSeen: () => () => {},
         visitor: Promise.resolve(null), pendingKeys: () => new Set(), matchMedia: () => ({ matches: true }),
-        requestAnimationFrame: fn => frames.push(fn), NEVER_OURS: [], reviewFocus: () => ({}), honours: () => [], reason: () => '',
+        requestAnimationFrame: fn => frames.push(fn), NEVER_OURS: [], reviewFocus: require('../astro/src/lib/fight-review.mjs').reviewFocus,
+        honours: () => [], reason: () => '',
         localStorage: { getItem: key => storage.get(key), setItem: (k, v) => storage.set(k, v) },
         measure: event => events.push(event),
         async authApi(action, options) {
@@ -169,16 +173,25 @@ test('the dialog waits for a paint before spending a guest or account review, in
             return { ok: reply.status === 200, status: reply.status, body: reply };
         }
     });
-    const fights = daily.p.map((pick, i) => ({ pick, foe: daily.o[i], points: 10 }));
-    const click = async () => {
-        openReview({ row: daily, animals: new Map(), reviewer: { inspect: () => fights, exchange: () => null } });
+    const fights = daily.p.map((pick, i) => ({ pick, foe: daily.o[i], points: 10, bestPoints: 20, options: [] }));
+    const click = async (verified = false, swap = null) => {
+        openReview({ row: daily, verified, animals: new Map(), reviewer: { inspect: () => fights, exchange: () => swap } });
         await new Promise(resolve => setImmediate(resolve));
-        return panel.querySelector('[data-free]').onclick();
+        return panel.querySelector('.rv-body').innerHTML;
     };
     for (const signed of [false, true]) {
         window.ABS_USER = signed ? { id } : null;
         events.length = 0;
         if (signed) {
+            const saving = state.rows.shift();
+            assert.match(await click(), /still saving[\s\S]*data-retry/);
+            assert.equal(frames.length, 0);
+            state.rows.unshift(saving);
+            await panel.querySelector('[data-retry]').onclick();
+            assert.match(panel.querySelector('.rv-body').innerHTML, /rv-lines/);
+            panel.close();
+            while (frames.length) await frames.shift()();
+            assert.equal(state.writes, 0);
             const hold = Promise.withResolvers();
             delay = hold.promise;
             const checking = click();
@@ -189,11 +202,23 @@ test('the dialog waits for a paint before spending a guest or account review, in
             assert.equal(frames.length, 0);
             assert.equal(state.writes, 0);
         }
-        await click();
+        const html = await click();
+        assert.doesNotMatch(html, /data-free|Use my free review/);
+        assert.match(html, /rv-lines[\s\S]*That was your free review\.[\s\S]*data-get[\s\S]*rv-links/);
+        assert.equal(panel.querySelector('[data-get]').href, '/vip?back=career');
         panel.close();
         while (frames.length) await frames.shift()();
         assert.equal(state.writes, 0);
         assert.equal(storage.size, signed ? 1 : 0);
+        await click();
+        await frames.shift()();
+        document.hidden = true;
+        await frames.shift()();
+        assert.equal(state.writes, 0);
+        assert.equal(storage.size, signed ? 1 : 0);
+        panel.close();
+        document.hidden = false;
+        resume();
         await click();
         await click();
         assert.equal(frames.length, 2);
@@ -201,6 +226,16 @@ test('the dialog waits for a paint before spending a guest or account review, in
         while (frames.length) await frames.shift()();
         assert.equal(events.filter(name => name === 'review_free').length, 1);
         assert.equal(signed ? state.user.extremeReviewKey : storage.get('abs-review-free'), 'D5');
+        assert.match(await click(), /rv-lines[\s\S]*data-get/);
+        assert.equal(frames.length, 0);
+    }
+    state.user.vip = { n: 7 };
+    assert.doesNotMatch(await click(true, { gain: 19 }), /data-switch-picks/);
+    assert.match(await click(true, { gain: 20 }), /Your worst pick[\s\S]*data-switch-picks[\s\S]*rv-lines/);
+    for (const verified of [false, true]) {
+        const html = await click(verified);
+        assert.match(html, /rv-lines/);
+        assert.doesNotMatch(html, /data-get|free review/);
     }
 });
 

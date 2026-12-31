@@ -608,7 +608,7 @@ function over({ replay = false } = {}) {
         box.replaceChildren();
         if (!game.sent && !game.warm && !game.past && !game.themed) {
             prepareReview().then(review => {
-                if (completed === game && root.dataset.phase === 'over') review?.finish(box, completed, today, animals);
+                if (completed === game && root.dataset.phase === 'over') review?.finish(box, completed, today, animals, thumb);
             }).catch(() => {});
         }
     }

@@ -7,34 +7,15 @@ const seven = list => Array.isArray(list) && list.length === ROUNDS;
 const extreme = result => result.grade === 'extreme';
 
 // The invitation and the opened review must feature the same play.
-export function reviewFocus(fights, swap, say) {
-    if (fights.every(f => f.perfect)) return { line: say('You won all seven fights with 1 HP left.') };
-    const threshold = 20;
-    if (!swap || swap.gain < threshold) {
-        let miss;
-        let gap = 0;
-        for (const fight of fights) {
-            const available = fight.bestPoints - fight.points; // Skips already score zero.
-            if (available > gap) {
-                miss = fight;
-                gap = available;
-            }
-        }
-        if (gap >= threshold) return {
-            miss, line: say('Fight {n} had {points} more points in it.', { n: fights.indexOf(miss) + 1, points: gap })
-        };
-    }
-    if (swap) return {
-        swap, line: swap.gain === 1 ? say('Two of your picks could trade places for 1 more point.')
-            : say('Two of your picks could trade places for {n} more points.', { n: swap.gain })
-    };
-    if (fights.some(f => !f.pick)) return { line: say('See how many points were available in the fights you skipped.') };
-    if (fights.some(f => NEVER_OURS.includes(f.pick))) return { line: say('See how close each pick came to the best score.') };
-    return { line: say('No swap of two picks beats your score.') };
-}
-
-export function reviewReason(fights, swap, say) {
-    return reviewFocus(fights, swap, say).line;
+export function reviewFocus(fights, say) {
+    const all = fights.every(extreme);
+    const missed = fights.filter(f => !extreme(f) && f.options.length).length;
+    const value = f => all ? -f.hp : f.bestPoints - f.points;
+    const featured = fights.filter(f => !NEVER_OURS.includes(f.pick))
+        .reduce((first, next) => value(next) > value(first) ? next : first);
+    const line = all ? say('All 7 were extreme diffs') : missed === 1 ? say('You missed 1 extreme diff')
+        : say('You missed {n} extreme diffs', { n: missed });
+    return { featured, missed, all, line };
 }
 
 export function createReview(engine, models) {
@@ -46,16 +27,20 @@ export function createReview(engine, models) {
         const opponent = models[arena].get(foe);
         const results = new Map();
         const winners = [];
+        const named = [];
         let extremes = 0;
         for (const [slug, model] of models[arena]) {
             if (slug === foe) continue;
-            const { grade, hp, points } = fight(engine, model, opponent, arena);
+            const { grade, hp, points, probability } = fight(engine, model, opponent, arena);
             results.set(slug, { grade, hp, points });
             if (grade === 'extreme') extremes++;
+            if (grade === 'extreme' && !NEVER_OURS.includes(slug)) named.push({ slug, hp, probability });
             if (points > 0) winners.push(slug);
         }
         winners.sort((a, b) => results.get(b).points - results.get(a).points);
-        const value = { results, winners, extremes };
+        // Match closest() even when two wins round to the same HP.
+        named.sort((a, b) => a.probability - b.probability);
+        const value = { results, winners, extremes, named };
         tables[arena].set(foe, value);
         return value;
     }
@@ -69,7 +54,7 @@ export function createReview(engine, models) {
             earlier.add(slug);
         }
         if (pick !== null && (pick === foe || earlier.has(pick) || !models[arena].has(pick))) return null;
-        const { results, winners, extremes } = table(foe, arena);
+        const { results, winners, extremes, named } = table(foe, arena);
         let choices = results.size;
         let extremeCount = extremes;
         for (const slug of earlier) {
@@ -83,6 +68,7 @@ export function createReview(engine, models) {
         const { grade, hp, points } = pick === null ? NOBODY : results.get(pick);
         return {
             pick, foe, arena, grade, hp, points, choices, extremeCount, bestPoints,
+            options: named.filter(option => !earlier.has(option.slug)),
             perfect: points > 0 && hp === 1, best: points > 0 && points === bestPoints,
             only: grade === 'extreme' && extremeCount === 1
         };

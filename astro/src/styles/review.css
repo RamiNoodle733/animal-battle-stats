@@ -16,6 +16,18 @@ html:has(.rv-dialog[open]) { overflow:hidden; }
 .rv-body > p { margin:14px auto; text-wrap:balance; }
 .rv-theatre { border-radius:14px; background:#241e17; color:var(--text); padding:14px 12px 12px; }
 .rv-setup, .rv-found { margin:6px 0; text-wrap:balance; }
+.rv-setup { font:900 1.4rem/1.15 var(--font-display); }
+.rv-swap, .rv-offer { margin-top:18px; }
+.rv-body > .rv-caption { margin:12px 0 7px; font-size:.9rem; color:var(--text-2); }
+.rv-cards, .rv-choices {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px;
+    list-style:none; margin:0; padding:0; font:700 13px/1.15 var(--font-body); text-align:center;
+}
+.rv-cards li { padding:5px 4px 6px; background:rgba(255,255,255,.08); border-radius:8px; }
+.rv-cards b { display:block; margin-top:2px; font:900 1rem/1.15 var(--font-display); color:var(--extreme); }
+.rv-cards .rv-photo, .rv-choices .rv-photo { height:40px; margin:0 auto 3px; }
+.rv-choices { grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); font-size:12px; }
+.rv-choices .rv-photo { height:34px; }
 .rv-found { color:var(--gold-2); }
 .rv-score { display:grid; grid-template-columns:1fr 1fr; align-items:end; gap:10px; font:700 .9rem/1.2 var(--font-body); color:var(--text-2); }
 .rv-score span { display:grid; gap:3px; }
@@ -30,7 +42,7 @@ html:has(.rv-dialog[open]) { overflow:hidden; }
 .rv-hit b { display:block; color:var(--orange-2); font:900 1.95rem/1.1 var(--font-display); }
 .rv-hit[data-win=true] b { color:var(--green); }
 .rv-hit small { font-size:12px; color:var(--text-2); }
-.rv-theatre .btn { margin:12px auto 2px; width:100%; white-space:normal; height:auto; min-height:48px; }
+.rv-theatre .btn, .rv-offer .btn { margin:12px auto 2px; width:100%; white-space:normal; height:auto; min-height:48px; }
 .rv-theatre > small { display:block; margin-top:6px; font-size:.8rem; color:var(--text-2); }
 .rv-lines { margin:0; padding:0; list-style:none; }
 .rv-fight { display:grid; position:relative; grid-template-columns:12px 20% minmax(0,1fr) minmax(52px,22%); text-align:left;

@@ -363,6 +363,8 @@ for (const width of [320, 390]) {
         pending.resolve();
         await page.waitForFunction(() => window.ABS_USER);
         await page.locator('[data-phase=over] [data-round-safe]').waitFor();
+        // The line is there a moment before its German words, and only a finished one is remembered.
+        await page.waitForFunction(() => sessionStorage.getItem('abs:safe'));
         await page.reload();
         await firstScore(page, 'Neue Kämpfe in ');
         assert.equal(await page.locator('[data-round-safe]').count(), 0);

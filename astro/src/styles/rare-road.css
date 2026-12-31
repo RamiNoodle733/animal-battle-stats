@@ -33,6 +33,7 @@ body.game.road-page {
 .road-page .rs-legendary { --kind: var(--gold-2); }
 .road-page .rs .btn { width: min(100%, 336px); min-height: 54px; font-size: 1.44rem; letter-spacing: .04em; touch-action: manipulation; }
 .road-page .rs .btn:not(.btn-gold) { text-shadow: none; }
+.road-page .rs .orx .btn { width: 100%; }
 .rr-stage, .rr-signs, .rr-stage::before {
     position: absolute; inset: 0; overflow: hidden; pointer-events: none;
 }
@@ -52,6 +53,8 @@ body.game.road-page {
     background: linear-gradient(90deg, #0b0c0e 18.75%, #0b0c0e00);
 }
 .rr-jeep, .rr-count, .rr-signs li { position: absolute; left: 0; top: 0; will-change: transform; }
+/* With less motion switched on every change is a transition of an instant, and the car stood in the corner for its first frame. */
+.rr-stage *, .rr-signs li { transition: none !important; }
 .rr-jeep { z-index: 2; filter: drop-shadow(5px 3px 2px #2517039e); }
 .rr-jeep img { width: 100%; height: auto; }
 .rr-jeep [data-dust] { position: absolute; inset: 76% 0 0; }

@@ -8,6 +8,7 @@ import plan from '../../../data/rare-days.json';
 import { BOTS, makeBoard } from '../lib/extreme-chat.mjs';
 import { qrSvg } from '../lib/qr.mjs';
 import { dayNumber } from '../../../lib/game-day.mjs';
+import { TALK } from '../lib/chat-talk.mjs';
 import { chatJudge, LOBBY, dealAsks, makeHunt, makeReader, shareText, slugOf, wordsOf, wrong } from '../lib/rare-chat.mjs';
 import { ASKS, SIZE, james, kindOf as grade, pointsOf as points } from '../lib/rare.mjs';
 import { measure } from './analytics.js';
@@ -77,7 +78,7 @@ const stayAwake = keepAwake(() => auto || root.dataset.phase !== 'start');
 
 /* ---------------------------------------------------------------- what the chat says */
 
-const read = makeReader(names, miles ? chatJudge : undefined);
+const read = makeReader(names, miles ? chatJudge : undefined, undefined, TALK);
 let heardBy = new Set();
 // Somebody wrote something, wherever that was. Resolves with what became of it, for the box on this page.
 async function answer(person, name, text) {

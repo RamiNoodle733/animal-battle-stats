@@ -9,7 +9,7 @@ const path = require('node:path');
 const plan = require('../data/rare-days.json');
 const ladders = require('../data/rare/ladders.json');
 const { ASKS, SIZE } = require('../astro/src/lib/rare.mjs');
-const { LOBBY, askOf, dealAsks, isRare, makeHunt, makeReader, sendable, shareText, slugOf, wordsOf, wrong } = require('../astro/src/lib/rare-chat.mjs');
+const { LOBBY, askOf, chatJudge, dealAsks, isRare, makeHunt, makeReader, sendable, shareText, slugOf, wordsOf, wrong } = require('../astro/src/lib/rare-chat.mjs');
 const { cleanNow } = require('../astro/src/lib/room.mjs');
 
 const root = path.join(__dirname, '..');
@@ -36,6 +36,21 @@ test('a line in a chat is an animal, or a sentence with one in it', async () => 
     assert.match(wrong('shark', 'james', await read('shark', 'james')), /^james won’t save you here/);
     assert.match(wrong('shark', 'warthog', await read('shark', 'warthog')), /No pigs/);
     assert.equal(wrong('shark', 'goose', { is: 'no' }), ASKS.shark[1]);
+});
+
+test('what a chat says all day is no answer, and every animal still is', async () => {
+    const { TALK } = require('../astro/src/lib/chat-talk.mjs');
+    const heard = makeReader(load, chatJudge, undefined, TALK);
+    for (const id of Object.keys(ASKS)) {
+        for (const line of ['come on', 'chart', 'COME ON!!', 'the car', 'lets go', 'how are you', 'lol no way', 'hello everyone', 'oh my', 'what is that', 'bro', 'gg wp', 'halo bang', 'say hi to my brother']) {
+            assert.notEqual((await heard(id, line)).is, 'yes', id + ': ' + line);
+        }
+        for (const [name] of ladders[id]) for (const line of [name, name + ' lol', 'come on ' + name]) {
+            assert.equal((await heard(id, line)).name, (await heard(id, name)).name, id + ': ' + line);
+            assert.equal((await heard(id, name)).name, (await makeReader(load, chatJudge)(id, name)).name, id + ': ' + name);
+        }
+    }
+    assert.equal((await heard('shark', 'what about a goblin shark lol')).name, 'Goblin shark');
 });
 
 test('an animal belongs to whoever says it first, and everybody gets the points of their rarest one', async () => {

@@ -507,7 +507,7 @@ test('Every step of a shared round is counted, without the moves or a person', a
         p.on('console', message => /Content Security Policy/i.test(message.text()) && blocked.push(message.text()));
         await p.route('**/*', async route => {
             const { origin, pathname, search } = new URL(route.request().url());
-            if (origin === site && !pathname.startsWith('/api/')) return route.fulfill({ response: await route.fetch({ url: base + pathname + search }) });
+            if (origin === site && !pathname.startsWith('/api/')) return route.fulfill({ response: await route.fetch({ url: base + pathname + search, maxRetries: 2 }) });
             if (/google/.test(origin)) reached.push(origin + pathname);
             const body = pathname === '/gtag/js' ? "fetch('https://region1.google-analytics.com/g/collect', { method: 'POST' })" : '';
             return route.fulfill({ status: origin === site ? 401 : 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body });

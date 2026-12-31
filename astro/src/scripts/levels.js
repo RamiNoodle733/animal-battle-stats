@@ -33,6 +33,7 @@ export function showLevel(root, progress, reward) {
     const ready = reward?.levelsGained?.includes(100);
     link.href = ready ? '/profile' : '/rewards#levels';
     link.textContent = ready ? say('You can prestige now.') : goal(progress);
+    link.hidden = !link.textContent;
     row.append(link);
 
     if (progress.prestige) return;

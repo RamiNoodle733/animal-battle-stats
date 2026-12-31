@@ -62,7 +62,7 @@ async function open(t, reduced = false) {
         }
         // The public URL redirects after launch. Continue testing the isolated, uncounted preview itself.
         if (OPEN && url.pathname === '/rare-spawn/road') return route.fulfill({ path: path.resolve('dist/rare-spawn/road.html'), contentType: 'text/html' });
-        const response = await context.request.get(origin + url.pathname + url.search);
+        const response = await context.request.get(origin + url.pathname + url.search, { maxRetries: 2 });
         if (!response.ok() && /^\/(images\/road|images\/rare|_astro)\//.test(url.pathname)) errors.push(url.pathname);
         return route.fulfill({ response });
     });

@@ -158,7 +158,7 @@ export function showCrowd($, game, animals, { rare, same }) {
     line.textContent = pick.others === 0 ? say('Only you sent the {animal} today.', { animal })
         : pick.others === 1 ? say('Only one other person sent the {animal} today.', { animal })
         : say('Only {n} other people sent the {animal} today.', { n: pick.others, animal });
-    rows.parentElement.prepend(line);
+    rows.previousElementSibling.before(line); // under the pinned comment, over "Tap one to compare the two animals."
 }
 
 export function extraLine(score, account) {

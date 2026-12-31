@@ -98,7 +98,7 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
             state.user = { ...account(), username, displayName: username };
             return ok({ user: state.user });
         }
-        if (action === 'providers') return ok({});
+        if (action === 'providers') return ok(await state.providers || {});
         if (action === 'extreme') {
             state.calls.push('saving');
             await state.saving;
@@ -153,7 +153,7 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
         await state.go();
         await page.locator(block + '[aria-busy="true"] li:nth-child(3)').waitFor();
         const before = await geometry(page);
-        const rowHeight = member ? 102 : 156;
+        const rowHeight = 62; // the buttons stand above the three rows, and a guest's under them
         assert.equal(await page.locator(block + ' li:nth-child(2)').evaluate(row => row.offsetHeight), rowHeight);
         assert.ok(before.score <= before.more && before.more <= before.top && before.bottom <= before.pay);
         // Your seven fights follow the coins on a phone and stand beside them on a wide screen.
@@ -195,13 +195,42 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
             return gold && mine.getBoundingClientRect().height === rowHeight &&
                 document.querySelector('.week-place li:not(.is-me)').getBoundingClientRect().height === 44 &&
                 buttons.every(button => button.getBoundingClientRect().bottom <= mine.getBoundingClientRect().bottom) &&
-                [...document.querySelectorAll('.week-place, .wp-actions button')].every((el) => el.scrollWidth <= el.clientWidth + 1);
+                [...document.querySelectorAll('.week-place, .wp-actions button, .wp-door > .btn')].every((el) => el.scrollWidth <= el.clientWidth + 1);
         }, rowHeight));
+        assert.equal(await page.locator('[data-pay] .xd-join').count(), Number(member), 'a guest has one offer, not two');
         await page.locator('[data-again]').evaluate(button => button.click());
         await page.waitForFunction(() => document.querySelector('[data-extreme][data-phase="pick"]'));
         assert.deepEqual(state.errors, []);
     });
 }
+
+for (const [width, height] of [[320, 568], [390, 844], [1366, 768]]) test(`Google, Roblox and a log-in stand under the place at ${width}, and nothing moves when they come`, async t => {
+    const offered = Promise.withResolvers();
+    const world = { day, players: 10, finished: 11, top: [], mine: { place: 2, guest: true, score: game.score, below: 9 } };
+    const { page, go, errors } = await visit(t, { width, height, world, providers: offered.promise });
+    await go();
+    await page.waitForFunction(name => document.querySelector('[data-week-join]')?.textContent.endsWith(name), suggestion);
+    await page.locator('[data-place] a').waitFor();
+    assert.match(await page.locator('.wp-waits').textContent(), /^\d+ BP and \d+ XP are waiting for you\.$/);
+    const take = page.locator('[data-week-join]');
+    const [before, button] = [await geometry(page), await take.boundingBox()];
+    offered.resolve({ google: true, roblox: true });
+    const ways = ['[data-join-with=google]', '[data-join-with=roblox]', '[data-join-login]'].map(way => page.locator('.wp-door ' + way));
+    await ways[1].waitFor();
+    assert.deepEqual(await geometry(page), before);
+    assert.deepEqual(await take.boundingBox(), button);
+    const [google, roblox, login] = await Promise.all(ways.map(way => way.boundingBox()));
+    assert.ok(button.y + button.height <= google.y && google.height >= 44 && Math.abs(google.y - roblox.y) < 1);
+    assert.ok(google.x + google.width <= roblox.x && roblox.x + roblox.width <= login.x && login.x + login.width <= width);
+    assert.match(await ways[1].getAttribute('href'), /roblox-start&returnTo=%2Fextreme-diff/);
+    // The line about the day's place leads to the same door.
+    await page.locator('[data-place] a').click();
+    assert.ok(await take.evaluate(node => node === document.activeElement));
+    assert.equal(new URL(page.url()).pathname, '/extreme-diff');
+    const { y, height: high } = await take.boundingBox();
+    assert.ok(y >= 0 && y + high <= height);
+    assert.deepEqual(errors, []);
+});
 
 for (const [width, height] of [[320, 568], [390, 664]]) test(`daily countdown below the coins and reminder at the limit at ${width} x ${height}`, async t => {
     const world = { day, players: 10, finished: 11, top: [], mine: { place: 2, guest: true, score: game.score, below: 9 } };
@@ -285,12 +314,13 @@ for (const been of [false, true]) test(been ? 'a former account still gets the p
     await state.go();
     await page.waitForFunction(() => window.counts.includes('week_seen'));
     if (been) {
-        assert.equal(await page.locator('.week-place .is-me').evaluate(row => row.offsetHeight), 102);
+        assert.equal(await page.locator('.week-place .is-me').evaluate(row => row.offsetHeight), 62);
         assert.equal(await page.locator('[data-week-join]').textContent(), 'Take 14th place');
         assert.equal(await page.locator('.week-place .join-other').count(), 0);
     }
-    await page.locator(been ? '[data-week-join]' : '.week-place .join-other').evaluate(button => button.click());
+    await page.locator(been ? '[data-week-join]' : '.join-free .join-other').evaluate(button => button.click());
     await page.waitForFunction(() => document.activeElement.matches('.week-place [name=username]'));
+    assert.ok(await page.locator('[data-week-join]').isHidden(), 'the form has its own button');
     assert.equal(await page.locator('.week-place [name=password]').count(), Number(been));
     assert.deepEqual(state.signups, []);
     await page.fill('.week-place [name=username]', me);
@@ -313,6 +343,7 @@ for (const failure of ['slow', 'broken', 'missing']) test(failure + ' weekly rep
     if (failure === 'slow') await page.clock.fastForward(6100);
     hold.resolve();
     await page.locator(block).waitFor({ state: 'hidden' });
+    await page.locator('[data-pay] .xd-join [data-join-email]').waitFor(); // then the offer stands under the coins
     await page.locator('[data-again]').click();
     await page.locator('[data-extreme][data-phase="pick"]').waitFor();
     assert.deepEqual(state.errors, []);
@@ -368,7 +399,7 @@ test('German place and offer', async (t) => {
     assert.equal(await page.locator('.week-place h3').textContent(), 'Du wärst diese Woche auf Platz 14');
     assert.equal(await page.locator('.wp-hint').textContent(), 'Noch 60 XP und du bist vor rhino_szn');
     assert.equal(await page.locator('[data-week-join]').textContent(), 'Platz 14 sichern\n' + suggestion);
-    assert.equal(await page.locator('.week-place .join-other').textContent(), 'Anderer Name');
+    assert.equal(await page.locator('.join-free .join-other').textContent(), 'Anderer Name');
     assert.match(await page.locator('.week-place .join-free').textContent(), /Kostenloses Konto, kein Passwort nötig\./);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.locator('.week-place .join-free').evaluate(line =>
@@ -400,7 +431,16 @@ for (const [url, store] of [
     await go(url);
     await page.waitForFunction(name => document.querySelector('[data-week-join]')?.textContent.endsWith(name), suggestion);
     await page.evaluate(() => document.fonts.ready);
-    assert.ok(await page.locator('.week-place .is-me').evaluate(row => {
+    // The daily games have one offer, under the three rows. The next game to play stays in the gold one.
+    if (/mystery|rare/.test(url)) {
+        assert.ok(await page.locator('.week-place').evaluate(box => {
+            const [row, play, take, line] = ['.is-me', '.is-me [data-week-play]', '.wp-door > .btn', '.join-free'].map(what => box.querySelector(what));
+            const [mine, next, button, free] = [row, play, take, line].map(node => node.getBoundingClientRect());
+            return next.bottom <= mine.bottom && button.top >= mine.bottom && free.top >= button.bottom && [play, take, line].every(node => node.scrollWidth <= node.clientWidth + 1);
+        }));
+        assert.equal(await page.locator('[data-pay] [data-pay-part=join]').count(), 0);
+        assert.match(await page.locator('.wp-waits').textContent(), /^\d+ BP .*\d+ XP/);
+    } else assert.ok(await page.locator('.week-place .is-me').evaluate(row => {
         const [take, play] = row.querySelectorAll('.wp-actions button');
         const line = row.querySelector('.join-free');
         return take.offsetTop === play.offsetTop && take.getBoundingClientRect().right <= play.getBoundingClientRect().left &&
@@ -710,7 +750,7 @@ test('a guest finishes seven extra fights and sees the new total without a secon
     await state.go();
     await page.locator(ready).waitFor();
     await page.waitForFunction(() => window.counts.includes('week_seen'));
-    await page.locator('.week-place .join-other').waitFor();
+    await page.locator('.join-free .join-other').waitFor();
     const old = await page.locator('[data-week-join]').elementHandle();
     await page.locator('[data-again]').evaluate(button => button.click());
     await page.waitForFunction(() => document.querySelector('[data-week-place]').closest('[hidden]'));
@@ -735,10 +775,10 @@ test('a guest finishes seven extra fights and sees the new total without a secon
     await page.locator('[data-limit] [data-limit-offer]').waitFor();
     assert.ok(await page.locator('.xd-join').isHidden());
     assert.ok(await page.locator('[data-pay-xp]').isVisible());
-    await page.locator('.week-place .join-other').evaluate(button => button.click());
-    await page.waitForFunction(() => document.activeElement.matches('.week-place [name=username]'));
+    assert.ok(await page.locator('.wp-door').isHidden(), 'the wall has its own offer, and one is enough');
+    assert.ok(await page.locator('.join-free .join-other').isHidden());
     assert.equal(await page.locator('[data-limit] [data-limit-offer]').count(), 1);
-    assert.deepEqual(await page.evaluate(() => window.counts), ['week_seen', 'week_take']);
+    assert.deepEqual(await page.evaluate(() => window.counts), ['week_seen']);
     assert.deepEqual(state.errors, []);
 });
 

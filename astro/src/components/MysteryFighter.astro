@@ -33,7 +33,6 @@ const { endless = false } = Astro.props;
         <div class="mf-end" data-end hidden>
             <h2 data-end-title tabindex="-1"></h2>
             <p class="mf-line" data-end-line></p>
-            {!endless && <WeekPlace />}
             {endless && <p class="mf-run" data-run></p>}
             <div class="mf-press">
                 {endless
@@ -45,6 +44,7 @@ const { endless = false } = Astro.props;
                     : <a class="btn btn-lg" href="/mystery-fighter/unlimited">Play another</a>}
             </div>
             <p class="mf-said" role="status" data-said></p>
+            {!endless && <WeekPlace />}
             <div class="xd-pay mf-pay" data-pay hidden>
                 <p class="xd-say" data-pay-part="say" role="status" hidden></p>
                 <div class="xd-sum" data-pay-part="sum" hidden>

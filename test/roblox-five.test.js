@@ -101,9 +101,9 @@ test('the built page has all open games, says who can open them, and other pages
         assert.equal(html.split(` · Ages ${AGES}+`).length - 1, 1, name);
     }
     assert.doesNotMatch(page, /<video/, 'no film before somebody sees it');
-    for (const name of ['roblox-games.html', 'index.html', 'games.html', 'extreme-diff.html']) {
+    for (const name of ['roblox-games.html', 'index.html', 'games.html', ...(DUEL ? ['extreme-diff.html'] : [])]) {
         const addresses = new Set(fs.readFileSync(path.join(dist, name), 'utf8').match(/\/images\/roblox-games\/[\w/-]+\.(?:webp|jpg|mp4)/g));
-        assert.ok(addresses.size >= (DUEL && name === 'extreme-diff.html' ? 2 : 10), name);
+        assert.ok(addresses.size >= (name === 'extreme-diff.html' ? 2 : 10), name);
         for (const address of addresses) assert.ok(fs.existsSync(path.join(dist, address)), `${name}: ${address}`);
     }
     for (const name of ['index.html', 'games.html', 'compare.html', 'stats/african-lion.html', 'extreme-diff.html', 'roblox.html']) assert.match(fs.readFileSync(path.join(dist, name), 'utf8'), /class="btn btn-play btn-sm play-btn" href="\/roblox-games"/, name);
@@ -144,7 +144,7 @@ test('the built site offers only open games, with the duel first and only on fin
         if (open) {
             assert.doesNotMatch(card, /Done for today|Enough animals|dig-out/);
             assert.equal(card.includes('data-film='), DUEL.film !== false);
-        } else assert.equal(Boolean(card), name === 'extreme-diff');
+        } else assert.equal(card, '', name + ' has no other game under its score');
     }
     // /live redirects to a round or the daily game. It has no HTML page.
     const { liveLocation } = require('../server/player-links');

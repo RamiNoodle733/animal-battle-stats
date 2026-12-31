@@ -1312,7 +1312,9 @@ test('only the daily verdict uses the start screen percentage, with Next fight i
 test('the daily percentage stays out of extra rounds and the calendar', ready, async () => {
     for (const past of [false, true]) {
         const page = await visit({ now: crowdNoon, route: api({
-            ...crowdStart(Array(7).fill(9)), 'GET vip': () => [200, { days: [], replays: {} }], 'POST vip': () => [200, {}]
+            ...crowdStart(Array(7).fill(9)), 'GET vip': () => [200, { days: [], replays: {} }], 'POST vip': () => [200, {}],
+            // Past days stand under the score of whoever can play them.
+            ...(past && { 'GET me': () => [200, { user: { ...player(), vip: true } }] })
         }) });
         await page.waitForSelector('[data-world] span');
         // A second tab finished while the start screen was up. The start percentages are still in memory.
@@ -1320,7 +1322,7 @@ test('the daily percentage stays out of extra rounds and the calendar', ready, a
         await page.evaluate(picks => localStorage.setItem('abs-extreme-diff-2', JSON.stringify({ picks })), picks);
         await play(page);
         await phase(page, 'over');
-        if (past && !await page.locator('[data-days]').count()) { await page.context().close(); continue; }
+        if (past && !await page.locator('[data-days]').count()) { await page.context().close(); continue; } // a build without VIP
         if (past) {
             await page.locator('[data-days]').tap();
             await page.locator('[data-calendar] li button').first().tap();
@@ -1377,6 +1379,7 @@ test('late daily recap counts fit the original seven rows, including a skip, and
             assert.ok(await notes.evaluateAll(lines => lines.every(line => getComputedStyle(line).fontSize === '13px' && line.scrollWidth <= line.clientWidth)));
         }
         assert.deepEqual(await page.locator('[data-unique-pick]').allTextContents(), known && expected ? [expected] : []);
+        if (known && expected) assert.equal(await page.locator('[data-pinned] + [data-unique-pick] + p + [data-rows]').count(), 1, 'under the pinned comment, over the rows');
         assert.ok(await page.locator('[data-rows]').evaluate(rows => rows.scrollWidth <= rows.clientWidth));
         assert.deepEqual(page.broken, []);
         await page.context().close();

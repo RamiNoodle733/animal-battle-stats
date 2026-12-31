@@ -9,7 +9,7 @@ import { whenSeen } from './review-seen.js';
 import { reviewFocus } from '../lib/fight-review.mjs';
 import { NEVER_OURS } from '../lib/extreme-diff.mjs';
 import { pendingKeys, recordSaved } from './extreme-record.js';
-import '../styles/review.css';
+import './review-styles.js';
 
 const free = 'abs-review-free';
 let inMemory = null;

@@ -68,6 +68,14 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
         ending.rows($('[data-best-rows]'));
     }
 
+    // One door is enough: with an offer under the place in the week, this line leads down to it.
+    place.addEventListener('click', (event) => {
+        const door = event.target.closest('a') && root.querySelector('.wp-door');
+        if (!door?.offsetHeight) return;
+        event.preventDefault();
+        door.scrollIntoView({ block: 'center' });
+        door.querySelector('button').focus({ preventScroll: true });
+    });
     root.addEventListener('click', (event) => {
         if (!event.target.closest('[data-best-open]')) return;
         $('[data-best-all]').innerHTML = rows();

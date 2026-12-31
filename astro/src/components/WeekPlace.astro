@@ -46,6 +46,34 @@
     .wp-quick .join-other:focus-visible { outline: 2px solid currentColor; }
     .wp-quick strong.join-free { color: inherit; }
     .week-place li:has(.join-form, strong.join-free) { height: auto; padding-block: 7px; }
+    /* A guest's one offer: the button that takes the place, then Google, Roblox and a log-in in one row. */
+    .week-place:has(.wp-door) { --place-height: 102px; }
+    .week-place:has(.wp-door) .wp-actions button { min-height: 38px; }
+    .week-place.wp-short.wp-short { --place-height: 62px; }
+    .week-place.wp-short ol { min-height: 160px; }
+    .wp-door { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-content: start; min-height: 137px; margin-top: 7px; }
+    .wp-waits { grid-column: 1 / -1; min-height: 21px; font: 700 .95rem/21px var(--font-body); text-align: center; text-wrap: balance; }
+    .week-place.week-place .wp-door > .btn { order: 1; grid-column: 1 / -1; width: 100%; min-height: 54px; padding: 3px 8px; font: 700 .92rem/1.12 var(--font-body); letter-spacing: 0; text-transform: none; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
+    .week-place.week-place .wp-door > .btn:not([hidden]) { display: block; } /* a flexible box has no first line */
+    .week-place.week-place .wp-door > .btn::first-line { font: 900 1.45rem/1.08 var(--font-display); }
+    .week-place.week-place .wp-door > [data-pay-part] { display: contents; }
+    .week-place.week-place .wp-door > [data-pay-part] > * { order: 4; }
+    .week-place.week-place .wp-door > [data-pay-part] > :is([data-join-email], [data-join-why], [data-pay-why], .join-form) { display: none; }
+    /* A longer streak or a number is a reason of its own. */
+    .week-place.week-place .wp-door > [data-pay-part] > :is([data-join-why].xd-number, [data-streak] > [data-join-why], [data-streak] > [data-pay-why]) { display: block; order: 3; grid-column: 1 / -1; line-height: 1.35; text-align: center; text-wrap: balance; }
+    .week-place.week-place .wp-door > [data-pay-part] > [data-join-why].xd-number { display: grid; text-align: left; }
+    .week-place.week-place .wp-door [data-join-with] { grid-column: auto; min-width: 0; min-height: 46px; padding-inline: 8px; }
+    .week-place.week-place .wp-door > :has([data-join-with][hidden]) > [data-join-with] { grid-column: span 2; }
+    .wp-door [data-short] { font-size: 0; }
+    .wp-door [data-short]::after { content: attr(data-short); font-size: 1.12rem; }
+    .week-place.week-place .wp-door > [data-pay-part] > p:has([data-join-login]) { grid-area: auto / 3; display: grid; align-content: center; min-height: 46px; margin: 0; }
+    .wp-door p .join-other { display: none; }
+    .wp-quick .wp-door:has(+ p) { margin-bottom: 47px; } /* the line about the free account is on its way */
+    /* With nothing to keep the button stands alone, and a form has a button of its own. */
+    .week-place[aria-busy="false"] :is(.wp-waits:empty, .wp-door:is(.joining, :has(+ form)) > .btn) { display: none; }
+    .week-place[aria-busy="false"] .wp-door:is(.joining, :has(+ form), :has(> [data-pay-part][hidden])) { min-height: 0; }
+    /* On a laptop the button is in sight without scrolling. */
+    @media (min-width: 761px) { .wp-waits { order: 2; } }
     .week-place .join-form { margin-top: 6px; padding: 10px; background: #17191d; border-radius: 8px; color: #fff; }
     .week-place .join-form .btn { color: #fff; background: #333740; }
     .week-place[aria-busy="true"] li { background: rgb(255 255 255 / .06); }

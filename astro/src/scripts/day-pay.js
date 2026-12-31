@@ -11,6 +11,7 @@ import { onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { still } from './extreme-diff-show.js';
 import { count, say } from '../lib/tongue.mjs';
 import { offerJoin, signIns } from './join.js';
+import { waitingLine } from './waiting-line.js';
 import { authApi, escapeHtml as esc, showReward, paintStreak, scoreVisitor } from './site.js';
 import { sfx } from './sfx.js';
 
@@ -25,7 +26,8 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, still ? 0 : m
 export function makeDayPay({ root, action, labels, rules, today, finishedOn, send, same, markSaved, take, ours = () => true }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => root.querySelector(selector);
-    const week = makeWeek(root, (user) => { player = user; draw(); });
+    const join = panel.querySelector('[data-pay-part="join"]');
+    const week = makeWeek(root, (user) => { player = user; draw(); }, join);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false;
     let sending = null;
@@ -149,7 +151,9 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         document.dispatchEvent(new Event('abs:waiting'));
         part('sum', 'join');
         $('[data-pay-why]').textContent = own.streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: own.streak }) : say('Make a free account to keep it.');
-        offerJoin(panel, back());
+        week.waits(waitingLine(total('coins'), total('xp')));
+        join.toggleAttribute('data-streak', own.streak > 1);
+        offerJoin(join, back());
         await numbers(days, { coins: total('coins'), xp: total('xp') }, fresh);
     }
 

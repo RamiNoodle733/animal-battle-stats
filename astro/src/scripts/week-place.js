@@ -40,18 +40,38 @@ function play(user, again) {
     return null;
 }
 
-export function makeWeek(root, signedIn) {
+// door: the page's own ways to an account (Google, Roblox, a log-in). A guest finds them right under the place, below one button that takes
+// it, so there is one offer and not two. What it shows is up to its page. When the place goes, the door is back where it was.
+export function makeWeek(root, signedIn, door) {
     const box = root.querySelector('[data-week-place]');
     const back = () => root.dataset.resume || location.pathname + location.search;
     const again = root.matches('[data-extreme]') && root.querySelector('[data-again]');
     const table = root.matches('[data-table-place]'); // the leaderboard counts apart from the end of a round
-    let request, timer, seen, sent, ending;
+    const home = document.createComment('');
+    let request, timer, seen, sent, ending, slot;
+    function open() {
+        if (!door || slot || door.closest('.xd-guess')) return;
+        slot = document.createElement('div');
+        slot.className = 'wp-door';
+        slot.innerHTML = '<p class="wp-waits"></p><button class="btn btn-gold" type="button" data-week-join data-early aria-expanded="false" disabled></button>';
+        door.replaceWith(home);
+        slot.append(door);
+        box.querySelector('ol').after(slot);
+    }
+    function close() {
+        if (!slot) return;
+        home.replaceWith(door);
+        while (slot.nextElementSibling !== box.lastElementChild) slot.nextElementSibling.remove(); // what a tap has added
+        slot.remove();
+        slot = null;
+    }
     function hide() {
         clearTimeout(timer);
         request?.abort();
         seen?.disconnect();
         box?.querySelector('[data-sunday-offer]')?.remove();
         if (box) box.hidden = true;
+        close();
     }
     function wait(round) {
         ending = round;
@@ -60,10 +80,13 @@ export function makeWeek(root, signedIn) {
         request = new AbortController();
         sent = false;
         box.classList.toggle('wp-quick', canQuick());
+        const next = window.ABS_AUTH ? play(window.ABS_USER, again) : { more: true };
+        box.classList.toggle('wp-short', Boolean(again && (!next || next.more))); // no button of its own in the gold row
         box.setAttribute('aria-busy', 'true');
         box.querySelector('h3').textContent = '';
         box.querySelector('ol').innerHTML = '<li aria-hidden="true"></li>'.repeat(3);
         box.lastElementChild.textContent = say('Win the week and everybody fights the animal you pick.');
+        if (canQuick()) open(); // surely a guest, so nothing moves later
         box.hidden = false;
         timer = setTimeout(hide, 6000);
     }
@@ -122,9 +145,10 @@ export function makeWeek(root, signedIn) {
     function render(place, user) {
         const n = position(place.place);
         const next = play(user, again);
-        const take = user ? '' : `<button type="button" data-week-join data-early aria-expanded="false">${esc(say('Take {n} place', { n }))}</button>`;
+        const take = user || slot ? '' : `<button type="button" data-week-join data-early aria-expanded="false">${esc(say('Take {n} place', { n }))}</button>`;
         // Extreme Diff has its own big button for one more round.
         const button = next && !(again && next.more) ? `<button type="button" data-week-play data-early>${esc(next.label)}${next.pay ? `<small>${esc(next.pay)}</small>` : ''}</button>` : '';
+        box.classList.toggle('wp-short', Boolean(again) && !button);
         const list = box.querySelector('ol');
         box.querySelector('h3').textContent = heading(place.place, user);
         list.innerHTML = place.rows.map((row) => {
@@ -144,6 +168,10 @@ export function makeWeek(root, signedIn) {
             if (animal) slots[index].outerHTML = person(row, 'week', animal.i).avatar;
         })).catch(() => {});
         const guest = box.querySelector('[data-week-join]');
+        if (guest && slot) {
+            guest.textContent = say('Take {n} place', { n });
+            guest.disabled = false;
+        }
         if (guest) join(guest);
         box.querySelector('[data-week-play]')?.addEventListener('click', () => {
             if (table) measure('table_play');
@@ -166,6 +194,8 @@ export function makeWeek(root, signedIn) {
     async function show(user, other) {
         if (!user) root.dataset.startLevel = guestLevel(Date.now(), other).level;
         if (!request || request.signal.aborted || box.hidden || sent) return;
+        if (user) close();
+        else open();
         sent = true;
         const { signal } = request;
         try {
@@ -185,5 +215,7 @@ export function makeWeek(root, signedIn) {
             if (!signal.aborted) hide();
         }
     }
-    return { wait, show, hide };
+    // What a guest has earned and not kept yet, as the reason above the button.
+    const waits = (words) => { if (slot) slot.firstElementChild.textContent = words.replace('BattlePoints', 'BP'); };
+    return { wait, show, hide, waits };
 }

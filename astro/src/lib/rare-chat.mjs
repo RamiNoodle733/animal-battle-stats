@@ -47,29 +47,39 @@ export function chatJudge(id, typed, book) {
     const got = dailyJudge(id, typed, book, true);
     return got.is === 'yes' ? { ...got, points: milesOf(got.looks) } : got;
 }
-export function makeReader(load, decide = judge, normalize = (_id, words) => words) {
+// talk: everyday words that are no answer (chat-talk.mjs), for a page that hears a whole chat.
+export function makeReader(load, decide = judge, normalize = (_id, words) => words, talk = new Set()) {
     const books = new Map();
     const open = (...starts) => {
         const key = starts.join();
         if (!books.has(key)) books.set(key, Promise.all(starts.map(load)).then((files) => bookOf(...files)).catch((error) => { books.delete(key); throw error; }));
         return books.get(key);
     };
+    const said = (words) => talk.has(flat(words));
+    const only = (words) => flat(words).split(' ').every((word) => talk.has(word));
+    // Made of nothing else, a name has to be spelled out: "the car" is no caracal and "hi to" no hito.
+    const long = (words) => flat(clean(words)).split(' ').length;
+    const spelled = (words, found = []) => !only(words) || found.some(({ text }) => long(text) === long(words));
     return async function read(id, text) {
         const parts = wordsIn(text);
         const whole = normalize(id, parts.whole);
-        const starts = filesFor(whole);
+        const starts = said(whole) ? [] : filesFor(whole);
         let got = { is: 'unknown' };
-        if (starts.length) got = decide(id, whole, await open(...starts));
+        if (starts.length) {
+            const book = await open(...starts);
+            if (spelled(whole, book.get(keyOf(clean(whole))))) got = decide(id, whole, book);
+        }
         // A custom judge can name a refused animal. Keep the whole name (e.g. sea lion).
         if ((got.is === 'yes' && !got.slip) || (got.is === 'no' && got.name)) return got;
         // Inside a sentence a name has to be spelled right, or every second line of a chat would be some animal.
         for (const part of parts.inside) {
             const words = normalize(id, part);
+            if (said(words)) continue;
             const key = keyOf(clean(words));
             if (key.length < 3) continue;
-            if (got.slip && isSlip(keyOf(clean(whole)), key, got.slip)) continue;
+            if (got.slip && !only(flat(whole).replace(flat(words), '').trim()) && isSlip(keyOf(clean(whole)), key, got.slip)) continue;
             const found = (await Promise.all(filesFor(words).map((start) => open(start)))).flatMap((book) => book.get(key) || []);
-            const one = found.length ? decide(id, words, new Map([[key, found]])) : null;
+            const one = found.length && spelled(words, found) ? decide(id, words, new Map([[key, found]])) : null;
             if (one?.is === 'yes' || (one?.is === 'no' && one.name)) return one;
         }
         return got;

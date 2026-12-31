@@ -34,6 +34,9 @@ import UiIcon from './UiIcon.astro';
     .no-boss { position: absolute; inset: 12px 16px auto; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 12px; overflow-wrap: anywhere; }
     .no-boss b { font: 900 1.7rem/1 var(--font-display); letter-spacing: .06em; text-shadow: 0 2px 6px #000; }
     .no-boss span { font-size: .9rem; font-weight: 600; color: #efe6d6; text-shadow: 0 1px 4px #000; }
+    @media (max-width: 390px) {
+        .no-boss span { grid-column: 1 / -1; font-size: .82rem; }
+    }
     .no-boss i { grid-column: 1 / -1; height: 18px; background: linear-gradient(180deg, #ff7a66, #e2321f 45%, #b51d10); border: 2px solid #f4ecdc; border-radius: 3px; box-shadow: 0 0 0 2px #0a0706, 0 4px 10px rgba(0, 0, 0, .5); }
     .no form, .no-locked { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 6px 16px 0; }
     .no label, [data-no-name] { overflow-wrap: anywhere; font: 900 clamp(1.8rem, 8.8vw, 2.4rem)/.98 var(--font-display); text-shadow: 0 2px 10px #000; }

@@ -40,7 +40,7 @@ async function request(query = {}, body, auth = token, method = body ? 'POST' : 
     assert.equal(res.headers['Cache-Control'], 'private, no-store');
     assert.equal(res.body.success, res.code === 200);
     if (res.code !== 200) assert.equal(res.body.data, undefined);
-    return { status: res.code, data: res.body.data };
+    return { status: res.code, data: res.body.data, ready: res.body.ready, claimed: res.body.claimed };
 }
 const post = key => request({}, { key });
 
@@ -125,6 +125,85 @@ test('no client rows, noncanonical keys, forged ownership, incomplete rounds or 
     assert.equal(state.writes, 0);
 });
 
+test('closing during the check leaves the choice open, rejects mismatches and releases no saved rows', async t => {
+    const state = fixture(t);
+    const check = (key, picks) => request({}, { key, check: picks });
+    assert.equal((await check('D5', [])).status, 400);
+    assert.equal((await check('D5', daily.p.with(0, 'elk'))).status, 400);
+    assert.equal((await check('D8', daily.p)).status, 404);
+    assert.deepEqual(await check('D5', daily.p), { status: 200, data: undefined, ready: true, claimed: undefined });
+    assert.equal((await request()).data.freeKey, null);
+    assert.equal(state.writes, 0);
+    assert.equal((await check('E5-3', extra.p)).ready, true);
+    assert.equal((await post('E5-3')).claimed, true);
+    assert.equal((await check('D5', daily.p)).status, 409);
+    assert.equal(state.user.extremeReviewKey, 'E5-3');
+});
+
+test('the dialog waits for a paint before spending a guest or account review, including slow and duplicate opens', async t => {
+    const state = fixture(t);
+    const source = require('node:fs').readFileSync('astro/src/scripts/review-panel.js', 'utf8')
+        .replace(/^import .+$/gm, '').replaceAll('export function', 'function');
+    const frames = [], events = [], storage = new Map();
+    const window = {};
+    let panel, delay;
+    function dialog() {
+        const nodes = new Map();
+        const part = key => {
+            if (key === '[data-get]' || key === '[data-switch-picks]') return null;
+            if (!nodes.has(key)) nodes.set(key, { querySelector: part, querySelectorAll: () => [], getClientRects: () => [{}] });
+            return nodes.get(key);
+        };
+        return panel = { isConnected: true, querySelector: part, setAttribute() {}, addEventListener() {},
+            hasAttribute() { return this.open; }, showModal() { this.open = true; }, close() { this.open = false; this.isConnected = false; } };
+    }
+    const openReview = require('node:vm').runInNewContext(source + '\nopenReview', {
+        document: { createElement: dialog, body: { append() {} } }, window, rowKey, say: String, esc: String,
+        visitor: Promise.resolve(null), pendingKeys: () => new Set(), matchMedia: () => ({ matches: true }),
+        requestAnimationFrame: fn => frames.push(fn), NEVER_OURS: [], reviewFocus: () => ({}), honours: () => [], reason: () => '',
+        localStorage: { getItem: key => storage.get(key), setItem: (k, v) => storage.set(k, v) },
+        measure: event => events.push(event),
+        async authApi(action, options) {
+            const reply = options ? await request({}, options.body) : await request({ key: 'D5' });
+            if (options?.body.check) await delay;
+            return { ok: reply.status === 200, status: reply.status, body: reply };
+        }
+    });
+    const fights = daily.p.map((pick, i) => ({ pick, foe: daily.o[i], points: 10 }));
+    const click = async () => {
+        openReview({ row: daily, animals: new Map(), reviewer: { inspect: () => fights, exchange: () => null } });
+        await new Promise(resolve => setImmediate(resolve));
+        return panel.querySelector('[data-free]').onclick();
+    };
+    for (const signed of [false, true]) {
+        window.ABS_USER = signed ? { id } : null;
+        events.length = 0;
+        if (signed) {
+            const hold = Promise.withResolvers();
+            delay = hold.promise;
+            const checking = click();
+            await new Promise(resolve => setImmediate(resolve));
+            panel.close();
+            hold.resolve();
+            await checking;
+            assert.equal(frames.length, 0);
+            assert.equal(state.writes, 0);
+        }
+        await click();
+        panel.close();
+        while (frames.length) await frames.shift()();
+        assert.equal(state.writes, 0);
+        assert.equal(storage.size, signed ? 1 : 0);
+        await click();
+        await click();
+        assert.equal(frames.length, 2);
+        assert.equal(state.writes, 0);
+        while (frames.length) await frames.shift()();
+        assert.equal(events.filter(name => name === 'review_free').length, 1);
+        assert.equal(signed ? state.user.extremeReviewKey : storage.get('abs-review-free'), 'D5');
+    }
+});
+
 test('only deliberate POST unlocks one saved row, with retries, no private fields or other games', async t => {
     const state = fixture(t);
     const locked = { access: 'free', freeKey: null, rows: [], next: null };
@@ -132,7 +211,10 @@ test('only deliberate POST unlocks one saved row, with retries, no private field
     assert.deepEqual((await request({ key: 'D5' })).data, locked);
     assert.equal(state.reads, 0);
     const own = { ...locked, freeKey: 'E5-3', rows: [extra] };
-    for (const reply of await Promise.all([post('E5-3'), post('E5-3')])) assert.deepEqual(reply.data, own);
+    const replies = await Promise.all([post('E5-3'), post('E5-3')]);
+    for (const reply of replies) assert.deepEqual(reply.data, own);
+    assert.equal(replies.filter(r => r.claimed).length, 1);
+    assert.equal((await post('E5-3')).claimed, undefined);
     assert.deepEqual((await request()).data, own);
     assert.deepEqual((await request({ key: 'E5-3' })).data, own);
     assert.deepEqual((await request({ key: 'D5' })).data, { ...own, rows: [] });

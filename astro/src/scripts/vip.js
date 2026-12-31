@@ -49,6 +49,9 @@ function finish(number, mine = true) {
     $('[data-success]').hidden = false;
     $('[data-result]').textContent = (mine ? "You're VIP #" : 'You gave VIP #') + number + '.';
     if (mine && me) {
+        // The receipt can arrive after the account lookup on this page.
+        Object.assign(me, { vip: true, vipNumber: number });
+        protect($('[data-result]'));
         for (const part of root.querySelectorAll('[data-now]')) part.hidden = false;
         face($('div[data-now]'), me.displayName || me.username, me.profileAnimal, number);
         import('./vip-profile.js').then(({ seats }) => seats($('[data-seats]')));
@@ -73,29 +76,19 @@ async function paid(id) {
     note('Payment is still being checked. Refresh to check again.');
 }
 
-let nextAction;
-async function secure(then, anchor) {
-    nextAction = then;
-    const { safeName } = await import('./safe-name.js');
+function protect(anchor) {
     if (!me.needsPassword) return;
-    let slot = $('[data-safe-slot]');
-    if (!slot) {
-        slot = document.createElement('div');
-        slot.dataset.safeSlot = '';
-    }
-    anchor.before(slot);
-    await safeName(slot, { saved: () => nextAction() });
-    slot.scrollIntoView({ block: 'nearest' });
+    const slot = $('[data-safe-slot]') || document.createElement('div');
+    slot.dataset.safeSlot = '';
+    anchor.after(slot);
+    import('./safe-name.js').then(({ safeName }) => safeName(slot, { vip: true }));
 }
 
 const mine = name => me && (!name || name.toLowerCase() === me.username.toLowerCase());
-const friend = name => note(name + ' has to add a password first. It’s on top of their profile.');
 
 async function share(username) {
-    if (mine(username) && me.needsPassword) return secure(() => share(username), $('[data-parent]'));
     if (!mine(username)) {
         const result = await ask('parent=1&name=' + encodeURIComponent(username));
-        if (result.body.code === 'password_first') return friend(username);
         if (!result.ok) return note('Could not check the name. Try again.');
     }
     const url = location.origin + '/vip/for/' + encodeURIComponent(username);
@@ -120,26 +113,17 @@ function busy(value) {
     if (buy) buy.textContent = value ? 'One moment...' : buy.dataset.checkout;
 }
 
-async function pay(offer, name, counted = false) {
+async function pay(offer, name) {
     if (paying) return;
-    if (mine(name) && me.needsPassword) return secure(() => $('[data-checkout]').click(), $('[data-offers]'));
-    if (!counted) record('vip_tap_' + offer.plan);
+    record('vip_tap_' + offer.plan);
     if (!me && !name) return join(offer.plan);
-    if (!counted && name && name !== me?.username) record('vip_gift');
+    if (name && !mine(name)) record('vip_gift');
     const query = new URLSearchParams({ plan: offer.plan, first: offer.left ? '1' : '0' });
     if (name) query.set('name', name);
     busy(true);
     const result = await ask(query);
     if (!result.ok) {
         busy(false);
-        if (result.body.code === 'password_first') {
-            if (!mine(name)) {
-                record('vip_failed_' + offer.plan);
-                return friend(name);
-            }
-            me.needsPassword = true;
-            return secure(() => pay(offer, name, true), $('[data-offers]'));
-        }
         if (!name && result.status === 401) return join(offer.plan);
         record('vip_failed_' + offer.plan);
         await show(name);
@@ -203,7 +187,6 @@ function choices(offers, name) {
 }
 
 async function show(name) {
-    $('[data-safe-slot]')?.remove();
     const attempt = ++showing;
     $('[data-offers]').replaceChildren();
     const result = await ask(name ? 'name=' + encodeURIComponent(name) : '');
@@ -281,24 +264,22 @@ form.onsubmit = (event) => {
 
 $('[data-take]').onclick = async () => {
     if (!me) return join();
-    if (me.needsPassword) return secure(() => $('[data-take]').click(), $('[data-take]'));
     const response = await authApi('vip&take=1', { method: 'POST', body: { code: invite[1] } });
     if (response.ok) return finish(response.body.data.number);
-    if (response.body.code === 'password_first') {
-        me.needsPassword = true;
-        return secure(() => $('[data-take]').click(), $('[data-take]'));
-    }
     note(response.body.error || 'Could not take this place. Try again.');
 };
 
 // Back from the payment page the browser shows this one as it was left, with every button still off.
 addEventListener('pageshow', ({ persisted }) => {
-    if (persisted) busy(false);
+    if (!persisted) return;
+    busy(false);
+    if (me?.vip) protect($('[data-success]').hidden ? $('h1') : $('[data-result]'));
 });
 
 visitor.then((user) => {
     me = user;
     record('vip_open');
+    if (me?.vip) protect($('h1'));
     if (params.get('paid')) return paid(params.get('paid'));
     if (invite) {
         note('');

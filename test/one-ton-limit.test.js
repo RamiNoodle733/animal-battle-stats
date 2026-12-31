@@ -16,6 +16,7 @@ const source = file => fs.readFileSync('astro/src/scripts/' + file + '.js', 'utf
 
 // Run the two clients with the actual device store and rules. Only the page and network are stand-ins.
 async function page(hash, flag, account = null, authApi = assert.fail) {
+    const events = [];
     const nodes = {};
     const node = selector => nodes[selector] ||= {
         dataset: {}, children: [], classList: { toggle: noop }, style: {},
@@ -29,7 +30,7 @@ async function page(hash, flag, account = null, authApi = assert.fail) {
         latestDay: require('../lib/game-day.mjs').latestDay,
         ...device, ...allowance, ...ton, ...require('../astro/src/scripts/one-ton-save.js'),
         ...require('../astro/src/lib/guest-level.mjs'), count: String, say, flag, Date, document: node('document'), location: { hash }, history: { replaceState: noop },
-        matchMedia: () => ({ matches: true }), addEventListener: noop, measure: noop, makeReminder: () => noop,
+        matchMedia: () => ({ matches: true }), addEventListener: noop, measure: name => events.push(name), makeReminder: () => noop,
         loadAnimalIndex: async () => roster, canFight: () => true, toModel: a => land.get(a.s),
         makePicker: () => ({ open: noop, toTop: noop, close: noop, load: noop, touch: () => true }),
         facing: { left: [] }, esc: String, newCode: () => hash === '#more' && !account ? 'fghjk' : 'bcdfg', clearInterval: noop, setInterval: noop,
@@ -44,7 +45,7 @@ async function page(hash, flag, account = null, authApi = assert.fail) {
     context.extraRounds = runInNewContext(source('extra-rounds') + '\nextraRounds', context);
     const client = runInNewContext(source('one-ton') + '\n({ send, extras, more, continueHere, picks: () => run.picks })', context);
     await new Promise(resolve => setImmediate(resolve));
-    return { ...client, node };
+    return { ...client, node, events };
 }
 
 function storage(t) {
@@ -64,7 +65,10 @@ for (const flag of ['off', 'on']) test('one guest extra across both games in eit
     let day = 10;
     t.mock.method(Date, 'now', () => device.dayStart(day));
     const first = await page('', flag);
+    assert.ok(!first.events.includes('ton_start'));
     await first.send('african-lion');
+    assert.equal(first.events.filter(name => name === 'ton_start').length, 1);
+    assert.ok(!(await page('', flag)).events.includes('ton_start'), 'restoring a pick is not a start');
     for (const hash of ['#beat-3-10', '#beat-3-9', '#beat-3-xwzbc']) {
         const friend = await page(hash, flag);
         await friend.send('syrian-hamster');

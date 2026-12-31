@@ -4,6 +4,7 @@
 // along with this import. photo: the one the page starts with ({ id }), code: its round.
 import './ExtremeDiff.astro';
 import DailyThree from './DailyThree.astro';
+import KeepScore from './KeepScore.astro';
 import OnRoblox from './OnRoblox.astro';
 import UiIcon from './UiIcon.astro';
 import { FULL, LOOKS, PHOTOS, WORTH } from '../lib/zoom.mjs';
@@ -50,7 +51,7 @@ const { photo, code } = Astro.props;
             <p class="zm-line" data-line></p>
             <p class="zm-dared" data-dared hidden></p>
             <ul class="zm-tiles" data-tiles aria-label="Your photos"></ul>
-            <button class="btn btn-gold btn-lg" type="button" data-more>{PHOTOS} more photos</button>
+            <KeepScore><button class="btn btn-gold btn-lg" type="button" data-more>{PHOTOS} more photos</button></KeepScore>
             <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Send it to a friend</button>
             <p class="zm-best" data-best></p>
             <DailyThree game="way-too-close" />
@@ -118,6 +119,11 @@ const { photo, code } = Astro.props;
     .zm-tiles strong { order: -1; font: 900 1.35rem/1 var(--font-display); color: var(--gold-2); }
     .zm-tiles .none { color: #8d929c; }
     .zm-best { color: var(--text-2); }
+    @media (max-height: 700px) {
+        .zm-end { gap: 5px; }
+        .zm-end h2 b { display: inline; font-size: 3.6rem; }
+        .zm-end h2 b::after { content: ' '; }
+    }
     .zm-said { padding-top: 10px !important; font-weight: 700; text-align: center; color: #ffe9ad; }
     .zm-broken { display: none; text-align: center; }
     .zm[data-phase="broken"] .zm-broken { display: block; }

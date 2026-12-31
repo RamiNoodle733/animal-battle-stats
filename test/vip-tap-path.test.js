@@ -13,7 +13,7 @@ const source = ['vip-price', 'vip'].map(name => fs.readFileSync('astro/src/scrip
     .replace(/^import .+$/gm, '').replaceAll('export function', 'function')).join('\n');
 
 // Exercise the real offer, signup return and buy handler. Neither navigation nor the API leaves this VM.
-async function page({ url = '/vip', guest, response = success, blocked, refuse } = {}) {
+async function page({ url = '/vip', guest, quick, checkout, response = success, blocked, refuse } = {}) {
     const events = [], calls = [], destinations = [];
     const nodes = new Map();
     const node = () => ({
@@ -39,19 +39,82 @@ async function page({ url = '/vip', guest, response = success, blocked, refuse }
     runInNewContext(source, {
         URLSearchParams, location, document: { querySelector: () => root, createElement: node },
         addEventListener() {}, playerName: name => name,
-        visitor: { then(fn) { ready = fn(guest ? null : { username: 'Fixture' }); } },
+        visitor: { then(fn) { ready = fn(guest ? null : { username: 'Fixture', needsPassword: quick }); } },
         measure(...args) {
             if (blocked) throw new Error('Analytics unavailable');
             events.push(args);
         },
         async authApi(action) {
-            if (action.startsWith('vip&plan=')) { calls.push(action); return response; }
+            if (action.startsWith('vip&plan=')) {
+                calls.push(action);
+                return checkout ? checkout(action, events) : response;
+            }
             return { ok: true, body: { data: { offers: plans.map(plan => ({ plan, price: 'test' })) } } };
         }
     });
     await ready;
     return { click: () => buy.onclick(), events, calls, destinations, disabled: () => buy.disabled };
 }
+
+test('a quick account goes from one buy tap through checkout and a paid event to its own VIP number', async t => {
+    const { connection } = require('mongoose');
+    const User = require('../lib/models/User');
+    const vip = require('../lib/vip');
+    const { handleVip } = require('../lib/vip-api');
+    const members = Array.from({ length: 7 }, (_, i) => ({
+        _id: String(i + 1).repeat(24), username: 'Player' + i, quickAt: new Date()
+    }));
+    const sales = [], counts = {};
+    const offer = plan => ({ link: 'https://buy.stripe.com/' + plan, price: plan });
+    const settings = { first: 0, links: new Map(plans.map(plan => [plan, plan])),
+        offers: { month: offer('month'), forever: { later: offer('forever') }, friends: { later: offer('friends') } } };
+    // Only the database is replaced. Checkout, assignment, numbering and receipts use production code.
+    t.mock.method(User, 'findById', id => {
+        const user = members.find(u => u._id === id);
+        return { ...user, select() { return this; }, session() { return this; }, lean: () => user };
+    });
+    t.mock.method(User, 'findOne', () => members[1]);
+    t.mock.method(User, 'updateOne', ({ _id }, change) => Object.assign(members.find(u => u._id === _id), change.$set));
+    t.mock.method(connection, 'transaction', work => work({}));
+    const ledger = connection.collection('vipSales'), sequence = connection.collection('vipSequence');
+    t.mock.method(ledger, 'findOne', query => sales.find(s => Object.keys(query).every(k => s[k] === query[k])));
+    t.mock.method(ledger, 'replaceOne', (_, sale) => { if (!sales.includes(sale)) sales.push(sale); });
+    t.mock.method(ledger, 'find', ({ $or: [{ owner }] }) => ({
+        toArray: () => sales.filter(s => s.owner === owner || s.taken.includes(owner))
+    }));
+    t.mock.method(sequence, 'findOne', ({ _id }) => ({ n: counts[_id] || 0 }));
+    t.mock.method(sequence, 'findOneAndUpdate', ({ _id }) => ({ n: counts[_id] = (counts[_id] || 0) + 1 }));
+    const api = (query, who, body) => handleVip({ method: body ? 'POST' : 'GET', query, body }, {
+        setHeader() {}, status(n) { this.ok = n === 200; return this; }, json(value) { return { ok: this.ok, body: value }; }
+    }, who && { id: who._id }, settings);
+    for (const [i, plan] of plans.entries()) {
+        const recipient = members[i];
+        const url = (i === 1 ? '/vip/for/' + recipient.username : '/vip') + '?plan=' + plan;
+        const shop = await page({ url, quick: true, guest: i === 1, checkout(action, events) {
+            assert.deepEqual(events.filter(([name]) => name.startsWith('vip_tap_')), [['vip_tap_' + plan]]);
+            return api(Object.fromEntries(new URLSearchParams(action.slice(4))), i === 1 ? null : recipient);
+        } });
+        await shop.click();
+        const target = new URL(shop.destinations[0]);
+        const id = 'cs_test' + i;
+        const object = { id, payment_status: 'paid', payment_link: target.pathname.slice(1), payment_intent: 'test' + i,
+            client_reference_id: target.searchParams.get('client_reference_id') };
+        assert.equal(object.client_reference_id, recipient._id);
+        const event = { type: 'checkout.session.completed', data: { object } };
+        assert.equal(await vip.applyEvent(event, settings), plan);
+        assert.equal(await vip.applyEvent(event, settings), null);
+        assert.deepEqual((await api({ paid: id }, recipient)).body.data, { mine: true, number: i + 1 });
+        assert.equal(shop.events.filter(([name]) => name === 'vip_tap_' + plan).length, 1);
+    }
+    const { code } = sales.find(s => s.plan === 'friends');
+    for (const i of [3, 4, 5]) {
+        const taken = await api({ take: '1' }, members[i], { code });
+        assert.equal(taken.body.data.number, i + 1);
+        assert.ok(vip.forever(members[i]));
+    }
+    assert.equal((await api({ take: '1' }, members[6], { code })).ok, false);
+    assert.equal(counts.sales, 3);
+});
 
 for (const plan of plans) test(plan + ' separates signup from the later checkout tap and handoff', async () => {
     const guest = await page({ guest: true, url: '/vip?back=play&plan=' + plan });

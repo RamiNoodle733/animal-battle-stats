@@ -700,6 +700,9 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd:not(:lang(en)) .xd-own { display: none; }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
     .xd-next { display: grid; justify-items: center; gap: 8px; width: min(100%, 430px); }
+    @media (max-width: 380px) {
+        .xd-result [data-countdown] { font-size: .82rem; }
+    }
     /* Reserve the countdown and one button until we know there's only a countdown. */
     .xd-result:not(.extra) > [data-remind], .xd-result > [data-remind-new] { grid-template-columns: minmax(0, 1fr); }
     .xd-result:not(.extra) > [data-remind]:not([data-line-only], [data-remind-new]) { grid-template-rows: minmax(22px, auto) minmax(48px, auto); }

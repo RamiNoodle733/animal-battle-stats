@@ -1,0 +1,25 @@
+---
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
+---
+<div class="keep-actions">
+    <div data-score-offer hidden>
+        <p data-pay-why>Make a free account to keep it.</p>
+        <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+        <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+        <a class="btn" href={`/signup?returnTo=${encodeURIComponent(Astro.url.pathname)}`} data-join-email>Just a name and a password</a>
+        <p><a href="/login" data-join-login>Log in</a></p>
+    </div>
+    <slot />
+</div>
+<style>
+    .keep-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 320px); margin-inline: auto; gap: 6px; }
+    [data-score-offer]:not([hidden]) { display: contents; }
+    .keep-actions :global([data-join-email]), .keep-actions p, .keep-actions :global([data-again], [data-more]) { grid-column: 1 / -1; }
+    .keep-actions p { margin: 0; font: 700 .9rem/1.25 var(--font-body); }
+    .keep-actions :global([data-join-email]), .keep-actions [data-pay-why] { order: -2; }
+    .keep-actions :global([data-again], [data-more]) { order: -1; min-height: 48px; font-size: 1.45rem; }
+    .keep-actions :global([data-join-email]), [data-join-with] { min-width: 0; padding-inline: 4px; min-height: 44px; white-space: normal; font-size: 1rem; }
+    [data-join-login] { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; }
+    [data-join-with]:has(+ [data-join-with][hidden]), [data-join-with][hidden] + [data-join-with] { grid-column: 1 / -1; }
+</style>

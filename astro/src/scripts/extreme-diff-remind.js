@@ -9,6 +9,8 @@ import { measure } from './analytics.js';
 // { day: when they last put it in a calendar, used: that entry has opened the game since, at: '19:30' while notifications are
 // on, told: the last finished day that was passed on, with its streak }
 const KEY = 'abs:remind';
+// Restore both invitations on Extreme Diff results and the next opponent here.
+export const SCORE_INVITES = false;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const write = (value) => { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch { /* storage is blocked */ } };
 const notifies = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && Notification.permission !== 'denied';
@@ -17,7 +19,7 @@ const canCalendar = () => !navigator.standalone && !insideApp(navigator.userAgen
 // Only entering or leaving a score moves the bell. Account, reward and timer updates never do.
 export function placeReminder($, game, extras) {
     const box = $('[data-remind]');
-    const first = game && !game.sent && !game.themed && !game.past && !extras.blocked()
+    const first = SCORE_INVITES && game && !game.sent && !game.themed && !game.past && !extras.blocked()
         && firstReminder(read(), notifies() || canCalendar());
     if (!first && !box.hasAttribute('data-remind-new')) return;
     box.toggleAttribute('data-remind-new', Boolean(first));
@@ -183,10 +185,11 @@ export function makeReminder({ box, today, back, run, offer }) {
         if (promoted) over = true;
         const kept = read();
         const running = Boolean(kept.at) && notifies();
-        tap.hidden = !over || running || !notifies() || failed || calendarOnly || Boolean(question);
+        const invite = over && (SCORE_INVITES || !box.closest('[data-extreme]') || box.closest('[data-limit]'));
+        tap.hidden = !invite || running || !notifies() || failed || calendarOnly || Boolean(question);
         // Whoever has the calendar's entry isn't asked again. After a tap that never led back here it returns in a week.
         const has = kept.used || (kept.day < today && today - kept.day < 7);
-        calendar.hidden = !over || running || !tap.hidden || (!calendarOnly && (has || !calendars || (question && !failed)));
+        calendar.hidden = !invite || running || !tap.hidden || (!calendarOnly && (has || !calendars || (question && !failed)));
         // The daily score can replace the invitation with its install button or the confirmation text.
         const home = offer?.(!promoted && !question && !failed && (!tap.hidden || !calendar.hidden));
         box.toggleAttribute('data-line-only', !home && !(over && running) && tap.hidden && calendar.hidden && !question);

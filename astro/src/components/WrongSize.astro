@@ -1,6 +1,7 @@
 ---
 import { unitPair } from '../lib/unit-text.mjs';
 import DailyThree from './DailyThree.astro';
+import KeepScore from './KeepScore.astro';
 import OnRoblox from './OnRoblox.astro';
 import { article } from '../lib/catalog.js';
 import { creditFor } from '../lib/credits.js';
@@ -56,7 +57,7 @@ const [first] = list;
     </div>
     <div class="ws-end" data-end hidden>
         <ul data-results aria-label="Your five animals"></ul>
-        <button type="button" class="btn btn-gold" data-again>Again</button>
+        <KeepScore><button type="button" class="btn btn-gold" data-again>Again</button></KeepScore>
         <div class="ws-share">
             <button type="button" class="btn" data-send>Send it to a friend</button>
             <button type="button" class="btn" data-save>Save picture</button>
@@ -116,7 +117,11 @@ const [first] = list;
     .ws-end li { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; overflow-wrap: anywhere; font: 800 clamp(.86rem, 3.5vw, 1.1rem)/1 var(--font-display); }
     .ws-end li img { width: 100%; height: clamp(36px, 7dvh, 62px); object-fit: contain; }
     .ws-end strong { margin-top: 4px; font-size: 1.4rem; }
-    .ws-end > .btn { width: min(100%, 540px); }
+    @media (max-width: 760px), (max-height: 760px) {
+        .ws[data-phase="end"] .ws-stage { height: clamp(96px, 23dvh, 205px); }
+        .ws-end { display: flex; flex-direction: column; }
+        .ws-end .keep-actions { order: -1; margin-bottom: 8px; }
+    }
     .ws-share { margin-block: 8px; }
     .ws-share .btn { min-height: 46px; font-size: clamp(.93rem, 3.6vw, 1.18rem); letter-spacing: .02em; }
     .ws-end > p { overflow-wrap: anywhere; color: var(--text-2); }

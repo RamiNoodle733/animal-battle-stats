@@ -137,9 +137,9 @@ async function send(slug) {
         if (!result.accepted) return showLimit();
     }
     $('.ton-rule').hidden = true;
-    if (!daily && !run.picks.length) measure('ton_extra_start');
     const before = run.left;
     run = game.send(run, slug);
+    if (run.picks.length === 1) measure(daily ? 'ton_start' : 'ton_extra_start');
     save();
     if (still.matches) return draw(true);
     if (run.over) preparePrizes();
@@ -341,7 +341,6 @@ function begin() {
     catch { $('[data-loading]').textContent = 'This saved run could not be read.'; return; }
     $('[data-extra]').hidden = daily;
     if (link) { $('[data-goal]').textContent = 'Beat ' + link.goal; measure('ton_friend_start'); }
-    if (!kept && daily) measure('ton_start');
     if (!kept || (!run.picks.length && row?.attempt !== attempt)) save();
     draw();
 }

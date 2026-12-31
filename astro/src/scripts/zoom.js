@@ -97,6 +97,7 @@ function ask() {
     $('pick').hidden = false;
     $('found').hidden = true;
     $('end').hidden = true;
+    $('score-offer').hidden = true;
     draw();
     picker.open('Type any animal', { focus: !picker.touch() });
 }

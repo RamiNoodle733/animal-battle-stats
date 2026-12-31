@@ -32,6 +32,7 @@ export const COUNTED = new Set([
             'vip_failed_' + plan, 'vip_handoff_' + plan, 'vip_paid_' + plan
         ])
     ] : []),
+    'warmup_play', 'signup_quick',
     'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',
     ...ZOOS.flatMap((slug) => ['open', 'guess', 'done', 'send', 'on'].map((step) => `zoo_${step}_${slug}`)),
     'week_more', 'week_take', 'week_join', 'week_home_tap', 'week_play', 'record_keep', 'today_thing',

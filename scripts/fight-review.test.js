@@ -243,7 +243,7 @@ test('a player gets the feat in a real fight and can spend one review, open it a
     assert.equal(await page.evaluate(() => localStorage.getItem('abs-review-free')), null);
     await free.click();
     await page.locator('.rv-lines').waitFor();
-    assert.equal(await page.evaluate(() => localStorage.getItem('abs-review-free')), rowKey(played));
+    await page.waitForFunction(key => localStorage.getItem('abs-review-free') === key, rowKey(played));
     assert.match(await page.locator('.rv-score').innerText(), new RegExp(played.s));
     await shot(page, 'mine');
     await page.locator('.rv-close').click();
@@ -252,6 +252,54 @@ test('a player gets the feat in a real fight and can spend one review, open it a
     assert.equal(await page.locator('.rv-dialog [data-free]').count(), 0);
     await page.locator('.rv-close').click();
     await review.waitFor();
+});
+
+test('closing while a free review loads costs nothing, a visible review is saved once', async t => {
+    const { page } = await visit(t, '/extreme-diff', 320, 'free', null, dayThree);
+    const release = Promise.withResolvers();
+    let checks = 0, claims = 0;
+    await page.route('**/api/auth?action=extreme-review*', async route => {
+        const req = route.request();
+        assert.ok(req.headers()['x-clock']);
+        const key = rowKey(dayThree);
+        const data = { access: 'free', rows: claims ? [dayThree] : [], freeKey: claims ? key : null, next: null };
+        if (req.method() === 'GET') return route.fulfill({ json: { success: true, data } });
+        const body = req.postDataJSON();
+        assert.equal(body.key, key);
+        if (body.check) {
+            assert.deepEqual(body.check, dayThree.p);
+            if (++checks === 1) await release.promise;
+            return route.fulfill({ json: { success: true, ready: true } });
+        }
+        assert.equal(await page.locator('dialog[open] .rv-fight:visible').count(), 7);
+        claims++;
+        return route.fulfill({ json: { success: true, claimed: true, data: { ...data, rows: [dayThree], freeKey: key } } });
+    });
+    const open = page.locator('.xd-open-review');
+    await open.click();
+    let request;
+    try {
+        [request] = await Promise.all([
+            page.waitForRequest(req => req.url().includes('action=extreme-review') && req.method() === 'POST'),
+            page.locator('.rv-dialog [data-free]').click()
+        ]);
+        await page.locator('.rv-close').click();
+    } finally {
+        release.resolve();
+    }
+    await request.response();
+    await open.click();
+    await page.locator('.rv-dialog [data-free]').waitFor();
+    assert.equal(claims, 0);
+    const saved = page.waitForResponse(res => res.url().endsWith('action=extreme-review') &&
+        res.request().method() === 'POST' && !res.request().postDataJSON().check);
+    await page.locator('.rv-dialog [data-free]').click();
+    await saved;
+    await page.locator('.rv-close').click();
+    await open.click();
+    await page.locator('.rv-lines').waitFor();
+    assert.equal(checks, 2);
+    assert.equal(claims, 1);
 });
 
 for (const access of ['vip', 'trial', 'free']) test('the player can reopen an earned review in their own ' + access + ' record', async t => {

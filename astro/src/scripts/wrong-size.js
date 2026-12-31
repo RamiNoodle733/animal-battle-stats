@@ -53,6 +53,7 @@ function start(which) {
     file = null;
     get('status').textContent = '';
     get('end').hidden = true;
+    get('score-offer').hidden = true;
     get('controls').hidden = false;
     get('count').hidden = false;
     ask();

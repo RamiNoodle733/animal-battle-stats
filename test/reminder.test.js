@@ -1,4 +1,4 @@
-// "Remind me every day" on Extreme Diff's score screen: what a notification says and when, the calendar file, Google Calendar's
+// "Remind me every day" at Extreme Diff's limit: what a notification says and when, the calendar file, Google Calendar's
 // link, and the address that answers with the file (astro/src/lib/reminder.mjs, edge/worker.mjs). Who gets one: remind.test.js.
 'use strict';
 
@@ -16,7 +16,39 @@ test.before(async () => {
 });
 const lines = (file) => file.replace(/\r\n /g, '').split('\r\n'); // folded lines put together again
 
-test('the first score within 24 hours of making an account here asks, once', () => {
+test('only the limit offers reminders, while a subscriber can still turn them off on the score and next opponent', async () => {
+    const source = require('node:fs').readFileSync('astro/src/scripts/extreme-diff-remind.js', 'utf8')
+        .replace(/^import .+$/gm, '').replaceAll('export ', '');
+    const noop = () => {};
+    let limit = false, next = false, kept = {};
+    const nodes = {};
+    const get = key => nodes[key] ||= { addEventListener: noop, dataset: {}, classList: { toggle: noop },
+        querySelector: get, closest: () => ({ querySelector: get }), getAttribute: () => '' };
+    const box = { hasAttribute: () => false, toggleAttribute: noop, querySelector: get,
+        closest: key => ({ '[data-extreme]': true, '[data-limit]': limit, '[data-next-opponent]': next && get('next'), '.xd-guess': next })[key] };
+    const make = require('node:vm').runInNewContext(source + '\nmakeReminder', {
+        URL, location: { href: 'https://example.test/extreme-diff' }, document: { addEventListener: noop },
+        navigator: { serviceWorker: {}, userAgent: ANDROID }, window: { PushManager: {}, Notification: {} },
+        Notification: { permission: 'granted' }, insideApp: () => false, tongue: () => 'en', say: String,
+        localStorage: { getItem: () => JSON.stringify(kept) }, nextTime: lib.nextTime,
+        IntersectionObserver: class { disconnect() {} observe() {} }
+    });
+    const draw = make({ box, today: 5, run: () => 1 });
+    for (const target of ['score', 'next', 'limit', 'score']) {
+        next = target === 'next';
+        limit = target === 'limit';
+        kept = {};
+        draw(true);
+        assert.equal(get('[data-remind-tap]').hidden, !limit);
+        assert.equal(get('[data-remind-calendar]').hidden, true);
+        kept = { at: '18:30', told: '5.1' };
+        draw(true);
+        assert.match(get('[data-remind-on]').innerHTML, /Turn it off/);
+        assert.equal(get('[data-remind-tap]').hidden, true);
+    }
+});
+
+test('with invitations enabled the first score within 24 hours of making an account here asks once', () => {
     const marks = new Map();
     const storage = { getItem: key => marks.get(key) ?? null, removeItem: key => marks.delete(key) };
     const asks = (kept = {}, available = true) => lib.firstReminder(kept, available, NOW, storage);

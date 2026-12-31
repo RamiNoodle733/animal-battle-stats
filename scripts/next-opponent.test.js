@@ -116,7 +116,8 @@ test('the direct photo opens first, and the score comes without it', async (t) =
     assert.equal(await text(page, 'no-name'), 'Locked in: Hedgehog');
     assert.match(await text(page, 'no-wait'), /^You’ll know in /);
     await page.locator('[data-no-guest] [data-join-email]').waitFor();
-    assert.equal(await text(page, 'remind-calendar'), 'Tell me if I was right');
+    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
+    assert.ok(await page.locator('[data-guess-play].btn-gold').isVisible());
     assert.equal(await page.locator('.xd-guess .btn-gold:visible').count(), 1);
     await page.locator('[data-guess-play]').click();
     await page.locator('.xd-intro [data-play]:enabled').waitFor();
@@ -329,7 +330,8 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
         assert.deepEqual(state.guesses[0], { day: 2, animal: guess });
         assert.equal(await text(page, 'no-name'), 'Locked in: ' + (right ? 'Hedgehog' : 'Porcupine'));
         await page.locator('[data-no-locked] [data-join-email]').waitFor();
-        assert.equal(await text(page, 'remind-calendar'), 'Tell me if I was right');
+        assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
+        assert.ok(await page.locator('[data-guess-play].btn-gold').isVisible());
         await page.reload();
         await page.locator('[data-no-locked]').waitFor();
         assert.equal(await page.locator('#no-input').isVisible(), false);

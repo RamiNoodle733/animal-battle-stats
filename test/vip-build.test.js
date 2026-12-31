@@ -106,6 +106,8 @@ test('only the website has membership code', () => {
     for (const dir of editions) {
         for (const file of fs.readdirSync(dir.name, { recursive: true })) {
             if (!/\.[cm]?[jt]sx?$/.test(file) || /node_modules|dist|\.cache/.test(file)) continue;
+            // Local Wrangler previews include bundled site dependencies. Only check the edition's source.
+            if (file.startsWith('.wrangler' + path.sep + 'tmp' + path.sep)) continue;
             const source = fs.readFileSync(path.join(dir.name, file), 'utf8');
             assert.equal(trace.test(source) || /extra-rounds\.js|guest_limit|data-limit-text|action=allowance/.test(source), false, file);
         }

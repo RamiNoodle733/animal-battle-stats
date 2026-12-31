@@ -9,6 +9,34 @@ const { priceSign, planDetail } = require('../astro/src/scripts/vip-price.js');
 const source = file => fs.readFileSync('astro/src/' + file, 'utf8')
     .replace(/^import .+$/gm, '').replaceAll('export function', 'function');
 
+test('a new VIP sees the password prompt on a visible result once per local day, across visits', async () => {
+    const store = new Map();
+    const user = { id: 'one', vip: true, needsPassword: true, createdAt: new Date() };
+    let day = 10, visible = false, offers = 0;
+    const load = () => runInNewContext(source('scripts/after-round.js')
+        .replace('export async function', 'async function').replace("import('./safe-name.js')", 'Promise.resolve({ safeName: prompt })') + '\nafterRound', {
+        window: { ABS_USER: user }, dayNumber: () => day, prompt: () => { if (visible) offers++; },
+        localStorage: { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) },
+        document: { querySelector: () => null, createElement: () => ({ dataset: {}, getClientRects: () => visible ? [{}] : [], remove() {} }) }
+    });
+    const anchor = { isConnected: true, after() {} };
+    const finish = load();
+    await finish(anchor);
+    assert.equal(store.size, 0);
+    visible = true;
+    await finish(anchor);
+    await finish(anchor);
+    await load()(anchor);
+    assert.equal(offers, 1);
+    day++;
+    await finish(anchor);
+    assert.equal(offers, 2);
+    delete user.needsPassword;
+    day++;
+    await load()(anchor);
+    assert.equal(offers, 2);
+});
+
 test('clock follows device seconds only in view, catches up on unlock and stops at the next day', () => {
     const end = dayStart(11);
     let now = end - 9167000, timer, intersection, visible, finished = 0;

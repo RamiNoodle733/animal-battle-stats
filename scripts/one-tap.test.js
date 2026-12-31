@@ -6,6 +6,7 @@ const http = require('node:http');
 const { payFor } = require('../lib/extreme-pay.mjs');
 const { dayNumber, dayStart } = require('../lib/game-day.mjs');
 const { FIRST } = require('../astro/src/lib/week.mjs');
+const { LOOKS } = require('../astro/src/lib/zoom.mjs');
 const { collectionState } = require('../lib/collection');
 const { chromium, webkit } = require('playwright');
 const now = dayStart(1) + 43200000;
@@ -47,6 +48,16 @@ async function phone(t, width, path, options = {}) {
     page.on('pageerror', error => { if (!/ViewTransition|Transition was|Importing a module script failed|due to access control checks/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     const state = { page, user: options.user, requests: [], suggestions: 0, saved: 0, plans: 0, taken: options.taken || 0, refused: new Set() };
+    state.records = [];
+    // Exercise the production counter locally. Intercept every request, including static assets.
+    state.base = options.count ? 'https://test.animalbattlestats.com' : origin;
+    if (options.count) await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'webdriver', { get: () => false });
+        Object.defineProperty(navigator, 'sendBeacon', { value: (url, event) => {
+            if (url === '/api/tally') sessionStorage.setItem('tally:' + event, String(Number(sessionStorage.getItem('tally:' + event)) + 1));
+            return true;
+        } });
+    });
     const cards = { gorilla: { from: 'welcome', at: 1 } };
     const collection = () => collectionState({ cards, starter: state.starter });
     const time = options.week ? FIRST + 43200000 : now;
@@ -64,10 +75,16 @@ async function phone(t, width, path, options = {}) {
     await page.route('**/*', async route => {
         const req = route.request();
         const url = new URL(req.url());
-        if (url.origin !== new URL(origin).origin) return route.abort();
+        if (url.origin !== new URL(state.base).origin) return route.abort();
         if (url.pathname === '/checkout-test') return route.fulfill({ contentType: 'text/html', body: '<p>Checkout</p>' });
+        if (options.count && !url.pathname.startsWith('/api/')) {
+            const response = await fetch(origin + url.pathname + url.search);
+            return route.fulfill({ status: response.status, contentType: response.headers.get('content-type') || undefined,
+                body: Buffer.from(await response.arrayBuffer()) }).catch(() => {});
+        }
         if (!url.pathname.startsWith('/api/')) return route.continue();
         const q = url.searchParams;
+        if (['vip', 'password', 'signup', 'providers'].includes(q.get('action'))) assert.equal(req.headers()['x-clock'], '0');
         const send = (json, status = 200) => route.fulfill({ json, status });
         const ok = data => send({ success: true, data });
         switch (q.get('action')) {
@@ -88,6 +105,14 @@ async function phone(t, width, path, options = {}) {
                 return ok({ week: { began: true }, place: 19, xp, missing: 2, next, rows: [next, you] });
             }
             case 'profile': return ok({ user: state.user });
+            case 'game-record': {
+                assert.equal(req.headers()['x-clock'], '0');
+                if (req.method() === 'GET') return ok(Object.fromEntries(state.records.map(({ game }) =>
+                    [game, { rounds: state.records.filter(row => row.game === game).length, best: 0, found: 0 }])));
+                const { rounds } = req.postDataJSON();
+                state.records.push(...rounds);
+                return ok({ kept: rounds.map((_, index) => index), refused: [] });
+            }
             case 'providers': return ok({ google: true, roblox: true });
             case 'name':
                 if (q.get('name') === '') state.suggestions++;
@@ -122,11 +147,15 @@ async function phone(t, width, path, options = {}) {
                 return ok({});
             case 'vip':
                 if (q.has('calendar')) return ok({ days: [], replays: {} });
+                if (q.has('paid') || q.has('take')) {
+                    Object.assign(state.user, { vip: true, vipNumber: 2 });
+                    return ok({ mine: true, number: 2 });
+                }
                 if (q.has('seats')) return ok({ seats: [] });
                 if (q.get('plan')) {
                     state.plans++;
-                    if (q.get('name') || state.user.needsPassword) return send({ code: 'password_first' }, 409);
-                    return ok({ link: origin + '/checkout-test' });
+                    state.recipient = q.get('name');
+                    return ok({ link: state.base + '/checkout-test' });
                 }
                 return ok({ offers: [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', left: 51, first: 100, later: '$9.99' },
                     { plan: 'friends', price: '$14.99', each: '$3.75' }], number: 1, forever: Boolean(state.user?.vip),
@@ -134,7 +163,7 @@ async function phone(t, width, path, options = {}) {
             default: return send({ success: false }, 400);
         }
     });
-    await page.goto(origin + path);
+    await page.goto(state.base + path);
     if (!options.me) await page.waitForFunction(() => Boolean(window.ABS_AUTH));
     return state;
 }
@@ -169,26 +198,16 @@ async function finishSeven(page) {
     await phase(page, 'over');
 }
 
-async function firstScore(page, streak) {
-    await page.waitForFunction(text => document.querySelector('[data-remind-new] [data-remind-streak]')?.textContent === text &&
-        document.querySelector('[data-remind-new] .btn-gold:not([hidden])')?.offsetHeight, streak);
+async function firstScore(page, prefix = 'New fights in ') {
+    await page.waitForFunction(prefix => document.querySelector('[data-countdown]')?.textContent.startsWith(prefix), prefix);
     await page.evaluate(() => document.fonts.ready);
-    assert.ok(await page.evaluate(() => {
-        const bell = document.querySelector('[data-remind-new]');
-        const remind = bell.querySelector('.btn-gold:not([hidden])');
-        const again = document.querySelector('[data-again]');
-        const dock = document.querySelector('.dock')?.getBoundingClientRect();
-        const bottom = dock?.height ? Math.min(innerHeight, dock.top) : innerHeight;
-        return bell.nextElementSibling.contains(again) && !again.classList.contains('btn-gold') &&
-            remind.getBoundingClientRect().bottom <= again.getBoundingClientRect().top &&
-            [remind, again, bell.querySelector('[data-remind-streak]')].every(node => {
-                const r = node.getBoundingClientRect();
-                return r.height > 0 && r.top >= 0 && r.bottom <= bottom && r.left >= 0 && r.right <= innerWidth + 1 &&
-                    node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1;
-            });
-    }), 'both buttons fit above the dock without scrolling');
-    assert.equal(await page.locator('[data-round-safe], [data-trial-end], [data-home-tap]:visible').count(), 0);
-    assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:safe')), null);
+    assert.equal(await page.locator('[data-remind-new], [data-remind] .btn:visible').count(), 0);
+    assert.ok(await page.locator('[data-again].btn-gold').isVisible());
+    assert.ok(await page.locator('[data-countdown]').evaluate(node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getClientRects().length === 1 && node.scrollWidth <= node.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1;
+    }));
 }
 
 async function fillPassword(page, inside = '') {
@@ -306,7 +325,7 @@ for (const width of [320, 375]) {
 }
 
 for (const width of [320, 390]) {
-    test(width + ' wall starts the next round, five taps send once and the first score asks before the password', async t => {
+    test(width + ' wall starts the next round, five taps send once and the score keeps one countdown', async t => {
         const state = await phone(t, width, wall, { taken: 1, finished: true });
         const { page } = state;
         const action = await page.locator('[data-free-round]').count() ? '[data-free-round]' : '[data-limit] [type=submit]';
@@ -321,48 +340,35 @@ for (const width of [320, 390]) {
         assert.equal(await page.locator('.safe-name').count(), 0);
         assert.equal(await page.locator('[data-remind-new], [data-remind]:visible, [data-visit]:visible').count(), 0);
         await finishSeven(page);
-        await firstScore(page, '1 day in a row. Make it 2.');
-        assert.match(await page.locator('[data-countdown]').textContent(), /^New fights in [^.]+\.$/);
-        await page.locator('[data-again]').evaluate(button => button.click());
-        await phase(page, 'pick');
-        await finishSeven(page);
+        await firstScore(page);
         await page.waitForFunction(() => document.querySelector('.safe-name [name=username]')?.value === 'NewHeron');
-        await page.waitForFunction(() => document.querySelector('[data-week-place] ~ [data-remind] + [data-pay]') &&
-            document.querySelector('[data-remind] .btn:not([hidden])')?.offsetHeight);
-        assert.equal(await page.locator('[data-remind-new]').count(), 0);
-        assert.ok(await page.locator('[data-again].btn-gold').isVisible());
-        assert.match(await page.locator('[data-countdown]').textContent(), /1 day in a row/);
         if (await page.locator('[data-doors]').count()) await page.waitForFunction(() => document.querySelector('[data-trial-end]')?.offsetHeight);
         await fillPassword(page);
         await page.waitForFunction(() => !window.ABS_USER.needsPassword && document.querySelector('.safe-name')?.textContent === 'NewHeron is safe now.');
         assert.equal(state.saved, 1);
     });
 
-    test(width + ' German iPhone offers the calendar on a restored daily score', async t => {
+    test(width + ' German iPhone keeps a single countdown on a restored daily score', async t => {
         const user = account('QuietHeron', 120000);
         Object.assign(user.extreme, { game: daily(1), last: 1, streak: 1, counted: true });
         // Back from Google with a new account: the mark is there before the score, and nothing waits for the account.
         const pending = Promise.withResolvers();
         const { page } = await phone(t, width, offer + '?auth_event=sign_up&auth_method=google', { user, me: pending.promise, finished: true, iphone: true, locale: 'de-DE' });
         await phase(page, 'over');
-        await firstScore(page, '1 Tag in Folge. Mach 2 draus.');
-        const link = page.locator('[data-remind-calendar].btn-gold');
-        assert.ok(await link.isVisible());
-        assert.match(await link.getAttribute('href'), /^\/api\/extreme-diff\.ics\?.*lang=de$/);
-        assert.equal(await link.locator('span').textContent(), 'Erinnere mich jeden Tag');
+        await firstScore(page, 'Neue Kämpfe in ');
         pending.resolve();
         await page.waitForFunction(() => window.ABS_USER);
-        assert.equal(await page.locator('[data-remind-new]').count(), 1, 'the account changes nothing under the finger');
+        await page.locator('[data-phase=over] [data-round-safe]').waitFor();
         await page.reload();
-        await page.waitForFunction(() => document.querySelector('[data-phase=over] [data-round-safe]'));
-        assert.equal(await page.locator('[data-remind-new]').count(), 0);
+        await firstScore(page, 'Neue Kämpfe in ');
+        assert.equal(await page.locator('[data-round-safe]').count(), 0);
     });
 }
 
 for (const width of [320, 375]) {
     test(width + ' signup accepts an early tap once and returns with the chosen card', async t => {
         const pending = Promise.withResolvers();
-        const state = await phone(t, width, '/signup?returnTo=/collection%3Fanimal%3Dorca', { idea: pending.promise });
+        const state = await phone(t, width, '/signup?returnTo=/collection%3Fanimal%3Dorca', { idea: pending.promise, count: true });
         const { page } = state;
         const button = page.locator('[data-quick] [data-join-email]');
         await button.waitFor();
@@ -370,9 +376,10 @@ for (const width of [320, 375]) {
         assert.ok(await page.locator('[data-first=harpy-eagle]').isVisible());
         assert.equal(await page.locator('[data-auth] .btn-gold:visible').count(), 1);
         await button.evaluate(node => { node.click(); node.click(); });
+        assert.equal(await page.evaluate(() => sessionStorage.getItem('tally:signup_quick')), '1');
         assert.deepEqual(state.requests, []);
         pending.resolve();
-        await page.waitForURL(origin + '/collection?animal=orca');
+        await page.waitForURL(state.base + '/collection?animal=orca');
         await page.waitForFunction(() => document.querySelector('[data-slug="harpy-eagle"].owned'));
         assert.equal(state.starter, 'harpy-eagle');
         assert.deepEqual(state.requests, [{ username: suggestion, quick: true }]);
@@ -423,7 +430,7 @@ for (const width of [320, 375]) {
         pending.resolve();
         await page.waitForFunction(() => window.ABS_USER?.needsPassword && document.querySelector('[data-phase=over] [data-pay=paid]'));
         await page.waitForFunction(coins => Number(document.querySelector('[data-pay-coins]').textContent) === coins, payFor(348, 1).coins);
-        await firstScore(page, '1 day in a row. Make it 2.');
+        await firstScore(page);
         assert.deepEqual(requests, [{ username: suggestion, quick: true }]);
         assert.equal(await page.locator('.safe-name').count(), 0);
     });
@@ -477,18 +484,23 @@ for (const width of [320, 375]) {
         assert.equal(state.user, null);
     });
 
-    test(width + ' parent link waits for a password and a gift names the person who needs one', async t => {
+    test(width + ' a parent link and a gift both work without a password', async t => {
         const { page } = await phone(t, width, '/vip', { user: account() });
         await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: async ({ url }) => { window.sentLink = url; } }));
         await page.click('[data-parent]');
-        await page.waitForFunction(() => document.querySelector('.safe-name [type=submit]'));
-        assert.equal(await page.evaluate(() => window.sentLink), undefined);
-        await fillPassword(page);
         await page.waitForFunction(() => window.sentLink === location.origin + '/vip/for/QuietHeron');
-        await page.goto(origin + '/vip?gift=NewHeron');
-        await page.click('[data-offers] button');
-        await page.waitForFunction(() => document.querySelector('[data-membership] [data-note]').textContent.includes('NewHeron has to add a password first.'));
         assert.equal(await page.locator('.safe-name').count(), 0);
+        await page.goto(origin + '/vip?gift=NewHeron');
+        await page.click('[data-checkout]');
+        await page.waitForURL(origin + '/checkout-test');
+    });
+
+    test(width + ' a signed-out parent pays for the right player', async t => {
+        const state = await phone(t, width, '/vip/for/QuietHeron');
+        await state.page.click('[data-checkout]');
+        await state.page.waitForURL(origin + '/checkout-test');
+        assert.equal(state.recipient, 'QuietHeron');
+        assert.equal(state.saved, 0);
     });
 
     test(width + ' whoever has VIP forever reads that, has nothing to buy and gets to the past days', async t => {
@@ -501,15 +513,53 @@ for (const width of [320, 375]) {
         assert.ok(await page.locator('[data-calendar] li button').count() > 0);
     });
 
-    test(width + ' VIP only goes to checkout after a password', async t => {
-        const state = await phone(t, width, '/vip', { user: account() });
+    for (const place of [false, true]) test(width + (place ? ' shared place' : ' purchase') + ' protects VIP after confirmation', async t => {
+        const state = await phone(t, width, place ? '/vip#take-' + 'a'.repeat(48) : '/vip', { user: account(), iphone: true, count: true });
         const { page } = state;
-        await page.click('[data-offers] button');
-        await page.waitForFunction(() => document.querySelector('.safe-name [type=submit]'));
-        assert.equal(state.plans, 0);
+        assert.equal(await page.locator('.safe-name').count(), 0);
+        if (place) await page.click('[data-take]');
+        else {
+            await page.click('[data-checkout]');
+            await page.waitForURL(state.base + '/checkout-test');
+            assert.equal(await page.evaluate(() => sessionStorage.getItem('tally:vip_tap_forever')), '1');
+            assert.equal(state.plans, 1);
+            await page.goto(state.base + '/vip?paid=cs_test');
+        }
+        const prompt = '.safe-name';
+        const words = "Your VIP lives on this phone only. Choose a password and it's yours everywhere.";
+        await page.locator('[data-result] + [data-safe-slot] .safe-name input[name=password]').waitFor();
+        assert.equal(await page.textContent('[data-result]'), "You're VIP #2.");
+        assert.equal(await page.textContent(prompt + ' p'), words);
+        assert.equal(await page.locator(prompt + ' [type=email]').count(), 0);
+        assert.equal(state.saved, 0);
+        for (const path of ['/vip', '/profile']) {
+            await page.locator(prompt + ' > button[type=button]').click();
+            assert.equal(await page.locator(prompt).count(), 0);
+            await page.goto(state.base + path);
+            await page.locator(prompt + ' input[name=password]').waitFor();
+            assert.equal(await page.textContent(prompt + ' p'), words);
+        }
         await fillPassword(page);
-        await page.waitForFunction(() => location.pathname === '/checkout-test');
-        assert.equal(state.plans, 1);
+        await page.waitForFunction(() => !window.ABS_USER.needsPassword);
+        await page.goto(state.base + '/vip');
+        await page.locator('[data-past]').waitFor();
+        assert.equal(await page.locator(prompt).count(), 0);
+        assert.equal(state.saved, 1);
+    });
+
+    test(width + ' a newly paid account sees the password prompt once per game day', async t => {
+        const user = Object.assign(account(), { vip: true, vipNumber: 2 });
+        Object.assign(user.extreme, { game: daily(1), last: 1, streak: 1, counted: true });
+        const { page } = await phone(t, width, offer, { user, finished: true });
+        await page.locator('[data-round-safe] input[name=password]').waitFor();
+        await page.locator('[data-round-safe] .safe-name > button[type=button]').click();
+        await page.reload();
+        await firstScore(page);
+        await page.waitForFunction(() => window.ABS_USER);
+        assert.equal(await page.locator('[data-round-safe]').count(), 0);
+        await page.evaluate(() => localStorage.setItem('abs:safe', window.ABS_USER.id + ':0'));
+        await page.reload();
+        await page.locator('[data-round-safe] input[name=password]').waitFor();
     });
 
     // The browser keeps the page while somebody is at the payment page, and shows it again as it was left.
@@ -533,6 +583,55 @@ for (const width of [320, 375]) {
         assert.equal(await off(), 0);
         assert.equal(await buy.textContent(), 'Get it for $4.99');
         assert.equal(await page.locator('.plan input:checked').inputValue(), 'forever');
+    });
+}
+
+async function smallRound(page, game) {
+    const zoom = game === 'zoom';
+    const root = page.locator(zoom ? '[data-zoom]' : '[data-wrong-size]');
+    for (let i = 0; i < 5; i++) {
+        if (zoom) {
+            for (let n = 0; n < LOOKS; n++) {
+                await page.locator('[data-zoom][data-phase=ask] [data-panic]').click();
+            }
+        } else await root.locator('[data-submit]').click();
+        await root.locator('[data-next]').click();
+    }
+    await root.locator('[data-end]').waitFor();
+    await root.locator('[data-game-record]').waitFor();
+}
+
+for (const [game, path, again] of [['zoom', '/guess-the-animal', '[data-zoom] [data-more]'], ['size', '/wrong-size', '[data-wrong-size] [data-again]']]) {
+    for (const keep of [false, true]) test(path + (keep ? ' keeps a guest score in one tap' : ' offers once and stays unlimited'), async t => {
+        const state = await phone(t, keep ? 390 : 320, path, { count: true });
+        const { page } = state;
+        await smallRound(page, game);
+        const button = page.locator('[data-score-offer] .join-quick.btn-gold');
+        await button.waitFor();
+        assert.equal(await page.textContent('[data-score-offer] [data-pay-why]'), 'Make a free account to keep it.');
+        assert.equal(await page.evaluate(() => sessionStorage.getItem('tally:offer_seen')), '1');
+        assert.ok(await page.locator(again).evaluate(node => {
+            const offer = document.querySelector('[data-score-offer] .join-quick').getBoundingClientRect();
+            const rect = node.getBoundingClientRect();
+            const dock = document.querySelector('.dock')?.getBoundingClientRect();
+            return offer.bottom <= rect.top && rect.bottom <= (dock?.height ? dock.top : innerHeight) + 1 &&
+                offer.left >= 0 && offer.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1;
+        }));
+        if (keep) {
+            const sync = page.waitForRequest(req => req.method() === 'POST' && req.url().includes('action=game-record'));
+            await button.click();
+            const upload = await sync;
+            assert.ok(upload.postDataJSON().rounds.some(row => row.game === game));
+            assert.deepEqual(state.requests, [{ username: suggestion, quick: true }]);
+            await page.waitForFunction(() => window.ABS_USER?.needsPassword);
+        } else {
+            await page.click(again);
+            await page.reload();
+        }
+        await smallRound(page, game);
+        assert.equal(await page.locator('[data-score-offer]:not([hidden]), [data-limit]').count(), 0);
+        await page.click(again);
+        await page.locator('[data-phase=ask]').waitFor();
     });
 }
 

@@ -100,6 +100,8 @@
   "Another name": "Другое имя",
   "Free account, no password needed.": "Бесплатный аккаунт без пароля.",
   "This name only lives on this phone. Add a password and it’s safe.": "Твоё имя есть только на этом телефоне. Добавь пароль для защиты.",
+  "Your {plan} lives on this phone only. Choose a password and it's yours everywhere.": "Пока твой {plan} доступен только на этом телефоне. Придумай пароль, чтобы пользоваться им везде.",
+  "Your {plan} lives on this device only. Choose a password and it's yours everywhere.": "Пока твой {plan} доступен только на этом устройстве. Придумай пароль, чтобы пользоваться им везде.",
   "This name only lives on this device. Add a password and it’s safe.": "Твоё имя есть только на этом устройстве. Добавь пароль для защиты.",
   "This name only lives in this app. Add a password and it’s safe.": "Твоё имя есть только в этом приложении. Добавь пароль для защиты.",
   "At least 8 characters. Don’t reuse your Roblox password.": "Не меньше 8 символов. Не используй пароль от Roblox.",

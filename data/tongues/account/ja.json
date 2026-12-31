@@ -100,6 +100,8 @@
   "Another name": "別の名前",
   "Free account, no password needed.": "無料のアカウント。パスワードは不要です。",
   "This name only lives on this phone. Add a password and it’s safe.": "この名前はこのスマホだけで使えます。パスワードをつけて守ろう。",
+  "Your {plan} lives on this phone only. Choose a password and it's yours everywhere.": "今はこのスマホでしか{plan}を使えません。パスワードを設定すると、どこでも使えます。",
+  "Your {plan} lives on this device only. Choose a password and it's yours everywhere.": "今はこの端末でしか{plan}を使えません。パスワードを設定すると、どこでも使えます。",
   "This name only lives on this device. Add a password and it’s safe.": "この名前はこの端末だけで使えます。パスワードをつけて守ろう。",
   "This name only lives in this app. Add a password and it’s safe.": "この名前はこのアプリだけで使えます。パスワードをつけて守ろう。",
   "At least 8 characters. Don’t reuse your Roblox password.": "8文字以上。Robloxと同じパスワードは使わないでね。",

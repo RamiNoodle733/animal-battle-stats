@@ -470,18 +470,25 @@ if (own) document.addEventListener('abs:password', ({ detail }) => {
     }
 });
 
+function offerPassword() {
+    if (player.needsPassword && !$('[data-safe-slot]')) {
+        const slot = document.createElement('div');
+        slot.dataset.safeSlot = '';
+        $('[data-p-show]').prepend(slot);
+        import('./safe-name.js').then(({ safeName }) => safeName(slot, { vip: player.vip }));
+    }
+}
+if (own) window.addEventListener('pageshow', ({ persisted }) => {
+    if (persisted && player?.vip) offerPassword();
+});
+
 let paidMeanwhile = false; // a score was saved while the profile was still on its way
 async function loadOwn() {
     const result = await authApi('profile');
     if (!result.ok) return result.status === 401 ? location.replace(loginHere()) : missing('Profile unavailable', 'Your profile could not load. Refresh this page to try again.');
     player = result.body.data.user;
     root.dataset.state = 'own';
-    if (player.needsPassword && !$('[data-safe-slot]')) {
-        const slot = document.createElement('div');
-        slot.dataset.safeSlot = '';
-        $('[data-p-show]').prepend(slot);
-        import('./safe-name.js').then(({ safeName }) => safeName(slot));
-    }
+    offerPassword();
     if (paidMeanwhile) {
         paidMeanwhile = false;
         return loadOwn();

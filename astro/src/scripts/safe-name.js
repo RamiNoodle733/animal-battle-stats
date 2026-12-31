@@ -3,7 +3,7 @@ import { insideApp } from '../lib/in-app.mjs';
 import { joinWords } from './account-words.js';
 import { authApi, passwordSaved } from './site.js';
 
-export async function safeName(slot, { logout, saved } = {}) {
+export async function safeName(slot, { logout, vip = window.ABS_USER?.vip } = {}) {
     const user = window.ABS_USER;
     if (!user?.needsPassword || slot.hasChildNodes()) return;
     const form = document.createElement('form');
@@ -24,6 +24,18 @@ export async function safeName(slot, { logout, saved } = {}) {
         : inside ? say('This name only lives in this app. Add a password and it’s safe.')
             : phone ? say('This name only lives on this phone. Add a password and it’s safe.')
                 : say('This name only lives on this device. Add a password and it’s safe.');
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on' && vip && !logout) {
+        const code = slot.closest('[lang]')?.lang;
+        const extra = ['tr', 'nl', 'sv', 'id'].includes(code) && (await import('../../../data/extra-password.json')).default[code];
+        const line = phone ? say(`Your {plan} lives on this phone only. Choose a password and it's yours everywhere.`)
+            : say(`Your {plan} lives on this device only. Choose a password and it's yours everywhere.`);
+        form.querySelector('p').textContent = (extra?.[line] || line).replace('{plan}', 'VIP');
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = extra?.Close || say('Close');
+        close.onclick = () => slot.remove();
+        form.append(close);
+    }
     const { username, password } = form.elements;
     username.value = user.username;
     password.setAttribute('aria-label', say('Password'));
@@ -70,6 +82,5 @@ export async function safeName(slot, { logout, saved } = {}) {
         passwordSaved(result.body.data);
         form.setAttribute('role', 'status');
         form.textContent = named(say('{name} is safe now.'));
-        saved?.(result.body.data.user);
     };
 }

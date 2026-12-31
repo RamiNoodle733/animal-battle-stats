@@ -1435,96 +1435,23 @@ const installEvent = (page, outcome) => page.evaluate(answer => {
     return e.defaultPrevented;
 }, outcome);
 
-test('Android keeps an early install event until the daily score and asks only on a tap', ready, async () => {
-    // Six fights are answered already. A day with fewer animals sent in than a game needs offers nothing at all.
-    const page = await visit({ device: { userAgent: ANDROID }, script: keep({ picks: PICKS.slice(0, 6) }) + SILENT, route: guest });
-    await page.waitForSelector('[data-play]:not([disabled])');
-    const button = page.locator('[data-home-tap]');
-    assert.equal(await installEvent(page, 'accepted'), true);
-    assert.equal(await button.isVisible(), false);
-    await play(page);
-    await phase(page, 'pick');
-    assert.equal(await button.isVisible(), false);
-    await idle(page, 1);
-    await phase(page, 'over');
-    await page.clock.runFor(2500);
-    await button.waitFor();
-    assert.equal(await text(page, '[data-home-tap]'), 'Put it on my home screen');
-    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 1);
-    assert.equal(await page.evaluate(() => window.prompts), 0);
-    await button.tap();
-    await page.waitForSelector('[data-remind-on][role=status]:focus');
-    assert.equal(await text(page, '[data-remind-on]'), 'Look for Extreme Diff on your home screen.');
-    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
-    assert.equal(await page.evaluate(() => window.prompts), 1);
-    assert.deepEqual(page.broken, []);
-    await page.context().close();
-});
-
-test('a late Android offer fits at 320px in German and a refusal survives reload', ready, async () => {
-    const page = await visit({
-        device: { userAgent: ANDROID, viewport: { width: 320, height: 568 } },
-        link: '/extreme-diff?from=home&lang=de#keep', script: finishedWith() + NOTIFIES('granted'), route: guest
-    });
-    const bell = page.locator('[data-remind-tap]');
-    await bell.waitFor();
-    assert.equal(page.url(), site + '/extreme-diff?lang=de#keep');
-    await page.evaluate(() => document.fonts.ready.then(() => true));
-    const height = (await bell.boundingBox()).height;
-    const coins = await page.locator('.xd-pay').evaluate(node => node.getBoundingClientRect().top);
-    assert.equal(await installEvent(page, 'dismissed'), true);
-    const button = page.locator('[data-home-tap]');
-    await button.waitFor();
-    assert.equal(await text(page, '[data-home-tap]'), 'Zum Startbildschirm hinzufügen');
-    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 1);
-    const box = await button.boundingBox();
-    assert.equal(box.height, height);
-    assert.equal(await page.locator('.xd-pay').evaluate(node => node.getBoundingClientRect().top), coins);
-    assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= 320);
-    assert.ok(await button.evaluate(node => node.scrollWidth <= node.clientWidth && document.documentElement.scrollWidth <= innerWidth));
-    await button.evaluate(button => button.click());
-    await page.waitForFunction(() => document.querySelector('[data-remind-tap]:not([hidden])'));
-    await bell.waitFor();
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('abs:home'))), { no: 1 });
-    assert.equal(await page.evaluate(() => window.prompts), 1);
-    await page.reload();
-    await bell.waitFor();
-    await installEvent(page, 'accepted');
-    assert.equal(await button.isVisible(), false);
-    assert.equal(await bell.isVisible(), true);
-    assert.deepEqual(page.broken, []);
-    await page.context().close();
-});
-
-test('a failed prompt restores the calendar and only a fresh event can offer installation again', ready, async () => {
-    const page = await visit({ device: { userAgent: ANDROID }, script: finishedWith() + SILENT, route: guest });
-    const calendar = page.locator('[data-remind-calendar]');
-    await calendar.waitFor();
-    await installEvent(page, 'error');
-    const button = page.locator('[data-home-tap]');
-    await button.tap();
-    await calendar.waitFor();
-    assert.equal(await page.evaluate(() => localStorage.getItem('abs:home')), null);
-    assert.equal(await page.evaluate(() => window.prompts), 1);
-    assert.equal(await button.isVisible(), false);
-    await installEvent(page, 'accepted');
-    await button.waitFor();
-    assert.deepEqual(page.broken, []);
-    await page.context().close();
-});
-
-test('a desktop, iPhone, in-app view and standalone game never get the install button', ready, async () => {
-    const standalone = `const media = window.matchMedia.bind(window);
-        window.matchMedia = query => query === '(display-mode: standalone)' ? { matches: true } : media(query);`;
-    for (const [userAgent, setup, calendar] of [
-        ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131 Safari/537.36', '', true],
-        [IPHONE, '', true], [ANDROID + ' Instagram', '', false], [ANDROID, standalone, true]
-    ]) {
-        const page = await visit({ device: { userAgent }, script: finishedWith() + SILENT + setup, route: guest });
+test('the score keeps only a one-line countdown, even with an install event and notifications available', ready, async () => {
+    for (const [userAgent, lang, setup] of [[ANDROID, 'de', NOTIFIES('granted')], [IPHONE, 'fr', SILENT], [TIKTOK, 'en', SILENT]]) {
+        const page = await visit({ device: { userAgent, viewport: { width: 320, height: 568 } },
+            link: '/extreme-diff?from=home&lang=' + lang + '#keep', script: finishedWith() + setup, route: guest });
         await phase(page, 'over');
         await installEvent(page, 'accepted');
-        assert.equal(await page.locator('[data-home-tap]').isVisible(), false);
-        assert.equal(await page.locator('[data-remind-calendar]').isVisible(), calendar);
+        await page.clock.runFor(2500);
+        await page.locator('.xd-result [data-countdown]').waitFor();
+        assert.equal(page.url(), site + '/extreme-diff?lang=' + lang + '#keep');
+        assert.equal(await page.locator('[data-remind] .btn:visible, [data-remind-new]').count(), 0);
+        assert.equal(await page.evaluate(() => window.prompts), 0);
+        assert.ok(await page.locator('[data-countdown]').evaluate(node => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return range.getClientRects().length === 1 && node.parentElement.offsetHeight === node.offsetHeight &&
+                node.scrollWidth <= node.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1;
+        }));
         assert.deepEqual(page.broken, []);
         await page.context().close();
     }
@@ -1547,6 +1474,9 @@ test('the buttons under the score fit into their half of a tablet and a computer
     }
 });
 
+// Players still get the full reminder choices when they have no extra fights left.
+const atLimit = kept => finishedWith(kept) + `localStorage.setItem('abs-extreme-rounds', '{"starts":{"day":1,"starts":["extra-1-a"]}}');`;
+
 test('the reminder without notifications: a calendar file on an iPhone, Google’s link elsewhere, nothing inside TikTok', ready, async () => {
     for (const [phone, userAgent, language, href, label] of [
         ['iPhone', IPHONE, 'en', /^\/api\/extreme-diff\.ics\?at=\d{8}T\d\d[03]000&lang=en$/, 'Remind me every day'],
@@ -1554,21 +1484,17 @@ test('the reminder without notifications: a calendar file on an iPhone, Google�
         ['Android', ANDROID, 'en', /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&.*recur=RRULE%3AFREQ%3DDAILY/, 'Remind me every day'],
         ['TikTok', TIKTOK, 'en', null]
     ]) {
-        const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { userAgent }, script: finishedWith() + SILENT, route: async (tab) => { await guest(tab); await tab.route(/extreme-diff\.ics/, (route) => route.continue()); } });
+        const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { userAgent }, script: atLimit() + SILENT, route: async (tab) => { await guest(tab); await tab.route(/extreme-diff\.ics/, (route) => route.continue()); } });
         await phase(page, 'over');
         await page.clock.runFor(2500);
         const link = page.locator('[data-remind-calendar]');
         assert.equal(await link.isVisible(), Boolean(href), phone);
         assert.equal(await page.locator('[data-remind-tap]').isVisible(), false);
         if (href) {
-            assert.equal(await text(page, '[data-remind-calendar]'), label);
+            assert.equal(await text(page, '[data-remind-calendar]'), await page.locator('[data-wait]').count() ?
+                (language === 'de' ? 'Erinnere mich' : 'Remind me') : label);
             assert.match(await link.getAttribute('href'), href);
-            const [line, button] = [await page.locator('[data-countdown]').boundingBox(), await link.boundingBox()];
-            assert.ok(button.y >= line.y + line.height - 1 && button.y - line.y - line.height < 30, `${phone}: right under the time of the next fights`);
-        } else {
-            await page.waitForFunction(() => document.querySelector('[data-countdown]').offsetHeight > 0);
-            assert.ok(await page.locator('.xd-result > [data-remind]').evaluate(node =>
-                node.offsetHeight === node.querySelector('[data-countdown]').offsetHeight), 'no empty button space inside TikTok');
+            assert.ok(await link.evaluate(node => node.closest('[data-limit]') && node.getBoundingClientRect().height >= 40));
         }
         if (phone === 'iPhone') {
             const [file] = await Promise.all([page.waitForEvent('download'), link.evaluate(button => button.click())]);
@@ -1590,7 +1516,7 @@ test('the reminder is not offered to somebody who has it, and its link leaves no
         ['has it', { day: -6, used: true }, '/extreme-diff', false],
         ['comes from it', null, '/extreme-diff?from=calendar&lang=en', false]
     ]) {
-        const page = await visit({ link, script: finishedWith(kept) + SILENT, route: guest });
+        const page = await visit({ link, script: atLimit(kept) + SILENT, route: guest });
         await phase(page, 'over');
         await page.clock.runFor(2500);
         assert.equal(await page.locator('[data-remind-calendar]').isVisible(), shown, who);
@@ -1629,7 +1555,7 @@ const reminds = (posts, status = 200) => async (tab) => {
 
 test('at twelve only a calendar is offered', ready, async () => {
     const posts = [];
-    const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith() + NOTIFIES('granted'), route: reminds(posts) });
+    const page = await visit({ link: '/extreme-diff?lang=en', script: atLimit() + NOTIFIES('granted'), route: reminds(posts) });
     await phase(page, 'over');
     await page.clock.runFor(2500);
     await page.locator('[data-remind-tap]').tap();
@@ -1643,15 +1569,14 @@ test('at twelve only a calendar is offered', ready, async () => {
 
 test('the reminder as a notification: a question, a time, and off again', ready, async () => {
     const posts = [];
-    const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith() + NOTIFIES('granted'), route: reminds(posts) });
+    const page = await visit({ link: '/extreme-diff?lang=en', script: atLimit() + NOTIFIES('granted'), route: reminds(posts) });
     await phase(page, 'over');
     await page.clock.runFor(2500);
     const [tap, calendar] = ['tap', 'calendar'].map((name) => page.locator(`[data-remind-${name}]`));
     assert.equal(await tap.isVisible(), true);
     assert.equal(await calendar.isVisible(), false);
     assert.equal(await page.evaluate(() => window.asked.said), 0, 'nobody is asked before they tap');
-    const [line, button] = [await page.locator('[data-countdown]').boundingBox(), await tap.boundingBox()];
-    assert.ok(button.y >= line.y + line.height - 1 && button.y - line.y - line.height < 30, 'right under the time of the next fights');
+    assert.ok(await tap.evaluate(node => node.closest('[data-limit]') && node.getBoundingClientRect().height >= 40));
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/remind-button.png` });
     await tap.evaluate(button => button.click());
     await page.waitForFunction(() => document.querySelector('[data-visit] input')?.offsetWidth);
@@ -1659,7 +1584,7 @@ test('the reminder as a notification: a question, a time, and off again', ready,
     await page.fill('[data-visit] input', '13');
     await page.locator('[data-visit] button').evaluate(button => button.click());
     await page.waitForFunction(() => document.querySelector('[data-remind-on] button')?.offsetWidth);
-    assert.equal((await page.locator('[data-remind-on]').boundingBox()).height, button.height);
+    assert.ok(await page.locator('[data-remind-on] button').isVisible());
     assert.deepEqual(await page.evaluate(() => [window.asked.said, window.asked.key, window.asked.all, window.asked.file]), [1, [4, 1, 2], true, '/sw.js']);
     assert.equal(await page.locator('[data-visit]:visible').count(), 0);
     const { at, day, told } = await reminded(page);
@@ -1696,7 +1621,7 @@ test('the reminder after a no, a question nobody sees and a service that is down
         ['our service is down', NOTIFIES('granted'), 503, 'Put it in my calendar']
     ]) {
         const posts = [];
-        const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith() + script, route: reminds(posts, status) });
+        const page = await visit({ link: '/extreme-diff?lang=en', script: atLimit() + script, route: reminds(posts, status) });
         await phase(page, 'over');
         await page.clock.runFor(2500);
         await page.locator('[data-remind-tap]').tap();
@@ -1722,7 +1647,9 @@ test('the reminder goes on by itself: a new finished day is passed on once, and 
         await page.clock.runFor(2500);
         const on = there === 'true';
         if (count) await page.waitForFunction(() => JSON.parse(localStorage.getItem('abs:remind')).told === '1.1');
-        else await page.waitForSelector(on ? '[data-remind-on] button' : '[data-remind-tap]:not([hidden])');
+        else if (on) await page.waitForSelector('[data-remind-on] button');
+        else await page.waitForFunction(() => !JSON.parse(localStorage.getItem('abs:remind')).at);
+        assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
         assert.equal(posts.length, count, what);
         if (count) assert.deepEqual([posts[0].day, posts[0].streak], [1, 1]);
         assert.deepEqual(await reminded(page), on ? { at: '18:30', told: count ? '1.1' : told } : {}, what);

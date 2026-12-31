@@ -248,10 +248,12 @@ test('three losses with storage blocked, first extra and shared guest limit', as
     const signup = Promise.withResolvers();
     const state = await visit(t, { blocked: true, height: 667, signup: signup.promise });
     const { page, errors } = state;
+    assert.equal(await page.evaluate(() => window.counts.includes('ton_start')), false);
     let run = game.start(day);
     while (!run.over) {
         const slug = light.find(s => !game.blocked(run, s) && game.outcome(s, run.foe) === 'loss');
         await send(page, slug);
+        assert.equal(await page.evaluate(() => window.counts.filter(name => name === 'ton_start').length), 1);
         run = game.send(run, slug);
         if (!run.over) assert.match(await page.textContent('[data-verdict]'), /still standing/);
     }

@@ -203,44 +203,26 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
     });
 }
 
-for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder between the table and coins at ${width} x ${height}`, async t => {
+for (const [width, height] of [[320, 568], [390, 664]]) test(`daily countdown between the table and coins and reminder at the limit at ${width} x ${height}`, async t => {
     const world = { day, players: 10, finished: 11, top: [], mine: { place: 2, guest: true, score: game.score, below: 9 } };
     const { page, go, errors } = await visit(t, { width, height, world });
-    // Hold back the control until after the rest of the score has settled.
-    await page.addInitScript(width => {
-        if (width === 320) delete window.PushManager;
-        document.addEventListener('DOMContentLoaded', () => {
-            const style = document.createElement('style');
-            style.id = 'pending-reminder';
-            style.textContent = '.xd-result > [data-remind] > .btn { display: none !important }';
-            document.head.append(style);
-        });
-    }, width);
+    if (width === 320) await page.addInitScript(() => { delete window.PushManager; });
     await go();
     await page.locator(ready).waitFor();
     await page.locator('[data-place] a').waitFor();
     await page.locator('.xd-result > [data-remind] + [data-pay="guest"]').waitFor();
     const before = await geometry(page);
-    await page.locator('#pending-reminder').evaluate(style => style.remove());
-    const button = page.locator('.xd-result > [data-remind] > .btn:visible');
-    await button.waitFor();
-    assert.deepEqual(await geometry(page), before);
-    const box = await button.evaluate(node => {
-        const rect = node.getBoundingClientRect();
-        const line = node.parentElement.querySelector('[data-countdown]').getBoundingClientRect();
-        return { top: rect.top, bottom: rect.bottom, line: line.toJSON(), gold: node.classList.contains('btn-gold'),
-            fits: rect.left >= 0 && rect.right <= innerWidth && node.scrollWidth <= node.clientWidth && document.documentElement.scrollWidth <= innerWidth };
+    const countdown = page.locator('.xd-result > [data-remind] [data-countdown]');
+    await countdown.waitFor();
+    const line = await countdown.evaluate(node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return { ...node.getBoundingClientRect().toJSON(), lines: range.getClientRects().length };
     });
-    assert.ok(before.bottom <= box.line.top && box.line.height > 0 && box.line.bottom <= box.top && box.bottom <= before.pay);
-    assert.ok(box.bottom - box.top >= 48);
-    assert.ok(box.fits && !box.gold);
-    assert.equal(await page.evaluate(() => scrollY), 0);
-    if (width === 390) assert.ok(box.top < 780, `reminder starts at ${box.top}px`);
-    await button.evaluate(node => window.scrollBy(0, node.getBoundingClientRect().top - innerHeight + 16));
-    await page.waitForFunction(() => document.querySelector('[data-remind] .btn:not([hidden])').getBoundingClientRect().top < innerHeight);
+    assert.ok(before.bottom <= line.top && line.height > 0 && line.bottom <= before.pay);
+    assert.equal(line.lines, 1);
+    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
     assert.deepEqual(await page.evaluate(() => window.reminders), []);
-    await button.evaluate(node => node.scrollIntoView({ block: 'center' }));
-    await page.waitForFunction(() => window.reminders.includes('remind_seen'));
 
     // A change in another tab can bring up the limit and then release it without a reload.
     const refresh = used => page.evaluate(({ day, used }) => {
@@ -249,9 +231,9 @@ for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder bet
     }, { day, used });
     await refresh(true);
     await page.waitForFunction(() => document.querySelector('[data-limit]:not([hidden]) [data-remind] .btn:not([hidden])'));
-    await refresh(false);
-    await page.waitForFunction(() => document.querySelector('[data-limit]').hidden && document.querySelector('.xd-result > [data-remind] + .xd-pay'));
-    await button.waitFor();
+    const button = page.locator('[data-limit] [data-remind] .btn:visible');
+    await button.evaluate(node => node.scrollIntoView({ block: 'center' }));
+    await page.waitForFunction(() => window.reminders.includes('remind_seen'));
     assert.deepEqual(await page.evaluate(() => window.reminders), ['remind_seen']);
     if (width === 320) {
         await button.evaluate(button => {
@@ -261,6 +243,10 @@ for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder bet
         await page.waitForFunction(() => window.reminders.includes('remind_add'));
         assert.deepEqual(await page.evaluate(() => window.reminders), ['remind_seen', 'remind_tap', 'remind_add']);
     }
+    await refresh(false);
+    await countdown.waitFor();
+    await page.locator('[data-remind] .btn:visible').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
     assert.deepEqual(errors, []);
 });
 

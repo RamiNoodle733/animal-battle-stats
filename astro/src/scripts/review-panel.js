@@ -134,7 +134,10 @@ function display(body, row, reviewer, animals, sample = false) {
     if (sample) {
         measure('review_demo');
         body.querySelector('.rv-links').innerHTML = '<a href="/extreme-diff">Play Extreme Diff</a>';
-    } else measure('review_full');
+    } else {
+        try { measure('review_full'); } catch { /* The review is already on screen. */ }
+    }
+    return true;
 }
 
 export function openReview({ row, reviewer, animals, opener, verified = false, sample = false }) {
@@ -191,32 +194,51 @@ export function openReview({ row, reviewer, animals, opener, verified = false, s
         else body.querySelector('[data-free]').onclick = () => {
             if (signed) return check(true);
             if (guestKey() && guestKey() !== key) return gate(false, false);
-            keep(key);
-            measure('review_free');
-            display(body, row, reviewer, animals);
+            showFree(false);
         };
     }
-    async function check(claim = false) {
+    const open = () => panel.isConnected && panel.hasAttribute('open');
+    function showFree(signed) {
+        if (!display(body, row, reviewer, animals)) return;
+        // Give the full result a paint before committing. A closed or background dialog spends nothing.
+        requestAnimationFrame(() => requestAnimationFrame(async () => {
+            if (!open() || document.hidden || !body.getClientRects().length) return;
+            if (signed) {
+                const result = await authApi('extreme-review', { method: 'POST', body: { key } });
+                if (!result.ok && open()) {
+                    if (result.status === 409) return gate(false, true);
+                    return fail(result.status === 404);
+                }
+                if (!result.ok || !result.body?.claimed) return;
+            } else {
+                const used = guestKey();
+                if (used) return used === key ? undefined : gate(false, false);
+                keep(key);
+            }
+            try { measure('review_free'); } catch { /* The choice is already saved. */ }
+        }));
+    }
+    async function check(useFree = false) {
         waiting();
         try {
             const user = window.ABS_USER || await visitor;
-            if (!panel.isConnected) return;
+            if (!open()) return;
             if (window.ABS_UNSURE) return fail(false);
             if (!user) return guestKey() === key ? display(body, row, reviewer, animals) : gate(!guestKey(), false);
             if (pendingKeys().has(key)) await recordSaved();
-            if (!panel.isConnected) return;
-            const response = claim ? await authApi('extreme-review', { method: 'POST', body: { key } }) :
+            if (!open()) return;
+            const response = useFree ? await authApi('extreme-review', { method: 'POST', body: { key, check: row.p } }) :
                 await authApi('extreme-review&key=' + encodeURIComponent(key));
-            if (!panel.isConnected) return;
+            if (!open()) return;
+            if (useFree && response.ok && response.body?.ready === true) return showFree(true);
             const data = response.body?.data;
             if (!response.ok || !Array.isArray(data?.rows)) {
-                if (claim && [403, 409].includes(response.status)) return gate(false, true);
+                if (useFree && [403, 409].includes(response.status)) return gate(false, true);
                 return fail(response.status === 404 || pendingKeys().has(key));
             }
             const saved = data.rows.find(item => rowKey(item) === key);
             if (saved) {
                 if (JSON.stringify(saved.p) !== JSON.stringify(row.p)) return fail(false);
-                if (claim && data.access === 'free' && data.freeKey === key) measure('review_free');
                 return display(body, saved, reviewer, animals);
             }
             if (data.access !== 'free' || data.freeKey === key) return fail(true);

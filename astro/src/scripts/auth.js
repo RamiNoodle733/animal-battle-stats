@@ -116,6 +116,7 @@ async function signupChoices() {
     button.onclick = async () => {
         if (button.disabled) return;
         button.disabled = choice.disabled = true;
+        try { measure('signup_quick'); } catch { /* A blocked counter cannot stop signup. */ }
         await make();
         choice.disabled = button.disabled;
     };
@@ -126,9 +127,8 @@ async function signupChoices() {
 }
 
 // The server lists the sign-ins it offers and whether email goes out.
-const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })
-    .then((response) => (response.ok ? response.json() : null))
-    .then((body) => body?.data || null)
+const providers = authApi('providers')
+    .then(({ ok, body }) => ok && body?.data || null)
     .catch(() => null);
 const providerRow = root.querySelector('[data-providers-row]');
 const guest = new Promise((known) => { if (window.ABS_AUTH === 'guest') known(); else document.addEventListener('abs:guest', known, { once: true }); });

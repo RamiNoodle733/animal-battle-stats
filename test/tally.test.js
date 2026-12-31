@@ -403,6 +403,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
         });
         const taps = ['week_home_tap', 'week_home_tap', 'week_take', 'week_take', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
         taps.push('home_tap', 'home_tap', 'home_add', 'home_no', 'trial_tap', 'trial_tap');
+        taps.push('signup_quick', 'signup_quick', 'warmup_play', 'warmup_play');
         taps.push('remind_tap', 'remind_tap', 'table_take', 'table_take', 'xd_send', 'xd_send', 'xd_panic', 'xd_panic');
         const outcomes = ['on', 'no', 'add', 'off'];
         const events = outcomes.map(step => 'reminder_' + step);

@@ -41,7 +41,8 @@ export async function finish(anchor, answer, value, fresh = true) {
     if (!game) return;
     const user = window.ABS_USER || await visitor;
     const owner = user?.id;
-    if (['rare', 'mystery', 'beat', 'bracket'].includes(game)) afterRound(anchor.closest('[data-phase]')?.querySelector('[data-pay]'));
+    const hasPay = ['rare', 'mystery', 'beat', 'bracket'].includes(game);
+    if (hasPay) afterRound(anchor.closest('[data-phase]')?.querySelector('[data-pay]'));
     await prepareGames(loadAnimalIndex);
     const input = { d: dayNumber(Date.now()), ...answer };
     let v = value;
@@ -52,6 +53,14 @@ export async function finish(anchor, answer, value, fresh = true) {
             v = listResult(input, new Map(list.map(a => [a.s, { weight_kg: a.w }])));
         }
         if (!remember(input, v, owner)) return;
+        // Offer only a result that is already in the queue for the next sign-in.
+        const panel = slot.querySelector('[data-score-offer]');
+        if (panel && !user && !window.ABS_UNSURE) {
+            import('./score-offer.js').then(({ offer }) => {
+                if (active.get(anchor) === answer && !slot.hidden) offer(panel, game, input.d);
+            }).catch(() => { /* Replay and the saved result work offline. */ });
+        }
+        if (user?.vip && !hasPay) afterRound(anchor);
     }
     const lang = answer.tongue || tongue();
     let stats;

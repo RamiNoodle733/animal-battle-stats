@@ -100,6 +100,8 @@
   "Another name": "Anderer Name",
   "Free account, no password needed.": "Kostenloses Konto, kein Passwort nötig.",
   "This name only lives on this phone. Add a password and it’s safe.": "Dein Name ist nur auf diesem Handy gespeichert. Mit Passwort ist er sicher.",
+  "Your {plan} lives on this phone only. Choose a password and it's yours everywhere.": "Dein {plan} gilt nur auf diesem Handy. Wähle ein Passwort, dann kannst du es überall nutzen.",
+  "Your {plan} lives on this device only. Choose a password and it's yours everywhere.": "Dein {plan} gilt nur auf diesem Gerät. Wähle ein Passwort, dann kannst du es überall nutzen.",
   "This name only lives on this device. Add a password and it’s safe.": "Dein Name ist nur auf diesem Gerät gespeichert. Mit Passwort ist er sicher.",
   "This name only lives in this app. Add a password and it’s safe.": "Dein Name ist nur in dieser App gespeichert. Mit Passwort ist er sicher.",
   "At least 8 characters. Don’t reuse your Roblox password.": "Mindestens 8 Zeichen. Nimm nicht dein Roblox-Passwort.",

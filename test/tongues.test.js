@@ -237,16 +237,17 @@ test('a chat in its own language is understood, and small talk is no vote', buil
 
 test('every game offers a name and password, including all localized Rare Spawn editions', () => {
     const line = 'Just a name and a password';
-    for (const game of ['ExtremeDiff', 'AnimalBracket', 'BeatAnimals', 'KeepOffer', 'LionGame', 'MysteryFighter', 'RareSpawn']) {
+    for (const game of ['ExtremeDiff', 'AnimalBracket', 'BeatAnimals', 'KeepOffer', 'KeepScore', 'LionGame', 'MysteryFighter', 'RareSpawn']) {
         const source = read('astro', 'src', 'components', game + '.astro');
         assert.ok(source.includes(line) && source.includes('/signup?returnTo=') && source.includes('data-join-email'), game);
     }
     const extra = JSON.parse(read('data', 'rare', 'join.json'));
+    const passwords = JSON.parse(read('data', 'extra-password.json'));
     const needed = [...linesIn(read('astro', 'src', 'scripts', 'join-form.js')), ...linesIn(read('astro', 'src', 'scripts', 'safe-name.js')), 'Free', 'Taken', 'Couldn’t check that name.', 'An account with this username already exists', "That name isn't allowed here. Please choose another one."];
     for (const code of [...Object.keys(DAILY).filter((code) => code !== 'ja'), 'tr', 'nl', 'sv', 'id']) {
         const game = JSON.parse(read('data', 'rare', 'abroad', code, 'game.json'));
         assert.ok(game.lines[line] && game.lines[line] === (DAILY[code]?.lines[line] || JSON.parse(read('scripts', 'rare-abroad', 'said', 'extra.json'))[code][line]));
-        const words = DAILY[code] ? load('account')[code].lines : extra[code];
+        const words = DAILY[code] ? load('account')[code].lines : { ...extra[code], ...passwords[code] };
         for (const key of needed) assert.ok(words[key] && !/[—–]/.test(words[key]), code + ' ' + key);
     }
 });

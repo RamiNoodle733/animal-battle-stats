@@ -138,7 +138,7 @@ test('only me renews a signed session under 400 days for a current, eligible acc
     assert.ok(await user.comparePassword(password));
 });
 
-test('VIP checks the recipient before checkout or taking a place', async t => {
+test('VIP checkout, a gift, a parent link and a place work before and after adding a password', async t => {
     const user = { username, _id: 'one', quickAt: new Date() };
     t.mock.method(User, 'findOne', async () => user);
     t.mock.method(User, 'findById', async () => user);
@@ -150,11 +150,38 @@ test('VIP checks the recipient before checkout or taking a place', async t => {
         for (const query of [{ plan: 'month' }, { plan: 'month', name: username }, { parent: '1', name: username }, { take: '1' }]) {
             const res = response();
             await handleVip({ query, method: query.take ? 'POST' : 'GET' }, res, { id: query.name ? 'two' : 'one' }, {});
-            assert.equal(res.code, safe ? 200 : 409);
-            if (!safe) assert.equal(res.body.code, 'password_first');
+            assert.equal(res.code, 200);
         }
-        assert.equal(checkout.mock.callCount(), safe ? 2 : 0);
-        assert.equal(take.mock.callCount(), safe ? 1 : 0);
+        assert.equal(checkout.mock.callCount(), safe ? 4 : 2);
+        assert.equal(take.mock.callCount(), safe ? 2 : 1);
+    }
+});
+
+test('first guest scores in both unlimited games offer once per day across visits and never for accounts', () => {
+    const source = require('node:fs').readFileSync('astro/src/scripts/score-offer.js', 'utf8')
+        .replace(/^import .+$/gm, '').replace('export function', 'function');
+    const seen = [], store = new Map(), window = {};
+    const load = () => require('node:vm').runInNewContext(source + '\noffer', {
+        window, location: { pathname: '/wrong-size', search: '', hash: '' },
+        localStorage: { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) },
+        offerJoin: (panel, back) => { assert.ok(!panel.hidden); seen.push(back); }
+    });
+    for (const game of ['zoom', 'size']) {
+        const offer = load();
+        const before = seen.length;
+        offer({}, game, 4);
+        offer({}, game, 4);
+        load()({}, game, 4);
+        assert.equal(seen.length, before + 1);
+        window.ABS_USER = {};
+        offer({}, game, 5);
+        window.ABS_USER = null;
+        window.ABS_UNSURE = true;
+        offer({}, game, 5);
+        assert.equal(seen.length, before + 1);
+        window.ABS_UNSURE = false;
+        offer({}, game, 5);
+        assert.equal(seen.length, before + 2);
     }
 });
 

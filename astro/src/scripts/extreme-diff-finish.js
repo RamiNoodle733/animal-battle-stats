@@ -16,7 +16,7 @@ import { escapeHtml as esc } from './site.js';
 import { say, tongue, until } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 import { insideApp } from '../lib/in-app.mjs';
-import { makeReminder as makeBell } from './extreme-diff-remind.js';
+import { makeReminder as makeBell, SCORE_INVITES } from './extreme-diff-remind.js';
 
 // On a phone your seven fights follow the box with points and level, on wide screens they stand beside it.
 // They move in the page itself, so reading and tab order follow the eye.
@@ -33,7 +33,7 @@ export function arrangeScore($) {
 
 // The reminder moves to other screens. Only replace a visible invitation under the daily score.
 export function makeReminder({ home, ...options }) {
-    if (!home || insideApp(navigator.userAgent)) return makeBell(options);
+    if (!SCORE_INVITES || !home || insideApp(navigator.userAgent)) return makeBell(options);
     const { box, today } = options;
     const standalone = matchMedia('(display-mode: standalone)');
     if (standalone.matches) return makeBell(options);
@@ -142,6 +142,10 @@ export function drawCountdown(node, newDay, days, run, today) {
         return;
     }
     const soon = say('New fights in {time}', { time: until(Date.now()) }).replace(/\.$/, ''); // "0 Min." has one already
+    if (!SCORE_INVITES) {
+        node.textContent = soon;
+        return;
+    }
     if (node.parentElement.hasAttribute('data-remind-new')) {
         const line = node.parentElement.querySelector('[data-remind-streak]');
         // A qualifying finish can still be waiting for the account to catch up.

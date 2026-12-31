@@ -9,8 +9,12 @@ export { makeNext } from './next-opponent.js';
 export { drawThree } from './daily-three.js';
 export { roundEnd } from './load-effects.js';
 
-import { MAX_SCORE, NEVER_OURS, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
-import { keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
+import { MAX_SCORE, NEVER_OURS, LABELS, answers, deal, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
+import { collecting } from '../lib/kept-fights.mjs';
+import { SETS, complete, rimOf } from '../lib/win-keep.mjs';
+import { roundKeeps } from '../lib/kept-score.mjs';
+export { firstGoal } from '../lib/kept-score.mjs';
+import { keptRounds, onThisDevice, savedGame } from '../lib/extreme-diff-day.mjs';
 import { EXTRA } from '../../../lib/extreme-pay.mjs';
 import { escapeHtml as esc } from './site.js';
 import { say, tongue, until } from '../lib/tongue.mjs';
@@ -111,6 +115,21 @@ export function credit(label, { name, picked }) {
     label.append(line);
 }
 
+// Yesterday's seven, with the animal that came closest in each. Today's are never shown.
+export function yesterday({ $, today, engine, models, animals, pools, thumb, resultFor, labelOf }) {
+    const was = ({ end, hp, grade }, animal) => (end === 'win' ? say('You: {animal}, {n} HP', { animal, n: hp }) : say('You: {animal}, {label}', { animal, label: tongue() === 'en' ? LABELS[grade].toLowerCase() : labelOf(grade) }));
+    const day = today - 1;
+    const rounds = deal(day, pools);
+    const picks = savedGame(day)?.picks || [];
+    $('[data-answers]').innerHTML = answers(engine, models, rounds).map(({ opponent, arena, slug, hp }, index) => {
+        const [them, best, mine] = [animals.get(opponent), animals.get(slug), animals.get(picks[index])];
+        const yours = mine && models[arena].has(mine.s) ? resultFor(mine.s, rounds[index]) : null;
+        return `<li>${thumb(best, 46, 38, 'you')}<span>${say('{animal} beats {them}', { animal: esc(best.n), them: esc(them.n) })}<small>${say('{n} HP left', { n: hp })}${yours ? `<i class="g-${yours.grade}">${was(yours, esc(mine.n))}</i>` : ''}</small></span>${thumb(them, 46, 38, 'them')}</li>`;
+    }).join('');
+    $('[data-answers-title]').textContent = say('Day {n} answers', { n: day + 1 });
+    $('[data-sheet]').showModal();
+}
+
 export function showRank($, results) {
     const rank = rankFor(results);
     $('[data-title]').textContent = say(rank.title);
@@ -130,6 +149,54 @@ export function showRecap($, game, score, animals, thumb, labelOf) {
         const how = result.end === 'win' ? say('{label}, {n} HP left', { label: labelOf(result.grade), n: result.hp }) : labelOf(result.grade);
         return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span><div class="xd-pair">${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></div></a></li>`;
     }).join('');
+}
+
+function medal(rim) {
+    const label = say(rim === 'gold' ? 'Gold' : rim === 'silver' ? 'Silver' : 'Bronze');
+    return tongue() === 'de' ? label : label.toLowerCase();
+}
+export function showKeeps($, game, animals, keeps, today) {
+    const eligible = collecting(game);
+    const tiles = $('[data-kept]');
+    const line = $('[data-kept-line]');
+    $('[data-strip]').hidden = $('[data-sum]').hidden = eligible;
+    tiles.hidden = !eligible;
+    line.hidden = $('[data-gold]').hidden = true;
+    if (!eligible) return;
+    const before = keeps.before(game);
+    const result = roundKeeps(game, before, today);
+    const { rims, gold, after, miss, fresh, better } = result;
+    tiles.innerHTML = game.results.map(({ grade, points }, i) => {
+        const slug = game.picks[i];
+        const animal = !NEVER_OURS.includes(slug) && animals.get(slug);
+        const name = animal ? animal.n : say('Nobody');
+        const label = say(rims[i] ? '{animal}, {n} points, yours' : '{animal}, {n} points', { animal: name, n: points });
+        const body = animal ? `<a href="/stats/${slug}" aria-label="${esc(label)}"><span><img src="${animal.i}" alt=""></span>${points}</a>`
+            : `<div role="img" aria-label="${esc(label)}"><span></span>${points}</div>`;
+        return `<li class="g-${grade} ${rims[i] || 'gray'}">${body}</li>`;
+    }).join('');
+    const name = slug => esc(animals.get(slug).n);
+    let message = '';
+    if (gold) message = say('<b>All five bears are yours.</b> Your arena is gold now.');
+    else if (fresh.length > 1) {
+        message = '<b>' + say('{n} new animals are yours.', { n: fresh.length }) + '</b>';
+        if (!complete(SETS[0], after)) message += ' ' + say('A bear is still missing.');
+    } else if (fresh.length) {
+        const [slug] = fresh;
+        message = say('New: {animal}, {rim}', { animal: name(slug), rim: medal(rimOf(after[slug][0])) });
+    } else if (better) {
+        const { slug, hp } = better;
+        message = say(rimOf(before[slug][0]) === rimOf(hp) ? '{animal}, {rim} with {n} HP.' : '{animal} is {rim} now.',
+            { animal: name(slug), rim: medal(rimOf(hp)), n: hp });
+    } else if (miss) {
+        message = say(`{animal}, {hp} HP left. {n} less and it's yours.`, { animal: name(miss.slug), hp: miss.hp, n: miss.hp - 15 });
+        measure('near_miss_seen');
+    }
+    line.innerHTML = message;
+    line.hidden = !message;
+    game.gold = gold;
+    // Keep this visit current even when private browsing prevents a write.
+    keeps.include(after);
 }
 
 export function showCrowd($, game, animals, { rare, same }) {
@@ -195,7 +262,11 @@ export function drawAgain($, game, todays, extras, back, pay) {
     $('[data-share]').hidden = (game.themed || game.past) && !extras.blocked();
     $('.xd-result').classList.toggle('today-open', Boolean(todays));
     const reward = !todays && extras.position() < EXTRA.most && pay.more() > 0 ? '+' + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP' : '';
-    const detail = [reward, label].filter(Boolean).join(' · ');
+    const goal = game.nextGoal;
+    const clue = goal && say(goal.set.id === 'bears' ? 'A bear can win the first one' : 'A big cat can win the first one');
+    const detail = [clue || reward, goal && extras.unlimited() ? '' : label].filter(Boolean).join(' · ');
+    $('[data-again]').classList.toggle('goal', Boolean(goal));
+    if (goal) measure('chase_seen');
     $('[data-again]').innerHTML = '<span>' + say(todays ? 'Play today’s 7' : 'Play 7 more fights') + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>';
 }
 

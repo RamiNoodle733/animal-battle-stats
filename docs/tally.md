@@ -20,6 +20,12 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     puzzle_start 23, puzzle_finish 19        Extreme Diff, today's seven fights
     xd_send                                  Each tap on Send for a highlighted animal in Extreme Diff
     xd_panic                                 Each tap on Panic! with no animal typed; a random one goes in
+    bears_seen                               First view of the five bears above Play
+    animal_kept                              First new animal won by hand
+    bear_first, bear_second, bear_all         First, second and fifth bear won
+    near_miss_seen                           Score showed a win with 16 to 25 HP left
+    chase_seen, chase_start, chase_won        Saw the first-fight clue, started it, won the missing animal
+                                               (each of these nine steps counts once per visit)
     friend_open, friend_finish               a friend’s score link opened and today’s seven fights finished there, once each per page view
     ton_start, ton_finish, ton_more          One Ton daily runs and taps on One more run
     ton_extra_start, ton_extra_finish        One Ton extra runs, including shared practice runs

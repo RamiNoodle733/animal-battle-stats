@@ -21,6 +21,31 @@ const p = ['lion', 'tiger', 'orca', 'cheetah', 'leopard', 'blue-whale', 'elk'];
 const row = { d: 5, r: null, p, o: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], g: 'ehmlndx', h: [2, 25, 50, 80, 95, 0, 3], s: 248 };
 const extra = { ...row, r: 48211, g: 'xxexxxa', p: [...p.slice(0, 6), null], h: [1, 1, 2, 5, 4, 3, 100], s: 98 };
 
+test('a second device can recover the owner’s PANIC! turns, a visitor never can, even after midnight', async t => {
+    const { dayStart } = require('../astro/src/lib/extreme-diff.mjs');
+    const user = { _id: 'player' };
+    const daily = { ...row, z: 1 };
+    t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: async () => [daily] }) }));
+    t.mock.method(RewardClaim, 'find', () => ({ lean: async () => [] }));
+    const own = await readRecord(user, true, dayStart(5));
+    assert.deepEqual(own.today, { d: 5, z: 1 });
+    assert.deepEqual(own.kept, {});
+    const visitor = await readRecord(user, false, dayStart(5));
+    assert.equal(visitor.today, undefined);
+    assert.deepEqual(visitor.opponents, []);
+    assert.deepEqual(visitor.animals, []);
+    for (const own of [true, false]) {
+        const after = await readRecord(user, own, dayStart(6));
+        assert.equal(after.today, undefined);
+        assert.ok(after.opponents.length);
+        assert.deepEqual(after.kept, {});
+    }
+    daily.z = '1';
+    const invalid = await readRecord(user, true, dayStart(5));
+    assert.equal(invalid.today, undefined);
+    assert.deepEqual(invalid.kept, { lion: [2, 5] });
+});
+
 test('all eight grades, losses and skips, closest tie in input order and legacy overlap', () => {
     assert.equal(rowKey(row), 'D5');
     assert.equal(rowKey(extra), 'E5-48211');
@@ -54,6 +79,63 @@ test('all eight grades, losses and skips, closest tie in input order and legacy 
 const picks = ['african-lion', 'bengal-tiger', ...p.slice(2)];
 const daily = { d: 5, r: null, p: picks };
 const more = { d: 5, r: 48211, p: picks };
+test('a daily and extra carry PANIC! through pay, retry and replay, without changing a grade or score', async t => {
+    const { checkGames, checkRounds } = require('../lib/extreme');
+    const { dayStart, deal, dealExtra, answers } = require('../astro/src/lib/extreme-diff.mjs');
+    const { DAILY } = require('../lib/daily-run.mjs');
+    const { keepRound, roundsFor, savedGame, unsaved } = require('../astro/src/lib/extreme-diff-day.mjs');
+    const engine = require('../js/battle-engine.js');
+    const pools = require('../data/extreme-diff-fighters.json');
+    const choose = fights => answers(engine, fighters, fights).map(one => one.slug);
+    const p = choose(deal(5, pools)), other = choose(dealExtra(48211, pools));
+    const map = new Map([['abs-extreme-diff-5', JSON.stringify({ picks: p, z: 65 })]]);
+    storage(t, map);
+    t.mock.method(require('node:fs/promises'), 'readFile', async () => JSON.stringify(animals));
+    const here = savedGame(5);
+    const games = unsaved(null, 5);
+    assert.deepEqual(games, [{ day: 5, picks: p, z: 65 }]);
+    assert.deepEqual(DAILY.extreme.send({ ...here, day: 5 }), games[0]);
+    keepRound({ round: 48211, picks: other, z: 2, score: 1 });
+    const waiting = roundsFor({ extra: { left: 1 } });
+    assert.deepEqual(waiting, [{ round: 48211, picks: other, z: 2 }]);
+    const [game] = await checkGames(games, dayStart(5));
+    const [extra] = await checkRounds(waiting);
+    assert.equal(game.z, 65);
+    assert.equal(extra.z, 2);
+    const rows = [{ ...daily, p, z: 65 }, { ...more, p: other, z: 2 }];
+    const accepted = verify(rows, [[5, game.score]], fighters, 5).rows;
+    for (const sent of rows) {
+        const actual = accepted.get(rowKey(sent));
+        const original = replayRow({ ...sent, z: 0 }, fighters);
+        assert.deepEqual(actual, { ...original, z: sent.z });
+        assert.equal(new Round(actual).toObject().z, sent.z);
+        assert.equal(addUp([actual]).grades.extreme, 7);
+        assert.deepEqual(Object.keys(addUp([actual]).kept), sent.p.filter((_, i) => !(sent.z & 1 << i)));
+    }
+    for (const bad of [-1, 1.5, '65', 128, false, 0, null]) {
+        assert.equal((await checkGames([{ ...games[0], z: bad }], dayStart(5)))[0].z, undefined);
+        assert.equal((await checkRounds([{ ...waiting[0], z: bad }]))[0].z, undefined);
+        assert.equal(new Round({ z: bad }).toObject().z, undefined);
+        assert.ok(!Object.hasOwn(replayRow({ ...rows[0], z: bad }, fighters), 'z'));
+    }
+    await device.importOnce(() => animals, 5);
+    const guest = device.deviceRecord();
+    assert.deepEqual(guest.kept, addUp([...accepted.values()]).kept);
+    let remote;
+    await device.syncRecord(async (action, { body }) => {
+        assert.equal(action, 'record');
+        assert.deepEqual(body.rounds, rows);
+        const { rows: verified } = verify(body.rounds, [[5, game.score]], fighters, 5);
+        remote = [...verified.values()];
+        return { ok: true, body: { data: { kept: [...verified.keys()], refused: [] } } };
+    });
+    assert.deepEqual(device.deviceRecord().kept, {});
+    assert.deepEqual(summarize(remote, {}, true, 5).kept, guest.kept);
+    assert.deepEqual(summarize([remote[0]], {}, false, 5).kept, {});
+    assert.deepEqual(summarize([remote[0]], {}, false, 5).opponents, []);
+    assert.deepEqual(summarize(remote, {}, false, 6).kept, guest.kept);
+});
+
 test('server fights picks again, checks the saved day and the 60-day window', () => {
     const actual = replayRow(daily, fighters);
     assert.ok(actual);

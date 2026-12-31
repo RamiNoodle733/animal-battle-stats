@@ -11,6 +11,8 @@ const { test, before, after } = require('node:test');
 const { chromium, webkit } = require('playwright');
 const engine = require('../js/battle-engine.js');
 const pools = require('../data/extreme-diff-fighters.json');
+const { WIN_KEEP, SETS, rimOf } = require('../astro/src/lib/win-keep.mjs');
+const { firstGoal } = require('../astro/src/lib/kept-score.mjs');
 
 const dist = path.join(__dirname, '..', 'dist');
 const ready = { timeout: 120000 };
@@ -136,7 +138,10 @@ test('a whole game scores what the battle engine says, on screen, in the save an
     await page.clock.runFor(1500);
     assert.equal(await text(page, '[data-total]'), String(total));
     const scores = await page.locator('[data-rows] strong').allTextContents();
-    assert.equal(await text(page, '[data-sum]'), scores.join(' + ') + ' = ' + total);
+    if (WIN_KEEP) {
+        assert.deepEqual(await page.locator('[data-kept] li').allTextContents(), scores);
+        assert.equal(await page.locator('[data-strip]:visible,[data-sum]:visible').count(), 0);
+    } else assert.equal(await text(page, '[data-sum]'), scores.join(' + ') + ' = ' + total);
     assert.deepEqual(await save(page, 1), { picks: used, startedAt: null, score: total });
     const [row] = await page.locator('[data-rows] a').all();
     await page.goto(site + await row.getAttribute('href'));
@@ -158,7 +163,10 @@ test('the same seven fights in every time zone, with or without storage', ready,
             await idle(page, 1);
         }
         assert.equal(await text(page, '[data-total]'), '0');
-        assert.equal(await text(page, '[data-sum]'), '0 + 0 + 0 + 0 + 0 + 0 + 0 = 0');
+        if (WIN_KEEP) {
+            assert.deepEqual(await page.locator('[data-kept] li').allTextContents(), Array(7).fill('0'));
+            assert.equal(await page.locator('[data-kept] a').count(), 0);
+        } else assert.equal(await text(page, '[data-sum]'), '0 + 0 + 0 + 0 + 0 + 0 + 0 = 0');
         assert.deepEqual(page.broken, []);
         await page.context().close();
     }
@@ -557,6 +565,184 @@ const api = (answers) => async (page) => {
 };
 const keep = (game) => `if (!sessionStorage.getItem('kept')) { sessionStorage.setItem('kept', 1); localStorage.setItem('abs-extreme-diff-1', ${JSON.stringify(JSON.stringify(game))}); }`;
 
+const collecting = { ...ready, skip: !WIN_KEEP };
+const quietGuest = () => api({ 'GET me': () => [200, { user: null }] });
+const answersToday = () => game.answers(engine, game.models, game.deal(1, pools));
+const priorBears = count => Object.fromEntries(SETS[0].animals.slice(0, count).map((slug, i) => [slug, [1 + i * 3, 0]]));
+
+test('the opening HTML reserves the five slots and the finish fits above the fold on small phones', collecting, async () => {
+    const html = fs.readFileSync(path.join(dist, 'extreme-diff.html'), 'utf8');
+    const row = html.match(/<a[^>]+data-goal[^>]*>(.*?)<\/a>/s)?.[1];
+    assert.equal(row?.match(/<img /g)?.length, 5);
+    for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
+        const page = await visit({ device: { viewport: { width, height }, reducedMotion: 'reduce' }, route: quietGuest() });
+        await page.waitForSelector('[data-play]:enabled');
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(await page.locator('[data-goal]').getAttribute('href'), '/collection#bears');
+        assert.equal(await text(page, '[data-goal]'), "Win with 15 HP or less and it's yours.");
+        assert.equal(await page.locator('[data-goal] li:not([class])').count(), 5);
+        if (width === 390) assert.ok(await page.locator('.xd-foe').isVisible());
+        const play = await page.locator('[data-play]').boundingBox();
+        assert.ok(play.y + play.height <= (width === 320 ? 500 : height - 60), JSON.stringify(play));
+        const winners = answersToday();
+        await page.evaluate(picks => localStorage.setItem('abs-extreme-diff-1', JSON.stringify({ picks })), winners.map(w => w.slug));
+        await page.reload();
+        await landed(page);
+        if (await page.locator('[data-round-review]').count()) await page.waitForSelector('.xd-open-review');
+        const sizes = await page.evaluate(async () => {
+            await document.fonts.ready;
+            const rects = query => [...document.querySelectorAll(query)].map(el => el.getBoundingClientRect().toJSON());
+            const line = document.querySelector('[data-kept-line]');
+            return {
+                buttons: rects('.xd-open-review,[data-again],[data-share]'), tiles: rects('[data-kept] a'),
+                lines: Math.round(line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).lineHeight)),
+                width: document.documentElement.scrollWidth
+            };
+        });
+        assert.equal(sizes.tiles.length, 7);
+        assert.equal(new Set(sizes.tiles.map(tile => tile.y)).size, 1);
+        assert.ok(sizes.tiles.every(tile => tile.width >= 44 && tile.height >= 44), JSON.stringify(sizes.tiles));
+        assert.ok(sizes.lines <= 2 && sizes.width <= width);
+        sizes.buttons.forEach((button, i) => {
+            assert.ok(button.height >= 44 && button.bottom <= height && (!i || button.top >= sizes.buttons[i - 1].bottom - 1), JSON.stringify(sizes.buttons));
+        });
+        for (const [i, answer] of winners.entries()) {
+            const tile = page.locator('[data-kept] li').nth(i);
+            assert.ok(await tile.evaluate((el, rim) => el.classList.contains(rim), rimOf(answer.hp)));
+            assert.equal(await tile.locator('a').getAttribute('href'), '/stats/' + answer.slug);
+            assert.equal(await tile.locator('a').getAttribute('aria-label'), game.bySlug.get(answer.slug).n + ', ' + answer.points + ' points, yours');
+        }
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('the account sees its own cached bears, then the server and pending device wins together', collecting, async () => {
+    const page = await visit({ device: { viewport: { width: 320, height: 568 } },
+        script: () => {
+            localStorage.setItem('abs:xd-kept', JSON.stringify({ id: 'p1', kept: { 'black-bear': [1, 0] } }));
+            localStorage.setItem('abs-rounds', JSON.stringify([{ d: 0, r: 1, p: ['sun-bear'], h: [11], g: 'exxxxxx', s: 89, o: [] }]));
+        },
+        route: async page => {
+            await api({ 'GET me': () => [200, { user: player() }] })(page);
+            await page.route('**/api/auth?action=record', async route => {
+                if (route.request().method() !== 'GET') return route.fulfill({ status: 503 });
+                await page.waitForFunction(() => document.querySelector('[data-goal]')?.textContent.includes('Bears 2 of 5'));
+                await route.fulfill({ json: { success: true, data: { kept: { ...priorBears(4), leopard: [6, 0] } } } });
+            });
+        }
+    });
+    await page.waitForSelector('[data-goal][href="/collection#big-cats"]');
+    assert.equal(await text(page, '[data-goal]'), 'Big cats 1 of 8 · all eight put a tiger at your name');
+    assert.equal(await page.locator('[data-goal] .silver').count(), 1);
+    const tops = await page.locator('[data-goal] li').evaluateAll(slots => slots.map(slot => slot.getBoundingClientRect().top));
+    assert.equal(tops.length, 8);
+    assert.equal(new Set(tops).size, 1);
+    assert.ok(await page.locator('[data-play]').evaluate(b => b.getBoundingClientRect().bottom <= 500));
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a hand-picked win lands in the stamp once, and the existing math and Next fight stay in place', collecting, async () => {
+    const [best] = answersToday();
+    for (const owned of [false, true]) {
+        const script = owned ? `localStorage.setItem('abs-rounds',JSON.stringify([{d:0,r:1,p:['${best.slug}'],h:[15],g:'exxxxxx',s:85,o:[]}]));` : null;
+        const page = await visit({ device: { reducedMotion: 'reduce' }, route: quietGuest(), script });
+        await play(page);
+        await pick(page, game.bySlug.get(best.slug).n);
+        await phase(page, 'verdict');
+        assert.deepEqual(await page.locator('[data-stamp] small').allTextContents(), owned ? [] : ["IT'S YOURS"]);
+        assert.equal(await text(page, '[data-fight-math]'), oldMath(best.hp));
+        assert.equal(await page.locator('[data-side="you"] [data-art]').evaluate(img => img.getAnimations().length), 0);
+        await page.setViewportSize({ width: 667, height: 375 });
+        await page.clock.runFor(400);
+        assert.ok(await page.locator('[data-next]').evaluate(b => b.getBoundingClientRect().bottom <= innerHeight));
+        await page.context().close();
+    }
+});
+
+test('PANIC! survives a reload, reaches both account requests and scores without winning the animal', collecting, async () => {
+    const sent = {};
+    const page = await visit({ device: { reducedMotion: 'reduce' }, route: async page => {
+        await api({ 'GET me': () => [200, { user: player() }], 'GET record': () => [200, { kept: {} }],
+            'POST extreme': () => [400, null], 'POST record': () => [200, { kept: ['D1'], refused: [] }] })(page);
+        page.on('request', request => {
+            const action = new URL(request.url()).searchParams.get('action');
+            if (request.method() === 'POST' && ['extreme', 'record'].includes(action)) sent[action] = request.postDataJSON();
+        });
+    } });
+    await play(page);
+    const winners = answersToday();
+    const open = [...game.models.land.keys()].filter(slug => slug !== game.deal(1, pools)[0].slug && !game.NEVER_OURS.includes(slug));
+    await page.evaluate(value => { Math.random = () => value; }, (open.indexOf(winners[0].slug) + .5) / open.length);
+    await page.locator('[data-panic]').tap();
+    await phase(page, 'verdict');
+    assert.match(await text(page, '[data-fight-math]'), /PANIC! picked it, so it isn't yours yet$/);
+    assert.equal(await page.locator('[data-stamp] small').count(), 0);
+    assert.equal((await save(page, 1)).z, 1);
+    await page.reload();
+    await play(page);
+    for (const answer of winners.slice(1)) {
+        await phase(page, 'pick');
+        await pick(page, game.bySlug.get(answer.slug).n);
+        await phase(page, 'verdict');
+        await page.locator('[data-next]').tap();
+    }
+    await landed(page);
+    assert.equal(sent.extreme.games[0].z, 1);
+    assert.equal(sent.record.rounds[0].z, 1);
+    assert.equal(await text(page, '[data-total]'), String(game.totalOf(winners)));
+    assert.equal(await page.locator('[data-kept] li.gray').count(), 1);
+    assert.doesNotMatch(await page.locator('[data-kept] a').first().getAttribute('aria-label'), /yours/);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a clue opens the exact promised fight and the fifth bear unlocks the next arena', collecting, async () => {
+    const page = await visit({ device: { reducedMotion: 'reduce' }, script: withExtra({ picks: PICKS, score: 348 }) +
+        `localStorage.setItem('abs-rounds',JSON.stringify([{d:0,r:1,p:${JSON.stringify(SETS[0].animals.slice(0, 4))},h:[2,3,4,5],g:'eeeexxx',o:[],s:386}]));`,
+        route: api({ 'GET me': () => [200, { user: { ...player({ last: 1, game: { ...paidGame, picks: PICKS } }), allowance: { left: null } } }],
+            'GET record': () => [200, { kept: priorBears(4) }], 'POST allowance': () => [200, { accepted: true, position: 1, left: null }] })
+    });
+    await landed(page);
+    const goal = firstGoal(engine, game.models.land, 1, pools, priorBears(4), require('../data/first-fights.json'));
+    assert.equal(await text(page, '[data-again] small'), 'A bear can win the first one');
+    await page.locator('[data-again]').tap();
+    await phase(page, 'pick');
+    assert.equal(await page.getAttribute('[data-side="them"] [data-art]', 'data-slug'), goal.animal);
+    const played = ['sun-bear'];
+    for (const [i, foe] of game.dealExtra(4711, pools, goal.animal).entries()) {
+        await phase(page, 'pick');
+        if (i) played.push(game.closest(engine, game.models[foe.arena], foe.slug, foe.arena, played, 1)[0].slug);
+        await pick(page, game.bySlug.get(played[i]).n);
+        await phase(page, 'verdict');
+        if (!i) assert.equal(await text(page, '[data-stamp] small'), "IT'S YOURS");
+        await page.locator('[data-next]').tap();
+    }
+    await landed(page);
+    assert.equal(await text(page, '[data-kept-line]'), 'All five bears are yours. Your arena is gold now.');
+    await page.locator('[data-gold]').tap();
+    await phase(page, 'pick');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('with the collection off, a new PANIC! leaves the original save and finish untouched', { ...ready, skip: WIN_KEEP }, async () => {
+    const page = await visit({ device: { reducedMotion: 'reduce' }, route: quietGuest() });
+    assert.equal(await page.locator('[data-goal],[data-kept],[data-gold]').count(), 0);
+    await play(page);
+    await page.locator('[data-panic]').tap();
+    await phase(page, 'verdict');
+    assert.equal(Object.hasOwn(await save(page, 1), 'z'), false);
+    await page.locator('[data-next]').tap();
+    await idle(page, 6);
+    await phase(page, 'over');
+    assert.equal(await page.locator('[data-strip] li').count(), 7);
+    assert.ok(await page.locator('[data-sum]').isVisible());
+    assert.doesNotMatch(await text(page, '[data-again]'), /can win/);
+    await page.context().close();
+});
+
 test('a server that stumbles does not log a player out on screen', ready, async () => {
     for (const [answer, signedIn] of [[(n) => (n < 3 ? [502, null] : [200, { user: player() }]), true], [() => [200, { user: null }], false]]) {
         const page = await visit({ link: '/rewards', route: api({ 'GET me': answer }) });
@@ -787,7 +973,8 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     const waits = async () => Promise.all(['coins', 'xp'].map(async (what) => Number((await text(page, `[data-pay-${what}]`)).replace(/\D/g, ''))));
     const [coins, xp] = await waits();
     assert.ok(await page.locator('[data-week-place]').isHidden(), 'no table before the first week');
-    assert.equal(await text(page, '[data-again]'), `Play 7 more fights+${EXTRA.coins} BP +${EXTRA.xp} XP · 1 left today`);
+    assert.equal(await text(page, '[data-again]'), WIN_KEEP ? 'Play 7 more fightsA bear can win the first one · 1 left today'
+        : `Play 7 more fights+${EXTRA.coins} BP +${EXTRA.xp} XP · 1 left today`);
     const { picks, animal } = await another(page, 4);
     assert.deepEqual(await waits(), [coins + EXTRA.coins, xp + EXTRA.xp]);
     assert.match(await text(page, '[data-pay-lines]'), new RegExp(`^200All 7 fights\\d+Your score${EXTRA.coins}Extra round$`));
@@ -1071,7 +1258,7 @@ test('signed in, an extra round goes to the account by its number, and the sixth
     };
     const page = await visit({ script: withExtra({ picks: paidGame.picks, startedAt: null, score: 348, saved: true }), route });
     await landed(page);
-    assert.equal(await text(page, '[data-again]'), 'Play 7 more fights+50 BP +40 XP');
+    assert.equal(await text(page, '[data-again]'), WIN_KEEP ? 'Play 7 more fightsA bear can win the first one' : 'Play 7 more fights+50 BP +40 XP');
     const { picks, animal } = await another(page, 7);
     const results = game.answers(engine, game.models, game.dealExtra(4711, pools, animal));
     const score = game.totalOf(results);
@@ -1140,7 +1327,8 @@ test('a browser that keeps nothing is told so, not that the day needs more anima
     }
     await page.clock.runFor(1500);
     assert.match(await text(page, '[data-pay-part="say"]'), /can’t be kept/);
-    assert.equal(await text(page, '[data-again]'), 'Play 7 more fights1 left today', 'the device allowance is shown without a reward promise');
+    assert.equal(await text(page, '[data-again]'), WIN_KEEP ? 'Play 7 more fightsA bear can win the first one · 1 left today'
+        : 'Play 7 more fights1 left today', 'the device allowance is shown without a reward promise');
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });
@@ -1332,6 +1520,15 @@ test('the daily percentage stays out of extra rounds and the calendar', ready, a
         const arena = await page.locator('[data-extreme]').getAttribute('data-arena');
         const hp = await closeWin(page, { slug, arena });
         assert.equal(await text(page, '[data-fight-math]'), oldMath(hp));
+        if (past) {
+            assert.equal(await page.locator('[data-stamp] small').count(), 0);
+            await page.locator('[data-next]').tap();
+            await idle(page, 6);
+            await phase(page, 'over');
+            assert.ok(await page.locator('[data-strip]').isVisible());
+            assert.ok(await page.locator('[data-sum]').isVisible());
+            assert.equal(await page.locator('[data-kept]:visible,[data-kept-line]:visible,[data-gold]:visible').count(), 0);
+        }
         assert.deepEqual(page.broken, []);
         await page.context().close();
     }

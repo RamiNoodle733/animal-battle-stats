@@ -73,23 +73,24 @@ export function medalEffects() {
 
 function reveal(root, score) {
     const $ = selector => root.querySelector(selector);
-    const squares = [...$('[data-strip]').children];
+    const tiles = $('[data-kept]:not([hidden])');
+    const squares = [...(tiles || $('[data-strip]')).children];
     const total = $('[data-total]');
     const { animate, pop, shake, drop, impact, cancel } = medalEffects();
     function begin() {
         root.dataset.prize = 'square';
         total.textContent = '0';
-        for (const square of squares) square.style.background = '#2a2c32';
+        for (const square of squares) square.style[tiles ? 'opacity' : 'background'] = tiles ? '.25' : '#2a2c32';
     }
     function squareAt(index) {
         const square = squares[index];
-        square.style.removeProperty('background');
-        pop(square, 1.5, 180);
+        square.style.removeProperty(tiles ? 'opacity' : 'background');
+        pop(square, tiles ? 1.15 : 1.5, 180);
         total.textContent = Math.round(score * (index + 1) / squares.length);
         if (square.classList.contains('g-extreme')) {
             sfx.prizeHit();
             buzz(18);
-            shake($('.xd-finish'), 3);
+            shake(tiles || $('.xd-finish'), 3);
         } else sfx.knock();
         if (index === squares.length - 1) {
             pop(total, 1.22, 240);
@@ -98,7 +99,7 @@ function reveal(root, score) {
         }
     }
     function complete() {
-        for (const square of squares) square.style.removeProperty('background');
+        for (const square of squares) square.style.removeProperty(tiles ? 'opacity' : 'background');
         total.textContent = score;
     }
     return { total, animate, pop, shake, begin, squareAt, complete, drop, impact, cancel };

@@ -17,12 +17,12 @@ export const TRAITS = {
     farm: 'An animal people keep on farms',
     ocean: 'An animal that lives in the ocean',
     desert: 'An animal that lives in the desert',
-    africa: 'A wild animal in Africa',
-    australia: 'A wild animal in Australia',
-    asia: 'A wild animal in Asia',
-    europe: 'A wild animal in Europe',
-    northamerica: 'A wild animal in North America',
-    southamerica: 'A wild animal in South America',
+    africa: 'An animal from Africa',
+    australia: 'An animal from Australia',
+    asia: 'An animal from Asia',
+    europe: 'An animal from Europe',
+    northamerica: 'An animal from North America',
+    southamerica: 'An animal from South America',
     arctic: 'An animal that lives in the Arctic',
     nocturnal: 'An animal that comes out at night',
     noflight: 'A bird that can’t fly'
@@ -65,11 +65,15 @@ const short = {
     desert: { sandviper: 'Sahara sand viper' },
     farm: { babycow: 'Calf' },
     noflight: { flightlessparrot: 'Kākāpō' },
-    shell: { giantsnail: 'Giant african snail', giantspidercrab: 'Japanese spider crab' },
-    australia: { wildcamel: 'Camel' }
+    shell: { giantsnail: 'Giant african snail', giantspidercrab: 'Japanese spider crab' }
 };
-// The list page says “native”. This question also takes introduced animals.
-const wild = new Set(['Camel', 'Rabbit', 'Fox', 'Red fox', 'Cane toad', 'Horse', 'Cat', 'Dog', 'Donkey']);
+// The lists know wild cats, wild dogs and a mountain goat, but the plain word means the one at home. South America has no wolves,
+// alligators, crows or cranes: the maned wolf isn't a wolf, and a caiman isn't an alligator.
+const never = {
+    africa: ['Dog'],
+    northamerica: ['Cat', 'Goat'],
+    southamerica: ['Cat', 'Dog', 'Wolf', 'Alligator', 'Crow', 'Corvus', 'Crane']
+};
 function word(id, typed) {
     if (!Object.hasOwn(TRAITS, id)) return typed;
     const key = base.keyOf(base.clean(typed));
@@ -93,13 +97,24 @@ export function bookOf(...files) {
 // A clue can itself be a typo or nickname in the old list. A player needs to name the animal.
 // Keep the old contract for existing games, saved results and challenge codes.
 const clueWords = new Set(['letter', 'animal', 'wild', 'breed', 'stripe', 'shell', 'australia', 'reptile', 'night', 'an']);
+// "tiger" for a shark means the tiger shark, and people really say it like that. But "horse" for a crab only hits the horse crab by luck,
+// and that would be worth the most of all. Whoever knows it can type the whole name.
+const SAID = 4000;
+const lucky = (typed, got, book) => {
+    const own = book.get(base.keyOf(base.clean(typed)));
+    return got.looks < SAID && !got.slip && own?.length > 0 && !own.some(({ animal }) => animal[0] === got.name || animal[1] === got.looks);
+};
+const old = (id, typed, book, newDay) => {
+    const got = base.judge(id, typed, book);
+    return newDay && got.is === 'yes' && ((id === 'wolf' && got.name === 'Dog') || lucky(typed, got, book)) ? { is: 'no' } : got;
+};
 export function judge(id, typed, book, newDay = false) {
     const key = newDay && base.keyOf(base.clean(typed));
     if (newDay && clueWords.has(key)) return { is: 'clue' };
-    if (base.ASKS[id]) return base.judge(id, typed, book);
+    if (base.ASKS[id]) return old(id, typed, book, newDay);
     const { either } = ASKS[id][2];
     if (either) {
-        const answers = either.map(part => base.judge(part, typed, book));
+        const answers = either.map(part => old(part, typed, book, newDay));
         // For 'an insect or a spider', spider means Spider, even when Spider beetle matches first.
         if (newDay) {
             const exact = answers.find(got => got.is === 'yes' && base.keyOf(got.name) === key);
@@ -109,7 +124,7 @@ export function judge(id, typed, book, newDay = false) {
     }
     if (!Object.hasOwn(TRAITS, id)) return base.judgeBy(ASKS[id][2], typed, book);
     if (!book.only) throw new Error('Missing list for ' + id);
-    const only = id === 'australia' ? { has: name => book.only.has(name) || wild.has(name) } : book.only;
+    const only = never[id] ? { has: name => book.only.has(name) && !never[id].includes(name) } : book.only;
     return base.judgeBy({ only }, word(id, typed), book);
 }
 export const james = (id, typed, book) => base.ASKS[id] ? base.james(id, typed, book) : '';

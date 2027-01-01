@@ -11,12 +11,15 @@ export { roundEnd } from './load-effects.js';
 
 import { MAX_SCORE, NEVER_OURS, LABELS, answers, deal, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
 import { collecting } from '../lib/kept-fights.mjs';
+import { HELD } from '../lib/held.mjs';
+import { held, countHeld } from './held.js';
+import { pendingKeys } from './extreme-record.js';
 import { SETS, complete, rimOf, wonOf } from '../lib/win-keep.mjs';
 import { roundKeeps } from '../lib/kept-score.mjs';
 export { firstGoal } from '../lib/kept-score.mjs';
-import { keptRounds, onThisDevice, savedGame } from '../lib/extreme-diff-day.mjs';
+import { dayNumber, keptRounds, onThisDevice, savedGame } from '../lib/extreme-diff-day.mjs';
 import { EXTRA } from '../../../lib/extreme-pay.mjs';
-import { escapeHtml as esc } from './site.js';
+import { escapeHtml as esc, scoreVisitor } from './site.js';
 import { say, tongue, until } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 import { insideApp } from '../lib/in-app.mjs';
@@ -155,10 +158,84 @@ function medal(rim) {
     const label = say(rim === 'gold' ? 'Gold' : rim === 'silver' ? 'Silver' : 'Bronze');
     return tongue() === 'de' ? label : label.toLowerCase();
 }
+
+let heldRequest;
+async function showHeld($, game, animals, rims, today, line, signal) {
+    const live = () => !signal.aborted && line.isConnected && line.closest('[data-phase="over"]');
+    const player = window.ABS_USER || await scoreVisitor;
+    if (!live() || (!player && window.ABS_UNSURE)) return;
+    const wins = game.picks.flatMap((slug, i) => rims[i] ? [{ slug, hp: game.results[i].hp }] : [])
+        .sort((a, b) => a.hp - b.hp);
+    const animal = slug => animals.get(slug).n;
+    let text;
+    if (player && game.practice) {
+        // The saved row, not the local prediction, says who took it from whom.
+        // The payment and the score can finish in either order.
+        const day = game.animal ? today : dayNumber(Date.now());
+        const key = 'E' + day + '-' + game.day;
+        if (pendingKeys().has(key)) {
+            const saved = event => {
+                if (!event.detail.includes(key)) return;
+                document.removeEventListener('abs:record', saved);
+                if (live()) showHeld($, game, animals, rims, today, line, signal).catch(() => {});
+            };
+            document.addEventListener('abs:record', saved);
+            signal.addEventListener('abort', () => document.removeEventListener('abs:record', saved), { once: true });
+            return;
+        }
+        const answer = await held({ extra: game.day, day }, signal);
+        const taken = answer?.taken.filter(item => wins.some(win => win.slug === item.slug));
+        if (!live() || !taken?.length) return;
+        const { slug, from } = taken[0];
+        text = taken.length > 1 ? say('{n} animals carry your name now.', { n: taken.length })
+            : from ? say('You took the {animal} from {name}.', { animal: animal(slug), name: from })
+                : say('The {animal} carries your name now.', { animal: animal(slug) });
+    } else {
+        const answer = await held({ targets: game.practice ? 'now' : game.day }, signal);
+        if (!live() || !answer?.targets) return;
+        const win = wins.find(({ slug, hp }) => hp <= (answer.targets[slug] ?? Infinity));
+        if (!win) return;
+        text = player ? say('If nobody else gets this close today, the {animal} carries your name tomorrow.', { animal: animal(win.slug) })
+            : say('The {animal} can carry your name.', { animal: animal(win.slug) });
+    }
+    const missing = say('A bear is still missing.');
+    const short = matchMedia('(max-height: 599px)').matches && line.textContent.includes(missing);
+    const message = short ? document.createElement('span') : line.cloneNode(false);
+    message.removeAttribute('data-kept-line');
+    message.setAttribute('data-held-result', '');
+    message.setAttribute('role', 'status');
+    message.hidden = false;
+    message.style.overflowWrap = 'anywhere';
+    if (short) {
+        line.lastChild.textContent = line.lastChild.textContent.replace(missing, '');
+        line.append(message);
+    } else line.before(message);
+    message.textContent = text;
+    if (!player) {
+        const join = document.createElement('a');
+        join.href = '/signup?returnTo=' + encodeURIComponent(location.pathname);
+        join.textContent = say('Make a free account');
+        // 44 px to tap, without pushing the lines of the sentence apart.
+        Object.assign(join.style, { display: 'inline-block', padding: '14px 0', margin: '-14px 0', color: 'var(--gold)' });
+        join.onclick = event => {
+            const quick = [$('.join-quick'), $('.wp-quick [data-week-join]')].find(button => button?.getClientRects().length);
+            if (!quick) return;
+            event.preventDefault();
+            if (!quick.disabled) quick.click();
+        };
+        message.append(' ', join);
+        countHeld('held_guest');
+    } else if (game.practice) countHeld('held_took');
+}
+
 export function showKeeps($, game, animals, keeps, today) {
     const eligible = collecting(game);
     const tiles = $('[data-kept]');
     const line = $('[data-kept-line]');
+    if (line.isConnected && HELD) {
+        heldRequest?.abort();
+        $('[data-held-result]')?.remove();
+    }
     $('[data-strip]').hidden = $('[data-sum]').hidden = eligible;
     tiles.hidden = !eligible;
     line.hidden = $('[data-gold]').hidden = true;
@@ -203,6 +280,10 @@ export function showKeeps($, game, animals, keeps, today) {
     game.gold = gold;
     // Keep this visit current even when private browsing prevents a write.
     keeps.include(after);
+    if (line.isConnected && HELD && rims.some(Boolean)) {
+        heldRequest = new AbortController();
+        showHeld($, game, animals, rims, today, line, heldRequest.signal).catch(() => {});
+    }
 }
 
 export function showCrowd($, game, animals, { rare, same }) {

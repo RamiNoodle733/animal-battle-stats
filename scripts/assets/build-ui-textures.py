@@ -311,6 +311,7 @@ def main():
     save(button('#ffffff', '#dfe2e7', '#b7bcc5', '#5c616b', highlight=0.4), 'btn-silver.png')
     save(button('#ff6b72', '#e0283a', '#a8121f', '#4a060d', highlight=0.35), 'btn-red.png')
     save(button('#6ff0ac', '#1fc070', '#0e8a4c', '#064426', highlight=0.35), 'btn-green.png')
+    save(button('#f0d9a0', '#c69a4a', '#96702e', '#33220a', seed=9, highlight=0.45), 'btn-brass.webp', quality=92)  # an animal's holder stands on it
     save(panel_frame(), 'panel-frame.png')
 
 

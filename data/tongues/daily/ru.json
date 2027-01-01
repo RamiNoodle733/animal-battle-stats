@@ -1,4 +1,10 @@
 {"lines":{
+"You took the {animal} from {name}.":"Теперь {animal} у тебя, а не у игрока {name}.",
+"The {animal} carries your name now.":"Теперь у животного «{animal}» твоё имя.",
+"{n} animals carry your name now.":"Животных с твоим именем теперь {n}.",
+"If nobody else gets this close today, the {animal} carries your name tomorrow.":"Если сегодня больше никто не победит с таким малым запасом HP, завтра у животного «{animal}» будет твоё имя.",
+"The {animal} can carry your name.":"У животного «{animal}» может быть твоё имя.",
+"Make a free account":"Создай бесплатный аккаунт",
 "Win with 15 HP or less and it's yours.":"Победа с 15 HP или меньше, и зверь твой.",
 "<b>Bears {n} of 5</b> · all five turn your arena gold":"<b>Медведи {n} из 5</b> · все пять дадут золотую арену",
 "<b>Big cats {n} of 8</b> · all eight put a tiger at your name":"<b>Большие кошки {n} из 8</b> · за всех восьмерых тигр у имени",

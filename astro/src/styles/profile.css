@@ -213,3 +213,9 @@ button.pf-plate:hover { background: linear-gradient(100deg, #54400f, #2a2117 70%
 .pf-prestige .pf-level { width: 44px; height: 48px; font-size: 20px; }
 .pf-prestige .is-long { font-size: 16px; }
 .pf-prestige button { flex: none; padding-inline: 14px; }
+.pf-held:not([hidden]) {
+    display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px;
+    min-height: 44px; color: var(--gold); font-weight: 800;
+}
+.pf-held .held-photos { display: flex; }
+.pf-held img { object-fit: contain; }

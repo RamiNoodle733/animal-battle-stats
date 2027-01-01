@@ -1,4 +1,10 @@
 {"lines":{
+"You took the {animal} from {name}.":"Você tomou {animal} de {name}.",
+"The {animal} carries your name now.":"Agora {animal} leva seu nome.",
+"{n} animals carry your name now.":"Agora {n} animais levam seu nome.",
+"If nobody else gets this close today, the {animal} carries your name tomorrow.":"Se mais ninguém vencer com tão poucos HP hoje, amanhã {animal} levará seu nome.",
+"The {animal} can carry your name.":"{animal} pode levar seu nome.",
+"Make a free account":"Crie uma conta grátis",
 "Win with 15 HP or less and it's yours.":"Vença com 15 HP ou menos e ele é seu.",
 "<b>Bears {n} of 5</b> · all five turn your arena gold":"<b>Ursos {n} de 5</b> · os cinco deixam a arena dourada",
 "<b>Big cats {n} of 8</b> · all eight put a tiger at your name":"<b>Felinos {n} de 8</b> · os oito põem um tigre ao lado do seu nome",

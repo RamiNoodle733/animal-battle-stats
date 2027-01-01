@@ -11,6 +11,8 @@ import { PAIRS } from '../lib/matchups.js';
 import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { OPEN, NAME } from '../lib/heard.mjs';
+import { HELD } from '../lib/held.mjs';
+import { holdable } from '../lib/barely.js';
 
 const title = `Community: Animal Debates, Votes & Leaderboards | ${SITE.name}`;
 const description = 'Join the Animal Battle Stats community: debate who would win, vote on the strongest animals, climb the player leaderboard and follow the Animal Battle Stats Roblox game.';
@@ -45,9 +47,11 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                 <div class="tabs" role="tablist" aria-label="Rankings">
                     <button type="button" role="tab" aria-selected="true" data-mid-tab="week" data-early>This week</button>
                     <button type="button" role="tab" aria-selected="false" data-mid-tab="all" data-early>All time</button>
+                    {HELD && <button type="button" role="tab" aria-selected="false" data-mid-tab="held">Held</button>}
                     <button type="button" role="tab" aria-selected="false" data-mid-tab="trending"><Icon name="fire" size={20} />Trending</button>
                     <button type="button" role="tab" aria-selected="false" data-mid-tab="leaders"><Icon name="trophy" size={20} />Records</button>
                 </div>
+                {HELD && <div class="mid-pane scroll" data-mid="held" data-total={holdable().size} aria-live="polite" hidden></div>}
                 <div class="mid-pane scroll" data-mid="trending" data-col="trending" hidden>
                     <h3 class="sub-h">Fan favorites</h3>
                     <ol class="fav-list" data-favs><li class="muted small">Loading votes…</li></ol>
@@ -433,6 +437,20 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .mid > .tabs { flex-wrap: nowrap; padding-inline: 4px; gap: 2px; }
     .mid > .tabs button { flex: 1 0 auto; min-width: 0; padding-inline: 3px; font-size: .94rem; letter-spacing: 0; white-space: nowrap; }
     .mid > .tabs :global(img) { display: none; }
+    [data-mid="held"] :global(.players) { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 6px; }
+    [data-mid="held"] :global(.sub-h) { color: var(--gold); font: 900 1.45rem/1 var(--font-display); }
+    [data-mid="held"] :global(.held-row) {
+        display: grid; grid-template-columns: 2ch minmax(0,1fr) auto; gap: 3px 10px; align-items: center;
+        min-height: 44px; padding: 6px 9px; background: #191b20; border-radius: 9px; color: white; overflow-wrap: anywhere;
+    }
+    [data-mid="held"] :global(.held-row.is-me) { background: #302511; }
+    [data-mid="held"] :global(strong) { color: var(--gold); }
+    [data-mid="held"] :global(.held-photos) { grid-column: 2 / -1; display: flex; flex-wrap: wrap; }
+    [data-mid="held"] :global(img) { object-fit: contain; }
+    [data-mid="held"] :global(.btn) { min-height: 44px; margin-top: 12px; }
+    @media (max-width: 380px) {
+        .mid > .tabs:has([data-mid-tab="held"]) button { font-size: .82rem; }
+    }
     .week-border, .week-empty { margin: 0 0 12px; text-align: center; }
     .week-empty .btn { margin-top: 10px; }
     /* Only while today's round is still open (scripts/site.js). An empty week has a button of its own. */

@@ -7,9 +7,10 @@ import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 
 // Our own posts on X with the films. With an address here every shared result quotes it, and the game's address stands in the words.
-const OURS = { daily: '', rare: '', size: '', zoom: '' };
+const OURS = { daily: '', rare: '', size: '', zoom: '', men: '' };
 const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn',
-    size: 'https://animalbattlestats.com/ja/wrong-size', zoom: 'https://animalbattlestats.com/ja/guess-the-animal' };
+    size: 'https://animalbattlestats.com/ja/wrong-size', zoom: 'https://animalbattlestats.com/ja/guess-the-animal',
+    men: 'https://animalbattlestats.com/ja/how-many-men' };
 
 // Only the score, its seven squares and a fixed verdict. No names or typed answers.
 export function rarePostFor({ no, sum, max, signs, verdict }) {
@@ -38,7 +39,7 @@ function offer(share, which, words, hidden, content) {
     if (!link) {
         link = Object.assign(document.createElement('a'), { className: 'btn btn-lg xd-x', target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
         link.querySelector('span').textContent = which === 'rare' ? say('Post') : 'ポスト';
-        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom'].includes(which) && { tongue: 'ja' }) }));
+        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men'].includes(which) && { tongue: 'ja' }) }));
         share.before(link);
     }
     link.dataset.content = content;
@@ -58,6 +59,10 @@ export function offerSmallPost(share, which, scores, line) {
 
 export function offerPost(share, game) {
     offer(share, 'daily', postFor(game), Boolean(game.themed || game.past), 'extreme_diff');
+}
+
+export function offerMenPost(share, words) {
+    offer(share, 'men', words, false, 'ja_men');
 }
 
 export function offerRarePost(share, result) {

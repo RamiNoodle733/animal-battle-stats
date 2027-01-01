@@ -8,7 +8,7 @@ const http = require('node:http');
 const { chromium, webkit } = require('playwright');
 const { HELD, TAKE } = require('../astro/src/lib/held.mjs');
 const { answers, closest, deal, dealExtra } = require('../astro/src/lib/extreme-diff.mjs');
-const { addUp } = require('../lib/extreme-record.mjs');
+const { addUp, rowKey } = require('../lib/extreme-record.mjs');
 const { payFor } = require('../lib/extreme-pay.mjs');
 const { showcase } = require('../lib/player-profile');
 const { utcDay } = require('../lib/game-day.mjs');
@@ -38,10 +38,10 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function visit(t, [width, height], { member = true, done = true, plate = { month, holder }, lost = null, left = 5 } = {}) {
+async function visit(t, [width, height], { member = true, done = true, plate = { month, holder }, lost = null, left = 5, hash = '#take-ostrich' } = {}) {
     const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true,
         reducedMotion: 'reduce', timezoneId: 'UTC', locale: 'en-US', serviceWorkers: 'block' });
-    const errors = [], state = { starts: [], plate, asked: 0, page };
+    const errors = [], state = { starts: [], records: [], taken: [], plate, asked: 0, page };
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     page.on('pageerror', error => { if (!/ResizeObserver loop|ViewTransition/.test(error.message)) errors.push(error.message); });
     await page.clock.install({ time: now });
@@ -67,13 +67,31 @@ async function visit(t, [width, height], { member = true, done = true, plate = {
                     state.asked++;
                     if (state.plate) return ok(state.plate);
                 } else if (url.searchParams.has('lost')) return ok({ month, lost });
-                else if (url.searchParams.has('extra')) return ok({ month, taken: [] });
+                else if (url.searchParams.has('extra')) return ok({ month, taken: state.taken });
+                else if (url.searchParams.has('targets')) return ok({ month, targets: { ostrich: 15 } });
                 break;
-            case 'me': return ok({ user: member ? account : null });
+            case 'me': return ok({ user: member || state.joined ? account : null });
+            case 'extreme': // refused as already paid, so the record goes out right behind it
+                if (state.keep) return route.fulfill({ status: 400, json: { success: false } });
+                break;
+            case 'week': {
+                if (!state.keep) break;
+                const next = { rank: 18, rankedXp: 41, username: 'QuietHeron' };
+                return ok({ week: { began: true }, place: 19, xp: 40, missing: 2, next, rows: [next, { rank: 19, rankedXp: 40, username: state.joined ? 'Collector' : undefined, you: true }] });
+            }
+            case 'name': return ok({ ideas: ['Collector'] });
+            case 'signup':
+                state.joined = true;
+                return ok({ user: account });
             case 'providers': return ok({});
             case 'user':
             case 'profile': return ok({ user: account });
-            case 'record': return ok(req.method() === 'POST' ? { kept: [], refused: [] } : addUp([]));
+            case 'record': {
+                if (req.method() !== 'POST') return ok(addUp([]));
+                const keys = state.keep ? req.postDataJSON().rounds.map(rowKey) : [];
+                state.records.push(...keys);
+                return ok({ kept: keys, refused: [] });
+            }
             case 'allowance': {
                 if (req.method() === 'GET') return ok({ left, used: 5 - left });
                 state.starts.push(req.postDataJSON());
@@ -82,7 +100,7 @@ async function visit(t, [width, height], { member = true, done = true, plate = {
         }
         return route.fulfill({ status: 503, json: { success: false } });
     });
-    await page.goto(origin + '/extreme-diff#take-ostrich', { waitUntil: 'domcontentloaded' });
+    await page.goto(origin + '/extreme-diff' + hash, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => {
         const root = document.querySelector('[data-extreme]');
         return root && !('coming' in root.dataset) && (root.dataset.phase !== 'intro' || !root.querySelector('[data-play]').disabled);
@@ -128,11 +146,11 @@ for (const size of [[320, 568], [390, 664], [393, 727], [375, 553], [360, 560], 
     test('the start screen and the pick at ' + size.join('x'), enabled, async t => {
         const { page } = await visit(t, size);
         const box = page.locator('[data-take]');
-        assert.match((await box.innerText()).trim(), /One of these 7 is the Ostrich's fight\.\s+Find it and win with 15 HP or less, and it carries your name\./);
+        assert.match((await box.innerText()).trim(), /^Take the Ostrich from W{20}\.\s+One of these 7 is its fight\. Find it, win with 15 HP or less, and it carries your name\.$/);
         assert.equal(await page.locator('[data-play-text]').innerText().then(said => said.trim().toLowerCase()), 'find its fight');
         if (size[0] > 320) assert.ok(await seen(page, '[data-play]'));
         assert.ok(await fits(page));
-        for (const part of await box.locator('b, span').all()) assert.ok(await part.evaluate(node => parseFloat(getComputedStyle(node).fontSize) >= 13));
+        for (const part of await box.locator('b, bdi, span').all()) assert.ok(await part.evaluate(node => parseFloat(getComputedStyle(node).fontSize) >= 13));
         await page.locator('[data-play]').click();
         await phase(page, 'pick');
         const chip = page.locator('[data-take-chip]');
@@ -175,6 +193,62 @@ test('the right animal in the right fight: no line about a missed fight', enable
     assert.doesNotMatch(await state.page.locator('[data-again]').innerText(), /look for/i);
 });
 
+async function copies(page) {
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async words => { window.copied = words; } }, configurable: true });
+    });
+    return () => page.evaluate(() => window.copied);
+}
+const DARE = /^i hold the Ostrich on animal battle stats with \d+ HP left\. take it from me\nhttps:\/\/animalbattlestats\.com\/take\/ostrich$/;
+
+for (const width of [320, 390]) test('the name just won is a dare for a friend, for this one screen, at ' + width, enabled, async t => {
+    const state = await visit(t, [width, 664], { hash: '#take-ostrich.f' });
+    const { page } = state;
+    Object.assign(state, { keep: true, taken: [{ slug: 'ostrich', from: 'rhino_szn' }] });
+    const copied = await copies(page);
+    await page.locator('[data-play]').click();
+    await playOn(state, { ostrich: true });
+    const button = page.locator('[data-share]'), same = page.locator('[data-same]');
+    await same.waitFor();
+    assert.equal((await page.locator('[data-held-result]').innerText()).trim(), 'You took the Ostrich from rhino_szn.');
+    assert.match((await button.innerText()).trim(), /^dare a friend to take it$/i);
+    assert.equal((await same.innerText()).trim(), 'Or send them the same 7 fights');
+    assert.equal(await page.locator('.xd-own').isVisible(), false);
+    for (const one of [button, same]) assert.ok((await one.boundingBox()).height >= 44);
+    assert.ok(await button.evaluate(one => one.scrollWidth <= one.clientWidth));
+    assert.ok(await fits(page));
+    await button.click();
+    await page.waitForFunction(() => window.copied);
+    assert.match(await copied(), DARE);
+    assert.equal((await page.locator('[data-status]').innerText()).trim(), 'Copied. Paste it to a friend.');
+    await same.click();
+    await page.waitForFunction(() => window.copied.startsWith('EXTREME DIFF'));
+});
+
+test('a guest wins the name and makes the account with one tap: the line and the button change without a reload', enabled, async t => {
+    const state = await visit(t, [390, 664], { member: false, done: false, hash: '#take-ostrich.f' });
+    const { page } = state;
+    Object.assign(state, { keep: true, taken: [{ slug: 'ostrich', from: 'rhino_szn' }] });
+    const copied = await copies(page);
+    await page.evaluate(() => { window.sameVisit = true; });
+    await page.locator('[data-play]').click();
+    await playOn(state, { ostrich: true });
+    const line = page.locator('[data-held-result]');
+    await line.waitFor();
+    assert.match((await line.innerText()).trim(), /^The Ostrich can carry your name\. Make a free account$/);
+    assert.match((await page.locator('[data-share]').innerText()).trim(), /^challenge a friend$/i);
+    await page.locator('.wp-quick [data-week-join]:enabled').waitFor();
+    await line.getByRole('link').click();
+    await page.waitForFunction(() => /^You took the Ostrich from rhino_szn\.$/.test(document.querySelector('[data-held-result]')?.innerText.trim()));
+    assert.ok(state.records.length);
+    assert.equal(await page.evaluate(() => window.sameVisit), true);
+    assert.match((await page.locator('[data-share]').innerText()).trim(), /^dare a friend to take it$/i);
+    await page.locator('[data-share]').click();
+    await page.waitForFunction(() => window.copied);
+    assert.match(await copied(), DARE);
+});
+
 test('today\'s seven stay the offer after it for somebody who has not played them', enabled, async t => {
     const state = await visit(t, [390, 664], { done: false });
     await state.page.locator('[data-play]').click();
@@ -213,7 +287,7 @@ for (const width of [320, 390]) test('take it back stands under the button for t
     state.plate = { month, holder };
     await button.click();
     await page.locator('[data-take]').waitFor();
-    assert.match((await page.locator('[data-take]').innerText()).trim(), /Find it and win with 15 HP or less/);
+    assert.match((await page.locator('[data-take]').innerText()).trim(), /win with 15 HP or less/);
 });
 
 test('a turned phone keeps the answer box and Next in reach', enabled, async t => {

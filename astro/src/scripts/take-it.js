@@ -21,6 +21,7 @@ export function makeTake(page) {
         img.alt = '';
         return img;
     }
+    if (/\.f$/.test(location.hash)) countHeld('take_dare_open'); // a friend's dare led here
     const words = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
 
     async function holderOf(slug) {
@@ -39,7 +40,7 @@ export function makeTake(page) {
         if (holder?.you) return { ...take, mine: true };
         const most = holder ? holder.hp : 15;
         const round = most >= 1 && most <= 15 && roundFor({ engine, models, pools, slug, most, today });
-        return round ? { ...take, ...round, most, open: true } : take;
+        return round ? { ...take, ...round, most, from: holder?.username, open: true } : take;
     }
 
     // The same round when its number still stands, or the new one to show first.
@@ -47,14 +48,14 @@ export function makeTake(page) {
     async function renew(take) {
         const now = await find(take.slug);
         if (now.offline || (now.open && now.most === take.most)) {
-            take.asked = now.asked;
+            Object.assign(take, { asked: now.asked, from: now.open ? now.from : take.from });
             return take;
         }
         return now;
     }
 
     function intro(take, done) {
-        const { animal, most, open, mine } = take;
+        const { animal, most, open, mine, from } = take;
         $('[data-take]')?.remove();
         root.classList.toggle('taking', Boolean(open || mine));
         const button = $('[data-play]');
@@ -63,10 +64,19 @@ export function makeTake(page) {
             box.className = 'xd-take';
             box.dataset.take = '';
             const text = document.createElement('p');
-            text.append(words('b', open ? say(`One of these 7 is the {animal}'s fight.`, { animal: animal.n }) : say('You already hold the {animal}.', { animal: animal.n })));
+            const title = words('b', from ? '' : open ? say(`One of these 7 is the {animal}'s fight.`, { animal: animal.n }) : say('You already hold the {animal}.', { animal: animal.n }));
+            if (from) {
+                // The name is a piece of its own, so a long one is cut short instead of pushing Play away.
+                const [before, after] = say('Take the {animal} from {name}.', { animal: animal.n, name: '\n' }).split('\n');
+                title.append(before, words('bdi', from), after);
+                box.className += ' held';
+            }
+            text.append(title);
             // A guest's win waits until they have an account, and an account without a public name can't hold one.
             const named = window.ABS_USER && !window.ABS_USER.requiresUsernameChange;
-            if (open) text.append(' ', words('span', named ? say('Find it and win with {n} HP or less, and it carries your name.', { n: most })
+            if (from) text.append(' ', words('span', named ? say('One of these 7 is its fight. Find it, win with {n} HP or less, and it carries your name.', { n: most })
+                : say('One of these 7 is its fight. Find it, win with {n} HP or less, and it can carry your name.', { n: most })));
+            else if (open) text.append(' ', words('span', named ? say('Find it and win with {n} HP or less, and it carries your name.', { n: most })
                 : say('Find it and win with {n} HP or less, and it can carry your name.', { n: most })));
             box.append(picture(animal, true), text);
             button.before(box);

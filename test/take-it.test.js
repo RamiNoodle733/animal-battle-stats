@@ -221,8 +221,8 @@ test('a promise stands only where the round can keep it, and PANIC! never takes 
     const counted = [];
     let answer;
     const { earned } = require('../astro/src/lib/kept-fights.mjs');
-    const window = { ABS_USER: { username: 'noodle' } };
-    const take = require('node:vm').runInNewContext(source + '\nmakeTake', { window, document: { createElement: node }, AbortController, setTimeout, clearTimeout,
+    const window = { ABS_USER: { username: 'noodle' } }, location = { hash: '#take-ostrich.f' };
+    const take = require('node:vm').runInNewContext(source + '\nmakeTake', { window, location, document: { createElement: node }, AbortController, setTimeout, clearTimeout,
         say: require('../astro/src/lib/tongue.mjs').say, held: async () => answer, countHeld: name => counted.push(name), roundFor, earned, NEVER_OURS, firstExtra() {}, Date
     })({ today: 10, engine, models, pools, animals, root: { dataset: {}, classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name) },
         querySelector: name => ['[data-take]', '[data-take-chip]'].includes(name) ? null : parts[name] ||= node() } });
@@ -239,9 +239,18 @@ test('a promise stands only where the round can keep it, and PANIC! never takes 
     window.ABS_USER = null;
     assert.match(shown(found)[0], /and it can carry your name\.$/);
     answer = { month: '2027-01', holder: { username: 'noodle', hp: 3, you: true } };
+    assert.equal(counted.filter(name => name === 'take_dare_open').length, 1, 'a friend sent them, once per page');
     const mine = await take.find('ostrich');
     assert.deepEqual(shown(mine), ['You already hold the Ostrich.', 'Play 7 more fights']);
     assert.equal(shown(mine, false)[1], 'Play today’s 7');
+    window.ABS_USER = { username: 'noodle' };
+    answer = { month: '2027-01', holder: { username: 'rhino_szn', hp: 15 } };
+    const taken = await take.find('ostrich');
+    assert.deepEqual(shown(taken), ['Take the Ostrich from rhino_szn. One of these 7 is its fight. Find it, win with 15 HP or less, and it carries your name.', 'Find its fight']);
+    window.ABS_USER = null;
+    assert.match(shown(taken)[0], /^Take the Ostrich from rhino_szn\. .+ and it can carry your name\.$/);
+    answer = { month: '2027-01', holder: { username: 'third_one', hp: 15 } };
+    assert.equal((await take.renew(taken)).from, 'third_one', 'the same number, another holder');
     answer = null;
     const offline = await take.find('ostrich');
     assert.equal(offline.offline, true);

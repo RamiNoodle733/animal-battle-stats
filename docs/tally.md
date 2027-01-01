@@ -27,7 +27,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     take_open, take_start                    Opened or began a round for one wanted animal's name
     take_found, take_missed                  Won its fight closely enough, or finished without that
     take_again, take_back                    Looked for it again, or tapped "Take it back" after a loss
-                                             (each of these thirteen steps counts once per page, with no names or picks)
+    take_dare, take_dare_open                Sent a friend the dare to take an animal, or came through one
+                                             (each of these fifteen steps counts once per page, with no names or picks)
     bears_seen                               First view of the five bears above Play
     animal_kept                              First new animal won by hand
     bear_first, bear_second, bear_all         First, second and fifth bear won

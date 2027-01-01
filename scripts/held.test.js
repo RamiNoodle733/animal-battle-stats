@@ -108,9 +108,18 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
             const plate = page.locator('[data-held-plate][data-nosnippet]');
             const play = plate.locator('[data-held-play]');
             await plate.waitFor();
-            // With its own font the power takes one line instead of two, and the animal above the plaque is taller.
+            // With its own font the power takes one line instead of two, and the animal above the plaque is taller. Once Safari’s engine
+            // had the font and kept the old two lines until the answer came, so the page is laid out afresh until the one line stands.
             await page.waitForLoadState('load');
             await fontsReady(page);
+            await page.waitForFunction(() => {
+                if (innerWidth > 760 || document.querySelector('.cb-power').offsetHeight < 40) return true;
+                const root = document.documentElement;
+                root.style.fontSize = '17px';
+                root.getBoundingClientRect();
+                root.style.fontSize = '';
+                return false;
+            });
             await page.waitForFunction(() => document.querySelector('.cb-frame .podium img').complete);
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             const before = await rects(page);

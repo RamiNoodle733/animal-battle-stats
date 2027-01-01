@@ -23,7 +23,7 @@ export async function standIn({ port = 3333, worker = 'http://localhost:8787' } 
         worker, // where requests are sent
         publicKey: publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex'),
         // The app as its owner made it: a name and nothing else.
-        app: { id: APP, name: 'Extreme Diff', description: '', icon: null, bot: { id: APP, avatar: null } },
+        app: { id: APP, name: 'Animal Battle Stats', description: '', icon: null, bot: { id: APP, avatar: null } },
         shift: 0, // how far the pretend clock is ahead, in ms
         messages: [], commands: [], calls: [], codes: new Map(), instances: new Map(), users: new Map(),
         rules: [], // [{ method, match, status, body, delay, times }], to make Discord slow or refuse
@@ -43,12 +43,17 @@ export async function standIn({ port = 3333, worker = 'http://localhost:8787' } 
     });
     discord.post = (body, headers = discord.signed(body)) => fetch(`${discord.worker}/interactions`, { method: 'POST', headers, body });
     discord.member = (user, name, nick = null) => { discord.users.set(user, { id: user, username: name.toLowerCase(), global_name: name, nick }); return user; };
-    discord.interaction = (user, { command, button, message, server = SERVER, channel = CHANNEL }) => {
+    discord.interaction = (user, { command, button, message, server = SERVER, channel = CHANNEL,
+        options, focus, context = server ? 0 : 1, personal = !server }) => {
         const { nick, ...person } = discord.users.get(user);
+        const fields = options && Object.entries(options).map(([name, value]) => ({
+            name, type: name === 'how_many' ? 4 : 3, value, ...(name === focus && { focused: true })
+        }));
         return JSON.stringify({
             id: id(), application_id: APP, version: 1, token: `token-${id()}`, channel_id: channel,
             ...(server ? { guild_id: server, member: { user: person, nick, permissions: '0' } } : { user: person }),
-            ...(command ? { type: 2, data: { id: '1', name: command, type: 1 } } : { type: 3, data: { custom_id: button, component_type: 2 }, message: { id: message } })
+            context, authorizing_integration_owners: personal ? { 1: user } : { 0: server || '0' },
+            ...(command ? { type: focus ? 4 : 2, data: { id: '1', name: command, type: 1, options: fields } } : { type: 3, data: { custom_id: button, component_type: 2 }, message: { id: message } })
         });
     };
     // Sends one and does what Discord does with the answer.
@@ -56,7 +61,11 @@ export async function standIn({ port = 3333, worker = 'http://localhost:8787' } 
         const response = await discord.post(body);
         const answer = await response.json();
         const { token, channel_id: channel, message } = JSON.parse(body);
-        if (answer.type === 4) discord.messages.push({ id: id(), channel, token, user, ...answer.data });
+        if (answer.type === 4) {
+            const { guild_id, authorizing_integration_owners: owners } = JSON.parse(body);
+            const hidden = guild_id && owners?.[1] && !owners[0] && what?.external === false;
+            discord.messages.push({ id: id(), channel, token, user, ...answer.data, ...(hidden && { flags: 64 }) });
+        }
         if (answer.type === 7) Object.assign(discord.messages.find((other) => other.id === message.id), answer.data);
         return answer;
     };
@@ -64,11 +73,12 @@ export async function standIn({ port = 3333, worker = 'http://localhost:8787' } 
     /* ------------------------------------------------ requests from the Worker to Discord */
 
     const api = {
-        [`POST /applications/${APP}/commands`]: ({ body }) => {
-            const old = discord.commands.findIndex(({ name }) => name === body.name);
-            if (old >= 0) discord.commands.splice(old, 1);
-            discord.commands.push(body);
-            return [old >= 0 ? 200 : 201, { id: '1', ...body }];
+        [`PUT /applications/${APP}/commands`]: ({ body }) => {
+            if (!Array.isArray(body) || body.some(c => c.integration_types.some(t => !discord.app.integration_types_config?.[t]))) {
+                return [400, { message: 'Enable the installation contexts before registering commands.' }];
+            }
+            discord.commands = body;
+            return [200, body.map((command, index) => ({ id: String(index + 1), ...command }))];
         },
         'GET /applications/@me': () => [200, discord.app],
         // Discord tries an address before it saves it: a good ping has to come back, a badly signed one has to be refused.
@@ -146,7 +156,7 @@ export async function standIn({ port = 3333, worker = 'http://localhost:8787' } 
         if (url.pathname === '/code') { const code = `code-${id()}`; discord.codes.set(code, user); return reply(200, { code }); }
         return reply(200, readFileSync(path.join(here, 'channel.html')), 'text/html');
     });
-    await new Promise((resolve) => server.listen(port, resolve));
+    await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
     discord.close = () => new Promise((resolve) => { server.close(resolve); server.closeAllConnections(); });
     return discord;
 }
@@ -167,11 +177,7 @@ export async function startWorker(discord, { port = 8787, vars = {} } = {}) {
     });
     let log = '';
     for (const stream of [worker.stdout, worker.stderr]) stream.on('data', (chunk) => { log += chunk; });
-    for (let tries = 0; !await fetch(`http://localhost:${port}/health`).then((response) => response.ok, () => false); tries += 1) {
-        if (tries > 100) throw new Error(`The Worker did not start:\n${log}`);
-        await pause(500);
-    }
-    return {
+    const started = {
         log: () => log,
         // Moves the Worker's clock and the stand-in's together.
         travel: (ms) => { discord.shift = ms; return fetch(`http://localhost:${port}/test/clock?shift=${ms}`); },
@@ -182,4 +188,12 @@ export async function startWorker(discord, { port = 8787, vars = {} } = {}) {
             rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
         }
     };
+    for (let tries = 0; !await fetch(`http://localhost:${port}/health`, { signal: AbortSignal.timeout(2000) }).then((response) => response.ok, () => false); tries += 1) {
+        if (tries > 100 || worker.exitCode !== null) {
+            started.stop();
+            throw new Error('The test Worker did not start.');
+        }
+        await pause(500);
+    }
+    return started;
 }

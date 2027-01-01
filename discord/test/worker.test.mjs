@@ -81,17 +81,18 @@ test('the bot’s token sets everything up: the command, the address, the words 
     // Discord won't take an address that doesn't answer it, and says so.
     await assert.rejects(connect(env, app, 'http://localhost:3999'), /400 .*could not be verified/);
     const invite = new URL(await connect(env, app, HOST, 'data:image/png;base64,AAAA'));
-    assert.deepEqual([invite.origin, invite.searchParams.get('client_id'), invite.searchParams.get('permissions')], ['https://discord.com', APP, '3072']);
-    assert.deepEqual(discord.commands.map(({ name, contexts }) => ({ name, contexts })), [{ name: 'extremediff', contexts: [0] }]);
+    assert.equal(invite.href, `https://discord.com/oauth2/authorize?client_id=${APP}`);
+    const daily = discord.commands.find(({ name }) => name === 'extremediff');
+    assert.deepEqual([daily.contexts, daily.integration_types], [[0], [0]]);
     assert.equal(discord.app.interactions_endpoint_url, `${HOST}/interactions`);
-    assert.deepEqual(Object.keys(discord.app.integration_types_config), ['0'], 'servers only');
+    assert.equal(discord.app.integration_types_config[0].oauth2_install_params.permissions, '3072');
     assert.match(discord.app.description, /animalbattlestats\.com/);
     assert.deepEqual([discord.app.icon, discord.app.bot.avatar], ['data:image/png;base64,AAAA', 'data:image/png;base64,AAAA']);
     // The next release does it all again, and leaves a picture or words the owner picked alone.
     Object.assign(discord.app, { description: 'My words', icon: 'mine' });
     discord.app.bot.avatar = 'mine too';
     await connect(env, structuredClone(await appOf(env)), HOST, 'data:image/png;base64,BBBB');
-    assert.deepEqual([discord.app.description, discord.app.icon, discord.app.bot.avatar, discord.commands.length], ['My words', 'mine', 'mine too', 1]);
+    assert.deepEqual([discord.app.description, discord.app.icon, discord.app.bot.avatar, discord.commands.length], ['My words', 'mine', 'mine too', 5]);
     // The page that says whether it is up names its settings and never shows them.
     const health = await (await fetch(`${HOST}/health`)).text();
     assert.ok(health.includes('DISCORD_BOT_TOKEN') && !health.includes(TOKEN) && !health.includes(discord.publicKey));

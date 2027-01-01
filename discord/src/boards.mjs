@@ -1,12 +1,15 @@
-import { startAt } from '../../lib/game-day.mjs';
+import { dateKey, startAt } from '../../lib/game-day.mjs';
 // The one store: every game, every board, and the edits that keep a board up to date. A Durable Object
 // handles one thing at a time, so two players finishing together can't overwrite each other.
 import { DurableObject } from 'cloudflare:workers';
 import { call } from './api.mjs';
 import { boardMessage, invite, sorry, writeLink } from './discord.mjs';
+import { COMMAND, FIGHTS } from './setup.mjs';
 import { ROUNDS, allowed, answersOf, clock, dayNumber, dayStart, expired, open, replay, results, roundsOf, totalOf } from './game.mjs';
 
 const KEPT_DAYS = 30;
+const WEEK = 7;
+const commands = [COMMAND.name, ...Object.keys(FIGHTS)];
 // Anyone in the server can move the board to another channel. Then it stays put for a while, so nobody can fill
 // a channel with boards.
 const STAYS = 10 * 60000;
@@ -29,11 +32,26 @@ export class Boards extends DurableObject {
             CREATE TABLE IF NOT EXISTS games (day INTEGER, user TEXT, picks TEXT, opened INTEGER, score INTEGER, PRIMARY KEY (day, user)) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS entries (day INTEGER, server TEXT, user TEXT, name TEXT, PRIMARY KEY (day, server, user)) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS boards (day INTEGER, server TEXT, channel TEXT, message TEXT, moved INTEGER, PRIMARY KEY (day, server)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS uses (day INTEGER, command TEXT, total INTEGER, PRIMARY KEY (day, command)) WITHOUT ROWID;
         `);
         ctx.blockConcurrencyWhile(async () => { if (await ctx.storage.getAlarm() === null) await this.nextCleaning(); });
     }
 
     one(query, ...values) { return this.sql.exec(query, ...values).toArray()[0] || null; }
+
+    // One counter per command and UTC date, including private uses. No interaction data.
+    count(day, command) {
+        if (!commands.includes(command)) return;
+        this.sql.exec(`INSERT INTO uses VALUES (?, ?, 1)
+            ON CONFLICT (day, command) DO UPDATE SET total = total + 1`, day, command);
+    }
+    counts(today) {
+        const week = {};
+        for (let i = 0; i < WEEK; i++) week[dateKey(today - i)] = Object.fromEntries(commands.map(name => [name, 0]));
+        const rows = this.sql.exec('SELECT day, command, total FROM uses WHERE day BETWEEN ? AND ?', today - WEEK + 1, today);
+        for (const { day, command, total } of rows) week[dateKey(day)][command] = total;
+        return week;
+    }
 
     /* ------------------------------------------------------------ the game */
 
@@ -208,6 +226,7 @@ export class Boards extends DurableObject {
     // Just after every midnight UTC, whether or not anyone is playing, days older than 30 days are deleted.
     nextCleaning() { return this.ctx.storage.setAlarm(dayStart(dayNumber(Date.now()) + 1) + 60000); }
     async alarm() {
+        this.sql.exec('DELETE FROM uses WHERE day < ?', dayNumber(Date.now()) - WEEK + 1);
         for (const table of ['games', 'entries', 'boards']) this.sql.exec(`DELETE FROM ${table} WHERE day < ?`, dayNumber(Date.now()) - KEPT_DAYS);
         await this.nextCleaning();
     }

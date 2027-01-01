@@ -3,6 +3,7 @@
 //
 //   dist/                 what Cloudflare serves: the page, its script and styles, the pictures
 //   .build/fighters.json  every animal's numbers, for the Worker only
+//   .build/fights.json    the site's game cards, photos and published comparison paths
 //   .build/icon.png       the app's picture in Discord, which shows it as a small circle
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,16 +22,18 @@ for (const folder of [dist, work]) {
 }
 
 // The pictures, cut and sized by the site's own script, which finds sharp in this folder's packages.
-execFileSync(process.execPath, [path.join(site, 'scripts/images/build-variants.js')], {
+if (!process.argv.includes('--reuse-variants')) execFileSync(process.execPath, [path.join(site, 'scripts/images/build-variants.js')], {
     stdio: 'inherit', env: { ...process.env, NODE_PATH: path.join(here, 'node_modules') }
 });
 
 // The animals exactly as the site's own game gets them (/data/animals-lite.json).
 await build({
-    entryPoints: [path.join(site, 'astro/src/pages/data/animals-lite.json.js')],
+    entryPoints: [path.join(here, 'fight-data.mjs')],
     outfile: path.join(work, 'animals.mjs'), bundle: true, format: 'esm', platform: 'node', logLevel: 'warning'
 });
-const animals = await (await import(pathToFileURL(path.join(work, 'animals.mjs')))).GET().json();
+const data = await import(pathToFileURL(path.join(work, 'animals.mjs')));
+const animals = await data.GET().json();
+writeFileSync(path.join(work, 'fights.json'), JSON.stringify(data.fightData()));
 writeFileSync(path.join(work, 'fighters.json'), JSON.stringify(
     animals.map(({ n, s, g, w, atk, def, agi, sta, int, spl, gr, tm, cw, cm, kd, ed }) => ({ n, s, g, w, atk, def, agi, sta, int, spl, gr, tm, cw, cm, kd, ed }))
 ));

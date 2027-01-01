@@ -1,8 +1,9 @@
 // One player's game, with no storage and no Discord in it. Every rule comes from the site: deal() picks the
-// fights, the battle engine decides them and lib/extreme.js replays a finished game into its score.
+// fights and the site's replay rules decide the score. Import those directly so the app doesn't package
+// the site's account database, which lib/extreme.js only needs for extra rounds.
 import engine from '../../js/battle-engine.js';
 import pools from '../../data/extreme-diff-fighters.json';
-import extreme from '../../lib/extreme.js';
+import { fightersOf, resultsOf } from '../../lib/extreme-replay.mjs';
 import { NOBODY, ROUNDS, SECONDS, answers, deal, fight, totalOf } from '../../astro/src/lib/extreme-diff.mjs';
 import { dayNumber, dayStart, dateAt, startAt } from '../../lib/game-day.mjs';
 import animals from '../.build/fighters.json';
@@ -13,12 +14,16 @@ export const LATE = 20;
 // A game that started before midnight may still be finished this long after it.
 const OVERTIME = 10 * 60000;
 
-const fighters = extreme.fightersOf(animals);
+const fighters = fightersOf(animals);
 const names = new Map(animals.map((animal) => [animal.s, animal.n]));
 export const nameOf = (slug) => names.get(slug);
 
 export const roundsOf = (day) => deal(day, pools);
-export const replay = (day, picks) => extreme.replay({ day, picks }, fighters);
+export function replay(day, picks) {
+    if (!Number.isSafeInteger(day) || day < 0) return null;
+    const played = resultsOf(roundsOf(day), picks, fighters);
+    return played && { day, picks: [...picks], score: totalOf(played), grades: played.map(row => row.grade) };
+}
 
 export function results(day, picks) {
     const rounds = roundsOf(day);

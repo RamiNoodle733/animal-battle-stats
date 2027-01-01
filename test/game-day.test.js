@@ -100,6 +100,9 @@ test('the live schedules use current numbers, exact totals, and complete cycles'
     assert.deepEqual(savannah.pools.map(list => list.length), [15, 19]);
     assert.equal(plans.savannah.first, 9);
     assert.equal(plans.savannah.days[1][0], 'african-lion');
+    for (const [slug, [from, to]] of Object.entries(savannah.shown)) {
+        for (let day = Math.max(from, 9); day <= to; day++) assert.ok(!dayAt(plans.savannah, day).fights.includes(slug), slug + ' on day ' + day);
+    }
     assert.equal(bestTotal(['x', 'y'], new Map([['x', [{ slug: 'a', points: 100 }, { slug: 'b', points: 98 }]],
         ['y', [{ slug: 'a', points: 99 }]]])), 197);
 });

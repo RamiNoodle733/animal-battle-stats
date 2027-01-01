@@ -12,14 +12,20 @@ const known = ['polar-bear', 'siberian-tiger', 'gray-wolf', 'african-lion', 'sal
 const slugOf = key => key.split('*').at(-1);
 // The first day dealt, how much health the best answer may have left (percent, against one animal and against a group), and which
 // of the seven are groups. Savannah Life has 21 animals: with FERAL's limits the same opponents came back every other day.
-// opens: fights set by hand on a day.
+// opens: fights set by hand on a day. shown: days on which a clip of ours shows who barely beats one of them.
 const RULES = {
     feral: { first: 6, limits: [20, 12], groups: [3, 6], opens: { 6: { 0: 'polar-bear', 3: '2*gray-wolf' } } },
-    savannah: { first: 9, limits: [30, 20], groups: [1, 3, 6], opens: { 10: { 0: 'african-lion' } } }
+    savannah: {
+        first: 9, limits: [30, 20], groups: [1, 3, 6], opens: { 10: { 0: 'african-lion' } },
+        shown: {
+            'cape-buffalo': [7, 9], 'nile-crocodile': [9, 11], hippopotamus: [9, 11], cheetah: [10, 12],
+            hyena: [11, 13], 'african-wild-dog': [12, 14], baboon: [13, 15], vulture: [13, 15]
+        }
+    }
 };
 
 export function catalog(code) {
-    const { first, limits, groups, opens = {} } = RULES[code] || { ...RULES.feral, opens: {} };
+    const { first, limits, groups, opens = {}, shown = {} } = RULES[code] || { ...RULES.feral, opens: {} };
     const roster = games.games.find(game => game.code === code).animals;
     const ranked = gameRanking(roster.map(slug => ({ slug })), numbers[code]);
     const animals = new Map(ranked.map(a => [a.slug, a]));
@@ -38,7 +44,7 @@ export function catalog(code) {
     const inputs = { ...cards, ...dealt };
     if (cards.letters?.health) inputs.letters = cards.letters.health;
     const fingerprint = createHash('sha256').update(JSON.stringify([roster, inputs])).digest('hex');
-    return { pools, answers, animals, fingerprint, first, limits, opens, positions: Array.from({ length: 7 }, (_, i) => Number(groups.includes(i))), priority: slug => order.indexOf(slug) };
+    return { pools, answers, animals, fingerprint, first, limits, opens, shown, positions: Array.from({ length: 7 }, (_, i) => Number(groups.includes(i))), priority: slug => order.indexOf(slug) };
 }
 
 // Mask the seven fights already won. Traversing masks backwards lets each animal
@@ -63,7 +69,7 @@ export function bestTotal(fights, answers) {
 }
 
 export function buildDays(code, size = 60, previous = null, keep = 0, book = catalog(code)) {
-    const { pools, answers, priority, positions, opens } = book;
+    const { pools, answers, priority, positions, opens, shown } = book;
     const first = previous?.first ?? book.first;
     const days = previous?.days.slice(0, Math.max(0, keep - first + 1)) ?? [];
     if (keep && (!previous || keep < first || days.length !== keep - first + 1)) throw new Error('Unknown day to keep');
@@ -91,7 +97,7 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
                 if (!next[kind].length) next[kind] = [...pools[kind]];
                 const forced = opens[day]?.[i];
                 const key = shuffled(next[kind], seed + '/' + trial + '/' + i).find(key =>
-                    (!forced || forced === key) && !used.has(slugOf(key)) &&
+                    (!forced || forced === key) && !used.has(slugOf(key)) && !(shown[key]?.[0] <= day && day <= shown[key][1]) &&
                     (kind || !i || priority(key) > priority(row[0])));
                 if (!key) break;
                 next[kind].splice(next[kind].indexOf(key), 1);

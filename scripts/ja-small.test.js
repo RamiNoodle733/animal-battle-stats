@@ -175,7 +175,7 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
     for (const here of ['/ja', '/ja/rare-spawn', '/ja/extreme-diff']) {
         await page.goto(origin + here);
         await shelf(page, here);
-        if (here === '/ja') await fits(page, '.fq-list small', false);
+        if (here === '/ja') await fits(page, '.fq-list :is(b, small)', false);
     }
     assert.deepEqual(errors, []);
 });

@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import JapaneseHeader from '../../components/JapaneseHeader.astro';
+import JapaneseShelf from '../../components/JapaneseShelf.astro';
+import WrongSize from '../../components/WrongSize.astro';
+import { stamped } from '../../lib/games.js';
+import lines from '../../../../data/tongues/small/ja.json';
+import { names } from '../../../../data/tongues/ja.json';
+import '../../styles/ja-small.css';
+---
+<Base title={lines['Wrong Size']} path="/ja/wrong-size" lang="ja" google={false} bodyClass="ws-page ja-small"
+    description="隣と比べて、動物を本当の大きさに直そう。上下にドラッグして全5問。"
+    image={stamped('/images/games/wrong-size/preview-ja.jpg')} imageAlt="人より大きなアライグマ">
+    <JapaneseHeader slot="game-header" />
+    <WrongSize lines={lines} names={names} />
+    <JapaneseShelf here="wrong-size" />
+    <a class="link ja-credits" href="/credits">{lines['Photo credits']}</a>
+</Base>

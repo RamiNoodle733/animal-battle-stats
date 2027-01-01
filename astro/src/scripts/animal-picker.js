@@ -1,4 +1,5 @@
 // Shared keyboard, touch and suggestion behavior. No site startup or network calls.
+import { japaneseInput } from '../lib/japanese-input.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { searchAnimals } from '../lib/animal-search.mjs';
 
@@ -7,6 +8,7 @@ import { searchAnimals } from '../lib/animal-search.mjs';
 export function animalPicker(root, { blocked, look, pick, hint, prefix = '', include }, { label, jokeFor, notHere, error, shake = true }) {
     const $ = (selector) => root.querySelector(selector.replace('data-', 'data-' + prefix));
     const [input, list] = [$('[data-input]'), $('[data-list]')];
+    const editing = input.lang === 'ja' && japaneseInput(input);
     const touch = matchMedia('(pointer: coarse)');
     let roster = [];
     let search = null; // another language's own search (lib/tongue-finder.mjs)
@@ -75,12 +77,14 @@ export function animalPicker(root, { blocked, look, pick, hint, prefix = '', inc
 
     $('[data-pick]').addEventListener('submit', (event) => {
         event.preventDefault();
+        if (editing && editing(event)) return;
         if (matches[active]) choose(matches[active].s, list.children[active]);
         else if (opened && prefix && !input.value.trim()) input.focus();
         else if (opened) error();
     });
     input.addEventListener('input', suggest);
     input.addEventListener('keydown', (event) => {
+        if (editing && editing(event)) return;
         const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
         if (!step || !matches.length) return;
         event.preventDefault();
@@ -93,6 +97,7 @@ export function animalPicker(root, { blocked, look, pick, hint, prefix = '', inc
     // Tapping an animal must not close the keyboard first, or the list would move from under the finger.
     list.addEventListener('mousedown', (event) => event.preventDefault());
     list.addEventListener('click', (event) => {
+        if (editing && editing(event)) return;
         const item = event.target.closest('li');
         if (item && prefix) {
             const selected = matches.find((animal) => animal.s === item.dataset.slug);

@@ -42,7 +42,8 @@ test('every road line has the same gaps in Japanese, including the zones and bot
 
 test('Japanese conversion consumes Enter through 49 ms, leaving the next Enter and other keys alone', () => {
     const source = read('astro/src/scripts/rare-spawn.js');
-    const guard = source.slice(source.indexOf('let composing ='), source.indexOf("text.addEventListener('input'"));
+    const setup = source.match(/const editing = code === 'ja' && japaneseInput\(text\);/)[0];
+    const guard = read('astro/src/lib/japanese-input.mjs').replace('export ', '') + '\n' + setup;
     let now = 0;
     for (const code of ['ja', 'en']) {
         const text = new EventTarget();
@@ -80,7 +81,7 @@ test('only an outside entry counts, once a day even across both roads', () => {
     const localStorage = storage();
     const open = (referrer, path) => require('node:vm').runInNewContext(script, {
         ...require('../astro/src/lib/counted.mjs'), URL, URLSearchParams, localStorage, sessionStorage: storage(),
-        document: { referrer, querySelector: selector => selector === '[data-rare]' ? { dataset: { arrival: 'ja_rare' } } : null, addEventListener() {} },
+        document: { referrer, querySelector: selector => selector === '[data-arrival]' ? { dataset: { arrival: 'ja_rare' } } : null, addEventListener() {} },
         location: { hostname: 'animalbattlestats.com', pathname: path, search: '', hash: '' },
         window: {}, navigator: { sendBeacon: (_, name) => sent.push(name) }
     });

@@ -1,13 +1,16 @@
 // In Japan a result goes on X, where everybody sees it. One tap opens a finished post there, and its link is the game in Japanese
 // (pages/[tongue]/extreme-diff.astro), which shows a picture of its own on X. Nothing in it gives an answer away.
 import { MAX_SCORE, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
+import { verdict as zoomVerdict } from '../lib/zoom.mjs';
 import { pathIn } from '../lib/daily-abroad.mjs';
 import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 
 // Our own posts on X with the films. With an address here every shared result quotes it, and the game's address stands in the words.
-const OURS = { daily: 'https://x.com/A2_OZOLL/status/2139120448575312293', rare: '' };
-const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn' };
+const OURS = { daily: 'https://x.com/A2_OZOLL/status/2139120448575312293', rare: '', size: '', zoom: '', men: '' };
+const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn',
+    size: 'https://animalbattlestats.com/ja/wrong-size', zoom: 'https://animalbattlestats.com/ja/guess-the-animal',
+    men: 'https://animalbattlestats.com/ja/how-many-men' };
 
 // Only the score, its seven squares and a fixed verdict. No names or typed answers.
 export function rarePostFor({ no, sum, max, signs, verdict }) {
@@ -36,7 +39,7 @@ function offer(share, which, words, hidden, content) {
     if (!link) {
         link = Object.assign(document.createElement('a'), { className: 'btn btn-lg xd-x', target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
         link.querySelector('span').textContent = which === 'rare' ? say('Post') : 'ポスト';
-        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content }));
+        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men'].includes(which) && { tongue: 'ja' }) }));
         share.before(link);
     }
     link.dataset.content = content;
@@ -44,8 +47,22 @@ function offer(share, which, words, hidden, content) {
     link.href = intentFor(which, words);
 }
 
+export function smallPostFor(which, scores, line) {
+    const sum = scores.reduce((a, b) => a + b, 0);
+    const squares = scores.map(n => n >= 80 ? '🟩' : n >= 40 ? '🟨' : n ? '🟧' : '⬛').join('');
+    return [`${which === 'size' ? 'サイズ感。' : '近すぎ。'} ${sum}点（500点満点）`, squares, which === 'size' ? line : say(zoomVerdict(sum))].join('\n');
+}
+
+export function offerSmallPost(share, which, scores, line) {
+    offer(share, which, smallPostFor(which, scores, line), false, which === 'size' ? 'wrong_size' : 'zoom');
+}
+
 export function offerPost(share, game) {
     offer(share, 'daily', postFor(game), Boolean(game.themed || game.past), 'extreme_diff');
+}
+
+export function offerMenPost(share, words) {
+    offer(share, 'men', words, false, 'ja_men');
 }
 
 export function offerRarePost(share, result) {

@@ -8,6 +8,7 @@ import { speedKmh } from '../../lib/measurements.mjs';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
 import HowMany from '../../components/HowMany.astro';
+import JapaneseShelf from '../../components/JapaneseShelf.astro';
 import RareAbroadLink from '../../components/RareAbroadLink.astro';
 import { MODEL, STATS, animals, getAnimal, matchup, rosterSize } from '../../lib/catalog.js';
 import { PREVIEW_FILE, matchupPreview } from '../../lib/card.js';
@@ -111,7 +112,7 @@ const jsonLd = [
             <p class="fq-lead">{fight ? answer : said.front.lead}</p>
         </header>
 
-        {!fight && daily && (
+        {!fight && code === 'ja' ? <JapaneseShelf /> : !fight && daily && (
             <a class="fq-door" href={pathIn(code)}>
                 <picture aria-hidden="true"><img src={art('land-800')} width="800" height="450" alt="" fetchpriority="high" /></picture>
                 <img src={art('logo-400')} width="400" height="265" alt="Extreme Diff" />

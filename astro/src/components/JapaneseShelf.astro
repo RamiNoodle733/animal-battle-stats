@@ -1,0 +1,47 @@
+---
+import { stamped } from '../lib/games.js';
+const { here } = Astro.props;
+const games = [
+    ['extreme-diff', 'EXTREME DIFF', 'ギリギリで勝てる動物は？', 'games/extreme-diff/land-800.webp'],
+    ['how-many-men', '何人必要？', 'ゴリラに勝つには何人？', 'men/tile.webp'],
+    ['wrong-size', 'サイズ感。', 'この大きさ、直せる？', 'games/wrong-size/tile.webp'],
+    ['rare-spawn', '初耳アニマル', '誰も知らない動物ほど遠くへ', 'road/preview-ja.jpg'],
+    ['guess-the-animal', '近すぎ。', '引く前に当てられる？', 'zoom/--b-ct/1.webp']
+];
+---
+<nav data-ja-shelf aria-label="ほかのゲーム">
+    <h2>ほかのゲーム</h2>
+    {games.filter(([slug]) => slug !== here).map(([slug, name, line, photo]) => (
+        <a class={slug === 'extreme-diff' ? 'fq-door' : undefined} href={'/ja/' + slug}>
+            <img src={stamped('/images/' + photo)} width="320" height="168" alt="" loading={here ? 'lazy' : 'eager'} />
+            {slug === 'extreme-diff' ? <img class="logo" src="/images/games/extreme-diff/logo-400.webp" alt={name} width="400" height="265" /> : <b>{name}</b>}
+            <small>{line}</small>
+        </a>
+    ))}
+</nav>
+<style>
+    nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; width: min(100%, 960px); margin: auto; padding: 24px 12px 36px; font-family: system-ui, sans-serif; }
+    h2 { grid-column: 1 / -1; margin: 0; font-size: 1.16rem; }
+    a { display: grid; position: relative; overflow: hidden; align-content: start; border-radius: 12px; background: var(--hex-strong) center / var(--hex-card-size); text-align: center; color: white; text-decoration: none; }
+    a:hover { filter: brightness(1.15); }
+    img:first-child { width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; }
+    b, .logo { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+    b { font-size: 1.22rem; text-shadow: 0 1px 3px #000, 0 2px 8px #000; }
+    .logo { width: 58%; height: auto; }
+    small { padding: .55rem 2px; font-size: .82rem; line-height: 1.4; color: var(--gold-2); }
+    @media (max-width: 660px) {
+        nav { grid-template-columns: 1fr; gap: 8px; }
+        a { grid-template-columns: 34% 1fr; align-items: center; text-align: left; }
+        img:first-child { grid-row: span 2; height: 100%; min-height: 76px; }
+        b, .logo { position: static; transform: none; align-self: end; padding-left: 10px; font-size: 1rem; }
+        .logo { width: 80px; }
+        small { padding: 3px 4px 6px 10px; font-size: clamp(.72rem, 3.4vw, .88rem); align-self: start; }
+    }
+</style>
+<script>
+    import { measure } from '../scripts/analytics.js';
+    document.querySelector('[data-ja-shelf]')?.addEventListener('click', event => {
+        const link = event.target.closest('a');
+        if (link) measure('ja_shelf', { tongue: 'ja', game: link.pathname.split('/').pop() });
+    });
+</script>

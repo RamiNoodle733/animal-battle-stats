@@ -7,7 +7,7 @@ import { fit } from '../lib/wrong-size-fit.mjs';
 import { heft, still, thud } from './animal-arrives.js';
 import { sizeGround } from './size-ground.js';
 
-export function makeStage(box) {
+export function makeStage(box, translate) {
     const get = (name) => box.querySelector(`[data-${name}]`);
     const floor = get('floor'), ref = get('reference'), animal = get('animal'), ghost = get('ghost');
     const leftTag = get('ref-tag'), rightTag = get('animal-tag');
@@ -86,9 +86,10 @@ export function makeStage(box) {
         if (one.ground) animal.dataset.ground = one.ground;
         else delete animal.dataset.ground;
         ground();
-        get('ref-name').textContent = beside.name;
+        get('ref-name').textContent = translate ? translate(beside.name) : beside.name;
         const [metric, imperial] = beside.row[0] || beside.row[1];
-        get('units').innerHTML = unitPair({ metric, imperial }, 'slash');
+        if (translate) get('units').textContent = beside.thing ? metric.replace(' ', '') : '175cm';
+        else get('units').innerHTML = unitPair({ metric, imperial }, 'slash');
         rightTag.textContent = one.name;
         paint();
     }

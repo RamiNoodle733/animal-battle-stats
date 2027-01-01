@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import JapaneseHeader from './JapaneseHeader.astro';
+import JapaneseShelf from './JapaneseShelf.astro';
+import UiIcon from './UiIcon.astro';
+import { stamped } from '../lib/games.js';
+import { HUMAN_FIGHTER } from '../lib/human.js';
+import { menPool } from '../lib/ja-men-pool.js';
+import { FIRST, number } from '../lib/ja-men.mjs';
+import daily from '../../../data/tongues/daily/ja.json';
+import '../styles/ja-men.css';
+
+const pool = menPool();
+const first = pool.find(a => a.s === FIRST[0]);
+const crowd = ['start', 'hit', 'end'].map(beat => daily.jokes['crowd.' + beat]);
+---
+<Base title="何人必要？" description="ゴリラに勝つには、人間が何人必要？少ないほど高得点。足りないと負け。"
+    path="/ja/how-many-men" lang="ja" google={false} bodyClass="men-page" biome="arena"
+    image={stamped('/images/men/preview-ja.jpg')} imageAlt="何人必要？ 人間とゴリラ">
+    <JapaneseHeader slot="game-header" />
+    <section class="men" data-ja-men data-arrival="ja_men" data-phase="ask" data-pool={JSON.stringify(pool)}>
+        <div data-play>
+            <div class="xd-pit" data-pit>
+                <div class="xd-stage" data-stage>
+                    <picture>
+                        <source media="(max-width: 760px)" srcset={stamped('/images/games/extreme-diff/land-800.webp')} />
+                        <img class="men-land" src={stamped('/images/games/extreme-diff/land.webp')} alt="" fetchpriority="high" />
+                    </picture>
+                    <div class="xd-side" data-side="you"><div class="xd-body">
+                        <img data-art src={HUMAN_FIGHTER.img.src} alt="" />
+                    </div></div>
+                    <div class="xd-side" data-side="them"><div class:list={['xd-body', { mirror: first.mirror }]}>
+                        <img data-art src={first.m} alt="" fetchpriority="high" />
+                    </div></div>
+                    <div class="xd-fx" data-fx aria-hidden="true"></div>
+                </div>
+                <div class="xd-hud">
+                    <div>
+                        <div class="xd-bar g-no" data-bar="you"><i></i><i></i></div>
+                        <p class="xd-name" data-tag="you"><b>人間 ×?</b></p>
+                        <p><b data-hp-you>100</b> HP</p>
+                    </div>
+                    <strong data-progress>1/5</strong>
+                    <div data-tag="them">
+                        <div class="xd-bar" data-bar="them"><i></i><i></i></div>
+                        <p class="xd-name"><b>{first.n}</b> <small>{first.w} kg</small></p>
+                        <p><b data-hp-them>100</b> HP</p>
+                    </div>
+                </div>
+                <p class="xd-speech" data-speech hidden></p>
+                <p class="xd-stamp" data-stamp hidden></p>
+            </div>
+            <form autocomplete="off">
+                <h1><label for="men-input"><span data-name>{first.n}</span>に勝つには、<wbr />人間が何人必要？</label></h1>
+                <input id="men-input" type="text" inputmode="numeric" enterkeyhint="go" lang="ja" placeholder="？" spellcheck="false" required />
+                <div class="men-picks">
+                    {[10, 50, 100, 500, 1000, 5000].map(n => <button class="btn" type="button" data-pick={n}>{number(n)}</button>)}
+                </div>
+                <button class="btn btn-lg btn-gold" type="submit" disabled>戦う</button>
+                <p>少ないほど高得点。足りないと負け。</p>
+            </form>
+            <div class="men-live" hidden>
+                <ol data-chat data-crowd={JSON.stringify(crowd)}></ol>
+                <button class="btn" type="button" data-skip>タップでスキップ</button>
+            </div>
+            <div class="men-result" aria-live="polite" hidden>
+                <p data-line></p>
+                <strong data-points></strong>
+                <p data-short></p>
+                <p>必要だったのは<b data-needed></b>人</p>
+                <p data-comment><img width="36" height="36" alt="" /><span></span></p>
+                <button class="btn btn-lg btn-gold" type="button" data-next>次</button>
+            </div>
+        </div>
+        <div class="men-end" hidden>
+            <h2>何人必要？</h2>
+            <p><b data-total></b>点（500点満点）</p>
+            <table>
+                <thead><tr><th>相手</th><th>予想</th><th>必要人数</th><th>得点</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <button class="btn btn-lg btn-gold" type="button" data-again>もう一回</button>
+            <div class="men-share">
+                <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />友だちに送る</button>
+            </div>
+            <p role="status"></p>
+            <textarea aria-label="結果をコピー" readonly hidden></textarea>
+        </div>
+    </section>
+    <p class="men-note">人間は武器なしの大人で計算しています（約80kg）。強さのデータから計算したシミュレーションで、本物の戦いではありません。 <a class="link" href="/credits">写真の出典</a></p>
+    <JapaneseShelf here="how-many-men" />
+</Base>
+<script>
+    import '../scripts/ja-men.js';
+</script>

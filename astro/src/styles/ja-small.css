@@ -1,0 +1,48 @@
+body.ja-small { --dock-h: 0px; --font-display: system-ui, sans-serif; --font-body: system-ui, sans-serif; }
+.ja-small .screen { background: var(--tex-bg) center / var(--tex-bg-size); }
+/* A Japanese line breaks after 、 and 。 (scripts/ja-phrases.js), and where the browser knows words, between them. */
+.ja-small :is(.ws-words h2, .ws-words p, .zm-found h2, .zm-line, .answer label, [data-tell]) { word-break: auto-phrase; text-wrap: balance; }
+.ja-small .phrase { display: inline-block; }
+.ja-credits { display: block; text-align: center; padding-bottom: 24px; }
+.ja-small .ws h1 { font-size: clamp(1rem, 5vw, 1.45rem); }
+.ja-small .ws header { gap: 6px; }
+.ja-small .ws[data-phase="end"] header b { font-size: clamp(1rem, 5vw, 1.8rem); line-height: 1.4; }
+.ja-small .ws-words { height: auto; min-height: 92px; }
+.ja-small .ws-words h2 { font-size: clamp(1.12rem, 5.75vw, 2rem); line-height: 1.24; }
+.ja-small .ws-tag { font-size: clamp(.76rem, 3.75vw, 1rem); line-height: 1.15; }
+.ja-small .ws-end { display: flex; flex-direction: column; align-items: center; }
+.ja-small .ws-end > .btn { flex: none; width: min(100%, 540px); }
+.ja-small .ws-end [data-again] { font-size: 1.32rem; }
+.ja-small .ws-end [data-save] { min-height: 44px; font-size: 1rem; }
+.ja-small .ws-end ul { width: 100%; }
+.ja-small .ws-end li, .ja-small .zm-tiles b { font-size: clamp(.72rem, 3.25vw, .95rem); line-height: 1.2; overflow-wrap: anywhere; }
+.ja-small .ws-end strong, .ja-small .zm-tiles strong { font-size: clamp(.87rem, 4vw, 1.2rem); }
+.ja-small .zm-worth { font-size: clamp(1.8rem, 8vw, 3.6rem); line-height: 1.1; }
+.ja-small .zm-look { font-size: 1rem; }
+.ja-small .zm-found h2 { font-size: clamp(1.35rem, 6.4vw, 2.4rem); line-height: 1.2; }
+.ja-small .zm-two { grid-template-columns: 1.3fr 1fr; }
+.ja-small .zm-two .btn { font-size: clamp(.75rem, 3.5vw, 1rem); padding-inline: 4px; gap: 4px; }
+.ja-small .zm-credit { overflow-wrap: anywhere; }
+.ja-small .zm-end h2, .ja-small .zm-line { font-size: clamp(1rem, 4.5vw, 1.4rem); line-height: 1.2; }
+.ja-small .zm-end h2 b { display: inline; font-size: clamp(2.25rem, 11vw, 4.8rem); }
+.ja-small .zm .answer input { font-size: 1rem; padding-right: 4px; }
+.ja-small .answer .btn { font-size: .94rem; padding-inline: 8px; }
+.ja-small .zm .xd-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ja-small .zm .xd-list span { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.ja-small .zm .xd-list li { gap: 4px; padding: 4px; }
+.ja-small .zm .xd-list img { width: 34px; }
+.ja-share { display: grid; grid-template-columns: 1fr 1.4fr; width: min(100%, 460px); gap: 8px; }
+.ja-small :is(.ja-share, .ws-share) .btn { min-width: 0; font-size: clamp(.85rem, 3.8vw, 1.08rem); padding-inline: 4px; gap: 5px; }
+.ja-small .ws-share [data-send] { flex-grow: 1.4; }
+@media (max-width: 360px) {
+    .ja-small .answer .ui-icon { display: none; }
+    .ja-small .zm .answer input { padding-left: 8px; }
+}
+@media (max-height: 680px) {
+    .ja-small .zm[data-phase="found"] .zm-pit { height: min(75vw, 37dvh); }
+    .ja-small .zm[data-phase="found"] .zm-view { width: min(100%, 49.33dvh); }
+    .ja-small .zm-found { gap: 6px; }
+    .ja-small .zm .zm-found .btn { min-height: 44px; }
+    .ja-small .ws[data-phase="end"] .ws-stage { height: 17dvh; }
+    .ja-small .ws-end ul { order: 1; margin-top: 10px; }
+}

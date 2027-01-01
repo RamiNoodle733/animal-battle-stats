@@ -5,6 +5,7 @@
 //   POST /api/tally   what happened, as plain text
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
+import { HELD } from '../astro/src/lib/held.mjs';
 import { bookOf, filesForKey, keyOf } from '../astro/src/lib/rare.mjs';
 import data from '../data/roblox-animal-games.json' with { type: 'json' };
 
@@ -14,6 +15,7 @@ function known(name) {
     if (name === 'came_clicks') return true;
     if (/^(sent|got)_/.test(name)) return countedAs(name) === name;
     if (/^(came|fight|day)_/.test(name)) return rosters.has(name.split('_')[1]) && countedAs(name) === name;
+    // Monthly animal events, like the bear steps, are exact names only. No slugs or players.
     if (!name.startsWith('tier_')) return COUNTED.has(name);
     const [, code, animal, tier] = /^tier_([a-z]+)_([a-z0-9-]+)(?:_([a-z]))?$/.exec(name) || [];
     return rosters.has(code) && (tier ? letters.includes(tier) && rosters.get(code).has(animal) : animal === 'people');
@@ -121,7 +123,8 @@ export async function tally(request, env) {
     if (from && from !== url.origin) return no(403);
     if (env.COUNTS && !(await env.COUNTS.limit({ key: request.headers.get('cf-connecting-ip') || 'nobody' })).success) return no(429);
     try {
-        const visible = name => env.PUBLIC_ABS_VIP === 'on' || !(/^(vip|trial|review|career|extra_slot|dare)_/.test(name) || name === 'account_limit');
+        const visible = name => (HELD || !name.startsWith('held_')) &&
+            (env.PUBLIC_ABS_VIP === 'on' || !(/^(vip|trial|review|career|extra_slot|dare)_/.test(name) || name === 'account_limit'));
         if (request.method === 'GET') {
             if (url.searchParams.has('missed')) return Response.json(await (await theOne(env).fetch('https://tally/missed')).json(), { headers });
             if (url.searchParams.has('tiers')) {

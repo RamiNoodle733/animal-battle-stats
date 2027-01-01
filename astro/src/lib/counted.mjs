@@ -10,6 +10,7 @@ export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv
 const ZOOS = ['potter_park', 'sedgwick_county', 'milwaukee_county', 'brevard', 'hogle', 'akron', 'franklin_park', 'blank_park', 'fort_wayne', 'tulsa'];
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
+    ...(!import.meta.env ? ['held_seen', 'held_free_seen', 'held_tap', 'held_took', 'held_guest', 'held_bell', 'held_list'] : []),
     ...(!import.meta.env ? ['bears_seen', 'animal_kept', 'bear_first', 'bear_second', 'bear_all', 'near_miss_seen', 'chase_seen', 'chase_start', 'chase_won'] : []),
     'call_streak_3', 'call_streak_5', 'call_streak_10',
     'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',

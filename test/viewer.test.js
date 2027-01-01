@@ -8,6 +8,7 @@ const { accountIndex, joinOldEvents, historyHeading } = require('../lib/event-ac
 const { applyEventViewFilters } = require('../lib/event-view-filters');
 const { deleteAccount } = require('../lib/account-deletion');
 const { manageCopy, tally } = require('../lib/account-copy');
+const { HELD } = require('../astro/src/lib/held.mjs');
 const model = name => require('../lib/models/' + name);
 const User = model('User'), Activity = model('SiteActivity'), Deleted = model('DeletedAccount');
 const change = (oldUsername, newUsername, ms) => ({ oldUsername, newUsername, changedAt: new Date(ms) });
@@ -96,7 +97,8 @@ test('deletion makes a complete copy first, retries reuse it, TTL is exact and t
         t.mock.method(model(key), 'find', () => ({ lean: async () => [{ d: 1 }] }));
     }
     for (const key of ['ChatMessage', 'Comment']) t.mock.method(model(key), 'find', async () => []);
-    for (const key of ['Comment', 'ChatMessage', 'User', 'Notice', 'OwnRound', 'WeekWinner']) t.mock.method(model(key), 'updateMany', async () => ({}));
+    t.mock.method(model('HeldMonth'), 'findById', month => ({ lean: async () => ({ _id: month, holders: { ostrich: [String(id), 3, 5], emu: ['else', 1, 6] } }) }));
+    for (const key of ['Comment', 'ChatMessage', 'User', 'Notice', 'OwnRound', 'WeekWinner', 'HeldMonth']) t.mock.method(model(key), 'updateMany', async () => ({}));
     for (const key of ['PlayerNumbers', 'SaveBackup']) t.mock.method(model(key), key === 'PlayerNumbers' ? 'updateOne' : 'deleteOne', async () => ({}));
     for (const key of ['Notice', 'Vote', 'MatchupVoteBallot', 'XpClaim', 'RewardClaim', 'SundayMail', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'TonRun', 'LeagueMember', 'TournamentSubmission', 'Presence']) {
         t.mock.method(model(key), 'deleteMany', async () => {
@@ -121,6 +123,7 @@ test('deletion makes a complete copy first, retries reuse it, TTL is exact and t
     assert.equal(before.expiresAt - before.deletedAt, 30 * 86400000);
     assert.equal(before.expiresAt, state.expiry);
     for (const key of ['xp', 'rewards', 'finishes', 'rounds', 'games', 'tonRuns']) assert.equal(before[key].length, 1);
+    assert.deepEqual(before.held.map(({ slug, hp, when }) => [slug, hp, when]), HELD ? [['ostrich', 3, 5]] : [], 'the animals they hold, and nobody else\'s');
     for (const Model of [Deleted, Activity]) assert.ok(Model.schema.indexes().some(([fields, opts]) => fields.expiresAt === 1 && opts.expireAfterSeconds === 0));
     assert.deepEqual(tally({ ...before, deletedAt: new Date('2026-12-27T20:15Z') }),
         { joined: 20260115, left: 20261227, method: 1, level: 5, rounds: 3, days: 2 });

@@ -7,6 +7,7 @@ import { dayNumber, onThisDevice, savedGame, untilNext } from '../lib/extreme-di
 import { deviceRecord, prepareRecord, recordSaved } from './extreme-record.js';
 import { grounds, goal, photo } from './ground.js';
 import { WIN_KEEP } from '../lib/win-keep.mjs';
+import { HELD } from '../lib/held.mjs';
 import { paintSets } from './win-sets.js';
 import { stand } from './levels.js';
 import { drawStage, drawXp } from './player-stage.js';
@@ -277,6 +278,7 @@ function paintMains() {
 
 function paintCards() {
     const { collection } = player;
+    if (HELD && !player.hidden) showHeld(player).catch(() => {});
     if (!player.hidden) paintSets($('[data-win-sets]'), collection.kept, { profile: true, other: own ? null : player.username });
     const best = collection.best.filter((card) => thumbs[card.slug]);
     $('[data-p-cards]').hidden = player.hidden || !best.length;
@@ -286,6 +288,17 @@ function paintCards() {
         const won = WIN_KEEP && card.rim ? ` data-win-rim="${esc(card.rim)}" title="won with ${card.hp} HP left"` : '';
         return `<img src="/images/cards/${card.slug}-thumb.webp?v=${thumbs[card.slug]}" alt="${esc(card.name)}"${won} width="360" height="504" loading="lazy" />`;
     }).join('');
+}
+
+async function showHeld(who) {
+    const link = $('[data-p-held]');
+    const { held, monthName, pictures } = await import('./held.js');
+    if (player !== who || !link?.isConnected) return;
+    const row = await held(own ? { mine: 1 } : { player: who.username });
+    if (player !== who || !link.isConnected) return;
+    link.hidden = !row?.count;
+    if (row?.count) link.replaceChildren('Holds ' + count(row.count) + (row.count === 1 ? ' animal' : ' animals') +
+        ' in ' + monthName(row.month), pictures(row, animals));
 }
 
 // Progress in the Roblox game, and the Roblox name if they chose to show it.

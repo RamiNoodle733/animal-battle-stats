@@ -18,7 +18,7 @@ export function moveFrom(day, root = '.', now = Date.now()) {
     e.plan = old;
     const next = calendar(e, banks(e), day);
     next.drives = old.drives || old.days.slice(old.repeatFrom - old.first);
-    const foreign = ABROAD.map(code => [code, JSON.parse(read('data/rare/abroad/' + code + '/game.json')).plan]);
+    const foreign = ABROAD.filter(code => code !== 'ja').map(code => [code, JSON.parse(read('data/rare/abroad/' + code + '/game.json')).plan]);
     const plans = [['en', next], ...foreign];
     const hash = values => createHash('sha256').update(JSON.stringify(values)).digest('hex');
     const rows = plans.map(([code, p]) => [code, p.first, p.days.slice(0, (code === 'en' ? day : CHANGE) - p.first)]);

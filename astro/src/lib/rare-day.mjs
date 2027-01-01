@@ -99,7 +99,7 @@ export const counts = DAILY.rare.finished;
 export function finishedOn(day) {
     const game = savedGame(day);
     if (!counts(game)) return null;
-    const grade = !own && newRules(day) ? stepOf : kindOf;
+    const grade = newRules(day, null, own.slice(0, -1) || 'en') ? stepOf : kindOf;
     const good = game.picks.filter(Boolean);
     const best = good.reduce((top, pick) => (pick.points > top.points ? pick : top), { name: '', points: 0 });
     return { day, ...game, points: good.reduce((sum, pick) => sum + pick.points, 0), kinds: game.picks.map((pick) => (pick ? grade(pick.points).id[0] : '-')).join(''), best: [best.name, best.points] };

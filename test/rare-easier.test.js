@@ -18,16 +18,18 @@ const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('h
 test('published dates before each change and all original challenge deals stay fixed', () => {
     assert.equal(dateKey(CHANGE), '2027-01-06');
     assert.equal(plans.en.repeatFrom, FROM);
-    const rows = Object.entries(plans).map(([code, p]) => [code, p.first,
+    // The original deals and dates predate the Japanese road. Its calendar begins with the new rules.
+    const original = Object.entries(plans).filter(([code]) => code !== 'ja');
+    const rows = original.map(([code, p]) => [code, p.first,
         p.days.slice(0, (code === 'en' ? FROM : CHANGE) - p.first).map((_, i) => questionsOn(i + p.first, p).join(' '))]);
     assert.equal(hash(rows), '26171290a8b4054237a9fb5b047add43daead1e3ff65c8aacc6283b091767df5');
-    assert.equal(hash(Object.values(plans).map(p => p.dealt)), 'b71dd7bf17f3ce0a28298e487ed9c3efdc838e22dac7cea3353952884a3ec64e');
+    assert.equal(hash(original.map(([, p]) => p.dealt)), 'b71dd7bf17f3ce0a28298e487ed9c3efdc838e22dac7cea3353952884a3ec64e');
 });
 
 const retired = new Set('direction tool clothes sky water double same long number size plant place hasq hasx marsupial rodent raptor amphibian named job body'.split(' '));
 const finalWords = new Set(['food', 'colour', 'beast']);
 for (const [code, plan] of Object.entries(plans)) test(code + ' daily questions, typed answers, wrap and server replay', () => {
-    const start = code === 'en' ? FROM : CHANGE;
+    const start = code === 'en' ? FROM : code === 'ja' ? plan.first : CHANGE;
     const e = edition(code);
     const { easy, simple, fun, animals, spelling } = banks(e);
     const size = plan.days.length + plan.first - start;
@@ -42,7 +44,8 @@ for (const [code, plan] of Object.entries(plans)) test(code + ' daily questions,
         assert.ok(row.slice(2, 6).every(id => animals.includes(id) || spelling.includes(id)), label);
         assert.ok(fun.includes(row[6]), label);
         assert.ok(!row.slice(0, 6).some(id => finalWords.has(id)), label);
-        assert.ok(!row.flatMap(id => id.split('+')).some(id => retired.has(id)), label);
+        // Ten written kana, including small kana and ー, are a regular Japanese spelling question.
+        assert.ok(!row.flatMap(id => id.split('+')).some(id => retired.has(id) && !(code === 'ja' && id === 'long')), label);
         for (let back = 1; back <= 10; back++) {
             const older = questionsOn(day - back, plan) || [];
             assert.ok(!row.some(id => older.includes(id)), label + ' repeats after ' + back);

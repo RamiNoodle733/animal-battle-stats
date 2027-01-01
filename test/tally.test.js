@@ -132,8 +132,8 @@ test('the chart and the live round’s address accept only their arrival and pla
     const one = new Tally(storage());
     const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    for (const name of ['came_clicks', 'clicks_play', 'came_100men', 'came_100men_play']) assert.equal((await send(name)).status, 204);
-    for (const name of ['came_clicks_play', 'came_clicks_rate', 'clicks_unknown', 'came_100men_rate', 'came_64men', '100men']) assert.equal((await send(name)).status, 400);
+    for (const name of ['came_clicks', 'clicks_play', 'came_100men', 'came_100men_play', 'came_ja_rare', 'rare_start_ja', 'rare_finish_ja']) assert.equal((await send(name)).status, 204);
+    for (const name of ['came_ja_rare_play', 'came_ja_rare_rate', 'came_clicks_play', 'came_clicks_rate', 'clicks_unknown', 'came_100men_rate', 'came_64men', '100men']) assert.equal((await send(name)).status, 400);
 });
 
 test('a visit from /100men counts once per device and day, before the fight can start', async () => {

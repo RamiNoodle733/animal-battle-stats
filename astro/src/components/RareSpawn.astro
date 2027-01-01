@@ -11,7 +11,7 @@ import UiIcon from './UiIcon.astro';
 import RareAnimalsLink from './RareAnimalsLink.astro';
 import DailyThree from './DailyThree.astro';
 import { LONG } from '../lib/league.mjs';
-import { TONGUES_OF_RARE, pathIn } from '../lib/rare-tongues.js';
+import { PLAYABLE, pathIn } from '../lib/rare-tongues.js';
 import { SECONDS, SIZE } from '../lib/rare.mjs';
 import { atMile } from '../lib/rare-road.mjs';
 import { stamped } from '../lib/games.js';
@@ -27,7 +27,7 @@ const road = look === 'road';
 const english = tongue === 'en';
 const drive = road && Boolean(signs);
 const preview = road && !drive;
-const canSwitch = endless && english && !preview;
+const canSwitch = endless && (english || road) && !preview;
 // The first screen stands before any script has come: its styles, a small picture of the road's beginning and where all of it goes
 // (the same sums as frame() and camera() in lib/rare-road.mjs; scripts/rare-heard.test.js holds them together).
 const begin = road && { ...atMile(0), wide: map.width, tile: map.tiles[0][2], jeep: map.road * .62 };
@@ -35,12 +35,14 @@ const first = { from: 640, to: 2720 }; // the part of the road in images/road/st
 // Optional lines for languages that offer untimed rounds.
 const timer = { label: 'No timer', skip: 'Skip', note: 'Free, no sign-up, no daily limit. {n} questions a round, as long as you like for each.' };
 // for somebody whose browser speaks it (scripts/rare-spawn.js)
-const IN = { ru: 'Играть на русском', tr: 'Türkçe oyna', nl: 'Speel in het Nederlands', sv: 'Spela på svenska', id: 'Main dalam bahasa Indonesia', de: 'Auf Deutsch spielen', es: 'Jugar en español', fr: 'Jouer en français', it: 'Gioca in italiano', pl: 'Zagraj po polsku', pt: 'Jogar em português' };
+const IN = { ja: '日本語で遊ぶ', ru: 'Играть на русском', tr: 'Türkçe oyna', nl: 'Speel in het Nederlands', sv: 'Spela på svenska', id: 'Main dalam bahasa Indonesia', de: 'Auf Deutsch spielen', es: 'Jugar en español', fr: 'Jouer en français', it: 'Gioca in italiano', pl: 'Zagraj po polsku', pt: 'Jogar em português' };
 const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
-// Who stands beside the players of a league, on the card that offers one.
+// Only road editions carry these extra lines.
+const roadSay = say;
+const japanese = tongue === 'ja';
 ---
 {road && <style is:inline set:html={roadStyles}></style>}
-<section class="rs" data-rare data-look={look} data-drive={drive ? JSON.stringify(signs) : undefined} data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={road ? roadName : endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
+<section class="rs" data-rare data-arrival={japanese ? 'ja_rare' : undefined} data-look={look} data-drive={drive ? JSON.stringify(signs) : undefined} data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={road ? roadName : endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
     {road ? <>
         <div class="rr-stage" aria-hidden="true">
             <div class="rr-map" data-map><img data-first src={stamped('/images/road/start.webp')} alt="" fetchpriority="high" style={`bottom:${first.from}px;height:${first.to - first.from}px`} /></div>
@@ -51,33 +53,33 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
             </div>
             <strong class="rr-count" data-count></strong>
         </div>
-        <ol class="rr-signs" data-signs aria-label="Other answers"></ol>
+        <ol class="rr-signs" data-signs aria-label={roadSay('Other answers')}></ol>
         <p class="rr-zone" data-zone role="status"></p>
         <div class="rr-start" data-view="start">
             <div>
-                <h1>{roadName}{drive && endless && <small> Unlimited</small>}</h1>
-                <p>Name an animal. The fewer people know it, the farther you get.</p>
-                {preview && <p data-dare hidden></p>}{drive && <p data-renamed hidden>Rare Spawn has a new name.</p>}
+                <h1>{roadName}{drive && endless && <small>{' '}{roadSay('Unlimited')}</small>}</h1>
+                <p>{roadSay('Name an animal. The fewer people know it, the farther you get.')}</p>
+                {preview && <p data-dare hidden></p>}{drive && english && <p data-renamed hidden>{roadSay('Rare Spawn has a new name.')}</p>}
             </div>
             <div>
-                <button class="btn btn-gold btn-lg" type="button" data-play>Drive</button>
-                {preview && <p>{SIZE} questions, {SECONDS} seconds each.</p>}{drive && <>
+                <button class="btn btn-gold btn-lg" type="button" data-play>{roadSay('Drive')}</button>
+                {preview && <p>{roadSay('{n} questions, {s} seconds each.', { n: SIZE, s: SECONDS })}</p>}{drive && <>
                     {canSwitch ? <>
-                        <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />No timer</label>
-                        <p data-untimed-note="No daily limit. Untimed rounds don’t count for your best.">No daily limit. {SIZE} questions, {SECONDS} seconds each.</p>
-                    </> : <p><span data-label>Today’s {SIZE}</span> · No. <span data-number></span> · {SECONDS} seconds each</p>}
+                        <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />{roadSay('No timer')}</label>
+                        <p data-untimed-note={roadSay('No daily limit. Untimed rounds don’t count for your best.')}>{roadSay('No daily limit.')} {roadSay('{n} questions, {s} seconds each.', { n: SIZE, s: SECONDS })}</p>
+                    </> : <p><span data-label>{roadSay('Today’s {n}', { n: SIZE })}</span> · {japanese ? <><span data-number></span>{roadSay('day')}</> : <>{roadSay('No.')} <span data-number></span></>} · {roadSay('{s} seconds each', { s: SECONDS })}</p>}
                     {!endless && <p data-day-run hidden></p>}
                     <p data-dare hidden></p>
-                    <p class="rs-league-dare" data-league-dare hidden></p>
+                    {english && <p class="rs-league-dare" data-league-dare hidden></p>}
                 </>}
                 <p data-farthest hidden></p>{drive && <>
                     <nav>
-                        <a href={endless ? '/rare-spawn' : '/rare-spawn/unlimited'}>{endless ? 'Today’s 7' : 'Unlimited'}</a>
-                        <button class="rs-link" type="button" data-league-new hidden>Play with friends</button>
-                        <a href="#languages">Languages</a>
+                        <a href={pathIn(tongue, !endless)}>{roadSay(endless ? 'Today’s 7' : 'Unlimited')}</a>
+                        {english && <button class="rs-link" type="button" data-league-new hidden>{roadSay('Play with friends')}</button>}
+                        <a href="#languages">{roadSay('Languages')}</a>
                     </nav>
-                    {english && <p data-tongue-ways hidden>{TONGUES_OF_RARE.map((code) => <a class="rs-link" href={pathIn(code, endless)} lang={code} hreflang={code} hidden>{IN[code]}</a>)}</p>}
-                    <div class="rs-lobby" data-league-lobby hidden></div>
+                    {english && <p data-tongue-ways hidden>{PLAYABLE.map((code) => <a class="rs-link" href={pathIn(code, endless)} lang={code} hreflang={code === 'ja' ? undefined : code} hidden>{IN[code]}</a>)}</p>}
+                    {english && <div class="rs-lobby" data-league-lobby hidden></div>}
                 </>}
             </div>
         </div>
@@ -125,7 +127,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
         {canSwitch && <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />{say(timer.label)}</label>}
         <p class="rs-small" data-untimed-note={canSwitch ? say(timer.note, { n: SIZE }) : undefined}>{say(endless ? 'Free, no sign-up, no daily limit. {n} questions a round, {s} seconds each.' : 'Free, no sign-up. {s} seconds each, the same {n} for everyone.', { n: SIZE, s: SECONDS })}</p>
         {english && <p><button class="rs-link" type="button" data-league-new hidden>Play with friends</button></p>}
-        {english && <p data-tongue-ways hidden>{TONGUES_OF_RARE.map((code) => <a class="rs-link" href={pathIn(code, endless)} lang={code} hreflang={code} hidden>{IN[code]}</a>)}</p>}
+        {english && <p data-tongue-ways hidden>{PLAYABLE.map((code) => <a class="rs-link" href={pathIn(code, endless)} lang={code} hreflang={code === 'ja' ? undefined : code} hidden>{IN[code]}</a>)}</p>}
     </div>)}
     <form class="rs-ask" data-view="ask" hidden autocomplete="off">
         <p class="rs-top">
@@ -138,7 +140,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
         <label class="rs-box" data-box>
             <span class="visually-hidden">{say('Your animal')}</span>
             <i data-drain aria-hidden="true"></i>
-            <input type="text" data-text enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="48" placeholder={say('type an animal')} />
+            <input type="text" data-text lang={japanese ? 'ja' : undefined} enterkeyhint={japanese ? 'send' : 'go'} autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="48" placeholder={say('type an animal')} />
             <button type="submit">{say('Go')}</button>
         </label>
         <p class="rs-says" data-says role="status"></p>
@@ -156,28 +158,28 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
                     <p data-line></p>
                 </div>
             </div>
-            <button class="btn btn-gold btn-lg" type="button" data-next>Next</button>
+            <button class="btn btn-gold btn-lg" type="button" data-next>{say('Next')}</button>
             <small data-credit></small>
         </div>
         <div class="rr-end" data-view="end" hidden tabindex="-1">
             <div>
-                <h2><b data-total></b> {drive ? <span data-unit>miles</span> : 'miles'}</h2>
+                <h2><b data-total></b> {drive ? <span data-unit>{roadSay('miles')}</span> : roadSay('miles')}</h2>
                 <p data-place></p>
                 <p data-verdict></p>
                 <p data-dared hidden></p>
-                <p data-best hidden>New record!</p>
+                <p data-best hidden>{roadSay('New record!')}</p>
             </div>
             <div class="rr-trip" data-trip>
                 <div data-pan>
                     <img data-strip src="/data/rare/road-strip.webp" loading="lazy" decoding="async" alt="" />
-                    <ol data-stops aria-label="Your seven stops"></ol>
+                    <ol data-stops aria-label={roadSay('Your seven stops')}></ol>
                 </div>
             </div>
             <div>
                 <p data-onward></p>
-                <button class="btn btn-gold btn-lg" type="button" data-more>Play {SIZE} more</button>
-                <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Challenge a friend</button>
-                <p data-same>Your friend gets the same {SIZE} questions.</p>
+                <button class="btn btn-gold btn-lg" type="button" data-more>{roadSay('Play {n} more', { n: SIZE })}</button>
+                <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />{roadSay('Challenge a friend')}</button>
+                <p data-same>{roadSay('Your friend gets the same {n} questions.', { n: SIZE })}</p>
             </div>
         </div>
     </> : <>
@@ -199,11 +201,11 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
 
     </>}{!preview && <><div class="rs-end" data-view="end" hidden tabindex="-1">
         {!drive && <p class="rs-total"><b data-total>0</b> {say('of {max}', { max: SIZE * 100 })}</p>}
-        {!endless && <WeekPlace />}
+        {!endless && !japanese && <WeekPlace />}
         {!drive && <p class="rs-line" data-verdict></p>}
         {!endless && <p class="rs-best" data-day-run hidden></p>}
         {!drive && <p class="rs-best" data-best hidden></p>}
-        <p class="rs-purse" data-pay-part="sum" hidden><Icon name="coin" size={30} lazy /><span><b data-pay-coins>0</b> BattlePoints</span><b data-pay-xp></b></p>
+        <p class="rs-purse" data-pay-part="sum" hidden><Icon name="coin" size={30} lazy /><span><b data-pay-coins>0</b> {japanese ? roadSay('BattlePoints') : 'BattlePoints'}</span><b data-pay-xp></b></p>
         <p class="rs-level" data-pay-part="levels" hidden><b data-pay-level></b><span data-pay-bar><i></i></span><small data-pay-left></small></p>
         {!drive && <ol class="rs-tiles" data-tiles></ol>}
         {!drive && <p class="rs-dared" data-dared hidden></p>}
@@ -234,7 +236,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
             </div>
         </div>
         {english && <p class="rs-go rs-live"><a class="btn btn-lg" href="/rare-spawn/chat#friends" data-live><UiIcon name="users" /><span>Play it live with friends</span></a></p>}
-        {!endless && <DailyThree game="rare-spawn" tongue={english ? undefined : tongue} />}
+        {!endless && !japanese && <DailyThree game="rare-spawn" tongue={english ? undefined : tongue} />}
         {!drive && <p class="rs-go rs-again"><button class="btn btn-gold btn-lg" type="button" data-more>{say('{n} more questions', { n: SIZE })}</button></p>}
         {canSwitch && <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />{say(timer.label)}</label>}
         {english && <p><RareAnimalsLink kind="resultLink" /></p>}

@@ -62,12 +62,19 @@ async function run() {
     const typed = answers(questionsOn(d, rarePlan));
     const code = 'rw2r6';
     const more = answers(roundOf(code, rarePlan));
+    // An unlimited round in Japanese, where every round counts miles.
+    const own = require('../data/rare/abroad/ja/game.json').plan, known = require('../data/rare/abroad/ja/ladders.json');
+    const drive = 'm' + code, inJapanese = [];
+    for (const id of roundOf(drive, own)) inJapanese.push(known[id].map(([name]) => name).find(name => !inJapanese.includes(name)));
+    const japanese = replay({ day: d, typed: inJapanese, tongue: 'ja' }, drive, true);
+    assert.equal(japanese.picks.filter(Boolean).length, 7, inJapanese.join());
     const rounds = [
         { game: 'mystery', d, tries }, { game: 'rare', d, typed },
         { game: 'rare', d, code, typed: more, points: 999 },
         { game: 'zoom', d, code, got: [100, 80, 0, 0, 40], own: false },
         { game: 'beat', d, id: 1, picks: '0'.repeat(20) },
-        { game: 'lion', d, code: '12345-1', won: true, points: 120 }
+        { game: 'lion', d, code: '12345-1', won: true, points: 120 },
+        { game: 'rare', d, code: drive, typed: inJapanese, tongue: 'ja', points: 999 }
     ];
     await ask('game-record', { rounds }, null, 401);
     const username = 'Rec' + letters(5);
@@ -84,27 +91,27 @@ async function run() {
     }));
     const before = await state();
     const post = () => ask('game-record', { rounds }, token);
-    for (const result of await Promise.all([post(), post()])) assert.deepEqual(result.kept, [0, 1, 2, 3, 4, 5]);
-    assert.equal(await Round.countDocuments({ u }), 7);
+    for (const result of await Promise.all([post(), post()])) assert.deepEqual(result.kept, [0, 1, 2, 3, 4, 5, 6]);
+    assert.equal(await Round.countDocuments({ u }), 8);
     assert.ok(before.equals(await state()));
     const mine = await ask('game-record', undefined, token);
     assert.equal(mine.mystery.first, 1);
     await ask('game-record', { rounds: [], best: { size: 422 } }, token);
     assert.equal((await ask('game-record', undefined, token)).size.deviceBest, 422);
-    assert.equal(mine.rare.rounds, 2);
-    assert.equal(mine.rare.best, Math.max(replay({ day: d, typed }).points, replay({ day: d, typed: more }, code, true).points));
+    assert.equal(mine.rare.rounds, 3);
+    assert.equal(mine.rare.best, Math.max(replay({ day: d, typed }).points, replay({ day: d, typed: more }, code, true).points, japanese.points));
     assert.equal(mine.zoom.first, 1);
     assert.equal(mine.beat.yes, 20);
     assert.equal(mine.lion.won, 1);
     const outside = await ask('game-record&username=' + username);
     assert.deepEqual(Object.keys(outside).sort(), ['bracket', 'mystery', 'rare']);
     assert.equal(outside.mystery.favorite, undefined);
-    assert.equal(outside.rare.rounds, 2);
+    assert.equal(outside.rare.rounds, 3);
     await ask('delete-account', { password, copy: true }, token);
     assert.equal(await Round.countDocuments({ u }), 0);
-    assert.equal((await Deleted.findById(u).select('games').lean()).games.length, 7);
+    assert.equal((await Deleted.findById(u).select('games').lean()).games.length, 8);
     await ask('game-record', { rounds }, token, 404);
-    console.log('Daily and extra rounds, signup, repeat upload, privacy, balances and deletion passed.');
+    console.log('Daily and extra rounds (one in Japanese), signup, repeat upload, privacy, balances and deletion passed.');
 }
 run().catch(error => {
     console.error('Proof failed.', error.name, error.stack?.split('\n').find(line => line.includes('game-record.proof.cjs:'))?.trim());

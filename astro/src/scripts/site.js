@@ -81,7 +81,7 @@ function paintSound() {
     for (const button of soundButtons) {
         button.classList.toggle('muted', !isSoundOn());
         button.setAttribute(button.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(isSoundOn()));
-        button.title = isSoundOn() ? 'Sound on (click to mute)' : 'Sound off (click to unmute)';
+        button.title = button.dataset.soundLabel || (isSoundOn() ? 'Sound on (click to mute)' : 'Sound off (click to unmute)');
         const text = button.querySelector('[data-sound-text]');
         if (text) text.textContent = isSoundOn() ? 'Sound effects: on' : 'Sound effects: off';
     }
@@ -330,16 +330,16 @@ function paintChip(user) {
     if (!chip) return;
     const level = Number(user.level) || 1;
     const progress = level >= 100 ? 100 : user.xpToNext ? Math.min(100, Math.round(((Number(user.xp) || 0) / user.xpToNext) * 100)) : 0;
-    chip.title = `${user.displayName || user.username} · ${badgeName(level, user.prestige)} · ${Number(user.battlePoints || 0).toLocaleString('en-US')} BattlePoints`;
+    chip.title = chip.dataset.profile ? `${user.displayName || user.username} · ${level} · ${Number(user.battlePoints || 0)} ${chip.dataset.currency}` : `${user.displayName || user.username} · ${badgeName(level, user.prestige)} · ${Number(user.battlePoints || 0).toLocaleString('en-US')} BattlePoints`;
     chip.href = '/profile';
     // On a phone only the level shows, and a number alone says nothing.
-    chip.setAttribute('aria-label', `Your profile, ${badgeName(level, user.prestige)}`);
+    chip.setAttribute('aria-label', chip.dataset.profile || `Your profile, ${badgeName(level, user.prestige)}`);
     chip.classList.add('signed-in');
     chip.classList.remove('is-asking', 'has-level');
     try { localStorage.removeItem('abs:level'); } catch { /* storage is blocked */ }
     chip.innerHTML = `<span class="lvl" ${badgeAttrs(level, user.prestige)}>${level}</span>
         <span class="who"><span>${rankedName(user, escapeHtml(user.displayName || user.username))}</span><span class="xpbar"><i style="width:${progress}%"></i></span></span>
-        <span class="bp" title="BattlePoints" data-wallet><img src="${COIN}" alt="" width="20" height="20"><span data-wallet-n>${Number(user.battlePoints || 0).toLocaleString('en-US')}</span></span>`;
+        <span class="bp" title="${escapeHtml(chip.dataset.currency || 'BattlePoints')}" data-wallet><img src="${COIN}" alt="" width="20" height="20"><span data-wallet-n>${Number(user.battlePoints || 0).toLocaleString('en-US')}</span></span>`;
     paintBadge(user.economy?.ready);
     document.querySelectorAll('[data-staff-link]').forEach((link) => { link.hidden = !['admin', 'moderator'].includes(user.role); });
     document.querySelectorAll('[data-owner-link]').forEach((link) => { link.hidden = user.role !== 'admin'; });
@@ -357,7 +357,7 @@ function paintGuestLevel(now = false, other) {
     node.removeAttribute('aria-label');
     node.removeAttribute('title');
     node.textContent = level > 1 ? level : '?';
-    const words = level > 1 ? `Sign up to keep level ${level}: ${coins.toLocaleString('en-US')} BattlePoints and ${xp} XP are waiting` : 'Sign up';
+    const words = chip.dataset.register || (level > 1 ? `Sign up to keep level ${level}: ${coins.toLocaleString('en-US')} BattlePoints and ${xp} XP are waiting` : 'Sign up');
     chip.setAttribute('aria-label', words);
     chip.title = level > 1 ? words : '';
     try { if (level > 1) localStorage.setItem('abs:level', level); else localStorage.removeItem('abs:level'); } catch { /* storage is blocked */ }
@@ -655,6 +655,7 @@ export async function joinedHere() {
 
 if (chip) {
     chip.href = loginHere();
+    if (chip.dataset.register && newHere()) chip.querySelector('.who').textContent = chip.dataset.register;
     chip.addEventListener('click', () => { if (!window.ABS_USER) chip.href = loginHere(); });
     // Pages that need to know either way read window.ABS_AUTH ('user' | 'guest')
     // or listen for abs:user / abs:guest. abs:ready is a signed-in player with no dialog in the way.

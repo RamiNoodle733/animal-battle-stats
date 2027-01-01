@@ -7,7 +7,16 @@ import { TONGUES } from './tongue.mjs';
 
 const folder = path.resolve('data', 'rare', 'abroad');
 const read = (code, file) => JSON.parse(fs.readFileSync(path.join(folder, code, `${file}.json`), 'utf8'));
-export const TONGUES_OF_RARE = ABROAD.filter((code) => fs.existsSync(path.join(folder, code, 'game.json')));
+// Japanese is playable through the language menu, but stays off the discovery lists until January 13.
+export const PLAYABLE = ABROAD.filter(code => fs.existsSync(path.join(folder, code, 'game.json')));
+export const TONGUES_OF_RARE = PLAYABLE.filter(code => code !== 'ja');
+export function roadIn(code) {
+    if (!fs.existsSync(path.join(folder, 'road', code + '.json'))) return null;
+    const lines = { ...read(code, 'game').lines, ...read('road', code) };
+    const rows = Object.values(read(code, 'ladders')).flat().filter(([name, , photo]) => photo && name.length <= 7);
+    rows.sort((a, b) => b[1] - a[1]);
+    return { lines, signs: [rows[0], rows.at(-1)] };
+}
 
 // {gaps} in a text
 export const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');

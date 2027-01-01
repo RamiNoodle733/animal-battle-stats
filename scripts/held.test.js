@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium, webkit } = require('playwright');
-const { HELD } = require('../astro/src/lib/held.mjs');
+const { HELD, TAKE } = require('../astro/src/lib/held.mjs');
 const { answers, deal } = require('../astro/src/lib/extreme-diff.mjs');
 const { addUp } = require('../lib/extreme-record.mjs');
 const { showcase } = require('../lib/player-profile');
@@ -96,7 +96,7 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
         for (const [name, answer, words] of [
             ['held', { month, holder }, ['Held by rhino_szn · 3 HP', 'Take it']],
             ['long', { month, holder: { ...holder, username: LONG, hp: 15 } }, ['Held by ' + LONG + ' · 15 HP', 'Take it']],
-            ['yours', { month, holder: { ...holder, you: true } }, ['Held by rhino_szn · 3 HP', 'Yours']],
+            ['yours', { month, holder: { ...holder, you: true } }, TAKE ? ['Yours · 3 HP', 'Dare a friend'] : ['Held by rhino_szn · 3 HP', 'Yours']],
             ['free', { month, holder: null }, ['Nobody holds it yet', 'Take it']],
             ['silent', null, ['It can carry your name', 'Take it']]
         ]) {
@@ -119,7 +119,7 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
             assert.deepEqual(await said(), words);
             assert.deepEqual(await rects(page), before, 'nothing moves');
             assert.ok(await fits(page));
-            assert.equal(await play.getAttribute('href'), '/extreme-diff');
+            assert.equal(await play.getAttribute('href'), TAKE ? '/extreme-diff#take-ostrich' : '/extreme-diff');
             assert.match(await play.getAttribute('title'), { held: /^Held by rhino_szn in January, won with 3 HP left/, long: /with 15 HP left/, yours: /^Yours in January/, free: /carries your name/, silent: /can carry your name/ }[name]);
             const look = await plate.evaluate(el => {
                 const box = part => part.getBoundingClientRect(), field = box(el.closest('.cb-field')), link = box(el.querySelector('a'));
@@ -131,6 +131,17 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
             assert.ok(look.feet >= 30 && look.animal >= 56, 'the whole animal is above the metal: ' + JSON.stringify(look));
             if (name === 'held') assert.equal(look.cut, false, 'an ordinary name fits');
             await photo(page, [name, width, height].join('-'));
+            if (name === 'yours' && TAKE) {
+                await page.evaluate(() => {
+                    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+                    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async words => { window.copied = words; } }, configurable: true });
+                });
+                await play.click();
+                await page.locator('.toast.show').waitFor();
+                assert.equal(await page.evaluate(() => window.copied), 'i hold the Ostrich on animal battle stats with 3 HP left. take it from me\nhttps://animalbattlestats.com/take/ostrich');
+                assert.equal(new URL(page.url()).pathname, '/stats/ostrich');
+                assert.deepEqual(await rects(page), before, 'the dare moves nothing either');
+            }
             if (name === 'held') {
                 await play.focus();
                 assert.ok(await play.evaluate(a => a === document.activeElement));
@@ -165,6 +176,39 @@ for (const member of [true, false]) test('a close daily finish for a ' + (member
         assert.equal(await page.getAttribute('body', 'data-joined'), 'yes');
     }
     assert.ok(await fits(page));
+});
+
+for (const width of [320, 390, 768, 1366]) test('six well-known animals nobody holds, under the list and in an empty month, at ' + width, enabled, async t => {
+    const rows = [{ username: LONG, profileUrl: '/profile/' + LONG, count: 2, animals: ['bengal-tiger', 'gorilla'], rank: 1 }];
+    let table = { month, rows, count: 2, taken: ['bengal-tiger', 'gorilla'] };
+    const page = await visit(t, width, 800, () => table);
+    await page.goto(origin + '/community#held');
+    const box = page.locator('[data-mid="held"]');
+    const free = box.locator('.still-free');
+    await free.waitFor();
+    const total = Number(await box.getAttribute('data-total'));
+    const look = () => free.evaluate(el => ({
+        title: el.querySelector('h3').textContent,
+        links: [...el.querySelectorAll('a')].map(a => a.getAttribute('href')),
+        columns: new Set([...el.querySelectorAll('li')].map(li => Math.round(li.getBoundingClientRect().left))).size,
+        tall: [...el.querySelectorAll('.btn')].every(b => b.getBoundingClientRect().height >= 44 && b.scrollWidth <= b.clientWidth && /^take it$/i.test(b.innerText.trim())),
+        small: [...el.querySelectorAll('h3, span, .btn')].filter(part => parseFloat(getComputedStyle(part).fontSize) < 13).length,
+        below: [...el.parentElement.children].slice(0, [...el.parentElement.children].indexOf(el)).every(one => one.getBoundingClientRect().bottom <= el.getBoundingClientRect().top)
+    }));
+    const to = slugs => slugs.map(slug => TAKE ? '/extreme-diff#take-' + slug : '/extreme-diff');
+    const columns = width < 700 ? 2 : 3;
+    assert.deepEqual(await look(), { title: (total - 2) + ' animals are still free', columns, tall: true, small: 0, below: true,
+        links: to(['african-lion', 'polar-bear', 'gray-wolf', 'king-cobra', 'komodo-dragon', 'bald-eagle']) });
+    assert.equal(await box.getByText('Nobody holds an animal yet').isVisible(), false);
+    assert.ok(await fits(page));
+    await photo(page, 'free-' + width);
+    table = { month, rows: [], count: 0, taken: [] };
+    await page.reload();
+    await box.getByText('Nobody holds an animal yet this month.').waitFor();
+    assert.deepEqual(await look(), { title: total + ' animals are still free', columns, tall: true, small: 0, below: true,
+        links: to(['bengal-tiger', 'african-lion', 'gorilla', 'polar-bear', 'gray-wolf', 'king-cobra']) });
+    assert.ok(await fits(page));
+    await photo(page, 'free-empty-' + width);
 });
 
 test('ten leaders, the player below them, the profile link and the empty month', enabled, async t => {

@@ -10,6 +10,7 @@ const Round = require('../lib/models/ExtremeRound');
 const RewardClaim = require('../lib/models/RewardClaim');
 const User = require('../lib/models/User');
 const device = require('../astro/src/scripts/extreme-record.js');
+const { stored } = require('../astro/src/scripts/round-store.js');
 const { compact } = require('../lib/battle-traits');
 const { rankAnimals } = require('../lib/animal-metrics');
 const animals = rankAnimals(require('../animal_stats.json')).map(a => ({
@@ -261,7 +262,7 @@ test('the animals that come with a guest are the ones a new account really takes
     const engine = require('../js/battle-engine.js');
     const pools = require('../data/extreme-diff-fighters.json');
     const source = require('node:fs').readFileSync('astro/src/scripts/extreme-keeps.js', 'utf8').replace(/^import .+$/gm, '').replaceAll('export function', 'function');
-    const load = more => require('node:vm').runInNewContext(source + '\ncomeAlong', { ...keep, has, rimOf, KEPT_DAYS, unsaved: days.unsaved, addUp, stored: device.stored, ...more });
+    const load = more => require('node:vm').runInNewContext(source + '\ncomeAlong', { ...keep, has, rimOf, KEPT_DAYS, unsaved: days.unsaved, addUp, stored, ...more });
     const comeAlong = today => JSON.parse(JSON.stringify(load()(today)));
     const today = 100;
     // Seven of the closest answers, all but the ones left out of this round.
@@ -362,7 +363,7 @@ test('blocked storage leaves a playable session', async t => {
     device.remember(game, 5);
     await device.importOnce(() => animals, 5);
     assert.equal(device.deviceRecord().rounds, 1);
-    assert.deepEqual(device.stored(), [], 'a new account finds nothing of it after the page has loaded again');
+    assert.deepEqual(stored(), [], 'a new account finds nothing of it after the page has loaded again');
 });
 
 test('extra rounds from before their fights were kept count as rounds, and nothing else is made up', () => {

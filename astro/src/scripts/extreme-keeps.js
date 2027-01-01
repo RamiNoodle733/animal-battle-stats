@@ -6,7 +6,8 @@ import { KEPT_DAYS, panicField } from '../../../lib/extreme-pay.mjs';
 import { addUp } from '../../../lib/extreme-record.mjs';
 import { say } from '../lib/tongue.mjs';
 import { COUNTED, ONCE } from '../lib/counted.mjs';
-import { accountRecord, deviceRecord, prepareRecord, stored } from './extreme-record.js';
+import { accountRecord, deviceRecord, prepareRecord } from './extreme-record.js';
+import { stored } from './round-store.js';
 import { authApi, loadAnimalIndex, scoreVisitor } from './site.js';
 import { measure } from './analytics.js';
 

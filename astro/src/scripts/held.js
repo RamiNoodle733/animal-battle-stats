@@ -1,5 +1,6 @@
-import { HELD } from '../lib/held.mjs';
+import { HELD, TAKE } from '../lib/held.mjs';
 import { COUNTED, ONCE } from '../lib/counted.mjs';
+import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 
 export function countHeld(name) {
@@ -40,11 +41,42 @@ export function pictures(row, animals) {
     return strip;
 }
 
+// Whoever holds an animal dares a friend to take it. No player's name goes along. Answers how it went out ('native', 'copy'),
+// 'stopped' when they closed the share sheet, or nothing, and then the words have to be copied by hand.
+export async function dare({ slug, animal, hp }) {
+    const text = say('i hold the {animal} on animal battle stats with {n} HP left. take it from me', { animal, n: hp });
+    const url = 'https://animalbattlestats.com/take/' + slug;
+    const words = text + '\n' + url;
+    const sent = how => {
+        countHeld('take_dare');
+        measure('share', { method: how, content_type: 'take_dare' });
+        return { how, words };
+    };
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+            await navigator.share({ text, url });
+            return sent('native');
+        } catch (error) { if (error?.name === 'AbortError') return { how: 'stopped', words }; }
+    }
+    try {
+        await navigator.clipboard.writeText(words);
+        return sent('copy');
+    } catch { return { words }; }
+}
+
 // The plaque an animal stands on. Until the answer is here, and without one, it claims nothing.
 export async function plate(box) {
     const play = box.querySelector('[data-held-play]');
     if (!box.isConnected || !play) return;
-    play.addEventListener('click', () => countHeld('held_tap'));
+    let mine;
+    play.addEventListener('click', async event => {
+        if (!mine) return countHeld('held_tap');
+        event.preventDefault();
+        const { how, words } = await dare(mine);
+        // Said on top of the page, so nothing on it moves.
+        if (how === 'copy') (await import('./site.js')).toast(say('Copied. Paste it to a friend.'));
+        else if (!how) prompt(say('Copy it below.'), words);
+    });
     const data = await held({ animal: box.dataset.heldPlate });
     if (!box.isConnected || !data || !Object.hasOwn(data, 'holder')) return;
     const [who, take] = play.children;
@@ -60,7 +92,18 @@ export async function plate(box) {
         const left = document.createElement('span');
         left.textContent = '· ' + row.hp + ' HP';
         who.replaceChildren('Held by ', name, ' ', left);
-        if (row.you) take.textContent = 'Yours';
+        if (row.you && TAKE) {
+            // Short enough for both to stand on the metal of a narrow phone.
+            who.replaceChildren('Yours ', left);
+            take.firstChild.data = 'Dare a friend ';
+            mine = { slug: box.dataset.heldPlate, animal: box.dataset.name, hp: row.hp };
+            play.setAttribute('role', 'button');
+            play.addEventListener('keydown', event => {
+                if (event.key !== ' ') return;
+                event.preventDefault();
+                play.click();
+            });
+        } else if (row.you) take.textContent = 'Yours';
         play.title = (row.you ? 'Yours' : 'Held by ' + row.username) + ' in ' + monthName(data.month) + ', won with ' + row.hp + ' HP left. '
             + (row.you ? 'Whoever wins just as close takes it.' : 'Win just as close and take it.');
     }

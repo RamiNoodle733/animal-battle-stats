@@ -140,6 +140,23 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     assert.ok((await extra.text()).includes(SITE + '/score-card/412.jpg'));
     assert.equal((await handle(visit('/score-card/412.jpg'), env)).status, 200);
     assert.equal(seen.pop().url, '/score-card/412.jpg');
+    // Whoever holds an animal sends a link of its own, and one that nobody can hold opens the game.
+    const take = await handle(visit('/take/ostrich?lang=de', { headers: { 'If-None-Match': '"page"' } }), env);
+    assert.equal(take.status, 200);
+    assert.match(take.headers.get('x-robots-tag'), /noindex/);
+    assert.match(take.headers.get('cache-control'), /no-store/);
+    const taken = await take.text();
+    assert.ok(taken.startsWith('<head><script>history.replaceState(') && taken.includes('#take-ostrich.f'));
+    assert.ok(taken.includes(`<meta property="og:image" content="${SITE}/take-card/ostrich.jpg">`));
+    assert.equal(env.ASSETS.calls.at(-1), 'GET /extreme-diff');
+    const before = env.ASSETS.calls.length;
+    for (const nobody of ['orca', 'dragon', '', 'ostrich/x']) {
+        const reply = await handle(visit('/take/' + nobody), env);
+        assert.deepEqual([reply.status, reply.headers.get('location')], [302, '/extreme-diff'], nobody);
+    }
+    assert.equal(env.ASSETS.calls.length, before);
+    assert.equal((await handle(visit('/take-card/ostrich.jpg'), env)).status, 200);
+    assert.equal(seen.pop().url, '/take-card/ostrich.jpg');
     // So does a link to a friends' league, with its table in the picture, which the backend draws.
     const league = await handle(visit('/league/k7m2x9p?d=5&n=3'), env);
     assert.equal(league.status, 200);

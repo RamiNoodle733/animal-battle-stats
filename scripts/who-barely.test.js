@@ -146,6 +146,26 @@ test('today’s and tomorrow’s opponents, and whoever nobody barely beats, lea
     }
 });
 
+test('a list asks about one of its own animals, takes no more room on a phone than the button did, and one tap is a fight', async (t) => {
+    for (const [path, width, height] of [['/animals-with-stripes', 390, 664], ['/animals-that-start-with-n', 320, 568], ['/farm-animals', 1366, 768]]) {
+        const html = process.env.ORIGIN ? await (await fetch(origin + path)).text() : fs.readFileSync(dist + path + '.html', 'utf8');
+        const slug = html.match(/data-barely="([a-z0-9-]+)"/)[1];
+        const page = await open(t, path, { now: noon(slug), width, height });
+        const card = page.locator('.ln header .wb');
+        assert.ok(await page.locator(`.ln :is(.ln-photos, .ln-names) a[href="/stats/${slug}"]`).count() || width < 760, `${slug} is on ${path}`);
+        assert.match(await card.locator('.wb-q').first().textContent(), new RegExp(`^Who barely beats an? ${animals.get(slug).n}( underwater)?\\?$`));
+        await settled(page);
+        const [list, tile] = [await page.locator('.ln-three').boundingBox(), await card.boundingBox()];
+        const seen = list.y + (width < 390 ? list.height / 2 : list.height);
+        assert.ok(seen <= height - (width < 760 ? 58 : 0) && list.y + list.height < tile.y + (width < 760 ? 0 : 400), `${path}: the first animals of the list stand at ${Math.round(list.y)} to ${Math.round(list.y + list.height)}`);
+        if (width < 760) assert.ok(tile.height <= 112, `${path}: ${tile.height} px`);
+        else assert.ok(tile.y + tile.height <= list.y + list.height, 'beside the photos, so the list stays where it was');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        await photo(page, 'list-' + width);
+        await tapAndWatch(page, card.locator('.wb-three a').first());
+    }
+});
+
 test('the tier list asks about an animal of the tier just above, and it plays at once', async (t) => {
     for (const [width, height] of [[390, 664], [320, 568], [1366, 768]]) {
         const page = await open(t, '/tier-list', { now: noon('saltwater-crocodile'), width, height });

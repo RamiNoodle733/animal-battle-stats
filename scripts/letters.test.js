@@ -120,7 +120,7 @@ test('type an animal and see its points, then play', async (t) => {
     assert.match(await at(page, 'looks').textContent(), /^[\d,]+ look-ups on Wikipedia in November$/);
     assert.match(await at(page, 'photo').getAttribute('src'), /^\/images\/rare\/\w+\.webp$/);
     assert.deepEqual(page.wrong, []);
-    await page.locator('[data-letter-try] [data-letter-play]').click();
+    await page.locator('.ln-more [data-letter-play]').click();
     await page.waitForURL(/\/rare-spawn$/);
 });
 

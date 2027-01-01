@@ -30,6 +30,19 @@
     .wb-any { justify-self: start; align-self: start; padding: 4px 0 0; }
 }
 
+/* Under the box of a list (components/RarePage.astro). On a phone it is no taller than the button it stands for, on a wide screen
+   there is room beside the photos. */
+.wb-list { margin-top: 12px; }
+.ln .wb-list .wb-q { line-height: 1.05; color: #fff; }
+@media (max-width: 959px) {
+    .wb-list .wb-ask { grid-template: none; gap: 3px; padding: 6px 7px 7px; }
+    .wb-list .wb-q { font-size: 1.04rem; }
+    .wb-list .wb-three { grid-area: auto; gap: 6px; }
+    .wb-list .wb-art { height: 42px; }
+    .wb-list .wb-three b { min-height: 28px; font-size: .88rem; }
+    .wb-list .wb-any { display: none; }
+}
+
 /* In the Versus console after a fight it stays low, so the result and the stats keep their place. */
 .wb-vs .wb-ask { grid-template: none; gap: 3px; padding: 6px 7px 9px; }
 .wb-vs .wb-q { font-size: 1.04rem; }

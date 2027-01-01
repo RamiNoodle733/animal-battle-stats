@@ -30,8 +30,10 @@ const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
         <p class="lt-looks" data-looks></p>
         {compare && <p class="lt-says" data-comparison aria-live="polite"></p>}</>}
     </div>
-    <p class="lt-go"><a class="btn btn-gold btn-lg" href={tongue ? `/${tongue}/rare-spawn` : '/rare-spawn'} data-letter-play>{compare ? compare.play.replace('{size}', SIZE) : text.play}</a></p>
-    <p class="lt-small">{text.game}</p>
+    <slot name="play">
+        <p class="lt-go"><a class="btn btn-gold btn-lg" href={tongue ? `/${tongue}/rare-spawn` : '/rare-spawn'} data-letter-play>{compare ? compare.play.replace('{size}', SIZE) : text.play}</a></p>
+        <p class="lt-small">{text.game}</p>
+    </slot>
 </form>
 
 <style is:global>

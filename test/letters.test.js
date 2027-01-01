@@ -256,6 +256,23 @@ test('the lists by question stand on the site and lead to each other', built, as
     }
 });
 
+test('a list asks for one fight with an animal of its own, and without one it keeps the button into the game', built, async () => {
+    const { NEVER_OURS } = await import('../astro/src/lib/extreme-diff.mjs');
+    const { LISTS } = await import('../astro/src/lib/rare-lists.mjs');
+    const asked = [];
+    for (const path of [...LISTS.map((one) => one.path.slice(1)), ...LETTERS.map((letter) => `animals-that-start-with-${letter}`)]) {
+        const page = html(path), top = page.split('data-letter-try=')[1].split('</form>')[0], slug = top.match(/data-barely="([a-z0-9-]+)"/)?.[1];
+        assert.equal((top.match(/data-letter-play/g) || []).length, slug ? 0 : 1, path);
+        assert.ok(page.split('</form>').pop().includes('data-letter-play'), `${path} leads into the game further down`);
+        if (!slug) continue;
+        asked.push(slug);
+        assert.ok(page.includes(`href="/stats/${slug}"`), `${slug} is on ${path}`);
+        assert.equal((top.match(new RegExp(`href="/extreme-diff#${slug}/`, 'g')) || []).length, 3, `${path}: three to tap`);
+        for (const pig of NEVER_OURS) assert.ok(!top.includes(`${pig}"`), `${pig} on ${path}`);
+    }
+    assert.ok(asked.length > 90, `${asked.length} lists ask`);
+});
+
 test('an animal’s page leads to the lists it is on, and to no other', built, () => {
     const like = (slug) => html(`stats/${slug}`).split('id="like-title"')[1]?.split('</nav>')[0] || '';
     for (const [slug, on, off] of [['bengal-tiger', 'animals-with-stripes', 'birds-that-cant-fly'], ['great-white-shark', 'rare-sharks', 'animals-with-no-legs'], ['emperor-penguin', 'birds-that-cant-fly', 'animals-with-stripes']]) {

@@ -10,6 +10,9 @@ import ListLinks from './ListLinks.astro';
 import MoreToDo from './MoreToDo.astro';
 import RareAnimalsLink from './RareAnimalsLink.astro';
 import RarePoints from './RarePoints.astro';
+import WhoBarely from './WhoBarely.astro';
+import { askFrom } from '../lib/barely.js';
+import { getAnimal } from '../lib/catalog.js';
 import { bestOf } from '../lib/letters.js';
 import '../styles/rare-list.css';
 import { stamped } from '../lib/games.js';
@@ -22,6 +25,11 @@ const { rows: [known, uncommon, rare], lists, photos, names, three, count } = li
 const [first, last] = [three[0], three.at(-1)];
 // what somebody came for, right under the heading; the hint further down has three others
 const best = bestOf(list).map(({ name }) => name);
+// Under the box: one fight with an animal of this list, the best-known one that has a question (WhoBarely.astro). Lists without one
+// keep the button into the game with the 7 questions, and `false` brings it back on all of them.
+const FIGHT = true;
+const ours = [...three, ...list.rows.flat(), ...lists.flatMap((one) => one.names)].filter(({ href }) => href?.startsWith('/stats/')).sort((a, b) => a.points - b.points);
+const asked = FIGHT && askFrom([...new Set(ours.map(({ href }) => href.slice('/stats/'.length)))]);
 const parts = [
     { heading: called('Rare'), row: rare, note: 'Obscure as an answer: hardly anybody looks these up, so they get the most ' + (OPEN ? 'miles.' : 'points.') },
     { heading: called('Less common'), row: uncommon },
@@ -61,7 +69,7 @@ const jsonLd = [
                     <li class={`rs-${kind}`}><img src={photo} width="560" height="420" alt={name} /><b>{name}</b><strong>+{points}</strong></li>
                 ))}
             </ol>
-            <LetterTry {...box} />
+            {asked ? <LetterTry {...box}><WhoBarely slot="play" animal={getAnimal(asked)} class="wb-list" /></LetterTry> : <LetterTry {...box} />}
         </header>
         <slot />
         {parts.map(({ heading, row, note }) => (

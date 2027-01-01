@@ -55,7 +55,7 @@ export function matchupBand(a, b) {
 }
 
 const cards = new Map();
-// { ask, picks: [animal, animal, animal], hide: [days from the build on] }, or null when nobody barely beats it.
+// { ask, picks: [animal, animal, animal], hide: [days from the build on] }, or null when nobody barely beats it. See askFrom() for a whole list.
 export function barely(slug) {
     if (!cards.has(slug)) {
         const arena = arenaOf(model, models, slug, pools);
@@ -63,4 +63,11 @@ export function barely(slug) {
         cards.set(slug, picks ? { ask: askAbout(getAnimal(slug).name, arena), arena, picks: picks.map(getAnimal), hide: hiddenDays(slug) } : null);
     }
     return cards.get(slug);
+}
+
+// A list asks about one of its own animals: the first of these that stays no secret for the next ten days, or else the one whose
+// secret day is farthest away. The site is built more often than that, and a card hides itself on such a day anyway.
+export function askFrom(slugs) {
+    const free = slugs.map((slug) => [slug, barely(slug)]).filter(([, card]) => card).map(([slug, { hide }]) => [slug, hide[0] ?? AHEAD]);
+    return (free.find(([, days]) => days > 10) || free.sort((a, b) => b[1] - a[1])[0])?.[0];
 }

@@ -22,6 +22,7 @@ const { game, codes, buy, looksLeft } = Astro.props; // codes: what gameCodes(ga
         {buy.rival && <a class="btn" href={`#${buy.animal.slug}/${buy.rival.slug}`}>Who does the {buy.animal.name} beat?</a>}
     </div>}
     {codes.gone && <p class="gc-gone">{codes.gone}</p>}
+    <p class="gc-gone">Codes named after a holiday aren’t on this list.</p>
 </section>
 <style>
     .gc { max-width: 580px; margin: 4px auto 22px; text-align: center; scroll-margin-top: calc(var(--hud-h) + 10px); }

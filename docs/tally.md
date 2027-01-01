@@ -208,6 +208,7 @@ A new animal: its slug in `animals` and `added` and `listed` one higher (`data/r
 the number of animals on every page follow. GitHub deploys the counter again by itself, because its roster changed.
 
 `codes` holds what we typed into the game ourselves and on which day: `works`, and in `gone` what the game itself calls expired.
+A code named after a holiday goes into neither. The page says that they’re left out, and never which.
 With `start`, what its tutorial gives, the page also says what they buy. `rewards` is a week of its daily rewards and the day we read them.
 `group` is what its makers’ Roblox group gives, by the game’s own page. Either of the two makes the question how to get its money fast.
 

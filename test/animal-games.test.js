@@ -67,6 +67,7 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
             const order = ['data-fight', 'id="codes"', 'data-game-rate='].map(part => html.indexOf(part));
             assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2], String(order));
             for (const words of [game.short + ' codes', codes.tried.replaceAll('\u00a0', ' '), codes.where, codes.gone, ...codes.works.map(({ code, gives = '' }) => code + ' ' + gives)]) assert.ok(plain(block).includes(words), words);
+            assert.equal(plain(block).split('Codes named after a holiday aren’t on this list.').length, 2, game.key);
             // What they buy, with that animal's picture and a link that puts it against the strongest one it beats clearly.
             const buy = codesBuy(game, gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]), numbers[game.code].currency);
             assert.equal(block.includes('class="gc-buy"'), Boolean(buy), game.key);

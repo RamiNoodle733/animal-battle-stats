@@ -484,6 +484,8 @@ const jsonLd = [
     .opener.typing { z-index: 4; align-self: start; }
     :global(body.home-typing .hud) { position: relative; }
     @media (min-width: 901px) {
+        /* Room for two lines: the question is one line long in our font and two until it has loaded, and the animal above must not jump. */
+        .opener :global(.dg-stage:not(.dg-resume) .dg-words b) { min-height: 2.1em; }
         :global(body.home-typing) .menu-col::after { content: ""; flex: none; height: 65vh; }
     }
     .first-options { position: absolute; top: calc(100% + 5px); width: 100%; background: var(--bg); border-radius: 9px; box-shadow: var(--shadow); }

@@ -120,12 +120,12 @@ test('a Worker that does not know it yet gets every call by itself, now and from
         ['/api/tally', 'beacon', 'home_seen'], ['/api/live', 'GET', undefined], ['/api/tally', 'beacon', 'home_open']]);
 });
 
-test('a server in trouble is not asked twice, and a lost connection fails like any other', async (t) => {
-    for (const status of [429, 503]) {
-        const page = await open(t, async () => new Response(null, { status }));
-        assert.equal((await page.fetch('/api/auth?action=me')).status, status);
-        assert.equal(page.sent.length, 1);
-    }
+test('a day whose share is used up is not asked twice, a Worker that stumbles over it gets each call alone, and a lost connection fails like any other', async (t) => {
+    const full = await open(t, async () => new Response(null, { status: 429 }));
+    assert.equal((await full.fetch('/api/auth?action=me')).status, 429);
+    assert.equal(full.sent.length, 1);
+    const broken = await open(t, async (to) => (to === '/api/together' ? new Response(null, { status: 503 }) : Response.json({ to })));
+    for (const turn of [1, 2]) assert.deepEqual([await (await broken.fetch('/api/auth?action=me')).json(), broken.sent.length], [{ to: '/api/auth?action=me' }, turn + 1]);
     const page = await open(t, async () => { throw new TypeError('Failed to fetch'); });
     await assert.rejects(page.fetch('/api/auth?action=me'), /Failed to fetch/);
     const stop = new AbortController(), slow = (await open(t, () => new Promise(() => {}))).fetch('/api/auth?action=world', { signal: stop.signal });

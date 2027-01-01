@@ -36,7 +36,8 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
         if (!list.length) return;
         try {
             const answer = await ask(WHERE, { method: 'POST', credentials: 'same-origin', keepalive: true, body: written(list) });
-            if (answer.status === 429 || answer.status >= 500) return list.forEach(({ done }) => done?.(new Response(null, { status: answer.status })));
+            if (answer.status === 429) return list.forEach(({ done }) => done?.(new Response(null, { status: 429 }))); // the day's share is used up
+            // The Worker doesn't know this address, or stumbles over it (a backend in trouble answers line by line).
             if (!answer.ok) {
                 on = false;
                 for (const { m, u, h, b, done, fail } of list) {

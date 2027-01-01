@@ -11,6 +11,7 @@ import { sfx } from './sfx.js';
 import { preparePrizes, burst } from './load-effects.js';
 import { offerJoin } from './join.js';
 import { shareGame } from './share-game.js';
+import { blow } from './blow.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const question = foe => 'Who barely beats ' + (foe.count === 1 ? 'the ' : '') + foe.name + '?';
@@ -40,6 +41,7 @@ function animateFight(box, battle, full, finish) {
         if (reduced.matches) return finish();
         battle.sides.forEach((side, i) => {
             let hit, last;
+            const before = side.hits[hits[i] - 1]?.left ?? full[1 - i];
             while ((hit = side.hits[hits[i]]) && elapsed >= 100 + (battle.time ? hit.at / battle.time * 1300 : 0)) {
                 last = hit;
                 hits[i]++;
@@ -48,6 +50,7 @@ function animateFight(box, battle, full, finish) {
             const target = cards[1 - i];
             target.querySelector('.gf-health i').style.transform = 'scaleX(' + last.left / full[1 - i] + ')';
             target.querySelector('.gf-health span').textContent = shown(last.left);
+            blow(target, before - last.left);
             if (!i && last.left) {
                 const members = target.querySelectorAll('img');
                 const alive = Math.ceil(last.left * members.length / full[1]);
@@ -93,7 +96,7 @@ export function startDay({ box, letters, code, title, day, plan, animals, read, 
         const rate = bites ? ', ' + bites + (bites === 1 ? ' bite' : ' bites') + ' a second' : ' per hit';
         const card = letters
             ? `<div class="fg-foe"><div class="gd-foe gf-art"></div><div><b>${foe.name}</b>${stats(foe)}</div></div>`
-            : `<div class="gd-foe${tip ? ' gd-low' : ''}"></div>${health(foe.full)}
+            : `<div class="gf-stage gd-solo">${health(foe.full)}<div class="gd-foe${tip ? ' gd-low' : ''}"></div></div>
                 <div class="gd-rate">${damage} damage${rate}${plates ? ', ' + plates + ' armor' : ''}${foe.count > 1 ? ' each' : ''}</div>`;
         box.innerHTML = line(i) + `<h2>${question(foe)}</h2>${card}
             ${tip ? '<div class="gd-rate gd-tip">' + tip + '</div>' : ''}<div class="gd-grid"></div>`;
@@ -169,7 +172,7 @@ export function startDay({ box, letters, code, title, day, plan, animals, read, 
         const pair = mine ? [{ animal: mine, count: 1, name: mine.name, full: fullHealth(mine) }, foe] : [];
         const cards = pair.map(a => `<div class="gf-card"><div class="gf-art"></div><b>${a.name}</b>${stats(a)}</div>`);
         const heading = letters ? '<h2 class="visually-hidden">' + question(foe) + '</h2>' : '';
-        box.innerHTML = line(i) + heading + '<div class="gf-pair">' + cards.join('<strong>VS</strong>') + '</div><div class="gd-verdict" role="status"></div>';
+        box.innerHTML = line(i) + heading + `<div class="gf-pair${letters ? '' : ' gf-stage'}">` + cards.join('<strong>VS</strong>') + '</div><div class="gd-verdict" role="status"></div>';
         $('.gd-line strong').textContent = '';
         const nodes = [...box.querySelectorAll('.gf-card')];
         nodes.forEach((node, j) => group(node.querySelector('.gf-art'), pair[j], !!j));

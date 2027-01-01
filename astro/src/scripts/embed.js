@@ -1,4 +1,5 @@
 import { closePairs, fight, fullHealth, otherPairs, packFight, packName, packNeeded, packWords, resultWords, shown, startHealth } from '../lib/game-fight.mjs';
+import { blow } from './blow.js';
 
 const root = document.querySelector('main');
 const { code, short, close } = root.dataset;
@@ -118,12 +119,14 @@ function start(counts = [1, 1]) {
         if (reduced.matches || elapsed >= 1600) return finish();
         result.sides.forEach((side, i) => {
             let last;
+            const before = side.hits[hits[i] - 1]?.left ?? counts[1 - i] * fullHealth(pair[1 - i]);
             for (let hit; (hit = side.hits[hits[i]]) && elapsed >= 100 + (result.time ? hit.at / result.time : 0) * 1300; hits[i]++) last = hit;
             if (!last) return;
             cards[i].querySelector('.art').animate([{ transform: 'none' },
                 { transform: `translateX(${i ? -14 : 14}%) scale(1.07)`, offset: .3 }, { transform: 'none' }],
             { duration: 180, easing: 'ease-out' });
             bar(1 - i, pair[1 - i], counts[1 - i], last.left, last.standing);
+            blow(cards[1 - i], before - last.left);
         });
         frame = requestAnimationFrame(tick);
     }

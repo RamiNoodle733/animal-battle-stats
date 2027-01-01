@@ -26,7 +26,10 @@ const RULES = {
     pixel: {
         first: 9, limits: [20, 12], groups: [1, 3, 6], opens: { 9: { 0: 'siberian-tiger' } },
         later: ['read', 'updated', 'checked', 'table', 'videos', 'stage', 'older', 'currency', 'price', 'speed', 'stamina', 'grow', 'diet', 'ability', 'does', 'extra'],
-        shown: { 'snow-leopard': [10, 12], 'gray-wolf': [11, 13], cheetah: [12, 14] }
+        shown: {
+            'african-lion': [10, 11], 'grizzly-bear': [10, 11], 'gray-wolf': [10, 13], 'snow-leopard': [10, 12], 'giant-panda': [10, 12],
+            'green-anaconda': [11, 12], lynx: [11, 13], 'siberian-tiger': [12, 13], 'cape-buffalo': [12, 13], cheetah: [12, 14]
+        }
     }
 };
 

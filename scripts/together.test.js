@@ -12,7 +12,8 @@ const { LEFT } = require('./page-errors');
 
 const SITE = 'https://animalbattlestats.com';
 const safari = process.env.BROWSER === 'webkit';
-const TYPED = ['lion', 'tiger', 'gorilla', 'leopard', 'bear', 'rhino', 'hippo'];
+// Whoever can't get into a fight (a lion into the sea) leaves it to the next one.
+const TYPED = ['lion', 'orca', 'tiger', 'great white', 'gorilla', 'crocodile', 'leopard', 'polar bear', 'rhino', 'hippo', 'walrus', 'eagle'];
 let server, local, browser, together;
 let reached = [];
 
@@ -102,15 +103,25 @@ test('a look at the home page is two requests: one when it opens and one when so
 test('a whole daily round is at most five, and nothing of it is missing or counted twice', async (t) => {
     const page = await visit(t, '/extreme-diff');
     await page.locator('[data-play]:not([disabled])').tap();
-    for (const [i, typed] of TYPED.entries()) {
+    const left = [...TYPED];
+    for (let fight = 0; fight < 7; fight += 1) {
         await page.locator('[data-input]:visible').waitFor();
-        await page.locator('[data-input]').fill(typed);
-        await page.locator('[data-list] button:visible').first().tap();
-        if (i < 6) await page.locator('[data-next]:visible').first().tap();
+        for (const typed of [...left]) {
+            // Typed again as long as nothing is found: while a fight is still coming in, the field is emptied once more.
+            await page.waitForFunction((want) => {
+                if ([...document.querySelectorAll('[data-list] li')].some((animal) => animal.textContent.toLowerCase().includes(want))) return true;
+                const input = document.querySelector('[data-input]');
+                input.value = want;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }, typed, { polling: 250 }).catch(async () => assert.fail(`${typed} in fight ${fight + 1}: ${await page.locator('[data-extreme]').innerText()}`));
+            const pick = page.locator('[data-list] li:not([aria-disabled])', { hasText: new RegExp(typed, 'i') }).first();
+            if (!(await pick.count())) continue;
+            left.splice(left.indexOf(typed), 1);
+            await pick.tap();
+            break;
+        }
+        await page.locator('[data-next]:visible').first().tap();
     }
-    const last = page.locator('[data-next]:visible').first();
-    await Promise.race([last.waitFor(), page.locator('[data-extreme][data-phase="over"]').waitFor()]);
-    if (await last.isVisible()) await last.tap();
     await until('the score never came', () => parts().includes('POST world'));
     await page.locator('[data-place] b').waitFor();
     await page.waitForTimeout(1500);

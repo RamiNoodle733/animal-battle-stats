@@ -14,6 +14,7 @@ const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { SIZE } = require('../astro/src/lib/rare.mjs');
 const { roundOf } = require('../astro/src/lib/rare-day.mjs');
 const { ABROAD, makeTongue } = require('../astro/src/lib/rare-abroad.mjs');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 const CODES = (process.env.TONGUES || ABROAD.join()).split(',');
@@ -58,7 +59,7 @@ async function open(t, address, day) {
     const page = await context.newPage();
     page.wrong = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     await context.route('**/*', async (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();

@@ -7,6 +7,7 @@ const { before, after } = test;
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium } = require('playwright');
+const { LEFT } = require('./page-errors');
 
 let server, browser, origin;
 before(async () => {
@@ -27,7 +28,7 @@ async function open(t, address, size = { width: 360, height: 640 }) {
     const page = await context.newPage();
     page.wrong = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     await page.route(/google-analytics|googletagmanager|\/api\//, (route) => route.abort());
     await page.goto(origin + address);
     return page;

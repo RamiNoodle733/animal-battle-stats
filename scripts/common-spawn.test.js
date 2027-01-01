@@ -7,6 +7,7 @@ const http = require('node:http');
 const playwright = require('playwright');
 const boards = require('../data/boards.json');
 const { FIRST, roundOf } = require('../astro/src/lib/common-spawn.mjs');
+const { LEFT } = require('./page-errors');
 
 let origin, server, browser;
 const safari = process.env.BROWSER === 'webkit';
@@ -27,7 +28,7 @@ async function open(t, path = '/common-spawn', width = 390, height = 844) {
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
     const errors = [];
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) errors.push(error.message); });
     t.after(async () => { await context.close(); assert.deepEqual(errors, []); });
     page.loads = [];
     await context.route('**/*', (route) => {

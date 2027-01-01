@@ -10,6 +10,7 @@ const { FIRST, roundOf } = require('../astro/src/lib/wrong-size.mjs');
 const { besideFor } = require('../astro/src/lib/line-up.mjs');
 const photos = require('../data/photo-scale.json').animals;
 const list = require('../data/wrong-size.json').map((s) => ({ s, ...photos[s] }));
+const { LEFT } = require('./page-errors');
 const safari = process.env.BROWSER === 'webkit';
 let browser, origin, server;
 
@@ -43,7 +44,7 @@ async function open(t, width, height, hash = '', motion = 'reduce') {
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
     const errors = [];
-    page.on('pageerror', (e) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(e.message)) errors.push(e.message); });
+    page.on('pageerror', (e) => { if (!LEFT.test(e.message)) errors.push(e.message); });
     t.after(() => assert.deepEqual(errors, []));
     await page.goto(origin + '/wrong-size' + hash);
     await phase(page, 'ask');

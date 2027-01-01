@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { LEFT } = require('./page-errors');
 
 const STREAM = 'https://www.youtube.com/watch?v=test_stream';
 const BEFORE = Date.parse('2026-12-25T05:30Z'); // half an hour too early, on the same day of the game
@@ -36,7 +37,7 @@ async function open(t, at, { now = DURING, stream = { link: STREAM, until: UNTIL
     const page = await context.newPage();
     Object.assign(page, { asked: 0, stream, wrong: [] });
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();

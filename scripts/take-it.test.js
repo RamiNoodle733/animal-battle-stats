@@ -15,6 +15,7 @@ const { utcDay } = require('../lib/game-day.mjs');
 const { fightersOf } = require('../lib/extreme-replay.mjs');
 const engine = require('../js/battle-engine');
 const pools = require('../data/extreme-diff-fighters.json');
+const { LEFT } = require('./page-errors');
 const now = Date.UTC(2027, 0, 7, 15);
 const today = utcDay(now);
 const month = '2027-01';
@@ -45,7 +46,7 @@ async function visit(t, [width, height], { member = true, done = true, plate = {
         reducedMotion: 'reduce', timezoneId: 'UTC', locale, serviceWorkers: 'block' });
     const errors = [], state = { starts: [], records: [], taken: [], plate, left, asked: 0, page };
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
-    page.on('pageerror', error => { if (!/ResizeObserver loop|ViewTransition/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     await page.clock.install({ time: now });
     await page.addInitScript(({ today, daily, member, spent }) => {
         localStorage.setItem('abs-rounds-import', 'done');

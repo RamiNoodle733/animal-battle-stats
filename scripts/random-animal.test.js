@@ -8,6 +8,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const pagesOnly = require('./pages-only');
+const { LEFT } = require('./page-errors');
 
 let server, browser, origin;
 before(async () => {
@@ -32,7 +33,7 @@ async function open(t, address, { width = 390, height = 664, motion = 'reduce' }
     });
     const page = await context.newPage();
     page.wrong = [];
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     page.setDefaultTimeout(10000);
     await page.goto(origin + address);
     return page;

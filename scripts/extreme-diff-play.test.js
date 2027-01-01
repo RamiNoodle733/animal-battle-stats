@@ -15,6 +15,7 @@ const { WIN_KEEP, SETS, rimOf } = require('../astro/src/lib/win-keep.mjs');
 const { firstGoal } = require('../astro/src/lib/kept-score.mjs');
 const { addUp } = require('../lib/extreme-record.mjs');
 const { fightersOf, replayRow } = require('../lib/extreme-replay.mjs');
+const { LEFT } = require('./page-errors');
 
 const dist = path.join(__dirname, '..', 'dist');
 const ready = { timeout: 120000 };
@@ -66,7 +67,7 @@ async function visit({ now = NOON, link = '/extreme-diff', device = {}, script =
     const page = await visitor.newPage();
     page.broken = [];
     // Chrome says so by itself when a page has no moving switch from the one before, as this game's hasn't.
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(String(error))) page.broken.push(String(error)); });
+    page.on('pageerror', (error) => { if (!LEFT.test(String(error))) page.broken.push(String(error)); });
     await page.clock.install({ time: now });
     if (script) await page.addInitScript(script);
     if (route) await route(page);

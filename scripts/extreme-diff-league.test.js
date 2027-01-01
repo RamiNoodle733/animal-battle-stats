@@ -11,6 +11,7 @@ const { test, before, after } = require('node:test');
 const { chromium, webkit } = require('playwright');
 const engine = require('../js/battle-engine.js');
 const pools = require('../data/extreme-diff-fighters.json');
+const { LEFT } = require('./page-errors');
 
 const dist = path.join(__dirname, '..', 'dist');
 const ready = { timeout: 120000 };
@@ -111,7 +112,7 @@ async function visit({ link = '/extreme-diff', device = {}, script = null, arg =
     const visitor = context || await browser.newContext({ ...PHONE, ...device });
     const page = await visitor.newPage();
     page.broken = [];
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(String(error))) page.broken.push(String(error)); });
+    page.on('pageerror', (error) => { if (!LEFT.test(String(error))) page.broken.push(String(error)); });
     await page.clock.install({ time: NOON });
     await page.addInitScript(() => { window.shared = []; navigator.share = async (what) => { window.shared.push(what); }; });
     if (script) await page.addInitScript(script, arg);

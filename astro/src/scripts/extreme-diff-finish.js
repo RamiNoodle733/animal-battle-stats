@@ -4,19 +4,18 @@ export { afterRound } from './after-round.js';
 export { placeReminder } from './extreme-diff-remind.js';
 import { bonusFor } from './extreme-diff-pay.js';
 export { makePay } from './extreme-diff-pay.js';
-export { showRoundRecord } from './round-record.js';
+import { showRoundRecord } from './round-record.js';
 export { makeNext } from './next-opponent.js';
-export { drawThree } from './daily-three.js';
-export { roundEnd } from './load-effects.js';
+import { drawThree } from './daily-three.js';
+import { roundEnd } from './load-effects.js';
 
-import { MAX_SCORE, NEVER_OURS, LABELS, answers, deal, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
-import { collecting } from '../lib/kept-fights.mjs';
-import { HELD } from '../lib/held.mjs';
+import { MAX_SCORE, NEVER_OURS, LABELS, ROUNDS, answers, deal, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
+import { collecting, earned } from '../lib/kept-fights.mjs';
+import { HELD, TAKE } from '../lib/held.mjs';
 import { held, countHeld } from './held.js';
-import { pendingKeys } from './extreme-record.js';
+import { deviceReview, pendingKeys } from './extreme-record.js';
 import { SETS, complete, rimOf, wonOf } from '../lib/win-keep.mjs';
-import { roundKeeps } from '../lib/kept-score.mjs';
-export { firstGoal } from '../lib/kept-score.mjs';
+import { firstGoal, lastChance, roundKeeps } from '../lib/kept-score.mjs';
 import { dayNumber, keptRounds, onThisDevice, savedGame } from '../lib/extreme-diff-day.mjs';
 import { EXTRA } from '../../../lib/extreme-pay.mjs';
 import { escapeHtml as esc, scoreVisitor } from './site.js';
@@ -157,6 +156,14 @@ export function showRecap($, game, score, animals, thumb, labelOf) {
 function medal(rim) {
     const label = say(rim === 'gold' ? 'Gold' : rim === 'silver' ? 'Silver' : 'Bronze');
     return tongue() === 'de' ? label : label.toLowerCase();
+}
+
+// The newest animal somebody took from this account, while somebody else still holds it.
+export async function recentLoss(game) {
+    if (!TAKE || !(window.ABS_USER || await scoreVisitor)) return null;
+    const lost = (await held({ lost: '1' }))?.lost;
+    // Won in the round that has just ended: its save may still be on the way.
+    return lost && !(game.practice && game.picks.some((slug, i) => slug === lost.slug && earned(game, i))) ? lost : null;
 }
 
 let heldRequest;
@@ -344,6 +351,68 @@ export function drawCountdown(node, newDay, days, run, today) {
     node.textContent = soon + (days ? `${tongue() === 'ja' ? '。' : '. '}${bonus}` : '');
 }
 
+// Everything on the score screen that comes before the league, the rivals and the pay. page: extreme-diff.js.
+export function showScore(page, score, replay) {
+    const { $, root, game, today, made, animals, talk, review, thumb, labelOf } = page;
+    root.dataset.arena = 'land';
+    $('[data-dare-won]')?.remove();
+    $('[data-take-back]')?.remove();
+    const rank = showRank($, game.results);
+    $('[data-kind]').textContent = review && game.past ? say('Day {n}, practice', { n: game.day + 1 }) : game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? extraLine(score, page.account) : say('Day {n}', { n: game.day + 1 });
+    showRoundRecord($('[data-round-record]'), game, today);
+    if (review) {
+        const box = $('[data-round-review]');
+        box.hidden = true;
+        box.replaceChildren();
+        if (!game.sent && !game.warm && !game.past && !game.themed) {
+            review().then(found => {
+                if (page.game === game && root.dataset.phase === 'over') found?.finish(box, game, today, animals, thumb);
+            }).catch(() => {});
+        }
+    }
+    $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
+    $('[data-pinned]').innerHTML = page.commentRow(talk.pinned(rank, game.results));
+    showRecap($, game, score, animals, thumb, labelOf);
+    if (page.keeps) showKeeps($, game, animals, page.keeps, today);
+    drawThree();
+    $('[data-status]').textContent = '';
+    $('[data-copy]').hidden = true;
+    $('.xd-result').classList.toggle('extra', game.practice);
+    $('[data-yesterday]').hidden = today < 1;
+    return roundEnd(root, score, replay || page.still);
+}
+
+// Right after the day's own seven, and not for somebody who came for another round.
+function afterDaily({ root, game, keeps, plain, finishedOn, today }) {
+    return keeps && root.dataset.phase === 'over' && !game.themed && !game.start && plain() && game.picks.length === ROUNDS
+        && location.pathname === '/extreme-diff' && (!location.hash || location.hash === '#play')
+        && !new URLSearchParams(location.search).has('beat')
+        && !game.nextGoal && finishedOn(today);
+}
+// A round this device and this account haven't begun.
+function unplayed({ extras, today }, seed) {
+    const ids = extras.begun();
+    if (!ids || extras.resumed(seed) || deviceReview('E' + today + '-' + seed)) return false;
+    const { starts, wait } = keptRounds();
+    const prefix = 'extra-' + seed + '-';
+    return !wait.some(row => row?.round === seed) && ![...ids, ...(starts?.starts || [])].some(id => String(id).startsWith(prefix));
+}
+// The button for the next round, and what its first or a later fight can win.
+export function offerNext(page, seed, back) {
+    const { $, game, keeps, newDay, extras, engine, models, today, pools } = page;
+    game.nextGoal = keeps && !game.practice && !newDay() && !extras.blocked() && firstGoal(engine, models.land, today, pools, keeps.current());
+    game.chance = afterDaily(page) && !weeklyFight(today, pools.land)
+        ? lastChance(engine, models, today, pools, keeps.current(), seed, one => unplayed(page, one), game.chance) : null;
+    drawAgain($, game, page.offerToday(), extras, back, page.pay);
+    if (keeps) $('[data-gold]').hidden = !game.gold || newDay() || $('[data-again]').hidden;
+}
+// The round for the last missing animal in place of the one that was up, while all of that still holds.
+export function laterWin(page, day, animal) {
+    const chance = page.game?.chance;
+    return chance?.round != null && day === chance.seed && afterDaily(page) && unplayed(page, day) && unplayed(page, chance.round)
+        && chance.accepts(animal, page.keeps.current()) ? chance.round : day;
+}
+
 export function drawAgain($, game, todays, extras, back, pay) {
     const label = extras.draw(todays, back);
     $('[data-share]').hidden = (game.themed || game.past) && !extras.blocked();
@@ -354,7 +423,9 @@ export function drawAgain($, game, todays, extras, back, pay) {
     const detail = [clue || reward, goal && extras.unlimited() ? '' : label].filter(Boolean).join(' · ');
     $('[data-again]').classList.toggle('goal', Boolean(goal));
     if (goal) measure('chase_seen');
-    $('[data-again]').innerHTML = '<span>' + say(todays ? 'Play today’s 7' : 'Play 7 more fights') + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>';
+    const look = !todays && game.again?.animal.n;
+    $('[data-again]').classList.toggle('look', Boolean(look));
+    $('[data-again]').innerHTML = '<span>' + (look ? say('Look for the {animal} again', { animal: esc(look) }) : say(todays ? 'Play today’s 7' : 'Play 7 more fights')) + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>';
 }
 
 // The seed and first animal travel together. A friend's round never spends a start.
@@ -363,7 +434,14 @@ function shareText(game, account, world) {
         if (game.themed || game.past) return { words: say('Challenge a friend') + ' · Extreme Diff', url: location.origin + '/extreme-diff' };
         const score = totalOf(game.results);
         const url = new URL('/score/' + score, location.origin);
-        url.searchParams.set('s', game.day + (game.animal ? '-' + game.animal : ''));
+        // A daily number is not an extra seed. Forward only the original deal.
+        const sent = game.sent && game.sentDeal;
+        if (!sent || sent.set) url.searchParams.set('s', game.day + (game.animal ? '-' + game.animal : ''));
+        if (sent) {
+            url.searchParams.set('d', sent.day + 1);
+            if (sent.set) url.searchParams.set('set', sent.set);
+            url.searchParams.set('same', sent.set ? 'set' : sent.receipt);
+        }
         return { words: `EXTREME DIFF: ${score}/${MAX_SCORE}\n${squares(game.results)}\n${say('Same 7 fights for you. Can you beat it?')}`, url: url.href };
     }
     const { username, requiresUsernameChange } = window.ABS_USER || {};

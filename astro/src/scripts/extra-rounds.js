@@ -207,5 +207,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
         else redraw();
     }
     const resumed = seed => Object.entries(remaining?.animals || {}).find(([id]) => id.startsWith('extra-' + seed + '-'));
-    return { draw, start, told, refresh, resumed, ready, atDoors, position: () => position, unlimited: () => current().left === null, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
+    // The rounds the server was told about or still has to be, or nothing when no round can begin.
+    const begun = () => player !== undefined && (current().left === null || current().left > 0) && [...known, ...untold.keys()];
+    return { draw, start, told, refresh, resumed, begun, ready, atDoors, position: () => position, unlimited: () => current().left === null, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
 }

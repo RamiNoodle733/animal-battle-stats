@@ -63,7 +63,7 @@ function finish(number, mine = true) {
     }
     let back;
     try { back = sessionStorage.getItem('abs-next-round'); sessionStorage.removeItem('abs-next-round'); } catch { /* unavailable */ }
-    if (mine && (back === '/one-ton#more' || /^\/extreme-diff#(?:continue-\d{1,5}(?:-[\w-]+)?|past\d*)$/.test(back))) $('[data-keep]').href = back;
+    if (mine && (back === '/one-ton#more' || /^\/extreme-diff#(?:continue-\d{1,5}(?:-[\w-]+)?|past\d*|take-[a-z0-9-]+)$/.test(back))) $('[data-keep]').href = back;
     if (mine && back === 'career') {
         $('[data-keep]').href = '/profile?game=extreme&review=1#record';
         $('[data-keep]').textContent = 'Review my rounds';

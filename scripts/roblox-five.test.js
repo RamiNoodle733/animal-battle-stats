@@ -152,7 +152,7 @@ test('the saved turn and the film of each game under Rare Spawn', async (t) => {
             await page.waitForTimeout(1300);
             assert.deepEqual(page.films, []);
         } else await page.waitForFunction(() => document.querySelector('[data-on-roblox] .film.is-running'));
-        assert.ok(page.films.length <= 1 && page.films.every((film) => film === ROBLOX_GAMES.find(({ id }) => id === shown.at(-1)).file), page.films.join(' '));
+        assert.ok(page.films.length <= 1 && page.films.every((film) => film === (game.film || game.file)), page.films.join(' '));
     }
     assert.deepEqual([...shown].sort(), ROBLOX_GAMES.map(({ id }) => id).sort(), 'all games have had their turn');
     assert.deepEqual(page.wrong, []);

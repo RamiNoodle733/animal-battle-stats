@@ -239,3 +239,21 @@ test('ten leaders, the player below them, the profile link and the empty month',
     await box.getByText('Nobody holds an animal yet this month.').waitFor();
     assert.equal(await box.locator('a').getAttribute('href'), '/extreme-diff');
 });
+
+for (const width of [320, 390]) test('a long name stays on one line in the list at ' + width, enabled, async t => {
+    const names = ['mako', 'AverageOceanSunfish', 'TheAverageOceanSunfish24'];
+    const rows = names.map((username, i) => ({ username, profileUrl: '/profile/' + username, count: 12 - i, animals: ['ostrich'], rank: i + 1 }));
+    const page = await visit(t, width, 664, () => ({ month, rows, count: 33, taken: [] }));
+    await page.goto(origin + '/community#held');
+    await page.locator('.held-row').nth(2).waitFor();
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const look = await page.locator('.held-row .pname b').evaluateAll(list => list.map(el => {
+        const range = document.createRange(), cell = el.closest('.pname');
+        range.selectNodeContents(el);
+        const lines = [...range.getClientRects()];
+        return { lines: lines.length, inside: lines[0].right <= cell.getBoundingClientRect().right + .5, size: parseFloat(getComputedStyle(el).fontSize) };
+    }));
+    assert.equal(look.length, 3);
+    assert.ok(look.every(({ lines, inside, size }) => lines === 1 && inside && size >= 9), JSON.stringify(look));
+    assert.ok(await fits(page));
+});

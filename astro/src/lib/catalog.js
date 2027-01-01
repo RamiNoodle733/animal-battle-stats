@@ -3,6 +3,7 @@
 import records from '../../../animal_stats.json';
 import profilesFile from '../../../data/animal-profiles.json';
 import variantManifest from '../../../.cache/image-variants/manifest.json';
+import guestFile from '../../../data/guest-animals.json';
 import metrics from '../../../lib/animal-metrics.js';
 import battleModel from '../../../js/battle-engine.js';
 import traitTable from '../../../data/battle-traits.json';
@@ -102,6 +103,10 @@ function imageFor(slug, fallbackSrc) {
         k: sizeFactor(ar, entry.fill)
     };
 }
+
+// An animal that’s only in another maker’s Roblox game has a picture and a credit, and nothing else of ours.
+export const guests = guestFile.animals;
+export const guestImage = (slug) => guests[slug] && variantManifest[slug] && imageFor(slug, guests[slug].image);
 
 export const animals = metrics.rankAnimals(records).map((animal) => {
     const profile = profiles[animal.slug] || { status: 'legacy' };

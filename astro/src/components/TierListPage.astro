@@ -4,16 +4,19 @@ import TierBoard from './TierBoard.astro';
 import GameRate from './GameRate.astro';
 import GameFight from './GameFight.astro';
 import GameNumbers from './GameNumbers.astro';
+import GameCodes from './GameCodes.astro';
 import numbers from '../../../data/game-numbers.json';
 import { gameQuestions, gameRanking, thresholds, winCount } from '../lib/game-fight.mjs';
+import { gameCodes, longDay } from '../lib/game-codes.mjs';
 import Icon from './Icon.astro';
+import UiIcon from './UiIcon.astro';
 import HoloCard from './HoloCard.astro';
 import AnimalImage from './AnimalImage.astro';
 import MoreToDo from './MoreToDo.astro';
 import RobloxGames from './RobloxFive.astro';
 import RobloxMark from './RobloxMark.astro';
 import TierMaker from './TierMaker.astro';
-import { getAnimal, animals, GROUPS, TIERS, POWER_WEIGHTS, fmtScore, oddsInWords } from '../lib/catalog.js';
+import { getAnimal, animals, guests, guestImage, GROUPS, TIERS, POWER_WEIGHTS, fmtScore, oddsInWords } from '../lib/catalog.js';
 import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
 import { AGES, DUEL } from '../lib/five.mjs';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
@@ -26,15 +29,15 @@ import facing from '../../../data/art-facing.json';
 // A tier list is of all the animals, of one group, or of the animals in somebody else's Roblox game.
 const { group = null, game = null } = Astro.props;
 const list = game ? game.animals : group ? animals.filter((animal) => animal.group === group.key) : animals;
-const ranked = game && gameRanking(list, numbers[game.code]);
+const ranked = game && gameRanking(list, numbers[game.code])?.map((animal) => animal.img ? animal : { ...animal, img: guestImage(animal.slug) });
 const cards = ranked && numbers[game.code];
 const guide = ranked && game.look === 'field-guide';
 const growth = ranked?.[0]?.grow != null;
 const ratingGame = ranked ? { ...game, animals: list.map(a => ({ ...a, name: cards.animals[a.slug].name || a.name })) } : game;
-const long = (day) => new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
-const date = ranked && long(cards.read);
-const checked = cards?.checked && long(cards.checked); // against the table its makers publish
-const how = cards?.videos ? `read off the game’s own animal cards in players’ videos on ${date}` : `read in the game on ${date}`;
+const codes = game && gameCodes(game);
+const date = ranked && longDay(cards.read);
+const checked = cards?.checked && longDay(cards.checked); // against the table its makers publish
+const how = `read in the game on ${date}`;
 const order = ranked || list;
 const section = group || ranked ? `tiers-${(group || game).key}` : 'tiers'; // the link picture
 const path = game || group ? `/tier-list/${(game || group).key}` : '/tier-list';
@@ -51,7 +54,7 @@ const title = ranked
     : `Animal Tier List ${year}: ${animals.length} Animals Ranked S to F + Tier List Maker`;
 const top = order.slice(0, 5);
 const sTier = list.filter((animal) => animal.tier === 'S');
-const looksLeft = (animal) => facing.left.includes(animal.slug); // in a fight the two look at each other
+const looksLeft = ({ slug }) => facing.left.includes(slug) || Boolean(guests[slug]?.left); // in a fight the two look at each other
 const names = (some) => some.map((animal) => animal.name).join(', ');
 const description = ranked
     ? fitDescription([`Health, damage, speed${growth ? cards.currency ? ', price and growth time' : ' and growth time' : ' and price'} of ${order.length < game.listed ? '' : 'all '}${order.length} ${game.short} animals, ${checked ? 'checked on ' + checked : cards.videos ? `read off players’ videos on ${date}` : how}.`, 'Pick two and see who wins a 1v1.'])
@@ -121,11 +124,12 @@ const jsonLd = [
     {home && <TierMaker />}
     <div class="tiers screen-grid" data-numbers={ranked ? true : undefined}>
         <section class:list={['panel board', guide && 'field-guide']} aria-labelledby="tl-title">
-            {!guide && <div class="panel-head">
+            {!guide && <div class:list={['panel-head', codes && 'tl-with-codes']}>
                 <Icon name="crown" size={30} />
                 <h1 id="tl-title" class="panel-title">{heading}</h1>
                 <span class="aside">{order.length} animals · {year}</span>
                 {!game && <a class="tl-vote-chip" href="/vote#rank" title="Vote animals underrated or overrated"><span aria-hidden="true">▲▼</span>Vote</a>}
+                {codes && <a class="tl-codes" href="#codes"><span><UiIcon name="gift" size={17} />Codes</span></a>}
             </div>}
             {!guide && <TierTabs game={game} group={group} />}
             {!game && (
@@ -158,6 +162,7 @@ const jsonLd = [
                     <p class="tl-game">{game.of ? `${list.length} of ${game.short}’s ${game.of} animals` : game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
                     <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>
                 </>)}
+                {codes && <GameCodes game={game} codes={codes} />}
                 {game && <GameRate game={ratingGame} numbers={Boolean(ranked)} />}
                 {ranked ? (<>
                     <div data-other-boards hidden><TierBoard list={list} full={false} /></div>
@@ -285,6 +290,10 @@ const jsonLd = [
     .tier-key i { font-style: normal; height: 24px; min-width: 26px; font-size: 1rem; }
     .tier-key em { margin-left: auto; font-style: normal; font-size: 0.74rem; color: var(--muted); }
     .tl-vote-chip { display: none; }
+    /* 44 px to tap, and the head stays as low as it is without it. */
+    .tl-codes { flex: none; display: grid; place-items: center; min-height: 44px; margin: -6px -6px -6px 0; }
+    .tl-codes span { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; font: 900 1rem/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: #1d1400; background: linear-gradient(165deg, var(--gold-2), var(--gold)); border-radius: 8px; }
+    .tl-codes:hover span { filter: brightness(1.1); }
     @media (max-width: 1000px) {
         .tiers { grid-template-columns: 1fr; }
         .side { display: none; }
@@ -294,7 +303,9 @@ const jsonLd = [
     }
     @media (max-width: 640px) {
         .board .aside { display: none; }
-        .tl-vote-chip { margin-left: auto; }
+        :is(.tl-vote-chip, .tl-codes) { margin-left: auto; }
+        .tl-with-codes { flex-wrap: wrap; gap: 4px; }
+        .tl-with-codes .panel-title { font-size: clamp(1.05rem, 5.2vw, 1.22rem); letter-spacing: .03em; white-space: nowrap; }
         .board-scroll { padding: 8px; }
     }
 </style>

@@ -67,6 +67,26 @@ function showHub(name, mid = began(Date.now()) ? 'week' : 'all') {
     if (!smallScreen.matches) loadColumns();
 }
 const smallScreen = matchMedia('(max-width: 1100px)');
+// A long name gets smaller letters until it fits on one line (.pname b in pages/community.astro). --word is how wide it is in its own
+// letter height, --beside what the marks behind it need. On a gold plate they move under the name instead.
+function fitNames(list) {
+    const names = list.querySelectorAll('.pname b');
+    if (!names.length) return;
+    const { fontWeight, fontFamily } = getComputedStyle(names[0]);
+    const font = fontWeight + ' 100px ' + fontFamily;
+    const ruler = document.createElement('canvas').getContext('2d');
+    const fit = () => {
+        ruler.font = font;
+        for (const name of names) {
+            const cell = name.closest('.pname');
+            name.style.setProperty('--word', (ruler.measureText(name.firstChild.data).width / 100).toFixed(2));
+            name.style.setProperty('--beside', (cell.querySelector('.prize-name') ? 32 : cell.querySelectorAll('img').length * 22) + 'px');
+        }
+    };
+    fit();
+    if (!document.fonts.check(font)) document.fonts.load(font).then(fit, () => {});
+}
+
 let board;
 const rankingTabs = ['trending', 'leaders', 'week', 'all', ...(HELD ? ['held'] : [])];
 let heldRequest;
@@ -112,7 +132,10 @@ async function showHeld(box, signal) {
             const number = document.createElement('strong');
             number.textContent = fmt(row.count);
             number.setAttribute('aria-label', row.count + (row.count === 1 ? ' animal' : ' animals'));
-            link.append(String(row.rank), playerName(row.username + (row.you ? ' (you)' : ''), row), number, pictures(row, animals));
+            const name = document.createElement('span');
+            name.className = 'pname';
+            name.append(playerName(row.username + (row.you ? ' (you)' : ''), row));
+            link.append(String(row.rank), name, number, pictures(row, animals));
             item.append(link);
             rows.append(item);
         }
@@ -124,6 +147,7 @@ async function showHeld(box, signal) {
         play.className = 'btn btn-gold';
         play.textContent = 'Play Extreme Diff';
         box.replaceChildren(title, rows, note, free, play);
+        fitNames(rows);
         countHeld('held_list');
     } catch {
         if (!signal.aborted && box.isConnected) box.textContent = 'Could not load the animals. Try again.';
@@ -432,6 +456,7 @@ async function drawPlayers(table) {
     }));
     if (board !== table) return;
     playerList.innerHTML = html.join('');
+    fitNames(playerList);
     morePlayers.hidden = !table.folded && table.offset === null;
     morePlayers.textContent = table.folded ? 'Show everybody' : 'Load more players';
 }

@@ -14,7 +14,7 @@ const letters = 'sabcdf';
 function known(name) {
     if (name === 'came_clicks') return true;
     if (/^(sent|got)_/.test(name)) return countedAs(name) === name;
-    if (/^(came|fight|day)_/.test(name)) return rosters.has(name.split('_')[1]) && countedAs(name) === name;
+    if (/^(came|fight|day|codes)_/.test(name)) return rosters.has(name.split('_')[1]) && countedAs(name) === name;
     // Monthly animal events, like the bear steps, are exact names only. No slugs or players.
     if (!name.startsWith('tier_')) return COUNTED.has(name);
     const [, code, animal, tier] = /^tier_([a-z]+)_([a-z0-9-]+)(?:_([a-z]))?$/.exec(name) || [];
@@ -91,7 +91,7 @@ export class Tally {
     add(what, n = 1, now = Date.now(), chance = Math.random()) {
         const hour = Math.floor(now / HOUR);
         if (hour !== this.hour) [this.hour, this.sum] = [hour, this.sql.exec('SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE hour = ?', hour).toArray()[0].n];
-        const step = this.sum < BUSY || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|miss|sent|got)_/.test(what) ? 1 : 10;
+        const step = this.sum < BUSY || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sum += n * step;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);

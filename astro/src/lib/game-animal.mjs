@@ -7,9 +7,10 @@ const price = (a, currency) => a.price === 0 ? 'free' : format(a.price) + ' ' + 
 
 // The duel reads the same fields from either the numbers table or the picture picker.
 export function fighterData(animal, game, looksLeft) {
-    const { slug, name, health, damage, bites, armor, plates, first, last, under, rage, region, class: kind } = animal;
-    return JSON.stringify({ slug, name, health, damage, bites, armor, plates, first, last, under, rage,
-        ...(game.look === 'field-guide' && { region, class: kind }), left: looksLeft(animal) });
+    const { slug, name, health, damage, bites, armor, plates, first, last, under, rage, reach, region, class: kind } = animal;
+    return JSON.stringify({ slug, name, health, damage, bites, armor, plates, first, last, under, rage, reach,
+        ...(game.look === 'field-guide' && { region, class: kind }), left: looksLeft(animal),
+        guest: animal.photo === false || undefined }); // not one of ours: no page and no daily fight
 }
 
 export function matchups(animal, ranked) {

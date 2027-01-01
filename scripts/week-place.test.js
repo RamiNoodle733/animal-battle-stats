@@ -816,3 +816,26 @@ test('the all-time pair is found past the first page, including a tie', async (t
     assert.equal(await page.locator(table + ' .is-me .pos').textContent(), '95');
     assert.equal(await page.locator(table + ' .is-me .pass').textContent(), '1 XP more and you pass animal_93');
 });
+
+for (const width of [320, 390]) test('a long name gets smaller letters and stays on one line at ' + width, async t => {
+    const names = ['mako', 'AverageOceanSunfish', 'TheAverageOceanSunfish24', 'AverageOceanSunfish'];
+    const week = names.map((name, i) => ({ ...row(i + 1, name, 1201 - i), ...(i === 3 && { wonLastWeek: true, vip: true, vipNumber: 128 }) }));
+    const { page, go } = await visit(t, { width, height: 664, store: {}, place: null, week, all: week });
+    await go('/community#players');
+    for (const name of ['week', 'all']) {
+        await page.locator(tab(name)).click();
+        await page.locator(table + ' .player').nth(3).waitFor();
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+        const look = await page.locator(table + ' .pname b').evaluateAll(list => list.map(el => {
+            const range = document.createRange(), cell = el.closest('.pname');
+            range.selectNodeContents(el);
+            const lines = [...range.getClientRects()];
+            const size = el => parseFloat(getComputedStyle(el).fontSize);
+            return { lines: lines.length, inside: lines[0].right <= cell.getBoundingClientRect().right + .5, size: size(el), full: size(cell) };
+        }));
+        assert.equal(look.length, 4);
+        assert.ok(look.every(({ lines, inside, size }) => lines === 1 && inside && size >= 8.5), JSON.stringify(look));
+        assert.equal(look[0].size, look[0].full, 'a short name keeps its size');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+});

@@ -1,4 +1,6 @@
 'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fight, packFight } = require('../astro/src/lib/game-fight.mjs');
@@ -141,6 +143,18 @@ test('Pixel Savannah counts armor, and an animal without a photo is in no daily 
     const paid = replay('pixel', { day, picks }, dayStart(day));
     assert.deepEqual(paid && [paid.finished, paid.points], [true, play(dayAt(plans.pixel, day).fights, picks, pixel.animals).points]);
     assert.equal(replay('pixel', { day, picks: ['liger', ...picks.slice(1)] }, dayStart(day)), null);
+});
+
+test('the daily fights go one by one, as the page says, also for the four whose bite hits three in the game', () => {
+    const source = fs.readFileSync(path.join(__dirname, '../astro/src/scripts/game-day.js'), 'utf8');
+    assert.ok(source.includes('Yours fights them one by one.'));
+    for (const slug of ['african-elephant', 'rhinoceros', 'hippopotamus', 'nile-crocodile']) {
+        const one = pixel.animals.get(slug), foe = opponent('3*gray-wolf', pixel.animals);
+        assert.equal(one.reach, 3);
+        const { battle } = scoreFight(one, foe);
+        assert.deepEqual(battle, packFight(one, foe.animal, 3, 1));
+        assert.ok(battle.sides[0].left < packFight(one, foe.animal, 3).sides[0].left, slug);
+    }
 });
 
 test('server trusts only eligible picks and the original UTC day', () => {

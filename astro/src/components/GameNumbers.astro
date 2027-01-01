@@ -25,8 +25,9 @@ const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#
 ---
 <section class="gn gn-packs" aria-labelledby="gn-packs">
     <h2 id="gn-packs">How many does it take to beat the {best.name} in {game.short}?</h2>
-    <p>{few} are enough, but it takes {many}. They all attack at once. Tap one to see the fight.</p>
+    <p>{few} are enough, but it takes {many}. They all attack at once. {game.reach?.[0]} Tap one to see the fight.</p>
     <TierBoard packs={packs} />
+    {game.reach && <p><small>{game.reach[1]}</small></p>}
 </section>
 {shelves.map(([key, buys], index) => (
     <section class="gn gn-buys" aria-labelledby={index ? 'gn-time' : 'gn-buys'}>

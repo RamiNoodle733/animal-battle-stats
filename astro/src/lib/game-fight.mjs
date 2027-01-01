@@ -1,4 +1,5 @@
 import { plural } from '../../../lib/animal-label.mjs';
+import { gameCodes } from './game-codes.mjs';
 
 // Round off arithmetic noise before counting a whole bite or comparing two clocks.
 const clean = value => Number(value.toPrecision(13));
@@ -38,28 +39,33 @@ export function fight(a, b) {
     return { sides, time, winner: sides.find(({ left }) => left > 0) || null };
 }
 
+// Some animals hit up to `reach` smaller ones with one bite: their game’s update notes say so. What counts as smaller stands
+// nowhere, so here it’s less health on the card.
+const reachOf = (one, other) => one.reach && other.health < one.health ? one.reach : 1;
+
 // Each standing member has its own clock. Compute all damage before removing
 // anyone so a last bite can still land on the same tick as a knockout.
-export function packFight(one, other, count) {
+export function packFight(one, other, count, reach = reachOf(one, other)) {
     if (count === 1) return fight(one, other);
     const member = animal => ({ animal, left: fullHealth(animal), next: 0, bites: 0 });
     const solo = { ...member(one), hits: [] };
     const pack = { animal: other, left: clean(count * fullHealth(other)), hits: [] };
-    const alive = Array.from({ length: count }, () => member(other));
+    let alive = Array.from({ length: count }, () => member(other));
     let time = 0;
     while (solo.left && alive.length) {
         time = Math.min(solo.next, ...alive.map(a => a.next));
-        const target = alive[0];
         const strike = solo.next - time < 1e-6;
         const attackers = alive.filter(a => a.next - time < 1e-6);
         const damage = attackers.reduce((sum, a) => sum + bite(other, one, solo.left, a.bites++), 0);
         solo.left = after(solo.left, damage);
         if (strike) {
-            target.left = after(target.left, bite(one, other, target.left, solo.bites++));
+            // The ones in front, until they fall. Then the next step up.
+            for (const a of alive.slice(0, reach)) a.left = after(a.left, bite(one, other, a.left, solo.bites));
+            solo.bites++;
             solo.next = time + wait(one, solo.left);
-            if (!target.left) alive.shift();
+            alive = alive.filter(a => a.left);
             pack.left = clean(alive.reduce((sum, a) => sum + a.left, 0));
-            solo.hits.push({ at: time, left: pack.left });
+            solo.hits.push({ at: time, left: pack.left, standing: alive.length });
         }
         for (const a of attackers) {
             pack.hits.push({ at: time, left: solo.left });
@@ -120,9 +126,9 @@ export function standing(animals) {
 
 export function gameRanking(roster, numbers) {
     if (!numbers) return null;
-    // An animal we have no photo of fights, too: by its name alone.
-    const unseen = Object.keys(numbers.animals).filter(slug => numbers.animals[slug].photo === false);
-    const all = [...roster, ...unseen.map(slug => ({ slug, biome: 'savanna' }))];
+    // An animal that isn’t one of ours fights, too. The page brings its picture, if there is one.
+    const guests = Object.keys(numbers.animals).filter(slug => numbers.animals[slug].photo === false);
+    const all = [...roster, ...guests.map(slug => ({ slug, biome: 'savanna' }))];
     const timed = all.some(({ slug }) => 'bites' in (numbers.animals[slug] || {}));
     const required = ['health', 'damage', timed ? 'bites' : 'grow'];
     if (!all.every(({ slug }) => required.every(key => {
@@ -254,7 +260,7 @@ export function animalWords(a, currency) {
         a.fly != null && `It flies at ${a.fly}.`,
         a.plates != null && (a.plates ? `Its ${a.plates} armor takes ${Math.round(100 - 100 * hurt(a))}% off every hit.` : 'It has no armor.'),
         a.stamina != null && `It has ${a.stamina} stamina.`,
-        cardTraits(a)[4],
+        cardTraits(a)[4], a.reach && 'One bite of it hits up to three smaller animals at once.',
         grown(a), food[a.diet] && `It eats ${food[a.diet]}.`,
         a.extra, priced(a, currency)
     ].filter(Boolean).join(' ');
@@ -273,9 +279,15 @@ export function animalWords(a, currency) {
 
 export function photoNote(ranked) {
     const photos = ranked.filter(a => a.photoOf).sort((a, b) => b.name.localeCompare(a.name, 'en'));
-    const none = ranked.filter(a => a.photo === false);
+    const none = ranked.filter(a => a.photo === false && !a.img);
     return [photos.length && `For ${list(photos.map(a => 'the ' + a.name))} we show ${list(photos.map(a => a.photoOf))}.`,
         none.length && `We have no photo of ${list(none.map(a => 'a ' + a.name.toLowerCase()))} yet.`].filter(Boolean).join(' ');
+}
+
+// The small print for the animals that hit more than one at once.
+export function reachRule(ranked) {
+    const names = ranked.filter(a => a.reach).map(a => 'the ' + a.name);
+    return names.length ? `Only ${list(names)} hit up to three smaller ones with one bite. The game doesn’t say what counts as smaller, so here it’s less health on the card.` : '';
 }
 
 function buyingSteps(buys, currency) {
@@ -297,7 +309,7 @@ const profiles = [['polar-bear', 'polar bear'], ['gray-wolf', 'wolf'], ['siberia
 
 export function gameQuestions(game, ranked, date, cards) {
     const { short, maker } = game;
-    const { currency, letters, classes, older, young, videos } = cards;
+    const { currency, letters, classes, older, young } = cards;
     const best = ranked[0];
     const growth = best.grow != null;
     const swims = ranked.some(a => a.swim != null);
@@ -312,6 +324,9 @@ export function gameQuestions(game, ranked, date, cards) {
     };
     const questions = [];
     const add = (q, a) => { if (a) questions.push({ q, a }); };
+    // The codes that worked come first, or into the game’s own question about codes.
+    const codes = gameCodes(game)?.answer, aboutCodes = q => /\bcodes\b/i.test(q);
+    if (codes && !game.asked?.some(([q]) => aboutCodes(q))) add(`What are the codes for ${short}?`, codes);
     const health = a => growth ? format(a.health) : a.health;
     // What decides a fight on a card: “980 health, 70 damage a hit and 10 armor”. Without the words only the numbers.
     const units = [' health', ` damage a ${growth ? 'hit' : 'bite'}`, ' armor'];
@@ -323,7 +338,7 @@ export function gameQuestions(game, ranked, date, cards) {
     const top = ranked.slice(0, 5).map((a, i) => `${i + 1}. ${a.name}`);
     add(`What are the top ${top.length} animals in ${short}?`, `${top.join(', ')}, by how many of the other ${others} they beat in a 1v1.`);
     if (buys.length > 1 && buys[0].price === 0) add(`What should I get first in ${short}?`, buyingSteps(buys, currency));
-    for (const [question, answer] of game.asked || []) add(question, answer);
+    for (const [question, answer] of game.asked || []) add(question, codes && aboutCodes(question) ? codes + ' ' + answer : answer);
     const bySlug = new Map(ranked.map(a => [a.slug, a]));
     for (const [left, right, question] of game.matchups || matchups) {
         const a = bySlug.get(left), b = bySlug.get(right);
@@ -340,7 +355,7 @@ export function gameQuestions(game, ranked, date, cards) {
         const one = bySlug.get(single), other = bySlug.get(many);
         const n = one && other && packNeeded(one, other);
         if (n > 1) add(`How many ${plural(other.name)} does it take to beat the ${one.name} in ${short}?`,
-            `${n}. ${n === 2 ? 'Both' : 'All of them'} attack at once and it takes them one by one. With ${n - 1} ${oneFewer(one, other, n)}.`);
+            `${n}. ${n === 2 ? 'Both' : 'All of them'} attack at once${reachOf(one, other) > 1 ? `, and one bite of the ${one.name} hits up to three of them` : ' and it takes them one by one'}. With ${n - 1} ${oneFewer(one, other, n)}.`);
     }
     for (const [slug, name] of game.profiles || profiles) {
         const a = bySlug.get(slug);
@@ -370,8 +385,7 @@ export function gameQuestions(game, ranked, date, cards) {
     if (classes) add(`What do the classes do in ${short}?`, Object.entries(classes).map(([name, rule]) => `${name}: ${classRule(rule)}.`).join(' '));
     const total = game.except ? `The game has ${game.listed}: we left out ${game.except}.` : `That’s ${ranked.length} on its cards.`;
     add(`What animals are in ${short}?`, `${ranked.map(a => a.name).sort((a, b) => a.localeCompare(b, 'en')).join(', ')}. ${total}`);
-    const source = videos ? `Read off the game’s own animal cards in players’ videos, ${date}`
-        : `From each animal’s ${growth ? 'stats when you choose one, at 100% growth' : 'own card in the game (All animals, then Combat)'}, read on ${date}`;
+    const source = `From each animal’s ${growth ? 'stats when you choose one, at 100% growth' : 'own card in the game (All animals, then Combat)'}, read on ${date}`;
     add('Where do the numbers come from?', `${source}. ${older || 'An update can change them.'} The makers, ${maker}, have nothing to do with this page.`);
     if (game.omitted) add('What isn’t in the numbers?', game.omitted);
     if (young) add('What isn’t in the numbers?', `Abilities (F), bleeding, venom, injuries, healing, size and running away. ${young}`);

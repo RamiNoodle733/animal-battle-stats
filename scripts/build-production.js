@@ -81,6 +81,7 @@ if (path.dirname(outputRoot) !== repoRoot || path.basename(outputRoot) !== 'dist
 run('scripts/security/check-sensitive-exports.js', ['--workspace']);
 run('scripts/research/import-research.js');
 run('scripts/images/build-variants.js');
+run('scripts/images/build-guests.mjs');
 run('scripts/images/build-roblox-pictures.mjs');
 // Whether players can open the Roblox game yet: until Roblox shows it to everyone, pages say
 // "Coming soon" rather than link to its "unavailable" page (ROBLOX_GAME_PUBLIC, astro/src/lib/site.js).

@@ -114,6 +114,7 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     fight_feral_pack                        each pack fight that starts (Send 5 Wolves, or a pack from a link). `fight_feral` counts the 1v1s only
     day_feral_start, day_feral_finish        start the seven fights, then answer the seventh or run out of time
     day_feral_send, day_feral_join           tap Send it or choose a way to join on the score screen
+    codes_pixel_copy, codes_savannah_copy   a code of that game copied, once per visit
     came_savannah_fight                     first fight started in a visit that began on Savannah Life
     fight_savannah                          each press that starts a Savannah Life 1v1
     fight_savannah_send                     each tap on Send this fight on Savannah Life
@@ -186,12 +187,13 @@ Record sprint speed, swimming and fast flight where shown. Omit special damage f
 Attack speed isn’t shown, so leave it out. Both animals hit equally often in the comparison.
 Its prices come from the table on its makers’ own site, `table` in `data/game-numbers.json`. Compare the whole table
 with our numbers and put the day into `checked`. Its speeds are 36/35 of what the game shows.
-For Pixel Savannah, read the Choose your animal cards in videos of people who play it: health, armor (`plates`), speed,
-damage, stamina, minutes to grow up, bones and the special attack. Use grown males without elder levels, and cards from
-after the last update. Where there’s only an older one, leave its speed out and say so in `extra` and in the `rule`.
-Look at a second moment or video wherever there is one. Armor N leaves 100/(100+N) of every hit: the damage numbers
-over bitten animals in four videos fit that (an Elephant’s 90 on an Elephant with 50 shows 60). After an update, look at
-such a hit again. An animal we have no photo of gets `"photo": false` and no other animal’s picture.
+For Pixel Savannah, open Choose your animal with MALE selected: every card shows a grown male without elder levels. Read
+health, armor (`plates`), speed, damage, stamina, minutes to grow up, bones and the special attack. Armor N leaves
+100/(100+N) of every hit: the damage numbers over bitten animals in four videos fit that (an Elephant’s 90 on an Elephant
+with 50 shows 60). After an update, look at such a hit again and read its update log: that’s where it says how many
+smaller animals one bite hits (`reach`), and when that changed (`reach` in `data/roblox-animal-games.json`). An animal that isn’t one of ours gets `"photo": false`: it fights on that page and is in no daily fight.
+Its picture, a real one with a credit, goes into `data/guest-animals.json`. Without one the page says “No photo yet”.
+It never gets another animal’s picture.
 Read each card twice independently and compare every field. Recheck any mismatch in the game.
 Keep the card name under the real animal’s slug in `data/game-numbers.json`, with class rules,
 prices (0 for a starter), health letter cutoffs and any substitute photo in `photoOf`.
@@ -210,4 +212,4 @@ Run `node --test test/game-fight.test.js` before releasing.
 
 Nothing, on Cloudflare's free plan. Every event is one request and one row written, out of 100,000 of each a day that the whole site and the
 rooms share. After 500 events in an hour most events are sampled, one in ten written as ten.
-Ratings, player totals and the `came_`, `fight_`, `day_`, `sent_` and `got_` steps always count exactly, as do shared rounds, team picks and completed purchases.
+Ratings, player totals and the `came_`, `fight_`, `day_`, `codes_`, `sent_` and `got_` steps always count exactly, as do shared rounds, team picks and completed purchases.

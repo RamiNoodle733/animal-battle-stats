@@ -4,7 +4,7 @@ import GoogleMark from './GoogleMark.astro';
 import RobloxMark from './RobloxMark.astro';
 import plans from '../../../data/game-days.json';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
-import { firstPair, startHealth, rules } from '../lib/game-fight.mjs';
+import { firstPair, startHealth, rules, reachRule } from '../lib/game-fight.mjs';
 import { guideStats } from '../lib/field-guide.mjs';
 
 const { game, ranked, looksLeft, letters, opponent } = Astro.props;
@@ -17,8 +17,8 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
         {pair.map((animal, index) => (<>
             {index === 1 && <strong aria-hidden="true">VS</strong>}
             <div class="gf-card" data-photo={animal.slug}>
-                <div class="gf-art"><div class:list={['gf-photo', looksLeft(animal) !== Boolean(index) && 'flip']}>
-                    <AnimalImage animal={animal} sizes="(max-width: 520px) 42vw, 240px" alt="" priority={!opponent} />
+                <div class="gf-art"><div class:list={['gf-photo', animal.img && looksLeft(animal) !== Boolean(index) && 'flip']}>
+                    {animal.img ? <AnimalImage animal={animal} sizes="(max-width: 520px) 42vw, 240px" alt="" priority={!opponent} /> : <p>No photo yet</p>}
                 </div></div>
                 <b><span>{animal.name}</span> <small aria-hidden="true">▼</small></b>
                 {letters ? <div class="fg-stats" set:html={guideStats(animal, letters, startHealth(animal))} />
@@ -48,7 +48,7 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
     {game.daily && <button class="btn btn-gold gd-start" data-day-start data-plan={JSON.stringify(plans[game.code])}>
         <b>Play today’s 7 fights</b><small>Who barely wins? 30 seconds each</small>
     </button>}
-    <p class="gf-rules">{game.rule || rules} In a pack all attack at once, and the other animal takes them one by one.</p>
+    <p class="gf-rules">{game.rule || rules} In a pack all attack at once, and the other animal takes them one by one. {reachRule(ranked)}</p>
 </section>
 {game.daily && (<>
     <section class="gf gd" data-game-day hidden tabindex="-1" aria-label={game.short + ' daily fights'}></section>
@@ -77,6 +77,7 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
     .gf-card:last-child .gf-art::after { left: auto; right: 4px; }
     .gf-photo, .gf-photo img { display: block; height: 100%; width: 100%; object-fit: contain; }
     .gf-photo.flip { transform: scaleX(-1); }
+    .gf .gf-photo p { display: grid; place-items: center; height: 100%; margin: 0; color: var(--text-2); }
     .gf-card.lost .gf-art { filter: grayscale(1); transform: translateY(10%) rotate(-65deg) scale(.66); opacity: .65; }
     .gf-card:last-child.lost .gf-art { transform: translateY(10%) rotate(65deg) scale(.66); }
     @media (prefers-reduced-motion: no-preference) {

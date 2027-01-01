@@ -5,7 +5,9 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
+const guests = require('../data/guest-animals.json').animals;
 const { gameRanking, fight, firstPair, fullHealth, closePairs, packFight, packLink, packName, packNeeded, packRows, packWords, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
+const { gameCodes } = require('../astro/src/lib/game-codes.mjs');
 const { LEFT } = require('./page-errors');
 const ready = games.filter(game => gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]));
 let browser, server, origin;
@@ -61,8 +63,10 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         for (const entry of ranked) assert.equal(names.get(entry.slug), entry.photo === false ? undefined : entry.name);
         const [a, b] = firstPair(ranked, game.added, game.first);
         assert.deepEqual(await picks.evaluateAll(list => list.map(el => el.value)), [a.slug, b.slug]);
+        assert.deepEqual(await box.locator('.gf-photo').evaluateAll(list => list.map(el => Boolean(el.querySelector('img')) || el.textContent.trim())), [a, b].map(entry => entry.photo !== false || Boolean(guests[entry.slug]) || 'No photo yet'));
         const pool = closePairs(ranked);
-        if (a.grow != null && !cards.videos) assert.doesNotMatch((await page.locator('.gf, .gn').allTextContents()).join(' ').replace('in 6 seconds', ''), /bite|second|amber|stamina/i);
+        const armor = ranked.some(entry => entry.plates != null);
+        if (a.grow != null && !armor) assert.doesNotMatch((await page.locator('.gf, .gn').allTextContents()).join(' ').replace('in 6 seconds', ''), /bite|second|amber|stamina/i);
         const result = fight(a, b);
         const words = resultWords(result, game.short, game.close);
         const bars = () => box.locator('.gf-health span').allTextContents();
@@ -89,9 +93,13 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         }
         const options = await picks.first().locator('option').allTextContents();
         assert.deepEqual(options, ranked.map(entry => entry.name).sort((x, y) => x.localeCompare(y, 'en')));
+        if (game.code === 'feral') {
+            await picks.nth(0).selectOption('elephant-seal');
+            await picks.nth(1).selectOption('polar-bear');
+            assert.deepEqual(await bars(), ['600 + 60 armor', '440']);
+        }
         await picks.nth(0).selectOption(a.slug);
         await picks.nth(1).selectOption(b.slug);
-        if (game.code === 'feral') assert.deepEqual(await bars(), ['600 + 60 armor', '440']);
         // In one go, so that a slow machine can't finish the fight in between.
         assert.deepEqual(await button.evaluate(el => {
             el.click();
@@ -182,16 +190,16 @@ for (const game of games) for (const width of [320, 375, 1366]) {
             assert.ok(await button.isVisible());
         }
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        const unseen = ranked.find(entry => entry.photo === false);
-        if (unseen) {
-            await picks.nth(1).selectOption(unseen.slug);
-            const art = box.locator('.gf-photo').nth(1);
-            assert.equal(await art.textContent(), 'No photo yet');
-            assert.ok(await art.evaluate(el => !el.querySelector('img') && !el.classList.contains('flip')));
+        // An animal that isn’t one of ours has its own picture, looks at the other one from both sides, and has no page to compare.
+        for (const guest of ranked.filter(entry => entry.photo === false)) for (const side of [0, 1]) {
+            await picks.nth(1 - side).selectOption(ranked.find(entry => entry.photo !== false).slug);
+            await picks.nth(side).selectOption(guest.slug);
+            const art = box.locator('.gf-photo').nth(side), img = art.locator('img');
+            assert.match(await img.evaluate(el => el.decode().then(() => el.naturalWidth > 100 && el.currentSrc)), new RegExp(`/images/animals/v/${guest.slug}-`));
+            assert.equal(await art.evaluate(el => el.classList.contains('flip')), guests[guest.slug].left !== Boolean(side));
+            assert.equal(await img.getAttribute('sizes'), await box.locator('.gf-photo').nth(1 - side).locator('img').getAttribute('sizes'));
             await button.click();
             assert.ok(await box.locator('[data-outcome]').isVisible() && await box.locator('[data-compare]').isHidden());
-            await picks.nth(1).selectOption(b.slug);
-            assert.equal(await art.locator('img').getAttribute('sizes'), await box.locator('.gf-photo img').first().getAttribute('sizes'));
         }
         await page.goto('about:blank');
         await page.goto(url);
@@ -236,7 +244,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         await page.waitForFunction(name => document.querySelector('.gf-card b span').textContent === name, packName(last, most));
         assert.ok(await inView(button));
         const table = page.locator('table[data-stats]');
-        const own = cards.videos ? [['Armor', 'plates', 5], ['Stamina', 'stamina', 7]] : [['Special', 'special', 5], ['Swimming', 'swim', 7]];
+        const own = armor ? [['Armor', 'plates', 5], ['Stamina', 'stamina', 7]] : [['Special', 'special', 5], ['Swimming', 'swim', 7]];
         const columns = a.grow != null ? [['Wins', 'wins', 2], ['Damage', 'damage', 4], ['Speed', 'speed', 6], ...own, ['Grown up in', 'grow', 8],
             [cards.currency.replace(/^./, letter => letter.toUpperCase()), 'price', 9]] : [[cards.currency, 'price', 10]];
         for (const [header, key, column] of [['Health', 'health', 3], ...columns]) {
@@ -284,3 +292,73 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         await fits(page);
     });
 }
+
+// The local pages under the real address, because only there a copied code is counted.
+for (const game of games) for (const width of [320, 390, 1366]) test(`${game.short} codes at ${width}px`, async t => {
+    const live = 'https://animalbattlestats.com', phone = width < 760, sent = [], errors = [];
+    const page = await browser.newPage({ viewport: { width, height: phone ? 664 : 768 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
+    t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
+    await page.exposeFunction('told', name => { sent.push(name); });
+    await page.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+        Object.defineProperty(navigator, 'sendBeacon', { value: (url, name) => { window.told(String(name)); return true; } });
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => {
+            if (window.refused) throw new Error('Not allowed');
+            window.copied = text;
+        } } });
+    });
+    await page.route('**/*', async route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== live) return route.abort();
+        if (url.pathname.startsWith('/api/')) return route.fulfill({ json: url.pathname === '/api/tally' ? { people: 0, animals: {} } : { success: true, data: { user: null } } });
+        return route.fulfill({ response: await route.fetch({ url: origin + url.pathname + url.search }) });
+    });
+    await page.goto(live + '/tier-list/' + game.key);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const codes = gameCodes(game), chip = page.locator('.tl-codes'), block = page.locator('#codes'), rows = block.locator('li');
+    await fits(page);
+    if (!codes) return assert.equal(await chip.count() + await block.count(), 0);
+    const { works } = codes, last = works.length - 1;
+    const head = await chip.evaluate(el => {
+        const box = el.getBoundingClientRect(), title = document.getElementById('tl-title'), range = document.createRange();
+        range.selectNodeContents(title);
+        return { tall: box.height >= 44, wide: box.width >= 44, inside: box.left >= 0 && box.right <= innerWidth,
+            lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size, beside: box.top < title.getBoundingClientRect().bottom };
+    });
+    assert.deepEqual(head, { tall: true, wide: true, inside: true, lines: 1, beside: width > 320 || head.beside });
+    // It leads there, and a second time too.
+    for (let i = 0; i < 2; i++) {
+        await chip.click();
+        await page.waitForFunction(() => {
+            const title = document.querySelector('#codes h2'), { left, top, width, height } = title.getBoundingClientRect();
+            return document.elementFromPoint(left + width / 2, top + height / 2) === title;
+        });
+        await page.evaluate(() => { document.querySelector('.board-scroll').scrollTop = 0; scrollTo(0, 0); });
+    }
+    assert.deepEqual(await rows.evaluateAll(list => list.map(row => {
+        const code = row.querySelector('code'), button = row.querySelector('button'), look = getComputedStyle(code);
+        return [code.textContent, look.userSelect || look.webkitUserSelect, parseFloat(look.fontSize) >= 17, button.offsetHeight >= 44 && button.offsetWidth >= 44, row.scrollWidth <= row.clientWidth + 1];
+    })), works.map(({ code }) => [code, 'all', true, true, true]));
+    const press = async (i, word) => {
+        await rows.nth(i).getByRole('button').click();
+        await page.waitForFunction(([i, word]) => document.querySelectorAll('#codes [data-say]')[i].textContent === word, [i, word]);
+        assert.deepEqual(await block.locator('[data-say]').allTextContents(), works.map((_, at) => at === i ? word : 'Copy'));
+    };
+    for (const i of [0, last]) {
+        await press(i, 'Copied');
+        assert.equal(await page.evaluate(() => window.copied), works[i].code);
+    }
+    await fits(page);
+    // Once per visit, also on the same page opened again.
+    await page.reload();
+    await press(0, 'Copied');
+    assert.deepEqual(sent.filter(name => name.startsWith('codes_')), [`codes_${game.code}_copy`]);
+    // Where the clipboard is closed the code stands there selected, and the old way to copy is tried.
+    for (const word of ['Copied', 'Selected']) {
+        await page.evaluate(old => { window.refused = true; document.execCommand = () => old; getSelection().removeAllRanges(); }, word === 'Copied');
+        await press(last, word);
+        assert.equal(await page.evaluate(() => getSelection().toString()), works[last].code);
+    }
+});

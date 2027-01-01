@@ -4,23 +4,25 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import UiIcon from '../components/UiIcon.astro';
 import AnimalImage from '../components/AnimalImage.astro';
-import { animals, getAnimal, sourceCount, researchedCount } from '../lib/catalog.js';
+import { animals, getAnimal, guests, guestImage, sourceCount, researchedCount } from '../lib/catalog.js';
 import { creditFor, gamePhotoFor } from '../lib/credits.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 
 // Every animal's photo credit (the site's own), and under it the Roblox game's
 // photo where the game's card uses a different one: the game names nobody and
-// points players to this page (its Settings > CREDITS).
-const rows = animals
+// points players to this page (its Settings > CREDITS). An animal that’s only in another
+// maker’s Roblox game stands here, too, but doesn’t count as one of ours.
+const visiting = Object.entries(guests).map(([slug, guest]) => ({ ...guest, slug, img: guestImage(slug) }));
+const rows = [...animals, ...visiting]
     .map((animal) => {
-        const credit = creditFor(animal.slug);
+        const credit = animal.credit || creditFor(animal.slug);
         const game = gamePhotoFor(animal.slug);
         const search = [animal.name, credit?.artist, credit?.title, credit?.license, game && 'roblox game', game?.artist, game?.title, game?.license]
             .filter(Boolean).join(' ').toLowerCase();
         return { animal, credit, game, sameAs: game?.sameAs ? getAnimal(game.sameAs) : null, search };
     })
     .sort((a, b) => a.animal.name.localeCompare(b.animal.name));
-const credited = rows.filter((row) => row.credit || row.game);
+const credited = rows.filter((row) => (row.credit || row.game) && !guests[row.animal.slug]);
 const gamePhotos = rows.filter((row) => row.game).length;
 const title = `Photo Credits & Sources | ${SITE.name}`;
 const description = `Photographers, licenses and research sources behind Animal Battle Stats and its Roblox game: ${credited.length} credited animal photos and ${sourceCount.toLocaleString('en-US')} cited research sources.`;
@@ -42,7 +44,7 @@ const jsonLd = [{ '@type': 'WebPage', url: absoluteUrl('/credits'), name: 'Photo
             </div>
         </aside>
         <section class="panel list-panel" aria-label="Photo credits">
-            <div class="panel-head"><h2 class="panel-title">Photo credits</h2><span class="aside" data-credit-count aria-live="polite">{credited.length} photos</span></div>
+            <div class="panel-head"><h2 class="panel-title">Photo credits</h2><span class="aside" data-credit-count aria-live="polite">{credited.length + visiting.length} photos</span></div>
             <div class="credit-tools">
                 <label class="field">
                     <UiIcon name="search" size={17} />
@@ -53,8 +55,8 @@ const jsonLd = [{ '@type': 'WebPage', url: absoluteUrl('/credits'), name: 'Photo
             <ul class="credit-list scroll" data-credit-list>
                 {rows.map(({ animal, credit, game, sameAs, search }) => (
                     <li data-q={search}>
-                        <AnimalImage animal={animal} sizes="56px" alt="" />
-                        <a href={`/stats/${animal.slug}`}><b>{animal.name}</b></a>
+                        {animal.img && <AnimalImage animal={animal} sizes="56px" alt="" />}
+                        <a href={animal.page || `/stats/${animal.slug}`}><b>{animal.name}</b></a>
                         <span class="credit-text">
                             {credit
                                 ? <span>“{credit.title}” by {credit.artist} · <a class="link" href={credit.sourcePage} rel="noopener" target="_blank">{credit.license}</a>{credit.modified ? ` · ${credit.modified}` : ''}</span>

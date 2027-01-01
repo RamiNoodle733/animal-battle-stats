@@ -4,6 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import ExtremeAbout from '../../components/ExtremeAbout.astro';
 import ExtremeDiff from '../../components/ExtremeDiff.astro';
+import JapaneseHeader from '../../components/JapaneseHeader.astro';
 import JapaneseShelf from '../../components/JapaneseShelf.astro';
 import InTongue from '../../components/InTongue.astro';
 import { CODES, pathIn } from '../../lib/daily-abroad.mjs';
@@ -40,10 +41,13 @@ const jsonLd = [{
     active="extreme-diff"
     biome="arena"
     bodyClass="xd-page"
+    siteMenu={code !== 'ja'}
     google={false}
 >
+    <JapaneseHeader slot="game-header" />
     <Fragment slot="head">
         <link rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
+        {code === 'ja' && <style is:inline>body { --dock-h: 0px; }</style>}
         {/* The game speaks what was chosen last (scripts/tongue.js), and whoever opens this address has chosen. */}
         <script is:inline define:vars={{ code }}>try { localStorage.setItem('abs:tongue', code); } catch { /* then the browser's own language counts */ }</script>
     </Fragment>

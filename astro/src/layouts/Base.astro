@@ -44,10 +44,11 @@ const {
     // should keep, when it is not this page's own. The sitemap lists a page under that address only.
     canonicalPath = '',
     bodyClass = '',
+    siteMenu = false, // true: the site's own header and menu, also when the page brings a small one (it does for one of its languages)
     lang = 'en' // of what the page itself says. The header and the menu are English everywhere
 } = Astro.props;
 // Turkish writes a big i with a dot: without this, capitals turn the English menu into "ANİMALS"
-const gameHeader = Astro.slots.has('game-header');
+const gameHeader = Astro.slots.has('game-header') && !siteMenu;
 const english = lang === 'tr' ? 'en' : undefined;
 
 const canonical = absoluteUrl(canonicalPath || path);

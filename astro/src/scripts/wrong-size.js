@@ -103,10 +103,10 @@ async function submit() {
     const began = performance.now();
     function count(now) {
         if (root.dataset.phase !== 'answer' || results.at(-1) !== answer) return;
-        const t = still.matches || !answer.score ? 1 : Math.min(1, Math.max(0, now - began) / 360);
-        const earned = Math.round(t * answer.score);
+        const share = still.matches || !answer.score ? 1 : Math.min(1, Math.max(0, now - began) / 360);
+        const earned = Math.round(share * answer.score);
         get('total').textContent = ja ? t('+{earned} · {sum} points', { earned, sum: before + earned }) : `+${earned} · ${before + earned} points`;
-        if (t < 1) requestAnimationFrame(count);
+        if (share < 1) requestAnimationFrame(count);
     }
     count(began);
 }

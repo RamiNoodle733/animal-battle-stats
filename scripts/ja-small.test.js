@@ -12,9 +12,12 @@ const opening = roundOf(FIRST, require('../data/zoom.json')).map(p => unhide(p.i
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin;
 before(async () => {
-    server = http.createServer(require('./pages-only'));
-    await new Promise(ready => server.listen(0, '127.0.0.1', ready));
-    origin = 'http://127.0.0.1:' + server.address().port;
+    origin = process.env.ORIGIN; // the local preview
+    if (!origin) {
+        server = http.createServer(require('./pages-only'));
+        await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
     browser = await playwright[safari ? 'webkit' : 'chromium'].launch(safari ? {} : { channel: process.env.CHROME_CHANNEL });
 });
 after(async () => { await browser?.close(); server?.close(); });

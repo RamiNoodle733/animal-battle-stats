@@ -1,9 +1,11 @@
 body.ja-small { --dock-h: 0px; --font-display: system-ui, sans-serif; --font-body: system-ui, sans-serif; }
 .ja-small .screen { background: var(--tex-bg) center / var(--tex-bg-size); }
+/* A Japanese line breaks after 、 and 。, never inside a word like サイズ. */
+.ja-small :is(.ws-words h2, .ws-words p, .zm-found h2, .zm-line, .answer label, [data-tell]) { word-break: keep-all; overflow-wrap: anywhere; }
 .ja-credits { display: block; text-align: center; padding-bottom: 24px; }
 .ja-small .ws h1 { font-size: clamp(1rem, 5vw, 1.45rem); }
 .ja-small .ws header { gap: 6px; }
-.ja-small .ws[data-phase="end"] header b { font-size: clamp(1rem, 5vw, 1.8rem); }
+.ja-small .ws[data-phase="end"] header b { font-size: clamp(1rem, 5vw, 1.8rem); line-height: 1.4; }
 .ja-small .ws-words { height: auto; min-height: 92px; }
 .ja-small .ws-words h2 { font-size: clamp(1.12rem, 5.75vw, 2rem); line-height: 1.24; }
 .ja-small .ws-tag { font-size: clamp(.76rem, 3.75vw, 1rem); line-height: 1.15; }

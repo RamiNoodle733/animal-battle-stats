@@ -184,13 +184,14 @@ export function bestBuys(ranked, key = 'price') {
 
 const dearest = (ranked, coins) => ranked.filter(({ price }) => price > 0 && price <= coins).sort((a, b) => b.price - a.price)[0];
 
-// What the codes buy a new player, with what the game’s tutorial gives (`start`): the dearest animal, and the strongest one it still beats.
+// What the codes buy a new player, with what the game’s tutorial gives (`start`): the dearest animal, and the strongest one it beats with
+// more than half its health left. A closer win could be an answer in the daily fights: they ask who barely beats that one.
 export function codesBuy(game, ranked, currency) {
     const { all, sum } = codesWorth(game, currency), { start = 0 } = game;
     const animal = dearest(ranked, sum + start);
     if (!sum || !animal) return null;
     return {
-        animal, rival: ranked.find(other => fight(animal, other).winner?.animal === animal),
+        animal, rival: ranked.find(other => { const { winner } = fight(animal, other); return winner?.animal === animal && kept(winner) > .5; }),
         words: `${all}: ${format(sum)} ${currency}. ${start ? `With the ${format(start)} from the tutorial that’s` : 'That’s'} ${sum + start > animal.price ? 'enough for ' : ''}the ${animal.name}.`
     };
 }
@@ -213,6 +214,14 @@ function payWords(game, ranked, currency) {
 }
 
 // `close` is the game's sentence for a fight that could go the other way.
+// How many days of play an animal takes, and some others, by what an hour a day pays.
+function savingWords(ranked, { hour, to, also }, currency) {
+    const one = ranked.find(a => a.slug === to), days = a => Math.ceil(a.price / hour);
+    const others = ranked.filter(a => also.includes(a.slug)).sort((a, b) => a.price - b.price);
+    return `${count(days(one), 'day')} with an hour of play a day, which pays ${format(hour)} ${currency}: the ${one.name} costs ${format(one.price)}. `
+        + `${list(others.map((a, i) => i ? `the ${a.name} ${days(a)}` : `The ${a.name} takes ${count(days(a), 'day')}`))}, and the daily rewards make it faster.`;
+}
+
 export function resultWords({ sides, winner, time }, game, close) {
     const [a, b] = sides;
     const timed = a.animal.bites != null;
@@ -375,7 +384,7 @@ export function gameQuestions(game, ranked, date, cards) {
     add(`What are the top ${top.length} animals in ${short}?`, `${top.join(', ')}, by how many of the other ${others} they beat in a 1v1.`);
     if (buys.length > 1 && buys[0].price === 0) add(`What should I get first in ${short}?`, buyingSteps(buys, currency));
     if (game.rewards || game.group) add(`How do you get ${currency} fast in ${short}?`, payWords(game, ranked, currency));
-    for (const [question, answer] of game.asked || []) add(question, codes && aboutCodes(question) ? codes + ' ' + answer : answer);
+    for (const [question, answer] of game.asked || []) add(question, answer.hour ? savingWords(ranked, answer, currency) : codes && aboutCodes(question) ? codes + ' ' + answer : answer);
     const bySlug = new Map(ranked.map(a => [a.slug, a]));
     for (const [left, right, question] of game.matchups || matchups) {
         const a = bySlug.get(left), b = bySlug.get(right);

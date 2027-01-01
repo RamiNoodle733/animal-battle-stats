@@ -181,7 +181,16 @@ test('the top ten, all Amber upgrades, and the pool of close fights', () => {
 
 test('FERAL facts and questions use the same numbers, class rules and names as the table', () => {
     const questions = gameQuestions({ ...feral, animals: roster }, ranked, 'December 28, 2026', cards);
-    assert.equal(questions.length, 29);
+    assert.equal(questions.length, 30);
+    // How long the tiger takes: from the prices, and from what an hour pays by the answer above it.
+    const long = questions.findIndex(({ q }) => q === 'How long does it take to get the tiger in FERAL?');
+    const hour = [...questions[long - 1].a.matchAll(/(\d+)(?: Amber)? after \d+/g)].reduce((sum, [, amber]) => sum + Number(amber), 0);
+    assert.ok(hour > 0 && questions[long - 1].a.includes(`together ${hour}.`) && questions.some(({ a }) => a.includes(`one hour a day pays ${hour}.`)));
+    const days = name => Math.ceil(ranked.find(a => a.name === name).price / hour);
+    assert.ok(questions[long].a.startsWith(`${days('Siberian Tiger')} days with an hour of play a day, which pays ${hour} Amber: the Siberian Tiger costs `), questions[long].a);
+    const told = [...questions[long].a.matchAll(/[Tt]he ([A-Z]\w+(?: [A-Z]\w+)*) (?:takes )?(\d+)/g)].map(([, name, n]) => [name, Number(n)]);
+    assert.deepEqual(told.map(([name]) => name), ['Red Fox', 'Cougar', 'Bald Eagle', 'African Lion', 'Polar Bear', 'Asian Elephant']);
+    for (const [name, n] of told) assert.equal(n, days(name), name);
     // The animal people ask about most comes first.
     const opening = fight(...firstPair(ranked, feral.added, feral.first));
     assert.deepEqual(opening.sides.map(side => side.animal.name), ['Siberian Tiger', 'Polar Bear']);
@@ -411,9 +420,11 @@ test('codes: what worked and on which day, first among the questions or in the g
 test('what the codes add up to, the dearest animal that buys and the strongest one it beats', () => {
     const buy = (game, list = filmed) => codesBuy(game, list, numbers[game.code].currency);
     const { animal, rival, words } = buy({ ...pixel, codes: six });
-    assert.deepEqual([animal.slug, rival.slug, words], ['gray-wolf', 'chimpanzee', 'All six: 4,500 bones. With the 500 from the tutorial that’s the Wolf.']);
-    assert.equal(resultWords(fight(animal, rival), pixel.short, pixel.close).title, 'Close! Wolf wins with 40 health left');
-    for (const stronger of filmed.slice(0, filmed.indexOf(rival))) assert.notEqual(fight(animal, stronger).winner?.animal, animal, stronger.name);
+    assert.deepEqual([animal.slug, rival.slug, words], ['gray-wolf', 'red-fox', 'All six: 4,500 bones. With the 500 from the tutorial that’s the Wolf.']);
+    assert.equal(resultWords(fight(animal, rival), pixel.short, pixel.close).title, 'Wolf wins with 251 health left');
+    const clearly = (a, b) => { const { winner } = fight(a, b); return winner?.animal === a && winner.left > fullHealth(a) / 2; };
+    assert.ok(clearly(animal, rival));
+    for (const stronger of filmed.slice(0, filmed.indexOf(rival))) assert.ok(!clearly(animal, stronger), stronger.name);
     // It stays right when a code stops working, and where a game gives nothing at the start.
     const left = (n, more = {}) => buy({ ...pixel, ...more, codes: { ...six, works: six.works.slice(0, n) } })?.words;
     assert.equal(left(5), 'All five: 4,000 bones. With the 500 from the tutorial that’s enough for the Zebra.');

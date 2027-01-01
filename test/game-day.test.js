@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fight, packFight } = require('../astro/src/lib/game-fight.mjs');
+const { codesBuy, fight, packFight } = require('../astro/src/lib/game-fight.mjs');
 const { dayAt, opponent, play, scoreFight } = require('../astro/src/lib/game-day.mjs');
 const { buildDays, bestTotal, catalog } = require('../scripts/build-game-days.mjs');
 const { dayStart } = require('../lib/game-day.mjs');
@@ -133,6 +133,23 @@ test('Savannah can deal ten days and finish one with its own cards', () => {
     const row = play(plan.days[0], sent, savannah.animals);
     assert.equal(row.grades.length, 7);
     assert.ok(row.points > 0 && row.points <= plan.best[0]);
+});
+
+// The button under the codes shows who the animal they buy beats. The best answers of a day have 30% of their health left at most.
+test('the fight the codes lead to is never a close answer in the daily fights', () => {
+    for (const book of [savannah, pixel]) {
+        const ranked = [...book.animals.values()];
+        let fights = 0;
+        for (const { price } of ranked.filter(a => a.price > 0)) {
+            const { animal, rival } = codesBuy({ codes: { works: [{ code: 'FIXTURE', gives: price + ' coins' }] } }, ranked, 'coins');
+            if (!rival) continue;
+            const wins = book.answers.get(rival.slug);
+            assert.ok(wins.find(a => a.slug === animal.slug).hp >= 50, `${animal.name}, ${rival.name}`);
+            if (book.pools[0].includes(rival.slug)) assert.ok(wins[0].hp <= 30 && wins[0].slug !== animal.slug, rival.name);
+            fights++;
+        }
+        assert.ok(fights > 5);
+    }
 });
 
 test('Pixel Savannah counts armor, and an animal without a photo is in no daily fight', () => {

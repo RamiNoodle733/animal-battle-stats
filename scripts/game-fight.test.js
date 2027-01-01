@@ -340,8 +340,8 @@ for (const game of games) for (const width of [320, 390, 1366]) test(`${game.sho
     // “Who does the Wolf beat?” puts the two into the fight at the top, also a second time and after another one was picked.
     const buy = codesBuy(game, gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]), numbers[game.code].currency);
     const picks = page.locator('[data-game-fight] select'), ask = block.locator('.gc-buy a');
-    assert.equal(await ask.count(), Number(Boolean(buy)));
-    if (buy) for (let i = 0; i < 2; i++) {
+    assert.equal(await ask.count(), Number(Boolean(buy?.rival)));
+    if (buy?.rival) for (let i = 0; i < 2; i++) {
         assert.ok(await ask.evaluate(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth + 1));
         assert.ok(await block.locator('.gc-buy img').evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
         await ask.click();

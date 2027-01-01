@@ -123,13 +123,33 @@ test('review impressions require a visible half, and stop after the first one or
     assert.deepEqual(seen, ['review_seen']);
 });
 
-test('the chart accepts only its arrival and play counters', async () => {
+test('the chart and the live round’s address accept only their arrival and play counters', async () => {
     const { Tally, tally } = await import('../edge/tally.mjs');
     const one = new Tally(storage());
     const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    for (const name of ['came_clicks', 'clicks_play']) assert.equal((await send(name)).status, 204);
-    for (const name of ['came_clicks_play', 'came_clicks_rate', 'clicks_unknown']) assert.equal((await send(name)).status, 400);
+    for (const name of ['came_clicks', 'clicks_play', 'came_100men', 'came_100men_play']) assert.equal((await send(name)).status, 204);
+    for (const name of ['came_clicks_play', 'came_clicks_rate', 'clicks_unknown', 'came_100men_rate', 'came_64men', '100men']) assert.equal((await send(name)).status, 400);
+});
+
+test('a visit from /100men counts once per device and day, before the fight can start', async () => {
+    const { countedAs } = await import('../astro/src/lib/counted.mjs');
+    const source = read('astro/src/scripts/short-address.js').replace(/^import .*$/m, '');
+    const store = (...pairs) => {
+        const values = new Map(pairs);
+        return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+    };
+    const sent = [], localStorage = store(), sessionStorage = store(['abs:entry', '-']);
+    const open = (search, live = true) => require('node:vm').runInNewContext(source, { live, URLSearchParams, localStorage, sessionStorage, location: { search }, navigator: { sendBeacon: (_, name) => sent.push(name) } });
+    for (const search of ['', '?na=100', '?na=100&utm_campaign=feral']) open(search);
+    open('?na=100&utm_campaign=100men', false);
+    assert.deepEqual(sent, []);
+    for (let i = 0; i < 2; i++) open('?na=100&utm_source=video&utm_medium=short-address&utm_campaign=100men');
+    assert.deepEqual(sent, ['came_100men']);
+    assert.equal(sessionStorage.getItem('abs:entry'), '- came_100men');
+    assert.equal(countedAs('came_100men_play'), 'came_100men_play');
+    const page = read('astro/src/pages/compare/human-vs-[animal].astro');
+    assert.ok(page.indexOf('scripts/short-address.js') > 0 && page.indexOf('scripts/short-address.js') < page.indexOf('scripts/versus.js'));
 });
 
 test('game ratings stay exact, roll up across all days, and stay out of the daily details', async () => {

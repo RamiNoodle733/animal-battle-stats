@@ -118,6 +118,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     day_feral_send, day_feral_join           tap Send it or choose a way to join on the score screen
     codes_pixel_copy, codes_savannah_copy   a code of that game copied, once per visit
     came_savannah_fight                     first fight started in a visit that began on Savannah Life
+    came_100men                             visit from animalbattlestats.com/100men, the address on a live round’s screen, once per device and local day
+    came_100men_play                        first game or fight started in that visit
     fight_savannah                          each press that starts a Savannah Life 1v1
     fight_savannah_send                     each tap on Send this fight on Savannah Life
     fight_savannah_pack                     each pack fight that starts there

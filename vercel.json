@@ -98,6 +98,11 @@
       "permanent": false
     },
     {
+      "source": "/100men",
+      "destination": "/compare/human-vs-gorilla?na=100&utm_source=video&utm_medium=short-address&utm_campaign=100men",
+      "permanent": false
+    },
+    {
       "source": "/nfl-mascots",
       "destination": "/animal-bracket",
       "permanent": true

@@ -14,6 +14,7 @@ const { saveKey } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { toModel } = require('../astro/src/scripts/fighter.js');
 const { WIN_KEEP } = require('../astro/src/lib/win-keep.mjs');
 const { addUp } = require('../lib/extreme-record.mjs');
+const { LEFT } = require('./page-errors');
 
 const day = 10; // Sugar Glider, with a close win available in each of the seven fights.
 const noon = dayStart(day) + 12 * 3600000;
@@ -52,7 +53,7 @@ async function visit(t, [width, height] = phone, { motion = 'reduce', js = true,
     page.on('request', req => page.requests.push(new URL(req.url()).pathname));
     const errors = [];
     page.on('pageerror', error => {
-        if (!/ResizeObserver loop|ViewTransition|Transition was|due to access control checks/.test(error.message)) errors.push(error.message);
+        if (!LEFT.test(error.message)) errors.push(error.message);
     });
     t.after(() => assert.deepEqual(errors, []));
     if (js) {
@@ -104,6 +105,16 @@ async function arriveLate(page, hash) {
     await intro(page);
     assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:home-fight')), null);
 }
+// The list stands still: no finger hits an animal while the page still scrolls to the tile.
+const steady = item => item.evaluate(node => new Promise(done => {
+    let last = null, same = 0;
+    (function look() {
+        const { top } = node.getBoundingClientRect();
+        same = top === last ? same + 1 : 0;
+        last = top;
+        if (same > 4) done(); else requestAnimationFrame(look);
+    })();
+}));
 async function shot(page, name) {
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'home-' + name + (safari ? '-webkit' : '') + '.png') });
 }
@@ -126,7 +137,9 @@ for (const size of [[320, 480], [360, 560], [375, 553], phone, [412, 780], [1366
         assert.equal(await page.locator(stage).getAttribute('href'), game);
         assert.equal(await page.locator('[data-dg-ask]').textContent(), 'Who barely beats a Sugar Glider?');
         assert.equal(await page.getByRole('combobox', { name: 'Type an animal' }).isVisible(), true);
-        assert.equal(await page.evaluate(() => window.shift), 0);
+        // On a laptop the menu and the words above it move a little when their fonts arrive, with or without this tile.
+        const shift = await page.evaluate(() => window.shift);
+        if (width < 900) assert.equal(shift, 0); else assert.ok(shift < .1, 'moved by ' + shift);
         assert.ok(!page.requests.some(file => /\/(home-first|fight-picker)\./.test(file)), 'search waits for focus');
         if (size === phone) {
             assert.ok((await page.locator(stage).boundingBox()).height <= 223);
@@ -223,7 +236,10 @@ test('misses, disabled animals, spelling help and keyboard submit', async t => {
     for (const [name, slug] of [['Sugar Glider', rounds[0].slug], ['Orca', 'orca']]) {
         await input.fill(name);
         const item = page.locator(options + '[data-slug="' + slug + '"][aria-disabled="true"]');
-        await item.tap();
+        await item.waitFor();
+        await steady(item);
+        await item.tap({ force: true }); // Playwright waits for what says aria-disabled, a finger doesn't
+        await page.locator('#home-hint').filter({ hasText: /fighting|on land/ }).waitFor();
         assert.equal(page.url(), origin + '/');
         assert.equal(await saved(page), null);
     }

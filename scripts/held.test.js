@@ -15,6 +15,7 @@ const { fightersOf } = require('../lib/extreme-replay.mjs');
 const engine = require('../js/battle-engine');
 const pools = require('../data/extreme-diff-fighters.json');
 const { LEFT } = require('./page-errors');
+const { fontsReady } = require('./page-ready');
 const now = Date.UTC(2027, 0, 7, 15);
 const today = utcDay(now);
 const month = '2027-01';
@@ -107,9 +108,9 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
             const plate = page.locator('[data-held-plate][data-nosnippet]');
             const play = plate.locator('[data-held-play]');
             await plate.waitFor();
-            // Before "load" no font may have been asked for yet, and with its own font the power takes one line instead of two.
+            // With its own font the power takes one line instead of two, and the animal above the plaque is taller.
             await page.waitForLoadState('load');
-            await page.evaluate(() => document.fonts.ready);
+            await fontsReady(page);
             await page.waitForFunction(() => document.querySelector('.cb-frame .podium img').complete);
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             const before = await rects(page);
@@ -247,7 +248,7 @@ for (const width of [320, 390]) test('a long name stays on one line in the list 
     const page = await visit(t, width, 664, () => ({ month, rows, count: 33, taken: [] }));
     await page.goto(origin + '/community#held');
     await page.locator('.held-row').nth(2).waitFor();
-    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await fontsReady(page);
     const look = await page.locator('.held-row .pname b').evaluateAll(list => list.map(el => {
         const range = document.createRange(), cell = el.closest('.pname');
         range.selectNodeContents(el);

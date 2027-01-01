@@ -11,6 +11,7 @@ const { progressOf, totalXpForLevel, grantProgress } = require('../lib/xpSystem'
 const { economyForUser } = require('../lib/rewards');
 const grounds = require('../data/grounds.json');
 const { LEFT } = require('./page-errors');
+const { pictureWidths } = require('./page-ready');
 
 const live = 'https://animalbattlestats.com';
 const now = FIRST + 43200000;
@@ -241,7 +242,7 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
         await page.locator('[data-again]').click();
         const ice = page.locator('[data-arena="land"] .xd-stage img[data-ground="ice"]');
         await ice.waitFor();
-        assert.ok(await ice.evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+        assert.ok((await pictureWidths(ice))[0] > 0);
         await fits();
     });
 

@@ -16,6 +16,7 @@ const { fightersOf } = require('../lib/extreme-replay.mjs');
 const engine = require('../js/battle-engine');
 const pools = require('../data/extreme-diff-fighters.json');
 const { LEFT } = require('./page-errors');
+const { pictureWidths } = require('./page-ready');
 const now = Date.UTC(2027, 0, 7, 15);
 const today = utcDay(now);
 const month = '2027-01';
@@ -396,7 +397,7 @@ for (const size of [[320, 568], [390, 664], [1366, 768]]) for (const [name, opti
     answer();
     const tile = slot.getByRole('link');
     await tile.waitFor();
-    await tile.locator('img').evaluate(img => img.decode());
+    assert.ok((await pictureWidths(tile.locator('img')))[0] > 0);
     assert.deepEqual(await below(page), before);
     assert.match((await tile.textContent()).trim(), words);
     assert.ok(await fits(page));

@@ -7,6 +7,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const playwright = require('playwright');
+const { pictureWidths } = require('./page-ready');
 
 const safari = process.env.BROWSER === 'webkit';
 const shots = process.env.SHOTS;
@@ -63,7 +64,7 @@ for (const width of [320, 390, 1366]) for (const { at, number, odds, side, word,
         const watch = box.locator('[data-watch]');
         const stage = box.locator('.stage');
         async function check(state) {
-            await box.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+            assert.ok((await pictureWidths(box.locator('img'))).every(Boolean), state + ': every photo is there');
             const clipped = await box.evaluate(root => {
                 const nodes = [root, ...root.querySelectorAll('h2, h2 span, button, input, .stage, img, summary, p, strong')];
                 return nodes.filter(el => {

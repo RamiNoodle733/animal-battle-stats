@@ -9,6 +9,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const pagesOnly = require('./pages-only');
 const { LEFT } = require('./page-errors');
+const { pictureWidths } = require('./page-ready');
 
 let server, browser, origin;
 before(async () => {
@@ -65,7 +66,7 @@ test('the button brings a new animal every time, and never one that was just the
         assert.equal(await page.locator('.ra-name').textContent(), animal.n);
         assert.equal(await page.locator('.ra-animal').evaluate((one) => getComputedStyle(one).borderRadius), '16px', 'it looks like the first one');
         assert.equal(await page.locator('.ra-fact').textContent(), animal.f);
-        assert.ok(await page.locator('.ra-pic img').evaluate((img) => img.decode().then(() => img.naturalWidth > 100)), `${slug} has its picture`);
+        assert.ok((await pictureWidths(page.locator('.ra-pic img')))[0] > 100, `${slug} has its picture`);
         assert.equal(await page.locator('[data-stats]').getAttribute('href'), `/stats/${slug}`);
         // The next step with it: the daily game's question, or a fight where that game doesn't have it.
         assert.deepEqual([await page.locator('[data-barely]').isVisible(), await page.locator('[data-fight]').isVisible()], [Boolean(animal.d), !animal.d], slug);

@@ -9,6 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const playwright = require('playwright');
 const { LEFT } = require('./page-errors');
+const { pictureWidths } = require('./page-ready');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin;
@@ -72,7 +73,7 @@ test('a spin picks an animal: its photo, its weight, three facts and one thing t
     const all = await list();
     const more = await (await fetch(`${origin}/data/more-facts.json`)).json();
     assert.equal((await onIt(page)).length, 12);
-    assert.ok(await page.locator('[data-disc] img').evaluateAll((pictures) => Promise.all(pictures.map((img) => img.decode().then(() => img.naturalWidth > 100))).then((good) => good.every(Boolean))), 'twelve photos are on it');
+    assert.ok((await pictureWidths(page.locator('[data-disc] img'))).every((width) => width > 100), 'twelve photos are on it');
     await photo(page, 'open');
     const seen = new Set();
     for (let turn = 0; turn < 14; turn += 1) {
@@ -84,7 +85,7 @@ test('a spin picks an animal: its photo, its weight, three facts and one thing t
         assert.equal(await page.locator('[data-name]').textContent(), animal.n);
         assert.equal(await page.locator('[data-fact]').textContent(), animal.f);
         assert.deepEqual(await page.locator('.aw-more [data-facts] li').allTextContents(), more[slug]);
-        assert.ok(await page.locator('[data-pic] img').evaluate((img) => img.decode().then(() => img.naturalWidth > 100)), slug);
+        assert.ok((await pictureWidths(page.locator('[data-pic] img')))[0] > 100, slug);
         const next = page.locator('[data-next]');
         assert.deepEqual([await next.getAttribute('href'), await next.textContent()], [animal.d ? `/extreme-diff#${slug}` : `/compare?a=${slug}`, 'Who beats it in a fight?']);
         assert.equal(await page.locator('[data-stats]').getAttribute('href'), `/stats/${slug}`);

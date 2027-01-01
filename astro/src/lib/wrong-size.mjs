@@ -73,8 +73,9 @@ export function comparison(one, factor, list) {
     return best;
 }
 
-export function result(one, factor, list) {
+export function result(one, factor, list, describe) {
     const like = comparison(one, factor, list);
+    if (describe) return { one, factor, score: points(factor), ...describe(one, factor, like) };
     const phrase = like ? `as ${one.kind} as ${like.noun}.` : 'this big.';
     return { one, factor, score: points(factor), line: like ? `You made it ${phrase}` : '', caption: `made ${one.noun} ${phrase}` };
 }

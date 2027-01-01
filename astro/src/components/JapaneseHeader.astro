@@ -1,0 +1,12 @@
+---
+import UiIcon from './UiIcon.astro';
+import { SITE } from '../lib/site.js';
+import labels from '../../../data/rare/abroad/road/ja.json';
+---
+<header class="hud">
+    <a class="brand" href="/ja" aria-label={labels.Home}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
+    <div class="hud-right">
+        <button class="hud-btn" type="button" data-sound-toggle data-sound-label={labels.Sound} aria-label={labels.Sound} aria-pressed="true"><UiIcon name="sound" /></button>
+        <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-profile={labels['Your profile']} data-currency={labels.BattlePoints}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
+    </div>
+</header>

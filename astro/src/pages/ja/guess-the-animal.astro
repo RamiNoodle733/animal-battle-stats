@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import JapaneseHeader from '../../components/JapaneseHeader.astro';
+import JapaneseShelf from '../../components/JapaneseShelf.astro';
+import ZoomGame from '../../components/ZoomGame.astro';
+import { stamped } from '../../lib/games.js';
+import { FIRST, roundOf } from '../../lib/zoom.mjs';
+import lines from '../../../../data/tongues/small/ja.json';
+import photos from '../../../../data/zoom.json';
+import '../../styles/ja-small.css';
+const [photo] = roundOf(FIRST, photos);
+---
+<Base title={lines['Way Too Close']} path="/ja/guess-the-animal" lang="ja" google={false} bodyClass="xd-page ja-small"
+    description="写真の一部だけで動物を当てよう。外すたびに少しずつ引いていくよ。全5枚。"
+    image={stamped('/images/games/way-too-close/preview.jpg')} imageAlt={lines['A photo of an animal from very close']}>
+    <JapaneseHeader slot="game-header" />
+    <link slot="head" rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
+    <ZoomGame lines={lines} photo={photo} code={FIRST} />
+    <JapaneseShelf here="guess-the-animal" />
+</Base>

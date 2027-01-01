@@ -38,6 +38,8 @@ const SCREENS = [
     ['community', 'community.html'],
     ['player', 'profile.html'],
     ['rewards', 'rewards.html'],
+    ['サイズ感。', 'ja/wrong-size.html'],
+    ['近すぎ。', 'ja/guess-the-animal.html'],
     ['初耳アニマル', 'ja/rare-spawn.html'],
     ['初耳アニマル unlimited', 'ja/rare-spawn/unlimited.html'],
     ['extreme diff', 'extreme-diff.html'],

@@ -11,6 +11,19 @@ export const LOOKS = WORTH.length;
 export const FULL = PHOTOS * WORTH[0];
 export const fileOf = ({ id, v }, look) => `/images/zoom/${id}/${look}${v && look > 1 ? `-${v}` : ''}.webp`;
 
+const lines = [[450, 'show off.'], [350, 'ok those eyes are different.'], [250, 'pretty good from this close.'], [120, 'maybe take a step back.'], [0, 'way too close. we know.']];
+export const verdict = sum => lines.find(([from]) => sum >= from)[1];
+
+// Japanese names don't end in a separate family word. Keep judging both guesses by their original names.
+const last = animal => (animal.en || animal.n).toLowerCase().split(/[\s-]+/).at(-1);
+export function closeGuess(who, guess, general, translate) {
+    if (!guess || last(guess) !== last(who)) return '';
+    const kind = last(who);
+    if (!general) return `So close. It’s another ${kind}.`;
+    const group = general[kind]?.name;
+    return group ? translate('So close. A {kind}, but another {kind}.', { kind: group }) : translate('So close!');
+}
+
 // The code of a round always brings the same photos, so a friend gets them too. A code of five letters deals from the first DEALT photos:
 // new ones go to the end of the list and need a longer code, or every link that somebody sent would change.
 export const DEALT = 200;

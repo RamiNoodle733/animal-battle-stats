@@ -11,6 +11,8 @@ import { picture, photoPlace } from '../lib/size-html.mjs';
 import { DEALT, spoken } from '../lib/wrong-size.mjs';
 import slugs from '../../../data/wrong-size.json';
 
+const { lines, names } = Astro.props;
+const t = line => lines ? lines[line] : line;
 // Only this page ships the deck. Stick to the units and the measured part published on the animal page.
 const animals = new Map(pool.map((animal) => [animal.slug, animal]));
 const list = slugs.slice(0, DEALT).map((s) => {
@@ -22,53 +24,54 @@ const list = slugs.slice(0, DEALT).map((s) => {
     const kind = label === 'body length' ? 'long' : label;
     const noun = article(name) + ' ' + spoken(name);
     const source = creditFor(s);
-    const credit = source?.license.startsWith('CC BY') ? `Photo cutout by ABS from ${source.artist} · ${source.license}` : '';
-    return { s, name, noun, w, h, img, turn, left, hash, widths, at, ground, kg, cm: height || length, kind, label, up, credit };
+    const credit = source?.license.startsWith('CC BY') ? t('Photo cutout by ABS from {artist} · {license}').replace('{artist}', () => source.artist).replace('{license}', source.license) : '';
+    const words = lines ? { name: names[s].name } : { name, noun };
+    return { s, ...words, w, h, img, turn, left, hash, widths, at, ground, kg, cm: height || length, kind, label, up, credit };
 });
 const [first] = list;
 ---
-<section class="ws" data-wrong-size data-phase="load" aria-label="Wrong Size">
+<section class="ws" data-wrong-size data-phase="load" aria-label={t('Wrong Size')} data-arrival={lines && 'ja_size'}>
     <script type="application/json" is:inline data-deck set:html={JSON.stringify(list).replace(/</g, '\\u003c')} />
     <div class="ws-play">
         <header>
-            <h1>Wrong Size</h1>
-            <span data-count>1 of 5</span>
-            <b data-total>0 points</b>
+            <h1>{t('Wrong Size')}</h1>
+            <span data-count>{t('{n} of 5').replace('{n}', '1')}</span>
+            <b data-total>{t('{sum} points').replace('{sum}', '0')}</b>
         </header>
         <p class="ws-dare" data-dare hidden></p>
         <div class="ws-words" aria-live="polite">
-            <h2 data-title>This raccoon is the wrong size. Fix it.</h2>
-            <p data-hint>drag up or down</p>
+            <h2 data-title>{t('This {animal} is the wrong size. Fix it.').replace('{animal}', lines ? first.name : 'raccoon')}</h2>
+            <p data-hint>{t('drag up or down')}</p>
         </div>
-        <div class="ws-stage size-scene" data-stage role="group" aria-label="Drag up to grow or down to shrink. You can also use the arrow keys.">
+        <div class="ws-stage size-scene" data-stage role="group" aria-label={t('Drag up to grow or down to shrink. You can also use the arrow keys.')}>
             <div class="ws-floor" data-floor>
                 <div class="ws-photo" data-reference data-land><span><img src="/images/human/human.svg" alt="" draggable="false" /></span></div>
                 <div class="ws-photo" data-ghost hidden><span><img alt="" draggable="false" /></span></div>
                 <div class="ws-photo" data-animal data-land><span style={first.left ? '' : 'transform:scaleX(-1)'}><img src={picture(first, first.widths.at(-1))} style={photoPlace(first)} alt="" fetchpriority="high" draggable="false" /></span></div>
-                <div class="ws-tag" data-ref-tag><b data-ref-name>Person</b><small data-units set:html={unitPair({ metric: '1.75 m', imperial: '5 ft 9 in' }, 'slash')} /></div>
+                <div class="ws-tag" data-ref-tag><b data-ref-name>{t('Person')}</b><small data-units set:html={lines ? '175cm' : unitPair({ metric: '1.75 m', imperial: '5 ft 9 in' }, 'slash')} /></div>
                 <b class="ws-tag" data-animal-tag>{first.name}</b>
             </div>
         </div>
         <div class="ws-controls" data-controls>
-            <button type="button" class="btn" data-minus aria-label="Smaller">−</button>
-            <button type="button" class="btn btn-gold" data-submit>That's it</button>
-            <button type="button" class="btn" data-plus aria-label="Bigger">+</button>
-            <button type="button" class="btn btn-gold" data-next hidden>Next</button>
+            <button type="button" class="btn" data-minus aria-label={t('Smaller')}>−</button>
+            <button type="button" class="btn btn-gold" data-submit>{t("That's it")}</button>
+            <button type="button" class="btn" data-plus aria-label={t('Bigger')}>+</button>
+            <button type="button" class="btn btn-gold" data-next hidden>{t('Next')}</button>
         </div>
     </div>
     <div class="ws-end" data-end hidden>
-        <ul data-results aria-label="Your five animals"></ul>
-        <KeepScore><button type="button" class="btn btn-gold" data-again>Again</button></KeepScore>
+        <ul data-results aria-label={t('Your five animals')}></ul>
+        {lines ? <button type="button" class="btn btn-gold" data-again>{t('Again')}</button> : <KeepScore><button type="button" class="btn btn-gold" data-again>Again</button></KeepScore>}
         <div class="ws-share">
-            <button type="button" class="btn" data-send>Send it to a friend</button>
-            <button type="button" class="btn" data-save>Save picture</button>
+            <button type="button" class="btn" data-send>{t('Send it to a friend')}</button>
+            {!lines && <button type="button" class="btn" data-save>Save picture</button>}
         </div>
+        {lines && <button type="button" class="btn btn-sm" data-save>{t('Save picture')}</button>}
         <p role="status" data-status></p>
         <p data-best></p>
-        <DailyThree game="wrong-size" />
-        <OnRoblox />
+        {!lines && <><DailyThree game="wrong-size" /><OnRoblox /></>}
     </div>
-    <noscript>This game needs JavaScript.</noscript>
+    <noscript>{t('This game needs JavaScript.')}</noscript>
 </section>
 <script>
     import '../scripts/wrong-size.js';

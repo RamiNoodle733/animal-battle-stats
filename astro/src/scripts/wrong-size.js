@@ -1,3 +1,4 @@
+import { say as t, speak } from '../lib/tongue.mjs';
 import { unitPair } from '../lib/unit-text.mjs';
 import { gameLink } from './game-link.js';
 import { FIRST, again, friend, ratio, result, roundOf, spoken, verdict } from '../lib/wrong-size.mjs';
@@ -11,8 +12,10 @@ import { draw } from './wrong-size-picture.js';
 
 const root = document.querySelector('[data-wrong-size]');
 const get = (name) => root.querySelector(`[data-${name}]`);
+const ja = root.dataset.arrival === 'ja_size';
+const language = ja ? { tongue: 'ja' } : {};
 const list = JSON.parse(get('deck').textContent);
-const box = get('stage'), stage = makeStage(box);
+const box = get('stage'), stage = makeStage(box, ja && t);
 const BEST = 'abs-wrong-size-best';
 let best = 0, visited = false;
 try {
@@ -31,12 +34,12 @@ const topOfGame = () => {
 function ask() {
     const index = results.length, { one, factor: start } = round[index];
     factor = start;
-    get('count').textContent = `${index + 1} of 5`;
-    get('total').textContent = `${sum} points`;
-    get('title').textContent = `This ${spoken(one.name)} is the wrong size. Fix it.`;
-    get('hint').textContent = 'drag up or down';
+    get('count').textContent = t('{n} of 5', { n: index + 1 });
+    get('total').textContent = ja ? t('{sum} points', { sum }) : `${sum} points`;
+    get('title').textContent = t('This {animal} is the wrong size. Fix it.', { animal: ja ? one.name : spoken(one.name) });
+    get('hint').textContent = t('drag up or down');
     get('dare').hidden = !dare || index !== 0;
-    if (dare) get('dare').textContent = `A friend got ${dare.points} of 500. Beat that.`;
+    if (dare) get('dare').textContent = t('A friend got {points} of 500. Beat that.', dare);
     get('next').hidden = true;
     for (const name of ['minus', 'plus', 'submit']) get(name).hidden = false;
     root.dataset.phase = 'ask';
@@ -53,7 +56,7 @@ function start(which) {
     file = null;
     get('status').textContent = '';
     get('end').hidden = true;
-    get('score-offer').hidden = true;
+    if (!ja) get('score-offer').hidden = true;
     get('controls').hidden = false;
     get('count').hidden = false;
     ask();
@@ -65,20 +68,32 @@ function stop() {
     clearTimeout(hold);
     fingers.clear();
 }
+const metric = cm => metres(cm).replace(' ', '');
+function describe(one, factor, like) {
+    const animal = one.name, other = like?.s === 'person' ? t('Person') : like?.name;
+    const part = t(one.up ? 'tall standing up' : one.label);
+    const line = like ? t(one.kind === 'tall' ? 'You made it as tall as {other}.' : 'You made it as long as {other}.', { other }) : '';
+    const caption = like ? t('I made {animal} as big as {other}.', { animal, other }) : t('I made {animal} this big.', { animal });
+    const post = like ? caption : t('I made {animal} {size} {part}.', { animal, part, size: metric(one.cm * factor) });
+    return { line, caption, post };
+}
+
 async function submit() {
     if (!asking()) return;
     stop();
     root.dataset.phase = 'moving';
-    if (!results.length) measure('size_start', { game: dare ? 'friend' : 'own' });
+    if (!results.length) measure('size_start', { game: dare ? 'friend' : 'own', ...language });
     const { one } = round[results.length];
-    const answer = result(one, factor, list);
+    const answer = result(one, factor, list, ja && describe);
     results.push(answer);
     await stage.answer();
     if (results.at(-1) !== answer) return;
     root.dataset.phase = 'answer';
-    const size = unitPair({ metric: metres(one.cm), imperial: feet(one.cm) }, 'paren', one.label + (one.up ? ' standing up' : ''));
-    get('title').innerHTML = size;
-    get('title').prepend(one.name + ': ');
+    if (ja) get('title').textContent = one.name + '：' + t(one.up ? 'tall standing up' : one.label) + metric(one.cm);
+    else {
+        get('title').innerHTML = unitPair({ metric: metres(one.cm), imperial: feet(one.cm) }, 'paren', one.label + (one.up ? ' standing up' : ''));
+        get('title').prepend(one.name + ': ');
+    }
     get('hint').textContent = answer.line;
     for (const name of ['minus', 'plus', 'submit']) get(name).hidden = true;
     get('next').hidden = false;
@@ -90,7 +105,7 @@ async function submit() {
         if (root.dataset.phase !== 'answer' || results.at(-1) !== answer) return;
         const t = still.matches || !answer.score ? 1 : Math.min(1, Math.max(0, now - began) / 360);
         const earned = Math.round(t * answer.score);
-        get('total').textContent = `+${earned} · ${before + earned} points`;
+        get('total').textContent = ja ? t('+{earned} · {sum} points', { earned, sum: before + earned }) : `+${earned} · ${before + earned} points`;
         if (t < 1) requestAnimationFrame(count);
     }
     count(began);
@@ -110,38 +125,45 @@ function finish() {
     root.dataset.phase = 'end';
     get('controls').hidden = get('count').hidden = get('dare').hidden = true;
     get('end').hidden = false;
-    get('total').textContent = `${sum} of 500`;
+    get('total').textContent = t('{sum} of 500', { sum });
     const worst = results.reduce((a, b) => ratio(a.factor) >= ratio(b.factor) ? a : b);
-    get('title').textContent = 'You ' + worst.caption;
-    get('hint').textContent = verdict(sum);
+    get('title').textContent = ja ? worst.caption : 'You ' + worst.caption;
+    get('hint').textContent = t(verdict(sum));
     stage.show(worst.one, worst.factor, personOf());
     get('results').replaceChildren(...results.map(({ one, score }) => {
         const item = document.createElement('li'), points = document.createElement('strong');
         const img = new Image();
         img.alt = '';
         img.src = picture(one, one.widths[0]);
-        points.textContent = '+' + score;
+        points.textContent = '+' + (ja ? t('{sum} points', { sum: score }) : score);
         item.append(img, one.name, points);
         return item;
     }));
     best = Math.max(best, sum);
     try { localStorage.setItem(BEST, String(best)); } catch { /* Kept in memory. */ }
-    get('best').textContent = `Best on this device: ${best} of 500.` + (dare ? ` Your friend got ${dare.points}.` : '');
-    drawThree();
-    measure('size_finish', { points: sum });
+    get('best').textContent = t('Best on this device: {best} of 500.', { best }) + (dare ? ' ' + t('Your friend got {points}.', dare) : '');
+    if (ja) {
+        const scores = results.map(r => r.score);
+        // A named comparison makes more sense in a text-only post than “this big”.
+        const miss = results.filter(r => r.line).sort((a, b) => ratio(b.factor) - ratio(a.factor))[0] || worst;
+        import('./post-on-x.js').then(({ offerSmallPost }) => {
+            if (results.includes(worst)) offerSmallPost(get('send'), 'size', scores, miss.post);
+        });
+    } else drawThree();
+    measure('size_finish', { points: sum, ...language });
     gameLink(get('best'), {
         game: 'size', code, factors: results.map(r => r.factor)
     }, { scores: results.map(r => r.score), off: results.reduce((sum, r) => sum + Math.abs(r.factor - 1), 0) });
-    words = `I ${worst.caption} ${sum} of 500. Your turn:`;
-    link = `${location.origin}/wrong-size#beat-${sum}-${code}`;
+    words = ja ? worst.post + t('{sum} of 500', { sum }) : `I ${worst.caption} ${sum} of 500. Your turn:`;
+    link = `${location.origin}${ja ? '/ja' : ''}/wrong-size#beat-${sum}-${code}`;
     // Prepare before the tap. Safari needs the original user gesture to send a file.
     get('send').disabled = get('save').disabled = true;
-    draw(worst).catch(() => null).then((image) => {
+    draw(worst, ja && t).catch(() => null).then((image) => {
         if (!results.includes(worst)) return;
         file = image;
         get('send').disabled = false;
         get('save').disabled = !file;
-        if (!file) get('status').textContent = 'The picture didn’t load. You can still send the link.';
+        if (!file) get('status').textContent = t('The picture didn’t load. You can still send the link.');
     });
     get('again').focus({ preventScroll: true });
 }
@@ -220,14 +242,14 @@ get('send').addEventListener('click', async () => {
     try {
         if (file && navigator.share && navigator.canShare?.(message)) {
             await navigator.share(message);
-            measure('share', { method: 'native', content_type: 'wrong_size' });
+            measure('share', { method: 'native', content_type: 'wrong_size', ...language });
             return;
         }
     } catch (error) { if (error?.name === 'AbortError') return; }
     try {
         await navigator.clipboard.writeText(words + ' ' + link);
-        measure('share', { method: 'copy', content_type: 'wrong_size' });
-        get('status').textContent = 'Copied. Paste it to a friend.';
+        measure('share', { method: 'copy', content_type: 'wrong_size', ...language });
+        get('status').textContent = t('Copied. Paste it to a friend.');
     } catch { get('status').textContent = words + ' ' + link; }
 });
 get('save').addEventListener('click', () => {
@@ -237,7 +259,7 @@ get('save').addEventListener('click', () => {
     a.download = file.name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    measure('share', { method: 'save', content_type: 'wrong_size' });
+    measure('share', { method: 'save', content_type: 'wrong_size', ...language });
 });
 function openFriend() {
     const sent = friend(location.hash);
@@ -249,5 +271,13 @@ function openFriend() {
     topOfGame();
     return true;
 }
-window.addEventListener('hashchange', openFriend);
-if (!openFriend()) start(visited ? again() : FIRST);
+function ready() {
+    window.addEventListener('hashchange', openFriend);
+    if (!openFriend()) start(visited ? again() : FIRST);
+}
+if (ja) {
+    import('../../../data/tongues/small/ja.json').then(({ default: lines }) => {
+        speak('ja', { lines });
+        ready();
+    }).catch(() => { get('hint').textContent = document.querySelector('[data-player-chip]').dataset.offline; });
+} else ready();

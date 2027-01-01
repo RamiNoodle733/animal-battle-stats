@@ -665,7 +665,7 @@ if (chip) {
             if (who) keepAsking(false);
             paintGuestLevel();
             document.dispatchEvent(new CustomEvent('abs:guest'));
-            if (!who) toast('The server isn’t answering. Refresh to see your account.');
+            if (!who) toast(chip.dataset.offline || 'The server isn’t answering. Refresh to see your account.');
             return;
         }
         await signedIn(who);

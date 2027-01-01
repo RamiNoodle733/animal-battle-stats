@@ -4,6 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import ExtremeAbout from '../../components/ExtremeAbout.astro';
 import ExtremeDiff from '../../components/ExtremeDiff.astro';
+import JapaneseShelf from '../../components/JapaneseShelf.astro';
 import InTongue from '../../components/InTongue.astro';
 import { CODES, pathIn } from '../../lib/daily-abroad.mjs';
 import { wordsIn } from '../../lib/extreme-abroad.js';
@@ -50,4 +51,5 @@ const jsonLd = [{
         <ExtremeDiff />
         <ExtremeAbout code={code} />
     </InTongue>
+    {code === 'ja' && <JapaneseShelf here="extreme-diff" />}
 </Base>

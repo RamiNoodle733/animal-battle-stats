@@ -115,6 +115,14 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
     const follow = (link, url) => {
         assert.ok(link, `invalid link on ${url}`);
         assert.equal(link.origin, SITE_ORIGIN);
+        if (new URL(url).pathname === '/ja' && ['/ja/rare-spawn', '/ja/wrong-size', '/ja/guess-the-animal'].includes(link.pathname)) {
+            assert.equal(link.href, SITE_ORIGIN + link.pathname);
+            assert.ok(!sitemapPaths.has(link.pathname) && !leftOut.has(link.pathname));
+            const page = fs.readFileSync(fileFor(link.href), 'utf8');
+            assert.match(page, /<meta name="googlebot" content="noindex, follow"/);
+            assert.equal(canonicalFrom(page), link.href);
+            return;
+        }
         if (/^\/ja\/rare-spawn(?:\/unlimited)?$/.test(link.pathname)) {
             assert.match(new URL(url).pathname, /^(?:\/[a-z]{2})?\/rare-spawn(?:\/unlimited)?$/);
             assert.equal(link.href, SITE_ORIGIN + link.pathname);

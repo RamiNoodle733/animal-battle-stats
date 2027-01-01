@@ -2,6 +2,7 @@
 // as somebody wants on /rare-spawn/unlimited, with an optional timer in English. You type an animal, its photo comes, and the points climb from common to legendary
 // (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device. /de/rare-spawn is the same game in German: its questions,
 // its animals and its words come from data/rare/abroad/de (lib/rare-abroad.mjs), and what the game says goes through say().
+import { japaneseInput } from '../lib/japanese-input.mjs';
 import { gameLink } from './game-link.js';
 import { CODE } from '../lib/again.mjs';
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
@@ -154,24 +155,14 @@ function no(words) {
 const not = (is) => (is === 'pig' ? say('No pigs in this one. Try another.') : is === 'human' ? say('nice try.') : is === 'unknown' ? say('We don’t know that one. Try another.') : '');
 // (in the other languages a file holds a whole letter: it's read while somebody still types)
 const whenIdle = window.requestIdleCallback || ((work) => setTimeout(work, 200));
-// A conversion is still editable. WebKit can report its confirming Enter just after compositionend.
-let composing = false;
-let ended = -Infinity;
-if (code === 'ja') {
-    text.addEventListener('compositionstart', () => { composing = true; });
-    text.addEventListener('compositionend', () => { composing = false; ended = performance.now(); });
-    text.addEventListener('keydown', event => {
-        if (event.key !== 'Enter') return;
-        if (event.isComposing || composing || event.keyCode === 229 || performance.now() - ended < 50) event.preventDefault();
-    });
-}
+const editing = code === 'ja' && japaneseInput(text);
 text.addEventListener('input', event => {
-    if (code === 'ja' && (composing || event.isComposing || event.keyCode === 229)) return;
+    if (editing && editing(event)) return;
     for (const start of rules.filesFor(text.value, game.questions[game.typed.length])) names(start).then((file) => { if (!english) whenIdle(() => rules.bookOf(file)); }).catch(() => {});
 });
 box.querySelector('form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (code === 'ja' && (composing || event.isComposing || event.keyCode === 229)) return;
+    if (editing && editing(event)) return;
     const typed = text.value.trim();
     const id = game.questions[game.typed.length];
     const starts = rules.filesFor(typed, id);

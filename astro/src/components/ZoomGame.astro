@@ -9,58 +9,62 @@ import OnRoblox from './OnRoblox.astro';
 import UiIcon from './UiIcon.astro';
 import { FULL, LOOKS, PHOTOS, WORTH } from '../lib/zoom.mjs';
 
-const { photo, code } = Astro.props;
+const { photo, code, lines } = Astro.props;
+const t = line => lines ? lines[line] : line;
+const count = (line, total) => t(line).replace('{n}', '1').replace('{total}', total);
 ---
-<section class="xd zm hex-stage" data-zoom data-phase="load" data-first={code} aria-label="Way Too Close">
+<section class="xd zm hex-stage" data-zoom data-phase="load" data-first={code} aria-label={t('Way Too Close')} data-arrival={lines && 'ja_zoom'}>
     <header class="zm-head">
-        <h1>Way Too Close<span class="visually-hidden">: guess the animal from a zoomed in picture</span></h1>
-        <p data-count>Photo 1 of {PHOTOS}</p>
+        <h1>{t('Way Too Close')}{!lines && <span class="visually-hidden">: guess the animal from a zoomed in picture</span>}</h1>
+        <p data-count>{count('Photo {n} of {total}', PHOTOS)}</p>
     </header>
     <div class="zm-pit" data-pit>
         <div class="zm-view" data-view style={`--x: ${photo.x * 100}%; --y: ${photo.y * 100}%`}>
-            <img src={`/images/zoom/${photo.id}/1.webp`} width="800" height="600" alt="A photo of an animal from very close" fetchpriority="high" />
+            <img src={`/images/zoom/${photo.id}/1.webp`} width="800" height="600" alt={t('A photo of an animal from very close')} fetchpriority="high" />
         </div>
-        <p class="zm-worth"><b data-worth>+{WORTH[0]}</b></p>
-        <p class="zm-look" data-look>Look 1 of {LOOKS}</p>
+        <p class="zm-worth"><b data-worth>+{lines ? t('{sum} points').replace('{sum}', WORTH[0]) : WORTH[0]}</b></p>
+        <p class="zm-look" data-look>{count('Look {n} of {total}', LOOKS)}</p>
     </div>
     <div class="zm-side">
         <p class="zm-dare" data-dare hidden></p>
         <form class="xd-pick zm-pick" data-pick autocomplete="off">
-            <label for="zm-input" data-tell>What animal is this?</label>
+            <label for="zm-input" data-tell>{t('What animal is this?')}</label>
             <div class="answer">
                 <UiIcon name="search" />
-                <input id="zm-input" type="text" inputmode="text" enterkeyhint="go" placeholder="Type any animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="zm-list" data-input />
-                <button class="btn btn-sm" type="button" data-panic>Zoom out</button>
+                <input id="zm-input" lang={lines && 'ja'} type="text" inputmode="text" enterkeyhint="go" placeholder={t('Type any animal')} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="zm-list" data-input />
+                <button class="btn btn-sm" type="button" data-panic>{t('Zoom out')}</button>
             </div>
-            <ul class="xd-list" id="zm-list" role="listbox" aria-label="Animals" data-list></ul>
+            <ul class="xd-list" id="zm-list" role="listbox" aria-label={t('Animals')} data-list></ul>
             <p class="xd-hint" role="status" data-hint></p>
-            <ul class="zm-tries" data-tries aria-label="Wrong guesses" hidden></ul>
+            <ul class="zm-tries" data-tries aria-label={t('Wrong guesses')} hidden></ul>
         </form>
         <div class="zm-found" data-found hidden>
             <h2 data-name tabindex="-1"></h2>
             <p class="zm-says" data-says></p>
-            <button class="btn btn-gold btn-lg" type="button" data-next>Next photo</button>
+            <button class="btn btn-gold btn-lg" type="button" data-next>{t('Next photo')}</button>
             <div class="zm-two">
-                <button class="btn" type="button" data-send><UiIcon name="share" />Send it to a friend</button>
-                <a class="btn" href="/extreme-diff" data-beat>Who beats it?</a>
+                <button class="btn" type="button" data-send><UiIcon name="share" />{t('Send it to a friend')}</button>
+                <a class="btn" href={lines ? '/ja/extreme-diff' : '/extreme-diff'} data-beat>{t('Who beats it?')}</a>
             </div>
             <p class="zm-credit" data-credit></p>
         </div>
         <div class="zm-end" data-end hidden>
-            <h2 tabindex="-1" data-sum><b data-total>0</b> of {FULL}</h2>
+            <h2 tabindex="-1" data-sum><b data-total>0</b>{lines ? t('{sum} of 500').replace('{sum}', '') : ' of ' + FULL}</h2>
             <p class="zm-line" data-line></p>
             <p class="zm-dared" data-dared hidden></p>
-            <ul class="zm-tiles" data-tiles aria-label="Your photos"></ul>
-            <KeepScore><button class="btn btn-gold btn-lg" type="button" data-more>{PHOTOS} more photos</button></KeepScore>
-            <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Send it to a friend</button>
+            <ul class="zm-tiles" data-tiles aria-label={t('Your photos')}></ul>
+            {lines ? <button class="btn btn-gold btn-lg" type="button" data-more>{t('Again')}</button> :
+                <KeepScore><button class="btn btn-gold btn-lg" type="button" data-more>{PHOTOS} more photos</button></KeepScore>}
+            {lines ? <div class="ja-share">
+                <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />{t('Send it to a friend')}</button>
+            </div> : <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Send it to a friend</button>}
             <p class="zm-best" data-best></p>
-            <DailyThree game="way-too-close" />
-            <OnRoblox />
+            {!lines && <><DailyThree game="way-too-close" /><OnRoblox /></>}
         </div>
         <p class="zm-said" role="status" data-said></p>
         <p class="visually-hidden" role="status" data-heard></p>
-        <p class="zm-broken" role="alert">The animals didn’t load. <a class="xd-link" href="/guess-the-animal">Try again</a></p>
-        <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
+        <p class="zm-broken" role="alert">{t('The animals didn’t load.')} <a class="xd-link" href={lines ? '/ja/guess-the-animal' : '/guess-the-animal'}>{t('Try again')}</a></p>
+        <noscript><p class="xd-fine">{t('This game needs JavaScript.')}</p></noscript>
     </div>
 </section>
 

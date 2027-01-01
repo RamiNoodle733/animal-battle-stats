@@ -34,7 +34,7 @@ body.game.men-page { --dock-h: 0px; height: 100svh; min-height: 0; overflow: hid
 .men .xd-hud strong { color: var(--gold-2); font-size: 1.12em; }
 .men .xd-hud > div:last-child { text-align: right; }
 .men .xd-name { margin-top: 7px; }
-.men .xd-name small { white-space: nowrap; color: #f3e9d7; }
+.men .xd-name small { display: inline-block; white-space: nowrap; color: #f3e9d7; } /* a block of its own, or Safari keeps a long name and its weight on one line */
 .men .xd-bar { height: 17px; }
 .men .xd-bar i { position: absolute; inset: 0; transform: scaleX(var(--hp, 1)); transform-origin: right; background: var(--shine) #ffd9a0; transition: transform .45s ease-in .3s; }
 .men [data-bar="them"] { --g: #f23a30; }

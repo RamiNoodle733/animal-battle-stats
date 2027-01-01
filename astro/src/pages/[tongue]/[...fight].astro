@@ -304,7 +304,7 @@ const jsonLd = [
     .fq-list img + img { grid-column: 3; }
     .fq-list .lost { opacity: .6; }
     .fq-list span { grid-row: 1; grid-column: 2; }
-    .fq:lang(ja) .fq-list small { word-break: keep-all; }
+    .fq:lang(ja) .fq-list small { word-break: keep-all; overflow-wrap: anywhere; font-size: clamp(.78rem, 3.9vw, .92rem); }
     .fq-list b { display: block; font: 800 1.3rem/1.1 var(--font-display); }
     .fq-list small { display: block; margin-top: 3px; font-size: .92rem; color: var(--gold-2); }
     .fq-few { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 14px; }

@@ -1,8 +1,11 @@
+import { COUNTED } from '../lib/counted.mjs';
 import { bravest, bucket, comparison, greeting, post, reply, rounds, score, tooBrave } from '../lib/ja-beat.mjs';
 import { measure } from './analytics.js';
 import { inPhrases } from './ja-phrases.js';
 import { offerBeatPost } from './post-on-x.js';
 import { sfx } from './sfx.js';
+
+for (const step of ['start', 'finish', ...Array.from({ length: 11 }, (_, i) => 'p' + i * 10)]) COUNTED.add('ja_beat_' + step);
 
 const root = document.querySelector('[data-ja-beat]');
 const $ = selector => root.querySelector(selector);

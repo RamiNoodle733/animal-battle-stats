@@ -179,3 +179,64 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
     }
     assert.deepEqual(errors, []);
 });
+
+// Here the local pages stand under the real address, because only there something is counted.
+test('every Japanese game counts its visit, its own steps and a tap on the shelf', async t => {
+    if (process.env.ORIGIN) return t.skip('needs the local pages');
+    const live = 'https://animalbattlestats.com', sent = [];
+    const context = await browser.newContext({
+        viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: !safari, locale: 'ja-JP', reducedMotion: 'reduce', serviceWorkers: 'block'
+    });
+    t.after(async () => { await context.unrouteAll({ behavior: 'ignoreErrors' }); await context.close(); });
+    await context.exposeFunction('told', name => { sent.push(name); });
+    await context.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+        Object.defineProperty(navigator, 'sendBeacon', { value: (url, name) => { window.told(String(name)); return true; } });
+        document.addEventListener('click', event => { if (event.target.closest?.('[data-ja-shelf]')) event.preventDefault(); });
+    });
+    await context.route('**/*', async route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== live) return route.abort();
+        if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 401, json: { success: false } });
+        return route.fulfill({ response: await route.fetch({ url: origin + url.pathname + url.search }) });
+    });
+    const beat = async page => {
+        for (let i = 0; i < 12; i++) {
+            await page.locator('[data-ja-beat][data-phase="ask"]').waitFor();
+            await page.locator('[data-pick="no"]').click();
+        }
+    };
+    const size = async page => {
+        await page.locator('[data-wrong-size][data-phase="ask"]').waitFor();
+        const stage = await page.locator('[data-stage]').boundingBox();
+        const x = stage.x + stage.width / 2, y = stage.y + stage.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y + 72, { steps: 6 });
+        await page.mouse.up();
+        await page.locator('[data-submit]').click();
+    };
+    const zoom = async page => {
+        await page.locator('[data-zoom][data-phase="ask"]').waitFor();
+        await page.locator('#zm-input').fill('きりん');
+        await page.locator('#zm-input').press('Enter');
+    };
+    for (const [path, names, play] of [
+        ['could-you-beat-it', ['came_ja_beat', 'ja_beat_finish', 'ja_beat_p0', 'ja_beat_start'], beat],
+        ['how-many-men', ['came_ja_men', 'ja_men_start'], page => page.locator('[data-pick]').first().click()],
+        ['wrong-size', ['came_ja_size', 'size_start_ja'], size],
+        ['guess-the-animal', ['came_ja_zoom', 'zoom_start_ja'], zoom],
+        ['rare-spawn', ['came_ja_rare'], () => {}]
+    ]) {
+        sent.length = 0;
+        const page = await context.newPage();
+        page.setDefaultTimeout(15000);
+        await page.goto(live + '/ja/' + path);
+        await play(page);
+        await page.locator('[data-ja-shelf] a').first().evaluate(link => link.click());
+        const all = [...names, 'ja_shelf'].sort(), ours = () => sent.filter(name => /(?:^|_)ja(?:_|$)/.test(name)).sort();
+        for (let i = 0; i < 50 && ours().length < all.length; i++) await page.waitForTimeout(100);
+        assert.deepEqual(ours(), all, path);
+        await page.close();
+    }
+});

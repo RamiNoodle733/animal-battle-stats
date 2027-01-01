@@ -40,7 +40,9 @@ const games = [
     }
 </style>
 <script>
+    import { COUNTED } from '../lib/counted.mjs';
     import { measure } from '../scripts/analytics.js';
+    COUNTED.add('ja_shelf');
     document.querySelector('[data-ja-shelf]')?.addEventListener('click', event => {
         const link = event.target.closest('a');
         if (link) measure('ja_shelf', { tongue: 'ja', game: link.pathname.split('/').pop() });

@@ -1,6 +1,7 @@
 // Way Too Close (/guess-the-animal; components/ZoomGame.astro): guess the animal from a zoomed in photo. Every wrong guess takes the camera
 // one step back. The files of a photo are the same picture, each a bit wider than the one before, so the camera moves without a jump: the
 // wider one lies under the closer one, and both grow or shrink around the same point.
+import { COUNTED } from '../lib/counted.mjs';
 import { NEVER_OURS } from '../lib/extreme-diff.mjs';
 import { named, say as t, speak } from '../lib/tongue.mjs';
 import { gameLink } from './game-link.js';
@@ -19,6 +20,7 @@ const root = document.querySelector('[data-zoom]');
 const $ = (name) => root.querySelector(`[data-${name}]`);
 const ja = root.dataset.arrival === 'ja_zoom';
 const language = ja ? { tongue: 'ja' } : {};
+if (ja) COUNTED.add('zoom_start_ja').add('zoom_finish_ja');
 const HOME = ja ? '/ja/guess-the-animal' : '/guess-the-animal';
 let general;
 const pause = (ms) => new Promise((done) => setTimeout(done, still ? 0 : ms));

@@ -1,3 +1,4 @@
+import { COUNTED } from '../lib/counted.mjs';
 import { say as t, speak } from '../lib/tongue.mjs';
 import { unitPair } from '../lib/unit-text.mjs';
 import { gameLink } from './game-link.js';
@@ -15,6 +16,7 @@ const root = document.querySelector('[data-wrong-size]');
 const get = (name) => root.querySelector(`[data-${name}]`);
 const ja = root.dataset.arrival === 'ja_size';
 const language = ja ? { tongue: 'ja' } : {};
+if (ja) COUNTED.add('size_start_ja').add('size_finish_ja');
 const list = JSON.parse(get('deck').textContent);
 const box = get('stage'), stage = makeStage(box, ja && t);
 const BEST = 'abs-wrong-size-best';

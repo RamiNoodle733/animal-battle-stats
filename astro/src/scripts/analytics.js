@@ -16,9 +16,10 @@ if (live) {
             sessionStorage.setItem('abs:entry', came || '-');
             if (came) navigator.sendBeacon?.('/api/tally', came);
             const entry = document.querySelector('[data-game-rate], [data-game-animal]')?.dataset;
-            const code = entry?.gameRate || entry?.gameAnimal || document.querySelector('[data-arrival]')?.dataset?.arrival;
-            if (code && !(document.referrer && site.test(new URL(document.referrer).hostname))) {
-                const name = countedAs('came_' + code);
+            const code = entry?.gameRate || entry?.gameAnimal;
+            const page = document.querySelector('[data-arrival]')?.dataset?.arrival;
+            if ((code || page) && !(document.referrer && site.test(new URL(document.referrer).hostname))) {
+                const name = code ? countedAs('came_' + code) : 'came_' + page;
                 const today = new Date().toDateString();
                 if (name && localStorage.getItem(name) !== today) {
                     localStorage.setItem(name, today);

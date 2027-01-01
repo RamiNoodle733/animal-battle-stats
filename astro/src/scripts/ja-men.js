@@ -1,3 +1,4 @@
+import { COUNTED } from '../lib/counted.mjs';
 import { blows, LABELS, totalOf } from '../lib/extreme-diff.mjs';
 import { digits, number, post, remarks, rounds, score } from '../lib/ja-men.mjs';
 import { crowd as crowdOf, standing } from '../lib/ja-men-crowd.mjs';
@@ -6,6 +7,8 @@ import { makeShow, still } from './extreme-diff-show.js';
 import { measure } from './analytics.js';
 import { offerMenPost } from './post-on-x.js';
 import { sfx } from './sfx.js';
+
+COUNTED.add('ja_men_start').add('ja_men_finish');
 
 speak('ja');
 const root = document.querySelector('[data-ja-men]');

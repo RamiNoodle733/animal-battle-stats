@@ -523,6 +523,16 @@ test('home screen views and launches count once per page, next-day attribution s
     for (const name of ['puzzle_return', 'puzzle_return_reminder', 'puzzle_return_home']) assert.equal(countedAs(name), '');
 });
 
+test('only the Japanese games carry their names in the browser, and each one registers its own', () => {
+    // What a built page carries of the list: nothing of the parts that are there without import.meta.env only.
+    const everywhere = read('astro/src/lib/counted.mjs').replace(/\.\.\.\(!import\.meta\.env \? \[[\s\S]*?\] : \[\]\),/g, '');
+    assert.doesNotMatch(everywhere, /ja_(?:beat|men|shelf|rare)|(?:start|finish)_ja/);
+    for (const [file, names] of Object.entries({
+        'scripts/ja-men.js': ['ja_men_start', 'ja_men_finish'], 'scripts/wrong-size.js': ['size_start_ja', 'size_finish_ja'],
+        'scripts/zoom.js': ['zoom_start_ja', 'zoom_finish_ja'], 'components/JapaneseShelf.astro': ['ja_shelf']
+    })) for (const name of names) assert.ok(read('astro/src/' + file).includes(`.add('${name}')`), name);
+});
+
 test('the day’s own game counts under its name, every other round with “_more”', async () => {
     const { COUNTED, countedAs } = await import('../astro/src/lib/counted.mjs');
     assert.equal(countedAs('puzzle_start', { mode: 'daily' }), 'puzzle_start');

@@ -115,6 +115,7 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
         }
         await find('[data-again]').waitFor();
         await find('[data-stamp]').waitFor();
+        await find('[data-stamp]').evaluate(seal => Promise.all(seal.getAnimations().map(a => a.finished)));
         const hard = played.filter(r => r.animal.wins < 50);
         const over = hard.filter(r => r.yes);
         const percent = Math.round(100 * over.length / hard.length);
@@ -143,7 +144,7 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
         assert.equal(reads, 1);
         await fits(page, false);
         const link = find('.ja-share .xd-x');
-        assert.equal(await link.innerText(), 'ポスト');
+        assert.equal((await link.innerText()).trim(), 'ポスト'); // Safari's engine ends it with a new line
         assert.equal(await link.locator('svg').count(), 1);
         await link.tap();
         const intent = new URL(await page.evaluate(() => window.intent));

@@ -108,6 +108,149 @@ test('Italian owl and desman names give the right animal, photo and score', asyn
     }
 });
 
+test('wild animals, names inside names and local look-ups in French, Spanish and Polish', async () => {
+    const rows = [];
+    const take = (code, id, words, expected = 'yes') => {
+        for (const word of words.split('|')) rows.push([code, id, word, expected]);
+    };
+    for (const [id, adjective, one, many, name] of [
+        ['wolf', 'dziki', 'pies', 'psy', 'Likaon'],
+        ['cat', 'dziki', 'kot', 'koty', 'Żbik'],
+        ['mammal', 'dziki', 'królik', 'króliki', 'Królik europejski'],
+        ['mammal', 'dziki', 'osioł', 'osły', 'Osioł nubijski'],
+        ['mammal', 'dziki', 'bawół', 'bawoły', 'Arni'],
+        ['anybird', 'dziki', 'gołąb', 'gołębie', 'Gołąb skalny'],
+        ['duck', 'dzika', 'kaczka', 'kaczki', 'Krzyżówka'],
+        ['anybird', 'dzika', 'gęś', 'gęsi', 'Gęgawa'],
+        ['mammal', 'dzika', 'koza', 'kozy', 'Koza bezoarowa'],
+        ['mammal', 'dzika', 'owca', 'owce', 'Owca dzika'],
+        ['mammal', 'dziki', 'koń', 'konie', 'Koń dziki'],
+        ['anybird', 'dziki', 'indyk', 'indyki', 'Indyk dziki']
+    ]) {
+        for (const [word, animal] of [[adjective, one], ['dzikie', many]]) {
+            take('pl', id, word + ' ' + animal + '|' + animal + ' ' + word, { name });
+        }
+    }
+    take('pl', 'wolf', 'dzikiego psa|dzikich psów|dziki pies', { name: 'Likaon', photo: 'Q173651' });
+    take('pl', 'mammal', 'dzik|dziki|dzika|dzika świnia|dzikie świnie|dziki wieprz|guziec|pekari', 'pig');
+    take('pl', 'rodent', 'świnka morska');
+    take('pl', 'anybird', 'dzikie|dzikiego|dzikich', 'unknown');
+    take('fr', 'beast', 'éléphant|éléphanteau|léopard|léopardeau', 'no');
+    take('pl', 'body', 'karaluch', 'no');
+    take('pl', 'job', 'pies', 'no');
+    take('fr', 'plant', 'pinson|pinscher', 'no');
+    take('es', 'plant', 'papamoscas', 'no');
+
+    take('es', 'place', 'dragón de Komodo|tortuga de Florida|pantera de Florida|víbora del Gabón|león del Atlas|mono de Gibraltar');
+    take('es', 'place', 'mastín del Pirineo|delfín del Ganges|foca de Baikal|leopardo de Amur|águila filipina|podenco ibicenco');
+    take('es', 'place', 'perdiguero de Burgos|terranova|pomerania|chihuahua|labrador');
+    take('fr', 'plant', 'sphinx du tilleul|sphinx du laurier-rose|sphinx du liseron|bombyx du mûrier|tarin des aulnes');
+    take('fr', 'plant', 'martre des pins|écureuil des pins|requin citron|concombre de mer|anémone de mer|pyrale du buis');
+    take('fr', 'plant', 'doryphore de la pomme de terre|teigne du poireau|mouche de la cerise|mouche de l\'olive');
+    take('pl', 'job', 'szop pracz|kornik drukarz|monarcha|mrówka faraona|wojownik zbrojny|bojownik syjamski|miecznik');
+    take('pl', 'job', 'murarka ogrodowa|krab pustelnik');
+    take('pl', 'body', 'nosorożec|koziorożec|nosacz|ostronos|płaskonos|głowomłot|czarnogłówka|dziobak|krocionóg|uszatka|zębacz');
+    take('pl', 'body', 'rekin wielkogębowy|żółw czerwonolicy');
+    take('es', 'plant', 'escarabajo de la patata|mariposa de la col|tiburón limón|pez limón|anémona de mar');
+    take('fr', 'beast', 'éléphant de mer|léopard de mer|chauve-souris');
+    take('pl', 'plant', 'ogórek morski|modliszka storczykowa|stonka ziemniaczana|bielinek kapustnik|pokrzywnica|orzesznica');
+    take('pl', 'plant', 'żołędnica|trzcinniczek|cytrynek');
+    take('pl', 'water', 'żaba jeziorkowa|strumieniówka|brzegówka');
+    take('pl', 'body', 'nosorożce|koziorożce|głowomłoty|żółwie czerwonolice|dzioborożec|butlonos');
+    take('pl', 'job', 'szopy pracze|wojownicy zbrojni|kraby pustelniki');
+    take('fr', 'beast', 'musaraigne éléphant|éléphants de mer|léopards de mer|chauves-souris');
+    take('es', 'place', 'dragones de Komodo|leones del Atlas|delfines del Ganges|águilas filipinas|labradores');
+    take('es', 'plant', 'peces limón|escarabajo de la papa');
+
+    take('fr', 'mammal', 'hérisson', { looks: 4353, points: 15, photo: 'Q6120' });
+    take('fr', 'dog', 'bull terrier', { looks: 4699, points: 13, photo: 'Q38322' });
+    take('fr', 'dog', 'bouledogue anglais|bulldog', { looks: 2203, points: 30, photo: 'Q38383' });
+    take('fr', 'rodent', 'gerboise', { looks: 1174, points: 45, photo: 'Q273071' });
+    take('fr', 'frog', 'rainette', { looks: 832, points: 53, photo: 'Q1144302' });
+    take('fr', 'marsupial', 'kangourou roux', { looks: 744, points: 56, photo: 'Q104831614' });
+    take('fr', 'frog', 'crapaud accoucheur', { looks: 669, points: 58 });
+    take('fr', 'mammal', 'colobe', { looks: 518, points: 64 });
+    take('fr', 'shark', 'requin dormeur', { looks: 496, points: 65, photo: 'Q44511' });
+    take('es', 'deer', 'gamo', { looks: 1765, points: 40, photo: 'Q912336' });
+    take('es', 'deer', 'Dama dama', { looks: 1765, points: 40 });
+    take('es', 'lizard', 'lagartija', { looks: 1704, points: 41 });
+    take('es', 'dino', 'braquiosaurio', { looks: 1747, points: 40, photo: 'Q14397' });
+    take('es', 'dino', 'ceratosaurio', { looks: 767, points: 59, photo: 'Q130902' });
+    take('es', 'dino', 'amargasaurus', { looks: 477, points: 70 });
+    take('pl', 'anyfish', 'płaszczka', { looks: 1453, points: 27, photo: 'Q5328202' });
+    take('pl', 'anyfish', 'arapaima', { looks: 908, points: 38, photo: 'Q9948893' });
+    take('pl', 'anyfish', 'glonojad', { looks: 806, points: 41 });
+    take('pl', 'shark', 'rekin młot', { looks: 652, points: 46, photo: 'Q208490' });
+    take('pl', 'wolf', 'lis srebrny', { looks: 478, points: 53, photo: 'Q2574250' });
+    take('pl', 'crab', 'rozwielitka|dafnia', { looks: 953, points: 37 });
+    take('pl', 'anyfish', 'latimeria', { looks: 756, points: 42 });
+    take('pl', 'marsupial', 'numbat|mrówkożer workowaty', { looks: 521, points: 51, photo: 'Q242419' });
+
+    take('fr', 'insect', 'gerris|frelon japonais|guêpe papier|sphex|philanthe apivore|fourmi moissonneuse|mouche verte|scarabée éléphant');
+    take('fr', 'lizard', 'téju');
+    take('fr', 'turtle', 'tortue radiée|tortue des Seychelles');
+    take('fr', 'marsupial', 'potorou');
+    take('fr', 'amphibian', 'olm|mantella dorée');
+    take('fr', 'rodent', 'rat géant de Gambie');
+    take('fr', 'mammal', 'baudet du Poitou|watusi|musaraigne éléphant|tamarin');
+    take('fr', 'squid', 'seiche flamboyante|poulpe noix de coco');
+    take('fr', 'shark', 'wobbegong');
+    take('fr', 'anybird', 'weka');
+    take('fr', 'spider', 'araignée napoléon');
+    take('fr', 'owl', 'ninoxe|hibou pêcheur');
+    take('fr', 'catbreed', 'chat bengal');
+    take('fr', 'anyfish', 'raie aigle');
+    take('fr', 'e', 'émerillon');
+    take('fr', 'sky', 'panthère nébuleuse|léopard nébuleux');
+    take('es', 'duck', 'porrón');
+    take('es', 'penguin', 'pingüino crestado|pájaro bobo');
+    take('es', 'anyfish', 'pez dragón|pez arquero|mahi mahi|pez hoja|tenca');
+    take('es', 'squid', 'calamar volador|pulpo del coco');
+    take('es', 'lizard', 'teyú|lagartija colilarga');
+    take('es', 'cat', 'cunaguaro');
+    take('es', 'insect', 'velutina|isula|hormiga faraón|avispa papelera|avispón japonés|mantis orquídea|picudo rojo|escarabajo elefante');
+    take('es', 'rodent', 'pericote|rata gigante de Gambia|puercoespín crestado|ratón de bosque');
+    take('es', 'dog', 'spitz alemán|bodeguero andaluz|pointer|pastor mallorquín|perro de aguas');
+    take('es', 'deer', 'venado colorado|ciervo de Timor');
+    take('es', 'snake', 'krait');
+    take('es', 'anybird', 'zarcero');
+    take('es', 'mammal', 'antílope tibetano');
+    take('pl', 'crab', 'kiełż|krab pająkowaty|kieszeniec');
+    take('pl', 'anyfish', 'pyszczak|minóg rzeczny|minóg strumieniowy|molinezja');
+    take('pl', 'marsupial', 'bilbi|kangur drzewny');
+    take('pl', 'mammal', 'tamaryna|szczur wodny');
+    take('pl', 'parrot', 'kakadu białoczuba|papużki nierozłączki|modrolotka|wróbliczka');
+    take('pl', 'turtle', 'żółw pudełkowy|żółw żabuti');
+    take('pl', 'raptor', 'myszołów towarzyski');
+    take('pl', 'seal', 'uchatka stellera|foka harfowa');
+    take('pl', 'lizard', 'scynk niebieskojęzyczny');
+    take('pl', 'shark', 'wobbegong');
+    take('pl', 'horse', 'koń sztumski|kuc feliński|connemara|pinto');
+    take('pl', 'insect', 'grabarz pospolity|pszczoła murarka|kwieciak jabłkowiec|korowódka sosnówka');
+    take('pl', 'spider', 'pająk krzyżak|pająk wodny');
+    take('pl', 'whale', 'delfin rzeczny');
+    take('pl', 'number', 'czworook|siedmiokropka|pancernik trójpaskowy');
+    take('pl', 'anyfish', 'dafnia', 'no');
+    take('fr', 'anyfish', 'gerris', 'no');
+    take('es', 'duck', 'serreta', { name: 'Serreta grande' });
+
+    for (const [code, id, typed, expected] of rows) {
+        const { ask, game } = await speak(code);
+        const got = ask(id, typed);
+        const label = [code, id, typed].join(' ');
+        assert.equal(got.is, typeof expected === 'string' ? expected : 'yes', label);
+        assert.ok(!got.slip, label);
+        if (typeof expected === 'string') continue;
+        for (const [key, value] of Object.entries(expected)) assert.equal(got[key], value, label);
+        if (expected.looks) {
+            for (const other of Object.keys(game.asks)) {
+                if (other === 'starts' || other === 'has') continue;
+                const result = ask(other, typed);
+                if (result.is === 'yes') assert.equal(result.looks, expected.looks, label + ' ' + other);
+            }
+        }
+    }
+});
 test('it refuses what is no answer', async () => {
     const taken = [];
     for (const code of CODES) {

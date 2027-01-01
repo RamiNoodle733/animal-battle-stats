@@ -1516,6 +1516,31 @@
   "Q692664": [
    "Tamia rayé",
    "Suisse"
+  ],
+  "Q1144302": [
+   "Rainette"
+  ],
+  "Q104831614": [
+   "Kangourou roux"
+  ],
+  "Q2670382": [
+   "Alyte marocain"
+  ],
+  "Q1475146": [
+   "Potorou"
+  ],
+  "Q240034": [
+   "Tamarin"
+  ],
+  "Q6629661": [
+   "Raie aigle"
+  ],
+  "Q17152488": [
+   "Guêpe papier",
+   "Guêpe à papier"
+  ],
+  "Q1361034": [
+   "Fourmi moissonneuse"
   ]
  },
  "also": {
@@ -1763,7 +1788,8 @@
    "Ânon"
   ],
   "Q15856": [
-   "Protée"
+   "Protée",
+   "Olm"
   ],
   "Q7368": [
    "Agnelet",
@@ -1907,6 +1933,63 @@
   ],
   "Q256572": [
    "Chevrotain"
+  ],
+  "Q20863": [
+   "Gerris"
+  ],
+  "Q16963339": [
+   "Téju"
+  ],
+  "Q630954": [
+   "Tortue radiée"
+  ],
+  "Q27885022": [
+   "Tortue des Seychelles"
+  ],
+  "Q775326": [
+   "Mantella dorée"
+  ],
+  "Q2051025": [
+   "Frelon japonais"
+  ],
+  "Q301297": [
+   "Philanthe apivore"
+  ],
+  "Q1770542": [
+   "Rat géant de Gambie"
+  ],
+  "Q139978": [
+   "Poulpe noix de coco"
+  ],
+  "Q1502132": [
+   "Wobbegong"
+  ],
+  "Q756714": [
+   "Wéka"
+  ],
+  "Q603128": [
+   "Mouche verte"
+  ],
+  "Q1302262": [
+   "Araignée Napoléon"
+  ],
+  "Q913555": [
+   "Ninoxe"
+  ],
+  "Q42583": [
+   "Chat bengal"
+  ],
+  "Q1188718": [
+   "Scarabée éléphant"
+  ],
+  "Q9324400": [
+   "Musaraigne éléphant"
+  ],
+  "Q131918": [
+   "Émerillon"
+  ],
+  "Q215343": [
+   "Éléphants de mer"
   ]
  },
  "as": [
@@ -2237,6 +2320,10 @@
   [
    "Raton",
    "Q121439"
+  ],
+  [
+   "Tamarin",
+   "Q240034"
   ]
  ],
  "drop": [
@@ -3855,6 +3942,61 @@
   ],
   "Q22364": [
    "Tamisa"
+  ],
+  "Q2670382": [
+   "Crapaud accoucheur"
+  ],
+  "Q337616": [
+   "Rainette"
+  ],
+  "Q541813": [
+   "Colobe"
   ]
+ },
+ "rows": [
+  [
+   null,
+   "Sphex",
+   "yi",
+   "Sphex"
+  ],
+  [
+   null,
+   "Poitou donkey",
+   "M",
+   "Baudet du Poitou"
+  ],
+  [
+   null,
+   "Flamboyant cuttlefish",
+   "q",
+   "Seiche flamboyante",
+   "Metasepia pfefferi"
+  ],
+  [
+   null,
+   "Ankole-Watusi",
+   "M",
+   "Watusi",
+   "Ankolé-Watusi"
+  ],
+  [
+   null,
+   "Fish owl",
+   "vo",
+   "Hibou pêcheur",
+   "Hiboux pêcheurs"
+  ]
+ ],
+ "looks": {
+  "Q6120": 4353,
+  "Q38322": 4699,
+  "Q38383": 2203,
+  "Q273071": 1174,
+  "Q1144302": 832,
+  "Q104831614": 744,
+  "Q837990": 669,
+  "Q358813": 518,
+  "Q44511": 496
  }
 }

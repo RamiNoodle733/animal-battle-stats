@@ -197,7 +197,10 @@ export function makeTongue(code, said, count) {
     // "Wildschwein" is one, "Meerschweinchen" isn't
     const pigs = words.pig.map(flat);
     const others = words.no_pig.map(flat);
+    const wild = set(words.wild || []);
     const isPig = (text) => {
+        // An adjective can also name the animal when it stands alone.
+        if (wild.size) text = text.split(' ').filter((word) => !wild.has(word)).join(' ') || text;
         if (others.some((word) => ` ${text} `.includes(` ${word} `) || (word.length > 4 && text.replace(/ /g, '').includes(word.replace(/ /g, ''))))) return false;
         return pigs.some((word) => ` ${text} `.includes(` ${word} `) || (compounds(code) && word.length > 4 && text.includes(word)));
     };

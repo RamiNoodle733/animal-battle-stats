@@ -2941,6 +2941,42 @@
   ],
   "Q273067": [
    "Pájaro moscón"
+  ],
+  "Q262307": [
+   "Puercoespín crestado",
+   "Puercoespines crestados"
+  ],
+  "Q38655": [
+   "Spitz alemán"
+  ],
+  "Q769804": [
+   "Pointer",
+   "Pointer inglés"
+  ],
+  "Q76280": [
+   "Tenca"
+  ],
+  "Q139978": [
+   "Pulpo del coco"
+  ],
+  "Q2051025": [
+   "Avispón japonés"
+  ],
+  "Q1141346": [
+   "Hormiga faraón"
+  ],
+  "Q137890": [
+   "Mantis orquídea"
+  ],
+  "Q1188718": [
+   "Escarabajo elefante"
+  ],
+  "Q1851181": [
+   "Lagartija colilarga"
+  ],
+  "Q180991": [
+   "Serreta grande",
+   "Serreta"
   ]
  },
  "also": {
@@ -3162,7 +3198,8 @@
    "Zarigüeya de orejas blancas"
   ],
   "Q136668": [
-   "Avispón asiático"
+   "Avispón asiático",
+   "Velutina"
   ],
   "Q1840955": [
    "Yarará grande",
@@ -3321,7 +3358,8 @@
    "Murciélago pescador grande"
   ],
   "Q17152488": [
-   "Avispa de papel"
+   "Avispa de papel",
+   "Avispa papelera"
   ],
   "Q130888": [
    "Mosquita de la fruta"
@@ -3333,7 +3371,8 @@
    "Geco común"
   ],
   "Q24354290": [
-   "Lagarto blanco y negro"
+   "Lagarto blanco y negro",
+   "Teyú"
   ],
   "Q214720": [
    "Poni de Shetland",
@@ -3418,6 +3457,72 @@
   ],
   "Q192158": [
    "Marrajo dientuso"
+  ],
+  "Q26742": [
+   "Porrón",
+   "Porrones"
+  ],
+  "Q591480": [
+   "Pingüino crestado"
+  ],
+  "Q9147": [
+   "Pájaro bobo"
+  ],
+  "Q15207743": [
+   "Pez arquero",
+   "Peces arqueros"
+  ],
+  "Q14443": [
+   "Mahi mahi"
+  ],
+  "Q1377192": [
+   "Calamar volador",
+   "Calamares voladores"
+  ],
+  "Q33261": [
+   "Cunaguaro"
+  ],
+  "Q73901": [
+   "Isula"
+  ],
+  "Q1770542": [
+   "Rata gigante de Gambia"
+  ],
+  "Q212185": [
+   "Ratón de bosque",
+   "Ratones de bosque"
+  ],
+  "Q38209": [
+   "Bodeguero andaluz",
+   "Bodegueros andaluces"
+  ],
+  "Q37649": [
+   "Pastor mallorquín"
+  ],
+  "Q79794": [
+   "Venado colorado"
+  ],
+  "Q663412": [
+   "Ciervo de Timor"
+  ],
+  "Q882185": [
+   "Pez hoja",
+   "Peces hoja"
+  ],
+  "Q156954": [
+   "Escarabajo de la papa"
+  ],
+  "Q752389": [
+   "Krait"
+  ],
+  "Q752539": [
+   "Zarcero"
+  ],
+  "Q272293": [
+   "Antílope tibetano"
+  ],
+  "Q39200": [
+   "Perro de aguas"
   ]
  },
  "as": [
@@ -3708,6 +3813,14 @@
   [
    "Pajarillo",
    "Q5113"
+  ],
+  [
+   "Ceratosaurio",
+   "Q130902"
+  ],
+  [
+   "Pericote",
+   "Q1769964"
   ]
  ],
  "drop": [
@@ -5280,6 +5393,29 @@
   ],
   "Q726384": [
    "Tiburón de puntas negras"
+  ],
+  "Q674003": [
+   "Gama"
+  ],
+  "Q137706": [
+   "Lagartijas"
   ]
+ },
+ "rows": [
+  [
+   null,
+   "Dragonfish",
+   "f",
+   "Pez dragón",
+   "Peces dragón"
+  ]
+ ],
+ "looks": {
+  "Q159857": 1765,
+  "Q912336": 1765,
+  "Q186615": 1704,
+  "Q14397": 1747,
+  "Q130902": 767,
+  "Q18510922": 477
  }
 }

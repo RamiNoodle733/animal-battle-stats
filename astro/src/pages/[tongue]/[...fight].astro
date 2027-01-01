@@ -176,7 +176,7 @@ const jsonLd = [
                 {fights.map((other) => (
                     <li><a href={pathOf(code, other.slugs)}>
                         {[other.a, other.b].map((animal, index) => <img class:list={[{ turned: turned(animal, index), lost: !other.draw && animal === other.loser }]} src={animal.img.thumb} width={animal.img.width} height={animal.img.height} alt="" loading="lazy" decoding="async" />)}
-                        <span><b>{pairOf(other)}</b> <small>{shortOf(other)}</small></span>
+                        <span><b>{pairOf(other)}</b> <small>{shortOf(other).split(/(?=（)/).map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</small></span>
                     </a></li>
                 ))}
             </ul>

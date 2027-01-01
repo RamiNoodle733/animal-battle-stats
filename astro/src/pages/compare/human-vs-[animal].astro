@@ -41,9 +41,16 @@ const howMany = humanWins
     : enough
         ? `${num(enough)}. That is the smallest number of average men, unarmed and fighting together, that beats one ${lower} in the Animal Battle Stats model.${sure ? ` About ${num(sure)} would win 9 times out of 10.` : ''}`
         : `Even a million unarmed men would not be favoured in this model; the ${lower} lives where people cannot fight it.`;
+// What people type is "100 men vs 1 gorilla". The same numbers as in the fight itself.
+const hundred = humanPercent(animal, 100);
+const crowd = (hundred === 0
+    ? `No. One ${lower} beats 100 unarmed men in more than 99 of 100 fights in the Animal Battle Stats model.`
+    : `${hundred < 50 ? 'Probably not' : hundred < 75 ? 'More often than not, yes' : 'Yes'}. 100 average men, unarmed and fighting together, beat one ${lower} about ${hundred}% of the time in the Animal Battle Stats model.`)
+    + ` To watch 100 men vs 1 ${lower}, put 100 next to the Human and press Fight.`;
 const extraFaq = [
     { q: `Can a human beat ${an} ${lower}?`, a: canWin },
     { q: `How many humans would it take to beat ${an} ${lower}?`, a: howMany },
+    ...(humanWins ? [] : [{ q: `Would 100 men beat ${an} ${lower}?`, a: crowd }]),
     { q: 'Who is the Human in these matchups?', a: `An average adult man, about 80 kg and 1.75 m, unarmed and untrained, rated on the same 0 to 100 scale as the animals: attack ${human.attack}, defense ${human.defense}, agility ${human.agility}, stamina ${human.stamina}, intelligence ${human.intelligence}, special ${human.special}. Humans are not ranked or listed with the animals.` }
 ];
 // Short enough to show whole in search results. The line under the title asks what the page answers: with the number in it, 151 people

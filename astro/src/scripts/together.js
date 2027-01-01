@@ -4,7 +4,7 @@
 // It has to run before anybody asks, so it stands in the head of every page (layouts/Base.astro).
 import { MOST, TOGETHER, toldOnly, WHERE } from '../lib/together.mjs';
 
-const SOON = 40, LATER = 25000;
+const FIRST = 40, SOON = 150, LATER = 25000;
 if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const ask = window.fetch.bind(window), beacon = navigator.sendBeacon?.bind(navigator);
     let on = true, calls = [], names = [], due = Infinity, timer;
@@ -82,8 +82,8 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
         }
         return new Promise((done, fail) => {
             signal?.addEventListener('abort', () => fail(signal.reason), { once: true });
-            // In the game only the last screen needs the ways to sign in.
-            add({ m, u, h, b, done, fail }, u.endsWith('=providers') && document.querySelector('[data-extreme]') ? LATER : SOON);
+            // The page is waiting for who somebody is. In the game only the last screen needs the ways to sign in.
+            add({ m, u, h, b, done, fail }, u.endsWith('=me') ? FIRST : u.endsWith('=providers') && document.querySelector('[data-extreme]') ? LATER : SOON);
         });
     };
     navigator.sendBeacon = (u, data) => {

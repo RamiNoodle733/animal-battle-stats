@@ -35,7 +35,9 @@ test('what is asked in the same moment goes out once, with everything that was w
     const [me, live] = [page.fetch('/api/auth?action=me', { headers: { 'X-Clock': '-540' } }), page.fetch('/api/live')];
     page.beacon('/api/tally', 'home_seen');
     assert.equal(page.sent.length, 0);
-    t.mock.timers.tick(40);
+    t.mock.timers.tick(39);
+    assert.equal(page.sent.length, 0);
+    t.mock.timers.tick(1);
     const answer = await me;
     assert.deepEqual([answer.ok, answer.headers.get('X-Game-Day'), await answer.json()], [true, '11', { asked: 'GET /api/auth?action=me' }]);
     assert.deepEqual(await (await live).json(), { asked: 'GET /api/live' });
@@ -87,8 +89,9 @@ test('a slow answer holds up nobody, and one that never comes fails like a lost 
     assert.equal((await live).status, 204);
     write.enqueue(all.slice(cut));
     assert.deepEqual(await (await world).json(), { asked: 'GET Ō' });
-    const lost = page.fetch('/api/live');
-    setTimeout(() => write.close(), 80);
+    const before = write, lost = page.fetch('/api/live');
+    while (write === before) await new Promise((next) => setTimeout(next, 5));
+    write.close();
     await assert.rejects(lost, TypeError);
 });
 
@@ -97,10 +100,10 @@ test('the ways to sign in wait on the game, where only the last screen needs the
     for (const game of [true, false]) {
         const page = await open(t, works, { game });
         const ways = page.fetch('/api/auth?action=providers');
-        t.mock.timers.tick(40);
+        t.mock.timers.tick(150);
         assert.equal(page.sent.length, game ? 0 : 1);
         if (game) page.fetch('/api/auth?action=name&name=');
-        t.mock.timers.tick(40);
+        t.mock.timers.tick(150);
         assert.equal((await ways).status, 200);
         assert.equal(page.sent.length, 1);
     }

@@ -21,11 +21,10 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-// YouGov's page has the whole number for these. The line names the strongest animal somebody picked, and stays away if it's another one.
-const sourced = ['goose', 'gorilla', 'african-elephant', 'african-lion', 'grizzly-bear'];
+// The strongest picked animal YouGov asked about.
 const pollFor = played => {
-    const asked = bravest(played).find(a => a.poll);
-    return asked && sourced.includes(asked.s) ? `アメリカ人の${asked.poll.percent}%が「素手で${asked.poll.name}に勝てる」と回答。（YouGov、2021年）` : null;
+    const asked = bravest(played).find(a => a.poll)?.poll;
+    return asked ? `アメリカ人の${asked.percent}%が「素手で${asked.name}に勝てる」と回答。（YouGov、2021年）` : null;
 };
 
 async function fits(page, playing) {

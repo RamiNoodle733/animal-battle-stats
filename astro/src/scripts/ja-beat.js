@@ -93,9 +93,6 @@ function askOthers() {
     })();
 }
 
-// YouGov's page has no total for these, so their number stays away until its source is found.
-const unsourced = ['bald-eagle', 'chimpanzee', 'king-cobra', 'kangaroo', 'gray-wolf', 'saltwater-crocodile'];
-
 async function compareWithOthers(percent) {
     const round = results;
     const days = await askOthers();
@@ -107,9 +104,9 @@ async function compareWithOthers(percent) {
         compare.hidden = false;
         return;
     }
-    const asked = bravest(results).find(a => a.poll);
-    if (!asked || unsourced.includes(asked.s)) return;
-    inPhrases(poll, ['アメリカ人の' + asked.poll.percent + '%が', '「素手で' + asked.poll.name + 'に勝てる」', 'と回答。', '（YouGov、2021年）']);
+    const asked = bravest(results).find(a => a.poll)?.poll;
+    if (!asked) return;
+    inPhrases(poll, ['アメリカ人の' + asked.percent + '%が', '「素手で' + asked.name + 'に勝てる」', 'と回答。', '（YouGov、2021年）']);
     poll.hidden = false;
 }
 

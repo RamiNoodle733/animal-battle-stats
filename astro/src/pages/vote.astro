@@ -273,17 +273,17 @@ const jsonLd = [
         .vt-pair { grid-template-columns: minmax(0, 1fr); padding: 4px 10px; gap: 10px; }
         .vt-vs { top: 50%; width: 62px; }
         .vt-pick {
-            grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr;
             height: clamp(140px, calc(50vh - 165px), 280px); height: clamp(140px, calc(50svh - 165px), 280px);
             padding: 6px; gap: 5px;
         }
-        .side-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); }
+        .side-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
         .vt-pick .vt-art { grid-column: 1; grid-row: 1 / -1; height: 100%; aspect-ratio: auto; }
         .vt-pick .vt-art img { object-position: center; }
         .vt-pick.side-b .vt-art { grid-column: 2; }
         .side-b .tier-badge { left: auto; right: 8px; }
         .side-b .vt-check { left: 8px; right: auto; }
-        .vt-pick .vt-name { grid-row: 2; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+        .vt-pick .vt-name { grid-row: 2; padding-inline: 7px; font-size: 1.02rem; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
         .vt-meta { grid-row: 3; font-size: .68rem; }
         .vt-pick .vt-pct { width: 86%; grid-row: 3; }
         .vote[data-state="result"] .vt-pick .vt-meta { display: none; }
@@ -305,6 +305,6 @@ const jsonLd = [
         .vt-modes button { gap: 3px; padding: 0 5px; font-size: .76rem; }
         .vt-controls { gap: 5px; }
         .vt-row { font-size: .8rem; }
-        .vt-pick .vt-name { font-size: 1.02rem; }
+        .vt-pick .vt-name { font-size: .92rem; }
     }
 </style>

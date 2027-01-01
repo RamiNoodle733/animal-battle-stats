@@ -21,9 +21,12 @@ function plainPieces() {
         let css = readFileSync(join(ROOT, folder, name), 'utf8').replace(/\r/g, '');
         if (name.endsWith('.astro')) css = css.replace(/^[\s\S]*?(?=<style|$(?![\s\S]))/, blank).replace(/<\/style>[\s\S]*?(?=<style|$(?![\s\S]))/g, blank);
         css = css.replace(/\/\*[\s\S]*?\*\//g, blank);
-        for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-            const selector = rule[1].trim().replace(/\s+/g, ' '), color = rule[2].match(PLAIN)?.[1];
-            if (!color || veil(color) || /:(hover|active|focus|focus-visible|focus-within)\b/.test(selector) || !PIECE.test(selector)) continue;
+        const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(rule => Object.assign(rule, { selector: rule[1].trim().replace(/\s+/g, ' ') }));
+        // A picture that lies over the whole piece is its look, like the steel frame of every health bar.
+        const framed = new Set(rules.filter(rule => /::(before|after)$/.test(rule.selector) && /url\(/.test(rule[2])).map(rule => rule.selector.replace(/::(before|after)$/, '')));
+        for (const rule of rules) {
+            const { selector } = rule, color = rule[2].match(PLAIN)?.[1];
+            if (!color || veil(color) || framed.has(selector) || /:(hover|active|focus|focus-visible|focus-within)\b/.test(selector) || !PIECE.test(selector)) continue;
             const line = css.slice(0, rule.index + rule[1].length).split('\n').length;
             (found[`${folder}/${name.replaceAll('\\', '/')}`] ??= []).push(`line ${line}, ${selector.slice(0, 80)}: ${color}`);
         }
@@ -33,14 +36,14 @@ function plainPieces() {
 
 const LEFT = {
     'components/AnimalBracket.astro': 2, 'components/AnimalDatabase.astro': 1, 'components/AnimalWheel.astro': 2, 'components/ChatFight.astro': 1,
-    'components/CommonChat.astro': 1, 'components/ExtremeDiff.astro': 2, 'components/GameAnimal.astro': 4, 'components/GameFight.astro': 3,
+    'components/CommonChat.astro': 1, 'components/ExtremeDiff.astro': 1, 'components/GameAnimal.astro': 4, 'components/GameFight.astro': 1,
     'components/GameNumbers.astro': 2, 'components/GameRate.astro': 1, 'components/LetterTry.astro': 2, 'components/LionGame.astro': 4,
     'components/LiveNow.astro': 3, 'components/RandomAnimal.astro': 1, 'components/RareSpawn.astro': 7, 'components/SizeStage.astro': 4,
-    'components/TierMaker.astro': 4, 'components/TrailerSlot.astro': 2, 'components/VsScreen.astro': 3, 'components/WeekPlace.astro': 2,
+    'components/TierMaker.astro': 4, 'components/TrailerSlot.astro': 2, 'components/VsScreen.astro': 2, 'components/WeekPlace.astro': 2,
     'components/WinSets.astro': 2, 'pages/animal-of-the-day/[...day].astro': 1, 'pages/collection.astro': 2, 'pages/community.astro': 1,
     'pages/extreme-diff-meaning.astro': 1, 'pages/profile.astro': 1, 'pages/roblox.astro': 2, 'pages/six-orcas.astro': 2,
     'pages/stats/[slug].astro': 2, 'pages/zoo/[zoo].astro': 1, 'styles/abs.css': 6, 'styles/cards.css': 3, 'styles/career-review.css': 1,
-    'styles/field-guide.css': 5, 'styles/game-day.css': 1, 'styles/league.css': 2, 'styles/name-field.css': 1, 'styles/own-round.css': 1,
+    'styles/field-guide.css': 3, 'styles/league.css': 2, 'styles/name-field.css': 1, 'styles/own-round.css': 1,
     'styles/owner-card.css': 3, 'styles/profile.css': 4, 'styles/rare-list.css': 2, 'styles/rewards.css': 3, 'styles/round-wall.css': 2,
     'styles/shows.css': 2
 };

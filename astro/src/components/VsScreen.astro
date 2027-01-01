@@ -939,6 +939,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             --first: clamp(150px, calc(var(--page) - var(--hud-h) - var(--dock-h) - var(--under)), calc(var(--page) * .54));
             --then: clamp(120px, calc(var(--page) - var(--hud-h) - var(--dock-h) - var(--under) - 180px), calc(var(--page) * .46));
             --row: var(--first);
+            --names: 45px; /* the name and the health bar with its frame: the animals begin below them */
         }
         .vs.has-fought { --row: var(--then); }
         .ring {
@@ -952,10 +953,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .count { background: rgba(14, 10, 7, .82); }
         .f-stage {
             --room: var(--row); --rest: calc(var(--room) - 36px); --fight: calc(var(--ring, 0px) - 40px); --aside: 0px; --size: .9;
-            position: absolute; z-index: 2; left: 0; top: calc(34px + (var(--room) - 70px) * .46); width: min(66vw, 460px); height: calc((var(--room) - 70px) * .54);
+            position: absolute; z-index: 2; left: 0; top: calc(var(--names) + (var(--rest) - var(--names)) * .46); width: min(66vw, 460px); height: calc((var(--rest) - var(--names)) * .54);
             padding: 0; transform-origin: 50% 100%;
         }
-        .side-b .f-stage { --rest: calc((var(--room) - 70px) * .54 + 34px); --fight: calc((var(--ring, 0px) - 104px) * .54 + 44px); z-index: 1; left: auto; right: 0; top: 34px; }
+        .side-b .f-stage { --high: calc((var(--room) - 36px - var(--names)) * .54); --rest: calc(var(--high) + var(--names)); --fight: calc((var(--ring, 0px) - 104px) * .54 + 44px); z-index: 1; left: auto; right: 0; top: var(--names); height: var(--high); }
         .f-platform { left: 8%; right: 8%; bottom: -5%; height: 16%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); transform: none; }
         /* What a friend asks comes before the names of the tabs, so it is seen. */
         .vs.friend-round .challenge-note { order: -1; }
@@ -964,11 +965,11 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         @media (max-width: 900px) and (min-height: 480px) { .vs { --page: 100svh; } }
     }
     @media (max-width: 760px) and (min-height: 480px) and (max-height: 599px) {
-        .side-a .f-stage, .side-b .f-stage { --rest: calc(var(--room) - 36px); --aside: calc(-8vw - 6px); top: 34px; width: 100%; height: calc(var(--room) - 70px); }
+        .side-a .f-stage, .side-b .f-stage { --rest: calc(var(--room) - 36px); --aside: calc(-8vw - 6px); top: var(--names); width: 100%; height: calc(var(--rest) - var(--names)); }
         .side-b .f-stage { --aside: calc(8vw + 6px); }
     }
     @media (max-width: 760px) and (min-height: 480px) and (max-height: 759px) {
-        .vs.has-fought .side-a .f-stage, .vs.has-fought .side-b .f-stage { --rest: calc(var(--room) - 36px); --aside: calc(-8vw - 6px); --size: .5; top: 34px; width: 100%; height: calc(var(--room) - 70px); }
+        .vs.has-fought .side-a .f-stage, .vs.has-fought .side-b .f-stage { --rest: calc(var(--room) - 36px); --aside: calc(-8vw - 6px); --size: .5; top: var(--names); width: 100%; height: calc(var(--rest) - var(--names)); }
         .vs.has-fought .side-b .f-stage { --aside: calc(8vw + 6px); }
     }
     @media (max-width: 900px) and (min-height: 480px) {

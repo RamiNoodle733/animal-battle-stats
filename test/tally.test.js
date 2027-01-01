@@ -76,16 +76,16 @@ test('dare, review and extra round counts are private to the enabled edition and
     }
 });
 
-test('the first home focus and the first daily fight each reach the counter by name alone', async () => {
+test('home, number picks and the daily fight each reach the counter by name alone', async () => {
     const { Tally, tally } = await import('../edge/tally.mjs');
     const one = new Tally(storage());
     const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    for (const name of ['home_type', 'home_fight', 'puzzle_start']) {
+    for (const name of ['home_type', 'home_fight', 'men_seen', 'men_pick', 'puzzle_start']) {
         assert.equal((await send(name)).status, 204);
         assert.equal((await send(name + '_leopard')).status, 400);
     }
-    assert.deepEqual(Object.values(one.read(Date.now()).days), [{ home_type: 1, home_fight: 1, puzzle_start: 1 }]);
+    assert.deepEqual(Object.values(one.read(Date.now()).days), [{ home_type: 1, home_fight: 1, men_seen: 1, men_pick: 1, puzzle_start: 1 }]);
 });
 
 test('review impressions require a visible half, and stop after the first one or dismissal', () => {

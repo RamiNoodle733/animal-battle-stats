@@ -59,6 +59,15 @@ export const menToWin = (animal) => (menWin(animal, 1) ? 1 : fewest((count) => m
 export const animalsToWin = (animal) => fewest((count) => MODEL.outcome(MODEL.compareGroups(HUMAN_FIGHTER, animal, 1, count).probability) === 'right');
 const menWin = (animal, count) => MODEL.outcome(humansWin(animal, count)) === 'left';
 
+const ladder = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
+export function menChoices(animal, enough = menToWin(animal)) {
+    if (enough <= 1) return [];
+    const losses = ladder.filter(n => n < enough && MODEL.outcome(humansWin(animal, n)) === 'right');
+    const wins = ladder.filter(n => n >= enough);
+    const take = Math.max(2, 4 - wins.length);
+    return [...losses.slice(-take), ...wins].slice(0, 4);
+}
+
 // The fewest men near-certain to win (0.9 for 9 times out of 10); null past a million.
 export function humansNeeded(animal, target) {
     if (humansWin(animal, 1) >= target) return 1;

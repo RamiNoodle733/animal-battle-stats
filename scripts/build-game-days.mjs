@@ -27,7 +27,7 @@ const RULES = {
     savannah: {
         first: 9, limits: [30, 20], groups: [1, 3, 6], opens: { 10: { 0: 'african-lion' } }, later: ['currency', 'price', 'checked', 'table', 'older'],
         shown: {
-            'cape-buffalo': [[7, 9]], 'nile-crocodile': [[9, 11]], hippopotamus: [[9, 11]], cheetah: [[10, 12], [20, 22]], hyena: [[10, 13], [16, 18]],
+            'cape-buffalo': [[7, 9]], 'nile-crocodile': [[9, 11]], hippopotamus: [[9, 11]], cheetah: [[10, 12], [15, 17], [20, 22]], hyena: [[10, 13], [16, 18]],
             porcupine: [[11, 13]], 'african-wild-dog': [[12, 14]], baboon: [[13, 15]], vulture: [[13, 15]], meerkat: [[10, 12]], '3*meerkat': [[13, 15]]
         }
     },
@@ -35,7 +35,7 @@ const RULES = {
         first: 9, limits: [20, 12], groups: [1, 3, 6], opens: { 9: { 0: 'siberian-tiger' } },
         later: ['read', 'updated', 'checked', 'table', 'videos', 'stage', 'older', 'currency', 'price', 'speed', 'stamina', 'grow', 'diet', 'ability', 'does', 'extra', 'reach'],
         shown: {
-            'gray-wolf': [[10, 12]], 'african-lion': [[10, 12], [16, 18]], lynx: [[11, 13]], 'snow-leopard': [[11, 13]], 'giant-panda': [[11, 13]],
+            'gray-wolf': [[10, 12], [18, 20]], 'african-lion': [[10, 12], [16, 18]], lynx: [[11, 13]], 'snow-leopard': [[11, 13]], 'giant-panda': [[11, 13]],
             'siberian-tiger': [[10, 14]], 'cape-buffalo': [[12, 14]]
         }
     }
@@ -101,14 +101,14 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
     const days = previous?.days.slice(0, Math.max(0, keep - first + 1)) ?? [];
     if (keep && (!previous || keep < first || days.length !== keep - first + 1)) throw new Error('Unknown day to keep');
     const remaining = [[], []];
-    // Consume a kept prefix in the same two cycles, even across a mid-day refill. Who was left of a cycle goes first: they can
-    // stand in any place of their day.
+    // Consume a kept prefix in the same two cycles. Who was left of a cycle goes first: they can stand in any place of their
+    // day. Somebody who wasn't left any more began the next one.
     for (const row of days) {
         const kinds = new Map(row.map((key, i) => [key, positions[i]]));
         const waited = key => remaining[kinds.get(key)].includes(key);
         for (const key of row.toSorted((a, b) => waited(b) - waited(a))) {
             const kind = kinds.get(key);
-            if (!remaining[kind].length) remaining[kind] = [...pools[kind]];
+            if (pools[kind].includes(key) && !waited(key)) remaining[kind] = [...pools[kind]];
             const at = remaining[kind].indexOf(key);
             if (at >= 0) remaining[kind].splice(at, 1);
         }

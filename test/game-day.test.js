@@ -101,8 +101,11 @@ function checkPlan(plan, book, size, out = 0) {
         // Who is left of a cycle comes that day, in any of its places.
         row.toSorted((a, b) => left[kinds.get(b)].has(b) - left[kinds.get(a)].has(a)).forEach(key => {
             const kind = kinds.get(key);
-            const can = left[kind].has(key) || [...left[kind]].some(other => freeOn(book.shown, other, day) && !today.has(slugOf(other)));
-            if (!left[kind].size || day > out && !can) left[kind] = new Set(book.pools[kind]);
+            if (book.pools[kind].includes(key) && !left[kind].has(key)) {
+                const waiting = [...left[kind]].filter(other => freeOn(book.shown, other, day) && !today.has(slugOf(other)));
+                assert.ok(day <= out || !waiting.length, `${key} on day ${day} before ${waiting}`);
+                left[kind] = new Set(book.pools[kind]);
+            }
             assert.ok(left[kind].delete(key) || plan.first + i <= out, key);
             if (!kind && day > out) assert.ok(book.priority(row[0]) <= book.priority(key));
             const wins = book.answers.get(key);

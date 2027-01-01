@@ -17,7 +17,7 @@ const first = game.animals[0];
         </div>
         <div class="gr-choices">
             {TIERS.map(({ id, name }) => (
-                <button type="button" data-tier={id} data-label={name} aria-label={`${id} tier for ${first.name}`}>
+                <button type="button" data-tier={id} data-label={name} style={`--badge:var(--tier-${id.toLowerCase()})`} aria-label={`${id} tier for ${first.name}`}>
                     <i class={`tier-badge tier-${id.toLowerCase()}`} aria-hidden="true">{id}</i>
                 </button>
             ))}
@@ -50,21 +50,21 @@ const first = game.animals[0];
     .gr p, .gr h2 { margin: 0; }
     .gr p, .gr h2, .gr button { font: 600 .8rem/1.2 Inter, system-ui, sans-serif; color: var(--text-2); }
     .gr b { display: block; font: 900 1.18rem/1 var(--font-display); text-wrap: balance; }
-    .gr button { min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+    .gr button { min-width: 44px; min-height: 44px; padding: 0 2px; color: #fff; background: #2e3036 padding-box; border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px; border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+    .gr button[aria-pressed="true"] { color: #1d1400; background-color: #e2a520; border-image-source: var(--plate-gold); }
+    .gr button:hover { filter: brightness(1.1); }
     .gr-question { display: grid; grid-template-columns: 68px 1fr 44px; align-items: center; gap: 4px; text-align: left; min-height: 70px; }
     .gr-photo { position: relative; z-index: 1; pointer-events: none; }
     .gr-photo :global(img) { display: block; width: 68px; height: 60px; object-fit: contain; }
     .gr-choices { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); }
-    .gr-choices button { display: grid; place-items: center; }
-    .gr-choices button:hover, .gr-choices button:focus-visible { background: #34353a; }
+    .gr-choices button { position: relative; isolation: isolate; display: grid; place-items: center; background: var(--badge); border: 0; }
+    .gr-choices button::before { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-image: url("/images/ui/btn-silver.png") 24 fill / 10px; mix-blend-mode: multiply; }
     .gr .tier-badge { width: 36px; height: 43px; }
     .gr-done { min-height: 108px; display: grid; gap: 8px; align-content: center; }
     .gr-done a { white-space: normal; }
     .gr [data-result] { min-height: 20px; line-height: 20px; color: var(--gold-2); }
     .gr-summary { min-height: 48px; display: grid; align-items: center; }
     .gr-views { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; }
-    .gr-views button { background: #292b30; color: #fff; }
-    .gr-views [aria-pressed="true"] { color: #17110a; background: var(--gold); }
     .gr [data-credit] { margin: 6px 0; }
 </style>
 <script>

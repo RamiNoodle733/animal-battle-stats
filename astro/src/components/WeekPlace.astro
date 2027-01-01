@@ -10,35 +10,38 @@
     .week-place h3 { display: grid; align-content: center; height: 42px; margin: 0; font: 900 clamp(1.25rem, 6.6vw, 1.7rem)/1 var(--font-display); text-wrap: balance; color: #fff; }
     .week-place:not(:lang(en)) h3 { font-size: clamp(1rem, 4.8vw, 1.3rem); }
     .week-place [data-sunday-offer] { display: flex; align-items: center; gap: 4px; font-size: .9rem; }
-    .week-place [data-sunday-offer] label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .week-place [data-sunday-offer] label { display: flex; align-items: center; min-height: 44px; gap: 6px; cursor: pointer; }
     .week-place [data-sunday-offer] input { flex: none; width: 18px; height: 18px; accent-color: var(--gold); }
-    .week-place [data-sunday-offer] button { flex: none; padding: 8px 12px; color: var(--text-2); font-size: 1.25rem; }
+    .week-place [data-sunday-offer] button { flex: none; min-width: 44px; min-height: 44px; padding: 8px 12px; font-size: 1.25rem; }
     .week-place ol { display: grid; align-content: start; gap: 5px; min-height: 200px; list-style: none; padding: 0; margin: 0; }
     .week-place > p { margin: 7px 0 0; font: 700 .88rem/1.25 var(--font-body); text-align: center; text-wrap: balance; color: var(--gold-2); }
-    .week-place li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; box-sizing: border-box; min-width: 0; height: 44px; padding: 0 8px; border-radius: 9px; background: #181a1f; color: #fff; }
+    .week-place li, .week-place .join-form { background: var(--hex) 0 0 / var(--hex-size) #181a1f; border-image: var(--panel-frame); color: #fff; }
+    .week-place li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; box-sizing: border-box; min-width: 0; height: 44px; padding: 0 8px; border-radius: 9px; }
     .week-place .wp-line { display: grid; grid-template-columns: minmax(24px, auto) 36px minmax(0, 1fr) 30px minmax(62px, auto); align-items: center; gap: 8px; font: 800 1rem/1.1 var(--font-body); font-variant-numeric: tabular-nums; }
     .week-place .wp-line > :first-child { font: 900 1.25rem/1 var(--font-display); color: var(--text-2); text-align: center; }
     .week-place .wp-line > :nth-child(3), .week-place .player-link b { display: block; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    /* The gold plate is dark inside, on the gold row too. */
+    .week-place .wp-line a.player-link { display: inline-flex; min-height: 44px; }
     .week-place .wp-line > .prize-name { color: var(--gold); }
     .week-place .wp-line > span { min-height: 30px; }
     .week-place .wp-line img { display: block; width: 100%; height: 30px; object-fit: contain; }
     .week-place .wp-line i { display: grid; place-items: center; width: 30px; height: 30px; font: 900 1rem/1 var(--font-display); color: #fff; text-shadow: 0 1px 2px #000; background: var(--level-small) center / contain no-repeat; }
     .week-place .wp-line strong { color: var(--gold-2); font: 900 1.12rem/1 var(--font-display); text-align: right; white-space: nowrap; }
-    .week-place li.is-me { --sign: currentColor; height: var(--place-height, 102px); background: var(--gold); color: #171108; }
+    .week-place li.is-me { --sign: currentColor; height: var(--place-height, 102px); background: linear-gradient(#70480080, #38270366), var(--hex-strong) 0 0 / var(--hex-card-size) #332810; color: var(--gold-2); }
     .week-place .is-me .wp-line > :first-child, .week-place .is-me .wp-line strong { color: inherit; }
     .week-place .wp-hint { padding-left: 32px; font: 700 .82rem/1.2 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .week-place .wp-actions { display: flex; gap: 6px; margin-top: 4px; }
     .week-place .wp-actions:empty { display: none; }
-    .week-place .wp-actions button { flex: 1; min-width: 0; min-height: 38px; border: 0; border-radius: 7px; padding: 2px 4px; background: #17191d; color: #fff; font: 800 1.05rem/1 var(--font-display); cursor: pointer; }
-    .week-place .wp-actions button small { display: inline-block; margin-left: 7px; color: var(--gold-2); font: 800 .8rem/1.05 var(--font-body); }
+    .week-place :is(.wp-actions, [data-sunday-offer]) button { border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px; border-radius: 8px; background: #2e3036 padding-box; color: #fff; cursor: pointer; }
+    .week-place .wp-actions button { flex: 1; min-width: 44px; min-height: 44px; margin-block: -1px; padding: 1px 3px; font: 800 1.05rem/1 var(--font-display); }
+    .week-place .wp-actions button:first-child { border-image-source: var(--plate-gold); background-color: #e2a520; color: #1d1400; }
+    .week-place .wp-actions button small { display: inline-block; margin-left: 7px; color: inherit; font: 800 .8rem/1.05 var(--font-body); }
     .week-place .wp-actions button + button small { display: block; margin: 0; }
     .week-place .wp-actions button:focus-visible { outline: 2px solid #fff; }
-    .week-place .wp-actions button:active { background: #363940; }
+    .week-place .wp-actions button:active { filter: brightness(.94); }
     /* Keep the buttons still while the name and the translated line below arrive. */
     .week-place.wp-quick { --place-height: 156px; }
     .wp-quick li.is-me { align-content: start; padding-top: 7px; }
-    .wp-quick .wp-actions button { min-height: 54px; }
+    .wp-quick .wp-actions button { min-height: 54px; margin-block: 0; }
     .wp-quick .wp-actions [data-week-join] { flex: 1.15; white-space: pre-line; overflow-wrap: anywhere; font: 600 .86rem/1.1 var(--font-body); }
     .wp-quick [data-week-join]::first-line { font: 800 1.05rem/1.1 var(--font-display); }
     .wp-quick small.join-free { display: flex; justify-content: center; align-items: center; gap: 5px; min-height: 40px; color: inherit; font: 600 .82rem/1.2 var(--font-body); }
@@ -48,7 +51,7 @@
     .week-place li:has(.join-form, strong.join-free) { height: auto; padding-block: 7px; }
     /* A guest's one offer: the button that takes the place, then Google, Roblox and a log-in in one row. */
     .week-place:has(.wp-door) { --place-height: 102px; }
-    .week-place:has(.wp-door) .wp-actions button { min-height: 38px; }
+    .week-place:has(.wp-door) .wp-actions button { min-height: 44px; margin-block: -1px; }
     .week-place.wp-short.wp-short { --place-height: 62px; }
     .week-place.wp-short ol { min-height: 160px; }
     .wp-door { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-content: start; min-height: 137px; margin-top: 7px; }
@@ -74,8 +77,8 @@
     .week-place[aria-busy="false"] .wp-door:is(.joining, :has(+ form), :has(> [data-pay-part][hidden])) { min-height: 0; }
     /* On a laptop the button is in sight without scrolling. */
     @media (min-width: 761px) { .wp-waits { order: 2; } }
-    .week-place .join-form { margin-top: 6px; padding: 10px; background: #17191d; border-radius: 8px; color: #fff; }
-    .week-place .join-form .btn { color: #fff; background: #333740; }
+    .week-place .join-form { margin-top: 6px; padding: 10px; border-radius: 8px; }
+    .week-place .join-form input { border-image: var(--panel-frame); box-shadow: var(--slot-shadow); }
     .week-place[aria-busy="true"] li { background: rgb(255 255 255 / .06); }
     .week-place[aria-busy="true"] li:nth-child(2) { height: var(--place-height, 102px); }
     @media (max-width: 359px) {

@@ -282,9 +282,10 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     {import.meta.env.PUBLIC_ABS_VIP === 'on' && <dialog class="xd-sheet" data-calendar aria-label="Past days">
         <style is:inline>
             [data-days], [data-calendar] button { min-height: 44px; font-size: 16px; white-space: normal; }
-            [data-calendar] { max-width: min(360px, 94vw); }
+            dialog[data-calendar] { max-width: min(360px, 94vw); background: var(--hex) 0 0 / var(--hex-size) #16181d; border-image: var(--panel-frame); }
             [data-calendar] ol { display: grid; padding: 0; list-style: none; gap: 6px; grid-template-columns: repeat(auto-fit,minmax(124px,1fr)); }
-            [data-calendar] li button { width: 100%; min-height: 52px; border: 0; border-radius: 8px; background: #303035; color: white; font-size: 14px; cursor: pointer; }
+            .xd [data-days], [data-calendar] button { border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px; border-radius: 8px; background: #2e3036 padding-box; color: white; text-decoration: none; cursor: pointer; }
+            [data-calendar] li button { width: 100%; min-height: 52px; font-size: 14px; }
         </style>
         <h2>Past days</h2>
         <p>For fun only. No rewards, streaks or rankings.</p>

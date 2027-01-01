@@ -21,13 +21,17 @@
 .own [data-preview] { flex-basis: 100%; min-height: 1.4em; }
 .own [data-name] label { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .own label { display: grid; gap: 6px; text-align: left; font-weight: bold; max-width: 100%; }
-.own input[name] { width: 100%; background: white; color: #171717; padding: 8px 12px; font-size: 1rem; border-radius: 8px; border: none; }
+.own input[name], .own .xd-field input { color: #fff; background: #0f1013; border: 1px solid transparent; border-image: var(--panel-frame); box-shadow: var(--slot-shadow); }
+.own input[name] { width: 100%; padding: 7px 11px; font-size: 1rem; border-radius: 8px; }
+.own .xd-field input:focus { outline: 2px solid var(--gold-2); }
+.own .xd-field input::placeholder, .own .xd-field > .ui-icon { color: var(--text-2); opacity: 1; }
 .own .own-slots, .own-photos { display: grid; width: 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .own-slots li { display: grid; grid-template-columns: minmax(0, 1fr); }
-.own-slots :is(button, .empty) { display: grid; justify-items: center; align-content: center; gap: 5px; padding: 6px; border-radius: 10px; background: #262629; border: 0; min-height: 120px; color: #fff; font: inherit; }
-.own-slots button { cursor: pointer; font-size: .9rem; }
+.own-slots :is(button, .empty) { display: grid; justify-items: center; align-content: center; gap: 5px; padding: 5px; border-radius: 10px; border: 1px solid transparent; min-height: 120px; color: #fff; font: inherit; }
+.own-slots button { cursor: pointer; font-size: .9rem; background: #2e3036 padding-box; border-image: var(--plate-steel) 24 fill / 12px; }
 .own-slots b { font: 800 1.1rem/1.05 var(--font-display); }
-.own-slots button:hover { background: #38383b; }
+.own-slots button:hover { filter: brightness(1.1); }
+.own-slots .empty, .own article { background: var(--hex) 0 0 / var(--hex-size) #1c1d21; border-image: var(--panel-frame); }
 .own-slots .empty { color: #ffc933; font: 900 2rem var(--font-display); }
 .own-slots small { color: #ffe2a0; line-height: 1.25; }
 .own-slots img, .own-photos img, .own td img { width: 100%; object-fit: contain; height: 60px; }
@@ -38,7 +42,7 @@
 .own [data-message] { color: #ffe2a0; margin: 10px auto; }
 .own [data-message] a { display: inline-flex; align-items: center; margin-left: 8px; }
 .own [data-mine], .own-faq, .own table { width: min(100%, 640px); }
-.own article { display: grid; gap: 8px; justify-items: center; margin: 14px auto; padding: 14px; border-radius: 12px; background: #222225; }
+.own article { display: grid; gap: 8px; justify-items: center; margin: 14px auto; padding: 14px; border-radius: 12px; }
 .own .own-photos { align-items: center; }
 .own-faq { text-align: left; margin-top: 14px; }
 .own summary { font-weight: bold; cursor: pointer; padding: 12px 0; }
@@ -67,7 +71,7 @@
 @media (max-width: 760px) {
     .own .own-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .own-slots img { height: 42px; }
-    .own-slots button { font-size: .8rem; padding: 4px; }
+    .own-slots button { font-size: .8rem; padding: 3px; }
     .own-slots b { font-size: .98rem; }
     .own.typing .xd-pit { height: 138px; }
     .own.typing [data-slots], .own.typing #own-title, .own.typing #own-title + p { display: none; }

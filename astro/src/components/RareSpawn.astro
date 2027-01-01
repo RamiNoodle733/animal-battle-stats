@@ -19,6 +19,7 @@ import roadStyles from '../styles/rare-road.css?inline';
 import map from '../../../images/road/road.json';
 import '../styles/rivals.css';
 import '../styles/league.css';
+import '../styles/answer.css';
 
 // endless: /rare-spawn/unlimited, one round after the other and no day
 const { example, look, roadName, signs, endless = false, tongue = 'en', lines = {} } = Astro.props;
@@ -251,7 +252,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
     {english && <dialog class="rs-sheet xl-sheet" data-league-sheet aria-labelledby="rs-sheet-title">
         <form data-league-make autocomplete="off">
             <h2 id="rs-sheet-title">Start a league</h2>
-            <p>You and your friends get the same seven questions every day and one table for all of you.</p>
+            <p>Share seven daily questions and one table with friends.</p>
             <div class="xl-field">
                 <label for="rs-league-title">Name of the league</label>
                 <input id="rs-league-title" name="title" type="text" placeholder="The lunch table" maxlength={LONG.title} autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" required />
@@ -267,7 +268,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
         </form>
         <div data-league-ready hidden>
             <h2 data-league-ready-name></h2>
-            <p>Send this link to your friends. Whoever opens it plays today’s questions and is in your table.</p>
+            <p>Anyone who opens this link joins your table and plays today’s questions.</p>
             <p class="xl-link" data-league-link></p>
             <button class="btn btn-gold btn-lg" type="button" data-league-send>Send the link to your friends</button>
             <button class="rs-link" type="button" data-close>Done</button>
@@ -314,7 +315,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
     .rs-switch input:focus-visible, .rs-top button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     .rs-switch + .rs-small { margin-top: 0; }
     .rs-round > .rs-switch { order: 2; align-self: center; }
-    .rs-top button { min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .rs-top button { min-width: 44px; min-height: 44px; padding: 0 10px; background: #2e3036 padding-box; border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px; border-radius: 8px; color: #fff; font: inherit; cursor: pointer; }
     @media (max-height: 660px) {
         .rs-choice h1 { font-size: 2.8rem; }
         .rs-choice .rs-pitch { margin-top: 6px; font-size: 1rem; line-height: 1.2; }
@@ -340,11 +341,10 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
     .rs-top b { font: 900 2.5rem/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
     .rs-ask h2 { margin-top: 2px; font: 900 clamp(2.3rem, 11.4vw, 3.9rem)/.93 var(--font-display); letter-spacing: .005em; text-wrap: balance; }
     .rs-ask h2 small { display: block; margin-bottom: 5px; font: 800 1.25rem/1 var(--font-display); letter-spacing: .01em; color: var(--gold-2); }
-    .rs-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; margin-top: 14px; overflow: hidden; border-radius: 12px; background: #1d2026; border: 2px solid #fff; }
-    .rs-box i { position: absolute; inset: 0; background: #3b3524; transform-origin: 0 50%; }
-    .rs-box input { position: relative; min-width: 0; height: 60px; padding: 0 14px; border: 0; background: none; color: #fff; font: 800 1.65rem/1 var(--font-display); letter-spacing: .01em; outline: 0; }
-    .rs-box input::placeholder { color: #b9bdc7; opacity: 1; }
-    .rs-box button { position: relative; min-width: 74px; padding: 0 12px; border: 0; background: var(--gold); color: #17130a; font: 900 1.65rem/1 var(--font-display); cursor: pointer; }
+    .rs-box { margin-top: 14px; }
+    .rs-box i { position: absolute; grid-column: 1; inset: 0; background: linear-gradient(#98712b, #523706); transform-origin: 0 50%; }
+    .rs-box input { height: 60px; }
+    .rs-box button { position: relative; min-width: 74px; min-height: 44px; padding: 0 11px; border: 1px solid transparent; border-image: var(--plate, var(--plate-gold)) 24 fill / 12px; border-radius: 9px; background: #e2a520 padding-box; color: #17130a; font: 900 1.65rem/1 var(--font-display); cursor: pointer; }
     .rs-says { min-height: 1.5em; margin-top: 9px; font-size: 1.06rem; font-weight: 600; color: var(--gold-2); }
     .rs-slots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
     .rs-slots li { height: 46px; overflow: hidden; border-radius: 7px; background: #16181d; }
@@ -352,14 +352,14 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
     .rs-slots li[class^="rs-"] { border-bottom: 5px solid var(--kind); }
     .rs-slots img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-    .rs-card { container-type: inline-size; position: relative; overflow: hidden; border-radius: 14px; background: #16181d; border: 5px solid var(--kind); }
+    .rs-card { container-type: inline-size; position: relative; }
     .rs-card img { display: block; width: 100%; height: clamp(170px, 31vh, 330px); object-fit: cover; }
     .rs-card.bare img { visibility: hidden; height: 128px; }
-    .rs-card figcaption { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: end; align-items: end; gap: 0 10px; padding: 12px; background: linear-gradient(transparent 38%, rgba(8, 8, 10, .86)); }
-    .rs-kind { position: absolute; left: 0; top: 0; padding: 7px 12px 8px; border-radius: 0 0 12px 0; background: var(--kind); color: #101114; font: 900 1.35rem/1 var(--font-display); letter-spacing: .02em; }
+    .rs-card figcaption { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: end; align-items: end; gap: 0 10px; padding: 12px; background: linear-gradient(transparent calc(100% - 150px), rgba(8, 8, 10, .9) calc(100% - 82px)); }
+    .rs-kind { padding: 7px 12px 8px; font: 900 1.35rem/1 var(--font-display); letter-spacing: .02em; }
     .rs-card b { font: 900 clamp(1.7rem, 8.4vw, 2.7rem)/.95 var(--font-display); text-wrap: balance; }
     .rs-card b { font-size: min(clamp(1.7rem, 8.4vw, 2.7rem), calc((100cqw - 140px) / var(--long, 1) * 2.2)); }
-    .rs-card strong { font: 900 clamp(3.2rem, 17vw, 5rem)/.8 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
+    .rs-card strong { font: 900 clamp(3.2rem, 17vw, 5rem)/.8 var(--font-display); font-variant-numeric: tabular-nums; }
     .rs-line { margin-top: 9px; font-size: 1.2rem; line-height: 1.2; font-weight: 700; }
     /* the one button that counts stays in reach above the phone's menu bar */
     .rs :is(.rs-show, .rs-start) .rs-go, .rs-end .rs-again { position: sticky; z-index: 3; bottom: calc(var(--dock-h, 0px) + 8px); }
@@ -421,7 +421,6 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
 
     /* friends' leagues (styles/league.css, rivals.css) in this page's colors */
     .rs { --extreme: var(--gold); }
-    .rs :is(.xl, .xl-card) { background: #16181d; }
     .rs .xl { margin: 14px 0 0; }
     .rs .xl-card { margin-top: 14px; }
     .rs :is(.xl, .xl-card) h2 { font: 900 1.75rem/1.02 var(--font-display); letter-spacing: .01em; overflow-wrap: anywhere; }
@@ -429,13 +428,9 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
     .rs .xl-card p { margin: 0; }
     .rs .rv-row { background: #23262d; }
     .rs .is-me > .rv-row { background: #4a3a12; }
-    .rs :is(.xl-tabs, .xl-others) button:not([aria-pressed="true"]) { background: #23262d; }
     .rs .rv-strip i { background: var(--kind, #4a4f5a); }
     .rs .rv-strip .g-extreme { background: var(--gold); }
     .rs .rv-strip .xl-off { background: #3a3e48; }
-    .rs :is(.xl, .rs-sheet) input { background: #0f1013; border-color: #6b707c; }
-    .rs :is(.xl, .rs-sheet) input:focus { border-color: var(--gold); }
-    .rs .xl-link { background: #0f1013; }
     /* the table brings its own gold button, so the other one stays where it is */
     .rs.tabled .rs-end .rs-again { position: static; }
     .rs.leagued :is([data-example], .rs-dare) { display: none; }

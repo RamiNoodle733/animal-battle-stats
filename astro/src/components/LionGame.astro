@@ -201,14 +201,14 @@ const lion = (name) => ({ src: `/images/lion/${name}.webp`, srcset: `/images/lio
     .lw-clock b { min-width: 1.1em; text-align: right; font: 900 clamp(3.6rem, min(19cqw, 32cqh), 8rem)/.82 var(--font-display); font-variant-numeric: tabular-nums; }
     .lw-stage.short .lw-clock b { color: #ff6b4a; }
     .lw-clock em { font: 900 1.7rem/1 var(--font-display); color: #ff6b4a; opacity: 0; }
-    .lw-card { position: absolute; z-index: 3; left: calc(10px + var(--side)); bottom: 10px; width: clamp(136px, min(46cqw, 78cqh), 330px); overflow: hidden; border: 4px solid var(--kind); border-radius: 12px; background: #16181d; container-type: inline-size; }
+    .lw-card { position: absolute; z-index: 3; left: calc(10px + var(--side)); bottom: 10px; width: clamp(136px, min(46cqw, 78cqh), 330px); container-type: inline-size; }
     .lw-card > img { display: block; width: 100%; height: clamp(34px, calc(100cqh - 166px), 62cqw); object-fit: cover; }
     .lw-card.bare { width: min(74cqw, 330px); }
     .lw-card.bare > img { display: none; }
     .lw-card figcaption { --big: min(2rem, 19cqw); --room: calc(100cqw - 30px - 1.7 * var(--big)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; padding: 5px 9px 6px; }
     .lw-card.bare figcaption { --room: calc(100cqw - 72px - 1.7 * var(--big)); padding-left: 50px; }
     .lw-card b { font: 900 min(1.35rem, calc(var(--room) / (var(--long, 8) * .5)))/.98 var(--font-display); text-wrap: balance; }
-    .lw-card strong { font: 900 var(--big)/.9 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
+    .lw-card strong { font: 900 var(--big)/.9 var(--font-display); font-variant-numeric: tabular-nums; }
     /* Eight people and a keyboard leave little room: then the photo stands beside the name. */
     @container lw-scene (max-height: 178px) {
         .lw-card:not(.bare) { display: grid; grid-template-columns: 74px minmax(0, 1fr); width: min(62cqw, 214px); }
@@ -243,16 +243,14 @@ const lion = (name) => ({ src: `/images/lion/${name}.webp`, srcset: `/images/lio
     .lw-dots i { width: 5px; height: 5px; border-radius: 50%; background: #101114; }
     .types .lw-dots { display: flex; }
 
-    .lw-stage .lw-box { margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-color: #4a4f5a; container-type: inline-size; }
+    .lw-stage .lw-box { margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); container-type: inline-size; }
     .lw-stage .lw-box input { height: 54px; }
     .lw-stage .lw-box input::placeholder { font-size: min(1.5rem, calc((100cqw - 116px) / (var(--long, 12) * .42))); }
-    .lw-stage .lw-box button { width: 82px; background: #343842; color: #fff; }
-    .lw-stage:is(.yours, [data-phase="wait"]) .lw-box { border-color: #fff; }
-    .lw-stage:is(.yours, [data-phase="wait"]) .lw-box button { background: var(--gold); color: #17130a; }
+    .lw-stage .lw-box button { width: 82px; padding-inline: 3px; }
+    .lw-stage:not(.yours, [data-phase="wait"]) .lw-box:not(.next) button { --plate: var(--plate-steel); background-color: #2e3036; color: #fff; }
     .lw-stage .lw-box i { transform: scaleX(0); }
     .lw-stage .lw-box.bad input::placeholder { color: #ff8f73; }
-    .lw-stage .lw-box.next { border-color: #46a758; }
-    .lw-stage .lw-box.next button { background: #2f7d3f; }
+    .lw-stage .lw-box.next button { --plate: url("/images/ui/btn-green.png"); background-color: #23c474; color: #07130b; }
     .lw-stage .lw-box.sent input { opacity: .6; }
     .lw-stage .lw-box.sent button { opacity: .5; }
     .lw-aside { display: grid; place-items: center; min-height: 58px; margin: 0 8px 8px !important; font: 800 1.35rem/1.05 var(--font-display); text-align: center; text-wrap: balance; }

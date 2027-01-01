@@ -11,7 +11,7 @@ import { ROUNDS, SECONDS, LABELS, NOBODY, NEVER_OURS, dayNumber, deal, dealExtra
 import { whom, firstExtra } from '../lib/extreme-diff.mjs';
 import { WIN_KEEP, has } from '../lib/win-keep.mjs';
 import { byHand, collecting } from '../lib/kept-fights.mjs';
-import { lookUp, spelledLike } from '../lib/animal-names.mjs';
+import { lookUp } from '../lib/animal-names.mjs';
 import { say, tongue, named, heavy } from '../lib/tongue.mjs';
 import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { EXTRA, packGrades, panicField } from '../../../lib/extreme-pay.mjs';
@@ -22,7 +22,7 @@ import { counts, startId } from '../../../lib/allowance.mjs';
 import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
-import { notHere } from './real-animal.js';
+import { blockedBy, fightPicker, refuse } from './fight-picker.js';
 import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor, gamesSaved, translateDays } from './site.js';
 import { measure } from './analytics.js';
 import { TAKE } from '../lib/held.mjs';
@@ -51,6 +51,8 @@ if (home) {
 }
 // /extreme-diff#play: Play was tapped on another page already, so today's round opens at once.
 const go = location.hash === '#play';
+// Only the two slugs and the local day cross pages. Never carry the typed words into a URL.
+const opener = location.pathname === '/extreme-diff' && /^#home-(\d{1,5})\/([a-z0-9-]{1,80})\/([a-z0-9-]{1,80})$/.exec(location.hash);
 // /extreme-diff#winner: straight to the animal last week's winner picked, also before today's round.
 const honor = location.hash === '#winner';
 const more = (honor || location.hash === '#more');
@@ -84,15 +86,17 @@ try {
         || keptRounds().top || keptRounds().wait.length) rememberPick();
 } catch { /* storage is blocked */ }
 window.addEventListener('storage', event => { if (event.key === picked && event.newValue) tip.hidden = true; });
-for (const name of ['xd_send', 'xd_panic']) COUNTED.add(name);
+for (const name of ['xd_send', 'xd_panic', 'home_fight']) COUNTED.add(name);
 const list = $('[data-list]');
 let roster = [];
 let search = null; // another language's own search (lib/tongue-finder.mjs)
 let animals = new Map();
 const models = { land: new Map(), water: new Map() };
 let game = null; // { day, practice, rounds, picks, startedAt, results, said, crowd, warm }
-let matches = [];
-let active = 0;
+const picker = fightPicker({
+    input, list, hint: $('[data-hint]'), blocked, choose, preview, weighed,
+    picking: () => root.dataset.phase === 'pick'
+});
 let ticking = 0;
 // The animals won so far. They come after the page: until then, and without a signal, the empty row and the old finish stay.
 let keeps = null;
@@ -241,7 +245,7 @@ function drawGround() {
     } else scene($('.xd-land'), null);
 }
 
-function startRound() {
+function startRound(firstPick) {
     prepareFinish().catch(() => { loadingFinish = null; });
     const at = game.picks.length;
     if (at === ROUNDS - 1) preparePrizes(true);
@@ -250,8 +254,10 @@ function startRound() {
     const wet = round.arena === 'water';
     const fresh = !game.startedAt;
     const waits = Boolean(game.warm) && !at; // a warm-up opens by itself, so its clock starts with the first letter
-    if (fresh && !waits) game.startedAt = Date.now();
-    save();
+    if (!firstPick) {
+        if (fresh && !waits) game.startedAt = Date.now();
+        save();
+    }
     skip = false;
     root.dataset.arena = round.arena;
     drawGround();
@@ -259,7 +265,8 @@ function startRound() {
     screen('game', 'pick');
     $('[data-verdict]').hidden = true;
     $('[data-chat]').hidden = true;
-    $('[data-pick]').hidden = false;
+    $('[data-clock]').style.visibility = firstPick ? 'hidden' : '';
+    $('[data-pick]').hidden = Boolean(firstPick);
     if (!tip.hidden) tip.textContent = say('PANIC! sends a random animal.');
     $('[data-ask]').innerHTML = say(wet ? 'Who <b>barely</b> beats {them} underwater?' : 'Who <b>barely</b> beats {them}?', { them: esc(tongue() === 'en' ? whom(round, them) : round.say || them.n) });
     if (!at && game.picker && !game.sent) finish.credit($('[data-ask]'), game.picker);
@@ -273,17 +280,21 @@ function startRound() {
     $('[data-soon]').textContent = '';
     input.value = '';
     input.disabled = false;
-    suggest();
+    if (!firstPick) suggest();
     toTop();
-    if (!waits || !touch.matches) input.focus({ preventScroll: true }); // no phone opens its keyboard without a tap
+    if (!firstPick && (!waits || !touch.matches)) input.focus({ preventScroll: true }); // no phone opens its keyboard without a tap
     show.enter('them');
     const greet = () => { if (root.dataset.phase === 'pick' && game.picks.length === at) show.speak(talk.taunt('start', { them, wet, final: at === ROUNDS - 1 })); };
     prepareTalk().then(seats).catch(() => {});
-    if (fresh) setTimeout(() => prepareTalk().then(greet).catch(() => {}), 520);
+    if (fresh && !firstPick) setTimeout(() => prepareTalk().then(greet).catch(() => {}), 520);
     // The next opponent's picture is ready before its fight starts.
     const next = game.rounds[at + 1];
     if (next) for (const size of ['i', 'm']) new Image().src = animals.get(next.slug)[size];
     clearInterval(ticking);
+    if (firstPick) {
+        measure('home_fight');
+        return send(firstPick);
+    }
     ticking = setInterval(tick, 200);
     lastSecond = null;
     tick();
@@ -308,60 +319,21 @@ function tick() {
         lastSecond = seconds;
     }
     // Time's up: an animal already picked out in the list still gets to fight.
-    if (left <= 0) send(input.value.trim().length > 1 && matches[active] && !blocked(matches[active]) ? matches[active].s : null);
+    if (left <= 0) send(input.value.trim().length > 1 && picker.selected && !blocked(picker.selected) ? picker.selected.s : null);
 }
 
-// Why an animal can't enter this fight, or nothing when it can.
 function blocked(animal) {
-    const round = game.rounds[game.picks.length];
-    if (animal.s === round.slug) return say('That’s who you’re fighting');
-    if (game.picks.includes(animal.s)) return say('Already fought today');
-    if (!canFight(animal, round.arena)) return say(round.arena === 'water' ? 'Can’t fight underwater' : 'Can’t fight on land');
-    return '';
+    return blockedBy(animal, game.rounds[game.picks.length], game.picks);
 }
 
 function suggest() {
-    const query = input.value.trim();
-    if (query && !game.startedAt) game.startedAt = Date.now();
-    let { found, word, sure } = !query ? { found: [], word: '', sure: null } : search ? search(query) : lookUp(roster, query, searchAnimals);
-    const joke = query && !found.length ? talk?.notAnAnimal(query) : null;
-    if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
-    showMatches(found, word, sure, query ? joke || ''
-        : game.picks.length ? say('Any animal you haven’t used today.') : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.'));
-    if (query && !matches.length && !joke) {
-        let current = matches;
-        const still = () => root.dataset.phase === 'pick' && matches === current && input.value.trim() === query;
-        notHere(query, roster, still).then(({ found: near = [], hint }) => {
-            if (!still()) return;
-            showMatches(near, word, null, hint);
-            current = matches;
-        });
-    }
+    if (input.value.trim() && !game.startedAt) game.startedAt = Date.now();
+    picker.suggest(roster, search, talk, game.picks.length ? say('Any animal you haven’t used today.')
+        : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.'));
 }
 
-function showMatches(found, word, sure, message) {
-    // Animals that can enter come first, then the one with that name ("killer whale" is the Orca), then whole words: "bear"
-    // means a Polar Bear before a Bearded Vulture.
-    const rank = (animal) => (blocked(animal) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
-    matches = found.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
-    active = 0;
-    list.innerHTML = matches.map((animal, index) => {
-        const why = blocked(animal);
-        const note = why || (weighed ? heavy(animal.w) : '');
-        return `<li role="option" id="xd-option-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}>${thumb(animal, 46, 40)}<span>${esc(animal.n)}${note ? `<small>${note}</small>` : ''}</span></li>`;
-    }).join('');
-    input.setAttribute('aria-expanded', String(matches.length > 0));
-    $('[data-hint]').textContent = message;
-    highlight();
-}
-
-function highlight() {
-    [...list.children].forEach((item, index) => item.setAttribute('aria-selected', String(index === active)));
-    const animal = matches[active];
-    if (animal) input.setAttribute('aria-activedescendant', `xd-option-${active}`);
-    else input.removeAttribute('aria-activedescendant');
+function preview(ready) {
     const them = animals.get(game.rounds[game.picks.length].slug);
-    const ready = animal && !blocked(animal) ? animal : null;
     panic.classList.toggle('btn-gold', Boolean(ready));
     panic.classList.toggle('btn-danger', !ready);
     panic.textContent = ready ? say('Send') : say('Panic!');
@@ -370,11 +342,6 @@ function highlight() {
     tip.style.visibility = ready ? 'hidden' : '';
     setFighter('you', ready, { maybe: Boolean(ready) });
     setSizes(ready, them);
-}
-
-function refuse(item) {
-    sfx.error();
-    item?.animate?.([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 200 });
 }
 
 function choose(slug, item, automatic = false) {
@@ -884,6 +851,24 @@ function goOn() {
     startRound();
 }
 
+// Read today's save inside the lock. A daily send writes its pick synchronously, before the first animation.
+function fightFromHome() {
+    if (newDay()) return location.reload();
+    start();
+    try {
+        if (sessionStorage.getItem('abs:home-fight') !== opener[0]) return;
+        sessionStorage.removeItem('abs:home-fight');
+    } catch { if (document.referrer !== location.origin + '/') return; }
+    const [, day, foe, slug] = opener;
+    const player = window.ABS_USER?.economy;
+    const animal = animals.get(slug);
+    if (Number(day) !== today || foe !== game.rounds[0].slug || game.picks.length || game.startedAt ||
+        player?.extreme?.game || player?.nextGuess?.day === today || readGuess(today) ||
+        !animal || NEVER_OURS.includes(slug) || blocked(animal)) return;
+    sfx.go();
+    startRound(slug);
+}
+
 function playSent(seed, animal, match) {
     begin(seed, true, false, false, animal);
     if (match) rivals.dealSent(game, pools, made && sets, made);
@@ -984,22 +969,11 @@ for (const button of root.querySelectorAll('[data-yesterday], [data-yesterday-fi
     prepareFinish().then(() => finish.yesterday(page)).catch(retry);
 });
 for (const sheet of root.querySelectorAll('dialog')) sheet.addEventListener('click', (event) => { if (event.target === event.currentTarget || event.target.closest('[data-close]')) event.currentTarget.close(); });
-function chooseActive() {
-    if (matches[active]) choose(matches[active].s, list.children[active]);
-    else refuse(input);
-}
 $('[data-pick]').addEventListener('submit', (event) => {
     event.preventDefault();
-    chooseActive();
+    picker.submit();
 });
 input.addEventListener('input', suggest);
-input.addEventListener('keydown', (event) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (!step || !matches.length) return;
-    event.preventDefault();
-    active = (active + step + matches.length) % matches.length;
-    highlight();
-});
 // The keyboard can leave so little of a phone held sideways that the box ends up under it. Then the box comes first.
 function boxFirst() {
     if (!root.classList.contains('typing')) return;
@@ -1009,18 +983,12 @@ function boxFirst() {
 input.addEventListener('focus', () => { if (touch.matches) { root.classList.add('typing'); setTimeout(() => { toTop(); boxFirst(); }, 60); } });
 (window.visualViewport || window).addEventListener('resize', boxFirst);
 input.addEventListener('blur', () => root.classList.remove('typing'));
-// Tapping an animal must not close the keyboard first, or the list would move from under the finger.
-list.addEventListener('mousedown', (event) => event.preventDefault());
-list.addEventListener('click', (event) => {
-    const item = event.target.closest('li');
-    if (item) choose(item.dataset.slug, item);
-});
 panic.addEventListener('mousedown', (event) => event.preventDefault());
 panic.addEventListener('click', () => {
     if (root.dataset.phase !== 'pick' || sending) return;
-    if (matches[active] && !blocked(matches[active])) {
+    if (picker.selected && !blocked(picker.selected)) {
         measure('xd_send');
-        return chooseActive();
+        return picker.submit();
     }
     measure('xd_panic');
     const open = roster.filter((animal) => !blocked(animal) && (!WIN_KEEP || !NEVER_OURS.includes(animal.s)));
@@ -1074,8 +1042,8 @@ let member = false;
 try { member = Boolean(localStorage.getItem('abs:in')); } catch { /* storage is blocked */ }
 const accountReady = resume ? gamesSaved.then(extras.refresh)
     : take ? Promise.race([gamesSaved.then(extras.refresh), new Promise((resolve) => setTimeout(resolve, 4000))])
-    : ((direct || go) && member || more) && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
-const theme = location.hash && !take && !sent && !direct && !more && !go && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
+    : ((direct || go || opener) && member || more) && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
+const theme = location.hash && !take && !sent && !direct && !more && !go && !opener && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
 let inLeague = location.pathname.startsWith('/league/') || location.hash === '#league';
 try { inLeague ||= Boolean(localStorage.getItem('abs:leagues')); } catch { /* storage is blocked */ }
 let met = inLeague || /^\/(beat|score)\//.test(location.pathname) || new URLSearchParams(location.search).has('beat');
@@ -1087,7 +1055,7 @@ visitor.then(user => {
     if (user && game && root.dataset.phase === 'pick') drawGround();
     if (user && !returning) prepareFinish().catch(retry);
 });
-Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepareFinish(), inLeague && prepareLeague(), met && prepareRivals()]).then(async ([loaded, reader, themes]) => {
+Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning ? prepareFinish() : opener && loadingKeeps, inLeague && prepareLeague(), met && prepareRivals()]).then(async ([loaded, reader, themes]) => {
     sets = rivals?.match?.set ? await import('../lib/extreme-sets.mjs') : themes;
     made = sets && sets.setFrom(rivals?.match?.set || resume?.[2] || location.hash, tongue());
     wanted = Boolean(made);
@@ -1104,13 +1072,13 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
     // #komodo-dragon, or another name that means one animal for sure. #komodo-dragon/leopard: the leopard has been sent.
     // #league: somebody wants to start one (pages/games-like-krillion.astro).
     const together = location.hash === '#league';
-    const [asked, tapped] = take || sent || made || together || direct || more || go ? [] : location.hash.slice(1).toLowerCase().split('/');
+    const [asked, tapped] = take || sent || made || together || direct || more || go || opener ? [] : location.hash.slice(1).toLowerCase().split('/');
     const slug = asked && (animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s);
     const foe = slug && warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
     const hunt = take && animals.has(take[1]) && await prepareTake().then(({ find }) => find(take[1])).catch(() => null);
     const hunting = hunt && !hunt.offline;
     delete root.dataset.coming;
-    if (more || resume || archive || go || (take && !hunting)) history.replaceState(null, '', location.pathname + location.search);
+    if (more || resume || archive || go || opener || (take && !hunting)) history.replaceState(null, '', location.pathname + location.search);
     if (rivals?.extra) {
         // No daily picks or running clock on the invitation, even if an account arrives late.
         game = { practice: true, sent: true, picks: [] };
@@ -1120,7 +1088,10 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
     else if (hunting) taking.show(hunt);
     else if (archive) { start(); calendar(archive[1] ? Number(archive[1]) : null); }
     else if (more && (finishedOn(today) || honor && window.ABS_WEEK_FIGHT)) extra();
-    else if (foe) warm(foe, tapped); else start(direct);
+    else if (opener) {
+        if (navigator.locks) await navigator.locks.request(saveKey(today), fightFromHome);
+        else fightFromHome();
+    } else if (foe) warm(foe, tapped); else start(direct);
     // Somebody new to the game reads the start screen first, because the clock runs from the first fight on.
     if (go && root.dataset.phase === 'intro' && (returning || game.startedAt || game.picks.length)) goOn();
     opponent?.load(roster, search, animals);

@@ -28,6 +28,9 @@ jobs:
       fail-fast: false
       matrix:
         part:
+          - name: First fight from home
+            os: ubuntu-24.04
+            run: bash scripts/install-safari.sh && node --test scripts/home-first.test.js && BROWSER=webkit node --test scripts/home-first.test.js
           - name: Public road on phones
             os: ubuntu-24.04
             road: true

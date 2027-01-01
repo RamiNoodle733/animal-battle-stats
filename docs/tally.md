@@ -18,6 +18,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     many_enough                              first exact winning count found in a visit
     call_streak_3, call_streak_5, call_streak_10    guests and players reaching each run of right calls, once each per page view
     puzzle_start 23, puzzle_finish 19        Extreme Diff, today's seven fights
+    home_type                                First focus on the home page's animal field per visit in this tab
+    home_fight                               First daily fight started with an animal from that field
     xd_send                                  Each tap on Send for a highlighted animal in Extreme Diff
     xd_panic                                 Each tap on Panic! with no animal typed; a random one goes in
     held_seen, held_free_seen                Saw a named or unclaimed monthly animal plate

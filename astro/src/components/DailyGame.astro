@@ -29,7 +29,7 @@ const first = stage ? { loading: 'eager', fetchpriority: 'high' } : { loading: '
     <img class="dg-back" src={art('land-800')} data-water={art('water-800')} width="800" height="450" alt="" {...first} decoding="async" />
     <img class="dg-logo" src={art('logo-400')} width="400" height="265" alt="Extreme Diff" {...first} decoding="async" />
     <span class="dg-words">
-        <b data-dg-ask>Who barely beats <span data-dg-name>{named(them)}</span>?</b>
+        <b data-dg-ask id={stage ? 'dg-question' : undefined}>Who barely beats <span data-dg-name>{named(them)}</span>?</b>
         <small data-dg-note>7 new fights every day{!stage && ', 30 seconds each'}</small>
     </span>
     <span class="dg-art" data-dg-art>
@@ -45,8 +45,12 @@ const first = stage ? { loading: 'eager', fetchpriority: 'high' } : { loading: '
     const link = document.currentScript.previousElementSibling;
     // Whoever locked in a guess about today's hidden animal sees it in the game first (scripts/extreme-diff-today.js).
     try {
-        const { guess, opened } = JSON.parse(localStorage.getItem('abs-next-' + (built + ahead)));
+        const { guess, opened } = JSON.parse(localStorage.getItem('abs-next-' + (built + ahead))) || {};
         if (guess && !opened) link.classList.add('dg-wait');
+        if (link.classList.contains('dg-stage')) {
+            const saved = JSON.parse(localStorage.getItem('abs-extreme-diff-' + (built + ahead)));
+            if (guess || saved?.startedAt || saved?.picks?.length) link.classList.add('dg-resume');
+        }
     } catch { /* no guess */ }
     const opener = ahead && JSON.parse([...later].reverse().join(''))[ahead + 1];
     if (opener) {

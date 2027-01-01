@@ -716,6 +716,9 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-pinned b::after { content: var(--said, "Pinned"); font-weight: 500; }
     /* One under the other on every screen: side by side they don't fit into a tablet's half, and Russian needs the most room. */
     .xd-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 430px); gap: 8px; }
+    /* In Japanese X stands beside the other way to send it (scripts/post-on-x.js). */
+    .xd-actions:has(> .xd-x:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .xd-actions:has(> .xd-x) > :not(.xd-x, [data-share]) { grid-column: 1 / -1; }
     [data-round-review] { width:min(100%,430px); }
     [data-round-review] .xd-open-review {
         display:grid; grid-template-columns:25% minmax(0,1fr) auto; width:100%; min-height:64px; padding:3px 10px;

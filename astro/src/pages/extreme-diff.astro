@@ -3,27 +3,14 @@
 // everyone (data/extreme-diff-fighters.json, changing at midnight, your time), no account.
 import Base from '../layouts/Base.astro';
 import ExtremeDiff from '../components/ExtremeDiff.astro';
-import Tongues from '../components/Tongues.astro';
-import { ROUNDS, SECONDS, MAX_SCORE, pointsFor } from '../lib/extreme-diff.mjs';
+import ExtremeAbout from '../components/ExtremeAbout.astro';
+import { ROUNDS, SECONDS } from '../lib/extreme-diff.mjs';
+import { questions } from '../lib/extreme-questions.js';
 import { stamped } from '../lib/games.js';
 import { ALLDLE, SITE, absoluteUrl } from '../lib/site.js';
-import { TITLE } from '../lib/heard.mjs';
 
 const title = 'Extreme Diff Game: Daily Animal Fights, Like Wordle';
 const description = `Play Extreme Diff, the daily animal game: name an animal that wins the fight, but only barely. ${ROUNDS} fights a day, ${SECONDS} seconds each, the same for everyone. Free, no sign-up.`;
-// The rules in words, under the opening screen. What it says about Krillion is on krillion.io's front page (read
-// Dec 23, 2026): seven prompts a day, 25 seconds each, the same for everyone, and rare answers score more.
-const questions = [
-    { q: 'How is a fight scored?', a: `By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s ${pointsFor(40)}, and with 90 left it’s ${pointsFor(90)}. Losing or drawing scores nothing. A perfect day is ${MAX_SCORE}.` },
-    { q: 'When do the new fights come?', a: 'Everybody gets the same seven new ones, every day at midnight, your time.', local: true },
-    { q: 'Is it free?', a: 'Yes. The seven fights are free every day, and you don’t need an account. A free account keeps your streak, XP and BattlePoints on every device.' },
-    // People look for "animal wordle" more than for any other animal game (Google Trends, United States, 2026).
-    { q: 'Is it an animal Wordle?', onlyHere: true, a: 'It works like one: new every day, the same for everybody, and you can send your result without giving anything away. But there’s no secret word. A lot of animals win each fight, and the one that barely makes it scores best. Extreme Diff isn’t connected to Wordle.' },
-    { q: 'Is it like Krillion?', onlyHere: true, a: 'It has the same shape: seven rounds, a timer, and the same ones for everybody each day. The question is different. In Krillion, rare answers score best. Here it’s the closest win, and every answer is a real animal. Extreme Diff is made by Animal Battle Stats and isn’t connected to Krillion.', link: { href: '/games-like-krillion', text: 'More games like Krillion' } },
-    { q: 'Is there another daily game?', onlyHere: true, a: 'Two more. In ' + TITLE + ' you name an animal nobody else thinks of, seven questions a day. In Mystery Fighter one animal hides in the arena every day, and you send others to fight it until you know who it is.', link: { href: '/rare-spawn', text: 'Play ' + TITLE } },
-    { q: 'Can I play it with friends?', a: 'Yes. Start a league and send its link. Everyone who opens it is in one table with you, for today, the week and all time. Nobody has to sign up.' },
-    { q: 'Can I play it on stream?', a: 'Yes. Your viewers type animals, the most typed one fights for them, and you try to win by less.', link: { href: '/vs-chat', text: 'You vs. your chat' } }
-];
 const jsonLd = [
     {
         '@type': 'WebApplication',
@@ -60,33 +47,5 @@ const jsonLd = [
     <link slot="head" rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
     <meta slot="head" name="alldle-verify" content={ALLDLE} />
     <ExtremeDiff />
-    <section class="about" aria-labelledby="about-title">
-        <h2 id="about-title">How Extreme Diff works</h2>
-        <div>
-            {questions.map(({ q, a, local, link, onlyHere }) => (
-                <article data-in-english={onlyHere}>
-                    <h3>{q}</h3>
-                    <p><span>{a}</span>{local && <> <span data-local-time></span></>}{link && <> <a href={link.href}>{link.text}</a></>}</p>
-                </article>
-            ))}
-        </div>
-        <Tongues />
-    </section>
+    <ExtremeAbout />
 </Base>
-
-<style>
-    .about { padding: 40px 20px 52px; color: var(--text-2); background: #0f0c0a; }
-    /* Only under the opening screen, so nothing sits below a fight. */
-    :global(.xd:not([data-phase="intro"])) ~ .about { display: none; }
-    .about > * { max-width: 940px; margin-inline: auto; }
-    .about h2 { font: 900 clamp(1.9rem, 7vw, 2.5rem)/1 var(--font-display); text-transform: uppercase; color: #fff; }
-    .about > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px 56px; margin-top: 22px; }
-    .about h3 { margin: 0; font: 800 1.35rem/1.1 var(--font-display); letter-spacing: .01em; color: #fff; }
-    .about p { margin: 6px 0 0; line-height: 1.55; }
-    .about a { font-weight: 700; color: #ffe9ad; text-underline-offset: 3px; }
-    .about > :global(.xd-tongue) { max-width: 940px; margin-top: 20px; text-align: left; }
-    .about > :global(.xd-wrong) { margin-top: 0; }
-    .about :global(.xd-tongue p) { justify-content: flex-start; }
-    .about :global(:is(.xd-tongue summary, .xd-tongue .xd-link, .xd-wrong .xd-link)) { padding: 0 18px 0 0; }
-</style>
-

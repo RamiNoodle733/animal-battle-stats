@@ -1,0 +1,7 @@
+---
+// What stands inside, in another language from the first moment (lib/in-tongue.mjs).
+import { inTongue } from '../lib/in-tongue.mjs';
+const { lines, names } = Astro.props;
+const html = await Astro.slots.render('default');
+---
+<Fragment set:html={inTongue(html, lines, names)} />

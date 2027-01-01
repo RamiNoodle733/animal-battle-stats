@@ -10,7 +10,7 @@
 //   .cache/cards/cards/<slug>-thumb.webp              the front, small (360 wide): the collection binder
 //   .cache/cards/og/<slug>.jpg                        animal page preview: the card and its stats
 //   .cache/cards/og/vs/<a>-vs-<b>.jpg                 matchup page preview: the two cards squared up
-//   .cache/cards/og/vs/human-vs-<animal>.jpg          the same for the Human pages
+//   .cache/cards/og/vs/human-vs-<animal>.jpg          a Human page: a hundred men against the animal, or the two cards
 //   .cache/cards/og/compare.jpg                       the Versus screen's preview
 //   .cache/cards/og/section/<id>.jpg                  section pages: a hand of cards and the title
 //
@@ -24,6 +24,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createCanvas, loadImage, GlobalFonts, DOMMatrix, Path2D } from '@napi-rs/canvas';
 import recipes from './recipe.js';
+import { readArt } from './read-art.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const brand = JSON.parse(fs.readFileSync(path.join(root, 'data', 'brand.json'), 'utf8'));
@@ -69,6 +70,8 @@ const sources = ['abs-card.js', 'card-scenes.js'].map((name) => {
     fs.writeFileSync(path.join(lib, name), source);
     return source;
 });
+// Not among the sources above: a new look for the crowd must not redraw every card.
+fs.copyFileSync(path.join(root, 'astro', 'src', 'scripts', 'crowd-scene.js'), path.join(lib, 'crowd-scene.js'));
 
 // The few browser pieces it touches.
 globalThis.DOMMatrix = DOMMatrix;
@@ -85,6 +88,7 @@ for (const [pkg, family, faces] of FONTS) {
 
 const { setImageLoader, cardAssets, renderSide, frontLayers, release } = await import(pathToFileURL(path.join(lib, 'abs-card.js')).href);
 const scenes = await import(pathToFileURL(path.join(lib, 'card-scenes.js')).href);
+const { drawCrowdPreview } = await import(pathToFileURL(path.join(lib, 'crowd-scene.js')).href);
 
 // Site paths to files: the repository's images, and the encoded animal photos.
 function fileFor(src) {
@@ -97,15 +101,16 @@ function fileFor(src) {
     if (!variant) inputs.remember(file);
     return file;
 }
-setImageLoader(async (src) => {
+const load = async (src) => {
     const file = fileFor(src);
     if (!file || !fs.existsSync(file)) return null;
     try {
-        return await loadImage(fs.readFileSync(file));
+        return await loadImage(await readArt(file));
     } catch {
         return null;
     }
-});
+};
+setImageLoader(load);
 
 // ---------------------------------------------------------------- what changed
 
@@ -189,7 +194,8 @@ for (const card of jobs.fighters) {
 await drain();
 const animalsDone = Date.now();
 
-// The matchup previews: both card fronts squared up.
+// The matchup previews: both card fronts squared up, or a hundred men in the arena.
+const [man, wall] = await Promise.all([load('/images/human/human.svg'), load('/images/games/extreme-diff/land.webp')]);
 const faces = new Map();
 function face(slug) {
     if (!faces.has(slug)) {
@@ -218,7 +224,8 @@ for (const job of jobs.matchups) {
     nextManifest[pair.name] = key;
     if (fresh(pair.name, key)) continue;
     const canvas = createCanvas(scenes.PREVIEW.w, scenes.PREVIEW.h);
-    scenes.drawMatchupPreview(canvas.getContext('2d'), a, b, { a: await face(a.slug), b: await face(b.slug) }, S, { odds: pair.oddsA, draw: pair.draw });
+    if (pair.crowd) drawCrowdPreview(canvas.getContext('2d'), pair.crowd, { man, wall, animal: (await cardAssets(b)).art }, S);
+    else scenes.drawMatchupPreview(canvas.getContext('2d'), a, b, { a: await face(a.slug), b: await face(b.slug) }, S, { odds: pair.oddsA, draw: pair.draw });
     pairs += 1;
     await later(async () => {
         write(pair.name, await canvas.encode('jpeg', 88));

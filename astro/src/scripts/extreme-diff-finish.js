@@ -445,6 +445,7 @@ export function laterWin(page, day, animal) {
 export function drawAgain($, game, todays, extras, back, pay) {
     const label = extras.draw(todays, back);
     $('[data-share]').hidden = (game.themed || game.past) && !extras.blocked();
+    if (tongue() === 'ja') import('./post-on-x.js').then(({ offerPost }) => offerPost($('[data-share]'), game)).catch(() => { /* the other button sends it too */ });
     $('.xd-result').classList.toggle('today-open', Boolean(todays));
     const reward = !todays && extras.position() < EXTRA.most && pay.more() > 0 ? '+' + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP' : '';
     const goal = game.nextGoal;

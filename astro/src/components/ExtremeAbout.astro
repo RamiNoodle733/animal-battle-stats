@@ -1,0 +1,36 @@
+---
+// The rules in words, under the daily game's opening screen (pages/extreme-diff.astro and pages/[tongue]/extreme-diff.astro).
+import Tongues from './Tongues.astro';
+import { questions } from '../lib/extreme-questions.js';
+
+const { code = 'en' } = Astro.props;
+const asked = questions.filter(({ onlyHere }) => code === 'en' || !onlyHere);
+---
+<section class="about" aria-labelledby="about-title">
+    <h2 id="about-title">How Extreme Diff works</h2>
+    <div>
+        {asked.map(({ q, a, local, link, onlyHere }) => (
+            <article data-in-english={onlyHere}>
+                <h3>{q}</h3>
+                <p><span>{a}</span>{local && <> <span data-local-time></span></>}{link && <> <a href={link.href}>{link.text}</a></>}</p>
+            </article>
+        ))}
+    </div>
+    <Tongues />
+</section>
+
+<style>
+    .about { padding: 40px 20px 52px; color: var(--text-2); background: #0f0c0a; }
+    /* Only under the opening screen, so nothing sits below a fight. */
+    :global(.xd:not([data-phase="intro"])) ~ .about { display: none; }
+    .about > * { max-width: 940px; margin-inline: auto; }
+    .about h2 { font: 900 clamp(1.9rem, 7vw, 2.5rem)/1 var(--font-display); text-transform: uppercase; color: #fff; }
+    .about > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px 56px; margin-top: 22px; }
+    .about h3 { margin: 0; font: 800 1.35rem/1.1 var(--font-display); letter-spacing: .01em; color: #fff; }
+    .about p { margin: 6px 0 0; line-height: 1.55; }
+    .about a { font-weight: 700; color: #ffe9ad; text-underline-offset: 3px; }
+    .about > :global(.xd-tongue) { max-width: 940px; margin-top: 20px; text-align: left; }
+    .about > :global(.xd-wrong) { margin-top: 0; }
+    .about :global(.xd-tongue p) { justify-content: flex-start; }
+    .about :global(:is(.xd-tongue summary, .xd-tongue .xd-link, .xd-wrong .xd-link)) { padding: 0 18px 0 0; }
+</style>

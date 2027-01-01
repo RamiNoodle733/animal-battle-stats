@@ -62,6 +62,8 @@ const title = gorilla ? '100 Men vs 1 Gorilla Simulator: Who Wins? Pick a Number
 const description = gorilla ? 'Would 100 unarmed men beat one gorilla, and how few would do? Pick a number and watch the fight. A free browser game, no sign-up.' : fitDescription(humanWins
     ? [`Could an unarmed man beat ${an} ${lower}?`, `Watch the fight, then see how many ${lowers} it takes to beat him.`, 'Free, no sign-up.']
     : [`Could an unarmed man beat ${an} ${lower}, and how many would it take?`, 'Watch the fight, then bring in more men until they win.', 'Free, no sign-up.']);
+const choices = menChoices(animal, enough);
+const picture = { src: matchupPreview(`vs/${humanPairSlug(animal)}`, human, animal), alt: choices.length ? `A hundred men in an arena against one ${lower}` : `Human vs ${aName} battle cards: who would win?` };
 const jsonLd = [
     {
         '@type': 'WebPage',
@@ -85,8 +87,8 @@ const jsonLd = [
     }
 ];
 ---
-<Base title={title} description={description} path={path} image={matchupPreview(`vs/${humanPairSlug(animal)}`, human, animal)} imageAlt={`Human vs ${aName} battle cards: who would win?`} jsonLd={jsonLd} active="compare" biome={animal.biome} google={fightOnGoogle(path)}>
-    <VsScreen a={human} b={animal} firstFaq={firstFaq} extraFaq={extraFaq} men={menChoices(animal, enough)} cardImage={{ src: matchupPreview(`vs/${humanPairSlug(animal)}`, human, animal), alt: `Human vs ${aName} battle cards: who would win?` }} />
+<Base title={title} description={description} path={path} image={picture.src} imageAlt={picture.alt} jsonLd={jsonLd} active="compare" biome={animal.biome} google={fightOnGoogle(path)}>
+    <VsScreen a={human} b={animal} firstFaq={firstFaq} extraFaq={extraFaq} men={choices} cardImage={picture} />
 </Base>
 <script>
     import '../../scripts/short-address.js';

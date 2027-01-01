@@ -475,7 +475,7 @@
 "poodle":{"name":"プードル","also":["プードル犬","トイプードル","トイプー","スタンダードプードル","スタンプー","poodle","poodles","toy poodle","toy poodles"]},
 "seagull":{"name":"カモメ","also":["鴎","鷗","カモメさん","シーガル","seagull","seagulls","gull","gulls"]}
 },
-"kinds":{"ミミズク":["eurasian-eagle-owl","great-horned-owl"],"ヒグマ":["grizzly-bear","kodiak-bear"],"ウミガメ":["leatherback-sea-turtle"],"カミキリムシ":["titan-beetle"],"アマガエル":["red-eyed-tree-frog"],"オオサンショウウオ":["hellbender"],"ヤマネコ":["lynx","bobcat","ocelot","pallas-s-cat"]},
+"kinds":{"ミミズク":["eurasian-eagle-owl","great-horned-owl"],"ヒグマ":["grizzly-bear","kodiak-bear"],"羆":["grizzly-bear","kodiak-bear"],"ウミガメ":["leatherback-sea-turtle"],"カミキリムシ":["titan-beetle"],"アマガエル":["red-eyed-tree-frog"],"オオサンショウウオ":["hellbender"],"ヤマネコ":["lynx","bobcat","ocelot","pallas-s-cat"]},
 "never":[],
 "lines":{
 "You vs. your chat":"配信者 vs リスナー",

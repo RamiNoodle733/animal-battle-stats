@@ -1,0 +1,52 @@
+---
+// Extreme Diff with an address of its own in every other language it speaks. It is the game of /extreme-diff, in that language
+// from the first moment, and a link to it shows its own words and picture. Google is not told about it (lib/google.mjs says why).
+import Base from '../../layouts/Base.astro';
+import ExtremeAbout from '../../components/ExtremeAbout.astro';
+import ExtremeDiff from '../../components/ExtremeDiff.astro';
+import InTongue from '../../components/InTongue.astro';
+import { CODES, pathIn, wordsIn } from '../../lib/extreme-abroad.js';
+import { stamped } from '../../lib/games.js';
+import { absoluteUrl } from '../../lib/site.js';
+
+export function getStaticPaths() {
+    return CODES.map((code) => ({ params: { tongue: code }, props: { code } }));
+}
+const { code } = Astro.props;
+const { lines, names, title, description, image, alt } = wordsIn(code);
+const jsonLd = [{
+    '@type': 'WebApplication',
+    name: 'Extreme Diff',
+    url: absoluteUrl(pathIn(code)),
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Any (web browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    inLanguage: code,
+    description
+}];
+---
+<Base
+    title={title}
+    description={description}
+    path={pathIn(code)}
+    lang={code}
+    manifest="/manifest-extreme-diff.json"
+    appleTouchIcon={stamped('/images/games/extreme-diff/icon-180.png')}
+    image={image}
+    imageAlt={alt}
+    jsonLd={jsonLd}
+    active="extreme-diff"
+    biome="arena"
+    bodyClass="xd-page"
+    google={false}
+>
+    <Fragment slot="head">
+        <link rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
+        {/* The game speaks what was chosen last (scripts/tongue.js), and whoever opens this address has chosen. */}
+        <script is:inline define:vars={{ code }}>try { localStorage.setItem('abs:tongue', code); } catch { /* then the browser's own language counts */ }</script>
+    </Fragment>
+    <InTongue lines={lines} names={names}>
+        <ExtremeDiff />
+        <ExtremeAbout code={code} />
+    </InTongue>
+</Base>

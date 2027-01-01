@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import brand from '../../../data/brand.json';
 import { animals, GROUPS, STATS, matchup, fmtWeight, fmtLength, fmtSpeed, fmtBite, fmtYears, fmtScore } from './catalog.js';
+import { menChoices } from './human.js';
 
 const cap = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : '');
 const firstSentence = (text) => String(text || '').split(/(?<=[.!?])\s+(?=[A-Z])/)[0];
@@ -97,11 +98,19 @@ export function cardFiles(animal) {
     };
 }
 
+// A page that asks how many men it takes shows the crowd; where one man is enough, the two cards.
+const MAN_LOOK = crypto.createHash('sha1').update(['astro/src/scripts/crowd-scene.js', 'images/games/extreme-diff/land.webp', 'images/human/human.svg']
+    .map((file) => crypto.createHash('sha1').update(fs.readFileSync(path.join(process.cwd(), file))).digest('hex')).join()).digest('hex').slice(0, 8);
+function manPicture({ slug, name }, choices) {
+    const words = slug === 'gorilla' ? '100 MEN VS 1 GORILLA' : `HOW MANY MEN TO BEAT ${/^(?!eu)[aeiou]/i.test(name) ? 'AN' : 'A'} ${name.toUpperCase()}?`;
+    return { look: MAN_LOOK, ...(choices.length && { crowd: { words, tag: 'PICK A NUMBER, WATCH THE FIGHT' } }) };
+}
+
 // A matchup's preview job (what the build draws) and its address. `file` is
 // where it lands under /images/og/ ("vs/<a>-vs-<b>", or "compare").
 export function matchupJob(file, a, b) {
     const result = matchup(a, b);
-    return { file, a: a.slug, b: b.slug, oddsA: result.winner.slug === a.slug ? result.odds : 100 - result.odds, draw: result.draw };
+    return { file, a: a.slug, b: b.slug, oddsA: result.winner.slug === a.slug ? result.odds : 100 - result.odds, draw: result.draw, ...(a.human && manPicture(b, menChoices(b))) };
 }
 export function matchupPreview(file, a, b) {
     return `/images/og/${file}.jpg?v=${version([matchupJob(file, a, b), cardData(a), cardData(b)])}`;

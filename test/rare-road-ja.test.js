@@ -133,7 +133,7 @@ test('X gets only distance, seven squares and the verdict, with room to quote ou
         for (const quote of ['', 'https://x.com/example/status/123']) {
             const params = new URL(intentFor('rare', words, quote)).searchParams;
             assert.equal(params.get('url'), quote || url);
-            assert.equal(params.get('text'), words + '\n' + (quote ? url.slice(8) : ''));
+            assert.equal(params.get('text'), words + '\n' + (quote ? url.slice(8) + '\n' : ''));
             const weight = [...words].reduce((sum, c) => sum + (c.codePointAt(0) < 0x1100 ? 1 : 2), 0);
             assert.ok(weight + (quote ? 48 : 24) < 280);
         }

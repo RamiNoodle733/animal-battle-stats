@@ -6,10 +6,13 @@ import { earned } from '../lib/kept-fights.mjs';
 import { roundFor } from '../lib/take-it.mjs';
 import { say } from '../lib/tongue.mjs';
 import { countHeld, held } from './held.js';
+import { sfx } from './sfx.js';
 
 const FRESH = 60000; // somebody else can win closer while the start screen stands open
 
-export function makeTake({ root, today, engine, models, pools, animals }) {
+// page: what extreme-diff.js lends its later parts.
+export function makeTake(page) {
+    const { root, today, engine, models, pools, animals } = page;
     const $ = selector => root.querySelector(selector);
 
     function picture(animal, big) {
@@ -111,7 +114,9 @@ export function makeTake({ root, today, engine, models, pools, animals }) {
     }
 
     // Below the button for the next round: today's seven and the round itself come first.
-    function lost({ slug, from, took }, open) {
+    function lost({ slug, from, took }, completed) {
+        if (!animals.has(slug) || page.game !== completed || root.dataset.phase !== 'over' || page.extras.blocked()
+            || (completed.take?.slug === slug && !page.offerToday())) return; // "Look for the Ostrich again" already says it
         const animal = animals.get(slug).n;
         const box = document.createElement('div');
         box.className = 'xd-lost';
@@ -128,6 +133,41 @@ export function makeTake({ root, today, engine, models, pools, animals }) {
         $('[data-share]').before(box);
     }
 
-    const again = () => countHeld('take_again');
-    return { again, find, old, renew, intro, start, clear, verdict, over, lost };
+    function show(take) {
+        // Not today's game: no daily picks or running clock here.
+        page.open({ practice: true, sent: true, picks: [], take });
+        intro(take, page.finishedOn(today));
+    }
+    async function open(slug) {
+        history.replaceState(null, '', location.pathname + location.search + '#take-' + slug);
+        if (page.newDay()) return location.reload();
+        const before = page.game;
+        const found = await find(slug);
+        if (page.game !== before || root.dataset.phase !== 'over') return; // another round has begun meanwhile
+        show(found);
+        $('[data-play]').focus({ preventScroll: true });
+        page.toTop();
+    }
+    async function go(take) {
+        if (page.newDay()) return location.reload();
+        if (old(take)) {
+            const { phase } = root.dataset;
+            const now = await renew(take);
+            if (root.dataset.phase !== phase) return;
+            if (now !== take) return show(now);
+        }
+        if (take.open && page.extras.blocked()) return page.blockedRound(take.seed);
+        history.replaceState(null, '', location.pathname + location.search);
+        if (!take.open) return take.mine && !page.finishedOn(today) ? page.goOn() : page.extra();
+        sfx.go();
+        page.begin(take.seed, true, false, false, take.first);
+        page.game.take = take;
+        start(page.game);
+        page.startRound();
+    }
+    function again(take) {
+        countHeld('take_again');
+        return go(take);
+    }
+    return { again, find, old, renew, intro, show, go, clear, verdict, over, lost };
 }

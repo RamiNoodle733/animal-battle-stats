@@ -127,8 +127,8 @@ for (const size of [[320, 568], [390, 664], [393, 727], [375, 553], [360, 560], 
     test('the start screen and the pick at ' + size.join('x'), enabled, async t => {
         const { page } = await visit(t, size);
         const box = page.locator('[data-take]');
-        assert.match(await box.innerText(), /One of these 7 is the Ostrich's fight\.\s+Find it and win with 15 HP or less, and it carries your name\./);
-        assert.equal(await page.locator('[data-play-text]').innerText().then(said => said.toLowerCase()), 'find its fight');
+        assert.match((await box.innerText()).trim(), /One of these 7 is the Ostrich's fight\.\s+Find it and win with 15 HP or less, and it carries your name\./);
+        assert.equal(await page.locator('[data-play-text]').innerText().then(said => said.trim().toLowerCase()), 'find its fight');
         if (size[0] > 320) assert.ok(await seen(page, '[data-play]'));
         assert.ok(await fits(page));
         for (const part of await box.locator('b, span').all()) assert.ok(await part.evaluate(node => parseFloat(getComputedStyle(node).fontSize) >= 13));
@@ -153,7 +153,7 @@ test('a round without the name says which fight it was and looks again', enabled
     assert.equal(foes.filter(foe => foe.mine).length, 1);
     const at = foes.findIndex(foe => foe.mine);
     verdicts.forEach((said, i) => assert.equal(/That was the Ostrich's fight\./.test(said), i === at));
-    assert.equal(await page.locator('[data-kind]').innerText(), `Its fight was number ${at + 1}, the ${roster.find(({ s }) => s === foes[at].slug).n}.`);
+    assert.equal((await page.locator('[data-kind]').innerText()).trim(), `Its fight was number ${at + 1}, the ${roster.find(({ s }) => s === foes[at].slug).n}.`);
     const again = page.locator('[data-again]');
     await page.waitForFunction(() => /look for the ostrich again/i.test(document.querySelector('[data-again]').innerText));
     assert.ok(await seen(page, '[data-again]'));
@@ -178,18 +178,18 @@ test('today\'s seven stay the offer after it for somebody who has not played the
     const state = await visit(t, [390, 664], { done: false });
     await state.page.locator('[data-play]').click();
     await playOn(state);
-    assert.match(await state.page.locator('[data-again]').innerText(), /play today’s 7/i);
+    assert.match((await state.page.locator('[data-again]').innerText()).trim(), /play today’s 7/i);
 });
 
 test('a guest, a name of their own and no signal promise nothing that is not true', enabled, async t => {
     const guest = await visit(t, [390, 664], { member: false, plate: { month, holder: null } });
-    assert.match(await guest.page.locator('[data-take]').innerText(), /and it can carry your name/);
+    assert.match((await guest.page.locator('[data-take]').innerText()).trim(), /and it can carry your name/);
     const mine = await visit(t, [390, 664], { plate: { month, holder: { ...holder, you: true } } });
-    assert.match(await mine.page.locator('[data-take]').innerText(), /^You already hold the Ostrich\.$/);
-    assert.match(await mine.page.locator('[data-play]').innerText(), /play 7 more fights/i);
+    assert.match((await mine.page.locator('[data-take]').innerText()).trim(), /^You already hold the Ostrich\.$/);
+    assert.match((await mine.page.locator('[data-play]').innerText()).trim(), /play 7 more fights/i);
     const offline = await visit(t, [390, 664], { plate: null, done: false });
     assert.equal(await offline.page.locator('[data-take]').count(), 0);
-    assert.match(await offline.page.locator('[data-play]').innerText(), /^play$/i);
+    assert.match((await offline.page.locator('[data-play]').innerText()).trim(), /^play$/i);
 });
 
 test('with no round left the wall leads back to the same animal', enabled, async t => {
@@ -204,7 +204,7 @@ for (const width of [320, 390]) test('take it back stands under the button for t
     const { page } = state;
     const box = page.locator('[data-take-back]');
     await box.waitFor();
-    assert.equal(await box.locator('p').innerText(), LONG + ' took your Ostrich.');
+    assert.equal((await box.locator('p').innerText()).trim(), LONG + ' took your Ostrich.');
     const button = box.getByRole('button');
     const [mine, next] = [await button.boundingBox(), await page.locator('[data-again]').boundingBox()];
     assert.ok(mine.height >= 44 && mine.y >= next.y + next.height);
@@ -212,7 +212,7 @@ for (const width of [320, 390]) test('take it back stands under the button for t
     state.plate = { month, holder };
     await button.click();
     await page.locator('[data-take]').waitFor();
-    assert.match(await page.locator('[data-take]').innerText(), /Find it and win with 15 HP or less/);
+    assert.match((await page.locator('[data-take]').innerText()).trim(), /Find it and win with 15 HP or less/);
 });
 
 test('a turned phone keeps the answer box and Next in reach', enabled, async t => {

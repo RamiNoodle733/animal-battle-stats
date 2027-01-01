@@ -4,19 +4,18 @@ export { afterRound } from './after-round.js';
 export { placeReminder } from './extreme-diff-remind.js';
 import { bonusFor } from './extreme-diff-pay.js';
 export { makePay } from './extreme-diff-pay.js';
-export { showRoundRecord } from './round-record.js';
+import { showRoundRecord } from './round-record.js';
 export { makeNext } from './next-opponent.js';
-export { drawThree } from './daily-three.js';
-export { roundEnd } from './load-effects.js';
+import { drawThree } from './daily-three.js';
+import { roundEnd } from './load-effects.js';
 
-import { MAX_SCORE, NEVER_OURS, LABELS, answers, deal, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
+import { MAX_SCORE, NEVER_OURS, LABELS, ROUNDS, answers, deal, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
 import { collecting, earned } from '../lib/kept-fights.mjs';
 import { HELD, TAKE } from '../lib/held.mjs';
 import { held, countHeld } from './held.js';
-import { pendingKeys } from './extreme-record.js';
+import { deviceReview, pendingKeys } from './extreme-record.js';
 import { SETS, complete, rimOf, wonOf } from '../lib/win-keep.mjs';
-import { roundKeeps } from '../lib/kept-score.mjs';
-export { firstGoal, lastChance } from '../lib/kept-score.mjs';
+import { firstGoal, lastChance, roundKeeps } from '../lib/kept-score.mjs';
 import { dayNumber, keptRounds, onThisDevice, savedGame } from '../lib/extreme-diff-day.mjs';
 import { EXTRA } from '../../../lib/extreme-pay.mjs';
 import { escapeHtml as esc, scoreVisitor } from './site.js';
@@ -349,6 +348,68 @@ export function drawCountdown(node, newDay, days, run, today) {
     }
     const bonus = days > 1 ? say('{n} days in a row adds {bp} BP', { n: days, bp: bonusFor(days) }) : say('{n} days in a row', { n: days });
     node.textContent = soon + (days ? `${tongue() === 'ja' ? '。' : '. '}${bonus}` : '');
+}
+
+// Everything on the score screen that comes before the league, the rivals and the pay. page: extreme-diff.js.
+export function showScore(page, score, replay) {
+    const { $, root, game, today, made, animals, talk, review, thumb, labelOf } = page;
+    root.dataset.arena = 'land';
+    $('[data-dare-won]')?.remove();
+    $('[data-take-back]')?.remove();
+    const rank = showRank($, game.results);
+    $('[data-kind]').textContent = review && game.past ? say('Day {n}, practice', { n: game.day + 1 }) : game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? extraLine(score, page.account) : say('Day {n}', { n: game.day + 1 });
+    showRoundRecord($('[data-round-record]'), game, today);
+    if (review) {
+        const box = $('[data-round-review]');
+        box.hidden = true;
+        box.replaceChildren();
+        if (!game.sent && !game.warm && !game.past && !game.themed) {
+            review().then(found => {
+                if (page.game === game && root.dataset.phase === 'over') found?.finish(box, game, today, animals, thumb);
+            }).catch(() => {});
+        }
+    }
+    $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
+    $('[data-pinned]').innerHTML = page.commentRow(talk.pinned(rank, game.results));
+    showRecap($, game, score, animals, thumb, labelOf);
+    if (page.keeps) showKeeps($, game, animals, page.keeps, today);
+    drawThree();
+    $('[data-status]').textContent = '';
+    $('[data-copy]').hidden = true;
+    $('.xd-result').classList.toggle('extra', game.practice);
+    $('[data-yesterday]').hidden = today < 1;
+    return roundEnd(root, score, replay || page.still);
+}
+
+// Right after the day's own seven, and not for somebody who came for another round.
+function afterDaily({ root, game, keeps, plain, finishedOn, today }) {
+    return keeps && root.dataset.phase === 'over' && !game.themed && !game.start && plain() && game.picks.length === ROUNDS
+        && location.pathname === '/extreme-diff' && (!location.hash || location.hash === '#play')
+        && !new URLSearchParams(location.search).has('beat')
+        && !game.nextGoal && finishedOn(today);
+}
+// A round this device and this account haven't begun.
+function unplayed({ extras, today }, seed) {
+    const ids = extras.begun();
+    if (!ids || extras.resumed(seed) || deviceReview('E' + today + '-' + seed)) return false;
+    const { starts, wait } = keptRounds();
+    const prefix = 'extra-' + seed + '-';
+    return !wait.some(row => row?.round === seed) && ![...ids, ...(starts?.starts || [])].some(id => String(id).startsWith(prefix));
+}
+// The button for the next round, and what its first or a later fight can win.
+export function offerNext(page, seed, back) {
+    const { $, game, keeps, newDay, extras, engine, models, today, pools } = page;
+    game.nextGoal = keeps && !game.practice && !newDay() && !extras.blocked() && firstGoal(engine, models.land, today, pools, keeps.current());
+    game.chance = afterDaily(page) && !weeklyFight(today, pools.land)
+        ? lastChance(engine, models, today, pools, keeps.current(), seed, one => unplayed(page, one), game.chance) : null;
+    drawAgain($, game, page.offerToday(), extras, back, page.pay);
+    if (keeps) $('[data-gold]').hidden = !game.gold || newDay() || $('[data-again]').hidden;
+}
+// The round for the last missing animal in place of the one that was up, while all of that still holds.
+export function laterWin(page, day, animal) {
+    const chance = page.game?.chance;
+    return chance?.round != null && day === chance.seed && afterDaily(page) && unplayed(page, day) && unplayed(page, chance.round)
+        && chance.accepts(animal, page.keeps.current()) ? chance.round : day;
 }
 
 export function drawAgain($, game, todays, extras, back, pay) {

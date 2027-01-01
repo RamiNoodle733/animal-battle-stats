@@ -5,7 +5,7 @@ import { DARE } from '../../../lib/allowance.mjs';
 import { person } from './person.js';
 import { rankedName } from './player-link.js';
 import { measure } from './analytics.js';
-import { guestDay, guestExtra, guestScore, MAX_SCORE } from '../lib/extreme-diff.mjs';
+import { deal, guestDay, guestExtra, guestScore, MAX_SCORE, secretOn } from '../lib/extreme-diff.mjs';
 import { say } from '../lib/tongue.mjs';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, setRival, waiting } from './rivals.js';
 import { authApi, escapeHtml as esc, visitor } from './site.js';
@@ -234,7 +234,16 @@ export async function makeRivals({ root, today, animalNamed, land }) {
     return {
         extra,
         match,
-        receipt,
+        // The seven behind the link, when they aren't an ordinary extra round.
+        dealSent(game, pools, sets, made) {
+            if (match.set && made) {
+                game.rounds = sets.dealSet(made, game.day, { secret: secretOn(match.day, pools), ordinary: game.rounds });
+                game.sentDeal = { day: match.day, set: made.theme };
+            } else if (match.round === undefined && receipt) {
+                game.rounds = deal(match.day, pools);
+                game.sentDeal = { day: match.day, receipt };
+            }
+        },
         // day: today's own round, which also counts when it was finished before the link was opened. Nothing for a round played from the link.
         finishDare(picks, day) {
             if (told || !referred || !match || (day !== undefined && (match.round !== undefined || match.day !== day)) || picks.filter(Boolean).length < 5) return;

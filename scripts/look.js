@@ -7,6 +7,7 @@
 //     /rare-spawn | [data-play] | 900 | type:okapi | 1500
 //     /embed desktop
 // "x2" is two screens down and "desktop" a wide screen. The steps after it: a selector is tapped, a number waits that many milliseconds,
+// "short" is a phone whose browser takes its share of the screen, "big" a phone with large text.
 // "type:" fills the first box and presses Enter, "at:" scrolls there, and "shot" takes a picture in between.
 
 const fs = require('node:fs');
@@ -22,7 +23,7 @@ async function photograph(browser, engine, site, line, number) {
     const desktop = words.includes('desktop');
     const big = words.includes('big');
     const screens = Number(words.find(word => /^x\d+$/.test(word))?.slice(1)) || 1;
-    const size = desktop ? { width: 1280, height: 800 } : { width: 390, height: 844 };
+    const size = desktop ? { width: 1280, height: 800 } : { width: 390, height: words.includes('short') ? 664 : 844 };
     const context = await browser.newContext(desktop ? { viewport: size } : { viewport: size, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     await context.route('**/*', route => new URL(route.request().url()).origin === site ? route.continue() : route.abort());
     const page = await context.newPage();
@@ -42,7 +43,15 @@ async function photograph(browser, engine, site, line, number) {
                 const box = page.locator('input:visible').first();
                 await box.fill(step.slice(5), { timeout: 5000 });
                 await box.press('Enter');
-            } else await page.locator(step).locator('visible=true').first().click({ timeout: 5000 });
+            } else {
+                // A button that pulses never holds still, so the place is tapped, like a finger does it.
+                const button = page.locator(step).locator('visible=true').first();
+                await button.waitFor({ timeout: 5000 });
+                for (let wait = 0; wait < 25 && !(await button.isEnabled()); wait++) await page.waitForTimeout(200);
+                await button.scrollIntoViewIfNeeded({ timeout: 1500 }).catch(() => {});
+                const at = await button.boundingBox();
+                await (desktop ? page.mouse.click(at.x + at.width / 2, at.y + at.height / 2) : page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2));
+            }
         }
         for (let screen = 0; screen < screens; screen++) {
             if (screen) {

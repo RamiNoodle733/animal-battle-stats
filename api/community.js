@@ -17,7 +17,7 @@ const { TITLE } = require('../astro/src/lib/heard.mjs');
  */
 
 const { connectToDatabase } = require('../lib/mongodb');
-const { getAuthUser, extractToken, extractCookieToken, signedBefore } = require('../lib/auth');
+const { getAuthUser, extractToken, extractCookieToken, signedBefore, isValidEmail } = require('../lib/auth');
 const { setCorsHeaders } = require('../lib/cors');
 const { sanitizeEventData, pseudonymize } = require('../lib/activity-logger');
 const { consumeRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
@@ -332,6 +332,29 @@ function buildOwnerEventDetails(event) {
 
 const { loadAccounts, historyHeading, validEvents } = require('../lib/event-accounts');
 
+// Only enrich the owner's visible page. Never put contact data in the shared name index.
+async function ownerEventAccounts(matches) {
+    const live = new Set(), archived = new Set();
+    for (const user of matches) {
+        if (user) (user.deletedAt ? archived : live).add(user._id);
+    }
+    const [users, copies] = await Promise.all([
+        live.size ? require('../lib/models/User').find({ _id: { $in: [...live] } }, 'email quickAt', { lean: true }) : [],
+        archived.size ? require('../lib/models/DeletedAccount').find(
+            { _id: { $in: [...archived] }, expiresAt: { $gt: new Date() } }, 'user.email user.quickAt', { lean: true }) : []
+    ]);
+    const summaries = new Map();
+    function add(id, user) {
+        if (!user) return;
+        const email = isValidEmail(user.email) && !/\.invalid\.*$/i.test(user.email) ? user.email : null;
+        // quickAt records creation even after a later password change.
+        summaries.set(String(id), { email, oneTap: Boolean(user.quickAt) });
+    }
+    for (const user of users) add(user._id, user);
+    for (const copy of copies) add(copy._id, copy.user);
+    return summaries;
+}
+
 async function handleAdminAnalytics(req, res) {
     const mongoose = require('mongoose');
     const SiteActivity = require('../lib/models/SiteActivity');
@@ -443,14 +466,18 @@ async function handleAdminAnalytics(req, res) {
 
     const hasMore = events.length > limit;
     const page = hasMore ? events.slice(0, limit) : events;
+    const matches = page.map(event => accounts.match(event));
+    const summaries = await ownerEventAccounts(matches);
 
     return res.status(200).json({
         success: true,
         data: {
             person,
-            events: page.map(event => {
-                const current = accounts.match(event);
+            events: page.map((event, i) => {
+                const current = matches[i];
+                const ownerAccount = current && summaries.get(String(current._id));
                 return { ...buildOwnerEventDetails(event), accountId: current ? String(current._id) : event.accountId,
+                    ...(ownerAccount && { ownerAccount }),
                     currentName: current?.username, shownAs: current && publicName(current) };
             }),
             total,

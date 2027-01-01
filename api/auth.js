@@ -47,7 +47,8 @@ const crypto = require('crypto');
 const { recordSiteEvent } = require('../lib/site-events');
 const sunday = require('../data/sunday-mail.json');
 const { needsPassword } = require('../lib/one-tap');
-const { verifyToken, renewalCandidate, LONG_SESSION_SECONDS, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
+const { NO_EMAIL_DOMAIN, normalizeIdentifier, hasRealEmail, isValidEmail,
+    verifyToken, renewalCandidate, LONG_SESSION_SECONDS, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
 const accountLink = require('../lib/connect-account');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
@@ -115,17 +116,9 @@ const ROBLOX_OAUTH_SCOPES = ['openid', 'profile'];
 const ROBLOX_STATE_COOKIE = 'abs_roblox_oauth';
 const ROBLOX_STATE_MAX_AGE_SECONDS = 10 * 60;
 const ROBLOX_OAUTH_BASE = 'https://apis.roblox.com/oauth/v1';
-// Roblox and name-only accounts have no email. Each gets a
-// unique address on the reserved .invalid TLD (RFC 2606), so nothing can ever be
-// delivered to it; the API reports these accounts as having no email.
-const NO_EMAIL_DOMAIN = 'no-email.invalid';
 
 function placeholder(kind) {
     return `${kind}-${crypto.randomBytes(12).toString('hex')}@${NO_EMAIL_DOMAIN}`;
-}
-
-function normalizeIdentifier(value) {
-    return String(value || '').trim().toLowerCase();
 }
 
 function authAttemptPolicies(kind, req, identifier, config) {
@@ -273,18 +266,6 @@ function signSessionToken(user, connect) {
         { userId: user._id, username: user.username, signedAt: Date.now(), ...(connect && { connect }) },
         { expiresIn: '7d' }
     );
-}
-
-function isValidEmail(value) {
-    return typeof value === 'string'
-        && value.length <= 254
-        && hasRealEmail({ email: value })
-        && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value);
-}
-
-function hasRealEmail(user) {
-    const address = normalizeIdentifier(user?.email).replace(/\.+$/, '');
-    return Boolean(address) && !address.endsWith(`@${NO_EMAIL_DOMAIN}`) && !address.endsWith(`.${NO_EMAIL_DOMAIN}`);
 }
 
 function robloxAccountPayload(user) {

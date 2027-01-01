@@ -40,7 +40,9 @@ const shot = async (page, name) => {
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `rare-road-${name}${safari ? '-safari' : ''}.png`) });
 };
 const text = (page, name) => page.locator(`[data-${name}]`).textContent();
-const motion = (page, name) => page.locator(`[data-rare][data-motion="${name}"]`).waitFor();
+// It stands for 0.7 seconds only, then the camera rises: a slow computer may see the later states first.
+const LATER = { stop: ['stop', 'rise', 'raised'] };
+const motion = (page, name) => page.locator((LATER[name] || [name]).map((state) => `[data-rare][data-motion="${state}"]`).join(', ')).waitFor();
 const press = (page, name) => page.locator(`[data-${name}]`).click();
 
 async function open(t, reduced = false) {
@@ -131,6 +133,19 @@ async function answer(page, words) {
     await page.locator('[data-next]').waitFor();
     assert.ok(await page.locator('[data-text]').evaluate((el) => el !== document.activeElement));
 }
+// A drive lasts about two seconds. The page's clock stands still for it, so no moment is missed however slow the computer is.
+async function drive(page, words) {
+    await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 4000);
+    await answer(page, words);
+    await motion(page, 'drive');
+}
+async function rollUntil(page, reached) {
+    for (let i = 0; i < 60; i += 1) {
+        if (await page.evaluate(reached)) return;
+        await page.clock.runFor(50);
+    }
+    assert.fail('the drive is over without ' + reached);
+}
 async function visibleAboveKeyboard(page) {
     await page.waitForFunction(() => {
         const rect = (name) => document.querySelector(name).getBoundingClientRect();
@@ -166,12 +181,11 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
     await page.locator('[data-text]').fill('chair');
     await page.locator('[data-box] button').click();
     await page.waitForFunction(() => document.querySelector('[data-says]').textContent.length > 0);
-    await answer(page, picks[0][0]);
-    await motion(page, 'drive');
+    await drive(page, picks[0][0]);
     assert.equal(await page.locator('.dock').isVisible(), false);
-    // Both at the same instant: a slow computer can already have parked when the second question arrives.
-    await page.waitForFunction(() => parseInt(document.querySelector('[data-count]').textContent, 10) >= 36 && document.querySelectorAll('[data-signs] li:not([hidden])').length >= 2);
+    await rollUntil(page, () => parseInt(document.querySelector('[data-count]').textContent, 10) >= 36 && document.querySelectorAll('[data-signs] li:not([hidden])').length >= 2);
     await shot(page, 'mid-drive');
+    await page.clock.resume();
     await motion(page, 'stop');
     assert.equal(await text(page, 'points'), `+${miles[0]} miles`);
     assert.equal(await text(page, 'kind'), stepOf(miles[0]).name);
@@ -182,10 +196,10 @@ test('a drive, the view ahead, immediate Next, a timeout, seven stops, sharing a
     await press(page, 'next');
     await page.setViewportSize(narrow);
     await question(page, 1);
-    await answer(page, picks[1][0]);
-    await motion(page, 'drive');
+    await drive(page, picks[1][0]);
     await fits(page);
     await press(page, 'next');
+    await page.clock.resume();
     await question(page, 2);
     assert.equal(await text(page, 'miles'), `${miles[0] + miles[1]} miles`);
     await page.clock.fastForward((SECONDS + 1) * 1000);

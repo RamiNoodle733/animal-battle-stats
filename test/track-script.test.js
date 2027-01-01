@@ -118,7 +118,7 @@ test('every page view posts a site visit; the visit counter only counts the firs
     assert.equal(view.body.sessionId, first.body.sessionId);
     assert.equal(tab.storage.getItem('abs:nav'), null);
 
-    tab.storage.setItem('abs:last-presence-ping', String(Date.now() - 46_000));
+    tab.storage.setItem('abs:last-presence-ping', String(Date.now() - 91_000));
     second.tickPresence();
     assert.deepEqual(tab.requests.at(-1), {
         url: '/api/community?action=ping',

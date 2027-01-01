@@ -208,11 +208,27 @@ domain.
 | Limit | Today | When it is hit |
 |---|---|---|
 | Static file requests | unlimited, not counted | |
-| Worker requests: 100,000 a day, for the whole account | about 6,000 API calls a day, plus addresses with no file. The Discord version (`discord/`) will add about 20 for each of its players. | Cloudflare error 1027 for API calls until midnight UTC. Pages and pictures keep working. |
+| Worker requests: 100,000 a day, for the whole account | A first visit with one daily round made 19 on January 1, 2027. What a page asks around the same moment now goes out as one request ([below](#one-request-instead-of-many)), so it makes about 5, and a look at one page 2. The Discord version (`discord/`) will add about 20 for each of its players. | Cloudflare error 1027 for API calls until midnight UTC. Pages and pictures keep working. |
 | 20,000 static files per Worker, 25 MiB each | Each release reserves 200 slots per Worker, including the lists in the 19,800 count. | Current files must fit before optional history. |
 | Worker CPU 10 ms a request | routing only, the body is passed through | |
 | Render: 5 GB a month | drops to API answers only | |
 | Render: 750 instance hours a month | one service awake all month is 744 | Render stops free services until the next month. |
+
+## One request instead of many
+
+Cloudflare counts what reaches the Worker. What the Worker itself asks, here Render and the other Workers, [isn't counted again](https://developers.cloudflare.com/workers/platform/pricing/#service-bindings).
+So a page's calls around the same moment go out together as `POST /api/together`:
+
+| File | What it does |
+|---|---|
+| `astro/src/lib/together.mjs` | Which calls may go along, and whether somebody waits for their answer. `TOGETHER = false` and every page asks for each thing by itself again, as before |
+| `astro/src/scripts/together.js` | In the head of every page, before all other scripts. Who somebody is goes out after 40 ms, other questions after 150 ms, counts after 90 seconds at most, or with the next question, or when somebody leaves. Somebody's very first page here waits 400 ms if it's Extreme Diff, so that the game's own question goes along. A whole visit with one round is three requests, four when it takes longer than a minute and a half |
+| `edge/together.mjs` | Takes it apart. Every call goes the way it would have gone alone: same visitor, same cookie, same limits. The answers come back one line each, as soon as each is there |
+
+Saving a round, signing up, logging in and out and everything that isn't named there goes out alone. If the Worker doesn't know the address,
+the page asks for each thing by itself. Fifty calls of its own are the most one request of the Worker may make, and a page sends 24 at most.
+Tests: `test/together.test.js`, `scripts/together.test.js` (a whole visit in a browser), `scripts/together-address.test.js` (on the running Workers).
+On the live site, without leaving anything behind: `SITE=https://animalbattlestats.com node --test scripts/together-address.test.js`.
 
 ## Keeping the backend awake (off)
 

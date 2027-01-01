@@ -1,0 +1,117 @@
+// What a page asks our server around the same moment goes out as one request, and the Worker takes it apart (edge/together.mjs).
+// Cloudflare's free share is 100,000 requests a day, and a first visit with one round made about twenty. Only the calls named in
+// lib/together.mjs, only on the real site, and if the Worker doesn't know this address each call goes out by itself.
+// It has to run before anybody asks, so it stands in the head of every page (layouts/Base.astro).
+import { MOST, TOGETHER, toldOnly, WHERE } from '../lib/together.mjs';
+
+// A sign that somebody is still here counts for two minutes (api/community.js) and comes every 90 seconds, so it waits for 25 at most.
+const FIRST = 40, SOON = 150, SIGN = 25000, LATER = 90000;
+// Somebody's very first page here. In the daily game nothing on it waits for who they are, so its script gets this long to put its own
+// question along with the page's.
+const NEW_HERE = 400;
+if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
+    const ask = window.fetch.bind(window), beacon = navigator.sendBeacon?.bind(navigator);
+    let on = true, calls = [], names = [], due = Infinity, timer, opening = false;
+    // A page in another language notes that language first (pages/[tongue]/extreme-diff.astro).
+    try { opening = !location.hash && Object.keys(localStorage).every((key) => key === 'abs:tongue'); } catch { /* storage is blocked */ }
+
+    const within = (wait) => {
+        const at = Date.now() + wait;
+        if (at >= due) return;
+        due = at;
+        clearTimeout(timer);
+        timer = setTimeout(send, wait);
+    };
+    const take = () => {
+        clearTimeout(timer);
+        due = Infinity;
+        opening = false;
+        if (names.length) calls.push({ m: 'POST', u: '/api/tally', b: names.join(' ') });
+        const list = calls;
+        [calls, names] = [[], []];
+        return list;
+    };
+    const written = (list) => JSON.stringify(list.map(({ m, u, h, b }) => ({ m, u, h, b })));
+    const add = (call, wait) => {
+        calls.push(call);
+        if (calls.length > MOST - 2) send();
+        else within(wait);
+    };
+
+    async function send() {
+        const list = take();
+        if (!list.length) return;
+        let waiting = list.filter(({ done }) => done).length;
+        try {
+            const answer = await ask(WHERE, { method: 'POST', credentials: 'same-origin', keepalive: true, body: written(list) });
+            if (answer.status === 429) return list.forEach(({ done }) => done?.(new Response(null, { status: 429 }))); // the day's share is used up
+            // The Worker doesn't know this address, or stumbles over it (a backend in trouble answers line by line).
+            if (!answer.ok) {
+                on = false;
+                for (const { m, u, h, b, done, fail } of list) {
+                    if (u === '/api/tally') b.split(' ').forEach((name) => beacon?.(u, name));
+                    else ask(u, { method: m, headers: h, body: b, credentials: 'same-origin', keepalive: !done }).then(done, fail || (() => {}));
+                }
+                return;
+            }
+            if (!waiting) return;
+            // One line for each answer, as soon as it's there.
+            const reader = answer.body.getReader(), words = new TextDecoder();
+            for (let text = '', part; !(part = await reader.read()).done;) {
+                const lines = (text + words.decode(part.value, { stream: true })).split('\n');
+                text = lines.pop();
+                for (const line of lines) {
+                    const { i, s, h, b } = JSON.parse(line);
+                    list[i].done?.(new Response(s === 204 ? null : b, { status: s, headers: h }));
+                    waiting -= 1;
+                }
+            }
+            throw new TypeError('Failed to fetch'); // for whoever got no line
+        } catch (error) {
+            if (waiting) on = false;
+            list.forEach(({ fail }) => fail?.(error));
+        }
+    }
+    // The page goes away or into the background, and there may be no later.
+    const leave = () => {
+        if (!beacon || calls.some(({ done }) => done)) return send();
+        const list = take();
+        if (list.length) beacon(WHERE, written(list));
+    };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
+    // After everybody else's own last words.
+    window.addEventListener('load', () => window.addEventListener('pagehide', leave));
+
+    // An add-on may have put its own in place for good. Then those calls go alone, as before.
+    const put = (where, name, value) => { try { Object.defineProperty(where, name, { value, configurable: true, writable: true }); } catch { /* as before */ } };
+    put(window, 'fetch', (...all) => {
+        const [u, { method: m = 'GET', headers: h, body: b, signal } = {}] = all;
+        const told = on && typeof u === 'string' ? toldOnly(m, u) : undefined;
+        // Logging out waits for its note.
+        if (told === undefined || (told && /"type":/.test(b))) return ask(...all);
+        if (told) {
+            add({ m, u, h, b }, u.endsWith('=ping') ? SIGN : LATER);
+            return Promise.resolve(new Response(null, { status: 204 }));
+        }
+        return new Promise((done, fail) => {
+            signal?.addEventListener('abort', () => fail(signal.reason), { once: true });
+            // The page is waiting for who somebody is. In the game only the last screen needs the ways to sign in.
+            const game = document.querySelector('[data-extreme]');
+            add({ m, u, h, b, done, fail }, game && u.endsWith('=providers') ? LATER : game && opening ? NEW_HERE : u.endsWith('=me') ? FIRST : SOON);
+        });
+    });
+    put(navigator, 'sendBeacon', (u, data) => {
+        if (!on || !beacon) return beacon?.(u, data) || false;
+        if (u === '/api/tally' && typeof data === 'string' && !data.startsWith('miss_')) {
+            names.push(data);
+            if (document.hidden) leave();
+            else if (names.length === MOST) send();
+            else within(LATER);
+            return true;
+        }
+        if (!data?.words || !toldOnly('POST', u)) return beacon(u, data);
+        calls.push({ m: 'POST', u, h: { 'Content-Type': data.type }, b: data.words });
+        leave();
+        return true;
+    });
+}

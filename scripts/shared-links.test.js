@@ -11,6 +11,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const pagesOnly = require('./pages-only');
 const { LEFT } = require('./page-errors');
+const oneByOne = require('./one-by-one');
 
 const proof = process.env.ABS_LINKS_PROOF;
 if (proof) fs.mkdirSync(proof, { recursive: true });
@@ -516,6 +517,7 @@ test('Every step of a shared round is counted, without the moves or a person', a
             Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
             Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.sent = data; } });
         });
+        await oneByOne(p);
         await p.goto(url);
         return p;
     }

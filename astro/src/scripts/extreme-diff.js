@@ -23,7 +23,7 @@ import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
 import { blockedBy, fightPicker, refuse } from './fight-picker.js';
-import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor, gamesSaved, translateDays } from './site.js';
+import { authApi, loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor, gamesSaved, translateDays } from './site.js';
 import { measure } from './analytics.js';
 import { TAKE } from '../lib/held.mjs';
 import { COUNTED } from '../lib/counted.mjs';
@@ -700,7 +700,10 @@ function intro() {
     rivals?.intro(played, game.sent);
     if (league) league.intro();
     else $('[data-league-new]').hidden = false;
-    if (!game.sent) prepareWorld().then(() => world.intro()).catch(() => {});
+    if (!game.sent) {
+        firstWorld ||= authApi('world', { token: null });
+        prepareWorld().then(() => world.intro(firstWorld)).catch(() => {});
+    }
     drawRecord();
     $('[data-play]').disabled = false;
     $('[data-play-text]').textContent = !wanted && (played || game.startedAt) ? say('Keep going: fight {n}', { n: played + 1 }) : say('Play');
@@ -754,7 +757,8 @@ $('[data-league-new]').addEventListener('click', () => {
     if (!league) prepareLeague().then(() => league.start()).catch(retry);
 });
 // Scores are optional on the start screen. Load their table separately from the fights.
-let world, loadingWorld;
+// The question waits neither for its script nor for a new visitor's language, so it goes along with the page's first ones (together.js).
+let world, loadingWorld, firstWorld;
 function prepareWorld() {
     return loadingWorld ||= import('./extreme-diff-world.js').then(({ makeWorld }) => {
         world = makeWorld({ root, today, animalNamed, onNext(number) { nextNumber = number; pay?.next(number); } });
@@ -1051,6 +1055,7 @@ try { met ||= Boolean(localStorage.getItem('abs-rivals')); } catch { /* storage 
 const returning = sent || resume || take || archive || direct || more || member || finishedOn(today) || finishedOn(today - 1)
     || new URLSearchParams(location.search).has('from') || keptRounds().wait.length
     || Array.from({ length: 9 }, (_, i) => readGuess(today + 1 - i)).some(Boolean);
+if (!returning) firstWorld = authApi('world', { token: null });
 visitor.then(user => {
     if (user && game && root.dataset.phase === 'pick') drawGround();
     if (user && !returning) prepareFinish().catch(retry);

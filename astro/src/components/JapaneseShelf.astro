@@ -3,8 +3,9 @@ import { stamped } from '../lib/games.js';
 const { here } = Astro.props;
 const games = [
     ['extreme-diff', 'EXTREME DIFF', 'ギリギリで勝てる動物は？', 'games/extreme-diff/land-800.webp'],
-    ['rare-spawn', '初耳アニマル', '誰も知らない動物ほど遠くへ', 'road/preview-ja.jpg'],
+    ['how-many-men', '何人必要？', 'ゴリラに勝つには何人？', 'men/tile.webp'],
     ['wrong-size', 'サイズ感。', 'この大きさ、直せる？', 'games/wrong-size/tile.webp'],
+    ['rare-spawn', '初耳アニマル', '誰も知らない動物ほど遠くへ', 'road/preview-ja.jpg'],
     ['guess-the-animal', '近すぎ。', '引く前に当てられる？', 'zoom/--b-ct/1.webp']
 ];
 ---
@@ -19,7 +20,7 @@ const games = [
     ))}
 </nav>
 <style>
-    nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; width: min(100%, 960px); margin: auto; padding: 24px 12px 36px; font-family: system-ui, sans-serif; }
+    nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; width: min(100%, 960px); margin: auto; padding: 24px 12px 36px; font-family: system-ui, sans-serif; }
     h2 { grid-column: 1 / -1; margin: 0; font-size: 1.16rem; }
     a { display: grid; position: relative; overflow: hidden; align-content: start; border-radius: 12px; background: var(--hex-strong) center / var(--hex-card-size); text-align: center; color: white; text-decoration: none; }
     a:hover { filter: brightness(1.15); }

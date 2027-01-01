@@ -27,11 +27,13 @@ import preview from '../server/challenge-preview.js';
 import clips from '../server/clip-preview.js';
 import players from '../server/player-links.js';
 import { chatFight } from './chat-fight.mjs';
+import { together } from './together.mjs';
 import { dateAt, offsetOf } from '../lib/game-day.mjs';
 import { nextOpponent } from '../lib/next-opponent.mjs';
 import { LOOK } from '../astro/src/lib/next-pay.mjs';
 import { fileOf } from '../astro/src/lib/zoom.mjs';
 import { calendarFile, FILE as CALENDAR } from '../astro/src/lib/reminder.mjs';
+import { WHERE as TOGETHER } from '../astro/src/lib/together.mjs';
 
 const OWN_HEADER_PREFIX = 'x-abs-';
 const REVALIDATE = 'public, max-age=0, must-revalidate';
@@ -254,10 +256,11 @@ async function nextPhoto(request, env, url) {
         url, { cacheControl: 'private, no-store' });
 }
 
-export async function handle(request, env) {
+export async function handle(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname, search } = url;
     const read = isRead(request.method);
+    if (pathname === TOGETHER) return together(request, env, ctx, handle);
     if (/^\/api\/sunday-mail(\/|$)/.test(pathname)) return new Response(null, { status: 404 });
     if (pathname === '/api/backup-stream' || pathname.startsWith('/api/backup-stream/')) {
         return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
@@ -361,9 +364,9 @@ async function keepAwake(env) {
 }
 
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         try {
-            return await handle(request, env);
+            return await handle(request, env, ctx);
         } catch (error) {
             console.error('[edge]', error && error.stack ? error.stack : error);
             return new Response('Internal server error', {

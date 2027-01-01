@@ -88,10 +88,10 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
 
     return {
         rareAt: index => rare?.[index],
-        async intro() {
+        async intro(said) {
             if (!open) return;
             if (world) { drawStart(); return; }
-            const { ok, body } = await authApi('world', { token: null });
+            const { ok, body } = await said;
             if (!ok || body.data?.day !== today) return;
             rare = body.data.rare;
             if (root.dataset.phase !== 'intro') return;

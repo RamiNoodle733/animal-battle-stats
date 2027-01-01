@@ -1,16 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
+import JapaneseHeader from './JapaneseHeader.astro';
+import JapaneseShelf from './JapaneseShelf.astro';
 import UiIcon from './UiIcon.astro';
 import { stamped } from '../lib/games.js';
-import { SITE } from '../lib/site.js';
 import { HUMAN_FIGHTER } from '../lib/human.js';
 import { menPool } from '../lib/ja-men-pool.js';
 import { FIRST, number } from '../lib/ja-men.mjs';
-import lines from '../../../data/rare/abroad/road/ja.json';
 import daily from '../../../data/tongues/daily/ja.json';
 import '../styles/ja-men.css';
 
-const say = line => lines[line];
 const pool = menPool();
 const first = pool.find(a => a.s === FIRST[0]);
 const crowd = ['start', 'hit', 'end'].map(beat => daily.jokes['crowd.' + beat]);
@@ -18,15 +17,7 @@ const crowd = ['start', 'hit', 'end'].map(beat => daily.jokes['crowd.' + beat]);
 <Base title="何人必要？" description="ゴリラに勝つには、人間が何人必要？少ないほど高得点。足りないと負け。"
     path="/ja/how-many-men" lang="ja" google={false} bodyClass="men-page" biome="arena"
     image={stamped('/images/men/preview-ja.jpg')} imageAlt="何人必要？ 人間とゴリラ">
-    {/* shared bar */}
-    <header slot="game-header" class="hud">
-        <a class="brand" href="/" aria-label={say('Home')}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
-        <div class="hud-right">
-            <button class="hud-btn" type="button" data-sound-toggle data-sound-label={say('Sound')} aria-label={say('Sound')} aria-pressed="true"><UiIcon name="sound" /></button>
-            <a class="player-chip" href="/login" data-player-chip data-register={say('Sign up')} data-profile={say('Your profile')} data-currency={say('BattlePoints')}><span class="lvl">?</span><span class="who">{say('Log in')}</span></a>
-        </div>
-    </header>
-    {/* /shared bar */}
+    <JapaneseHeader slot="game-header" />
     <section class="men" data-ja-men data-arrival="ja_men" data-phase="ask" data-pool={JSON.stringify(pool)}>
         <div data-play>
             <div class="xd-pit" data-pit>
@@ -97,6 +88,7 @@ const crowd = ['start', 'hit', 'end'].map(beat => daily.jokes['crowd.' + beat]);
         </div>
     </section>
     <p class="men-note">人間は武器なしの大人で計算しています（約80kg）。強さのデータから計算したシミュレーションで、本物の戦いではありません。 <a class="link" href="/credits">写真の出典</a></p>
+    <JapaneseShelf here="how-many-men" />
 </Base>
 <script>
     import '../scripts/ja-men.js';

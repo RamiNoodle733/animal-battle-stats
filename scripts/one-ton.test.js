@@ -8,6 +8,7 @@ const { land } = require('./build-one-ton.mjs');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { rules, pounds, EXTRA } = require('../astro/src/lib/one-ton.mjs');
 const { LEFT } = require('./page-errors');
+const oneByOne = require('./one-by-one');
 const game = rules(land);
 const light = [...land.keys()].sort((a, b) => game.weight(a) - game.weight(b));
 const live = 'https://animalbattlestats.com';
@@ -91,6 +92,7 @@ async function visit(t, { width = 375, height = 812, hash = '', blocked = false,
         }
         return route.fulfill({ status: 401, json: {} });
     });
+    await oneByOne(page);
     await page.goto(live + '/one-ton' + hash);
     await page.locator('[data-ton] [data-input]:visible, [data-ton] [data-total]:visible').first().waitFor();
     return state;

@@ -14,6 +14,7 @@ const { unhide } = require('../astro/src/lib/again.mjs');
 const { id } = require('../data/zoom.json').find((photo) => unhide(photo.id) === 'hedgehog');
 const { payFor, EXTRA } = require('../lib/extreme-pay.mjs');
 const { LEFT } = require('./page-errors');
+const oneByOne = require('./one-by-one');
 const live = 'https://animalbattlestats.com';
 const now = FIRST + 43200000;
 const day = dayNumber(now);
@@ -131,6 +132,7 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
         }
         return route.fulfill({ status: 401, json: {} });
     });
+    await oneByOne(page);
     state.go = (link = '/extreme-diff') => page.goto(live + link);
     return state;
 }

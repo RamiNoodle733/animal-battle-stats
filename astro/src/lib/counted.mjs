@@ -7,6 +7,7 @@ export { ROBLOX };
 export const PLACES = ['page', 'home', 'games', 'round', 'tiers'];
 // Rare Spawn and the animals by letter in other languages (lib/rare-abroad.mjs), each under a name of its own: rare_start_de
 export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id', 'ja'];
+// Their own counter (scripts/zoo-counter.js) knows its names itself.
 const ZOOS = ['potter_park', 'sedgwick_county', 'milwaukee_county', 'brevard', 'hogle', 'akron', 'franklin_park', 'blank_park', 'fort_wayne', 'tulsa'];
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
@@ -41,7 +42,7 @@ export const COUNTED = new Set([
     ...(!import.meta.env ? ['week_home_tap', 'home_row_feral', 'home_row_savannah', 'home_row_pixel'] : []),
     'warmup_play', 'signup_quick',
     'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',
-    ...ZOOS.flatMap((slug) => ['open', 'guess', 'done', 'send', 'on'].map((step) => `zoo_${step}_${slug}`)),
+    ...(!import.meta.env ? ZOOS.flatMap((slug) => ['open', 'guess', 'done', 'send', 'on'].map((step) => `zoo_${step}_${slug}`)) : []),
     'week_more', 'week_take', 'week_join', 'week_play', 'record_keep', 'today_thing',
     'table_take', 'table_join', 'table_play',
     'rare_animals_play',

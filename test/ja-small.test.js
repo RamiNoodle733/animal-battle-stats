@@ -16,7 +16,7 @@ const slugs = require('../data/wrong-size.json').slice(0, size.DEALT);
 const read = path => fs.readFileSync(path, 'utf8');
 const out = process.env.JA_SMALL_DIST || 'dist';
 const paths = { size: 'wrong-size', zoom: 'guess-the-animal' };
-const games = ['extreme-diff', 'rare-spawn', ...Object.values(paths)];
+const games = ['extreme-diff', 'how-many-men', 'wrong-size', 'rare-spawn', 'guess-the-animal'];
 const gaps = s => (s.match(/\{\w+\}/g) || []).sort();
 
 test('every small game line and all measurements have Japanese text with matching gaps', () => {
@@ -122,7 +122,7 @@ test('two Japanese pages with wordless previews, no English controls and no disc
         assert.match(page, /<html lang="ja"/);
         assert.match(page, /<meta name="googlebot" content="noindex, follow"/);
         assert.ok(page.includes('data-arrival="ja_' + game + '"'));
-        assert.doesNotMatch(page, /Wrong Size|Way Too Close|hreflang=|data-three|data-score-offer|data-roblox-place/);
+        assert.doesNotMatch(page.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, ''), /Wrong Size|Way Too Close|hreflang=|data-three|data-score-offer|data-roblox-place/);
         const body = page.split(/<body[^>]*>/)[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '');
         assert.doesNotMatch(body.replace(/<[^>]*>/g, ''), /[a-z]{3}|\{\w+\}/i);
         for (const [, attr] of body.matchAll(/(?:placeholder|aria-label|alt)="([^"]*)"/g)) if (attr !== 'EXTREME DIFF') assert.doesNotMatch(attr, /[a-z]{3}/i);

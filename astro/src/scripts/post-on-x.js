@@ -7,7 +7,7 @@ import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 
 // Our own posts on X with the films. With an address here every shared result quotes it, and the game's address stands in the words.
-const OURS = { daily: '', rare: '', size: '', zoom: '', men: '' };
+const OURS = { daily: 'https://x.com/A2_OZOLL/status/2139120448575312293', rare: '', size: '', zoom: '', men: '' };
 const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn',
     size: 'https://animalbattlestats.com/ja/wrong-size', zoom: 'https://animalbattlestats.com/ja/guess-the-animal',
     men: 'https://animalbattlestats.com/ja/how-many-men' };

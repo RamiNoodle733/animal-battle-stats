@@ -162,6 +162,10 @@ const year = new Date().getFullYear();
             add(Array.prototype, 'findLast', function (fits, self) { for (var i = this.length - 1; i >= 0; i -= 1) if (fits.call(self, this[i], i, this)) return this[i]; });
             add(Object, 'hasOwn', function (thing, key) { return Object.prototype.hasOwnProperty.call(thing, key); });
         })();</script>
+        {/* Before any other script of ours: what they ask the server around the same moment goes out as one request. */}
+        <script>
+            import '../scripts/together.js';
+        </script>
         {/* Pounds or kilograms first (styles/units.css), known before the first paint. */}
         <script is:inline set:html={unitsScript()} />
         {/* On a phone a page's buttons are there one to three seconds before its scripts are. A tap in between used to do nothing

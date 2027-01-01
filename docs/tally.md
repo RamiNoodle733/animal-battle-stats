@@ -6,7 +6,7 @@ from browsers that block it. It counts what happened and never who: no name, no 
 | File | What it is |
 |---|---|
 | `astro/src/lib/counted.mjs` | The names that are counted. A round that isn't the day's own one has a name of its own, with `_more` |
-| `astro/src/scripts/analytics.js` | `measure()` says the name to `/api/tally` whenever it tells Google Analytics (only on the live site, never in an automated browser) |
+| `astro/src/scripts/analytics.js` | `measure()` says the name to `/api/tally` whenever it tells Google Analytics (only on the live site, never in an automated browser). It may arrive up to a minute and a half later, together with others (`docs/cloudflare-edge.md`) |
 | `edge/tally.mjs` | The counter: one small table, `hour, what, n`, in a Durable Object |
 | `edge/party.mjs`, `edge/party.wrangler.jsonc` | The Cloudflare Worker it lives in (`abs-party`). The site's Worker passes `/api/tally` on to it |
 | `test/tally.test.js` | Its rules, without Cloudflare (part of `npm test`) |
@@ -220,10 +220,11 @@ With `start`, what its tutorial gives, the page also says what they buy. `reward
 
     npx --yes wrangler@4.172.1 dev --config edge/party.wrangler.jsonc --port 8798
     curl -X POST -d rare_start http://127.0.0.1:8798/api/tally
+    curl -X POST -d 'rare_start rare_finish' http://127.0.0.1:8798/api/tally      # several at once, up to 24
     curl http://127.0.0.1:8798/api/tally
 
 ## What it costs
 
-Nothing, on Cloudflare's free plan. Every event is one request and one row written, out of 100,000 of each a day that the whole site and the
+Nothing, on Cloudflare's free plan. Every event is one row written, out of 100,000 a day that the whole site and the
 rooms share. After 500 events in an hour most events are sampled, one in ten written as ten.
 Ratings, player totals and the `came_`, `fight_`, `day_`, `codes_`, `sent_` and `got_` steps always count exactly, as do shared rounds, team picks and completed purchases.

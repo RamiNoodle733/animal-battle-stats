@@ -62,8 +62,10 @@ for (const [width, height] of [[390, 664], [320, 568]]) test(`${width} x ${heigh
     await post.waitFor();
     const link = new URL(await post.getAttribute('href'));
     assert.equal(link.origin + link.pathname, 'https://x.com/intent/tweet');
-    assert.equal(link.searchParams.get('url'), 'https://animalbattlestats.com/ja/extreme-diff');
-    const text = link.searchParams.get('text'), score = await page.locator('[data-total]').textContent();
+    const text = link.searchParams.get('text'), to = link.searchParams.get('url'), game = 'animalbattlestats.com/ja/extreme-diff';
+    // The link is the game, or our film on X, and then the game's address is the last line of the words (scripts/post-on-x.js).
+    assert.ok(to === 'https://' + game || (/^https:\/\/x\.com\/\w+\/status\/\d+$/.test(to) && text.trimEnd().endsWith('\n' + game)), `${to}\n${text}`);
+    const score = await page.locator('[data-total]').textContent();
     assert.ok(text.includes(`7回答えて${score}点`), text);
     assert.ok(text.includes(`${tokyo() + 1}日目`), text);
     assert.doesNotMatch(text, /ライオン|オオカミ|ヒョウ/, 'it gives an answer away');

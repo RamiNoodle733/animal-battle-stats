@@ -132,7 +132,7 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
         const words = intent.searchParams.get('text');
         assert.ok(words.startsWith(more ? '初耳アニマル：' : '初耳アニマル 1日目：'));
         assert.ok(words.includes(sum + 'km走った（最長700km）\n' + signs + '\n' + verdicts[Math.min(4, Math.floor(sum / 140))]));
-        assert.ok(intent.searchParams.get('url').endsWith('/ja/rare-spawn') || words.endsWith('animalbattlestats.com/ja/rare-spawn'));
+        assert.ok(intent.searchParams.get('url').endsWith('/ja/rare-spawn') || words.trimEnd().endsWith('animalbattlestats.com/ja/rare-spawn'));
         await button('share').click();
         const sent = await page.evaluate(() => window.sent);
         assert.ok(sent.text.startsWith('初耳アニマル') && sent.text.includes(signs));

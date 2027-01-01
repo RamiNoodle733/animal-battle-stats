@@ -115,8 +115,9 @@ export const tierPath = (code = 'en') => `${code === 'en' ? '' : `/${code}`}/tie
 export const versions = [['x-default', tierPath()], ...['en', ...Object.keys(TIER_WORDS)].map((code) => [code, tierPath(code)])];
 
 // A name on a small tile: it shrinks until its longest word fits (`letters`), and a word that would get too small for that
-// may break, German and Japanese at the next part of the word and Russian between syllables.
+// may break, German and Japanese at the next part of the word and Russian between syllables. In English only “Hippopotamuses” is that long.
 const PARTS = {
+    en: 'muses',
     de: 'adler|amazone|anbeterin|antilope|barsch|beutler|bussard|falke|fisch|fleder|frosch|geringelter|gleit|hyäne|käfer|katze|krabben|krebs|krokodil|laub|maus|nashorn|netz|nische|otter|pferd|schildkröte|schlange|schrecken|schwein|seeadler|sische|sittich|skorpion|spinne|taucher|tinten|zacken|ziege',
     es: 'huesos',
     ja: 'アカイカ|アカシカ|アカミミガメ|アザラシ|アダー|アナコンダ|アマガエル|アンコウ|アンテロープ|イーター|イヌワシ|イルカ|インコ|ウータン|ウオ|エイ|エボシ|オオ|オコゼ|カジキ|カブト|カミキリ|カワセミ|ガビアル|キツネザル|キャット|ギツネ|クサリヘビ|クジラ|クマタカ|クロクマ|(?<!ヒ)グマ|コウモリ|コブラ(?!クダ)|コンゴウ|サソリ|サンショウ|ザメ|シボグモ|シャコ|ジサイ|ジョウゴ|スイギュウ|スネーク|スラング|ゾウガメ|タイパン|タランチュラ|ダコ|チョウ(?!チン)|ツノメドリ|デスアダー|デバネズミ|デビル|トカゲ|ドクトカゲ|ナマズ|ニシキヘビ|ハイエナ|ハウンド|ハムスター|バード|パンダ|ヒグマ|ブラウン|ペンギン|ホウズキ|ホーク|ホーン|ボウシ|マスター|マダラ|マンバ|ミツバチ|メキシコ|モドキ|モモンガ|ライオン|ラクダ|ラット|ランディ|リクガメ|リクター|レッドニー|ワイラー|ワシ|ワラビー',

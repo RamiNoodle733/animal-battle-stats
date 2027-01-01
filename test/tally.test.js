@@ -132,7 +132,7 @@ test('game ratings stay exact, roll up across all days, and stay out of the dail
     for (const { code, animals } of games) {
         assert.match(code, /^[a-z]+$/);
         for (const slug of animals) assert.ok(`tier_${code}_${slug}_s`.length <= 60);
-        for (const name of [`came_${code}`, `came_${code}_animal`, `came_${code}_play`, `came_${code}_rate`, `came_${code}_fight`, `fight_${code}`, `fight_${code}_send`,
+        for (const name of [`came_${code}`, `came_${code}_animal`, `came_${code}_play`, `came_${code}_rate`, `came_${code}_fight`, `fight_${code}`, `fight_${code}_send`, `fight_${code}_pack`,
             ...['start', 'finish', 'send', 'join'].map(step => `day_${code}_${step}`)]) {
             assert.equal(countedAs(name), name);
             assert.equal((await send(name)).status, 204);
@@ -142,6 +142,7 @@ test('game ratings stay exact, roll up across all days, and stay out of the dail
     for (const name of ['tier_pixel_elk_s', 'tier_feral_cheetah_e', 'tier_unknown_cheetah_a', 'tier_unknown_people',
         'tier_feral_people_a', 'tier_feral_cheetah', 'tier_feral_cheetah_ss', 'came_unknown', 'came_pixel_visit',
         'came_unknown_fight', 'came_unknown_animal', 'came_feral_animal_elk', 'fight_unknown', 'fight_unknown_send', 'fight_feral_rate', 'fight_pixel_send_send',
+        'fight_unknown_pack', 'fight_pixel_pack_send', 'fight_pixel_5_pack',
         'day_unknown_start', 'day_feral', 'day_feral_play', 'day_pixel_join_send']) {
         assert.equal((await send(name)).status, 400, name);
     }
@@ -163,7 +164,7 @@ test('game ratings stay exact, roll up across all days, and stay out of the dail
         assert.deepEqual(Object.values(group).flatMap(row => Object.keys(row).filter(name => name.startsWith('tier_'))), ['tier_feral_people']);
         assert.equal(Object.values(group)[0].tier_feral_people, 1);
     }
-    for (const name of ['came_feral', 'came_feral_animal', 'came_feral_play', 'came_feral_rate', 'came_feral_fight', 'fight_feral', 'fight_feral_send',
+    for (const name of ['came_feral', 'came_feral_animal', 'came_feral_play', 'came_feral_rate', 'came_feral_fight', 'fight_feral', 'fight_feral_send', 'fight_feral_pack',
         'day_feral_start', 'day_feral_finish', 'day_feral_send', 'day_feral_join']) {
         one.add(name, 1, Date.now(), .99);
         assert.equal(Object.values(one.read().days)[0][name], 2);
@@ -273,7 +274,8 @@ test('a sent link has the same name where it goes out and where it is opened', a
     for (const [link, name] of Object.entries(links)) assert.equal(at(link), name, link);
     for (const own of ['/', '/extreme-diff', '/extreme-diff#play', '/extreme-diff?from=home', '/one-ton#more', '/one-ton#run-369dh', '/one-ton#continue-1', '/tier-list#make', '/tier-list#make-cute',
         '/rare-spawn#languages', '/rare-spawn/unlimited', '/rare-spawn/chat?auto&live', '/animal-bracket#2', '/animals-i-could-beat-in-a-fight#2', '/compare?a=lion&b=tiger', '/vote?mode=rank',
-        '/guess-the-animal/n-halqdq', '/make-a-round', '/live', '/vs-chat?auto#famous', '/stats/lion']) assert.equal(at(own), '', own);
+        '/guess-the-animal/n-halqdq', '/make-a-round', '/live', '/vs-chat?auto#famous', '/stats/lion',
+        '/tier-list/pixel-savannah#gray-wolf/african-elephant', '/tier-list/pixel-savannah#5-gray-wolf/african-elephant', '/tier-list/pixel-savannah#3-african-lion/african-elephant']) assert.equal(at(own), '', own);
     assert.deepEqual(['/extreme-diff', '/score/300', '/profile'].map((path) => linked(path, 'extreme_diff')), Array(3).fill('extreme-diff'));
     assert.deepEqual([linked('/extreme-diff', 'league'), linked('/rare-spawn', 'rare_league'), linked('/make-a-round', 'own_round'), linked('/stats/lion', 'animal_card')], ['league', 'league', 'round', '']);
 

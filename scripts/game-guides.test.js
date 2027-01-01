@@ -87,6 +87,24 @@ for (const width of [320, 390]) test('game guides and rankings at ' + width, { t
         await visit(href);
         assert.equal(await page.locator('.gf [data-day-start] b').textContent(), 'Play today’s 7 fights');
     }
+    // The list of packs on a game’s page: one tap sets that fight at the top, one more plays it.
+    for (const game of games.filter(game => game.packs)) {
+        await visit('/tier-list/' + game.key);
+        const list = page.locator('.gn-packs');
+        await list.scrollIntoViewIfNeeded();
+        assert.ok(await list.evaluate(el => document.documentElement.scrollWidth <= innerWidth &&
+            [...el.querySelectorAll('a')].every(a => a.offsetWidth >= 44 && a.offsetHeight >= 44 && a.getBoundingClientRect().right <= innerWidth)), game.key);
+        const tile = list.locator('a').first();
+        const name = (await tile.textContent()).replace(/\u00ad/g, '').trim();
+        assert.match(name, /^2 [A-Z]/);
+        await tile.tap();
+        const start = page.locator('[data-fight]');
+        await page.waitForFunction(name => document.querySelector('.gf-card b span').textContent === name, name);
+        assert.ok(await start.evaluate(el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight));
+        await start.tap();
+        assert.equal(await page.locator('[data-outcome] h3').textContent(), name + ' win');
+        assert.equal(new URL(page.url()).hash, await tile.getAttribute('href'));
+    }
     await visit('/rankings/strongest');
     const article = page.locator('.ranking-answer');
     assert.doesNotMatch(await article.innerHTML(), /\b(?:US tons?|tonnes?)\b|\d t\b|\{kg:/i);

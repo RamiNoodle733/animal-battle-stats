@@ -3,7 +3,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fight, fullHealth, shown, startHealth, closePairs, otherPairs, bestBuys, photoNote,
-    resultWords, tierFor, standing, firstPair, gameRanking, gameQuestions, animalWords } = require('../astro/src/lib/game-fight.mjs');
+    resultWords, tierFor, standing, firstPair, gameRanking, gameQuestions, animalWords,
+    MOST, packFight, packLink, packName, packNeeded, packRows, packWords } = require('../astro/src/lib/game-fight.mjs');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
 
@@ -179,7 +180,7 @@ test('the top ten, all Amber upgrades, and the pool of close fights', () => {
 
 test('FERAL facts and questions use the same numbers, class rules and names as the table', () => {
     const questions = gameQuestions({ ...feral, animals: roster }, ranked, 'December 28, 2026', cards);
-    assert.equal(questions.length, 26);
+    assert.equal(questions.length, 29);
     for (const { q, a } of questions) {
         assert.match(a, /\d/, q);
         assert.doesNotMatch(q + ' ' + a, /\b(odds|bets?|betting|luck|lucky|prizes?|chances?|undefined|NaN)\b|[—–]/i);
@@ -195,6 +196,8 @@ test('FERAL facts and questions use the same numbers, class rules and names as t
     assert.match(answer('What do the classes'), /50%.*10%.*20%.*20%.*5 seconds.*twice as fast/);
     assert.match(answer('Where do'), /Combat.*December 28, 2026.*460.*440.*Elasmonian Games/);
     assert.match(answer('What isn’t'), /46 health.*160/);
+    assert.equal(answer('How many Gray Wolves does it take to beat the Grizzly Bear in FERAL?'), '3. All of them attack at once and it takes them one by one. With 2 the Grizzly Bear wins with 37 health left.');
+    assert.equal(answer('How many African Lions does it take to beat the Asian Elephant in FERAL?'), '2. Both attack at once and it takes them one by one. With 1 the Asian Elephant wins with 722 health left.');
     for (const a of ranked) assert.ok(answer('What animals').includes(a.name));
     assert.match(animalWords(animal('polar-bear'), cards.currency), /21.6 damage a second.*50%.*Polar Pound: it tackles.*bleeding.*992 pounds.*Tundra.*21,000 Amber/);
     assert.match(animalWords(animal('honey-badger'), cards.currency), /20% more damage.*Under 30% health it bites 50% faster/);
@@ -257,7 +260,7 @@ test('Savannah Life top ten, growth upgrades and the closest 30 different decisi
 test('Savannah Life profiles and answers use its own names and grown stats', () => {
     const faq = gameQuestions({ ...savannah, animals: [{ name: 'Real leader' }] }, grown, 'December 28, 2026', numbers.savannah);
     const answer = prefix => faq.find(({ q }) => q.startsWith(prefix)).a;
-    assert.equal(faq.length, 27);
+    assert.equal(faq.length, 30);
     assert.equal(answer('What should I get first'), 'Start with the free Impala (2 wins). Then get the Wildebeest for 4,000 coins (14 wins) and the White Rhinoceros for 50,000 coins (19 wins).');
     assert.match(answer('Savannah Life codes'), /main menu.*Codes.*Enter.*NOYO Productions/);
     assert.doesNotMatch(answer('Savannah Life codes'), /[A-Z_]{5,}/, 'where they go, never a list that gets old');
@@ -271,7 +274,8 @@ test('Savannah Life profiles and answers use its own names and grown stats', () 
     assert.match(answer('Which animal is the best swimmer'), /Nile Crocodile.*29\.17/);
     assert.match(answer('What animals'), /The game has 22: we left out the warthog\./);
     assert.match(answer('Where do'), /100% growth, read on December 28, 2026\. On December 31, 2026 .*the same in the table.*3% higher.*NOYO Productions/);
-    assert.match(answer('What isn’t'), /packs.*newborn/);
+    assert.match(answer('What isn’t'), /running away.*newborn/);
+    assert.equal(answer('How many Lions does it take to beat the Bush Elephant in Savannah Life?'), '6. All of them attack at once and it takes them one by one. With 5 the Bush Elephant wins with 400 health left.');
     const words = slug => animalWords(pick(slug), numbers.savannah.currency);
     assert.equal(words('african-lion'), 'The Lion has 350 health and does 35 damage with a hit. Its special attack does 30. It sprints at 48.61 and swims at 5.83. It’s grown up after 30 minutes. It eats meat. It costs 20,000 coins.');
     assert.match(words('impala'), /It eats plants\. It’s free\.$/);
@@ -350,6 +354,8 @@ test('Pixel Savannah’s answers say where the numbers are from and what isn’t
     assert.match(answer('What animals'), /The game has 29: we left out the wild hog\.$/);
     assert.match(answer('Where do'), /^Read off the game’s own animal cards in players’ videos, December 31, 2026\..*The Zebra and the Reindeer are from their cards before.*Pixel Savannah’s own group/);
     assert.match(answer('What isn’t'), /special attacks.*both hit equally often/);
+    assert.equal(answer('How many Wolves does it take to beat the Elephant in Pixel Savannah?'), '5. All of them attack at once and it takes them one by one. With 4 the Elephant wins with 540 health left.');
+    assert.equal(answer('How many Red Foxes does it take to beat the Tiger in Pixel Savannah?'), '4. All of them attack at once and it takes them one by one. With 3 it’s a draw.');
     assert.match(answer('And in real life'), new RegExp(`out of ${pixel.animals.length} by`));
     assert.equal(animalWords(seen('african-lion'), currency), 'The Lion has 880 health and does 62 damage with a hit. Its speed is 54. Its 15 armor takes 13% off every hit. It has 90 stamina. Its ability is Takedown: it bites the neck and pulls its prey to the ground. It’s grown up after 30 minutes. It eats meat. It costs 20,000 bones.');
     assert.match(animalWords(seen('siberian-tiger'), currency), /early access, for Robux only\. It costs 35,000 bones\.$/);
@@ -359,6 +365,54 @@ test('Pixel Savannah’s answers say where the numbers are from and what isn’t
     assert.match(animalWords(seen('liger'), currency), /only creators had it\.$/);
     assert.doesNotMatch(JSON.stringify(faq), /bites? a second|amber|coins|undefined|NaN|[—–]/i);
     for (const a of filmed) assert.doesNotMatch(animalWords(a, currency), /undefined|NaN|[—–]/, a.name);
+});
+
+test('packs: the fewest that win, for every two animals of every game', () => {
+    const two = { ...one, name: 'Two', slug: 'two', health: 12, damage: 2, bites: 2 };
+    // After two seconds One is down. It took the first of them with it, and the second one wasn’t touched.
+    const result = packFight(one, two, 2);
+    assert.deepEqual([result.time, result.standing, result.winner.animal, ...result.sides.map(side => side.left)], [2, 1, two, 0, 12]);
+    assert.deepEqual([packNeeded(one, two), packNeeded(two, one), packNeeded(one, one), packNeeded({ ...one, health: 1e6 }, three)], [2, 1, 2, 0]);
+    assert.equal(MOST, 50);
+    for (const [list, rows] of [[ranked, [2, 3, 4, 5, 6, 7]], [grown, [2, 3, 5, 6, 7, 8, 9, 10, 11, 13, 18]], [filmed, [2, 3, 4, 5, 6, 7]]]) {
+        for (const a of list) for (const b of list) {
+            const n = packNeeded(a, b), names = b.name + ' ' + a.name;
+            if (n === 1) { assert.equal(fight(a, b).winner.animal, b, names); continue; }
+            const pack = packFight(a, b, n);
+            assert.ok(pack.sides[1].left && pack.standing > 0 && pack.standing <= n, names);
+            assert.equal(packFight(a, b, n - 1).sides[1].left, 0, names);
+            // The gold number on the photo counts them by the health that’s left.
+            assert.equal(Math.ceil(pack.sides[1].left / fullHealth(b) - 1e-6), pack.standing, names);
+        }
+        for (const a of list) assert.match(packLink(a, a, 50), /^#50-([a-z-]+)\/\1$/, 'the page reads its links like this');
+        // The list has everybody but the best one, each once.
+        const board = packRows(list);
+        assert.deepEqual(board.map(([n]) => n), rows);
+        assert.deepEqual(board.flatMap(([, some]) => some).map(a => a.slug).sort(), list.slice(1).map(a => a.slug).sort());
+    }
+    assert.deepEqual(packRows(filmed).map(([, some]) => some[0].name), ['Rhino', 'Grizzly Bear', 'Anaconda', 'Reindeer', 'Chimpanzee', 'Red Fox']);
+});
+
+test('packs: what the page says after the fight and what gets sent', () => {
+    const said = (one, other, n) => { const { title, detail } = packWords(packFight(seen(one), seen(other), n), n, pixel.short); return title + '. ' + detail; };
+    assert.equal(packLink(seen('african-elephant'), seen('gray-wolf'), 5), '#5-gray-wolf/african-elephant');
+    assert.equal(said('african-elephant', 'gray-wolf', 5), '5 Wolves win. 2 are still standing. With 4 Wolves the Elephant wins with 540 health left.');
+    assert.equal(said('siberian-tiger', 'red-fox', 4), '4 Red Foxes win. 3 are still standing. With 3 Red Foxes it’s a draw.');
+    // Two animals have just seen what one of them does.
+    assert.equal(said('african-elephant', 'nile-crocodile', 2), '2 Nile Crocs win. One is still standing.');
+    assert.equal(said('african-elephant', 'rhinoceros', 2), '2 Rhinos win. Both are still standing.');
+    // Somebody typed another number into the link.
+    assert.equal(said('african-elephant', 'gray-wolf', 4), 'Elephant wins with 540 health left. 4 Wolves aren’t enough.');
+    assert.equal(said('african-elephant', 'gorilla', 4), '4 Gorillas win. 3 are still standing. 3 are enough.');
+    assert.equal(said('rhinoceros', 'african-elephant', 3), '3 Elephants win. All 3 are still standing. One is enough.');
+    assert.equal(said('siberian-tiger', 'red-fox', 3), 'It’s a draw. 3 Red Foxes and the Tiger fall at the same moment.');
+    const sent = n => packWords(packFight(seen('african-elephant'), seen('gray-wolf'), n), n, pixel.short).share;
+    assert.equal(sent(5), '5 Wolves beat the Elephant in Pixel Savannah. How many of yours does it take?');
+    assert.equal(sent(3), 'The Elephant beats 3 Wolves in Pixel Savannah. How many of yours does it take?');
+    const many = [...ranked, ...grown, ...filmed].map(a => packName(a, 3).slice(2));
+    for (const name of ['Gray Wolves', 'Wolves', 'Lynxes', 'Red Foxes', 'Buffalo', 'Cape Buffalo', 'Moose', 'Reindeer', 'American Bison', 'Elk', 'White-Tailed Deer', 'Nile Crocs',
+        'Hippopotamuses', 'White Rhinoceroses', 'Wildebeests', 'Ostriches', 'Ligers']) assert.ok(many.includes(name), name);
+    assert.equal(packName(seen('gray-wolf'), 1), 'Wolf');
 });
 
 test('each populated game has a real date and a complete roster of plausible cards', () => {

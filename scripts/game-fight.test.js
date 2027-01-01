@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
-const { gameRanking, fight, firstPair, closePairs, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
+const { gameRanking, fight, firstPair, fullHealth, closePairs, packFight, packLink, packName, packNeeded, packRows, packWords, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
 const { LEFT } = require('./page-errors');
 const ready = games.filter(game => gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]));
 let browser, server, origin;
@@ -66,6 +66,17 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         const result = fight(a, b);
         const words = resultWords(result, game.short, game.close);
         const bars = () => box.locator('.gf-health span').allTextContents();
+        const labels = () => box.locator('.gf-card b span').allTextContents();
+        const counts = () => box.locator('.gf-art').evaluateAll(list => list.map(el => el.dataset.many || ''));
+        const inView = locator => locator.evaluate(el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight);
+        const pack = box.locator('[data-pack]');
+        // “Send 5 Wolves” is there as soon as one of two has lost.
+        const offer = (x, y) => {
+            const { winner } = fight(x, y);
+            const loser = winner?.animal === x ? y : x;
+            return winner ? [`Send ${packName(loser, packNeeded(winner.animal, loser))}`, 'That’s how many it takes'] : [];
+        };
+        const offered = async () => await pack.isVisible() ? pack.locator('b, small').allTextContents() : [];
         await fits(page);
         if (width === 375) {
             const dock = await page.locator('.dock').boundingBox();
@@ -93,6 +104,8 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         assert.equal(await box.locator('[data-outcome] p').first().textContent(), words.detail);
         assert.deepEqual(await bars(), result.sides.map(side => String(shown(side.left))));
         assert.equal(await box.locator('[data-compare]').getAttribute('href'), `/compare?a=${a.slug}&b=${b.slug}`);
+        assert.deepEqual(await offered(), offer(a, b));
+        await fits(page);
         await box.locator('[data-send]').click();
         const url = origin + path + '#' + a.slug + '/' + b.slug;
         assert.equal(await page.evaluate(() => window.copied), words.share + '\n' + url);
@@ -115,6 +128,11 @@ for (const game of games) for (const width of [320, 375, 1366]) {
             assert.deepEqual(await bars(), fighters.map(startHealth));
             assert.ok(await button.isEnabled());
             await button.click();
+            // Five taps in a row hit it five times, whatever the words above it and the button under it say.
+            const again = await next.boundingBox();
+            assert.ok(Math.abs(thumb.y - again.y) < 3, JSON.stringify([pair, thumb, again]));
+            assert.deepEqual(await offered(), offer(...fighters));
+            assert.ok((await pack.boundingBox()).y >= again.y + again.height);
             previous = pair;
         }
         await picks.nth(0).selectOption(a.slug);
@@ -123,6 +141,47 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         await button.click();
         assert.match(await box.locator('h3').textContent(), /draw/);
         assert.equal(await box.locator('[data-outcome] p').first().textContent(), resultWords(fight(a, a), game.short).detail);
+        assert.deepEqual(await offered(), []);
+        // The loser comes back with as many as it takes, from either side.
+        for (const side of [0, 1]) {
+            const [small, big] = game.packs[0].map(animal), n = packNeeded(big, small);
+            const inOrder = (x, y) => side ? [y, x] : [x, y];
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+            await picks.nth(side).selectOption(small.slug);
+            await picks.nth(1 - side).selectOption(big.slug);
+            await button.click();
+            await box.locator('h3').waitFor();
+            assert.deepEqual(await offered(), ['Send ' + packName(small, n), 'That’s how many it takes']);
+            await pack.scrollIntoViewIfNeeded();
+            assert.deepEqual(await pack.evaluate(el => {
+                el.click();
+                const root = el.closest('.gf');
+                return [root.querySelector('[data-fight]').hidden, getComputedStyle(el.closest('[data-outcome]')).visibility,
+                    [...root.querySelectorAll('.gf-card b span')].map(el => el.textContent), [...root.querySelectorAll('.gf-health span')].map(el => el.textContent),
+                    [...root.querySelectorAll('.gf-art')].map(el => getComputedStyle(el, '::after').content)];
+            }), [true, 'hidden', inOrder(packName(small, n), big.name), inOrder(shown(n * fullHealth(small)) + '', startHealth(big)), inOrder(`"×${n}"`, '""')]);
+            await box.locator('h3').waitFor();
+            const ended = packFight(big, small, n), said = packWords(ended, n, game.short), link = packLink(big, small, n);
+            assert.match(said.title, / win$/);
+            assert.equal(await box.locator('h3').textContent(), said.title);
+            assert.equal(await box.locator('[data-outcome] p').first().textContent(), said.detail);
+            assert.deepEqual(await bars(), inOrder(shown(ended.winner.left) + '', '0'));
+            assert.deepEqual(await counts(), inOrder('×' + ended.standing, ''));
+            assert.deepEqual(await offered(), []);
+            assert.equal(await box.locator('[data-compare]').getAttribute('href'), `/compare?a=${inOrder(small, big)[0].slug}&b=${inOrder(small, big)[1].slug}&n${'ab'[side]}=${n}`);
+            assert.equal(new URL(page.url()).hash, link);
+            if (width < 1000) assert.ok(await inView(box.locator('.gf-card').first()) && await inView(box.locator('h3')));
+            await fits(page);
+            await box.locator('[data-send]').click();
+            assert.equal(await page.evaluate(() => window.copied), said.share + '\n' + origin + path + link);
+            // Another animal or another fight is one against one again.
+            if (side) await picks.nth(0).selectOption(a.slug);
+            else await box.getByRole('button', { name: 'Next fight' }).click();
+            const now = (await picks.evaluateAll(list => list.map(el => el.value))).map(animal);
+            assert.deepEqual([await labels(), await bars(), await counts()], [now.map(entry => entry.name), now.map(startHealth), ['', '']]);
+            assert.ok(await button.isVisible());
+        }
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         const unseen = ranked.find(entry => entry.photo === false);
         if (unseen) {
             await picks.nth(1).selectOption(unseen.slug);
@@ -138,7 +197,44 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         await page.goto(url);
         assert.deepEqual(await picks.evaluateAll(list => list.map(el => el.value)), [a.slug, b.slug]);
         assert.ok(await button.isEnabled() && await button.isVisible());
-        assert.ok(await button.evaluate(el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight));
+        assert.ok(await inView(button));
+        // A pack in the link stands ready, and nothing else with a number does.
+        const last = packRows(ranked).at(-1)[1].at(-1), most = packNeeded(ranked[0], last), full = packLink(ranked[0], last, most);
+        const open = async hash => {
+            await page.goto('about:blank');
+            await page.goto(origin + path + hash);
+            return [await picks.evaluateAll(list => list.map(el => el.value)), await labels()];
+        };
+        assert.deepEqual(await open(full), [[last.slug, ranked[0].slug], [packName(last, most), ranked[0].name]]);
+        assert.deepEqual(await counts(), ['×' + most, '']);
+        assert.ok(await button.isEnabled() && await inView(button));
+        await button.click();
+        assert.equal(await box.locator('h3').textContent(), packName(last, most) + ' win');
+        // Too few of them: the button has the right number.
+        await open(packLink(ranked[0], last, most - 1));
+        await button.click();
+        assert.deepEqual(await offered(), ['Send ' + packName(last, most), 'That’s how many it takes']);
+        const pair = last.slug + '/' + ranked[0].slug;
+        for (const hash of ['#0-' + pair, '#1-' + pair, '#51-' + pair, '#05-' + pair, '#five-' + pair, '#5-unicorn/' + ranked[0].slug, '#5-' + last.slug + '/unicorn', '#5-' + last.slug]) {
+            assert.deepEqual(await open(hash), [[a.slug, b.slug], [a.name, b.name]], hash);
+        }
+        // The list under the tiers: a tap sets the same fight.
+        const tiles = page.locator('.gn-packs .tchip');
+        assert.equal(await tiles.count(), ranked.length - 1);
+        assert.deepEqual(await page.locator('.gn-packs').evaluate(el => {
+            for (const item of el.querySelectorAll('li')) item.style.contentVisibility = 'visible';
+            // Nothing is cut off, and a word never breaks in the middle, only at its own hyphen.
+            return [...el.querySelectorAll('.tl-name, .tier-label')].filter(item => {
+                const range = document.createRange();
+                range.selectNodeContents(item.lastChild);
+                const lines = new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+                return item.scrollWidth > item.clientWidth + 1 || lines > item.lastChild.textContent.trim().split(/[\s\u00ad-]+/).length;
+            }).map(item => item.textContent);
+        }), []);
+        await tiles.last().scrollIntoViewIfNeeded();
+        await tiles.last().click();
+        await page.waitForFunction(name => document.querySelector('.gf-card b span').textContent === name, packName(last, most));
+        assert.ok(await inView(button));
         const table = page.locator('table[data-stats]');
         const own = cards.videos ? [['Armor', 'plates', 5], ['Stamina', 'stamina', 7]] : [['Special', 'special', 5], ['Swimming', 'swim', 7]];
         const columns = a.grow != null ? [['Wins', 'wins', 2], ['Damage', 'damage', 4], ['Speed', 'speed', 6], ...own, ['Grown up in', 'grow', 8],

@@ -107,14 +107,16 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     came_feral_animal                       of those visits, started on an animal page (no animal name)
     came_feral_play                         first game start, shared round (own_play) or matchup fight (matchup_play) in that visit
     came_feral_rate                         first animal rated in that visit
-    came_feral_fight                        first tier list 1v1 started in that visit
+    came_feral_fight                        first tier list fight started in that visit, 1v1 or pack
     fight_feral                             each press that starts a 1v1 with FERAL’s numbers
     fight_feral_send                        each tap on Send this fight, even if sharing is canceled
+    fight_feral_pack                        each pack fight that starts (Send 5 Wolves, or a pack from a link). `fight_feral` counts the 1v1s only
     day_feral_start, day_feral_finish        start the seven fights, then answer the seventh or run out of time
     day_feral_send, day_feral_join           tap Send it or choose a way to join on the score screen
-    came_savannah_fight                     first 1v1 started in a visit that began on Savannah Life
+    came_savannah_fight                     first fight started in a visit that began on Savannah Life
     fight_savannah                          each press that starts a Savannah Life 1v1
     fight_savannah_send                     each tap on Send this fight on Savannah Life
+    fight_savannah_pack                     each pack fight that starts there
     day_savannah_start, day_savannah_finish, day_savannah_send, day_savannah_join   the same four for its seven daily fights
     tier_feral_people                       first rating on this game’s list, once per device
     tier_feral_cheetah_b                    one B for Cheetah, once per device and animal across all six tiers

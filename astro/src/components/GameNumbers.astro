@@ -1,7 +1,9 @@
 ---
 import AnimalImage from './AnimalImage.astro';
+import TierBoard from './TierBoard.astro';
+import { plural } from '../../../lib/animal-label.mjs';
 import { fighterData } from '../lib/game-animal.mjs';
-import { animalWords, bestBuys, format, photoNote } from '../lib/game-fight.mjs';
+import { animalWords, bestBuys, format, packLink, packName, packRows, photoNote } from '../lib/game-fight.mjs';
 
 const { game, ranked, looksLeft, currency, faq } = Astro.props;
 const real = new Map(game.animals.map(animal => [animal.slug, animal]));
@@ -10,6 +12,10 @@ const columns = Object.entries({ wins: 'Wins', health: 'Health', damage: 'Damage
     speed: 'Speed', stamina: 'Stamina', swim: 'Swimming', grow: 'Grown up in', class: 'Class' }).filter(([key]) => ranked.some(animal => animal[key] != null));
 const cell = (animal, key) => key === 'grow' ? `${animal.grow} min` : format(animal[key] ?? '–');
 const money = currency && currency[0].toUpperCase() + currency.slice(1);
+// How many of each it takes to beat the game’s number one, as a board with the number where a tier has its letter.
+const [best] = ranked;
+const packs = packRows(ranked).map(([n, animals]) => [n, animals.map(animal => ({ ...animal, name: plural(animal.name), href: packLink(best, animal, n), about: `${packName(animal, n)} beat the ${best.name}` }))]);
+const [few, many] = [packs[0], packs.at(-1)].map(([n, [animal]]) => `${n} ${animal.name}`);
 // What to get next, by money and by the time it takes to grow up.
 const shelves = ['price', 'grow'].map(key => [key, bestBuys(ranked, key)]).filter(([, buys]) => buys.length);
 const free = ranked.filter(({ price }) => price === 0).map(({ name }) => `the ${name}`);
@@ -17,6 +23,11 @@ const starters = free.length > 1 ? ` ${new Intl.ListFormat('en-GB').format(free)
 const note = photoNote(ranked);
 const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#' + slug;
 ---
+<section class="gn gn-packs" aria-labelledby="gn-packs">
+    <h2 id="gn-packs">How many does it take to beat the {best.name} in {game.short}?</h2>
+    <p>{few} are enough, but it takes {many}. They all attack at once. Tap one to see the fight.</p>
+    <TierBoard packs={packs} />
+</section>
 {shelves.map(([key, buys], index) => (
     <section class="gn gn-buys" aria-labelledby={index ? 'gn-time' : 'gn-buys'}>
         <h2 id={index ? 'gn-time' : 'gn-buys'}>Best animal for your {key === 'grow' ? 'time' : currency}</h2>

@@ -1,3 +1,5 @@
+import { plural } from '../../../lib/animal-label.mjs';
+
 // Round off arithmetic noise before counting a whole bite or comparing two clocks.
 const clean = value => Number(value.toPrecision(13));
 export const fullHealth = animal => clean(animal.health * (1 + (animal.armor || 0)));
@@ -65,7 +67,26 @@ export function packFight(one, other, count) {
         }
     }
     const sides = [solo, pack];
-    return { sides, time, winner: sides.find(side => side.left > 0) || null };
+    return { sides, time, winner: sides.find(side => side.left > 0) || null, standing: alive.length };
+}
+
+// The fewest of them that win when all attack at once. 0 = not even fifty do.
+export const MOST = 50;
+export function packNeeded(one, other) {
+    for (let n = 1; n <= MOST; n++) if (packFight(one, other, n).sides[1].left) return n;
+    return 0;
+}
+export const packName = (animal, n) => n === 1 ? animal.name : n + ' ' + plural(animal.name);
+export const packLink = (one, other, n) => `#${n}-${other.slug}/${one.slug}`;
+
+// For the list: how many of each it takes to beat the best one, the fewest first.
+export function packRows([best, ...others]) {
+    const rows = new Map();
+    for (const animal of others) {
+        const n = packNeeded(best, animal);
+        if (n) rows.set(n, [...rows.get(n) || [], animal]);
+    }
+    return [...rows].sort(([a], [b]) => a - b);
 }
 
 // Health on the screen: whole numbers, and never 0 while it stands.
@@ -175,6 +196,25 @@ export function resultWords({ sides, winner, time }, game, close) {
             : `It needs ${count(winner.needed, 'hit')}. The ${loser.animal.name} would need ${loser.needed}.`) + (tight ? ' ' + close : ''),
         share: `${winner.animal.name} beats ${loser.animal.name} in ${game} ${left}. Can your animal beat it?`
     };
+}
+
+// What one fewer brings: “the Elephant wins with 212 health left”.
+function oneFewer(one, other, n) {
+    const { winner } = packFight(one, other, n - 1);
+    return winner ? `the ${one.name} wins with ${shown(winner.left)} health left` : 'it’s a draw';
+}
+
+// A link can also send too few or too many. Then the words say so.
+export function packWords({ sides: [solo, pack], winner, standing }, n, game) {
+    const one = solo.animal, other = pack.animal;
+    const group = packName(other, n);
+    const share = words => `${words} in ${game}. How many of yours does it take?`;
+    if (!winner) return { title: 'It’s a draw', detail: `${group} and the ${one.name} fall at the same moment.`, share: share(`${group} and the ${one.name} draw`) };
+    if (winner === solo) return { title: `${one.name} wins with ${shown(solo.left)} health left`, detail: `${group} aren’t enough.`, share: share(`The ${one.name} beats ${group}`) };
+    const needed = packNeeded(one, other);
+    const up = standing === 1 ? 'One is' : (standing < n ? standing : n === 2 ? 'Both' : `All ${n}`) + ' are';
+    const more = needed < n ? ` ${needed === 1 ? 'One is' : needed + ' are'} enough.` : n > 2 ? ` With ${packName(other, n - 1)} ${oneFewer(one, other, n)}.` : '';
+    return { title: group + ' win', detail: up + ' still standing.' + more, share: share(`${group} beat the ${one.name}`) };
 }
 
 const list = items => new Intl.ListFormat('en-GB').format(items);
@@ -295,6 +335,12 @@ export function gameQuestions(game, ranked, date, cards) {
         add(`${question} in ${short}?`, winner
             ? `The ${winner.name}, ${tight ? 'but it’s close: ' : 'with '}${shown(result.winner.left)} health left. It has ${card(winner, units)}. The ${loser.name} has ${card(loser)}.${tight ? ' ' + game.close : ''}`
             : growth ? `It’s a draw. ${resultWords(result, short).detail}` : 'It’s a draw. Both reach 0 health at the same time.');
+    }
+    for (const [many, single] of game.packs || []) {
+        const one = bySlug.get(single), other = bySlug.get(many);
+        const n = one && other && packNeeded(one, other);
+        if (n > 1) add(`How many ${plural(other.name)} does it take to beat the ${one.name} in ${short}?`,
+            `${n}. ${n === 2 ? 'Both' : 'All of them'} attack at once and it takes them one by one. With ${n - 1} ${oneFewer(one, other, n)}.`);
     }
     for (const [slug, name] of game.profiles || profiles) {
         const a = bySlug.get(slug);

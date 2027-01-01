@@ -4,7 +4,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { dayStart } = require('../lib/game-day.mjs');
-const { fight, gameRanking, resultWords } = require('../astro/src/lib/game-fight.mjs');
+const { fight, gameRanking, packFight, packName, packNeeded, packWords, resultWords } = require('../astro/src/lib/game-fight.mjs');
 const { feral: plan } = require('../data/game-days.json');
 const { feral: cards } = require('../data/game-numbers.json');
 const game = require('../data/roblox-animal-games.json').games.find(g => g.code === 'feral');
@@ -92,6 +92,16 @@ for (const width of [320, 390, 1366]) {
         assert.deepEqual(await pair(), [pick, slug]);
         assert.equal(await title.textContent(), resultWords(fight(animal(pick), animal(slug)), game.short).title);
         await fits(page);
+        // Whoever lost comes back with as many as it takes. A close fight from the list is one against one again.
+        const won = fight(animal(pick), animal(slug)).winner.animal;
+        const lost = animal(won.slug === pick ? slug : pick), n = packNeeded(won, lost);
+        const pack = box.locator('[data-pack]');
+        assert.equal(await pack.locator('b').textContent(), 'Send ' + packName(lost, n));
+        await pack.click();
+        assert.equal(await title.textContent(), packWords(packFight(won, lost, n), n, game.short).title);
+        assert.equal(await box.locator('.gf-card b span').nth(lost.slug === pick ? 0 : 1).textContent(), packName(lost, n));
+        assert.equal(await box.locator('.gf-card.lost').count(), 1);
+        await fits(page);
         const rival = page.locator('[data-rival]').first();
         const other = await rival.getAttribute('data-rival');
         await rival.click();
@@ -99,6 +109,7 @@ for (const width of [320, 390, 1366]) {
         await title.waitFor();
         assert.deepEqual(await pair(), [other, slug]);
         assert.equal(await title.textContent(), resultWords(fight(animal(other), animal(slug)), game.short).title);
+        assert.equal(await box.locator('.gf-card b span').first().textContent(), animal(other).name);
     });
     test('a daily opponent opens the seven with no close fights at ' + width, async t => {
         const slug = width === 320 ? plan.days[0].find(key => key.includes('*')).split('*')[1] : 'king-cobra';

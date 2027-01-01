@@ -624,3 +624,11 @@ test('each populated game has a real date and a complete roster of plausible car
         }
     }
 });
+
+test('what Savannah Life’s answer about the lion says is true on today’s cards', () => {
+    const game = liveGames.find(g => g.code === 'savannah'), [, answer] = game.asked.find(([q]) => q === 'How do I get the lion in Savannah Life?');
+    const ranked = gameRanking(game.animals.map(slug => ({ slug, name: slug })), liveNumbers.savannah);
+    const [lion, wildebeest] = ['african-lion', 'wildebeest'].map(slug => ranked.find(a => a.slug === slug));
+    assert.ok(answer.includes(`Save up ${lion.price.toLocaleString('en-US')} coins`) && answer.includes(`grows for ${lion.grow} minutes`) && answer.includes(`costs only ${wildebeest.price.toLocaleString('en-US')}`));
+    assert.equal(fight(lion, wildebeest).winner.animal.slug, 'wildebeest');
+});

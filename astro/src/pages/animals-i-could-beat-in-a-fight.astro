@@ -18,6 +18,12 @@ const wins = (slug) => winsAgainst(slug);
 const kilos = HUMAN_FIGHTER.weight_kg;
 const answer = `An average adult with no weapon would beat a goose in ${wins('goose')} of 100 fights, a house cat in ${wins('house-cat')} and a raccoon in ${wins('raccoon')}, if you go by our numbers. A pit bull (${wins('american-pit-bull-terrier')}) and a cheetah (${wins('cheetah')}) are close. A chimpanzee (${wins('chimpanzee')}) and a kangaroo (${wins('kangaroo')}) are not, and you’d win ${wins('gorilla')} of 100 against a gorilla, ${wins('african-lion')} against a lion and ${wins('grizzly-bear')} against a grizzly bear.`;
 const limits = '0 means fewer than 1 of 100 fights, and 100 means more than 99.';
+// The words people type: "what animals could a human beat in a fight", "strongest animal a human could beat" (test/ranking-answers.test.js checks the second answer).
+const ask = 'What animals could a human beat in a fight?';
+const strongest = {
+    q: 'What is the strongest animal a human could beat?',
+    a: `Leave out venomous snakes, and it’s the wolverine: an average adult with no weapon wins ${wins('wolverine')} of 100 fights against it, if you go by our numbers. It’s ${wins('honey-badger')} against a honey badger and ${wins('baboon')} against a baboon. A cheetah (${wins('cheetah')}) already wins more often than it loses.`
+};
 const questions = [
     { q: 'How do the numbers know?', a: `“You” are an average adult man here: about ${kilos} kg (${Math.round(kilos * 2.20462)} lb), no weapon, no training. We use six researched battle stats and body weight to estimate how many of 100 fights you’d win if neither side ran away. ${limits}`, link: { href: '/powerscaling', text: 'How strong each animal is' } },
     { q: 'What does “delusional” mean?', a: 'How much braver your list is than the numbers. At 0% you never thought too much of yourself. At 100% every single animal was an easy win. If you think too little of yourself, it says “too humble” instead.' },
@@ -26,7 +32,7 @@ const questions = [
 ];
 const jsonLd = [
     { '@type': 'WebApplication', name: 'Animals I Could Beat in a Fight', url: absoluteUrl(path), applicationCategory: 'GameApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description },
-    { '@type': 'FAQPage', mainEntity: [{ q: 'Which animals could a person beat in a fight?', a: answer }, ...questions].map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    { '@type': 'FAQPage', mainEntity: [{ q: ask, a: answer }, strongest, ...questions].map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -42,8 +48,12 @@ const named = (words) => words.replace(/^an? /, '').replace(/^./, (letter) => le
     <BeatAnimals />
     <div class="bt-more">
         <section>
-            <h2>Which animals could a person beat in a fight?</h2>
+            <h2>{ask}</h2>
             <p>{answer}</p>
+        </section>
+        <section>
+            <h2>{strongest.q}</h2>
+            <p>{strongest.a}</p>
         </section>
         <section>
             <h2>What Americans say, and what the numbers say</h2>

@@ -111,8 +111,8 @@
       },
       {
         "id": "fight",
-        "q": "What is the strongest animal in a fight?",
-        "a": "We let 345 animals fight every other one in our simulator, 59,340 fights on neutral ground. Of the living animals the sperm whale did best: 343 wins and one loss, against the extinct megalodon. The best land animal was the African elephant with 338 wins. It lost only to whales, the orca and the megalodon.",
+        "q": "If every animal fought, what animal would win every fight?",
+        "a": "Only the megalodon, and it’s extinct. We let 345 animals fight every other one in our simulator, 59,340 fights on neutral ground. Of the living animals the sperm whale did best: 343 wins and one loss, against the megalodon. The best land animal was the African elephant with 338 wins. It lost only to whales, the orca and the megalodon.",
         "more": [
           "/compare",
           "Pick any two and watch them fight"

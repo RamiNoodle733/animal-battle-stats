@@ -17,7 +17,7 @@ const slugs = (list) => list.map((animal) => animal.slug);
 const question = (slug, id) => words[slug].sections.find((one) => one.id === id);
 const gambling = /(?<![\p{L}\p{N}_])(odds|bets?|betting|wagers?|wagering|gambl\w*)(?![\p{L}\p{N}_])/iu;
 
-let animals, getAnimal, matchup, barely, categories, leaderboard, rankingPage, rankingPhoto, extinct, excluded, kinds;
+let animals, getAnimal, humanPercent, matchup, barely, categories, leaderboard, rankingPage, rankingPhoto, extinct, excluded, kinds;
 test.before(async () => {
     // Use the real ranking and game modules even on a checkout without resized images.
     const hooks = registerHooks({
@@ -30,6 +30,7 @@ test.before(async () => {
     try {
         ({ animals, getAnimal, matchup } = await import('../astro/src/lib/catalog.js'));
         ({ barely } = await import('../astro/src/lib/barely.js'));
+        ({ humanPercent } = await import('../astro/src/lib/human.js'));
         ({ CATEGORIES: categories, leaderboard } = await import('../astro/src/lib/categories.js'));
         ({ rankingPage, rankingPhoto, extinct } = await import('../astro/src/lib/ranking-meta.js'));
         ({ NEVER_OURS: excluded } = await import('../astro/src/lib/extreme-diff.mjs'));
@@ -100,8 +101,18 @@ test('the fight answer agrees with the dated tournament and the animals that bea
     });
     assert.equal(winners.length, 6);
     for (const winner of winners) assert.ok(winner.slug === 'megalodon' || atSea(winner), winner.slug);
+    // "Only the megalodon": nothing beat it.
+    assert.deepEqual(table[0], ['megalodon', total - 1, 0, 0]);
     const answer = question('strongest', 'fight').a;
     for (const fact of ['345 animals', '59,340 fights', '343 wins and one loss', '338 wins']) assert.ok(answer.includes(fact), fact);
+});
+
+test('the strongest animal a human could beat is the one /animals-i-could-beat-in-a-fight names', () => {
+    const wins = (slug) => humanPercent(getAnimal(slug));
+    assert.ok(Math.abs(wins('wolverine') - 50) < 3, 'a wolverine is even: ' + wins('wolverine'));
+    assert.ok(wins('honey-badger') > 50 && wins('baboon') > 50 && wins('cheetah') < 50);
+    const stronger = animals.filter((animal) => animal.powerIndex > getAnimal('wolverine').powerIndex && humanPercent(animal) >= 50);
+    assert.ok(stronger.length && stronger.every(({ name }) => /snake|cobra|mamba|taipan|viper/i.test(name)), slugs(stronger).join(', '));
 });
 
 test('canine bites in the text and the table match the measurements file', () => {

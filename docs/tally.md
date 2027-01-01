@@ -170,6 +170,15 @@ Only the book's own name key goes to the counter, never the typed text or unknow
 Each animal counts once per device per local day, up to 20 animals, or just on this page if storage is blocked.
 `GET /api/tally?missed` shows the 200 highest exact totals across all days. These names stay out of the regular report.
 
+`GET /api/tally?beat` has the eleven sums of `ja_beat_p0` to `ja_beat_p100` across all days, as `{"days":{"all":{…}}}`, and nothing else. The
+Japanese game asks for them once a visit, and a phone may keep the answer for five minutes.
+
+**What a reading costs.** Cloudflare counts every row that is looked at, 5 million a day for everything we have there, and above that no room
+starts until midnight UTC ([limits](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The table grows by about 650 rows a
+day, so the running hour stays in the object’s memory and every hour before it is added up once, in one row of its own (`finished`). `counts`
+keeps every hour for good. If `finished` is missing, the next reading makes it again from `counts`. A page for everybody still never asks for
+the whole report: it gets an address of its own, like the three above.
+
 Replace `feral` with `savannah`, `pixel` or another game code from `data/roblox-animal-games.json`. A visit starts on the first page
 in the tab’s session with no referrer from our site. Only the game code and step marks stay in the browser. Rated animal slugs stay
 on the device, skips last one page. With storage blocked a rating can only be remembered for this page.

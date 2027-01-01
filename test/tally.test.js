@@ -8,15 +8,19 @@ const { DatabaseSync } = require('node:sqlite');
 const { test } = require('node:test');
 
 const read = (path) => readFileSync(join(__dirname, '..', path), 'utf8');
-// A Durable Object's own table, in memory. `written` counts the rows, as Cloudflare does.
+// A Durable Object's own table, in memory. `written` and `looked` count the rows, as Cloudflare does, and `plans` says how they were found.
 function storage() {
     const db = new DatabaseSync(':memory:');
     const sql = {
         written: 0,
+        looked: 0,
+        plans: new Set(),
         exec(words, ...values) {
             if (/^INSERT/.test(words)) this.written += 1;
             const asked = db.prepare(words);
             const rows = /^SELECT/.test(words) ? asked.all(...values).map((row) => ({ ...row })) : (asked.run(...values), []);
+            if (/^SELECT/.test(words)) for (const { detail } of db.prepare('EXPLAIN QUERY PLAN ' + words).all(...values)) this.plans.add(detail);
+            this.looked += rows.length;
             return { toArray: () => rows };
         }
     };
@@ -53,6 +57,88 @@ test('in a crowded hour it writes one row in ten, and the sum stays about right'
     assert.ok(ctx.storage.sql.written < 1100, `${ctx.storage.sql.written} rows`);
     tally.add('share', 1, now + 3600000, 0.99);
     assert.equal(tally.read(now + 3600000).days['2026-12-26'].share, share + 1); // a quiet hour counts everything again
+});
+
+// Cloudflare stops every room we have once 5 million rows a day were looked at, and a reading used to look at all of them.
+test('a reading looks at the running hour only, and says the same as counting everything again', async () => {
+    const { Tally, placeOf } = await import('../edge/tally.mjs');
+    const ctx = storage();
+    const { sql } = ctx.storage;
+    let seed = 7;
+    const random = (n) => { seed = (seed * 16807) % 2147483647; return seed % n; };
+    const names = ['came_feral', 'puzzle_start', 'tier_feral_people', 'tier_feral_cheetah_a', 'miss_Duck', 'ja_beat_p0', 'ja_beat_p40', 'ja_beat_finish', 'vip_open', ...Array.from({ length: 40 }, (_, i) => 'home_' + i)];
+    const counted = []; // [time, what, n]
+    let tally = new Tally(ctx);
+    const begin = at('2027-01-01T00:20:00Z'), HOUR = 3600000;
+    const expected = (now) => {
+        const days = {}, hours = {}, always = {};
+        const [today] = placeOf(now), [first] = placeOf(now - 15 * 24 * HOUR);
+        for (const [time, what, n] of counted) {
+            const [day, hour] = placeOf(time);
+            if (/^(tier|miss|ja_beat_p)/.test(what)) always[what] = (always[what] || 0) + n;
+            if (day < first || what.startsWith('miss_') || (what.startsWith('tier_') && !what.endsWith('_people'))) continue;
+            (days[day] ||= {})[what] = (days[day][what] || 0) + n;
+            if (day === today) (hours[hour] ||= {})[what] = (hours[hour][what] || 0) + n;
+        }
+        return { days, hours, always };
+    };
+    const same = (now) => {
+        const { days, hours, always } = expected(now);
+        assert.deepEqual(tally.read(now), { days, hours });
+        assert.deepEqual(Object.fromEntries(tally.always('', now)), always);
+    };
+    for (let hour = 0; hour < 20 * 24; hour += 1) {
+        const now = begin + hour * HOUR;
+        for (let i = random(30); i > 0; i -= 1) {
+            const what = names[random(names.length)], n = 1 + random(3);
+            tally.add(what, n, now + i, 0);
+            counted.push([now, what, n]);
+            if (!random(60)) tally = new Tally(ctx); // Cloudflare starts it anew whenever it likes
+        }
+        if (!random(40)) same(now);
+    }
+    const end = begin + (20 * 24 - 1) * HOUR;
+    same(end);
+    assert.ok(sql.looked > 5000);
+
+    let before = sql.looked;
+    for (let i = 0; i < 50; i += 1) { tally.read(end); tally.always('tier_feral_', end); tally.always('ja_beat_p', end); }
+    assert.equal(sql.looked, before); // as long as it runs, a reading looks at nothing
+    tally = new Tally(ctx);
+    same(end);
+    assert.ok(sql.looked - before <= names.length + 2, `${sql.looked - before} rows after a new start`);
+    before = sql.looked;
+    tally.add('puzzle_start', 1, end + HOUR, 0);
+    counted.push([end + HOUR, 'puzzle_start', 1]);
+    same(end + HOUR);
+    assert.ok(sql.looked - before <= names.length + 2, `${sql.looked - before} rows in a new hour`);
+
+    // A machine whose clock is behind counts into an hour that was added up already.
+    tally.add('ja_beat_p40', 2, end, 0);
+    counted.push([end, 'ja_beat_p40', 2]);
+    same(end + HOUR);
+    tally = new Tally(ctx);
+    same(end + HOUR);
+    assert.ok([...sql.plans].every((plan) => !/SCAN counts/.test(plan)), [...sql.plans].join(' | '));
+});
+
+test('the Japanese game gets its eleven sums over all days and nothing else, and a phone may keep them', async () => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const one = new Tally(storage());
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const ask = () => tally(new Request('https://game.test/api/tally?beat'), env);
+    assert.deepEqual(await (await ask()).json(), { days: { all: {} } });
+    for (const [what, n, ago] of [['ja_beat_p0', 3, 40], ['ja_beat_p0', 2, 1], ['ja_beat_p100', 4, 0], ['ja_beat_finish', 9, 0], ['vip_open', 5, 0]]) one.add(what, n, Date.now() - ago * 86400000, 0);
+    const answer = await ask();
+    assert.equal(answer.headers.get('cache-control'), 'public, max-age=300');
+    assert.deepEqual(await answer.json(), { days: { all: { ja_beat_p0: 5, ja_beat_p100: 4 } } });
+    const { comparison } = await import('../astro/src/lib/ja-beat.mjs');
+    one.add('ja_beat_p40', 41, Date.now(), 0);
+    assert.equal(comparison((await (await ask()).json()).days, 40), 8);
+    env.TALLY.get = () => ({ fetch: () => Promise.reject(new Error('asleep')) });
+    const log = console.error;
+    console.error = () => {};
+    try { assert.equal((await ask()).status, 503); } finally { console.error = log; }
 });
 
 test('dare, review and extra round counts are private to the enabled edition and never sampled', async () => {

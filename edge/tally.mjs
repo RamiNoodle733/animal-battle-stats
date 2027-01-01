@@ -4,6 +4,7 @@
 //
 //   POST /api/tally   what happened, as plain text, or several things with a space between them
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
+//   GET  /api/tally?tiers=feral, ?missed and ?beat   sums over all days
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
 import { bookOf, filesForKey, keyOf } from '../astro/src/lib/rare.mjs';
@@ -48,26 +49,34 @@ export function placeOf(time) {
     return [`${part.year}-${part.month}-${part.day}`, String(Number(part.hour))];
 }
 
+// These are added up over all days. What nobody found and how the animals are rated stays out of the daily report.
+const ALWAYS = /^(?:tier|miss)_|^ja_beat_p/;
+const daily = (what) => !what.startsWith('miss_') && (!what.startsWith('tier_') || what.endsWith('_people'));
+const put = (into, key, what, n) => { into[key] ||= {}; into[key][what] = (into[key][what] || 0) + n; };
+
 // There is one of it, with a small table of its own.
+//
+// Cloudflare counts every row somebody looks at, 5 million a day for everything we have there, and above that no room starts until midnight
+// UTC. The table grows by 650 rows a day. So the running hour stays in memory, and the hours before it are added up once and kept in one row.
 export class Tally {
     constructor(ctx, env) {
         this.sql = ctx.storage.sql;
         this.env = env;
-        this.hour = 0;
-        this.sum = 0;
         this.sql.exec('CREATE TABLE IF NOT EXISTS counts (hour INTEGER, what TEXT, n INTEGER, PRIMARY KEY (hour, what)) WITHOUT ROWID');
+        this.sql.exec('CREATE TABLE IF NOT EXISTS finished (one INTEGER PRIMARY KEY, hour INTEGER, sums TEXT)');
     }
 
     async fetch(request) {
-        if (request.method === 'GET' && new URL(request.url).pathname === '/missed') {
-            const rows = this.sql.exec("SELECT what, SUM(n) AS n FROM counts WHERE what GLOB 'miss_*' GROUP BY what ORDER BY n DESC, what LIMIT 200").toArray();
-            return Response.json(Object.fromEntries(rows.map(({ what, n }) => [what.slice(5), n])));
+        const url = new URL(request.url);
+        if (request.method === 'GET' && url.pathname === '/missed') {
+            const rows = this.always('miss_').sort(([a, n], [b, m]) => m - n || (a < b ? -1 : 1)).slice(0, 200);
+            return Response.json(Object.fromEntries(rows.map(([what, n]) => [what.slice(5), n])));
         }
-        if (request.method === 'GET' && new URL(request.url).pathname === '/tiers') {
-            const code = new URL(request.url).searchParams.get('code');
+        if (request.method === 'GET' && url.pathname === '/tiers') {
+            const code = url.searchParams.get('code');
             const prefix = `tier_${code}_`;
             const result = { people: 0, animals: {} };
-            for (const { what, n } of this.sql.exec('SELECT what, SUM(n) AS n FROM counts WHERE what GLOB ? GROUP BY what', prefix + '*').toArray()) {
+            for (const [what, n] of this.always(prefix)) {
                 const [slug, letter] = what.slice(prefix.length).split('_');
                 if (slug === 'people') result.people = n;
                 else if (rosters.get(code).has(slug)) {
@@ -77,8 +86,9 @@ export class Tally {
             }
             return Response.json(result);
         }
+        if (request.method === 'GET' && url.pathname === '/beat') return Response.json(Object.fromEntries(this.always('ja_beat_p')));
         if (request.method !== 'POST') return Response.json(this.read());
-        if (new URL(request.url).pathname === '/miss') {
+        if (url.pathname === '/miss') {
             const name = await missedName(this.env, await request.text());
             if (name) this.add('miss_' + name);
             return new Response(null, { status: name ? 204 : 400 });
@@ -87,26 +97,83 @@ export class Tally {
         return new Response(null, { status: 204 });
     }
 
+    // The running hour. It's read from the table once, then it stays here.
+    open(hour) {
+        if (hour === this.hour) return;
+        const rows = this.sql.exec('SELECT what, n FROM counts WHERE hour = ?', hour).toArray();
+        const [kept] = this.sql.exec('SELECT hour FROM finished').toArray();
+        this.now = Object.fromEntries(rows.map(({ what, n }) => [what, n]));
+        this.sum = rows.reduce((sum, { n }) => sum + n, 0);
+        this.late = Boolean(kept && hour < kept.hour);
+        this.hour = hour;
+    }
+
     // Every row that is written counts against the free share of the day, and the rooms need that too. So in a crowded hour one in ten is
     // written, as ten.
     add(what, n = 1, now = Date.now(), chance = Math.random()) {
         const hour = Math.floor(now / HOUR);
-        if (hour !== this.hour) [this.hour, this.sum] = [hour, this.sql.exec('SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE hour = ?', hour).toArray()[0].n];
+        this.open(hour);
         const step = this.sum < BUSY || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got|ja_beat)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
-        this.sum += n * step;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
+        this.sum += n * step;
+        this.now[what] = (this.now[what] || 0) + n * step;
+        if (!this.late) return;
+        // A machine whose clock is a little behind: that hour had been added up already, so the next reading does it again.
+        this.sql.exec('DELETE FROM finished');
+        this.past = null;
+        this.late = false;
+    }
+
+    // Everything before this hour.
+    before(hour) {
+        if (!this.past) {
+            const [row] = this.sql.exec('SELECT hour, sums FROM finished').toArray();
+            this.past = row ? { ...JSON.parse(row.sums), hour: row.hour } : { days: {}, hours: {}, always: {}, hour: 0 };
+        }
+        const { past } = this;
+        if (past.hour >= hour) return past;
+        const rows = this.sql.exec('SELECT hour, what, n FROM counts WHERE hour >= ? AND hour < ? ORDER BY hour, what', past.hour, hour).toArray();
+        let at, day, clockwise;
+        for (const { hour: h, what, n } of rows) {
+            if (h !== at) [at, [day, clockwise]] = [h, placeOf(h * HOUR)];
+            if (ALWAYS.test(what)) past.always[what] = (past.always[what] || 0) + n;
+            if (!daily(what)) continue;
+            put(past.days, day, what, n);
+            put(past.hours[day] ||= {}, clockwise, what, n);
+        }
+        const [today] = placeOf(hour * HOUR), [first] = placeOf((hour - DAYS * 24) * HOUR);
+        for (const old of Object.keys(past.days)) if (old < first) delete past.days[old];
+        for (const old of Object.keys(past.hours)) if (old !== today) delete past.hours[old];
+        past.hour = hour;
+        const { days, hours, always } = past;
+        this.sql.exec('INSERT INTO finished (one, hour, sums) VALUES (1, ?, ?) ON CONFLICT (one) DO UPDATE SET hour = excluded.hour, sums = excluded.sums', hour, JSON.stringify({ days, hours, always }));
+        return past;
+    }
+
+    // What's in the running hour and not in the sums yet.
+    running(hour) {
+        this.open(hour);
+        return hour < this.past.hour ? [] : Object.entries(this.now);
+    }
+
+    always(start, now = Date.now()) {
+        const hour = Math.floor(now / HOUR);
+        const sums = { ...this.before(hour).always };
+        for (const [what, n] of this.running(hour)) if (ALWAYS.test(what)) sums[what] = (sums[what] || 0) + n;
+        return Object.entries(sums).filter(([what]) => what.startsWith(start));
     }
 
     read(now = Date.now()) {
-        const [today] = placeOf(now);
-        const days = {};
-        const hours = {};
-        const put = (into, key, what, n) => { into[key] ||= {}; into[key][what] = (into[key][what] || 0) + n; };
-        for (const { hour, what, n } of this.sql.exec("SELECT hour, what, n FROM counts WHERE hour > ? AND what NOT GLOB 'miss_*' AND (what NOT GLOB 'tier_*' OR what GLOB 'tier_*_people') ORDER BY hour, what", Math.floor(now / HOUR) - DAYS * 24).toArray()) {
-            const [day, at] = placeOf(hour * HOUR);
-            put(days, day, what, n);
-            if (day === today) put(hours, at, what, n);
+        const hour = Math.floor(now / HOUR);
+        const [today, at] = placeOf(now), [first] = placeOf(now - DAYS * 24 * HOUR);
+        const past = this.before(hour);
+        const days = Object.fromEntries(Object.entries(past.days).filter(([day]) => day >= first).map(([day, counts]) => [day, { ...counts }]));
+        const hours = Object.fromEntries(Object.entries(past.hours[today] || {}).map(([when, counts]) => [when, { ...counts }]));
+        for (const [what, n] of this.running(hour)) {
+            if (!daily(what)) continue;
+            put(days, today, what, n);
+            put(hours, at, what, n);
         }
         return { days, hours };
     }
@@ -133,6 +200,11 @@ export async function tally(request, env) {
                 if (!rosters.has(code)) return no(404);
                 return Response.json(await (await theOne(env).fetch('https://tally/tiers?code=' + code)).json(), { headers });
             }
+            // How sure of themselves everybody was in the Japanese game (ja-beat.js): eleven sums, and a phone may keep them for five minutes.
+            if (url.searchParams.has('beat')) {
+                const all = await (await theOne(env).fetch('https://tally/beat')).json();
+                return Response.json({ days: { all } }, { headers: { 'Cache-Control': 'public, max-age=300' } });
+            }
             const data = await (await theOne(env).fetch('https://tally/')).json();
             for (const group of [data.days, data.hours]) {
                 for (const counts of Object.values(group)) for (const name of Object.keys(counts)) if (!visible(name)) delete counts[name];
@@ -154,7 +226,7 @@ export async function tally(request, env) {
     } catch (error) {
         // A number that is missing is no reason to disturb anybody.
         console.error('[tally]', error?.stack || error);
-        if (url.searchParams.has('tiers') || url.searchParams.has('missed')) return no(503);
+        if (['tiers', 'missed', 'beat'].some(part => url.searchParams.has(part))) return no(503);
         return request.method === 'GET' ? Response.json({ build: env.BUILD || '', days: {}, hours: {}, error: true }, { headers }) : no(503);
     }
 }

@@ -209,6 +209,7 @@ domain.
 |---|---|---|
 | Static file requests | unlimited, not counted | |
 | Worker requests: 100,000 a day, for the whole account | A first visit with one daily round made 19 on January 1, 2027. What a page asks around the same moment now goes out as one request ([below](#one-request-instead-of-many)), so it makes about 5, and a look at one page 2. The Discord version (`discord/`) will add about 20 for each of its players. | Cloudflare error 1027 for API calls until midnight UTC. Pages and pictures keep working. |
+| Durable Objects: 5 million rows looked at a day, for the whole account | A reading of our counter looks at the running hour, 30 to 130 rows, and mostly at none. Until January 1, 2027 each one looked at the whole table, 4,000 rows (`docs/tally.md`). | No room and no counter starts until midnight UTC. |
 | 20,000 static files per Worker, 25 MiB each | Each release reserves 200 slots per Worker, including the lists in the 19,800 count. | Current files must fit before optional history. |
 | Worker CPU 10 ms a request | routing only, the body is passed through | |
 | Render: 5 GB a month | drops to API answers only | |

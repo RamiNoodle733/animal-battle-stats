@@ -15,7 +15,7 @@ const share = $('[data-share]');
 const poll = $('[data-poll]');
 const compare = $('[data-compare]');
 const top = () => { root.closest('.screen').scrollTop = 0; };
-let hand, results, words, request, frame;
+let hand, results, words, others, frame;
 
 function stand() {
     const index = results.length;
@@ -37,7 +37,6 @@ function stand() {
     for (const next of hand.slice(index + 1, index + 3)) new Image().src = next.m;
 }
 function start() {
-    request?.abort();
     cancelAnimationFrame(frame);
     hand = deck.next().value;
     results = [];
@@ -53,6 +52,7 @@ function choose(yes) {
     if (!results.length) measure('ja_beat_start', { tongue: 'ja' });
     const answer = { animal: hand[results.length], yes };
     results.push(answer);
+    if (results.length === 10) askOthers();
     speech.textContent = reply(answer);
     if (yes) sfx.hit(); else sfx.whoosh();
     if (!still) {
@@ -63,31 +63,38 @@ function choose(yes) {
     setTimeout(results.length === hand.length ? finish : stand, 450);
 }
 
+// How sure of themselves everybody else was (edge/tally.mjs). Asked once a visit and before the end, so the line is there when the number lands.
+function askOthers() {
+    return others ||= (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        try {
+            const response = await fetch('/api/tally?beat', { signal: controller.signal });
+            return response.ok ? (await response.json()).days : {};
+        } catch { return {}; } // offline, slow or unavailable
+        finally { clearTimeout(timer); }
+    })();
+}
+
+// YouGov's page has no total for these, so their number stays away until its source is found.
+const unsourced = ['bald-eagle', 'chimpanzee', 'king-cobra', 'kangaroo', 'gray-wolf', 'saltwater-crocodile'];
+
 async function compareWithOthers(percent) {
-    request = new AbortController();
-    const controller = request;
-    const timer = setTimeout(() => controller.abort(), 3000);
-    try {
-        const response = await fetch('/api/tally', { signal: controller.signal });
-        if (!response.ok) return;
-        const data = await response.json();
-        if (controller.signal.aborted || data?.error || !data?.days || typeof data.days !== 'object' || Array.isArray(data.days)) return;
-        const above = comparison(data.days, percent);
-        if (above !== null) {
-            inPhrases(compare, 'あなたより過信している人は、100人中' + above + '人。');
-            compare.hidden = false;
-        } else {
-            const asked = bravest(results).find(a => a.poll)?.poll;
-            if (!asked) return;
-            inPhrases(poll, 'アメリカ人の' + asked.percent + '%は、素手で' + asked.name + 'に勝てると答えています。');
-            const source = document.createElement('span');
-            source.className = 'phrase';
-            source.textContent = '（YouGov、2021年）';
-            poll.append(source);
-            poll.hidden = false;
-        }
-    } catch { /* Offline, slow or unavailable: leave the comparison out. */ }
-    finally { clearTimeout(timer); }
+    const round = results;
+    const days = await askOthers();
+    if (results !== round) return; // the next round has begun
+    let above = null;
+    try { above = comparison(days, percent); } catch { /* not our numbers */ }
+    if (above !== null) {
+        inPhrases(compare, 'あなたより過信している人は、100人中' + above + '人。');
+        compare.hidden = false;
+        return;
+    }
+    const asked = bravest(results).find(a => a.poll);
+    if (!asked || unsourced.includes(asked.s)) return;
+    const source = Object.assign(document.createElement('span'), { className: 'phrase', textContent: '（YouGov、2021年）' });
+    poll.replaceChildren('アメリカ人の' + asked.poll.percent + '%が「素手で' + asked.poll.name + 'に勝てる」と回答。', source);
+    poll.hidden = false;
 }
 
 function reveal({ percent, stamp }) {

@@ -4,7 +4,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const playwright = require('playwright');
-const { FIRST, post } = require('../astro/src/lib/ja-beat.mjs');
+const { FIRST, bravest, post } = require('../astro/src/lib/ja-beat.mjs');
 const { POLL } = require('../astro/src/lib/beat.mjs');
 const { LEFT } = require('./page-errors');
 
@@ -20,6 +20,13 @@ before(async () => {
     browser = await playwright[safari ? 'webkit' : 'chromium'].launch(safari ? {} : { channel: process.env.CHROME_CHANNEL });
 });
 after(async () => { await browser?.close(); server?.close(); });
+
+// YouGov's page has the whole number for these. The line names the strongest animal somebody picked, and stays away if it's another one.
+const sourced = ['goose', 'gorilla', 'african-elephant', 'african-lion', 'grizzly-bear'];
+const pollFor = played => {
+    const asked = bravest(played).find(a => a.poll);
+    return asked && sourced.includes(asked.s) ? `アメリカ人の${asked.poll.percent}%が「素手で${asked.poll.name}に勝てる」と回答。（YouGov、2021年）` : null;
+};
 
 async function fits(page, playing) {
     const issues = await page.evaluate(play => {
@@ -57,13 +64,15 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
     const errors = [];
     page.on('pageerror', e => { if (!LEFT.test(e.message)) errors.push(e.message); });
     let reads = 0;
-    const fullFirst = height === 664 || height === 568;
+    const full = height === 664 || height === 568;
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
         if (!url.pathname.startsWith('/api/')) return route.continue();
         if (url.pathname === '/api/tally' && route.request().method() === 'GET') {
-            const full = ++reads === (fullFirst ? 1 : 2);
+            reads++;
+            if (url.search !== '?beat') errors.push('asks for more than its own numbers: ' + url.search);
+            if (height === 844) return route.fulfill({ status: 503 });
             return route.fulfill({ json: { days: full ? { a: { ja_beat_p40: 44, ja_beat_p50: 4 }, b: { ja_beat_p0: 4, ja_beat_p100: 8 } } : {} } });
         }
         return route.fulfill({ json: { success: true, data: { user: null } } });
@@ -101,6 +110,7 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
             assert.equal(await find('[data-ja-beat]').getAttribute('data-phase'), 'reply');
             assert.notEqual(await find('[data-says]').textContent(), before);
             if (!i) await button.evaluate(el => el.click()); // a second tap must not skip the next animal
+            if (i < 9) assert.equal(reads, lap); // asked at the tenth answer, once a visit
         }
         await find('[data-again]').waitFor();
         await find('[data-stamp]').waitFor();
@@ -117,17 +127,19 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
         assert.deepEqual(await rows.locator('strong').allTextContents(), sorted.map(r => '100回戦って' + r.animal.wins + '勝'));
         assert.deepEqual(await rows.locator('span').allTextContents(), sorted.map(r => r.yes ? '勝てる気がする' : '無理'));
         await rows.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
-        if (fullFirst === !lap) {
+        const line = pollFor(played);
+        if (full) {
             await find('[data-compare]').waitFor();
             assert.equal(await find('[data-compare]').textContent(), 'あなたより過信している人は、100人中' + (lap ? 0 : 20) + '人。');
             assert.ok(await find('[data-poll]').isHidden());
-        } else if (!lap) {
+        } else if (line) {
             await find('[data-poll]').waitFor();
-            assert.equal(await find('[data-poll]').textContent(), 'アメリカ人の8%は、素手でゾウに勝てると答えています。（YouGov、2021年）');
+            assert.equal(await find('[data-poll]').textContent(), line);
+            if (!lap) assert.equal(line, 'アメリカ人の8%が「素手でゾウに勝てる」と回答。（YouGov、2021年）');
             assert.equal(await find('[data-poll]').getAttribute('href'), POLL.link);
             assert.ok(await find('[data-compare]').isHidden());
-        } else assert.ok(await find('[data-compare]').isHidden());
-        assert.equal(reads, lap + 1);
+        } else for (const part of ['[data-compare]', '[data-poll]']) assert.ok(await find(part).isHidden());
+        assert.equal(reads, 1);
         await fits(page, false);
         const link = find('.ja-share .xd-x');
         assert.equal(await link.innerText(), 'ポスト');
@@ -142,4 +154,27 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
         if (!lap) await find('[data-again]').tap();
     }
     assert.deepEqual(errors, []);
+});
+
+test('勝てる気がする。: an answer that comes after the next round has begun says nothing there', async t => {
+    const context = await browser.newContext({
+        viewport: { width: 390, height: 664 }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', hasTouch: true, isMobile: !safari, reducedMotion: 'reduce', serviceWorkers: 'block'
+    });
+    t.after(() => context.close());
+    let answer;
+    await context.route('**/api/**', route => new URL(route.request().url()).search === '?beat'
+        ? new Promise(done => { answer = () => route.fulfill({ json: { days: {} } }).then(done, done); })
+        : route.fulfill({ json: { success: true, data: { user: null } } }));
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    await page.goto(origin + '/ja/could-you-beat-it');
+    for (let i = 0; i < 12; i++) {
+        await page.locator('[data-ja-beat][data-phase="ask"]').waitFor();
+        await page.locator('[data-pick="yes"]').click();
+    }
+    await page.locator('[data-again]').click();
+    await page.locator('[data-ja-beat][data-phase="ask"]').waitFor();
+    await answer();
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.locator('[data-compare], [data-poll]').evaluateAll(lines => lines.map(line => line.hidden)), [true, true]);
 });

@@ -27,6 +27,7 @@ import { vitals } from '../../lib/body.js';
 import { animalSizePicture } from '../../lib/sizes.js';
 import { mirrorArt } from '../../../../lib/challenge.mjs';
 import { holdable } from '../../lib/barely.js';
+import { TAKE } from '../../lib/held.mjs';
 
 export function getStaticPaths() {
     return animals.map((animal) => ({ params: { slug: animal.slug }, props: { animal } }));
@@ -228,7 +229,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                     {credit && <p class="credit">Photo: {credit.artist} · <a href={credit.sourcePage} rel="noopener" target="_blank">{credit.license}</a></p>}
                     {hasPlate && (
                         <div class="held-plate" data-held-plate={animal.slug} data-nosnippet>
-                            <a data-held-play href="/extreme-diff" title="Win with it at 15 HP or less and it can carry your name."><span class="held-who">It can carry your name</span><span class="held-take">Take it <span aria-hidden="true">›</span></span></a>
+                            <a data-held-play href={TAKE ? '/extreme-diff#take-' + animal.slug : '/extreme-diff'} title="Win with it at 15 HP or less and it can carry your name."><span class="held-who">It can carry your name</span><span class="held-take">Take it <span aria-hidden="true">›</span></span></a>
                         </div>
                     )}
                 </div>

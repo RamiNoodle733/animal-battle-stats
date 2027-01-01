@@ -24,7 +24,10 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     held_tap                                 Followed a plate to a player or to Extreme Diff
     held_took, held_guest                    Saw a confirmed takeover or a guest's account offer
     held_bell, held_list                     Opened a loss notice or saw the monthly table
-                                             (each of these seven steps counts once per page, with no names or picks)
+    take_open, take_start                    Opened or began a round for one wanted animal's name
+    take_found, take_missed                  Won its fight closely enough, or finished without that
+    take_again, take_back                    Looked for it again, or tapped "Take it back" after a loss
+                                             (each of these thirteen steps counts once per page, with no names or picks)
     bears_seen                               First view of the five bears above Play
     animal_kept                              First new animal won by hand
     bear_first, bear_second, bear_all         First, second and fifth bear won

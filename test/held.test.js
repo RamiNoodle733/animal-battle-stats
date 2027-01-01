@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const { registerHooks } = require('node:module');
 const { makeRow } = require('../lib/extreme-record.mjs');
 const { utcDay, DAY } = require('../lib/game-day.mjs');
-const { HELD } = require('../astro/src/lib/held.mjs');
+const { HELD, TAKE } = require('../astro/src/lib/held.mjs');
 const { fold, rebuild, view, current, heldBy, forget } = require('../lib/held');
 const User = require('../lib/models/User');
 const Round = require('../lib/models/ExtremeRound');
@@ -133,6 +133,7 @@ test('reads share a scan, resolve current names, and show only public wins and t
     assert.equal(list.count, 1);
     assert.equal(list.rows[0].you, true);
     assert.deepEqual(list.rows[0].animals, ['ostrich']);
+    assert.deepEqual([list.taken, list.taken.length], [['ostrich'], list.count]);
     assert.deepEqual(await view(b, { mine: '1' }), { count: 1, month: '2027-01', animals: ['ostrich'] });
     assert.equal(db.scans(), 1);
     users.pop();
@@ -161,7 +162,7 @@ test('one notice per UTC day, with one animal link or a combined list, even afte
     const first = await open();
     assert.equal(first.person.authorUsername, 'noodle');
     assert.equal(first.words, 'took your Ostrich with 2 HP left');
-    assert.equal(first.href, '/stats/ostrich');
+    assert.equal(first.href, TAKE ? '/extreme-diff#take-ostrich' : '/stats/ostrich');
     [...notices.values()][0].seenAt = new Date(now);
     await news.tell('held', { ...event, now: now + 1 });
     assert.equal((await open()).count, 1);
@@ -262,6 +263,7 @@ test('the top ten, a personal row below, five cut-outs and one refresh after six
     assert.equal(list.own.rank, 12);
     assert.equal(list.own.you, true);
     assert.equal(list.rows[0].count, 7);
+    assert.equal(new Set(list.taken).size, list.count);
     assert.equal(list.rows[0].animals.length, 5);
     assert.equal(list.count, 18);
     assert.equal((await view(a, {})).own, undefined);

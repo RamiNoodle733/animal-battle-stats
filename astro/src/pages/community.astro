@@ -11,8 +11,8 @@ import { PAIRS } from '../lib/matchups.js';
 import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { OPEN, NAME } from '../lib/heard.mjs';
-import { HELD } from '../lib/held.mjs';
-import { holdable } from '../lib/barely.js';
+import { HELD, TAKE } from '../lib/held.mjs';
+import { famous, holdable } from '../lib/barely.js';
 
 const title = `Community: Animal Debates, Votes & Leaderboards | ${SITE.name}`;
 const description = 'Join the Animal Battle Stats community: debate who would win, vote on the strongest animals, climb the player leaderboard and follow the Animal Battle Stats Roblox game.';
@@ -52,6 +52,13 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                     <button type="button" role="tab" aria-selected="false" data-mid-tab="leaders"><Icon name="trophy" size={20} />Records</button>
                 </div>
                 {HELD && <div class="mid-pane scroll" data-mid="held" data-total={holdable().size} aria-live="polite" hidden></div>}
+                {/* scripts/still-free.js shows the first six that nobody holds. */}
+                {HELD && <template data-still-free>
+                    <section class="still-free">
+                        <h3 class="sub-h"></h3>
+                        <ul>{famous().map(({ s, n, m }) => <li data-free={s}><a href={TAKE ? '/extreme-diff#take-' + s : '/extreme-diff'}><img src={m} width="120" height="80" alt="" loading="lazy" /><span>{n}</span><b class="btn btn-gold">Take it</b></a></li>)}</ul>
+                    </section>
+                </template>}
                 <div class="mid-pane scroll" data-mid="trending" data-col="trending" hidden>
                     <h3 class="sub-h">Fan favorites</h3>
                     <ol class="fav-list" data-favs><li class="muted small">Loading votes…</li></ol>
@@ -448,6 +455,19 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     [data-mid="held"] :global(.held-photos) { grid-column: 2 / -1; display: flex; flex-wrap: wrap; }
     [data-mid="held"] :global(img) { object-fit: contain; }
     [data-mid="held"] :global(.btn) { min-height: 44px; margin-top: 12px; }
+    [data-mid="held"] :global(.still-free) { margin-top: 14px; }
+    [data-mid="held"] :global(.still-free .sub-h) { margin: 0; letter-spacing: 0; text-transform: none; }
+    [data-mid="held"] :global(.still-free ul) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+    [data-mid="held"] :global(.still-free a) {
+        display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; padding: 8px;
+        background: #191b20; border-radius: 9px; color: white; font-weight: 700; text-align: center; text-decoration: none;
+    }
+    [data-mid="held"] :global(.still-free img) { width: 100%; height: 80px; }
+    [data-mid="held"] :global(.still-free span) { max-width: 100%; font-size: .95rem; line-height: 1.2; overflow-wrap: anywhere; }
+    [data-mid="held"] :global(.still-free .btn) { width: 100%; margin-top: auto; padding-inline: 6px; }
+    @media (min-width: 700px) {
+        [data-mid="held"] :global(.still-free ul) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     @media (max-width: 380px) {
         .mid > .tabs:has([data-mid-tab="held"]) button { font-size: .82rem; }
     }

@@ -87,7 +87,7 @@ if (['login', 'signup'].includes(mode) && waiting) {
     root.querySelector('.auth-sub').textContent = say(mode === 'signup' ? 'Your {n} is waiting. Make a free account and it pays out right away.' : 'Your {n} is waiting. Log in and it pays out right away.', { n: savedGame(today).score });
 }
 // Whoever comes from the end of the day's free rounds reads the words of the button they tapped.
-const going = mode === 'signup' && /^\/(extreme-diff#continue-|one-ton#)/.test(returnTo);
+const going = mode === 'signup' && /^\/(extreme-diff#(continue|take)-|one-ton#)/.test(returnTo);
 if (going) root.querySelector('#auth-title').textContent = 'Make a free account, keep going';
 // Someone who picked a card on the cards page sees it here.
 const card = mode === 'signup' && returnTo.startsWith('/collection') && [...root.querySelectorAll('[data-first]')].find((img) => img.dataset.first === firstCard());

@@ -1,7 +1,7 @@
 {
   "en": {
-    "heading": "Animals from other Roblox games",
-    "tile": "{n} animals. Who wins?",
+    "heading": "Roblox animal games: who wins?",
+    "tile": "{n} animals",
     "note": "These games aren’t ours.",
     "guide": "Roblox animal rankings and fights",
     "diff": "Win by the smallest margin",
@@ -11,8 +11,8 @@
     "krillion": "Find other games to play"
   },
   "de": {
-    "heading": "Tiere aus anderen Roblox-Spielen",
-    "tile": "{n} Tiere. Wer gewinnt?",
+    "heading": "Roblox-Tierspiele: Wer gewinnt?",
+    "tile": "{n} Tiere",
     "note": "Diese Spiele sind nicht von uns.",
     "guide": "Tierranglisten und Kämpfe in Roblox",
     "diff": "Gewinne so knapp wie möglich",
@@ -22,8 +22,8 @@
     "krillion": "Entdecke weitere ähnliche Spiele"
   },
   "es": {
-    "heading": "Animales de otros juegos de Roblox",
-    "tile": "{n} animales. ¿Quién gana?",
+    "heading": "Juegos de animales de Roblox: ¿quién gana?",
+    "tile": "{n} animales",
     "note": "Estos juegos no son nuestros.",
     "guide": "Clasificación y combates de animales en Roblox",
     "diff": "Gana por la mínima",
@@ -33,8 +33,8 @@
     "krillion": "Descubre otros juegos parecidos"
   },
   "fr": {
-    "heading": "Animaux d’autres jeux Roblox",
-    "tile": "{n} animaux. Qui gagne ?",
+    "heading": "Jeux d’animaux Roblox : qui gagne ?",
+    "tile": "{n} animaux",
     "note": "Ces jeux ne sont pas les nôtres.",
     "guide": "Classement et combats d’animaux sur Roblox",
     "diff": "Gagne de justesse",
@@ -44,8 +44,8 @@
     "krillion": "Découvre d’autres jeux similaires"
   },
   "it": {
-    "heading": "Animali di altri giochi Roblox",
-    "tile": "{n} animali. Chi vince?",
+    "heading": "Giochi di animali su Roblox: chi vince?",
+    "tile": "{n} animali",
     "note": "Questi giochi non sono nostri.",
     "guide": "Classifica e scontri tra animali su Roblox",
     "diff": "Vinci per un soffio",
@@ -55,8 +55,8 @@
     "krillion": "Scopri altri giochi simili"
   },
   "pl": {
-    "heading": "Zwierzęta z innych gier na Robloxie",
-    "tile": "Liczba zwierząt: {n}. Kto wygra?",
+    "heading": "Gry o zwierzętach na Robloxie: kto wygra?",
+    "tile": "Zwierzęta: {n}",
     "note": "To nie są nasze gry.",
     "guide": "Ranking i walki zwierząt na Robloxie",
     "diff": "Wygraj jak najmniejszą przewagą",
@@ -66,8 +66,8 @@
     "krillion": "Znajdź inne podobne gry"
   },
   "pt": {
-    "heading": "Animais de outros jogos do Roblox",
-    "tile": "{n} animais. Quem ganha?",
+    "heading": "Jogos de animais do Roblox: quem ganha?",
+    "tile": "{n} animais",
     "note": "Esses jogos não são nossos.",
     "guide": "Classificação e lutas de animais no Roblox",
     "diff": "Ganhe pela menor diferença possível",
@@ -77,8 +77,8 @@
     "krillion": "Descubra outros jogos parecidos"
   },
   "ru": {
-    "heading": "Животные из других игр Roblox",
-    "tile": "Всего животных: {n}. Кто победит?",
+    "heading": "Игры про животных в Roblox: кто победит?",
+    "tile": "Животных: {n}",
     "note": "Эти игры создали не мы.",
     "guide": "Рейтинг и бои животных в Roblox",
     "diff": "Победи с минимальным отрывом",
@@ -88,9 +88,9 @@
     "krillion": "Найди другие похожие игры"
   },
   "ja": {
-    "heading": "ほかのRobloxゲームの動物",
-    "tile": "{n}種の動物。勝つのは？",
-    "note": "どちらも私たちが作ったゲームではありません。",
+    "heading": "Robloxの動物ゲーム：勝つのはどっち？",
+    "tile": "{n}種の動物",
+    "note": "どれも私たちが作ったゲームではありません。",
     "guide": "Robloxの動物ランキングと対戦",
     "diff": "ぎりぎりで勝とう",
     "ton": "体重でチームを組もう",

@@ -237,8 +237,11 @@
   "Flying snake": [
    "Serpente volante"
   ],
-  "Pygmy owl": [
+  "Q191155": [
    "Civetta nana"
+  ],
+  "Q831376": [
+   "Glaucidium"
   ],
   "Crab spider": [
    "Ragno granchio"
@@ -1558,6 +1561,10 @@
   ]
  },
  "also": {
+  "Q754036": [
+   "Desman dei Pirenei",
+   "Desmano dei Pirenei"
+  ],
   "Bee": [
    "Ape regina",
    "Fuco",
@@ -3354,6 +3361,9 @@
   "Ν. nakayamai"
  ],
  "without": {
+  "Q831376": [
+   "Civetta nana"
+  ],
   "Q25469": [
    "Storno rosa"
   ],

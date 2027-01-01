@@ -58,6 +58,19 @@ function createRouter(config) {
     const redirects = compileRules(config.redirects);
     const rewrites = compileRules(config.rewrites);
     const headers = compileRules(config.headers);
+    const redirect = (pathname) => {
+        if (Object.hasOwn(MOVED, pathname)) return { destination: MOVED[pathname], status: 307 };
+        for (const rule of redirects) {
+            const params = matchPattern(rule.compiled, pathname);
+            if (params) {
+                return {
+                    destination: fillDestination(rule.destination, params),
+                    status: rule.statusCode || (rule.permanent === false ? 307 : 308)
+                };
+            }
+        }
+        return null;
+    };
 
     return {
         headersFor(pathname) {
@@ -68,17 +81,8 @@ function createRouter(config) {
             return result;
         },
         redirectFor(pathname) {
-            if (Object.hasOwn(MOVED, pathname)) return { destination: MOVED[pathname], status: 307 };
-            for (const rule of redirects) {
-                const params = matchPattern(rule.compiled, pathname);
-                if (params) {
-                    return {
-                        destination: fillDestination(rule.destination, params),
-                        status: rule.statusCode || (rule.permanent === false ? 307 : 308)
-                    };
-                }
-            }
-            return null;
+            // An address typed off a video may come with capital letters. No page of ours has any.
+            return redirect(pathname) || (/[A-Z]/.test(pathname) ? redirect(pathname.toLowerCase()) : null);
         },
         rewriteFor(pathname) {
             for (const rule of rewrites) {

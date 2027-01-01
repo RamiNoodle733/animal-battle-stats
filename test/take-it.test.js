@@ -209,22 +209,26 @@ test('switched off, the server, the bell and the page are what they were', () =>
     assert.match(fs.readFileSync(path.join(root, 'astro/src/pages/stats/[slug].astro'), 'utf8'), /TAKE \? '\/extreme-diff#take-' \+ animal\.slug : '\/extreme-diff'/);
 });
 
+const source = name => fs.readFileSync(path.join(root, 'astro/src/scripts', name), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+const { say } = require('../astro/src/lib/tongue.mjs');
+const node = () => ({ dataset: {}, kids: [], append(...kids) { this.kids.push(...kids); }, before(kid) { this.above = kid; }, replaceChildren(...kids) { this.kids = kids; }, remove() {} });
+const text = one => typeof one === 'string' ? one : (one.textContent || '') + (one.kids || []).map(text).join('');
+const wording = require('node:vm').runInNewContext(source('held.js').replaceAll('import.meta.env.PUBLIC_ABS_VIP', "'on'") + '\n({ takeFrom, aimWords })',
+    { say, document: { createElement: node } });
+
 // The words on the start screen, the verdict and the finish, with a page made of plain objects.
 test('a promise stands only where the round can keep it, and PANIC! never takes a name', live, async t => {
     const { models } = await everyone(t);
-    const source = fs.readFileSync(path.join(root, 'astro/src/scripts/take-it.js'), 'utf8').replace(/^import .*$/gm, '').replace('export function', 'function');
-    const node = () => ({ dataset: {}, kids: [], append(...kids) { this.kids.push(...kids); }, before(kid) { this.above = kid; }, replaceChildren(...kids) { this.kids = kids; }, remove() {} });
-    const text = one => typeof one === 'string' ? one : (one.textContent || '') + (one.kids || []).map(text).join('');
     const parts = {};
     const classes = new Set();
     const animals = new Map([...pools.land.concat(pools.water).map(s => [s, { n: s }]), ['ostrich', { n: 'Ostrich' }]]);
     const counted = [];
     let answer;
     const { earned } = require('../astro/src/lib/kept-fights.mjs');
-    const window = { ABS_USER: { username: 'noodle' } };
-    const take = require('node:vm').runInNewContext(source + '\nmakeTake', { window, document: { createElement: node }, AbortController, setTimeout, clearTimeout,
-        say: require('../astro/src/lib/tongue.mjs').say, held: async () => answer, countHeld: name => counted.push(name), roundFor, earned, NEVER_OURS, firstExtra() {}, Date
-    })({ today: 10, engine, models, pools, animals, root: { dataset: {}, classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name) },
+    const window = { ABS_USER: { username: 'noodle' } }, location = { hash: '#take-ostrich.f' };
+    const take = require('node:vm').runInNewContext(source('take-it.js') + '\nmakeTake', { ...wording, window, location, document: { createElement: node }, AbortController, setTimeout, clearTimeout,
+        say, held: async () => answer, countHeld: name => counted.push(name), roundFor, earned, NEVER_OURS, firstExtra() {}, Date
+    })({ today: 10, engine, models, pools, animals, extras: { blocked: () => false }, root: { dataset: {}, classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name) },
         querySelector: name => ['[data-take]', '[data-take-chip]'].includes(name) ? null : parts[name] ||= node() } });
     const shown = (found, done = true) => {
         delete parts['[data-play]'];
@@ -239,9 +243,18 @@ test('a promise stands only where the round can keep it, and PANIC! never takes 
     window.ABS_USER = null;
     assert.match(shown(found)[0], /and it can carry your name\.$/);
     answer = { month: '2027-01', holder: { username: 'noodle', hp: 3, you: true } };
+    assert.equal(counted.filter(name => name === 'take_dare_open').length, 1, 'a friend sent them, once per page');
     const mine = await take.find('ostrich');
     assert.deepEqual(shown(mine), ['You already hold the Ostrich.', 'Play 7 more fights']);
     assert.equal(shown(mine, false)[1], 'Play today’s 7');
+    window.ABS_USER = { username: 'noodle' };
+    answer = { month: '2027-01', holder: { username: 'rhino_szn', hp: 15 } };
+    const taken = await take.find('ostrich');
+    assert.deepEqual(shown(taken), ['Take the Ostrich from rhino_szn. One of these 7 is its fight. Find it, win with 15 HP or less, and it carries your name.', 'Find its fight']);
+    window.ABS_USER = null;
+    assert.match(shown(taken)[0], /^Take the Ostrich from rhino_szn\. .+ and it can carry your name\.$/);
+    answer = { month: '2027-01', holder: { username: 'third_one', hp: 15 } };
+    assert.equal((await take.renew(taken)).from, 'third_one', 'the same number, another holder');
     answer = null;
     const offline = await take.find('ostrich');
     assert.equal(offline.offline, true);
@@ -276,6 +289,7 @@ test('a promise stands only where the round can keep it, and PANIC! never takes 
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(drawn, 1);
     assert.equal(game.again.open, true);
+    assert.equal(await parts['[data-limit]'].wanted, game.again, 'the limit under the score names the animal');
     const won = play('ostrich').game;
     take.over(won, () => { drawn++; });
     await new Promise(resolve => setImmediate(resolve));
@@ -289,4 +303,69 @@ test('a promise stands only where the round can keep it, and PANIC! never takes 
     answer = mine && { month: '2027-01', holder: { username: 'x', hp: 3, you: true } };
     assert.equal((await take.renew(found)).mine, true);
     assert.ok(['take_open', 'take_found', 'take_missed'].every(name => counted.includes(name)));
+});
+
+// Without a round left the limit names the animal, and whoever has one again starts right there.
+test('the round promised at the limit starts by itself, once, for the same animal at the same number', live, async t => {
+    const { models } = await everyone(t);
+    const store = new Map(), parts = {}, began = [], stopped = [];
+    const state = { holder: { username: 'rhino_szn', hp: 15 }, blocked: true, now: 1e12, dialog: null };
+    const animals = new Map([...pools.land.concat(pools.water).map(s => [s, { n: s }]), ['ostrich', { n: 'Ostrich' }]]);
+    // Every visit loads the page anew. Only the tab's storage stays.
+    const visit = () => {
+        const document = Object.assign(new EventTarget(), { createElement: node, querySelector: () => state.dialog });
+        const root = { dataset: { phase: 'intro' }, classList: { toggle() {} },
+            querySelector: name => ['[data-take]', '[data-take-chip]'].includes(name) ? null : parts[name] ||= node() };
+        const page = { today: 10, engine, models, pools, animals, root, newDay: () => false, finishedOn: () => false, toTop() {},
+            extras: { blocked: () => state.blocked }, open(game) { page.game = game; }, startRound() { root.dataset.phase = 'pick'; },
+            begin(seed) { began.push(seed); page.game = { seed }; },
+            blockedRound(seed) { stopped.push(seed); root.dataset.phase = 'limit'; parts['[data-limit-title]'] = Object.assign(node(), { kids: ['Don’t stop now.'] }); } };
+        const take = require('node:vm').runInNewContext(source('take-it.js') + '\nmakeTake', { ...wording, window: { ABS_USER: null }, document,
+            location: { hash: '', pathname: '/extreme-diff', search: '' }, history: { replaceState() {} }, AbortController, setTimeout, clearTimeout, say, sfx: { go() {} },
+            held: async () => ({ month: '2027-01', holder: state.holder }), countHeld() {}, roundFor, NEVER_OURS, firstExtra() {}, Date: { now: () => state.now },
+            sessionStorage: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: key => store.delete(key) }
+        })(page);
+        return { take, page, document };
+    };
+    const arrive = async (slug = 'ostrich') => {
+        const here = visit();
+        here.take.show(await here.take.find(slug));
+        return here;
+    };
+    const stop = async () => {
+        state.blocked = true;
+        const { take, page } = await arrive();
+        assert.equal(page.root.dataset.phase, 'intro', 'the start screen comes first, with no round left as well');
+        await take.go(page.game.take);
+        state.blocked = false;
+    };
+    await stop();
+    assert.equal(text(parts['[data-limit-title]']), 'Take the Ostrich from rhino_szn.');
+    assert.equal(parts['[data-limit]'].wanted.slug, 'ostrich');
+    assert.deepEqual([stopped.length, began.length], [1, 0]);
+
+    state.now += 10 * 60000; // making the account
+    assert.equal((await arrive()).page.root.dataset.phase, 'pick');
+    assert.equal(began.length, 1);
+    assert.equal((await arrive()).page.root.dataset.phase, 'intro', 'only once');
+
+    for (const change of [() => { state.holder = { username: 'quick_one', hp: 9 }; }, () => { state.now += 31 * 60000; }]) {
+        state.holder = { username: 'rhino_szn', hp: 15 };
+        await stop();
+        change();
+        assert.equal((await arrive()).page.root.dataset.phase, 'intro', 'another number, or long ago: the start screen');
+    }
+    state.holder = null;
+    await stop();
+    assert.equal(text(parts['[data-limit-title]']), 'Nobody holds the Ostrich yet.');
+    assert.equal((await arrive('leopard')).page.root.dataset.phase, 'intro', 'another animal');
+
+    // A new account may still have to choose its name. The clock waits for that.
+    await stop();
+    state.dialog = {};
+    const { page, document } = await arrive();
+    assert.equal(page.root.dataset.phase, 'intro');
+    document.dispatchEvent(new Event('abs:ready'));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(page.root.dataset.phase, 'pick');
 });

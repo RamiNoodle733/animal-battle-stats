@@ -17,7 +17,7 @@ const { loadImage } = require('@napi-rs/canvas');
 const User = require('../lib/models/User');
 const { addGames, newSave } = require('../lib/extreme-pay.mjs');
 const { dayNumber } = require('../astro/src/lib/extreme-diff.mjs');
-const { linkPreview, pageFor, pictureOf } = require('../server/player-links');
+const { linkPreview, pageFor, pictureOf, takeOf } = require('../server/player-links');
 const { COLORS, drawPlayer, drawScore, findPlayer } = require('../server/player-card');
 
 const root = path.join(__dirname, '..');
@@ -98,14 +98,51 @@ test('an extra challenge keeps the round and optional land opponent but has no d
     for (const bad of ['007', '701', '412/', '-1']) assert.equal(pictureOf('/score-card/' + bad + '.jpg'), null);
 });
 
+test('the link of whoever holds an animal opens the round with its fight', () => {
+    const page = PAGE.replace('/profile"', '/extreme-diff"');
+    const html = linkPreview(page, '/take/ostrich', new URLSearchParams('lang=de&title=Other'));
+    for (const tag of [
+        '<title>Take the Ostrich from me</title>',
+        '<meta property="og:title" content="Take the Ostrich from me">',
+        '<meta property="og:url" content="https://animalbattlestats.com/take/ostrich">',
+        '<meta property="og:image" content="https://animalbattlestats.com/take-card/ostrich.jpg">',
+        '<meta name="twitter:image:alt" content="The Ostrich in the arena of Extreme Diff">',
+        '<link rel="canonical" href="https://animalbattlestats.com/extreme-diff">'
+    ]) assert.ok(html.includes(tag), tag);
+    assert.doesNotMatch(html, /Other|home\.jpg|Player profile/);
+    assert.equal(html.split('</head>')[1], page.split('</head>')[1]);
+    // The address has changed before any other script of the page looks at it, and keeps its language.
+    const [, script] = /^<html><head><script>(.*?)<\/script><title>/.exec(html);
+    for (const [search, want] of [['', '/extreme-diff#take-ostrich.f'], ['?lang=de', '/extreme-diff?lang=de#take-ostrich.f']]) {
+        let now;
+        new Function('history', 'location', script)({ replaceState: (state, title, url) => { now = url; } }, { search });
+        assert.equal(now, want);
+    }
+    for (const same of ['/take/ostrich/', '/take/Ostrich', '/Take/OSTRICH']) {
+        assert.equal(pageFor(same), '/extreme-diff', same);
+        assert.equal(linkPreview(page, same, new URLSearchParams()), html, same);
+    }
+    assert.equal(takeOf('/take-card/ostrich.jpg'), 'ostrich');
+    // The orca wins no fight closely enough, and nobody can hold an animal we don't have.
+    for (const nobody of ['orca', 'dragon', '', 'ostrich/x', '__proto__', 'constructor', 'toString', '%3Cscript%3E', 'x'.repeat(90)]) {
+        assert.equal(pageFor('/take/' + nobody), null, nobody);
+        assert.equal(linkPreview(page, '/take/' + nobody, new URLSearchParams()), page, nobody);
+        assert.equal(takeOf('/take-card/' + nobody + '.jpg'), null, nobody);
+    }
+    assert.equal(pageFor('/take-card/ostrich.jpg'), null);
+});
+
 test('guest and custom round pictures are full-sized JPEGs', async () => {
     const { drawRound } = require('../server/round-card');
+    const { drawTake } = require('../server/take-card');
+    const held = (name, slug, sea) => drawTake(root, slug, { name, image: '/images/animals/' + slug + '.png', sea });
     const roster = new Map(['bengal-tiger', 'african-elephant', 'bald-eagle', 'great-white-shark'].map(slug =>
         [slug, { image: '/images/animals/' + slug + '.png', sea: slug === 'great-white-shark' }]));
     for (const bytes of [
         await drawScore(root, 305, 6, roster), await drawScore(root, 7, 6, roster), await drawScore(root, 305, null, roster),
         await drawRound(root, { maker: 'Animal Battle Stats', first: 'bald-eagle' }, roster.get('bald-eagle')),
-        await drawRound(root, { maker: 'W'.repeat(20), first: 'great-white-shark' }, roster.get('great-white-shark'))
+        await drawRound(root, { maker: 'W'.repeat(20), first: 'great-white-shark' }, roster.get('great-white-shark')),
+        await held('Emu', 'emu'), await held('Black-necked Spitting Cobra', 'black-necked-spitting-cobra'), await held('Mako Shark', 'mako-shark', true)
     ]) {
         assert.deepEqual([bytes[0], bytes[1]], [0xff, 0xd8]);
         const { width, height } = await loadImage(bytes);

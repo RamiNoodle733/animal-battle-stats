@@ -1,0 +1,19 @@
+{
+  "about": "Animals that are only in another maker's Roblox game: \"photo\": false on their card in data/game-numbers.json. They have a picture on that game's page and a credit on /credits, and nothing else of ours: no page, no place in our count, no daily fight. \"image\" is a real, credited photo cut out like all the others (at most 1024 px on the long side, 256 colours). scripts/images/build-guests.mjs makes the sizes the pages load. \"left\" = it looks left, like the ones in data/art-facing.json. \"page\" is where it fights.",
+  "animals": {
+    "liger": {
+      "name": "Liger",
+      "image": "/images/animals/liger.png",
+      "left": true,
+      "page": "/tier-list/pixel-savannah#liger",
+      "credit": {
+        "title": "NSK-ZOO-liger.jpg",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:NSK-ZOO-liger.jpg",
+        "artist": "Alexey Shilin",
+        "license": "Public domain",
+        "licenseUrl": "https://en.wikipedia.org/wiki/Public_domain",
+        "modified": "Background removed and cropped"
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { closePairs, fight, fullHealth, otherPairs, resultWords, shown, startHealth } from '../lib/game-fight.mjs';
+import { closePairs, fight, fullHealth, MOST, otherPairs, packFight, packLink, packName, packNeeded, packWords, resultWords, shown, startHealth } from '../lib/game-fight.mjs';
 import { guideStats } from '../lib/field-guide.mjs';
 import { COUNTED } from '../lib/counted.mjs';
 import { measure, visitStep } from './analytics.js';
@@ -23,28 +23,42 @@ const picks = cards.map(card => card.querySelector('select'));
 const button = $('[data-fight]');
 const outcome = $('[data-outcome]');
 const next = $('[data-next]');
+const packButton = $('[data-pack]');
 let pairs;
 let choices;
+let asked = JSON.parse(root.dataset.then || '[]'); // the fights players ask for come first
+const sizes = $('.gf-photo img').sizes;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const eventName = 'fight_' + root.dataset.gameFight;
 COUNTED.add(eventName);
 COUNTED.add(eventName + '_send');
+COUNTED.add(eventName + '_pack');
 for (const code of root.dataset.codes.split(' ')) COUNTED.add('came_' + code + '_fight');
+let many = [1, 1]; // how many of each stand there
+let offer; // the same two after “Send 5 Wolves”
+let held; // after “Next fight” both buttons stay under the thumb
 let frame;
 let share;
 
-function bar(index, left, ready = false) {
+function bar(index, left, words = shown(left), standing = many[index]) {
     const health = cards[index].querySelector('.gf-health');
-    const animal = animals.get(picks[index].value);
-    health.querySelector('i').style.transform = `scaleX(${left / fullHealth(animal)})`;
-    health.querySelector('span').textContent = ready ? startHealth(animal) : shown(left);
+    const each = fullHealth(animals.get(picks[index].value));
+    health.querySelector('i').style.transform = `scaleX(${left / (many[index] * each)})`;
+    cards[index].querySelector('.gf-art').dataset.many = many[index] > 1 && left ? '×' + standing : '';
+    health.querySelector('span').textContent = words;
 }
 
-function reset() {
+// The pack comes straight after the 1v1. The room of its words stays, so that nothing on the page moves while it fights.
+function reset(counts = [1, 1], pack = false) {
     cancelAnimationFrame(frame);
+    frame = 0;
+    held = false;
+    many = counts;
     root.style.paddingTop = '';
-    button.disabled = button.hidden = false;
-    outcome.hidden = true;
+    button.disabled = false;
+    button.hidden = pack;
+    outcome.hidden = !pack;
+    outcome.style.visibility = pack ? 'hidden' : '';
     if (gallery) gallery.hidden = Boolean(picks[0].value);
     $('[data-copied]').textContent = '';
     cards.forEach((card, i) => {
@@ -57,35 +71,56 @@ function reset() {
             button.hidden = true;
             return;
         }
-        const photo = card.querySelector('.gf-photo');
-        const img = animal.image.cloneNode();
-        img.sizes = photo.firstElementChild.sizes;
-        img.loading = 'eager';
-        photo.replaceChildren(img);
-        photo.classList.toggle('flip', animal.left !== Boolean(i));
-        card.querySelector('b span').textContent = animal.name;
-        if (letters) card.querySelector('.fg-stats').innerHTML = guideStats(animal, letters, startHealth(animal));
-        else bar(i, fullHealth(animal), true);
+        if (card.dataset.photo !== animal.slug) {
+            card.dataset.photo = animal.slug;
+            const photo = card.querySelector('.gf-photo');
+            const img = animal.image?.cloneNode();
+            if (img) {
+                img.sizes = sizes;
+                img.loading = 'eager';
+                photo.replaceChildren(img);
+            } else photo.innerHTML = '<p>No photo yet</p>';
+            photo.classList.toggle('flip', !!img && animal.left !== Boolean(i));
+        }
+        const n = many[i], full = n * fullHealth(animal);
+        const start = n > 1 ? shown(full) : startHealth(animal);
+        card.querySelector('b span').textContent = packName(animal, n);
+        if (letters) card.querySelector('.fg-stats').innerHTML = guideStats(animal, letters, start, n);
+        bar(i, full, start);
     });
 }
 
 function start() {
     if (button.disabled) return;
     button.disabled = true;
-    measure(eventName);
+    const fighters = picks.map(pick => animals.get(pick.value));
+    const [a, b] = fighters;
+    const pack = many.findIndex(n => n > 1); // which side it’s on, -1 in a 1v1
+    measure(eventName + (pack < 0 ? '' : '_pack'));
     visitStep('fight');
-    const [a, b] = picks.map(pick => animals.get(pick.value));
-    const result = fight(a, b);
-    const words = resultWords(result, root.dataset.short);
-    const hash = '#' + a.slug + '/' + b.slug;
+    let result, words, hash;
+    if (pack < 0) {
+        result = fight(a, b);
+        words = resultWords(result, root.dataset.short, root.dataset.close);
+        hash = '#' + a.slug + '/' + b.slug;
+    } else {
+        const [one, other] = pack ? [a, b] : [b, a];
+        result = packFight(one, other, many[pack]);
+        words = packWords(result, many[pack], root.dataset.short);
+        hash = packLink(one, other, many[pack]);
+        if (!pack) result.sides.reverse();
+    }
     function finish() {
+        frame = 0;
+        const { top } = button.getBoundingClientRect();
         result.sides.forEach((side, i) => {
-            bar(i, side.left);
+            bar(i, side.left, undefined, result.standing);
             cards[i].classList.toggle('lost', !side.left);
         });
         $('h3').textContent = words.title;
         $('[data-outcome] p').textContent = words.detail;
-        $('[data-compare]').href = `/compare?a=${a.slug}&b=${b.slug}`;
+        $('[data-compare]').href = `/compare?a=${a.slug}&b=${b.slug}` + (pack < 0 ? '' : `&n${'ab'[pack]}=${many[pack]}`);
+        $('[data-compare]').hidden = Boolean(a.guest || b.guest);
         if (!profile) history.replaceState(history.state, '', hash); // the address itself can be sent, too
         share = () => shareGame(words.share, location.origin + (profile?.dataset.list || location.pathname) + hash, 'game_fight', $('[data-copied]'));
         root.style.paddingTop = '';
@@ -93,7 +128,16 @@ function start() {
         outcome.hidden = false;
         pairs ??= closePairs([...animals.values()]);
         choices = otherPairs(pairs, a.slug, b.slug);
+        asked = otherPairs(asked, a.slug, b.slug);
         next.hidden = !choices.length;
+        // Who needs more of its kind: the loser of a 1v1, or a pack that was too small.
+        const loser = (pack >= 0 ? [pack] : result.winner ? [0, 1] : []).find(i => !result.sides[i].left);
+        const n = loser == null ? 0 : packNeeded(fighters[1 - loser], fighters[loser]);
+        offer = loser ? [1, n] : [n, 1];
+        packButton.hidden = !n;
+        if (n) packButton.firstElementChild.textContent = 'Send ' + packName(fighters[loser], n);
+        outcome.style.visibility = '';
+        if (held) hold(next, top);
     }
     if (reduced.matches) return finish();
     const began = performance.now();
@@ -102,13 +146,15 @@ function start() {
         const elapsed = now - began;
         if (reduced.matches) return finish();
         result.sides.forEach((side, i) => {
-            for (let hit; (hit = side.hits[hits[i]]) && elapsed >= 100 + (result.time ? hit.at / result.time : 0) * 1300; hits[i]++) {
-                const art = cards[i].querySelector('.gf-art');
-                art.animate([{ transform: 'none' }, { transform: `translateX(${i ? -14 : 14}%) scale(1.07)`, offset: .3 },
-                    { transform: 'none' }], { duration: 180, easing: 'ease-out' });
-                bar(1 - i, hit.left);
-                sfx.hit();
-            }
+            // A whole pack strikes in the same moment: one blow and one sound.
+            let last;
+            for (let hit; (hit = side.hits[hits[i]]) && elapsed >= 100 + (result.time ? hit.at / result.time : 0) * 1300; hits[i]++) last = hit;
+            if (!last) return;
+            const art = cards[i].querySelector('.gf-art');
+            art.animate([{ transform: 'none' }, { transform: `translateX(${i ? -14 : 14}%) scale(1.07)`, offset: .3 },
+                { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+            bar(1 - i, last.left, undefined, last.standing);
+            sfx.hit();
         });
         if (elapsed >= 1600) finish();
         else frame = requestAnimationFrame(tick);
@@ -116,25 +162,35 @@ function start() {
     frame = requestAnimationFrame(tick);
 }
 
+// Put this button where the other one was tapped. The board scrolls on desktop and the page scrolls on phones.
+// At the very top, room above the pair makes up the rest.
+function hold(target, top) {
+    const board = root.closest('.board-scroll, .screen');
+    const scroller = board.scrollHeight > board.clientHeight + 1 ? board : document.scrollingElement;
+    scroller.scrollTop += target.getBoundingClientRect().top - top;
+    root.style.paddingTop = Math.max(0, top - target.getBoundingClientRect().top) + 'px';
+}
+
 button.addEventListener('click', start);
+packButton.addEventListener('click', () => {
+    reset(offer, true);
+    cards[0].scrollIntoView({ block: 'nearest' });
+    start();
+});
 next.addEventListener('click', () => {
-    const pair = choices[Math.floor(Math.random() * choices.length)];
+    const pair = asked[0] || choices[Math.floor(Math.random() * choices.length)];
     const top = next.getBoundingClientRect().top;
     picks.forEach((pick, i) => { pick.value = pair[i]; });
     reset();
-    // The board scrolls on desktop and the page scrolls on phones. At the very
-    // top, make up the remaining distance above the pair until the result lands.
-    const board = root.closest('.board-scroll, .screen');
-    const scroller = board.scrollHeight > board.clientHeight + 1 ? board : document.scrollingElement;
-    scroller.scrollTop += button.getBoundingClientRect().top - top;
-    root.style.paddingTop = Math.max(0, top - button.getBoundingClientRect().top) + 'px';
+    held = true;
+    hold(button, top);
     button.focus({ preventScroll: true });
 });
 $('[data-send]').addEventListener('click', () => {
     measure(eventName + '_send');
     share();
 });
-for (const pick of picks) pick.addEventListener('change', reset);
+for (const pick of picks) pick.addEventListener('change', () => reset());
 
 export function openAnimal(pick, daily) {
     root.hidden = daily;
@@ -190,11 +246,12 @@ document.querySelector('.gr-tabs')?.addEventListener('click', event => {
 
 function follow() {
     const key = location.hash.slice(1);
-    const pair = key.split('/');
-    if (pair.length === 2 && pair.every(slug => animals.has(slug))) {
+    // #gray-wolf/african-elephant, or five of them: #5-gray-wolf/african-elephant
+    const [, n, ...pair] = /^(?:([1-9]\d?)-)?([a-z-]+)\/([a-z-]+)$/.exec(key) || [];
+    if (pair.length && pair.every(slug => animals.has(slug)) && (!n || n > 1 && n <= MOST)) {
         root.dispatchEvent(new Event('duel'));
         picks.forEach((pick, i) => { pick.value = pair[i]; });
-        reset();
+        reset([Number(n || 1), 1]);
         root.scrollIntoView({ block: 'center' });
     } else if (animals.has(key)) {
         const detail = document.getElementById(key);
@@ -203,7 +260,7 @@ function follow() {
     } else if (key === 'real-animals') {
         real.click();
         real.scrollIntoView({ block: 'center' });
-    }
+    } else if (key === 'codes') document.getElementById(key)?.scrollIntoView();
 }
 if (!profile) window.addEventListener('hashchange', follow);
 document.addEventListener('click', event => {
@@ -283,10 +340,10 @@ if (daily) {
         if (kept?.picks.length !== 7) visitStep('play');
         try {
             const { startDay } = await import('./game-day.js');
-            if (button.disabled && !button.hidden) reset();
+            if (frame) reset();
             root.hidden = true;
             box.hidden = false;
-            close = startDay({ box, letters, code, title: root.dataset.short, day, plan, animals, read, write, back, count, refresh, joined,
+            close = startDay({ box, letters, code, title: root.dataset.short, day, plan, animals: new Map([...animals].filter(([, { guest }]) => !guest)), read, write, back, count, refresh, joined,
                 newDay: () => { back(); open(false); } });
         } catch (error) {
             back();

@@ -1,0 +1,50 @@
+---
+import AnimalImage from './AnimalImage.astro';
+import UiIcon from './UiIcon.astro';
+
+const { game, codes, buy, looksLeft } = Astro.props; // codes: what gameCodes(game) says (lib/game-codes.mjs), buy: what codesBuy says (lib/game-fight.mjs)
+---
+<section class="gc" id="codes" data-game-codes={game.code} aria-labelledby="gc-title">
+    <h2 id="gc-title">{game.short} codes</h2>
+    <p>{codes.tried}</p>
+    <ul>
+        {codes.works.map(({ code, gives }) => (
+            <li style={`--n:${code.length}`}>
+                <div><code>{code}</code> {gives && <span>{gives}</span>}</div>
+                <button type="button" class="btn"><UiIcon name="copy" /><span data-say>Copy</span><span class="visually-hidden">{' ' + code}</span></button>
+            </li>
+        ))}
+    </ul>
+    <p>{codes.where}</p>
+    {buy && <div class="gc-buy">
+        <span class:list={[looksLeft(buy.animal) && 'flip']}><AnimalImage animal={buy.animal} sizes="84px" alt="" /></span>
+        <p>{buy.words}</p>
+        {buy.rival && <a class="btn" href={`#${buy.animal.slug}/${buy.rival.slug}`}>Who does the {buy.animal.name} beat?</a>}
+    </div>}
+    {codes.gone && <p class="gc-gone">{codes.gone}</p>}
+    <p class="gc-gone">Codes named after a holiday aren’t on this list.</p>
+</section>
+<style>
+    .gc { max-width: 580px; margin: 4px auto 22px; text-align: center; scroll-margin-top: calc(var(--hud-h) + 10px); }
+    .gc h2 { margin: 0; font: 900 clamp(1.35rem, 5vw, 1.8rem)/1.05 var(--font-display); }
+    .gc p { margin: 6px 0 10px; font-size: .92rem; line-height: 1.4; text-wrap: balance; }
+    .gc ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; text-align: left; }
+    .gc li { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; background: #24262c; border-radius: 12px; }
+    .gc li div { container-type: inline-size; display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; }
+    .gc code { min-width: 0; font: 900 1.55rem/1.15 var(--font-display); letter-spacing: .05em; color: var(--gold-2); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+    .gc code { font-size: max(1.1rem, min(1.55rem, 100cqw / (var(--n) * .56))); } /* --n letters on one line */
+    .gc li div span { font-weight: 700; }
+    .gc .btn { flex: none; min-width: 112px; min-height: 46px; padding: 0 10px; touch-action: manipulation; }
+    .gc .done { --fg: var(--gold-2); }
+    /* The animal looks at the words. Where the button doesn't fit beside them, it takes a line of its own. */
+    .gc-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 12px 0 10px; padding: 8px 10px; background: #24262c; border-radius: 12px; text-align: left; }
+    .gc-buy span { flex: none; }
+    .gc-buy .flip { transform: scaleX(-1); }
+    .gc-buy :global(img) { display: block; width: 84px; height: 58px; object-fit: contain; }
+    .gc .gc-buy p { flex: 1 1 150px; margin: 0; font-weight: 700; text-wrap: pretty; }
+    .gc .gc-buy .btn { flex: 1 0 auto; }
+    .gc .gc-gone { font-size: .85rem; color: var(--text-2); }
+</style>
+<script>
+    import '../scripts/game-codes.js';
+</script>

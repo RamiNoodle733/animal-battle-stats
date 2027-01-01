@@ -15,7 +15,7 @@ export function opponent(key, animals) {
 const percent = (left, full) => Math.max(1, Math.min(99, Math.round(100 * left / full)));
 export function scoreFight(pick, foe) {
     if (!pick) return { points: 0, grade: 'none', hp: 0 };
-    const battle = packFight(pick, foe.animal, foe.count);
+    const battle = packFight(pick, foe.animal, foe.count, 1); // one by one, as the page says: a bite that hits three would change the days already dealt
     const [solo, others] = battle.sides;
     const win = battle.winner === solo;
     const hp = win ? percent(solo.left, fullHealth(pick)) : 0;

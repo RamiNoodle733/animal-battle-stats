@@ -10,6 +10,7 @@ const Round = require('../lib/models/ExtremeRound');
 const RewardClaim = require('../lib/models/RewardClaim');
 const User = require('../lib/models/User');
 const device = require('../astro/src/scripts/extreme-record.js');
+const { stored } = require('../astro/src/scripts/round-store.js');
 const { compact } = require('../lib/battle-traits');
 const { rankAnimals } = require('../lib/animal-metrics');
 const animals = rankAnimals(require('../animal_stats.json')).map(a => ({
@@ -253,6 +254,53 @@ function storage(t, map) {
     t.after(() => { if (old) Object.defineProperty(globalThis, 'localStorage', old); else delete globalThis.localStorage; });
 }
 
+test('the animals that come with a guest are the ones a new account really takes over, the closest and newest first', t => {
+    const { deal, dealExtra, answers } = require('../astro/src/lib/extreme-diff.mjs');
+    const { KEPT_DAYS } = require('../lib/extreme-pay.mjs');
+    const days = require('../astro/src/lib/extreme-diff-day.mjs');
+    const { has, rimOf, ...keep } = require('../astro/src/lib/win-keep.mjs');
+    const engine = require('../js/battle-engine.js');
+    const pools = require('../data/extreme-diff-fighters.json');
+    const source = require('node:fs').readFileSync('astro/src/scripts/extreme-keeps.js', 'utf8').replace(/^import .+$/gm, '').replaceAll('export function', 'function');
+    const load = more => require('node:vm').runInNewContext(source + '\ncomeAlong', { ...keep, has, rimOf, KEPT_DAYS, unsaved: days.unsaved, addUp, stored, ...more });
+    const comeAlong = today => JSON.parse(JSON.stringify(load()(today)));
+    const today = 100;
+    // Seven of the closest answers, all but the ones left out of this round.
+    const fought = (d, r, left = []) => {
+        const p = answers(engine, fighters, r === null ? deal(d, pools) : dealExtra(r, pools)).map(({ slug }) => slug);
+        return replayRow({ d, r, p: p.map((slug, i) => left.includes(i) ? null : slug) }, fighters);
+    };
+    const taken = [fought(today, null), fought(today - 59, null), fought(today, 17), fought(today - 59, 18), { ...fought(today - 1, 19), z: 5 }];
+    const refused = [fought(today - 60, null), fought(today - 1, null), fought(today - 2, null), fought(today - 60, 20)];
+    const rows = [...taken, ...refused].sort((a, b) => a.d - b.d);
+    const map = new Map([['abs-rounds', JSON.stringify(rows)]]);
+    for (const { d, p } of rows.filter(row => row.r === null && row.d !== today - 2)) {
+        map.set('abs-extreme-diff-' + d, JSON.stringify({ picks: p, startedAt: null, ...(d === today - 1 && { saved: true }) })); // that day is on another account
+    }
+    storage(t, map);
+    // What an account made now gets: first the scores that wait, then the fights, checked by the server.
+    const save = days.unsaved(null, today).map(({ day, picks }) => [day, replayRow({ d: day, r: null, p: picks }, fighters).s]);
+    assert.deepEqual(save.map(([day]) => day), [today - 59, today]);
+    const { rows: kept, refused: no } = verify(rows.map(({ d, r, p, z }) => ({ d, r, p, z })), save, fighters, today);
+    assert.deepEqual([...no].sort(), refused.map(rowKey).sort());
+    const account = addUp([...kept.values()]).kept;
+    const mine = comeAlong(today);
+    assert.ok(mine.length > 15 && mine.length < Object.keys(addUp(rows).kept).length);
+    assert.deepEqual(mine.map(({ slug }) => slug).sort(), Object.keys(account).sort());
+    for (const [i, { slug, rim }] of mine.entries()) {
+        assert.equal(rim, rimOf(account[slug][0]));
+        const [hp, day] = account[slug], [before, earlier] = account[mine[i - 1]?.slug] || [0, 0];
+        assert.ok(hp > before || (hp === before && day <= earlier), `${slug} stands in the right place`);
+    }
+    // Of two that are as close on the same day, the one from the later round.
+    const same = (r, slug) => ({ d: today, r, p: [slug, ...Array(6).fill('elk')], o: Array(7).fill('fox'), g: 'exxxxxx', h: [1, 9, 9, 9, 9, 9, 9], s: 99 });
+    map.set('abs-rounds', JSON.stringify([same(1, 'leopard'), same(2, 'jaguar')]));
+    assert.deepEqual(comeAlong(today), [{ slug: 'jaguar', rim: 'gold' }, { slug: 'leopard', rim: 'gold' }]);
+    map.delete('abs-rounds');
+    assert.deepEqual(comeAlong(today), []);
+    assert.equal(load({ WIN_KEEP: false })(today).length, 0);
+});
+
 test('import once after idle, retry after failure and remove only answered keys', async t => {
     const map = new Map([['abs-extreme-diff-5', JSON.stringify({ picks, saved: true, score: -5 })],
         ['abs-extreme-rounds', JSON.stringify({ wait: [{ round: more.r, picks }] })]]);
@@ -315,6 +363,7 @@ test('blocked storage leaves a playable session', async t => {
     device.remember(game, 5);
     await device.importOnce(() => animals, 5);
     assert.equal(device.deviceRecord().rounds, 1);
+    assert.deepEqual(stored(), [], 'a new account finds nothing of it after the page has loaded again');
 });
 
 test('extra rounds from before their fights were kept count as rounds, and nothing else is made up', () => {

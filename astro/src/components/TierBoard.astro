@@ -7,37 +7,41 @@ import { onTile } from '../lib/tiers-abroad.mjs';
 
 // `full` shows a tier nobody of the list is in, too. `words` are another language's (pages/[tongue]/tier-list.astro): there a
 // tap asks who barely beats the animal, because its own page is only in English.
-const { list, full = true, words = null, inGame = false } = Astro.props;
+// `packs` has a number where the tier’s letter stands: how many it takes of each animal in the row ([[2, animals], [3, animals] …]).
+const { list, full = true, words = null, inGame = false, packs = null } = Astro.props;
 const nameOf = words?.nameOf || (({ name }) => name);
 const score = words?.score || fmtScore;
-const about = (animal) => inGame ? `${animal.name}: ${animal.record}` : `${nameOf(animal)}: ${words ? '' : 'power '}${score(animal.powerIndex)} (#${animal.rank})`;
+const about = (animal) => packs ? animal.about : inGame ? `${animal.name}: ${animal.record}` : `${nameOf(animal)}: ${words ? '' : 'power '}${score(animal.powerIndex)} (#${animal.rank})`;
 const tileOf = words?.onTile || (({ name }) => onTile('en', name));
-const hrefOf = ({ slug }) => inGame ? '#' + slug : (words && barely(slug) ? `${words.game}#${slug}` : `/stats/${slug}`);
-const tiers = TIERS.map((tier, index) => ({ ...tier, name: words?.tiers[index] || tier.name, animals: list.filter((animal) => animal.tier === tier.id) })).filter((tier) => full || tier.animals.length);
+const hrefOf = ({ slug, href }) => packs ? href : inGame ? '#' + slug : (words && barely(slug) ? `${words.game}#${slug}` : `/stats/${slug}`);
+const tiers = packs ? packs.map(([id, animals], index) => ({ id, look: 'sabcdf'[Math.min(index, 5)], animals }))
+    : TIERS.map((tier, index) => ({ ...tier, name: words?.tiers[index] || tier.name, animals: list.filter((animal) => animal.tier === tier.id) })).filter((tier) => full || tier.animals.length);
 // After a tier: who barely beats one of the last animals in it? A short tier leaves the question to the next one.
 let seen = 0;
 for (const tier of tiers) {
     seen += tier.animals.length;
-    tier.ask = !inGame && seen >= 12 ? tier.animals.findLast((animal) => barely(animal.slug)) : null;
+    tier.ask = !inGame && !packs && seen >= 12 ? tier.animals.findLast((animal) => barely(animal.slug)) : null;
     if (tier.ask) seen = 0;
 }
 ---
-<div class="tier-board" data-game-board={inGame || undefined}>
+<div class:list={['tier-board', packs && 'packs']} data-game-board={inGame || undefined}>
     {tiers.map((tier) => (<>
-        <section class={`tier-row tier-${tier.id.toLowerCase()}`} id={`${inGame ? 'game-' : ''}tier-${tier.id.toLowerCase()}`} aria-label={`${tier.id}${words ? '' : ' tier'}: ${tier.name}`}>
+        <section class={`tier-row tier-${tier.look || tier.id.toLowerCase()}`} id={packs ? undefined : `${inGame ? 'game-' : ''}tier-${tier.id.toLowerCase()}`} aria-label={packs ? `It takes ${tier.id}` : `${tier.id}${words ? '' : ' tier'}: ${tier.name}`}>
             <header class="tier-label">
-                <i class={`tier-badge lg tier-${tier.id.toLowerCase()}`}>{tier.id}</i>
-                <span>{tier.name}</span>
-                <small>{tier.animals.length}</small>
+                {packs ? <b>{tier.id}</b> : <>
+                    <i class={`tier-badge lg tier-${tier.id.toLowerCase()}`}>{tier.id}</i>
+                    <span>{tier.name}</span>
+                    <small>{tier.animals.length}</small>
+                </>}
             </header>
             {tier.animals.length ? (
                 <ol class="tier-list">
                     {tier.animals.map((animal) => [animal, tileOf(animal)]).map(([animal, { name, letters }]) => (
                         <li>
-                            <a class={`tchip bio-${animal.biome}`} href={hrefOf(animal)} title={about(animal)} data-sfx>
-                                <span class="tart"><AnimalImage animal={animal} sizes="(max-width: 760px) 66px, 80px" alt="" class="animal-art" /></span>
-                                <span class="tl-name" style={`--letters:${letters}`}>{name}</span>
-                                <span class="tl-score">{inGame ? animal.record : score(animal.powerIndex)}</span>
+                            <a class={`tchip bio-${animal.biome}`} style={animal.img ? undefined : 'justify-content:center'} href={hrefOf(animal)} title={about(animal)} data-sfx>
+                                <span class="tart" hidden={!animal.img}>{animal.img && <AnimalImage animal={animal} sizes="(max-width: 760px) 66px, 80px" alt="" class="animal-art" />}</span>
+                                <span class="tl-name" style={`--letters:${letters}`}>{packs && <span class="visually-hidden">{tier.id} </span>}{name}</span>
+                                {!packs && <span class="tl-score">{inGame ? animal.record : score(animal.powerIndex)}</span>}
                             </a>
                         </li>
                     ))}
@@ -67,8 +71,12 @@ for (const tier of tiers) {
     .tier-label .tier-badge { width: 50px; height: 60px; }
     .tier-label span { font-family: var(--font-display); font-size: 0.9rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; }
     .tier-label small { font-size: 0.7rem; font-weight: 800; color: var(--muted); }
+    .tier-label b { font: 900 3.2rem/1 var(--font-display); color: var(--tier); }
+    .tier-d .tier-label b { color: #9a7cff; } /* the tier's own violet is too dark for a number */
+    .packs .tier-row { min-height: 0; }
     .tier-list { list-style: none; margin: 0; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
     .tier-list li { content-visibility: auto; contain-intrinsic-size: auto 88px auto 112px; overflow-clip-margin: 10px; }
+    .packs li { contain-intrinsic-size: auto 88px auto 84px; }
     .tchip {
         position: relative;
         display: flex; flex-direction: column; align-items: center;
@@ -95,9 +103,11 @@ for (const tier of tiers) {
         .tier-label .tier-badge { position: sticky; top: calc(var(--hud-h) + 10px); width: 34px; height: 41px; }
         .tier-label span { display: none; }
         .tier-label small { position: sticky; top: calc(var(--hud-h) + 54px); }
+        .tier-label b { position: sticky; top: calc(var(--hud-h) + 10px); font-size: 2.4rem; }
         /* The whole width: four across on most phones. */
         .tier-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 5px; padding: 6px; }
         .tier-list li { contain-intrinsic-size: auto 66px auto 100px; }
+        .packs li { contain-intrinsic-size: auto 66px auto 76px; }
         .tchip { width: auto; padding: 4px 2px 5px; }
         .tart { width: 100%; height: 46px; }
         .tl-name { font-size: clamp(0.62rem, calc(180cqi / var(--letters)), 0.75rem); }

@@ -38,7 +38,7 @@ const zlib = require('node:zlib');
 const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 const { clipPreview } = require('./clip-preview');
-const { roundOf, leagueOf, linkPreview, pageFor, pictureOf } = require('./player-links');
+const { roundOf, leagueOf, linkPreview, pageFor, pictureOf, takeOf } = require('./player-links');
 const { latestDay, dayNumber } = require('../lib/game-day.mjs');
 const { accountDay, withClock } = require('./player-clock');
 
@@ -527,6 +527,15 @@ async function servePlayer(req, res, pathname) {
     return sendPicture(req, res, `player/${username.toLowerCase()}/${day ?? ''}/${dayNumber()}`, draw, { lasts: 600, cacheControl: 'private, no-store' });
 }
 
+// An animal somebody holds this month, for the link they send. The same for everybody.
+async function serveTake(req, res, pathname) {
+    res.setHeader('Cache-Control', 'no-store');
+    const slug = takeOf(pathname);
+    const animal = slug && matchupRoster()?.get(slug);
+    if (!animal) return res.writeHead(404).end();
+    return sendPicture(req, res, pathname, () => require('./take-card').drawTake(STATIC_DIR, slug, animal), { cacheControl: 'public, max-age=604800' });
+}
+
 // Today's table of a league. A friend may finish any minute, so it is drawn again soon.
 async function serveLeague(req, res, pathname, search) {
     res.setHeader('Cache-Control', 'no-store');
@@ -734,6 +743,7 @@ async function respond(req, res) {
     }
     const playerPage = pageFor(pathname);
     if (pathname.startsWith('/score/') && !playerPage) return serveNotFound(req, res);
+    if (isRead && pathname.startsWith('/take/') && !playerPage) return redirect(res, 302, '/extreme-diff', 'no-store');
     if (pathname.startsWith('/score-card/') || pathname.startsWith('/player-card/')) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return servePlayer(req, res, pathname);
@@ -754,6 +764,10 @@ async function respond(req, res) {
     if (pathname.startsWith('/matchup-card/')) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return serveCard(req, res, pathname, search);
+    }
+    if (pathname.startsWith('/take-card/')) {
+        if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+        return serveTake(req, res, pathname);
     }
     if (pathname.startsWith('/league-card/') || pathname.startsWith('/round-card/')) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
@@ -843,9 +857,8 @@ function scheduleCron() {
     console.log(`[cron] ${job.path} daily at ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} UTC`);
 }
 
-// The World Stats activity answer takes about 13 seconds to build and is then kept in
-// memory (api/community.js, globeBody). Ask for the default range once, a few seconds
-// after start, so the first visitor after a restart does not wait for it.
+// The World Stats activity answer waits in the database (api/community.js, globeStore).
+// Ask for it once, a few seconds after start, so it is in memory for the first visitor.
 function warmActivity() {
     const timer = setTimeout(() => {
         const request = http.request({

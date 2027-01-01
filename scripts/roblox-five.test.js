@@ -106,8 +106,9 @@ test('the green button at the top and the home page’s tile lead there', async 
                 size.tileHeight <= 60 && size.scrollWidth <= size.clientWidth + 1,
                 JSON.stringify({ width, game, ...size }));
         }
-        if (width === 390) assert.ok(await home.locator('.home-search').evaluate(button =>
-            button.getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top));
+        // On a tall phone the other Roblox games already show their animals above the bar at the bottom.
+        if (width === 390) assert.ok(await home.locator('.other-roblox').evaluate(row =>
+            [...row.querySelectorAll('img')].every(img => img.getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top)));
     }
     const mark = home.locator('.hud .play-btn');
     assert.equal(await mark.getAttribute('aria-label'), 'Play on Roblox');

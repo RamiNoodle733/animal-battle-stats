@@ -1,4 +1,4 @@
-// "Remind me every day" at Extreme Diff's limit: what a notification says and when, the calendar file, Google Calendar's
+// "Remind me" where One Ton's free rounds end: what a notification says and when, the calendar file, Google Calendar's
 // link, and the address that answers with the file (astro/src/lib/reminder.mjs, edge/worker.mjs). Who gets one: remind.test.js.
 'use strict';
 
@@ -16,16 +16,19 @@ test.before(async () => {
 });
 const lines = (file) => file.replace(/\r\n /g, '').split('\r\n'); // folded lines put together again
 
-test('only the limit offers reminders, while a subscriber can still turn them off on the score and next opponent', async () => {
+for (const invites of [false, true]) test(invites ? 'one switch brings every invitation on Extreme Diff back'
+    : 'Extreme Diff asks nobody, a subscriber can still turn it off everywhere there, and One Ton asks at its limit', async () => {
     const source = require('node:fs').readFileSync('astro/src/scripts/extreme-diff-remind.js', 'utf8')
-        .replace(/^import .+$/gm, '').replaceAll('export ', '');
+        .replace(/^import .+$/gm, '').replaceAll('export ', '').replace('const SCORE_INVITES = false;', `const SCORE_INVITES = ${invites};`);
+    assert.ok(source.includes(`const SCORE_INVITES = ${invites};`));
     const noop = () => {};
-    let limit = false, next = false, kept = {};
+    let place, kept = {};
     const nodes = {};
     const get = key => nodes[key] ||= { addEventListener: noop, dataset: {}, classList: { toggle: noop },
         querySelector: get, closest: () => ({ querySelector: get }), getAttribute: () => '' };
     const box = { hasAttribute: () => false, toggleAttribute: noop, querySelector: get,
-        closest: key => ({ '[data-extreme]': true, '[data-limit]': limit, '[data-next-opponent]': next && get('next'), '.xd-guess': next })[key] };
+        closest: key => ({ '[data-extreme]': place !== 'One Ton', '[data-limit]': /limit|One Ton/.test(place), '[data-wait]': /limit|One Ton/.test(place),
+            '[data-next-opponent]': place === 'next' && get('next'), '.xd-guess': place === 'next' })[key] };
     const make = require('node:vm').runInNewContext(source + '\nmakeReminder', {
         URL, location: { href: 'https://example.test/extreme-diff' }, document: { addEventListener: noop },
         navigator: { serviceWorker: {}, userAgent: ANDROID }, window: { PushManager: {}, Notification: {} },
@@ -34,12 +37,11 @@ test('only the limit offers reminders, while a subscriber can still turn them of
         IntersectionObserver: class { disconnect() {} observe() {} }
     });
     const draw = make({ box, today: 5, run: () => 1 });
-    for (const target of ['score', 'next', 'limit', 'score']) {
-        next = target === 'next';
-        limit = target === 'limit';
+    for (place of ['score', 'next', 'limit', 'One Ton', 'score']) {
         kept = {};
         draw(true);
-        assert.equal(get('[data-remind-tap]').hidden, !limit);
+        assert.equal(get('[data-remind-tap]').hidden, !invites && place !== 'One Ton', place);
+        if (place === 'One Ton') assert.equal(get('span').textContent, 'Remind me');
         assert.equal(get('[data-remind-calendar]').hidden, true);
         kept = { at: '18:30', told: '5.1' };
         draw(true);

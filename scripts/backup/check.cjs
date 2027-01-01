@@ -108,10 +108,10 @@ async function local(program, dir, work) {
     }
 }
 
-async function checkNewest(keyFile, program) {
+async function checkNewest(keyFile, program, light) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'abs-check-'));
     try {
-        const copy = await download(keyFile, root);
+        const copy = await download(keyFile, root, 1, light);
         const age = Date.now() - copy.made;
         check(age >= 0 && age <= 48 * 3600000, 'the age of the newest copy');
         const data = path.join(root, 'data');
@@ -128,7 +128,7 @@ async function checkNewest(keyFile, program) {
 }
 
 if (require.main === module) {
-    checkNewest(process.argv[2], process.argv[3]).then(row => {
+    checkNewest(process.argv[2], process.argv[3], process.argv[4] === 'light').then(row => {
         console.log('minutes bytes collections rows accounts indexes\n' + row.join(' '));
     }).catch(error => {
         console.error('Backup check failed' + (error.what ? ' at ' + error.what : '') + '.');

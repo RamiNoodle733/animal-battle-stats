@@ -1,14 +1,14 @@
 'use strict';
 
-// World Stats activity: the answer takes seconds to build, so api/community.js keeps
-// each range's answer in memory (globeBody).
+// World Stats activity: one answer for every range reads the whole visit log, so
+// api/community.js keeps it in memory and in the database (globeBody, globeStore).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
 // The handler's modules want these when they load; nothing here connects or signs in.
 process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/globe-cache-test';
 process.env.JWT_SECRET ||= 'test-secret-that-is-long-enough-for-hmac-verification';
-const { globeBody, globeCache } = require('../api/community')._test;
+const { globeBody, globeCache, globeFor } = require('../api/community')._test;
 
 const counter = (make) => {
     const build = async (range) => { build.calls += 1; return make(build.calls, range); };
@@ -58,4 +58,50 @@ test('a failed rebuild keeps the copy in hand, and a failed first build is tried
     assert.equal(build.calls, 3);
     fail = false;
     assert.deepEqual(await globeBody('t-fail', build), { n: 2 });
+});
+
+test('a restarted server serves the stored answer and builds a new one only when that is old', async () => {
+    const saved = [];
+    const store = { load: async () => ({ at: Date.now() - 1000, body: { n: 'stored' } }), save: async (value) => { saved.push(value); } };
+    globeCache.delete('t-store');
+    const build = counter((n) => ({ n }));
+    const [first, second] = await Promise.all([globeBody('t-store', build, 5000, store), globeBody('t-store', build, 5000, store)]);
+    assert.deepEqual([first, second], [{ n: 'stored' }, { n: 'stored' }]);
+    assert.equal(build.calls, 0);
+    // Older than allowed: served once more, and the new one is stored.
+    assert.deepEqual(await globeBody('t-store', build, 500, store), { n: 'stored' });
+    await settle();
+    assert.deepEqual(await globeBody('t-store', build, 5000, store), { n: 1 });
+    assert.deepEqual(saved.map((value) => value.body), [{ n: 1 }]);
+    assert.ok(Date.now() - saved[0].at < 1000);
+});
+
+test('without a stored answer, or without the database, it is built', async () => {
+    const error = console.error;
+    console.error = () => {};
+    try {
+        for (const load of [async () => null, async () => { throw new Error('away'); }]) {
+            globeCache.delete('t-none');
+            const build = counter((n) => ({ n }));
+            assert.deepEqual(await globeBody('t-none', build, 5000, { load, save: async () => { throw new Error('away'); } }), { n: 1 });
+            assert.deepEqual(await globeBody('t-none', build, 5000, { load, save: async () => {} }), { n: 1 });
+            assert.equal(build.calls, 1);
+        }
+        await settle();
+    } finally {
+        console.error = error;
+    }
+});
+
+test('a shorter range is cut out of the one answer, which stays whole', () => {
+    const now = Date.UTC(2026, 11, 31, 12);
+    const trend = Array.from({ length: 60 }, (_, i) => ({ day: new Date(now - (59 - i) * 86400000).toISOString().slice(0, 10), events: i }));
+    const body = { success: true, data: { trend, trendRange: 'all', summary: { totalEvents: 9 } } };
+    const cut = globeFor(body, '14d', now);
+    assert.equal(cut.data.trend.length, 15);
+    assert.equal(cut.data.trend[0].day, '2026-12-17');
+    assert.equal(cut.data.trendRange, '14d');
+    assert.deepEqual(cut.data.summary, { totalEvents: 9 });
+    assert.equal(body.data.trend.length, 60);
+    assert.equal(globeFor(body, 'all', now), body);
 });

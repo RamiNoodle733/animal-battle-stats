@@ -27,7 +27,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     take_open, take_start                    Opened or began a round for one wanted animal's name
     take_found, take_missed                  Won its fight closely enough, or finished without that
     take_again, take_back                    Looked for it again, or tapped "Take it back" after a loss
-                                             (each of these thirteen steps counts once per page, with no names or picks)
+    take_dare, take_dare_open                Sent a friend the dare to take an animal, or came through one
+    home_take_seen, home_take_tap            The animal the home page offers to somebody who has played: at least half of it in view, and a tap on it
+                                             (each of these seventeen steps counts once per page, with no names or picks)
     bears_seen                               First view of the five bears above Play
     animal_kept                              First new animal won by hand
     bear_first, bear_second, bear_all         First, second and fifth bear won
@@ -74,8 +76,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     next_remind                             A reminder turned on or a calendar tapped from that close-up
     next_open, next_right, next_wrong       A guess revealed and its result, once per guess
     week_seen                               weekly place in view after a round, once per page view
-    week_home_seen                          weekly link in view on the home page, once per page view
-    week_home_tap                           tap on that link
+    home_row_feral, home_row_savannah, home_row_pixel   a tap on that game in the home page's row of other Roblox games
+    week_home_seen, week_home_tap           the weekly link that stood on the home page where home_take_* is now. Only pages opened before still send them
     week_play_seen                          today's fights offered above the weekly ranking, in view once per page view
     week_play                               tap to play today's fights above or below the ranking
     week_more                               One more round tapped in the weekly place
@@ -106,14 +108,18 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     came_feral_animal                       of those visits, started on an animal page (no animal name)
     came_feral_play                         first game start, shared round (own_play) or matchup fight (matchup_play) in that visit
     came_feral_rate                         first animal rated in that visit
-    came_feral_fight                        first tier list 1v1 started in that visit
+    came_feral_fight                        first tier list fight started in that visit, 1v1 or pack
     fight_feral                             each press that starts a 1v1 with FERAL’s numbers
     fight_feral_send                        each tap on Send this fight, even if sharing is canceled
+    fight_feral_pack                        each pack fight that starts (Send 5 Wolves, or a pack from a link). `fight_feral` counts the 1v1s only
     day_feral_start, day_feral_finish        start the seven fights, then answer the seventh or run out of time
     day_feral_send, day_feral_join           tap Send it or choose a way to join on the score screen
-    came_savannah_fight                     first 1v1 started in a visit that began on Savannah Life
+    codes_pixel_copy, codes_savannah_copy   a code of that game copied, once per visit
+    came_savannah_fight                     first fight started in a visit that began on Savannah Life
     fight_savannah                          each press that starts a Savannah Life 1v1
     fight_savannah_send                     each tap on Send this fight on Savannah Life
+    fight_savannah_pack                     each pack fight that starts there
+    day_savannah_start, day_savannah_finish, day_savannah_send, day_savannah_join   the same four for its seven daily fights
     tier_feral_people                       first rating on this game’s list, once per device
     tier_feral_cheetah_b                    one B for Cheetah, once per device and animal across all six tiers
     sign_up                                  a new account, however it was made
@@ -179,13 +185,32 @@ For FERAL, open All animals and read Overview and Combat for every grown animal.
 For Savannah Life, choose each animal and set the Growth slider to 100%. Read the stats there.
 Record sprint speed, swimming and fast flight where shown. Omit special damage for N/A.
 Attack speed isn’t shown, so leave it out. Both animals hit equally often in the comparison.
+Its prices come from the table on its makers’ own site, `table` in `data/game-numbers.json`. Compare the whole table
+with our numbers and put the day into `checked`. Its speeds are 36/35 of what the game shows.
+For Pixel Savannah, open Choose your animal with MALE selected: every card shows a grown male without elder levels. Read
+health, armor (`plates`), speed, damage, stamina, minutes to grow up, bones and the special attack. Armor N leaves
+100/(100+N) of every hit: the damage numbers over bitten animals in four videos fit that (an Elephant’s 90 on an Elephant
+with 50 shows 60). After an update, look at such a hit again and read its update log: that’s where it says how many
+smaller animals one bite hits (`reach`), and when that changed (`reach` in `data/roblox-animal-games.json`). An animal that isn’t one of ours gets `"photo": false`: it fights on that page and is in no daily fight.
+Its picture, a real one with a credit, goes into `data/guest-animals.json`. Without one the page says “No photo yet”.
+It never gets another animal’s picture.
 Read each card twice independently and compare every field. Recheck any mismatch in the game.
 Keep the card name under the real animal’s slug in `data/game-numbers.json`, with class rules,
 prices (0 for a starter), health letter cutoffs and any substitute photo in `photoOf`.
 Describe abilities in our own words. Match the slugs and count in `data/roblox-animal-games.json`.
-Record the reading date in `read` and the Roblox update timestamp in `updated`.
+Record the reading date in `read` and the Roblox update timestamp in `updated`. If only a newcomer’s card was read, the date goes
+into that card’s own `read`, and the page says so.
 Run `node scripts/roblox-animal-games.mjs` daily. If it says CHANGED, read all cards twice again.
 Run `node --test test/game-fight.test.js` before releasing.
+
+A new animal: its slug in `animals` and `added` and `listed` one higher (`data/roblox-animal-games.json`), its card in
+`data/game-numbers.json`, then `node scripts/build-game-days.mjs savannah --keep open`. The tiers, the packs, the questions and
+the number of animals on every page follow. GitHub deploys the counter again by itself, because its roster changed.
+
+`codes` holds what we typed into the game ourselves and on which day: `works`, and in `gone` what the game itself calls expired.
+A code named after a holiday goes into neither. The page says that they’re left out, and never which.
+With `start`, what its tutorial gives, the page also says what they buy. `rewards` is a week of its daily rewards and the day we read them.
+`group` is what its makers’ Roblox group gives, by the game’s own page. Either of the two makes the question how to get its money fast.
 
 ## Try it here
 
@@ -197,4 +222,4 @@ Run `node --test test/game-fight.test.js` before releasing.
 
 Nothing, on Cloudflare's free plan. Every event is one request and one row written, out of 100,000 of each a day that the whole site and the
 rooms share. After 500 events in an hour most events are sampled, one in ten written as ten.
-Ratings, player totals and the `came_`, `fight_`, `day_`, `sent_` and `got_` steps always count exactly, as do shared rounds, team picks and completed purchases.
+Ratings, player totals and the `came_`, `fight_`, `day_`, `codes_`, `sent_` and `got_` steps always count exactly, as do shared rounds, team picks and completed purchases.

@@ -25,9 +25,11 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
         const line = $('[data-limit-points]');
         if (event) wall.other = event.detail;
         const { coins, xp, level } = guestLevel(Date.now(), wall.other || undefined);
-        if (wall.doors) $('[data-free-round] b').textContent = level;
+        // Whoever won animals reads of those, and the door shows one in place of the level (round-wall.js).
+        if (wall.doors) $('[data-free-round] b').textContent = wall.badge ?? level;
         line.hidden = !coins && !xp;
-        line.textContent = line.hidden ? '' : say('Your {bp} BattlePoints and {xp} XP come with you.', { bp: count(coins), xp: count(xp) });
+        const sum = { bp: count(coins), xp: count(xp) };
+        line.textContent = line.hidden ? '' : wall.says?.(sum) || say('Your {bp} BattlePoints and {xp} XP come with you.', sum);
     }
     document.addEventListener('abs:waiting', points);
     const guest = () => {

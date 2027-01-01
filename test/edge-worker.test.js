@@ -140,6 +140,23 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     assert.ok((await extra.text()).includes(SITE + '/score-card/412.jpg'));
     assert.equal((await handle(visit('/score-card/412.jpg'), env)).status, 200);
     assert.equal(seen.pop().url, '/score-card/412.jpg');
+    // Whoever holds an animal sends a link of its own, and one that nobody can hold opens the game.
+    const take = await handle(visit('/take/ostrich?lang=de', { headers: { 'If-None-Match': '"page"' } }), env);
+    assert.equal(take.status, 200);
+    assert.match(take.headers.get('x-robots-tag'), /noindex/);
+    assert.match(take.headers.get('cache-control'), /no-store/);
+    const taken = await take.text();
+    assert.ok(taken.startsWith('<head><script>history.replaceState(') && taken.includes('#take-ostrich.f'));
+    assert.ok(taken.includes(`<meta property="og:image" content="${SITE}/take-card/ostrich.jpg">`));
+    assert.equal(env.ASSETS.calls.at(-1), 'GET /extreme-diff');
+    const before = env.ASSETS.calls.length;
+    for (const nobody of ['orca', 'dragon', '', 'ostrich/x']) {
+        const reply = await handle(visit('/take/' + nobody), env);
+        assert.deepEqual([reply.status, reply.headers.get('location')], [302, '/extreme-diff'], nobody);
+    }
+    assert.equal(env.ASSETS.calls.length, before);
+    assert.equal((await handle(visit('/take-card/ostrich.jpg'), env)).status, 200);
+    assert.equal(seen.pop().url, '/take-card/ostrich.jpg');
     // So does a link to a friends' league, with its table in the picture, which the backend draws.
     const league = await handle(visit('/league/k7m2x9p?d=5&n=3'), env);
     assert.equal(league.status, 200);
@@ -215,7 +232,11 @@ test('vercel.json redirects answer at the edge and keep the query', async () => 
     const guess = 'utm_source=video&utm_medium=short-address&utm_campaign=guess#guess';
     assert.deepEqual(await location('/guess'), [307, '/extreme-diff?' + guess]);
     assert.deepEqual(await location('/guess?lang=fr&utm_campaign=other'), [307, '/extreme-diff?lang=fr&' + guess]);
-    assert.deepEqual(await location('/feral'), [307, '/tier-list/feral-animal-survival?utm_source=video&utm_medium=short-address&utm_campaign=feral']);
+    for (const [short, page] of [['feral', 'feral-animal-survival'], ['savannahlife', 'savannah-life'], ['pixelsavannah', 'pixel-savannah']]) {
+        const there = [307, '/tier-list/' + page + '?utm_source=video&utm_medium=short-address&utm_campaign=' + short];
+        for (const typed of [short, short.toUpperCase(), short[0].toUpperCase() + short.slice(1)]) assert.deepEqual(await location('/' + typed), there);
+    }
+    assert.deepEqual(await location('/SavannahLife?lang=de'), [307, '/tier-list/savannah-life?lang=de&utm_source=video&utm_medium=short-address&utm_campaign=savannahlife']);
     assert.deepEqual(await location('/methodology?from=nav'), [308, '/about?from=nav#model']);
     assert.deepEqual(await location('/compare/bald-eagle-vs-pelican?utm=x'), [308, '/compare?utm=x&a=bald-eagle&b=pelican']);
     assert.deepEqual(await location('/compare/bald-eagle-vs-pelican?a=other'), [308, '/compare?a=bald-eagle&b=pelican']);

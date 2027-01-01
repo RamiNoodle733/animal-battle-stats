@@ -1,19 +1,22 @@
 ---
+// The three Roblox games of other makers whose animals fight here, one on one, in packs and seven times a day: on the home page, where
+// taps are counted (home_row_*, pages/index.astro), and under the browser games.
 import roster from '../../../data/roblox-animal-games.json';
+import numbers from '../../../data/game-numbers.json';
 import { copy, guides } from '../lib/game-guides.mjs';
 import { getAnimal } from '../lib/catalog.js';
 
 const words = copy(Astro.props.code);
 ---
-<section class="other-roblox" aria-labelledby="other-title">
+<section class:list={['other-roblox', Astro.props.class]} aria-labelledby="other-title">
     <h2 id="other-title">{words.heading}</h2>
     {guides.map(({ slug, animal }) => {
         const game = roster.games.find(({ key }) => key === slug);
         return (
-            <a href={'/tier-list/' + slug} class:list={{ paper: game.look === 'field-guide' }}>
-                <img src={getAnimal(animal).img.thumb} alt="" width="48" height="36" loading="lazy" decoding="async" />
+            <a href={'/tier-list/' + slug} class={game.look || game.code} data-row={game.code}>
+                <img src={getAnimal(animal).img.thumb} alt="" width="96" height="40" loading="lazy" decoding="async" />
                 <b>{game.short}</b>
-                <span>{words.tile.replace('{n}', game.animals.length)}</span>
+                <span>{words.tile.replace('{n}', Object.keys(numbers[game.code].animals).length)}</span>
             </a>
         );
     })}
@@ -22,20 +25,25 @@ const words = copy(Astro.props.code);
 
 <style>
     .other-roblox {
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px;
-        max-width: 660px; margin: 12px auto 0; text-align: left; line-height: 1.2;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 8px;
+        max-width: 660px; margin: 12px auto 0; line-height: 1.2;
     }
     .other-roblox h2, .other-roblox small { grid-column: 1 / -1; margin: 0; }
     .other-roblox h2 { font: 800 19px/1.05 var(--font-display); }
     .other-roblox small { color: var(--text-2); font-size: 12px; }
     .other-roblox a {
-        display: grid; grid-template-columns: 1fr 34%; align-items: center; align-content: center;
-        min-height: 66px; padding: 6px 8px; border-radius: 7px; background: #243c32; color: white;
+        display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 2px;
+        min-height: 92px; padding: 6px 4px; border-radius: 7px; background: #243c32; color: white; text-align: center;
     }
-    .other-roblox .paper { background: #dcc9a0 url('/images/games/feral-paper.webp') center / cover; color: #231a12; }
-    .other-roblox img { grid-area: 1 / 2; width: 100%; height: 36px; object-fit: contain; }
+    .other-roblox .field-guide { background: #dcc9a0 url('/images/games/feral-paper.webp') center / cover; color: #231a12; }
+    .other-roblox .pixel { background: #74401a; }
+    .other-roblox img { width: 100%; height: 40px; object-fit: contain; }
     .other-roblox b { font: 900 19px/1 var(--font-display); }
-    .other-roblox .paper b { font-size: 24px; letter-spacing: .03em; }
-    .other-roblox span { grid-column: 1 / -1; font-size: 12px; font-weight: 700; }
+    .other-roblox .field-guide b { font-size: 24px; letter-spacing: .03em; }
+    .other-roblox span { font-size: 12px; font-weight: 700; }
     .other-roblox a:hover b { text-decoration: underline; }
+    /* On phones it stands in the menu column, between the tiles and the search. */
+    @media (max-width: 900px) { .in-home { max-width: none; margin: 4px 0 2px; } }
+    .in-games { max-width: none; margin: 6px 0 8px; }
+    .in-games h2 { font: 900 clamp(1.2rem, 5.6vw, 1.7rem)/1 var(--font-display); letter-spacing: .01em; margin-bottom: 5px; }
 </style>

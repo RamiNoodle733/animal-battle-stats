@@ -2,6 +2,7 @@
 import { animals, TIERS, POWER_WEIGHTS, researchedCount, sourceCount, fmtScore, matchup, oddsInWords } from '../lib/catalog.js';
 import { CHECKED, OTHERS } from '../lib/krillion-list.mjs';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
+import numbers from '../../../data/game-numbers.json';
 import { HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humanPercent, menToWin } from '../lib/human.js';
 import { CATEGORIES } from '../lib/categories.js';
 import { rankingAnswer } from '../lib/ranking-meta.js';
@@ -48,7 +49,7 @@ export function GET() {
     lines.push(`- [Animal powerscaling guide](${SITE.url}/powerscaling): what animal powerscaling is, the S to F power scale, the strongest animals and the classic debates settled`);
     lines.push(`- [Animal tier list](${SITE.url}/tier-list): all ${animals.length} animals ranked S to F. “Make your own” on it is a free animal tier list maker: the strongest, coolest, cutest or scariest, any animal, a picture and a link to send, no account`);
     lines.push(`- The same tier list in other languages: ${Object.entries(TIER_WORDS).map(([code, { heading }]) => `[${heading}](${SITE.url}${tierPath(code)})`).join(', ')}`);
-    for (const game of ANIMAL_GAMES) lines.push(`- [${game.name} tier list](${SITE.url}/tier-list/${game.key}): the animals of a Roblox game by ${game.maker}, ranked by how strong the real ones are`);
+    for (const game of ANIMAL_GAMES) lines.push(`- [${game.name} tier list](${SITE.url}/tier-list/${game.key}): the animals of a Roblox game by ${game.maker}, ranked by ${numbers[game.code] ? 'the game’s own health and damage, with a tool that says who wins a 1v1' : 'how strong the real ones are'}`);
     lines.push(`- [Strongest animals / power rankings](${SITE.url}/rankings): ranked by power index`);
     for (const category of CATEGORIES) lines.push(`- [${category.label}](${SITE.url}/rankings/${category.slug}): ${rankingAnswer(category.slug)?.description.join(' ') || category.intro}`);
     lines.push(`- [Who would win? matchup simulator](${SITE.url}/compare): compare any two animals, groups of any size, or a random matchup (for example ${SITE.url}/compare?a=human&b=gorilla&na=10)`);

@@ -67,7 +67,7 @@ for (const width of [320, 375, 1366]) test(`ratings, reload and player board at 
     const { page, box, totals } = await open(t, width);
     const name = box.locator('[data-name]');
     const players = box.locator('[data-players]');
-    const real = page.locator('.tier-board:not([data-player-board]):not([data-game-board])');
+    const real = page.locator('.tier-board:not([data-player-board]):not([data-game-board]):not(.packs)');
     const numbers = await box.locator('[data-in-game]').count();
     const initial = numbers ? page.locator('[data-game-board]') : real;
     const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('abs-rated-feral')));

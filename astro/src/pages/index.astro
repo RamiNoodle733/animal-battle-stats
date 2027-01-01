@@ -17,10 +17,11 @@ import { TODAY, todaysPair } from '../lib/roblox-matchups.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { AGES, ROBLOX_GAMES, TILE } from '../lib/five.mjs';
-import { FIRST } from '../lib/week.mjs';
 import { saveKey } from '../lib/extreme-diff-day.mjs';
 import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
 import { mirrorArt } from '../../../lib/challenge.mjs';
+import { offers } from '../lib/barely.js';
+import { HELD, TAKE } from '../lib/held.mjs';
 import { TITLE, STRIP } from '../lib/heard.mjs';
 
 const ring = [...animals.filter((animal) => animal.tier === 'S'), ...animals.filter((animal) => animal.tier === 'A')].slice(0, 12);
@@ -93,10 +94,11 @@ const jsonLd = [
             <nav class="main-menu" aria-label="Main menu">
                 <div class="games">
                     <DailyGame look="stage" />
-                    <div class="week-mine" data-week-mine hidden></div>
-                    <script is:inline define:vars={{ first: FIRST, days: PAID_DAYS, prefix: saveKey('') }}>
-                        // Reserve the place before paint on devices with an account or play waiting to be saved.
-                        if (Date.now() >= first) {
+                    {/* scripts/home-take.js offers an animal here to somebody who has played. */}
+                    {HELD && TAKE && <>
+                        <div class="take-way" data-home-take={offers()} data-nosnippet hidden></div>
+                        <script is:inline define:vars={{ days: PAID_DAYS, prefix: saveKey('') }}>
+                            // Reserve the place before paint on devices with an account or play waiting to be saved.
                             const slot = document.currentScript.previousElementSibling;
                             try {
                                 const today = Number(slot.parentElement.querySelector('[data-daily-game]').dataset.day);
@@ -105,8 +107,8 @@ const jsonLd = [
                                     JSON.parse(localStorage.getItem('abs-extreme-rounds'))?.wait?.length ||
                                     Array.from({ length: days }, (_, i) => today - i).some(day => localStorage.getItem(prefix + day)));
                             } catch { slot.hidden = false; }
-                        }
-                    </script>
+                        </script>
+                    </>}
                     <a class="rbx-way" href="/roblox-games" data-roblox-place="home">
                         <span class="rbx-art"><img src={TILE} width="520" height="366" alt="" decoding="async" /></span>
                         <RobloxMark size={30} />
@@ -126,6 +128,7 @@ const jsonLd = [
                     </a>
                 ))}
             </nav>
+            <OtherRoblox class="in-home" />
             <button class="home-search field" type="button" data-open-search>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
                 <span>Find an animal, or "lion vs tiger"</span><kbd class="chip">/</kbd>
@@ -186,8 +189,15 @@ const jsonLd = [
             <HomeGames />
         </section>
     </div>
-    {/* A computer shows the home page as one screen; a phone scrolls anyway. */}
-    <OtherRoblox />
+    {/* A computer shows the home page as one screen; a phone scrolls anyway. So the other Roblox games stand below that screen here. */}
+    <script is:inline>
+        {
+            const row = document.querySelector('.other-roblox'), search = row.nextElementSibling, wide = matchMedia('(min-width: 901px)');
+            const place = () => wide.matches ? document.querySelector('.home').after(row) : search.before(row);
+            place();
+            wide.addEventListener('change', place);
+        }
+    </script>
     <MoreToDo class="home-todo" shown={new Set(MENU.map(item => item.href))} />
     {fresh.length > 0 && <p class="new-animals">New animals: {fresh.map((animal, index) => (
         <>{index > 0 && ', '}<a href={`/stats/${animal.slug}`}>{animal.name}</a></>
@@ -197,12 +207,19 @@ const jsonLd = [
 
 <script>
     import { loadAnimalIndex, visitor, waitingSaved } from '../scripts/site.js';
+    import { startHomeTake } from '../scripts/watch-take.js';
+    import { COUNTED } from '../lib/counted.mjs';
     import { measure } from '../scripts/analytics.js';
-    import { startWeekHome } from '../scripts/watch-week.js';
     import { mirrorArt } from '../../../lib/challenge.mjs';
     import { pairForDay, pairHref, utcDay } from '../lib/matchup-link.js';
 
-    startWeekHome(visitor, waitingSaved, measure);
+    startHomeTake(visitor, waitingSaved, loadAnimalIndex);
+
+    for (const tile of document.querySelectorAll('[data-row]')) {
+        const name = 'home_row_' + tile.dataset.row;
+        COUNTED.add(name);
+        tile.addEventListener('click', () => measure(name));
+    }
 
     // After a finished round the stage can lead to either game. Restore its
     // usual tile if signing in changes where the stage points.
@@ -472,14 +489,48 @@ const jsonLd = [
     .mid-pic { position: absolute; right: 12px; bottom: 10px; width: 40%; height: calc(100% - 48px); display: grid; place-items: end center; container-type: size; }
     .mid-pic :global(img) { --fit: 1.1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
 
-    .week-mine { grid-column: 1 / -1; min-width: 0; height: 44px; }
-    .week-mine :global(a) {
-        display: flex; align-items: center; justify-content: center; height: 100%; text-align: center;
-        font: 700 clamp(0.9rem, 4.6cqw, 1.08rem)/1.12 var(--font-display); color: var(--gold-2);
+    /* An animal to take (scripts/home-take.js), as high as its neighbours. The place has this height before the tile is in it. */
+    .take-way { grid-column: 1 / -1; min-width: 0; height: 62px; }
+    .take-way :global(a) {
+        display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; height: 100%; padding: 0 10px 0 8px;
+        background: var(--hex) 0 0 / var(--hex-size), linear-gradient(180deg, #222429, #16171b);
+        border: 1px solid var(--frame); border-radius: 10px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        transition: border-color 0.15s;
     }
-    .week-mine :global(b) { font: 700 0.83rem/1.1 var(--font-body); color: var(--text); }
-    .week-mine :global(span) { min-width: 0; overflow-wrap: anywhere; }
-    .week-mine :global(a:hover), .new-animals a:hover { text-decoration: underline; }
+    .take-way :global(a:hover) { border-color: var(--frame-2); }
+    .take-way :global(img) { width: 100%; height: 48px; object-fit: contain; }
+    /* When a long name needs the room, the small line wraps into a second column and is out of sight, never cut in half. */
+    .take-way :global(a > span:not(.btn)) { display: flex; flex-flow: column wrap; justify-content: center; height: 100%; min-width: 0; overflow: hidden; }
+    /* Two lines, without a line clamp: inside one Safari leaves out the ellipsis of a player's name. */
+    .take-way :global(b) {
+        width: 100%; max-height: 1.94em; overflow: hidden;
+        font: 900 clamp(0.95rem, 4.1cqw, 1.3rem)/1 var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance;
+    }
+    .take-way :global(bdi) { display: inline-block; max-width: min(100%, 9em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; text-transform: none; }
+    .take-way :global(small) { width: 100%; margin-top: 3px; font-size: 0.74rem; line-height: 1.15; color: var(--text-2); text-wrap: balance; }
+    .take-way :global(.btn) { padding: 0 11px; letter-spacing: 0.04em; }
+    @media (max-width: 900px) { .take-way { height: 60px; } }
+    @media (max-height: 800px) and (min-width: 901px) {
+        .take-way { height: 50px; }
+        .take-way :global(a) { grid-template-columns: 54px minmax(0, 1fr) auto; }
+        .take-way :global(img) { height: 42px; }
+    }
+    @container (max-width: 439.98px) {
+        .take-way { height: 66px; }
+        .take-way :global(a) { grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 8px; padding: 0 9px 0 7px; }
+        .take-way :global(img) { height: 50px; }
+        .take-way :global(b) { font-size: 0.95rem; letter-spacing: 0; }
+        .take-way :global(small) { font-size: 12px; }
+        .take-way :global(.btn) { padding: 0 10px; }
+    }
+    @container (max-width: 345px) {
+        .take-way { height: 80px; }
+        .take-way :global(a) { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 7px; }
+        .take-way :global(b) { max-height: 2.94em; }
+    }
+
+    .new-animals a:hover { text-decoration: underline; }
     .new-animals { margin: 8px auto; max-width: 1500px; overflow-x: auto; white-space: nowrap; font-size: 0.8rem; line-height: 1.6; color: var(--muted); }
     .new-animals a { color: var(--text-2); }
 

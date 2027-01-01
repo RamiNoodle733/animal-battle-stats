@@ -5,23 +5,67 @@ const { test, before, after } = require('node:test');
 const http = require('node:http');
 const { chromium, webkit } = require('playwright');
 const { games } = require('../data/roblox-animal-games.json');
+const numbers = require('../data/game-numbers.json');
 const { fmtRankingWeight } = require('../astro/src/lib/measurements.mjs');
 
 let server, origin, browser;
 before(async () => {
-    server = http.createServer(require('./pages-only'));
-    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-    origin = 'http://127.0.0.1:' + server.address().port;
+    origin = process.env.ORIGIN;
+    if (!origin) {
+        server = http.createServer(require('./pages-only'));
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
     browser = process.env.BROWSER === 'webkit' ? await webkit.launch()
         : await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-const feral = '/tier-list/feral-animal-survival', savannah = '/tier-list/savannah-life';
+const feral = '/tier-list/feral-animal-survival', savannah = '/tier-list/savannah-life', pixel = '/tier-list/pixel-savannah';
+const doors = [feral, savannah, pixel];
 const wanted = [
-    ['feral', feral], ['feral animal survival', feral], ['savannah life', savannah], ['extreme diff', '/extreme-diff'],
+    ['feral', feral], ['feral animal survival', feral], ['savannah life', savannah], ['pixel savannah', pixel], ['extreme diff', '/extreme-diff'],
     ['one ton', '/one-ton'], ['rare spawn', '/rare-spawn'], ['mystery fighter', '/mystery-fighter'], ['krillion', '/games-like-krillion']
 ];
+test('on a computer the row stands below the one screen', async t => {
+    const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    t.after(() => page.close());
+    await page.goto(origin + '/');
+    const where = () => page.evaluate(() => {
+        const row = document.querySelector('.other-roblox');
+        return [row.parentElement.className.split(' ')[0], row.previousElementSibling.className.split(' ')[0], Math.round(row.getBoundingClientRect().top - document.querySelector('.home').getBoundingClientRect().bottom) >= 0];
+    });
+    assert.deepEqual((await where()).slice(1), ['home', true]);
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.locator('.menu-col > .other-roblox').waitFor();
+    assert.deepEqual((await where()).slice(0, 2), ['menu-col', 'main-menu']);
+});
+
+// Everything here comes from the local pages under the real address, because only there a tap is counted.
+test('a tap on a game in the home page’s row counts under its own name', async t => {
+    const live = 'https://animalbattlestats.com', sent = [];
+    const page = await browser.newPage({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    // The last page is still loading its pictures when this ends.
+    t.after(async () => { await page.unrouteAll({ behavior: 'ignoreErrors' }); await page.close(); });
+    await page.exposeFunction('told', name => { sent.push(name); });
+    await page.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+        Object.defineProperty(navigator, 'sendBeacon', { value: (url, name) => { window.told(String(name)); return true; } });
+    });
+    await page.route('**/*', async route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== live) return route.abort();
+        if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 401, json: { success: false } });
+        return route.fulfill({ response: await route.fetch({ url: origin + url.pathname + url.search }) });
+    });
+    for (const href of doors) {
+        await page.goto(live + '/');
+        await page.locator(`.other-roblox a[href="${href}"]`).tap();
+        await page.waitForURL(live + href);
+    }
+    assert.deepEqual(sent.filter(name => name.startsWith('home_row')), ['home_row_feral', 'home_row_savannah', 'home_row_pixel']);
+});
+
 for (const width of [320, 390]) test('game guides and rankings at ' + width, { timeout: 60000 }, async t => {
     const page = await browser.newPage({ viewport: { width, height: 844 }, locale: 'en-US',
         isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
@@ -38,23 +82,25 @@ for (const width of [320, 390]) test('game guides and rankings at ' + width, { t
     }
     await visit('/');
     const row = page.locator('.other-roblox');
-    const box = await row.boundingBox();
-    const own = await page.locator('.home-games').boundingBox();
-    assert.ok(box.y >= Math.max(844, own.y + own.height - 1),
-        JSON.stringify({ width, guidesTop: box.y, gamesBottom: own.y + own.height, gap: box.y - own.y - own.height }));
-    assert.ok(box.y + box.height - own.y - own.height <= 170);
-    assert.deepEqual(await row.locator('a').evaluateAll(items => items.map(a => a.getAttribute('href'))), [feral, savannah]);
-    for (const href of [feral, savannah]) {
+    // Right under the small tiles and above the search, so a phone shows all of it on the second screen.
+    const at = await row.evaluate(el => ['.main-menu', '.other-roblox', '.home-search'].flatMap(name => {
+        const { top, bottom } = document.querySelector(name).getBoundingClientRect();
+        return [Math.round(top + scrollY), Math.round(bottom + scrollY)];
+    }));
+    assert.ok(at[2] >= at[1] && at[2] - at[1] <= 20 && at[4] >= at[3] && at[4] - at[3] <= 20 && at[3] <= 2 * 568, JSON.stringify({ width, at }));
+    assert.deepEqual(await row.locator('a').evaluateAll(items => items.map(a => a.getAttribute('href'))), doors);
+    for (const href of doors) {
         const tile = row.locator(`a[href="${href}"]`);
         const game = games.find(g => href === '/tier-list/' + g.key);
-        assert.ok((await tile.textContent()).includes(String(game.animals.length)));
+        assert.ok((await tile.textContent()).includes(Object.keys(numbers[game.code].animals).length + ' animals'));
     }
-    assert.ok(await row.evaluate(el => {
-        const [a, b] = el.querySelectorAll('a');
-        return a.offsetTop === b.offsetTop && getComputedStyle(a).backgroundImage.includes('feral-paper') &&
+    const fits = el => {
+        const all = [...el.querySelectorAll('a')];
+        return all.every(a => a.offsetTop === all[0].offsetTop) && getComputedStyle(all[0]).backgroundImage.includes('feral-paper') &&
             [...el.querySelectorAll('*')].every(child => child.scrollWidth <= child.clientWidth + 1 &&
                 parseFloat(getComputedStyle(child).fontSize) >= 12 && (!child.matches('a') || child.offsetHeight >= 44));
-    }));
+    };
+    assert.ok(await row.evaluate(fits));
     assert.ok(!requests.some(path => path.includes('/quick-search.')));
     for (const opener of ['.hud [data-open-search]', '.home-search']) {
         await page.locator(opener).tap();
@@ -73,6 +119,32 @@ for (const width of [320, 390]) test('game guides and rankings at ' + width, { t
         await input.fill('');
         await input.press('Escape');
         await page.locator('#search-dialog').waitFor({ state: 'hidden' });
+    }
+    await visit('/games');
+    assert.deepEqual(await row.locator('a').evaluateAll(items => items.map(a => a.getAttribute('href'))), doors);
+    assert.ok(await row.evaluate(fits));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const href of doors) {
+        await visit(href);
+        assert.equal(await page.locator('.gf [data-day-start] b').textContent(), 'Play today’s 7 fights');
+    }
+    // The list of packs on a game’s page: one tap sets that fight at the top, one more plays it.
+    for (const game of games.filter(game => game.packs)) {
+        await visit('/tier-list/' + game.key);
+        const list = page.locator('.gn-packs');
+        await list.scrollIntoViewIfNeeded();
+        assert.ok(await list.evaluate(el => document.documentElement.scrollWidth <= innerWidth &&
+            [...el.querySelectorAll('a')].every(a => a.offsetWidth >= 44 && a.offsetHeight >= 44 && a.getBoundingClientRect().right <= innerWidth)), game.key);
+        const tile = list.locator('a').first();
+        const name = (await tile.textContent()).replace(/\u00ad/g, '').trim();
+        assert.match(name, /^2 [A-Z]/);
+        await tile.tap();
+        const start = page.locator('[data-fight]');
+        await page.waitForFunction(name => document.querySelector('.gf-card b span').textContent === name, name);
+        assert.ok(await start.evaluate(el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight));
+        await start.tap();
+        assert.equal(await page.locator('[data-outcome] h3').textContent(), name + ' win');
+        assert.equal(new URL(page.url()).hash, await tile.getAttribute('href'));
     }
     await visit('/rankings/strongest');
     const article = page.locator('.ranking-answer');

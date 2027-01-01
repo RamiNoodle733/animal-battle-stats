@@ -61,5 +61,12 @@ test('/credits lists the game-only photos and the footer links to it', { skip: !
     for (const credit of gameOnly) {
         assert.ok(words.includes(credit.artist), `${credit.id}: the game photo's photographer is not on /credits`);
     }
+    // An animal that’s only in another maker’s Roblox game: its photo is credited here, and it isn’t counted as one of ours.
+    const ours = require('../animal_stats.json').map(({ name }) => slugify(name));
+    for (const [slug, { name, image, page, credit }] of Object.entries(require('../data/guest-animals.json').animals)) {
+        assert.ok(!ours.includes(slug) && fs.existsSync(path.join(root, image)), slug);
+        assert.ok(words.includes(`“${credit.title}” by ${credit.artist}`) && words.includes(`href="${credit.sourcePage}"`) && words.includes(`<a href="${page}"`), name);
+    }
+    assert.ok(words.includes(`of ${ours.length} animals are credited here`));
     assert.match(fs.readFileSync(path.join(root, 'dist', 'index.html'), 'utf8'), /class="fine"[^]*href="\/credits"/);
 });

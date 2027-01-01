@@ -96,7 +96,7 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
         for (const [name, answer, words] of [
             ['held', { month, holder }, ['Held by rhino_szn · 3 HP', 'Take it']],
             ['long', { month, holder: { ...holder, username: LONG, hp: 15 } }, ['Held by ' + LONG + ' · 15 HP', 'Take it']],
-            ['yours', { month, holder: { ...holder, you: true } }, ['Held by rhino_szn · 3 HP', 'Yours']],
+            ['yours', { month, holder: { ...holder, you: true } }, TAKE ? ['Yours · 3 HP', 'Dare a friend'] : ['Held by rhino_szn · 3 HP', 'Yours']],
             ['free', { month, holder: null }, ['Nobody holds it yet', 'Take it']],
             ['silent', null, ['It can carry your name', 'Take it']]
         ]) {
@@ -106,6 +106,8 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
             const plate = page.locator('[data-held-plate][data-nosnippet]');
             const play = plate.locator('[data-held-play]');
             await plate.waitFor();
+            // Before "load" no font may have been asked for yet, and with its own font the power takes one line instead of two.
+            await page.waitForLoadState('load');
             await page.evaluate(() => document.fonts.ready);
             await page.waitForFunction(() => document.querySelector('.cb-frame .podium img').complete);
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -131,6 +133,17 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
             assert.ok(look.feet >= 30 && look.animal >= 56, 'the whole animal is above the metal: ' + JSON.stringify(look));
             if (name === 'held') assert.equal(look.cut, false, 'an ordinary name fits');
             await photo(page, [name, width, height].join('-'));
+            if (name === 'yours' && TAKE) {
+                await page.evaluate(() => {
+                    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+                    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async words => { window.copied = words; } }, configurable: true });
+                });
+                await play.click();
+                await page.locator('.toast.show').waitFor();
+                assert.equal(await page.evaluate(() => window.copied), 'i hold the Ostrich on animal battle stats with 3 HP left. take it from me\nhttps://animalbattlestats.com/take/ostrich');
+                assert.equal(new URL(page.url()).pathname, '/stats/ostrich');
+                assert.deepEqual(await rects(page), before, 'the dare moves nothing either');
+            }
             if (name === 'held') {
                 await play.focus();
                 assert.ok(await play.evaluate(a => a === document.activeElement));
@@ -225,4 +238,22 @@ test('ten leaders, the player below them, the profile link and the empty month',
     await profile.click();
     await box.getByText('Nobody holds an animal yet this month.').waitFor();
     assert.equal(await box.locator('a').getAttribute('href'), '/extreme-diff');
+});
+
+for (const width of [320, 390]) test('a long name stays on one line in the list at ' + width, enabled, async t => {
+    const names = ['mako', 'AverageOceanSunfish', 'TheAverageOceanSunfish24'];
+    const rows = names.map((username, i) => ({ username, profileUrl: '/profile/' + username, count: 12 - i, animals: ['ostrich'], rank: i + 1 }));
+    const page = await visit(t, width, 664, () => ({ month, rows, count: 33, taken: [] }));
+    await page.goto(origin + '/community#held');
+    await page.locator('.held-row').nth(2).waitFor();
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const look = await page.locator('.held-row .pname b').evaluateAll(list => list.map(el => {
+        const range = document.createRange(), cell = el.closest('.pname');
+        range.selectNodeContents(el);
+        const lines = [...range.getClientRects()];
+        return { lines: lines.length, inside: lines[0].right <= cell.getBoundingClientRect().right + .5, size: parseFloat(getComputedStyle(el).fontSize) };
+    }));
+    assert.equal(look.length, 3);
+    assert.ok(look.every(({ lines, inside, size }) => lines === 1 && inside && size >= 9), JSON.stringify(look));
+    assert.ok(await fits(page));
 });

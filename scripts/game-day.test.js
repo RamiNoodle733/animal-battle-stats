@@ -175,6 +175,46 @@ test('midnight keeps the original seven and then offers a new day', async t => {
     assert.match(await page.locator('.gd details tr').first().innerText(), /Polar Bear\s+Hippopotamus\s+4%/);
 });
 
+for (const [code, short] of [['savannah', 'Savannah Life'], ['pixel', 'Pixel Savannah']]) test(short + ' deals its own seven, with hits instead of bites', async t => {
+    const plan = require('../data/game-days.json')[code], cards = require('../data/game-numbers.json')[code].animals;
+    const tiles = games.find(game => game.code === code).animals.length;
+    const list = '/tier-list/' + games.find(game => game.code === code).key;
+    for (const width of [320, 375]) {
+        const page = await phone(t, width, dayStart(plan.first) + 3600000);
+        await page.goto(origin + list);
+        assert.equal(await page.locator('.gf [data-fight].btn-gold').count(), 0);
+        assert.equal(await page.locator('.tl-round a').count(), 0);
+        assert.match(await page.locator(entry + ' small').innerText(), /^Who barely beats the \S.*\?$/);
+        await fits(page);
+        await page.locator(entry).click();
+        let tips = 0;
+        for (const [i, key] of plan.days[0].entries()) {
+            await page.waitForSelector(ready);
+            const [slug, n = 1] = key.split('*').reverse();
+            assert.equal(await page.locator('.gd-foe img').count(), Number(n));
+            assert.equal(await page.locator('[data-pick]').count(), tiles);
+            const { damage, plates } = cards[slug];
+            assert.equal(await page.locator('.gd-rate:not(.gd-tip)').innerText(), damage + ' damage per hit' + (plates ? ', ' + plates + ' armor' : '') + (n > 1 ? ' each' : ''));
+            assert.ok(await page.locator('[data-pick="' + slug + '"]').isDisabled());
+            const asked = await page.locator('.gd').innerText();
+            assert.doesNotMatch(asked, /bite|a second|amber/i);
+            if (/They all hit at once/.test(asked)) { tips++; assert.ok(n > 1); }
+            await fits(page);
+            await page.locator('[data-pick]:enabled').nth(i).click();
+            await page.locator('.gd [role=status] h3').waitFor();
+            await page.locator('[data-advance]').click();
+        }
+        assert.equal(tips, 1, 'the first group is explained once');
+        assert.match(await page.locator('.gd-total').textContent(), /^\d+ \/ 700$/);
+        assert.match(await page.locator('.gd').innerText(), new RegExp('Best possible today: ' + plan.best[0]));
+        assert.equal(await page.locator('.gd tr').count(), 8);
+        assert.equal(await page.locator('.gd details').count(), 0, 'nobody could play the day before the first');
+        await page.locator('.gd [data-share]').click();
+        await page.waitForFunction(() => window.copied);
+        assert.match(await page.evaluate(() => window.copied), new RegExp('^\\d+ of 700 in today’s 7 ' + short + ' fights .+\\nhttps?://[^/]+' + list + '#beat-\\d+-9$', 'u'));
+    }
+});
+
 test('other tier pages keep their links', async t => {
     const page = await phone(t);
     for (const game of games.filter(g => !g.daily)) {

@@ -923,14 +923,7 @@ async function handleWeek(req, res) {
     const xp = user ? (user.week?.n === week.n ? user.week.xp : 0) : guestXp;
     const near = (filter, order, limit) => User.find(filter).select(`${RANK_FIELDS} week.xp`).sort(order).limit(limit).lean();
     data.players = await User.countDocuments(thisWeek(week.n));
-    if (!(xp > 0)) {
-        // An account can have no points yet. Give home the public rows in the same trip.
-        if (req.query.home === '1' && data.players) {
-            const leaders = await near(thisWeek(week.n), WEEK_ORDER, 3);
-            data.rows = leaders.map((player, i) => rankedRow(player, i + 1, player.week.xp, winner));
-        }
-        return send();
-    }
+    if (!(xp > 0)) return send(); // an account can have no points yet
 
     const ahead = sideOf(week.n, user, xp, true);
     const place = 1 + await User.countDocuments(ahead);
@@ -1171,240 +1164,183 @@ async function handleVisit(req, res) {
 async function handleGlobe(req, res) {
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
     const asked = String(req.query.range || 'all').trim().toLowerCase();
-    return res.status(200).json(await globeBody(GLOBE_RANGES.has(asked) ? asked : 'all'));
+    const body = await globeBody('all', buildGlobe, GLOBE_FRESH_MS, globeStore);
+    return res.status(200).json(globeFor(body, GLOBE_RANGES.has(asked) ? asked : 'all'));
 }
 
-// The answer reads the whole visit log: about 13 seconds on the live database in
-// December 2026, and World Stats showed "Loading activity" for all of it. So each
-// range's answer is kept in memory. A copy younger than GLOBE_FRESH_MS is served as it
-// is. An older one is served at once while a new one is built behind it. Only a range
-// nobody has asked for since the server started makes its visitor wait, and the server
-// asks for the default range itself when it starts (server/standalone.js).
-const GLOBE_FRESH_MS = 10 * 60 * 1000;
-const GLOBE_RANGES = new Set(['14d', '30d', '90d', '365d', 'all']);
+// The answer reads the whole visit log, and the database may move only so many bytes a
+// week. So one answer serves every range and is kept twice: in memory, and as one row in
+// the database, where a restarted server finds it. A copy younger than GLOBE_FRESH_MS is
+// served as it is. An older one is served at once while a new one is built behind it.
+const GLOBE_FRESH_MS = 6 * 60 * 60 * 1000;
+const GLOBE_RANGES = new Map([['14d', 14], ['30d', 30], ['90d', 90], ['365d', 365], ['all', null]]);
 const globeCache = new Map();
+const globeStore = {
+    async load() {
+        const row = await require('../lib/models/SiteSetting').findById('globe').lean();
+        const { at, body } = row?.value || {};
+        return body?.schemaVersion === PUBLIC_GLOBE_SCHEMA_VERSION && Number.isFinite(at) ? { at, body } : null;
+    },
+    save: value => require('../lib/models/SiteSetting').updateOne({ _id: 'globe' }, { $set: { value } }, { upsert: true })
+};
 
-function globeBody(range, build = buildGlobe, freshMs = GLOBE_FRESH_MS) {
-    const entry = globeCache.get(range) || {};
-    globeCache.set(range, entry);
+// Only the chart depends on the range.
+function globeFor(body, range, now = Date.now()) {
+    const days = GLOBE_RANGES.get(range);
+    if (!days) return body;
+    const first = new Date(now - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    return { ...body, data: { ...body.data, trend: body.data.trend.filter(row => row.day >= first), trendRange: range } };
+}
+
+async function globeBody(name, build = buildGlobe, freshMs = GLOBE_FRESH_MS, store = null) {
+    const entry = globeCache.get(name) || {};
+    globeCache.set(name, entry);
     const refresh = () => {
-        // One build at a time for a range, however many visitors ask.
+        // One build at a time, however many visitors ask.
         if (!entry.pending) {
             entry.pending = Promise.resolve()
-                .then(() => build(range))
+                .then(() => build(name))
                 .then((body) => {
                     entry.body = body;
                     entry.at = Date.now();
+                    store?.save({ at: entry.at, body }).catch((error) => console.error('Globe save error:', error && error.message));
                     return body;
                 })
                 .finally(() => { entry.pending = null; });
         }
         return entry.pending;
     };
+    if (!entry.body && store) {
+        entry.stored ||= store.load()
+            .then((row) => { if (row && !entry.body) Object.assign(entry, row); })
+            .catch((error) => console.error('Globe load error:', error && error.message));
+        await entry.stored;
+    }
     if (!entry.body) return refresh();
     if (Date.now() - entry.at >= freshMs) {
         // A failed rebuild keeps the copy in hand; the next visitor tries again.
         refresh().catch((error) => console.error('Globe refresh error:', error && error.message));
     }
-    return Promise.resolve(entry.body);
+    return entry.body;
 }
 
-async function buildGlobe(trendRange) {
+async function buildGlobe() {
     const SiteActivity = require('../lib/models/SiteActivity');
-    const now = new Date();
-    const oneDayAgo = new Date(now.getTime() - (24 * 60 * 60 * 1000));
-    const sevenDaysAgo = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
-    const thirtyDaysAgo = new Date(now.getTime() - (30 * 24 * 60 * 60 * 1000));
+    const now = Date.now();
+    const activityWindow = (days) => ([
+        { $match: { occurredAt: { $gte: new Date(now - days * 24 * 60 * 60 * 1000) } } },
+        { $group: { _id: null, count: { $sum: 1 } } },
+        { $project: { _id: 0, count: 1 } }
+    ]);
 
-    const trendRangeDays = {
-        '14d': 14,
-        '30d': 30,
-        '90d': 90,
-        '365d': 365
-    }[trendRange] || null;
-
-    const trendDateMatch = {};
-    if (Number.isFinite(trendRangeDays) && trendRangeDays > 0) {
-        trendDateMatch.occurredAt = { $gte: new Date(now.getTime() - (trendRangeDays * 24 * 60 * 60 * 1000)) };
-    }
-
-    const [summaryAgg, pointsAgg, actionsAgg, pagesAgg, trendAgg, visitors] = await Promise.all([
-        SiteActivity.aggregate([
-            { $match: { expiresAt: { $exists: false } } },
-            {
-                $group: {
-                    _id: null,
-                    totalEvents: { $sum: 1 },
-                    totalVisits: { $sum: { $cond: [IS_LANDING, 1, 0] } },
-                    pageViews: { $sum: { $cond: [IS_PAGE_VIEW, 1, 0] } },
-                }
-            },
-            {
-                $project: {
-                    _id: 0,
-                    totalEvents: 1,
-                    totalVisits: 1,
-                    pageViews: 1,
-                    uniqueVisitors: 1
-                }
-            }
-        ]),
-        SiteActivity.aggregate([
-            { $match: { expiresAt: { $exists: false } } },
-            {
-                $match: {
-                    locationKey: { $ne: null },
-                    'coordinates.lat': { $ne: null },
-                    'coordinates.lng': { $ne: null }
-                }
-            },
-            {
-                $group: {
-                    _id: '$locationKey',
-                    city: { $first: '$city' },
-                    region: { $first: '$region' },
-                    country: { $first: '$country' },
-                    locationRaw: { $first: '$locationRaw' },
-                    lat: { $avg: '$coordinates.lat' },
-                    lng: { $avg: '$coordinates.lng' },
-                    coordinateSource: { $first: '$coordinates.source' },
-                    totalEvents: { $sum: 1 },
-                    totalVisits: { $sum: { $cond: [IS_LANDING, 1, 0] } },
-                    pageViews: { $sum: { $cond: [IS_PAGE_VIEW, 1, 0] } },
-                    lastSeen: { $max: '$occurredAt' }
-                }
-            },
-            {
-                $project: {
-                    _id: 0,
-                    key: '$_id',
-                    city: 1,
-                    region: 1,
-                    country: 1,
-                    locationRaw: 1,
-                    coordinateSource: 1,
-                    lat: { $round: ['$lat', 5] },
-                    lng: { $round: ['$lng', 5] },
-                    totalEvents: 1,
-                    totalVisits: 1,
-                    pageViews: 1,
-                    uniqueVisitors: 1,
-                    lastSeen: 1
-                }
-            },
-            { $sort: { totalEvents: -1 } },
-            { $limit: 1000 }
-        ]),
-        SiteActivity.aggregate([
-            { $match: { expiresAt: { $exists: false } } },
-            {
-                $group: {
-                    _id: '$eventType',
-                    count: { $sum: 1 },
-                }
-            },
-            {
-                $project: {
-                    _id: 0,
-                    key: '$_id',
-                    count: 1,
-                    cohortSize: 1
-                }
-            },
-            { $sort: { count: -1 } }
-        ]),
-        SiteActivity.aggregate([
-            { $match: { expiresAt: { $exists: false } } },
-            { $match: { page: { $ne: null } } },
-            {
-                $group: {
-                    _id: '$page',
-                    count: { $sum: 1 },
-                }
-            },
-            {
-                $project: {
-                    _id: 0,
-                    key: '$_id',
-                    count: 1,
-                    cohortSize: 1
-                }
-            },
-            { $sort: { count: -1 } },
-            // Raw paths: animal and matchup pages share one bucket after cleanPageBuckets.
-            { $limit: 2000 }
-        ]),
-        SiteActivity.aggregate([
-            { $match: { expiresAt: { $exists: false } } },
-            { $match: trendDateMatch },
-            {
-                $group: {
-                    _id: {
-                        $dateToString: {
-                            format: '%Y-%m-%d',
-                            date: '$occurredAt'
+    // The log is read once for all the sums together and once for the visitors, never side by side.
+    const [sums = {}] = await SiteActivity.aggregate([
+        { $match: { expiresAt: { $exists: false } } },
+        {
+            $facet: {
+                summary: [
+                    {
+                        $group: {
+                            _id: null,
+                            totalEvents: { $sum: 1 },
+                            totalVisits: { $sum: { $cond: [IS_LANDING, 1, 0] } },
+                            pageViews: { $sum: { $cond: [IS_PAGE_VIEW, 1, 0] } }
                         }
                     },
-                    events: { $sum: 1 },
-                    visits: { $sum: { $cond: [IS_LANDING, 1, 0] } },
-                    pageViews: { $sum: { $cond: [IS_PAGE_VIEW, 1, 0] } },
-                }
-            },
-            { $sort: { _id: 1 } },
-            {
-                $project: {
-                    _id: 0,
-                    day: '$_id',
-                    events: 1,
-                    visits: 1,
-                    pageViews: 1,
-                    cohortSize: 1
-                }
+                    { $project: { _id: 0 } }
+                ],
+                points: [
+                    {
+                        $match: {
+                            locationKey: { $ne: null },
+                            'coordinates.lat': { $ne: null },
+                            'coordinates.lng': { $ne: null }
+                        }
+                    },
+                    {
+                        $group: {
+                            _id: '$locationKey',
+                            city: { $first: '$city' },
+                            region: { $first: '$region' },
+                            country: { $first: '$country' },
+                            locationRaw: { $first: '$locationRaw' },
+                            lat: { $avg: '$coordinates.lat' },
+                            lng: { $avg: '$coordinates.lng' },
+                            coordinateSource: { $first: '$coordinates.source' },
+                            totalEvents: { $sum: 1 },
+                            totalVisits: { $sum: { $cond: [IS_LANDING, 1, 0] } },
+                            pageViews: { $sum: { $cond: [IS_PAGE_VIEW, 1, 0] } },
+                            lastSeen: { $max: '$occurredAt' }
+                        }
+                    },
+                    {
+                        $project: {
+                            _id: 0,
+                            key: '$_id',
+                            city: 1,
+                            region: 1,
+                            country: 1,
+                            locationRaw: 1,
+                            coordinateSource: 1,
+                            lat: { $round: ['$lat', 5] },
+                            lng: { $round: ['$lng', 5] },
+                            totalEvents: 1,
+                            totalVisits: 1,
+                            pageViews: 1,
+                            lastSeen: 1
+                        }
+                    },
+                    { $sort: { totalEvents: -1, key: 1 } },
+                    { $limit: 1000 }
+                ],
+                actions: [
+                    { $group: { _id: '$eventType', count: { $sum: 1 } } },
+                    { $project: { _id: 0, key: '$_id', count: 1 } },
+                    { $sort: { count: -1 } }
+                ],
+                pages: [
+                    { $match: { page: { $ne: null } } },
+                    { $group: { _id: '$page', count: { $sum: 1 } } },
+                    { $project: { _id: 0, key: '$_id', count: 1 } },
+                    { $sort: { count: -1, key: 1 } },
+                    // Raw paths: animal and matchup pages share one bucket after cleanPageBuckets.
+                    { $limit: 2000 }
+                ],
+                trend: [
+                    {
+                        $group: {
+                            _id: { $dateToString: { format: '%Y-%m-%d', date: '$occurredAt' } },
+                            events: { $sum: 1 },
+                            visits: { $sum: { $cond: [IS_LANDING, 1, 0] } },
+                            pageViews: { $sum: { $cond: [IS_PAGE_VIEW, 1, 0] } }
+                        }
+                    },
+                    { $sort: { _id: 1 } },
+                    { $project: { _id: 0, day: '$_id', events: 1, visits: 1, pageViews: 1 } }
+                ],
+                last24h: activityWindow(1),
+                last7d: activityWindow(7),
+                last30d: activityWindow(30)
             }
-        ]),
-        readGlobeVisitors(SiteActivity, { trendSince: trendDateMatch.occurredAt?.$gte || null })
+        }
     ]);
+    const { summary: summaryAgg = [], points: pointsAgg = [], actions: actionsAgg = [], pages: pagesAgg = [], trend: trendAgg = [] } = sums;
+    const visitors = await readGlobeVisitors(SiteActivity);
     if (summaryAgg[0]) summaryAgg[0].uniqueVisitors = visitors.total;
     pointsAgg.forEach((row) => { row.uniqueVisitors = visitors.locations.get(row.key) || 0; });
     actionsAgg.forEach((row) => { row.cohortSize = visitors.actions.get(row.key) || 0; });
     pagesAgg.forEach((row) => { row.cohortSize = visitors.pages.get(row.key) || 0; });
     trendAgg.forEach((row) => { row.cohortSize = visitors.days.get(row.day) || 0; });
-
-    const activityWindow = (since) => ([
-        { $match: { occurredAt: { $gte: since } } },
-        {
-            $group: {
-                _id: null,
-                count: { $sum: 1 }
-            }
-        },
-        {
-            $project: {
-                _id: 0,
-                count: 1
-            }
-        }
-    ]);
-    const [windowAgg = {}] = await SiteActivity.aggregate([
-        { $match: { expiresAt: { $exists: false } } },
-        {
-            $facet: {
-                last24h: activityWindow(oneDayAgo),
-                last7d: activityWindow(sevenDaysAgo),
-                last30d: activityWindow(thirtyDaysAgo)
-            }
-        }
-    ]);
-    const last24h = windowAgg.last24h?.[0]?.count || 0;
-    const last7d = windowAgg.last7d?.[0]?.count || 0;
-    const last30d = windowAgg.last30d?.[0]?.count || 0;
+    const last24h = sums.last24h?.[0]?.count || 0;
+    const last7d = sums.last7d?.[0]?.count || 0;
+    const last30d = sums.last30d?.[0]?.count || 0;
 
     const cleanedActions = cleanActionBuckets(actionsAgg);
     const cleanedPages = cleanPageBuckets(pagesAgg, 8);
     const publicPoints = pointsAgg
         .filter(isValidPublicPoint)
         .map(toPublicPoint);
-    scheduleGeolocationRepair(5);
+    scheduleGeolocationRepair(20);
 
     return {
         success: true,
@@ -1426,7 +1362,7 @@ async function buildGlobe(trendRange) {
             actions: cleanedActions,
             pages: cleanedPages,
             trend: trendAgg,
-            trendRange: trendRangeDays ? `${trendRangeDays}d` : 'all'
+            trendRange: 'all'
         }
     };
 }
@@ -1597,8 +1533,11 @@ module.exports._test = {
     cleanActionBuckets,
     cleanPageBuckets,
     getPublicGranularity,
+    buildGlobe,
     globeBody,
     globeCache,
+    globeFor,
+    globeStore,
     isValidPublicPoint,
     toPublicPoint
 };

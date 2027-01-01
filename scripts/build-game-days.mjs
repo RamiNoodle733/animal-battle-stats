@@ -4,18 +4,42 @@ import { createHash } from 'node:crypto';
 import { gameRanking } from '../astro/src/lib/game-fight.mjs';
 import { answersFor } from '../astro/src/lib/game-day.mjs';
 import { shuffled } from '../astro/src/lib/extreme-diff.mjs';
+import { latestDay } from '../lib/game-day.mjs';
 import games from '../data/roblox-animal-games.json' with { type: 'json' };
 import numbers from '../data/game-numbers.json' with { type: 'json' };
 
 const known = ['polar-bear', 'siberian-tiger', 'gray-wolf', 'african-lion', 'saltwater-crocodile',
     'hippopotamus', 'grizzly-bear', 'gorilla', 'cheetah', 'bison', 'alligator', 'cougar'];
 const slugOf = key => key.split('*').at(-1);
-const positions = [0, 0, 0, 1, 0, 0, 1];
+// The first day dealt, how much health the best answer may have left (percent, against one animal and against a group), and which
+// of the seven are groups. Savannah Life has few animals: with FERAL's limits the same opponents came back every other day.
+// opens: fights set by hand on a day. shown: days on which a clip of ours shows who barely beats one of them.
+// later: what came into the cards after the days were dealt and decides no fight.
+const RULES = {
+    feral: { first: 6, limits: [20, 12], groups: [3, 6], opens: { 6: { 0: 'polar-bear', 3: '2*gray-wolf' } } },
+    savannah: {
+        first: 9, limits: [30, 20], groups: [1, 3, 6], opens: { 10: { 0: 'african-lion' } }, later: ['currency', 'price', 'checked', 'table', 'older'],
+        shown: {
+            'cape-buffalo': [7, 9], 'nile-crocodile': [9, 11], hippopotamus: [9, 11], cheetah: [10, 12],
+            hyena: [11, 13], 'african-wild-dog': [12, 14], baboon: [13, 15], vulture: [13, 15]
+        }
+    },
+    pixel: {
+        first: 9, limits: [20, 12], groups: [1, 3, 6], opens: { 9: { 0: 'siberian-tiger' } },
+        later: ['read', 'updated', 'checked', 'table', 'videos', 'stage', 'older', 'currency', 'price', 'speed', 'stamina', 'grow', 'diet', 'ability', 'does', 'extra', 'reach'],
+        shown: {
+            'gray-wolf': [10, 12], 'african-lion': [10, 12], lynx: [11, 13], 'snow-leopard': [11, 13], 'giant-panda': [11, 13],
+            'siberian-tiger': [12, 14], 'cape-buffalo': [12, 14]
+        }
+    }
+};
 
 export function catalog(code) {
+    const { first, limits, groups, opens = {}, shown = {}, later = [] } = RULES[code] || { ...RULES.feral, opens: {} };
     const roster = games.games.find(game => game.code === code).animals;
     const ranked = gameRanking(roster.map(slug => ({ slug })), numbers[code]);
-    const animals = new Map(ranked.map(a => [a.slug, a]));
+    // Without a photo an animal is in the 1v1 only.
+    const animals = new Map(ranked.filter(a => a.photo !== false).map(a => [a.slug, a]));
     const order = [...known, ...animals.keys()];
     const pools = [[], []];
     const answers = new Map();
@@ -23,15 +47,15 @@ export function catalog(code) {
         const key = n === 1 ? slug : n + '*' + slug;
         const wins = answersFor(key, animals);
         answers.set(key, wins);
-        if (wins.length >= 3 && wins[0].hp <= (n === 1 ? 20 : 12)) pools[Number(n > 1)].push(key);
+        if (wins.length >= 3 && wins[0].hp <= limits[Number(n > 1)]) pools[Number(n > 1)].push(key);
     }
     // Preserve the original schedule seed. Only the health scale existed when it was dealt.
     // The same numbers read again on a later day deal the same schedule.
     const { dealt, ...cards } = numbers[code];
     const inputs = { ...cards, ...dealt };
     if (cards.letters?.health) inputs.letters = cards.letters.health;
-    const fingerprint = createHash('sha256').update(JSON.stringify([roster, inputs])).digest('hex');
-    return { pools, answers, animals, fingerprint, priority: slug => order.indexOf(slug) };
+    const fingerprint = createHash('sha256').update(JSON.stringify([roster, inputs], (key, value) => later.includes(key) ? undefined : value)).digest('hex');
+    return { pools, answers, animals, fingerprint, first, limits, opens, shown, positions: Array.from({ length: 7 }, (_, i) => Number(groups.includes(i))), priority: slug => order.indexOf(slug) };
 }
 
 // Mask the seven fights already won. Traversing masks backwards lets each animal
@@ -56,8 +80,8 @@ export function bestTotal(fights, answers) {
 }
 
 export function buildDays(code, size = 60, previous = null, keep = 0, book = catalog(code)) {
-    const { pools, answers, priority } = book;
-    const first = previous?.first ?? 6;
+    const { pools, answers, priority, positions, opens, shown } = book;
+    const first = previous?.first ?? book.first;
     const days = previous?.days.slice(0, Math.max(0, keep - first + 1)) ?? [];
     if (keep && (!previous || keep < first || days.length !== keep - first + 1)) throw new Error('Unknown day to keep');
     const remaining = [[], []];
@@ -82,9 +106,9 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
             const used = new Set();
             for (const [i, kind] of positions.entries()) {
                 if (!next[kind].length) next[kind] = [...pools[kind]];
-                const forced = code === 'feral' && day === 6 && (i === 0 ? 'polar-bear' : i === 3 ? '2*gray-wolf' : null);
+                const forced = opens[day]?.[i];
                 const key = shuffled(next[kind], seed + '/' + trial + '/' + i).find(key =>
-                    (!forced || forced === key) && !used.has(slugOf(key)) &&
+                    (!forced || forced === key) && !used.has(slugOf(key)) && !(shown[key]?.[0] <= day && day <= shown[key][1]) &&
                     (kind || !i || priority(key) > priority(row[0])));
                 if (!key) break;
                 next[kind].splice(next[kind].indexOf(key), 1);
@@ -104,12 +128,12 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const [, , code = 'feral', option, value] = process.argv;
-    if (option && (option !== '--keep' || !/^\d+$/.test(value))) throw new Error('Use <code> --keep <day>');
+    if (option && (option !== '--keep' || !/^(\d+|open)$/.test(value))) throw new Error('Use <code> --keep open, or a day instead of open');
     const file = name => new URL('../data/' + name + '.json', import.meta.url);
     const read = name => existsSync(file(name)) ? JSON.parse(readFileSync(file(name), 'utf8')) : {};
     const plans = read('game-days');
     const book = catalog(code);
-    plans[code] = buildDays(code, 60, plans[code], Number(value || 0), book);
+    plans[code] = buildDays(code, 60, plans[code], value === 'open' ? latestDay(Date.now()) : Number(value || 0), book);
     // Tiny registry for shared code, so other pages never import cards or schedules.
     const codes = read('game-day-codes');
     codes[code] = book.fingerprint;

@@ -12,7 +12,7 @@ import { roundEnd } from './load-effects.js';
 import { MAX_SCORE, NEVER_OURS, LABELS, ROUNDS, answers, deal, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
 import { collecting, earned } from '../lib/kept-fights.mjs';
 import { HELD, TAKE } from '../lib/held.mjs';
-import { held, countHeld } from './held.js';
+import { dare, held, countHeld } from './held.js';
 import { deviceReview, pendingKeys } from './extreme-record.js';
 import { SETS, complete, rimOf, wonOf } from '../lib/win-keep.mjs';
 import { firstGoal, lastChance, roundKeeps } from '../lib/kept-score.mjs';
@@ -166,54 +166,81 @@ export async function recentLoss(game) {
     return lost && !(game.practice && game.picks.some((slug, i) => slug === lost.slug && earned(game, i))) ? lost : null;
 }
 
+// Right after a round won a name, the button dares a friend to take it, and the ordinary challenge is the link below it.
+function offerTaking($, game, won) {
+    if (!TAKE) return;
+    game.dare = won;
+    const button = $('[data-share]');
+    button.lastElementChild.textContent = say(won ? 'Dare a friend to take it' : 'Challenge a friend');
+    $('.xd-own').hidden = Boolean(won);
+    $('[data-same]')?.remove();
+    if (!won) return;
+    const same = document.createElement('button');
+    same.type = 'button';
+    same.className = 'xd-link xd-same';
+    same.dataset.same = '';
+    same.textContent = say('Or send them the same 7 fights');
+    // An extra round's words need neither the account nor the world's list.
+    same.onclick = () => share(game, null, null, matchMedia('(pointer: coarse)'), $, true);
+    button.after(same);
+}
+
 let heldRequest;
-async function showHeld($, game, animals, rims, today, line, signal) {
+// `was`: the line a guest has been reading, until their account has the round.
+async function showHeld($, game, animals, rims, today, line, signal, was) {
     const live = () => !signal.aborted && line.isConnected && line.closest('[data-phase="over"]');
     const player = window.ABS_USER || await scoreVisitor;
     if (!live() || (!player && window.ABS_UNSURE)) return;
+    // The animal they came to take goes first, then the closest win.
+    const came = ({ slug }) => slug === game.take?.slug;
     const wins = game.picks.flatMap((slug, i) => rims[i] ? [{ slug, hp: game.results[i].hp }] : [])
-        .sort((a, b) => a.hp - b.hp);
+        .sort((a, b) => came(b) - came(a) || a.hp - b.hp);
     const animal = slug => animals.get(slug).n;
+    const day = game.animal ? today : dayNumber(Date.now());
+    const key = game.practice ? 'E' + day + '-' + game.day : 'D' + game.day;
+    const again = shown => showHeld($, game, animals, rims, today, line, signal, shown).catch(() => {});
+    const onceSaved = shown => {
+        const saved = event => {
+            if (!event.detail.includes(key)) return;
+            document.removeEventListener('abs:record', saved);
+            if (live()) again(shown);
+        };
+        document.addEventListener('abs:record', saved);
+        signal.addEventListener('abort', () => document.removeEventListener('abs:record', saved), { once: true });
+    };
     let text;
     if (player && game.practice) {
         // The saved row, not the local prediction, says who took it from whom.
         // The payment and the score can finish in either order.
-        const day = game.animal ? today : dayNumber(Date.now());
-        const key = 'E' + day + '-' + game.day;
-        if (pendingKeys().has(key)) {
-            const saved = event => {
-                if (!event.detail.includes(key)) return;
-                document.removeEventListener('abs:record', saved);
-                if (live()) showHeld($, game, animals, rims, today, line, signal).catch(() => {});
-            };
-            document.addEventListener('abs:record', saved);
-            signal.addEventListener('abort', () => document.removeEventListener('abs:record', saved), { once: true });
-            return;
-        }
+        if (pendingKeys().has(key)) return onceSaved(was);
         const answer = await held({ extra: game.day, day }, signal);
         const taken = answer?.taken.filter(item => wins.some(win => win.slug === item.slug));
-        if (!live() || !taken?.length) return;
+        if (!live()) return;
+        if (!taken?.length) return was?.remove();
         const { slug, from } = taken[0];
+        const least = wins.find(win => taken.some(item => item.slug === win.slug));
+        offerTaking($, game, { slug: least.slug, animal: animal(least.slug), hp: least.hp });
         text = taken.length > 1 ? say('{n} animals carry your name now.', { n: taken.length })
             : from ? say('You took the {animal} from {name}.', { animal: animal(slug), name: from })
                 : say('The {animal} carries your name now.', { animal: animal(slug) });
     } else {
         const answer = await held({ targets: game.practice ? 'now' : game.day }, signal);
-        if (!live() || !answer?.targets) return;
-        const win = wins.find(({ slug, hp }) => hp <= (answer.targets[slug] ?? Infinity));
-        if (!win) return;
+        if (!live()) return;
+        if (!player && window.ABS_USER) return again(was); // an account since the question went out
+        const win = answer?.targets && wins.find(({ slug, hp }) => hp <= (answer.targets[slug] ?? Infinity));
+        if (!win) return was?.remove();
         text = player ? say('If nobody else gets this close today, the {animal} carries your name tomorrow.', { animal: animal(win.slug) })
             : say('The {animal} can carry your name.', { animal: animal(win.slug) });
     }
     const missing = say('A bear is still missing.');
     const short = matchMedia('(max-height: 599px)').matches && line.textContent.includes(missing);
-    const message = short ? document.createElement('span') : line.cloneNode(false);
+    const message = was || (short ? document.createElement('span') : line.cloneNode(false));
     message.removeAttribute('data-kept-line');
     message.setAttribute('data-held-result', '');
     message.setAttribute('role', 'status');
     message.hidden = false;
     message.style.overflowWrap = 'anywhere';
-    if (short) {
+    if (was) { /* it stands there already */ } else if (short) {
         line.lastChild.textContent = line.lastChild.textContent.replace(missing, '');
         line.append(message);
     } else line.before(message);
@@ -231,6 +258,7 @@ async function showHeld($, game, animals, rims, today, line, signal) {
             if (!quick.disabled) quick.click();
         };
         message.append(' ', join);
+        onceSaved(message);
         countHeld('held_guest');
     } else if (game.practice) countHeld('held_took');
 }
@@ -357,6 +385,7 @@ export function showScore(page, score, replay) {
     root.dataset.arena = 'land';
     $('[data-dare-won]')?.remove();
     $('[data-take-back]')?.remove();
+    offerTaking($, game, null);
     const rank = showRank($, game.results);
     $('[data-kind]').textContent = review && game.past ? say('Day {n}, practice', { n: game.day + 1 }) : game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? extraLine(score, page.account) : say('Day {n}', { n: game.day + 1 });
     showRoundRecord($('[data-round-record]'), game, today);
@@ -463,7 +492,13 @@ export function challenge(game, today, set, world, photo) {
     }
     return { match, link, words, photo, score: totalOf(game.results) };
 }
-export async function share(game, account, world, touch, $) {
+export async function share(game, account, world, touch, $, same) {
+    if (game.dare && !same) {
+        const { how, words } = await dare(game.dare);
+        if (how === 'copy') $('[data-status]').textContent = say('Copied. Paste it to a friend.');
+        else if (!how) copyByHand($, words, say('Copy it below.'));
+        return;
+    }
     const { words, url } = shareText(game, account, world);
     if (navigator.share && touch.matches) {
         try {
@@ -477,10 +512,13 @@ export async function share(game, account, world, touch, $) {
         $('[data-status]').textContent = say('Copied. Paste it to a friend. Your picks stay secret.');
         measure('share', { method: 'copy', content_type: 'extreme_diff' });
     } catch {
-        const field = $('[data-copy]');
-        field.value = `${words}\n${url}`;
-        field.hidden = false;
-        field.select();
-        $('[data-status]').textContent = say('Copy your score below.');
+        copyByHand($, `${words}\n${url}`, say('Copy your score below.'));
     }
+}
+function copyByHand($, words, said) {
+    const field = $('[data-copy]');
+    field.value = words;
+    field.hidden = false;
+    field.select();
+    $('[data-status]').textContent = said;
 }

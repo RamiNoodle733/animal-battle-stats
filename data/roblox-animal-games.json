@@ -1,5 +1,5 @@
 {
-  "about": "Roblox games by other makers in which people play as real animals. For games with numbers in data/game-numbers.json, \"animals\" come from the game's own cards and /tier-list/<key> ranks them by 1v1 wins. Otherwise the animals come from the game's Roblox page or its store on the day in \"read\" and are ranked by real strength. \"fights\" are matchup pages between them, \"round\" is the code of our own Extreme Diff round with seven of them (also in data/own-rounds.json, so it stays), \"asked\" what players type about the game, answered with what its menus, update notes or Roblox page show (with the day where it can change), \"first\" the pair the fight box starts with, \"matchups\" and \"profiles\" the fights and animals its questions are about, \"rule\" and \"omitted\" what the fights leave out where its cards show no attack speed, \"code\" its short word in our counter (docs/tally.md). Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there. `node scripts/roblox-new-games.mjs` looks for the next game worth a page.",
+  "about": "Roblox games by other makers in which people play as real animals. For games with numbers in data/game-numbers.json, \"animals\" come from the game's own cards and /tier-list/<key> ranks them by 1v1 wins. Otherwise the animals come from the game's Roblox page or its store on the day in \"read\" and are ranked by real strength. \"fights\" are matchup pages between them, \"round\" is the code of our own Extreme Diff round with seven of them (also in data/own-rounds.json, so it stays), \"asked\" what players type about the game, answered with what its menus, update notes or Roblox page show (with the day where it can change), \"first\" the pair the fight box starts with, \"matchups\" and \"profiles\" the fights and animals its questions are about, \"packs\" how many of the first it takes to beat the second, \"codes\" the codes each of which we typed into the game ourselves (\"tried\" the day, \"where\" one sentence on where to type them, \"works\" what worked and what it gave, \"gone\" what the game called expired; never one from a list we haven’t tried), \"rule\" and \"omitted\" what the fights leave out where its cards show no attack speed, \"reach\" two sentences around the list of packs where an update changed what it takes (the animals with it have \"reach\" on their cards), \"then\" the next fights after the first one, in this order, \"close\" our sentence for a winner who keeps less than 15% of its health, \"listed\" how many animals the game has together with the ones we have no photo of and the ones in \"except\", which we leave out, \"code\" its short word in our counter (docs/tally.md). Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there. `node scripts/roblox-new-games.mjs` looks for the next game worth a page.",
   "games": [
     {
       "key": "feral-animal-survival",
@@ -10,6 +10,7 @@
       "asked": [
         ["Does FERAL Animal Survival have codes?","We found no place to type a code in its menus on December 28, 2026. You get Amber for free by playing: one hour a day pays 760."],
         ["How do I get Amber fast in FERAL?","Play for an hour each day: that pays 20 Amber after 1 minute, 40 after 5, 60 after 10, 90 after 20, 130 after 30, 180 after 45 and 240 after 60, together 760. The daily rewards grow for seven days in a row, and a missed day starts over. Ranks in Animal Mastery pay Amber, too."],
+        ["How long does it take to get the tiger in FERAL?",{"hour": 760, "to": "siberian-tiger", "also": ["red-fox", "cougar", "bald-eagle", "african-lion", "polar-bear", "asian-elephant"]}],
         ["How do I grow faster in FERAL?","Each cub you have makes you grow 10% faster, say the game’s update notes of December 8, 2026."],
         ["Is there a white tiger or a black panther in FERAL?","Yes, as coats: the White Tiger for the Siberian Tiger, the White Lion for the African Lion and the Black Panther for the Cougar. Coats cost Robux and only change how the animal looks. We saw no snow leopard on December 28, 2026."]
       ],
@@ -21,16 +22,20 @@
       "read": "2026-12-29",
       "listed": 33,
       "except": null,
+      "first": ["siberian-tiger", "polar-bear"],
       "animals": ["african-lion", "alligator", "alligator-snapping-turtle", "asian-elephant", "bald-eagle", "bison", "cheetah", "cougar", "elephant-seal", "elk", "gorilla", "gray-wolf", "grizzly-bear", "harpy-eagle", "hellbender", "hippopotamus", "honey-badger", "kangaroo", "king-cobra", "komodo-dragon", "orangutan", "otter", "peregrine-falcon", "polar-bear", "porcupine", "red-deer", "red-fox", "red-panda", "reticulated-python", "rhinoceros", "saltwater-crocodile", "siberian-tiger", "vulture"],
       "added": ["cheetah", "harpy-eagle", "kangaroo", "porcupine", "hellbender", "elephant-seal"],
+      "packs": [["gray-wolf", "grizzly-bear"], ["african-lion", "asian-elephant"], ["honey-badger", "siberian-tiger"]],
       "fights": ["polar-bear-vs-elephant-seal", "asian-elephant-vs-polar-bear", "cougar-vs-cheetah", "polar-bear-vs-saltwater-crocodile", "polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "siberian-tiger-vs-gorilla", "gray-wolf-vs-african-lion", "reticulated-python-vs-komodo-dragon"]
     },
     {
       "key": "savannah-life",
       "code": "savannah",
+      "codes": {"tried": "2027-01-01", "where": "In the main menu press CODES at the bottom, type the code and press Claim.", "works": [{"code": "SPIKY", "gives": "400 coins"}, {"code": "VENOM", "gives": "350 coins"}, {"code": "SCAVENGER", "gives": "350 coins"}, {"code": "CARRY", "gives": "275 coins"}]},
+      "group": {"read": "2027-01-01", "name": "NOYO", "gives": 500, "more": "10%"},
+      "daily": true,
       "asked": [
-        ["Savannah Life codes: where do I enter them?","In the main menu, as several game guides describe it: tap Codes at the bottom, type the code into the box and press Enter. New codes come from the makers, NOYO Productions, on their Discord, X and YouTube. We don’t keep a list of codes here."],
-        ["How do I get coins fast in Savannah Life?","Everybody in its makers’ Roblox group, NOYO, gets 500 free coins and 10% more coins. Roblox Plus and Premium members earn 15% more, and both count together. That’s what the game’s own page says."]
+        ["Savannah Life codes: where do I enter them?","New ones are in the game’s own update log, and it says which ones have expired."]
       ],
       "round": "mvd99zh",
       "name": "Savannah Life",
@@ -41,8 +46,8 @@
       "listed": 22,
       "except": "the warthog",
       "first": ["rhinoceros", "hippopotamus"],
-      "omitted": "How fast an animal attacks: the game doesn’t show it, so here both hit equally often. Special attacks, shields, poison, packs and running away aren’t in it either. And a newborn starts with less: these are the numbers of grown animals.",
-      "rule": "Worked out from health and damage. The game doesn’t show how fast an animal attacks, so here both hit equally often. Special attacks, the porcupine’s shield, the cobra’s poison and running away aren’t in it.",
+      "omitted": "How fast an animal attacks: the game doesn’t show it, so here both hit equally often. Special attacks, shields, poison and running away aren’t in it either. And a newborn starts with less: these are the numbers of grown animals.",
+      "rule": "Worked out from health and damage. The game doesn’t show how fast an animal attacks, so here both hit equally often. Special attacks, the porcupine’s shield, the cobra’s poison and running away aren’t in it. Since December 29 an animal’s build changes its stats a little. These are the numbers on the cards.",
       "matchups": [
         ["rhinoceros", "hippopotamus", "Rhino or hippo: who wins"],
         ["african-lion", "hyena", "Lion or hyena: who wins"],
@@ -53,23 +58,56 @@
         ["black-necked-spitting-cobra", "african-lion", "Cobra or lion: who wins"]
       ],
       "profiles": [["african-lion", "lion"], ["hippopotamus", "hippo"], ["nile-crocodile", "crocodile"], ["cheetah", "cheetah"], ["black-necked-spitting-cobra", "cobra"], ["leopard", "leopard"]],
+      "packs": [["hyena", "african-lion"], ["african-lion", "african-elephant"], ["african-wild-dog", "cape-buffalo"]],
       "animals": ["african-elephant", "african-lion", "african-wild-dog", "baboon", "black-necked-spitting-cobra", "cape-buffalo", "cheetah", "flamingo", "giraffe", "hippopotamus", "hyena", "impala", "leopard", "nile-crocodile", "ostrich", "porcupine", "rhinoceros", "southern-ground-hornbill", "vulture", "wildebeest", "zebra"],
       "fights": ["african-elephant-vs-hippopotamus", "hyena-vs-african-lion", "leopard-vs-hyena", "african-elephant-vs-rhinoceros", "hippopotamus-vs-rhinoceros", "leopard-vs-cheetah", "cape-buffalo-vs-african-lion", "hyena-vs-african-wild-dog", "zebra-vs-wildebeest", "cape-buffalo-vs-giraffe", "baboon-vs-cheetah", "african-wild-dog-vs-baboon"]
     },
     {
       "key": "pixel-savannah",
       "code": "pixel",
+      "codes": {"tried": "2027-01-01", "where": "In the main menu press CODES, the yellow ticket at the bottom right, type the code and press REDEEM. New players get there after the short tutorial.", "works": [{"code": "ONEMILLION", "gives": "1,000 bones"}, {"code": "LIGHTNING", "gives": "750 bones"}, {"code": "BROKENBONES", "gives": "750 bones"}, {"code": "LITTLEROAR", "gives": "750 bones"}, {"code": "DEATHROLL", "gives": "750 bones"}, {"code": "BIGSPLASH", "gives": "500 bones"}], "gone": ["DEADWEIGHT", "BATTLESCARS", "STAMPEDE"]},
+      "start": 500,
+      "rewards": {"read": "2027-01-01", "days": [125, 1000, 1500, 500, 750, 950, 1750]},
+      "daily": true,
       "round": "s5twfzf",
       "name": "Pixel Savannah",
       "short": "Pixel Savannah",
       "maker": "Pixel Savannah’s own group",
       "universeId": 10776357595,
-      "read": "2026-12-31",
-      "listed": 21,
-      "of": 24,
-      "animals": ["african-elephant", "african-lion", "baboon", "bighorn-sheep", "cape-buffalo", "cheetah", "giant-panda", "golden-eagle", "gray-wolf", "green-anaconda", "hippopotamus", "hyena", "jaguar", "kangaroo", "nile-crocodile", "red-deer", "reindeer", "rhinoceros", "siberian-tiger", "snow-leopard", "zebra"],
+      "read": "2027-01-01",
+      "listed": 29,
+      "except": "the wild hog",
+      "first": ["siberian-tiger", "liger"],
+      "then": [["siberian-tiger", "african-lion"], ["grizzly-bear", "gorilla"], ["african-lion", "cape-buffalo"], ["lynx", "gray-wolf"], ["hippopotamus", "nile-crocodile"], ["african-elephant", "rhinoceros"]],
+      "close": "Special attacks and running away decide a fight like this.",
+      "omitted": "Bleeding, special attacks and running away. How fast an animal attacks isn’t on its card, so here both hit equally often: five animals we timed in videos need a little under a second for a hit. And a young animal has far less: at 3% growth a Tiger had 196 health, grown up it has 980.",
+      "rule": "Worked out from health, damage and armor. Both hit equally often. Bleeding, special attacks and running away aren’t in it.",
+      "reach": ["Since update 1.10 the Elephant’s bite hits three at once.", "Before the update of January 1, 2027, 5 Wolves were enough."],
+      "asked": [
+        ["What does Elder V do in Pixel Savannah?", "Elder V has 20% more health, damage and stamina, say the game’s update notes. A Tiger goes from 980 health to 1,176. It’s the same for every animal, so between two at Elder V the same one wins."],
+        ["What does armor do in Pixel Savannah?", "It makes every hit weaker: the Lion’s 15 armor takes 13% off, the Rhino’s 80 takes 44% off. The game doesn’t say so, we worked it out from hits in players’ videos. An Elephant’s 90 damage did 60 to another Elephant, and a Lion’s 62 did 46 to a Buffalo."],
+        ["Is a male or a female better in Pixel Savannah?", "A male is stronger, a female is faster. The male Tiger has 980 health, 70 damage and speed 52. The female has 882, 63 and 56."],
+        ["How do I get the tiger in Pixel Savannah?", "On January 1, 2027 it was in early access, for Robux only. After that it costs 35,000 bones."],
+        ["How do I get the liger in Pixel Savannah?", "On January 1, 2027 you couldn’t: only creators had it. Its card shows 1,200 health and 72 damage."],
+        ["How do I get the grizzly bear in Pixel Savannah?", "On January 1, 2027 it wasn’t on sale. The gorilla wasn’t either."],
+        ["Is there a mammoth or a sabertooth in Pixel Savannah?", "Both are in its menu, but on January 1, 2027 they weren’t on sale, and their cards had no numbers yet."]
+      ],
+      "matchups": [
+        ["lynx", "gray-wolf", "Lynx or wolf: who wins"],
+        ["siberian-tiger", "african-lion", "Tiger or lion: who wins"],
+        ["grizzly-bear", "gorilla", "Grizzly bear or gorilla: who wins"],
+        ["african-lion", "cape-buffalo", "Lion or buffalo: who wins"],
+        ["liger", "siberian-tiger", "Liger or tiger: who wins"],
+        ["hippopotamus", "nile-crocodile", "Hippo or crocodile: who wins"],
+        ["african-elephant", "rhinoceros", "Elephant or rhino: who wins"],
+        ["snow-leopard", "jaguar", "Snow leopard or jaguar: who wins"],
+        ["bighorn-sheep", "hyena", "Ram or hyena: which free animal is better"]
+      ],
+      "profiles": [["siberian-tiger", "tiger"], ["african-lion", "lion"], ["hippopotamus", "hippo"], ["jaguar", "jaguar"], ["gray-wolf", "wolf"], ["cheetah", "cheetah"]],
+      "packs": [["gray-wolf", "african-elephant"], ["african-lion", "african-elephant"], ["red-fox", "siberian-tiger"]],
+      "animals": ["african-elephant", "african-lion", "baboon", "bighorn-sheep", "cape-buffalo", "capybara", "cheetah", "chimpanzee", "giant-panda", "golden-eagle", "gorilla", "gray-wolf", "green-anaconda", "grizzly-bear", "hippopotamus", "hyena", "jaguar", "kangaroo", "lynx", "moose", "nile-crocodile", "red-fox", "reindeer", "rhinoceros", "siberian-tiger", "snow-leopard", "zebra"],
       "added": ["snow-leopard", "nile-crocodile", "green-anaconda"],
-      "fights": ["african-elephant-vs-rhinoceros", "jaguar-vs-green-anaconda", "siberian-tiger-vs-african-lion", "jaguar-vs-hyena", "african-elephant-vs-hippopotamus", "rhinoceros-vs-siberian-tiger", "hyena-vs-gray-wolf", "cape-buffalo-vs-african-lion", "siberian-tiger-vs-cape-buffalo", "jaguar-vs-african-lion", "gray-wolf-vs-kangaroo", "bighorn-sheep-vs-kangaroo", "gray-wolf-vs-red-deer"]
+      "fights": ["african-elephant-vs-rhinoceros", "jaguar-vs-green-anaconda", "siberian-tiger-vs-african-lion", "jaguar-vs-hyena", "african-elephant-vs-hippopotamus", "rhinoceros-vs-siberian-tiger", "hyena-vs-gray-wolf", "cape-buffalo-vs-african-lion", "siberian-tiger-vs-cape-buffalo", "jaguar-vs-african-lion", "gray-wolf-vs-kangaroo", "bighorn-sheep-vs-kangaroo", "siberian-tiger-vs-grizzly-bear"]
     }
   ]
 }

@@ -11,14 +11,15 @@ const ZOOS = ['potter_park', 'sedgwick_county', 'milwaukee_county', 'brevard', '
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
     ...(!import.meta.env ? ['held_seen', 'held_free_seen', 'held_tap', 'held_took', 'held_guest', 'held_bell', 'held_list'] : []),
-    ...(!import.meta.env ? ['take_open', 'take_start', 'take_found', 'take_missed', 'take_again', 'take_back'] : []),
+    ...(!import.meta.env ? ['take_open', 'take_start', 'take_found', 'take_missed', 'take_again', 'take_back', 'take_dare', 'take_dare_open', 'home_take_seen', 'home_take_tap'] : []),
     ...(!import.meta.env ? ['bears_seen', 'animal_kept', 'bear_first', 'bear_second', 'bear_all', 'near_miss_seen', 'chase_seen', 'chase_start', 'chase_won'] : []),
     'call_streak_3', 'call_streak_5', 'call_streak_10',
     'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
     'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login',
-    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'table_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick',
+    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'table_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick',
     'home_seen', 'home_open', 'remind_seen', 'remind_new_seen', 'many_fight', 'many_enough',
-    ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? ['trial_seen'] : [])
+    ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? ['trial_seen'] : []),
+    ...(!import.meta.env ? ['week_home_seen'] : []) // from a home page opened before home_take_seen took its place
 ]);
 export const COUNTED = new Set([
     // Only the pages with these controls register their steps in the browser.
@@ -35,10 +36,11 @@ export const COUNTED = new Set([
             'vip_failed_' + plan, 'vip_handoff_' + plan, 'vip_paid_' + plan
         ])
     ] : []),
+    ...(!import.meta.env ? ['week_home_tap', 'home_row_feral', 'home_row_savannah', 'home_row_pixel'] : []),
     'warmup_play', 'signup_quick',
     'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',
     ...ZOOS.flatMap((slug) => ['open', 'guess', 'done', 'send', 'on'].map((step) => `zoo_${step}_${slug}`)),
-    'week_more', 'week_take', 'week_join', 'week_home_tap', 'week_play', 'record_keep', 'today_thing',
+    'week_more', 'week_take', 'week_join', 'week_play', 'record_keep', 'today_thing',
     'table_take', 'table_join', 'table_play',
     'rare_animals_play',
     'next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back',
@@ -65,15 +67,15 @@ export function linked(path, kind = '') {
     const name = /league/.test(kind) || /rare-spawn\/\w{7}$/.test(path) ? 'league' : kind === 'extreme_diff' || /^(score|beat)$/.test(page) ? 'extreme-diff' : page === 'make-a-round' ? 'round' : page;
     return LINKED.includes(name) ? name : '';
 }
-// A score to beat, a list, a party or a challenge, and nothing that only leads to a place on a page
-export const FRIENDS = /^\/(score|beat|league|round)\/.|rare-spawn\/\w{7}($|[?#])|#(beat|hidden|mine)-|unlimited#run-|#\d{1,3}-[\da-f]|#\d{5}$|[?&](beat|ch|challenge)=/;
+// A score to beat, a list, a party or a challenge, and nothing that only leads to a place on a page or to a fight (#3-african-lion/african-elephant)
+export const FRIENDS = /^\/(score|beat|league|round)\/.|rare-spawn\/\w{7}($|[?#])|#(beat|hidden|mine)-|unlimited#run-|#\d{1,3}-[\da-f](?!.*\/)|#\d{5}$|[?&](beat|ch|challenge)=/;
 
 // The name something is counted under, or nothing. "Six orcas" and "Nine wolves" say puzzle_start as well (mode "team"): they are games of their own.
 export function countedAs(name, { game, mode, entry_point: place, tongue } = {}) {
     // The Worker checks the code against the current games.
     if (/^came_[a-z]+(?:_play|_rate|_animal)?$/.test(name)) return name;
     // Only pages with complete cards register these names in the browser.
-    if (!import.meta.env && /^(?:came_[a-z]+_fight|fight_[a-z]+(?:_send)?|day_[a-z]+_(start|finish|send|join))$/.test(name)) return name;
+    if (!import.meta.env && /^(?:came_[a-z]+_fight|fight_[a-z]+(?:_send|_pack)?|day_[a-z]+_(start|finish|send|join)|codes_[a-z]+_copy)$/.test(name)) return name;
     const [, out, back] = /^(?:sent_([a-z-]+)|got_([a-z-]+)(?:_play)?)$/.exec(name) || [];
     if (out || back) return LINKED.includes(out || back) ? name : '';
     if (mode === 'team') return '';

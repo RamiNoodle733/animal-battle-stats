@@ -4,14 +4,15 @@ import { makeRow, rowKey } from '../../../lib/extreme-record.mjs';
 // even when no other file of the page arrives anymore.
 const KEY = 'abs-rounds';
 let memory;
-export function read() {
-    if (memory) return memory;
+// What this browser really keeps, so it is still here after the page has loaded again.
+export function stored() {
     try {
         const rows = JSON.parse(globalThis.localStorage.getItem(KEY));
         if (Array.isArray(rows)) return rows.filter(row => row && Array.isArray(row.p) && Array.isArray(row.o) && Array.isArray(row.h));
     } catch { /* unavailable */ }
     return [];
 }
+export const read = () => memory || stored();
 export function write(rows) {
     const latest = rows.slice(-600);
     try {

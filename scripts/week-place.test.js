@@ -234,9 +234,10 @@ for (const [width, height] of [[320, 568], [390, 844], [1366, 768]]) test(`Googl
     assert.deepEqual(errors, []);
 });
 
-for (const [width, height] of [[320, 568], [390, 664]]) test(`daily countdown below the coins and reminder at the limit at ${width} x ${height}`, async t => {
+for (const [width, height] of [[320, 568], [390, 664]]) test(`daily countdown below the coins, and only One Ton asks about a reminder at the limit, at ${width} x ${height}`, async t => {
     const world = { day, players: 10, finished: 11, top: [], mine: { place: 2, guest: true, score: game.score, below: 9 } };
-    const { page, go, errors } = await visit(t, { width, height, world });
+    const ton = { runs: { ['day-' + day]: { key: day, n: 0, picks: ['african-lion'], stopped: true, finished: true } } };
+    const { page, go, errors } = await visit(t, { width, height, world, store: { ...saved, 'abs-one-ton': ton } });
     if (width === 320) await page.addInitScript(() => { delete window.PushManager; });
     await go();
     await page.locator(ready).waitFor();
@@ -262,8 +263,17 @@ for (const [width, height] of [[320, 568], [390, 664]]) test(`daily countdown be
         document.dispatchEvent(new Event('visibilitychange'));
     }, { day, used });
     await refresh(true);
-    await page.waitForFunction(() => document.querySelector('[data-limit]:not([hidden]) [data-remind] .btn:not([hidden])'));
+    await page.locator('[data-limit] :is([data-free-round], [type=submit]):visible').first().waitFor();
+    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
+    await refresh(false);
+    await countdown.waitFor();
+    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.reminders), []);
+
+    await refresh(true);
+    await go('/one-ton');
     const button = page.locator('[data-limit] [data-remind] .btn:visible');
+    await button.waitFor();
     await button.evaluate(node => node.scrollIntoView({ block: 'center' }));
     await page.waitForFunction(() => window.reminders.includes('remind_seen'));
     assert.deepEqual(await page.evaluate(() => window.reminders), ['remind_seen']);
@@ -275,10 +285,20 @@ for (const [width, height] of [[320, 568], [390, 664]]) test(`daily countdown be
         await page.waitForFunction(() => window.reminders.includes('remind_add'));
         assert.deepEqual(await page.evaluate(() => window.reminders), ['remind_seen', 'remind_tap', 'remind_add']);
     }
-    await refresh(false);
-    await countdown.waitFor();
-    await page.locator('[data-remind] .btn:visible').waitFor({ state: 'hidden' });
-    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
+    assert.deepEqual(errors, []);
+});
+
+for (const [width, height] of [[320, 568], [390, 664]]) test(`the animals a guest won are a reason under their place at ${width} x ${height}`, { skip: !WIN_KEEP }, async t => {
+    const row = { d: day, r: 17, p: ['leopard', 'sun-bear', ...picks.slice(2)], o: Array(7).fill('fox'), g: 'eexxxxx', h: [1, 9, 50, 50, 50, 50, 50], s: 190 };
+    const { page, go, errors } = await visit(t, { width, height, store: { ...saved, 'abs-rounds-import': [], 'abs-rounds': [row] } });
+    await go();
+    await page.locator(ready).waitFor();
+    const why = page.locator('.wp-door [data-join-why]');
+    await why.waitFor();
+    assert.equal(await why.textContent(), 'Make a free account to keep it, and your 2 animals.');
+    const [take, reason] = [await page.locator('[data-week-join]').boundingBox(), await why.boundingBox()];
+    assert.ok(reason.y >= take.y + take.height && reason.x >= 0 && reason.x + reason.width <= width);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
 });
 
@@ -795,4 +815,27 @@ test('the all-time pair is found past the first page, including a tie', async (t
     await page.locator('.player-gap + .player + .is-me').waitFor();
     assert.equal(await page.locator(table + ' .is-me .pos').textContent(), '95');
     assert.equal(await page.locator(table + ' .is-me .pass').textContent(), '1 XP more and you pass animal_93');
+});
+
+for (const width of [320, 390]) test('a long name gets smaller letters and stays on one line at ' + width, async t => {
+    const names = ['mako', 'AverageOceanSunfish', 'TheAverageOceanSunfish24', 'AverageOceanSunfish'];
+    const week = names.map((name, i) => ({ ...row(i + 1, name, 1201 - i), ...(i === 3 && { wonLastWeek: true, vip: true, vipNumber: 128 }) }));
+    const { page, go } = await visit(t, { width, height: 664, store: {}, place: null, week, all: week });
+    await go('/community#players');
+    for (const name of ['week', 'all']) {
+        await page.locator(tab(name)).click();
+        await page.locator(table + ' .player').nth(3).waitFor();
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+        const look = await page.locator(table + ' .pname b').evaluateAll(list => list.map(el => {
+            const range = document.createRange(), cell = el.closest('.pname');
+            range.selectNodeContents(el);
+            const lines = [...range.getClientRects()];
+            const size = el => parseFloat(getComputedStyle(el).fontSize);
+            return { lines: lines.length, inside: lines[0].right <= cell.getBoundingClientRect().right + .5, size: size(el), full: size(cell) };
+        }));
+        assert.equal(look.length, 4);
+        assert.ok(look.every(({ lines, inside, size }) => lines === 1 && inside && size >= 8.5), JSON.stringify(look));
+        assert.equal(look[0].size, look[0].full, 'a short name keeps its size');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
 });

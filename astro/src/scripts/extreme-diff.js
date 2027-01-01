@@ -56,7 +56,7 @@ const honor = location.hash === '#winner';
 const more = (honor || location.hash === '#more');
 const sent = /^#seven\/(\d{1,5})(?:\/([a-z0-9-]+))?$/.exec(location.hash);
 // /extreme-diff#take-ostrich: the round with the fight that wins them its name (scripts/take-it.js).
-const take = TAKE && /^#take-([a-z0-9-]{1,80})$/.exec(location.hash);
+const take = TAKE && /^#take-([a-z0-9-]{1,80})(\.f)?$/.exec(location.hash);
 let startedExtra = false;
 const newDay = () => dayNumber(Date.now()) !== today;
 // From day 3 (Dec 23, 6 PM Central) the weights show while you pick. By day, so no day's scores mix both ways.

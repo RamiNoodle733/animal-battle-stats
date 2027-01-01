@@ -106,6 +106,8 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
             const plate = page.locator('[data-held-plate][data-nosnippet]');
             const play = plate.locator('[data-held-play]');
             await plate.waitFor();
+            // Before "load" no font may have been asked for yet, and with its own font the power takes one line instead of two.
+            await page.waitForLoadState('load');
             await page.evaluate(() => document.fonts.ready);
             await page.waitForFunction(() => document.querySelector('.cb-frame .podium img').complete);
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));

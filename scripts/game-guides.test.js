@@ -9,17 +9,21 @@ const { fmtRankingWeight } = require('../astro/src/lib/measurements.mjs');
 
 let server, origin, browser;
 before(async () => {
-    server = http.createServer(require('./pages-only'));
-    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-    origin = 'http://127.0.0.1:' + server.address().port;
+    origin = process.env.ORIGIN;
+    if (!origin) {
+        server = http.createServer(require('./pages-only'));
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
     browser = process.env.BROWSER === 'webkit' ? await webkit.launch()
         : await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-const feral = '/tier-list/feral-animal-survival', savannah = '/tier-list/savannah-life';
+const feral = '/tier-list/feral-animal-survival', savannah = '/tier-list/savannah-life', pixel = '/tier-list/pixel-savannah';
+const doors = [feral, savannah, pixel];
 const wanted = [
-    ['feral', feral], ['feral animal survival', feral], ['savannah life', savannah], ['extreme diff', '/extreme-diff'],
+    ['feral', feral], ['feral animal survival', feral], ['savannah life', savannah], ['pixel savannah', pixel], ['extreme diff', '/extreme-diff'],
     ['one ton', '/one-ton'], ['rare spawn', '/rare-spawn'], ['mystery fighter', '/mystery-fighter'], ['krillion', '/games-like-krillion']
 ];
 for (const width of [320, 390]) test('game guides and rankings at ' + width, { timeout: 60000 }, async t => {
@@ -43,18 +47,19 @@ for (const width of [320, 390]) test('game guides and rankings at ' + width, { t
     assert.ok(box.y >= Math.max(844, own.y + own.height - 1),
         JSON.stringify({ width, guidesTop: box.y, gamesBottom: own.y + own.height, gap: box.y - own.y - own.height }));
     assert.ok(box.y + box.height - own.y - own.height <= 170);
-    assert.deepEqual(await row.locator('a').evaluateAll(items => items.map(a => a.getAttribute('href'))), [feral, savannah]);
-    for (const href of [feral, savannah]) {
+    assert.deepEqual(await row.locator('a').evaluateAll(items => items.map(a => a.getAttribute('href'))), doors);
+    for (const href of doors) {
         const tile = row.locator(`a[href="${href}"]`);
         const game = games.find(g => href === '/tier-list/' + g.key);
         assert.ok((await tile.textContent()).includes(String(game.animals.length)));
     }
-    assert.ok(await row.evaluate(el => {
-        const [a, b] = el.querySelectorAll('a');
-        return a.offsetTop === b.offsetTop && getComputedStyle(a).backgroundImage.includes('feral-paper') &&
+    const fits = el => {
+        const all = [...el.querySelectorAll('a')];
+        return all.every(a => a.offsetTop === all[0].offsetTop) && getComputedStyle(all[0]).backgroundImage.includes('feral-paper') &&
             [...el.querySelectorAll('*')].every(child => child.scrollWidth <= child.clientWidth + 1 &&
                 parseFloat(getComputedStyle(child).fontSize) >= 12 && (!child.matches('a') || child.offsetHeight >= 44));
-    }));
+    };
+    assert.ok(await row.evaluate(fits));
     assert.ok(!requests.some(path => path.includes('/quick-search.')));
     for (const opener of ['.hud [data-open-search]', '.home-search']) {
         await page.locator(opener).tap();
@@ -73,6 +78,14 @@ for (const width of [320, 390]) test('game guides and rankings at ' + width, { t
         await input.fill('');
         await input.press('Escape');
         await page.locator('#search-dialog').waitFor({ state: 'hidden' });
+    }
+    await visit('/games');
+    assert.deepEqual(await row.locator('a').evaluateAll(items => items.map(a => a.getAttribute('href'))), doors);
+    assert.ok(await row.evaluate(fits));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const href of doors) {
+        await visit(href);
+        assert.equal(await page.locator('.gf [data-day-start] b').textContent(), 'Play today’s 7 fights');
     }
     await visit('/rankings/strongest');
     const article = page.locator('.ranking-answer');

@@ -4,7 +4,8 @@ import { TITLE } from './heard.mjs';
 
 export const guides = [
     { slug: 'feral-animal-survival', name: 'FERAL Animal Survival', animal: 'african-lion' },
-    { slug: 'savannah-life', name: 'Savannah Life', animal: 'african-elephant' }
+    { slug: 'savannah-life', name: 'Savannah Life', animal: 'african-elephant' },
+    { slug: 'pixel-savannah', name: 'Pixel Savannah', animal: 'rhinoceros' }
 ];
 
 export const copy = (lang) => languages[lang] || languages.en;

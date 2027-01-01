@@ -1,10 +1,11 @@
 ---
-// Browser rounds open here without an account, then our Roblox games, then the two with this site's animals.
+// Browser rounds open here without an account, then the daily fights with other Roblox games' animals, our Roblox games, then the two with this site's animals.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import AnimalImage from '../components/AnimalImage.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import RobloxGames from '../components/RobloxFive.astro';
+import OtherRoblox from '../components/OtherRoblox.astro';
 import { AGES, DUEL, ROBLOX_GAMES } from '../lib/five.mjs';
 import { GAMES, stamped, videoGame } from '../lib/games.js';
 import { animals, getAnimal } from '../lib/catalog.js';
@@ -112,6 +113,8 @@ const jsonLd = [
                 ))}
             </nav>
         </header>
+
+        <OtherRoblox class="in-games" />
 
         <section class="gh-five" aria-labelledby="gh-five">
             <h2 id="gh-five"><RobloxMark size={20} />Our Roblox games</h2>

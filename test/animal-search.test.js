@@ -29,8 +29,8 @@ test('game names lead to the right page in each language without replacing anima
     for (const [lang, lines] of Object.entries(languages)) {
         assert.deepEqual(Object.keys(lines).sort(), Object.keys(languages.en).sort());
         for (const [query, slug] of [
-            ['feral', 'tier-list/feral-animal-survival'], [' FERAL  animal survival ', 'tier-list/feral-animal-survival'],
-            ['savannah life', 'tier-list/savannah-life'], ['pixel savannah', 'tier-list/pixel-savannah'], ['extreme diff', 'extreme-diff'], ['one ton', 'one-ton'],
+            ...require('../data/roblox-animal-games.json').games.filter(g => g.daily).map(g => [g.short.toLowerCase(), 'tier-list/' + g.key]),
+            [' FERAL  animal survival ', 'tier-list/feral-animal-survival'], ['extreme diff', 'extreme-diff'], ['one ton', 'one-ton'],
             ['rare spawn', 'rare-spawn'], ['mystery fighter', 'mystery-fighter'], ['krillion', 'games-like-krillion']
         ]) {
             const { row, matchup } = suggestion(list, query, lang);

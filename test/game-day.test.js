@@ -6,17 +6,29 @@ const assert = require('node:assert/strict');
 const { codesBuy, fight, packFight } = require('../astro/src/lib/game-fight.mjs');
 const { dayAt, opponent, play, scoreFight } = require('../astro/src/lib/game-day.mjs');
 const { buildDays, bestTotal, catalog, freeOn } = require('../scripts/build-game-days.mjs');
-const { dayStart, latestDay } = require('../lib/game-day.mjs');
+const { dateKey, dayStart, latestDay } = require('../lib/game-day.mjs');
 const { replay, checkDays, addDays } = require('../lib/game-day.js');
 const { dailyPay, cardGames, history } = require('../lib/daily-run.mjs');
 const { economySummary, normalizeEconomy, dayIndex } = require('../lib/economy');
 const { importGames, deviceRun } = require('../astro/src/lib/device-run.mjs');
 const plans = require('../data/game-days.json');
 const codes = require('../data/game-day-codes.json');
+const fixture = require('./fixtures/game-cards.json');
+const { dailyResult, dayResults, firstFeralDay } = require('./helpers/game-cards.cjs');
 const feral = catalog('feral');
 const savannah = catalog('savannah');
 const pixel = catalog('pixel');
-const picks = ['hippopotamus', 'african-lion', 'saltwater-crocodile', 'grizzly-bear', 'komodo-dragon', 'king-cobra', 'asian-elephant'];
+const { picks, points } = firstFeralDay();
+const original = Object.fromEntries(['feral', 'savannah', 'pixel'].map(code => [code, catalog(code, fixture)]));
+
+test('the original seven picks still score 602 on the January 1 cards', () => {
+    const { animals, answers } = original.feral;
+    const row = play(fixture.firstFeralDay, picks, animals);
+    assert.deepEqual(row.grades, [...Array(6).fill('extreme'), 'mid']);
+    assert.equal(row.points, 602);
+    assert.equal(bestTotal(fixture.firstFeralDay, answers), 658);
+    assert.deepEqual(answers.get('polar-bear')[0], { slug: 'giraffe', hp: 4, points: 96 });
+});
 
 test('one member matches the original simulation including every clock and hit', () => {
     for (const { animals } of [feral, savannah, pixel]) for (const a of animals.values()) for (const b of animals.values()) {
@@ -40,16 +52,16 @@ test('a pack bites together, including last bites, with first strikes once per a
     assert.equal(scoreFight(null, foe).grade, 'none');
 });
 
-test('all qualifying packs have their card names in the plural', () => {
+test('the January 1 packs have their card names in the plural', () => {
+    const { feral, savannah, pixel } = original;
+    assert.deepEqual(feral.pools.map(list => list.length), [29, 23]);
     for (const [book, names] of [
         [feral, '2 Bald Eagles, 2 Cougars, 2 Gray Wolves, 2 Harpy Eagles, 2 Giant Salamanders, 2 Honey Badgers, 2 Red Kangaroos, 2 King Cobras, 2 Komodo Dragons, 2 River Otters, 2 Peregrine Falcons, 2 Porcupines, 2 Red Pandas, 2 White-Tailed Deer, 2 Reticulated Pythons, 3 Bald Eagles, 3 Harpy Eagles, 3 Red Foxes, 3 River Otters, 3 Peregrine Falcons, 3 White-Tailed Deer, 3 Griffon Vultures, 4 Peregrine Falcons'],
         [savannah, '2 Chacma Baboons, 2 Cheetahs, 2 Flamingos, 2 Impalas, 2 Lions, 2 Plains Zebras, 2 Spitting Cobras, 2 Spotted Hyenas, 2 Vultures, 2 Yellow Hornbills, 3 African Wild Dogs, 3 Chacma Baboons, 3 Flamingos, 3 Lions, 3 Plains Zebras, 3 Porcupines, 3 Yellow Hornbills, 4 Leopards, 4 Yellow Hornbills'],
         [pixel, '2 Anacondas, 2 Cheetahs, 2 Chimpanzees, 2 Eagles, 2 Kangaroos, 2 Lions, 2 Moose, 2 Pandas, 2 Rams, 2 Red Foxes, 2 Wolves, 3 Capybaras, 3 Cheetahs, 3 Eagles, 3 Hyenas, 3 Kangaroos, 4 Capybaras, 4 Cheetahs, 4 Kangaroos, 4 Rams, 4 Red Foxes']
     ]) {
         const packs = book.pools[1].map(k => opponent(k, book.animals).name), told = names.split(', ');
-        if (book !== savannah) assert.deepEqual(packs.sort(), told.sort());
-        // A newcomer there brings more: its own packs, and those that only it barely beats. It takes none away.
-        else for (const name of new Set([...told, ...packs])) assert.ok(packs.includes(name) && /^[2-4] (.+s|Cape Buffalo)$/.test(name), name);
+        assert.deepEqual(packs.sort(), told.sort());
     }
 });
 
@@ -57,7 +69,7 @@ test('all qualifying packs have their card names in the plural', () => {
 // take better answers, so an optimum always exists among the top seven.
 function exact(row, book) {
     const lists = row.map(key => book.answers.get(key).slice(0, 7));
-    const bound = lists.map((_, i) => lists.slice(i).reduce((sum, list) => sum + list[0].points, 0));
+    const bound = lists.map((_, i) => lists.slice(i).reduce((sum, list) => sum + (list[0]?.points ?? 0), 0));
     let best = 0;
     const used = new Set();
     function search(i, sum) {
@@ -83,19 +95,48 @@ function checkPlan(plan, book, size, out = 0) {
     for (const [i, row] of plan.days.entries()) {
         assert.equal(row.length, 7);
         assert.equal(new Set(row.map(key => key.split('*').at(-1))).size, 7);
-        row.forEach((key, j) => {
-            const kind = book.positions[j];
-            const day = plan.first + i; // who a clip has just shown waits for the next cycle
-            if (!left[kind].size || day > out && ![...left[kind]].some(key => freeOn(book.shown, key, day))) left[kind] = new Set(book.pools[kind]);
+        const day = plan.first + i; // who a clip has just shown waits for the next cycle, and so does a second pack of the same animal
+        const slugOf = key => key.split('*').at(-1), today = new Set(row.map(slugOf));
+        const kinds = new Map(row.map((key, j) => [key, book.positions[j]]));
+        // Who is left of a cycle comes that day, in any of its places.
+        row.toSorted((a, b) => left[kinds.get(b)].has(b) - left[kinds.get(a)].has(a)).forEach(key => {
+            const kind = kinds.get(key);
+            const can = left[kind].has(key) || [...left[kind]].some(other => freeOn(book.shown, other, day) && !today.has(slugOf(other)));
+            if (!left[kind].size || day > out && !can) left[kind] = new Set(book.pools[kind]);
             assert.ok(left[kind].delete(key) || plan.first + i <= out, key);
-            if (!kind) assert.ok(book.priority(row[0]) <= book.priority(key));
+            if (!kind && day > out) assert.ok(book.priority(row[0]) <= book.priority(key));
             const wins = book.answers.get(key);
-            assert.ok(wins.length >= 3 && wins[0].hp <= book.limits[kind]);
+            assert.ok(wins.length, key);
+            if (day > out) assert.ok(wins.length >= 3 && wins[0].hp <= book.limits[kind]);
         });
         assert.equal(plan.best[i], exact(row, book));
         assert.deepEqual(dayAt(plan, plan.first + size + i), { fights: row, best: plan.best[i] });
     }
 }
+
+test('every eligible opponent enters the live pool, including new packs and new answers', () => {
+    const cards = require('../data/game-numbers.json');
+    for (const [code, book] of Object.entries({ feral, savannah, pixel })) {
+        const eligible = Object.entries(cards[code].animals).filter(([, a]) => a.photo !== false).map(([slug]) => slug);
+        assert.deepEqual([...book.animals.keys()].sort(), eligible.sort());
+        const pools = [[], []];
+        for (const foe of book.animals.values()) for (let n = 1; n <= 4; n++) {
+            const key = n === 1 ? foe.slug : n + '*' + foe.slug;
+            const kind = Number(n > 1);
+            const wins = [];
+            for (const pick of book.animals.values()) {
+                if (pick === foe) continue;
+                const { hp, points } = dailyResult(pick, foe, n);
+                if (points) wins.push({ slug: pick.slug, hp, points });
+            }
+            wins.sort((a, b) => b.points - a.points);
+            assert.deepEqual(book.answers.get(key), wins, code + '/' + key);
+            const limit = (code === 'savannah' ? [30, 20] : [20, 12])[kind];
+            if (wins.length >= 3 && wins[0].hp <= limit) pools[kind].push(key);
+        }
+        assert.deepEqual(book.pools, pools, code);
+    }
+});
 
 test('the live schedules use current numbers, exact totals, and complete cycles', () => {
     assert.deepEqual(cardGames, require('../data/roblox-animal-games.json').games.filter(g => g.daily).map(g => g.code));
@@ -104,14 +145,11 @@ test('the live schedules use current numbers, exact totals, and complete cycles'
         assert.equal(codes[code], book.fingerprint, 'rebuild game days for ' + code);
         checkPlan(plans[code], book, 60, latestDay(Date.now()));
     }
-    assert.deepEqual(feral.pools.map(list => list.length), [29, 23]);
     assert.equal(plans.feral.first, 6);
     assert.equal(plans.feral.days[0][0], 'polar-bear');
     assert.equal(plans.feral.days[0][3], '2*gray-wolf');
-    assert.ok(savannah.pools[0].length >= 15 && savannah.pools[1].length >= 19); // and more with every newcomer
     assert.equal(plans.savannah.first, 9);
     assert.equal(plans.savannah.days[1][0], 'african-lion');
-    assert.ok(pixel.pools[0].length >= 19 && pixel.pools[1].length >= 18, pixel.pools.map(list => list.length).join(' and ')); // its numbers change with its updates
     assert.equal(plans.pixel.first, 9);
     assert.equal(plans.pixel.days[0][0], 'siberian-tiger');
     // No day asks for the animal that a clip of ours has just answered.
@@ -125,6 +163,7 @@ test('the live schedules use current numbers, exact totals, and complete cycles'
 });
 
 test('keep includes the given date and continues both cycles deterministically', () => {
+    const { feral } = original;
     const next = buildDays('feral', 60, plans.feral, 9, feral);
     assert.deepEqual(next.days.slice(0, 4), plans.feral.days.slice(0, 4));
     assert.notDeepEqual(next.days.slice(4), plans.feral.days.slice(4));
@@ -134,10 +173,26 @@ test('keep includes the given date and continues both cycles deterministically',
     for (let i = 4; i < 60; i++) for (const key of next.days[i]) assert.ok(!next.days.slice(i - 2, i).flat().includes(key), key + ' on day ' + (next.first + i));
 });
 
+// A new animal goes in within the hour, in the middle of a cycle, while this week's clips still keep others out.
+test('with a newcomer the days can be dealt again from any day on, and it rests until its clip is two days old', () => {
+    const { games } = require('../data/roblox-animal-games.json'), numbers = require('../data/game-numbers.json');
+    for (const [code, card] of Object.entries({
+        feral: { health: 100, damage: 10, bites: .6, class: 'Prey' }, savannah: { health: 200, damage: 25, grow: 20 }, pixel: { health: 1000, damage: 60, plates: 0, grow: 20, stamina: 80 }
+    })) for (const out of [11, 14, 17]) {
+        const book = catalog(code, {
+            games: games.map(game => game.code === code ? { ...game, animals: [...game.animals, 'newcomer'] } : game),
+            numbers: { ...numbers, [code]: { ...numbers[code], animals: { ...numbers[code].animals, newcomer: { name: 'Newcomer', speed: 30, price: 0, ...card, since: dateKey(out - 1) } } } }
+        });
+        const plan = buildDays(code, 60, plans[code], out, book);
+        checkPlan(plan, book, 60, out);
+        const asked = plan.days.findIndex(row => row.includes('newcomer'));
+        assert.ok(asked < 0 ? !book.pools[0].includes('newcomer') : asked > out + 1 - plan.first, code + ' after day ' + out);
+    }
+});
+
 test('Savannah can deal ten days and finish one with its own cards', () => {
-    // Without the first week’s own exceptions: they leave too few animals once another one is in.
-    const plan = buildDays('savannah', 10, null, 0, { ...savannah, opens: {}, shown: {} });
-    checkPlan(plan, { ...savannah, shown: {} }, 10);
+    const plan = buildDays('savannah', 10, null, 0, savannah);
+    checkPlan(plan, savannah, 10);
     const sent = [];
     for (const key of plan.days[0]) sent.push(savannah.answers.get(key).find(a => !sent.includes(a.slug))?.slug ?? null);
     const row = play(plan.days[0], sent, savannah.animals);
@@ -162,20 +217,24 @@ test('the fight the codes lead to is never a close answer in the daily fights', 
     }
 });
 
-test('Pixel Savannah counts armor, and an animal without a photo is in no daily fight', () => {
-    assert.equal(pixel.animals.size, 27);
-    assert.ok(!pixel.animals.has('liger'));
+test('Pixel Savannah counts armor on the January 1 cards', () => {
+    const { pixel } = original;
     // The Lion’s 62 on the Buffalo behind 35 armor: 27 hits of 46. The Buffalo’s 42 behind the Lion’s 15: 25 hits.
     const row = play(['african-lion'], ['cape-buffalo'], pixel.animals);
     assert.equal(row.results[0].hp, 4);
+});
+
+test('a guest animal is in no daily fight and cannot be picked', () => {
+    assert.ok(!pixel.animals.has('liger'));
     const day = plans.pixel.first, picks = [];
-    for (const key of dayAt(plans.pixel, day).fights) picks.push(pixel.answers.get(key).find(a => !picks.includes(a.slug)).slug);
+    for (const key of dayAt(plans.pixel, day).fights) picks.push(pixel.answers.get(key).find(a => !picks.includes(a.slug))?.slug ?? null);
     const paid = replay('pixel', { day, picks }, dayStart(day));
-    assert.deepEqual(paid && [paid.finished, paid.points], [true, play(dayAt(plans.pixel, day).fights, picks, pixel.animals).points]);
+    assert.deepEqual(paid && [paid.finished, paid.points], [true, dayResults(pixel.animals, plans.pixel.days[0], picks).points]);
     assert.equal(replay('pixel', { day, picks: ['liger', ...picks.slice(1)] }, dayStart(day)), null);
 });
 
 test('the daily fights go one by one, as the page says, also for the four whose bite hits three in the game', () => {
+    const { pixel } = original;
     const source = fs.readFileSync(path.join(__dirname, '../astro/src/scripts/game-day.js'), 'utf8');
     assert.ok(source.includes('Yours fights them one by one.'));
     for (const slug of ['african-elephant', 'rhinoceros', 'hippopotamus', 'nile-crocodile']) {
@@ -191,9 +250,10 @@ test('server trusts only eligible picks and the original UTC day', () => {
     const day = 6, now = dayStart(day);
     const sent = { day, picks, points: 700, grades: [] };
     const row = replay('feral', sent, now);
-    assert.equal(row.points, 602);
+    const expected = dayResults(feral.animals, plans.feral.days[0], picks);
+    assert.equal(row.points, expected.points);
     assert.equal(row.finished, true);
-    assert.deepEqual(row.grades, [...Array(6).fill('extreme'), 'mid']);
+    assert.deepEqual(row.grades, expected.grades);
     for (const bad of [picks.slice(1), [...picks, null], Array(7).fill(null), [...picks.slice(0, 3), null, null, null, null],
         ...['polar-bear', 'unknown', 0, {}, undefined, 'african-lion'].map(value => [value, ...picks.slice(1)]),
         picks.with(3, 'gray-wolf')]) assert.equal(replay('feral', { day, picks: bad }, now), null);
@@ -206,17 +266,18 @@ test('server trusts only eligible picks and the original UTC day', () => {
     assert.deepEqual(paid.lines, dailyPay(row.points, 1, 'points').lines);
     assert.deepEqual(history(eco, day), [day]);
     const summary = economySummary(eco, now).feral;
-    assert.deepEqual([summary.played, summary.top, summary.average, summary.extremes], [1, 602, 602, 6]);
+    assert.deepEqual([summary.played, summary.top, summary.average, summary.extremes],
+        [1, expected.points, expected.points, expected.grades.filter(g => g === 'extreme').length]);
 });
 
 test('a guest sees the pay, sends no totals and cannot upload to a second account', async t => {
     const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-    const store = new Map([['abs-feral-6', JSON.stringify({ picks, score: 602, saved: false })]]);
+    const store = new Map([['abs-feral-6', JSON.stringify({ picks, score: points, saved: false })]]);
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
         getItem: key => store.get(key), setItem: (key, value) => store.set(key, value)
     } });
     t.after(() => { if (before) Object.defineProperty(globalThis, 'localStorage', before); else delete globalThis.localStorage; });
-    assert.equal(deviceRun(6).days[0].coins, 702);
+    assert.equal(deviceRun(6).days[0].coins, points + 100);
     const user = { economy: { feral: { last: null } } };
     await importGames(user, 6, async (action, { body }) => {
         assert.equal(action, 'daily-games');

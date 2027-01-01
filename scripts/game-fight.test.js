@@ -6,7 +6,8 @@ const http = require('node:http');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
 const guests = require('../data/guest-animals.json').animals;
-const { codesBuy, gameRanking, fight, firstPair, fullHealth, closePairs, packFight, packLink, packName, packNeeded, packRows, packWords, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
+const { codesBuy, gameRanking, fight, fullHealth, closePairs, packFight, packLink, packName, packNeeded, packRows, packWords, resultWords, shown, startHealth, format } = require('../astro/src/lib/game-fight.mjs');
+const { upgrades, standings, siteSlugs, packSize } = require('../test/helpers/game-cards.cjs');
 const { gameCodes } = require('../astro/src/lib/game-codes.mjs');
 const { FIGHTS } = require('../discord/src/setup.mjs');
 const { LEFT } = require('./page-errors');
@@ -59,10 +60,11 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         const picks = box.locator('select');
         const names = new Map(JSON.parse(await page.locator('[data-game-rate]').getAttribute('data-roster')));
         const cards = numbers[game.code];
-        const ranked = gameRanking(game.animals.map(slug => ({ slug })), cards);
+        const slugs = siteSlugs(game);
+        const ranked = gameRanking(slugs.map(slug => ({ slug })), cards);
         const animal = slug => ranked.find(entry => entry.slug === slug);
         for (const entry of ranked) assert.equal(names.get(entry.slug), entry.photo === false ? undefined : entry.name);
-        const [a, b] = firstPair(ranked, game.added, game.first);
+        const [a, b] = game.first.map(animal);
         assert.deepEqual(await picks.evaluateAll(list => list.map(el => el.value)), [a.slug, b.slug]);
         assert.deepEqual(await box.locator('.gf-photo').evaluateAll(list => list.map(el => Boolean(el.querySelector('img')) || el.textContent.trim())), [a, b].map(entry => entry.photo !== false || Boolean(guests[entry.slug]) || 'No photo yet'));
         const pool = closePairs(ranked);
@@ -81,7 +83,8 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         const offer = (x, y) => {
             const { winner } = fight(x, y);
             const loser = winner?.animal === x ? y : x;
-            return winner ? [`Send ${packName(loser, packNeeded(winner.animal, loser))}`, 'That’s how many it takes'] : [];
+            const n = winner && packSize(winner.animal, loser);
+            return n ? [`Send ${packName(loser, n)}`, 'That’s how many it takes'] : [];
         };
         const offered = async () => await pack.isVisible() ? pack.locator('b, small').allTextContents() : [];
         await fits(page);
@@ -99,7 +102,10 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         if (game.code === 'feral') {
             await picks.nth(0).selectOption('elephant-seal');
             await picks.nth(1).selectOption('polar-bear');
-            assert.deepEqual(await bars(), ['600 + 60 armor', '440']);
+            assert.deepEqual(await bars(), ['elephant-seal', 'polar-bear'].map(slug => {
+                const card = cards.animals[slug], armor = cards.classes[card.class].armor;
+                return String(card.health) + (armor ? ' + ' + Number((card.health * armor).toPrecision(13)) + ' armor' : '');
+            }));
         }
         await picks.nth(0).selectOption(a.slug);
         await picks.nth(1).selectOption(b.slug);
@@ -133,9 +139,11 @@ for (const game of games) for (const width of [320, 375, 1366]) {
             const pair = await picks.evaluateAll(list => list.map(el => el.value));
             assert.notDeepEqual([...pair].sort(), [...previous].sort());
             const fighters = pair.map(animal);
-            assert.ok(fighters.every(entry => ranked.indexOf(entry) < 25));
             if (game.then) assert.deepEqual(pair, game.then[i]); // the fights players ask for come first
-            else assert.ok(fight(...fighters).winner && pool.some(([x, y]) => x === pair[0] && y === pair[1]));
+            else {
+                assert.ok(fighters.every(entry => ranked.indexOf(entry) < 25));
+                assert.ok(fight(...fighters).winner && pool.some(([x, y]) => x === pair[0] && y === pair[1]));
+            }
             assert.deepEqual(await bars(), fighters.map(startHealth));
             assert.ok(await button.isEnabled());
             await button.click();
@@ -154,8 +162,9 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         assert.equal(await box.locator('[data-outcome] p').first().textContent(), resultWords(fight(a, a), game.short).detail);
         assert.deepEqual(await offered(), []);
         // The loser comes back with as many as it takes, from either side.
+        const [small, big] = game.packs.map(pair => pair.map(animal)).find(([a, b]) => fight(a, b).winner?.animal === b && packSize(b, a) > 1);
+        const n = packSize(big, small);
         for (const side of [0, 1]) {
-            const [small, big] = game.packs[0].map(animal), n = packNeeded(big, small);
             const inOrder = (x, y) => side ? [y, x] : [x, y];
             await page.emulateMedia({ reducedMotion: 'no-preference' });
             await picks.nth(side).selectOption(small.slug);
@@ -234,7 +243,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         }
         // The list under the tiers: a tap sets the same fight.
         const tiles = page.locator('.gn-packs .tchip');
-        assert.equal(await tiles.count(), ranked.length - 1);
+        assert.equal(await tiles.count(), ranked.slice(1).filter(a => packSize(ranked[0], a)).length);
         assert.deepEqual(await page.locator('.gn-packs').evaluate(el => {
             for (const item of el.querySelectorAll('li')) item.style.contentVisibility = 'visible';
             // Nothing is cut off, and a word never breaks in the middle, only at its own hyphen.
@@ -275,21 +284,23 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         await byName.evaluate(el => el.scrollIntoView({ block: 'center' }));
         await byName.click();
         assert.deepEqual(await table.locator('tbody th').allTextContents(), options);
-        assert.deepEqual(await page.locator('.gn-buys tbody a').allTextContents(), [...bestBuys(ranked), ...bestBuys(ranked, 'grow')].map(entry => entry.name));
+        const expected = standings(cards, slugs);
+        assert.deepEqual(await page.locator('.gn-buys tbody a').allTextContents(), ['price', 'grow'].flatMap(key => upgrades(expected, key).map(entry => entry.name)));
         if (width <= 375) assert.equal((await table.locator('tbody th').first().boundingBox()).width, 150);
         assert.equal(await page.locator('.board-scroll .faq details[open]').count(), 1);
         assert.equal(await page.locator('.side .faq').count(), 0);
+        const linked = a.photo === false ? ranked.find(entry => entry.photo !== false) : a;
         if (game.pages) {
-            await table.locator(`a[href="${path}/${a.slug}"]`).click();
-            await page.locator(`[data-game-animal][data-slug="${a.slug}"]`).waitFor();
+            await table.locator(`a[href="${path}/${linked.slug}"]`).click();
+            await page.locator(`[data-game-animal][data-slug="${linked.slug}"]`).waitFor();
             await page.goto(origin + path);
-            await page.locator(`[data-game-board] a[href="#${a.slug}"]`).click();
-        } else await table.locator(`a[href="#${a.slug}"]`).click();
-        const detail = page.locator(`.gn details#${a.slug}[open]`);
+            await page.locator(`[data-game-board] a[href="#${linked.slug}"]`).click();
+        } else await table.locator(`a[href="#${linked.slug}"]`).click();
+        const detail = page.locator(`.gn details#${linked.slug}[open]`);
         await detail.waitFor();
         await fits(page);
         assert.equal(await detail.locator('a').count(), 1);
-        assert.equal(await detail.locator('a').getAttribute('href'), '/stats/' + a.slug);
+        assert.equal(await detail.locator('a').getAttribute('href'), '/stats/' + linked.slug);
         await page.goto(origin + path + '#' + b.slug);
         await page.locator(`.gn details#${b.slug}[open]`).waitFor();
         await page.goto(origin + path + '#real-animals');

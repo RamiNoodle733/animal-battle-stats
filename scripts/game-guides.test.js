@@ -7,6 +7,8 @@ const { chromium, webkit } = require('playwright');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
 const { fmtRankingWeight } = require('../astro/src/lib/measurements.mjs');
+const { standings, packSize, siteSlugs } = require('../test/helpers/game-cards.cjs');
+const { plural } = require('../lib/animal-label.mjs');
 
 let server, origin, browser;
 before(async () => {
@@ -137,7 +139,11 @@ for (const width of [320, 390]) test('game guides and rankings at ' + width, { t
             [...el.querySelectorAll('a')].every(a => a.offsetWidth >= 44 && a.offsetHeight >= 44 && a.getBoundingClientRect().right <= innerWidth)), game.key);
         const tile = list.locator('a').first();
         const name = (await tile.textContent()).replace(/\u00ad/g, '').trim();
-        assert.match(name, /^2 [A-Z]/);
+        const [leader, ...others] = standings(numbers[game.code], siteSlugs(game));
+        const packs = others.map(a => [packSize(leader, a), a]).filter(([n]) => n).sort(([x], [y]) => x - y);
+        const [n, animal] = packs[0];
+        assert.equal(name, n + ' ' + plural(animal.name));
+        assert.equal(await tile.getAttribute('href'), '#' + n + '-' + animal.slug + '/' + leader.slug);
         await tile.tap();
         const start = page.locator('[data-fight]');
         await page.waitForFunction(name => document.querySelector('.gf-card b span').textContent === name, name);

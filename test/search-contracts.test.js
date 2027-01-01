@@ -11,7 +11,7 @@ const { SITE_ORIGIN, canonicalFrom, internalLinks, validatePageSearchSignals } =
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
-const built = fs.existsSync(path.join(dist, 'sitemap.xml'));
+const built = !process.env.GAME_CARDS_ONLY && fs.existsSync(path.join(dist, 'sitemap.xml'));
 const sitemap = built ? fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8') : '';
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1]);
 const sitemapPaths = new Set(sitemapUrls.map((url) => new URL(url).pathname));
@@ -41,6 +41,15 @@ test('sitemap lists one clean canonical URL for every public page and animal', {
         assert.ok(fs.existsSync(fileFor(value)), `missing built page for ${value}`);
     }
     for (const animal of animals) assert.ok(sitemapPaths.has(`/stats/${slug(animal.name)}`), `missing /stats/${slug(animal.name)}`);
+    for (const game of require('../data/roblox-animal-games.json').games) {
+        const base = '/tier-list/' + game.key;
+        assert.ok(sitemapPaths.has(base), base);
+        if (!game.pages) continue;
+        for (const slug of game.animals) {
+            const path = base + '/' + slug;
+            assert.deepEqual([sitemapPaths.has(path), leftOut.has(path)], game.added?.includes(slug) ? [false, true] : [true, false], path);
+        }
+    }
     for (const pathname of ['/', '/stats', '/compare', '/tier-list', '/tournament', '/community', '/roblox', '/about']) assert.ok(sitemapPaths.has(pathname), `missing ${pathname}`);
     for (const pathname of sitemapPaths) assert.doesNotMatch(pathname, /^\/(?:profile|login|signup|api|app|404)(?:\/|$)/u);
 });

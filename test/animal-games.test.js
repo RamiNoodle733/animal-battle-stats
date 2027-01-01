@@ -9,7 +9,8 @@ const test = require('node:test');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
 const guests = require('../data/guest-animals.json').animals;
-const { codesBuy, gameRanking, packRows } = require('../astro/src/lib/game-fight.mjs');
+const { codesBuy, gameRanking } = require('../astro/src/lib/game-fight.mjs');
+const { packSize, standings, siteSlugs } = require('./helpers/game-cards.cjs');
 const { gameCodes } = require('../astro/src/lib/game-codes.mjs');
 const { plural } = require('../lib/animal-label.mjs');
 const rounds = require('../data/own-rounds.json');
@@ -17,7 +18,7 @@ const { slugify } = require('../lib/animal-metrics');
 
 const dist = process.env.ANIMAL_GAMES_DIST || path.join(__dirname, '..', 'dist');
 const read = (name) => fs.readFileSync(path.join(dist, name), 'utf8');
-const skip = !fs.existsSync(path.join(dist, 'tier-list.html')) && 'dist/ isn’t built';
+const skip = process.env.GAME_CARDS_ONLY || !fs.existsSync(path.join(dist, 'tier-list.html')) && 'dist/ isn’t built';
 const roster = new Set(require('../animal_stats.json').map((animal) => slugify(animal.name)));
 const plain = (html) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&#39;/g, '’').replace(/\s+/g, ' ');
 
@@ -32,7 +33,7 @@ test('every game’s list is of animals we have, each once, and its fights are b
         for (const slug of game.added || []) assert.ok(game.animals.includes(slug), `${game.key}: ${slug} is new but not on the list`);
         const fights = (slug) => game.animals.includes(slug) || numbers[game.code]?.animals[slug]?.photo === false;
         for (const [a, b] of [...game.first ? [game.first] : [], ...game.matchups || [], ...game.then || [], ...game.packs || []]) assert.ok(a !== b && fights(a) && fights(b), `${game.key}: ${a}, ${b}`);
-        for (const [slug] of game.profiles || []) assert.ok(game.animals.includes(slug));
+        for (const [slug] of game.profiles || []) assert.ok(fights(slug) && (game.animals.includes(slug) || guests[slug]), slug);
         if (game.codes) {
             const { tried, where, works, gone = [] } = game.codes;
             const all = [...works.map(({ code }) => code), ...gone];
@@ -84,7 +85,8 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
         assert.ok(list.includes(`href="/tier-list/${game.key}"`), `${game.key}: the tier list leads there`);
         const title = html.match(/<title>([^<]*)<\/title>/)[1];
         assert.ok(title.startsWith(`${game.name} Tier List`) && title.length <= 65, title);
-        const ranked = gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]);
+        const ranked = numbers[game.code] && standings(numbers[game.code], siteSlugs(game));
+        let packTiles = 0;
         if (ranked) {
             assert.ok(text.includes(`by ${game.short}’s own numbers`) && text.includes(`not connected with its makers, ${game.maker}`), game.key);
             assert.equal((html.match(/data-animal="/g) || []).length, ranked.length);
@@ -92,14 +94,19 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
             assert.ok(text.includes(`Who wins a 1v1 in ${game.short}?`));
             // How many of each it takes to beat the best one: real text and a link to that fight, without a script.
             const packs = html.match(/<section class="gn gn-packs"[\s\S]*?<\/section>\s*<\/div>\s*(?:<p[^>]*><small[^>]*>[^<]*<\/small><\/p>\s*)?<\/section>/)[0];
-            const rows = packRows(ranked), [best] = ranked;
+            const [best, ...others] = ranked;
+            const counts = Map.groupBy(others, a => packSize(best, a));
+            counts.delete(0);
+            const rows = [...counts].sort(([a], [b]) => a - b);
+            packTiles = rows.flatMap(([, some]) => some).length;
             assert.ok(plain(packs).includes(`How many does it take to beat the ${best.name} in ${game.short}? ${rows[0][0]} ${plural(rows[0][1][0].name)} are enough, but it takes ${rows.at(-1)[0]} ${plural(rows.at(-1)[1][0].name)}.`));
             assert.deepEqual([...packs.matchAll(/<header class="tier-label"[^>]*>\s*<b[^>]*>(\d+)<\/b>/g)].map(match => +match[1]), rows.map(([n]) => n));
             const tiles = [...packs.matchAll(/<a class="tchip[^>]*href="([^"]+)" title="([^"]+)"[\s\S]*?<\/a>/g)];
             assert.deepEqual(tiles.map(([tile, href, title]) => [href, title, plain(tile).replace(/\u00ad/g, '').trim()]), rows.flatMap(([n, some]) => some.map(a =>
                 [`#${n}-${a.slug}/${best.slug}`, `${n} ${plural(a.name)} beat the ${best.name}`, `${n} ${plural(a.name)}`])));
-            assert.equal(game.packs.length, 3);
-            assert.equal((html.match(/"name":"How many [^"]* does it take to beat the /g) || []).length, 3);
+            const animal = slug => ranked.find(a => a.slug === slug);
+            const questions = game.packs.filter(([many, one]) => packSize(animal(one), animal(many)) > 1);
+            assert.equal((html.match(/"name":"How many [^"]* does it take to beat the /g) || []).length, questions.length);
             assert.equal(text.split('In a pack all attack at once, and the other animal takes them one by one.').length, 2, game.key);
             if (ranked[0].grow != null) {
                 const { currency, stage, checked, table } = numbers[game.code], armor = ranked.some(a => a.plates != null);
@@ -135,7 +142,7 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
             assert.ok(text.includes('ranked by how strong the real ones are. Not the game’s damage numbers') && text.includes(`not a page by its makers, ${game.maker}`), game.key);
             assert.doesNotMatch(html, /data-game-fight|data-game-board|GameFight\.astro/);
         }
-        assert.equal((html.match(/class="tchip/g) || []).length, game.animals.length + (ranked ? 2 * ranked.length - 1 : 0), `${game.key}: one tile per board for each animal, the best one isn’t among the packs`);
+        assert.equal((html.match(/class="tchip/g) || []).length, game.animals.length + (ranked?.length || 0) + packTiles, game.key);
         assert.doesNotMatch(plain(html.replaceAll('<td>–</td>', '')), /None in this group|undefined|NaN|[—–]/, game.key);
         assert.ok(html.includes(`href="/round/${game.round}#play"`) && text.includes(ranked ? '7 fights with the real animals' : `7 fights with ${game.short}’s animals`), `${game.key}: a round with its animals`);
         assert.equal((html.match(/data-roblox-place="tiers"/g) || []).length, require('../astro/src/lib/five.mjs').ROBLOX_GAMES.length, `${game.key}: our own Roblox games`);

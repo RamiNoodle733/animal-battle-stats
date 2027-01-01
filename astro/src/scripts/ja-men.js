@@ -1,5 +1,7 @@
 import { blows, LABELS, totalOf } from '../lib/extreme-diff.mjs';
 import { digits, number, post, remarks, rounds, score } from '../lib/ja-men.mjs';
+import { crowd as crowdOf, standing } from '../lib/ja-men-crowd.mjs';
+import human from '../../../images/human/human.svg?raw';
 import { heavy, speak } from '../lib/tongue.mjs';
 import { makeShow, still } from './extreme-diff-show.js';
 import { measure } from './analytics.js';
@@ -20,14 +22,26 @@ const result = $('.men-result');
 const end = $('.men-end');
 const share = $('[data-share]');
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
+const shape = human.match(/<g id="man"[\s\S]*?<\/g>/)[0];
+const people = $('[data-side="you"] img');
+let there = 1;
 let opponents, results, animal, skip;
 
 function top() {
     root.closest('.screen').scrollTop = 0;
 }
+// The people who were typed come in.
+function gather(n) {
+    const now = standing(n);
+    if (now === there) return;
+    there = now;
+    people.src = 'data:image/svg+xml,' + encodeURIComponent(crowdOf(shape, n));
+    if (!still && n > 1) people.parentElement.animate([{ transform: 'translateX(-28%) scale(.94)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.25,.4,1)' });
+}
 function type() {
     const value = digits(input.value);
     if (input.value !== value) input.value = value;
+    gather(Number(value) || 1);
     $('[type="submit"]').disabled = !value;
     $('[data-tag="you"] b').textContent = '人間 ×' + (value ? number(Number(value)) : '?');
 }
@@ -72,7 +86,8 @@ function reveal(fight, comment) {
     $('[data-needed]').textContent = number(need);
     $('[data-comment] img').src = i;
     $('[data-comment] span').textContent = comment;
-    show.stamp(LABELS[grade], grade);
+    show.stamp(end === 'loss' ? '撃沈' : LABELS[grade], grade);
+    $('[data-next]').textContent = results.length === opponents.length ? '結果を見る' : '次';
     if (end === 'loss') sfx.lose();
     else {
         sfx.impact();

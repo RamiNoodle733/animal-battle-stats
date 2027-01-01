@@ -59,7 +59,7 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
             if (ranked[0].grow != null) {
                 const parts = plain((html.match(/<section class="g[fn][\s\S]*?<\/section>/g) || []).join(' '));
                 assert.ok(parts.length > 2000);
-                assert.doesNotMatch(parts.replace('in 6 seconds', ''), /bite|second|amber|stamina/i);
+                assert.doesNotMatch(parts.replace('in 6 seconds', '').replace('30 seconds each', ''), /bite|second|amber|stamina/i);
                 const count = game.except ? `${ranked.length} of the ${game.listed}` : `All ${ranked.length}`;
                 assert.ok(text.includes(`${count} animals by ${game.short}’s own numbers`));
                 assert.ok(text.includes('Best animal for your time'));

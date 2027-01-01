@@ -369,7 +369,9 @@ for (const game of games) for (const width of [320, 390, 1366]) test(`${game.sho
     assert.equal(await ask.count(), Number(Boolean(buy?.rival)));
     if (buy?.rival) for (let i = 0; i < 2; i++) {
         assert.ok(await ask.evaluate(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth + 1));
-        assert.ok(await block.locator('.gc-buy img').evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
+        // A picture that loads late, still out of sight, never answers decode() in Safari: the whole group hung on that for 20 minutes.
+        await block.locator('.gc-buy img').scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => { const img = document.querySelector('#codes .gc-buy img'); return img.complete && img.naturalWidth > 0; });
         await ask.click();
         const fighters = [buy.animal, buy.rival];
         await page.waitForFunction(() => { const { top, bottom } = document.querySelector('[data-fight]').getBoundingClientRect(); return top > 0 && bottom < innerHeight; });

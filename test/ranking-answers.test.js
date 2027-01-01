@@ -101,7 +101,7 @@ test('the fight answer agrees with the dated tournament and the animals that bea
     });
     assert.equal(winners.length, 6);
     for (const winner of winners) assert.ok(winner.slug === 'megalodon' || atSea(winner), winner.slug);
-    // /tier-list says it in its own words (TierListPage.astro): nothing beat the megalodon.
+    // "Only the megalodon": nothing beat it.
     assert.deepEqual(table[0], ['megalodon', total - 1, 0, 0]);
     const answer = question('strongest', 'fight').a;
     for (const fact of ['345 animals', '59,340 fights', '343 wins and one loss', '338 wins']) assert.ok(answer.includes(fact), fact);

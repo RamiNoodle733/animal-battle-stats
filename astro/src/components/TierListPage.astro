@@ -25,7 +25,6 @@ import TierTabs from './TierTabs.astro';
 import guideStyles, { valley } from '../lib/field-guide-look.js';
 import { TIER_WORDS, tierPath, versions } from '../lib/tiers-abroad.mjs';
 import facing from '../../../data/art-facing.json';
-import award from '../../../data/most-mid.json'; // every animal against every other one, a dated record
 
 // A tier list is of all the animals, of one group, or of the animals in somebody else's Roblox game.
 const { group = null, game = null } = Astro.props;
@@ -84,8 +83,6 @@ const faq = ranked ? gameQuestions(game, ranked, date, cards) : game ? [
     ...game.fights.slice(0, 3).map(({ a, b, result }) => ({ q: `Who would win, ${a.name} or ${b.name}?`, a: result.draw ? 'Neither: it is dead even.' : `The ${result.winner.name}, in ${oddsInWords(result.odds)}% of fights in our model.` }))
 ] : [
     { q: group ? `What is the strongest ${group.label.toLowerCase().replace(/s$/, '')}?` : 'What is the strongest animal in the world?', a: `By fighting power, the ${top[0].name} tops ${group ? `the ${group.label.toLowerCase()}` : 'the Animal Battle Stats roster'} with a power index of ${fmtScore(top[0].powerIndex)}, followed by the ${top[1].name} (${fmtScore(top[1].powerIndex)}) and the ${top[2].name} (${fmtScore(top[2].powerIndex)}).` },
-    // Typed like this into Bing and DuckDuckGo. What it says is checked in test/ranking-answers.test.js.
-    ...(home ? [{ q: 'If every animal fought, what animal would win every fight?', a: `We let ${award.animals} animals fight every other one by calculation, ${award.fights.toLocaleString('en-US')} fights. The megalodon won all of its ${award.animals - 1}, but it’s extinct. Of the animals alive today the sperm whale did best: it lost only to the megalodon. On land, the African elephant beat every other animal, hippos and rhinos included.` }] : []),
     { q: `Which ${group ? group.label.toLowerCase() : 'animals'} are S tier?`, a: sTier.length ? `${sTier.map((animal) => animal.name).join(', ')}. S tier means a power index of ${TIERS[0].min} or higher.` : `None reach S tier (power index ${TIERS[0].min}+). The best are ${top.slice(0, 3).map((animal) => animal.name).join(', ')}.` },
     { q: 'How is this tier list made?', a: `Every animal has six research-based ratings from 0 to 100. The power index weighs them: attack ${pct(POWER_WEIGHTS.attack)}, defense ${pct(POWER_WEIGHTS.defense)}, agility ${pct(POWER_WEIGHTS.agility)}, stamina ${pct(POWER_WEIGHTS.stamina)}, special ${pct(POWER_WEIGHTS.special)}, intelligence ${pct(POWER_WEIGHTS.intelligence)}. Tiers use fixed cutoffs, not quotas.` },
     ...(home ? [{ q: 'Can I make my own animal tier list?', a: 'Yes. Press “Make your own” above the list, then tap a tier from S to F for each animal, or drag it there. Rank the strongest, the coolest, the cutest or the scariest, add any other animal, and send the picture or a link. It’s free and needs no account.' }] : []),

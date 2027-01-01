@@ -83,11 +83,12 @@ function database(t, rows, initial, users) {
     const doc = { _id: '2027-01', version: 5, holders: initial };
     let scans = 0, writes = 0;
     t.mock.method(Month, 'findById', () => ({ lean: async () => structuredClone(doc) }));
-    t.mock.method(Round, 'find', filter => {
+    t.mock.method(Round, 'find', (filter, fields) => {
         assert.deepEqual(filter.x, { $gt: 0 });
         assert.equal(+filter.$or[1].at.$gte, start);
         scans++;
-        return { lean: () => ({ cursor: () => rows }) };
+        // Only what was asked for comes back, as from the real database.
+        return { lean: () => ({ cursor: () => rows.map(row => Object.fromEntries(Object.entries(row).filter(([key]) => fields[key]))) }) };
     });
     t.mock.method(Month, 'updateOne', async (filter, update) => {
         writes++;

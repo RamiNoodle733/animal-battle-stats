@@ -23,7 +23,9 @@ const games = fixed ? [DUEL] : ROBLOX_GAMES;
 </style>}
 
 <script>
-    import '../scripts/on-roblox.js';
+    // It stands below a finished round, so its code comes after the game's own.
+    const load = () => import('../scripts/on-roblox.js').catch(() => { /* the round stands without it */ });
+    if (document.readyState === 'complete') load(); else addEventListener('load', load, { once: true });
 </script>
 
 <style>

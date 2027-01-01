@@ -79,7 +79,7 @@ async function visit(t, [width, height], { member = true, done = true, plate = {
                 const next = { rank: 18, rankedXp: 41, username: 'QuietHeron' };
                 return ok({ week: { began: true }, place: 19, xp: 40, missing: 2, next, rows: [next, { rank: 19, rankedXp: 40, username: state.joined ? 'Collector' : undefined, you: true }] });
             }
-            case 'name': return ok({ ideas: ['Collector'] });
+            case 'name': return route.fulfill({ json: { success: true, free: true, ideas: ['Collector'] } });
             case 'signup':
                 state.joined = true;
                 return ok({ user: account });

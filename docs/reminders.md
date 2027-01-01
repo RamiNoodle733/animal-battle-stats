@@ -1,6 +1,6 @@
 # The daily reminder
 
-"Remind me every day" on Extreme Diff's score screen. Before the browser asks for permission, a new subscriber answers a question on the device. Only the choice lasts for this visit. Under 13, only the calendar link appears. Nobody with a reminder is asked again. With permission, one notification a day at the half hour somebody just played (four in the afternoon for whoever plays at night).
+"Remind me" where One Ton's free rounds end. Extreme Diff invites nobody: neither under a score, nor at the next opponent, nor at the limit. `SCORE_INVITES` in `astro/src/scripts/extreme-diff-remind.js` is the one switch that brings all of that back. Whoever has the reminder on still reads its time there and can turn it off. Before the browser asks for permission, a new subscriber answers a question on the device. Only the choice lasts for this visit. Under 13, only the calendar link appears. Nobody with a reminder is asked again. With permission, one notification a day at the half hour somebody just played (four in the afternoon for whoever plays at night).
 
 | File | What it is |
 |---|---|
@@ -23,9 +23,9 @@
 Why not from the site's own server: it naps when nobody visits. Cloudflare's alarm rings on time, and it costs nothing: one
 call and about four written rows a day for each reminder, of the free plan's 100,000 each.
 
-On the daily score the reminder sits below the coins and the three animals, above the league card. From December 28 to 30, 2026 it stood under the weekly table, and nobody used it there. [Our counter](tally.md) tracks `remind_seen`, `remind_tap`, `remind_on`, `remind_no`, `remind_add` and `remind_off`.
+On the daily score the line about it sits below the coins and the three animals, above the league card. [Our counter](tally.md) tracks `remind_seen`, `remind_tap`, `remind_on`, `remind_no`, `remind_add` and `remind_off`.
 
-The first daily or extra score within 24 hours of making an account here (abs:new) puts the reminder above Play again, once.
+With `SCORE_INVITES` on, the first daily or extra score within 24 hours of making an account here (abs:new) puts the reminder above Play again, once.
 An existing reminder or calendar entry skips it. The password, home screen and free days offers wait for the next score.
 
 Counted in Google Analytics: `remind_seen`, `remind_tap`, `reminder_on`, `reminder_no` (the browser was told no), `reminder_off`, `reminder_add` (the
@@ -33,7 +33,7 @@ calendar), `reminder_open`, and `puzzle_return_reminder` against `puzzle_return`
 
 ## Extreme Diff on the home screen
 
-When an Android browser offers installation, the finished daily score shows “Put it on my home screen” in the reminder’s place.
+This comes back with `SCORE_INVITES` too. When an Android browser offers installation, the finished daily score shows “Put it on my home screen” in the reminder’s place.
 Only a tap opens the browser’s dialog. Dismiss it and the reminder returns for 30 game days (`abs:home` stores the day under
 `no`). A failed prompt brings the reminder back without saving a refusal. In-app and standalone views skip the offer.
 

@@ -13,6 +13,8 @@ const engine = require('../js/battle-engine.js');
 const pools = require('../data/extreme-diff-fighters.json');
 const { WIN_KEEP, SETS, rimOf } = require('../astro/src/lib/win-keep.mjs');
 const { firstGoal } = require('../astro/src/lib/kept-score.mjs');
+const { addUp } = require('../lib/extreme-record.mjs');
+const { fightersOf, replayRow } = require('../lib/extreme-replay.mjs');
 
 const dist = path.join(__dirname, '..', 'dist');
 const ready = { timeout: 120000 };
@@ -1007,20 +1009,30 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     assert.match(await text(page, '[data-limit-text]'), /free extra round today/);
     const wall = page.locator('[data-limit]');
     const submit = wall.locator(doors ? '[data-free-round]' : '[type=submit]');
-    await wall.locator('[data-remind]').waitFor();
+    await (doors ? submit : wall.locator('[data-remind]')).waitFor();
+    assert.equal(await wall.locator('[data-remind] .btn:visible').count(), 0, 'nobody is asked about a reminder here');
     assert.ok(await wall.locator('[data-continue]').isHidden());
+    // Two of the day's seven and all four of the extra round are theirs.
+    const { kept } = addUp(await page.evaluate(() => JSON.parse(localStorage.getItem('abs-rounds'))));
+    const won = WIN_KEEP && doors ? Object.keys(kept) : [];
+    if (won.length) {
+        assert.deepEqual(won.toSorted(), [...new Set(['guinea-pig', 'beaver', ...picks.slice(0, 4)])].sort());
+        const closest = picks.slice(0, 4).findLast(slug => kept[slug][0] === Math.min(...won.map(one => kept[one][0])));
+        assert.equal(await submit.locator('.door-level img').getAttribute('src'), game.bySlug.get(closest).i);
+        assert.ok(await submit.locator('.door-level.' + rimOf(kept[closest][0])).isVisible());
+    }
     if (doors) {
         assert.equal(await wall.locator('input:not([readonly])').count(), 0, 'nothing to type');
         assert.match(await wall.innerText(), /You’ll be TestOtter. No password needed./);
         assert.equal(await submit.locator('.door-free').textContent(), 'FREE');
         assert.equal(await submit.locator('.door-account').textContent(), 'account');
         assert.equal(await submit.locator('.door-days').textContent(), 'No limit for 3 days.');
-        assert.equal(await submit.locator('b').textContent(), await text(page, '[data-player-chip] .lvl'));
+        assert.equal(await submit.locator('b').textContent(), won.length ? String(won.length) : await text(page, '[data-player-chip] .lvl'));
         assert.ok(await wall.locator('[data-reset]').isHidden());
     } else assert.equal(await text(page, '[data-limit-offer] > p'), 'Make a free account, keep going');
     const waiting = game.payFor(348, 1);
     assert.equal(await text(page, '[data-limit-points]'),
-        `Your ${waiting.coins + EXTRA.coins} BattlePoints and ${waiting.xp + EXTRA.xp} XP come with you.`);
+        `Your ${won.length ? won.length + ' animals, ' : ''}${waiting.coins + EXTRA.coins} BattlePoints and ${waiting.xp + EXTRA.xp} XP come with you.`);
     assert.ok(await wall.locator('[data-limit-points]').isVisible());
     assert.ok(await page.locator('[data-pay-status]').isHidden());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -1118,6 +1130,91 @@ test('late device points appear on the wall without moving the main action', rea
     }
 });
 
+// A guest who used up the free extra round and won `n` animals in all, the first of them with two HP left.
+const withAnimals = (n, first = 'leopard') => {
+    const won = [first, 'sun-bear', 'giraffe', 'cheetah', 'elk', 'beaver', 'narwhal', 'polar-bear'].slice(0, n);
+    const rows = [won.slice(1), won.slice(0, 1)].filter(part => part.length).map((part, r) => ({
+        d: 1, r, p: [...part, ...Array(7 - part.length).fill('hedgehog')], o: Array(7).fill('fox'),
+        g: 'e'.repeat(part.length).padEnd(7, 'x'), h: [...part.map(slug => slug === first ? 2 : 9), ...Array(7 - part.length).fill(50)], s: 90
+    }));
+    const extras = { top: 90, starts: { day: 1, starts: ['extra-1-a'] }, wait: [{ round: 1, picks: PICKS, start: 'extra-1-a' }] };
+    return `localStorage.setItem('abs-rounds-import', 'done');
+        localStorage.setItem('abs-rounds', ${JSON.stringify(JSON.stringify(rows))});
+        localStorage.setItem('abs-extreme-rounds', ${JSON.stringify(JSON.stringify(extras))});`;
+};
+const withDoors = { ...ready, skip: process.env.PUBLIC_ABS_VIP !== 'on' && !fs.existsSync(path.join(dist, 'vip.html')) };
+const atDoor = async (script, [width, height], lang = 'en') => {
+    const page = await visit({ link: `/extreme-diff?lang=${lang}#continue-17`, device: { viewport: { width, height }, reducedMotion: 'reduce' }, route: guest, script });
+    await phase(page, 'limit');
+    await page.locator('[data-free-round]').waitFor();
+    await page.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('.door-level img').naturalWidth);
+    return page;
+};
+
+test('a guest’s closest win stands on the door, and the animals come first in the line under it', { ...withDoors, skip: withDoors.skip || !WIN_KEEP }, async () => {
+    for (const size of [[320, 568], [390, 664], [390, 844]]) {
+        let level;
+        for (const [n, said] of [[0, 'Your '], [1, 'Your Leopard, '], [8, 'Your 8 animals, ']]) {
+            const page = await atDoor(withAnimals(n), size);
+            const what = n + ' animals at ' + size.join(' x ');
+            assert.equal(await text(page, '[data-limit-points]'), said + game.EXTRA.coins + ' BattlePoints and ' + game.EXTRA.xp + ' XP come with you.');
+            const badge = page.locator('.door-level b');
+            assert.equal(await badge.textContent(), n > 1 ? String(n) : n ? '' : await text(page, '[data-player-chip] .lvl'), what);
+            assert.equal(await badge.isVisible(), n !== 1, what);
+            const places = await page.evaluate(() => ['[data-free-round]', '.door-level img', '.door-free', '[data-free-round] .btn']
+                .map(query => { const { x, y, width, height } = document.querySelector(query).getBoundingClientRect(); return { query, x, y, width, height }; }));
+            level ||= places;
+            assert.deepEqual(places, level, what + ': the door stays as it is');
+            const button = places[3];
+            assert.ok(button.height >= 44 && button.y + button.height <= size[1] - 60, JSON.stringify(button));
+            assert.ok(await page.locator('.limit-space').evaluate(node => node.offsetHeight <= 42), what + ': two lines at most');
+            if (n) {
+                const picture = await page.locator('.door-level img').evaluate(img => [img.getAttribute('src'), getComputedStyle(img).borderTopColor]);
+                assert.deepEqual(picture, [game.bySlug.get('leopard').i, 'rgb(207, 214, 223)'], 'silver, as on the score screen');
+            }
+            if (n > 1) assert.ok(await badge.evaluate(node => {
+                const [mark, door] = [node, node.closest('button')].map(el => el.getBoundingClientRect());
+                return mark.left >= door.left && mark.right <= door.right && mark.bottom <= door.bottom;
+            }));
+            assert.equal(await page.locator('[data-remind]:visible').count(), 0, 'and nobody is asked about a reminder');
+            assert.ok(await page.evaluate(() => !scrollY && document.documentElement.scrollWidth <= innerWidth));
+            assert.deepEqual(page.broken, []);
+            await page.context().close();
+        }
+    }
+    // The longest name of each language.
+    for (const [lang, slug] of [['de', 'red-eared-slider'], ['ja', 'belgian-malinois']]) for (const n of [1, 8]) {
+        const page = await atDoor(withAnimals(n, slug), [320, 568], lang);
+        const { lines } = require('../data/tongues/daily/' + lang + '.json');
+        const line = lines[n > 1 ? 'Your {n} animals, {bp} BattlePoints and {xp} XP come with you.' : 'Your {animal}, {bp} BattlePoints and {xp} XP come with you.'];
+        const gaps = { n, animal: require('../data/tongues/' + lang + '.json').names[slug].name, bp: game.EXTRA.coins, xp: game.EXTRA.xp };
+        assert.equal(await text(page, '[data-limit-points]'), line.replace(/\{(\w+)\}/g, (_, gap) => gaps[gap]));
+        assert.ok(await page.locator('.limit-space').evaluate((node, most) => node.offsetHeight <= most && node.scrollWidth <= node.clientWidth, n > 1 ? 42 : 62), lang + ' fits');
+        assert.ok(await page.locator('[data-free-round] .btn').evaluate(node => node.getBoundingClientRect().bottom <= innerHeight - 60));
+        assert.ok(await page.evaluate(() => !scrollY && document.documentElement.scrollWidth <= innerWidth));
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('the offer under a score names the animals of a guest, and a longer streak as well', { ...ready, skip: !WIN_KEEP }, async () => {
+    const fighters = fightersOf([...game.bySlug.values()]);
+    const row = d => replayRow({ d, r: null, p: PICKS }, fighters);
+    assert.equal(Object.keys(addUp([row(1)]).kept).length, 2);
+    for (const [days, said] of [
+        [[1], 'Make a free account to keep it, and your 2 animals.'],
+        [[0, 1], 'Make a free account to keep it, your 2 animals and your 2-day streak.']
+    ]) {
+        const script = `localStorage.setItem('abs-rounds-import', 'done'); localStorage.setItem('abs-rounds', ${JSON.stringify(JSON.stringify(days.map(row)))});
+            for (const day of ${JSON.stringify(days)}) localStorage.setItem('abs-extreme-diff-' + day, ${JSON.stringify(JSON.stringify({ picks: PICKS }))});`;
+        const page = await visit({ script, route: guest });
+        await landed(page);
+        assert.equal(await text(page, '[data-join-why]'), said);
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
 for (const chunk of ['join-form', 'round-wall']) test('a direct extra keeps its signup link without ' + chunk, {
     ...ready, skip: chunk === 'round-wall' && process.env.PUBLIC_ABS_VIP !== 'on' && !fs.existsSync(path.join(dist, 'vip.html'))
 }, async () => {
@@ -1202,6 +1299,7 @@ test('an exhausted account gets one live price and the next day replaces both do
     await wall.locator('[data-amount][aria-label="$7.89"]').waitFor();
     await wall.scrollIntoViewIfNeeded();
     assert.ok(await wall.locator('[data-reset]').isHidden());
+    assert.equal(await page.locator('[data-remind]:visible').count(), 0, 'no reminder is offered here');
     assert.match(await wall.locator('[data-now-round]').getAttribute('href'), /^\/vip\?back=%2Fextreme-diff%23continue-/);
     await page.clock.setSystemTime(game.dayStart(2));
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -1806,25 +1904,30 @@ test('the buttons under the score fit into their half of a tablet and a computer
     }
 });
 
-// Players still get the full reminder choices when they have no extra fights left.
-const atLimit = kept => finishedWith(kept) + `localStorage.setItem('abs-extreme-rounds', '{"starts":{"day":1,"starts":["extra-1-a"]}}');`;
+// The free extra round of the day is used up. Extreme Diff asks nobody about a reminder there, One Ton still does.
+const atLimit = kept => finishedWith(kept) + `localStorage.setItem('abs-extreme-rounds', '{"starts":{"day":1,"starts":["extra-1-a"]}}');
+    localStorage.setItem('abs-one-ton', '{"runs":{"day-1":{"key":1,"n":0,"picks":["african-lion"],"stopped":true,"finished":true}}}');`;
+const tonAsks = async page => {
+    await page.locator('.ton [data-limit]').waitFor();
+    if (await page.locator('[data-wait]').count()) await page.locator('.ton [data-free-round]').waitFor();
+    await page.clock.runFor(2500);
+};
 
 test('the reminder without notifications: a calendar file on an iPhone, Google’s link elsewhere, nothing inside TikTok', ready, async () => {
     for (const [phone, userAgent, language, href, label] of [
-        ['iPhone', IPHONE, 'en', /^\/api\/extreme-diff\.ics\?at=\d{8}T\d\d[03]000&lang=en$/, 'Remind me every day'],
-        ['iPhone in German', IPHONE, 'de', /&lang=de$/, 'Erinnere mich jeden Tag'],
-        ['Android', ANDROID, 'en', /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&.*recur=RRULE%3AFREQ%3DDAILY/, 'Remind me every day'],
+        ['iPhone', IPHONE, 'en', /^\/api\/extreme-diff\.ics\?at=\d{8}T\d\d[03]000&lang=en$/, 'Remind me'],
+        ['iPhone in German', IPHONE, 'de', /&lang=de$/, 'Erinnere mich'],
+        ['Android', ANDROID, 'en', /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&.*recur=RRULE%3AFREQ%3DDAILY/, 'Remind me'],
         ['TikTok', TIKTOK, 'en', null]
     ]) {
-        const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { userAgent }, script: atLimit() + SILENT, route: async (tab) => { await guest(tab); await tab.route(/extreme-diff\.ics/, (route) => route.continue()); } });
-        await phase(page, 'over');
-        await page.clock.runFor(2500);
+        const page = await visit({ link: `/one-ton?lang=${language}`, device: { userAgent }, script: atLimit() + SILENT, route: async (tab) => { await guest(tab); await tab.route(/extreme-diff\.ics/, (route) => route.continue()); } });
+        await tonAsks(page);
         const link = page.locator('[data-remind-calendar]');
         assert.equal(await link.isVisible(), Boolean(href), phone);
         assert.equal(await page.locator('[data-remind-tap]').isVisible(), false);
         if (href) {
-            assert.equal(await text(page, '[data-remind-calendar]'), await page.locator('[data-wait]').count() ?
-                (language === 'de' ? 'Erinnere mich' : 'Remind me') : label);
+            // Only the doors bring the other languages along to One Ton.
+            assert.equal(await text(page, '[data-remind-calendar]'), await page.locator('[data-wait]').count() ? label : 'Remind me every day');
             assert.match(await link.getAttribute('href'), href);
             assert.ok(await link.evaluate(node => node.closest('[data-limit]') && node.getBoundingClientRect().height >= 40));
         }
@@ -1832,7 +1935,7 @@ test('the reminder without notifications: a calendar file on an iPhone, Google�
             const [file] = await Promise.all([page.waitForEvent('download'), link.evaluate(button => button.click())]);
             await page.waitForFunction(() => JSON.parse(localStorage.getItem('abs:remind'))?.day === 1);
             assert.equal(file.suggestedFilename(), 'extreme-diff.ics');
-            assert.equal(await page.evaluate(() => document.querySelector('[data-extreme]').dataset.phase), 'over', 'the score is still there');
+            assert.ok(await page.locator('.ton [data-end]').isVisible(), 'the score is still there');
             assert.deepEqual(await reminded(page), { day: 1 });
         }
         assert.deepEqual(page.broken, []);
@@ -1842,20 +1945,21 @@ test('the reminder without notifications: a calendar file on an iPhone, Google�
 
 test('the reminder is not offered to somebody who has it, and its link leaves no trace in the address', ready, async () => {
     for (const [who, kept, link, shown] of [
-        ['tapped it a moment ago', { day: 1 }, '/extreme-diff', true],
-        ['tapped it yesterday', { day: 0 }, '/extreme-diff', false],
-        ['tapped it a week ago, and it never opened the game', { day: -6 }, '/extreme-diff', true],
-        ['has it', { day: -6, used: true }, '/extreme-diff', false],
+        ['tapped it a moment ago', { day: 1 }, '/one-ton', true],
+        ['tapped it yesterday', { day: 0 }, '/one-ton', false],
+        ['tapped it a week ago, and it never opened the game', { day: -6 }, '/one-ton', true],
+        ['has it', { day: -6, used: true }, '/one-ton', false],
         ['comes from it', null, '/extreme-diff?from=calendar&lang=en', false]
     ]) {
         const page = await visit({ link, script: atLimit(kept) + SILENT, route: guest });
-        await phase(page, 'over');
-        await page.clock.runFor(2500);
-        assert.equal(await page.locator('[data-remind-calendar]').isVisible(), shown, who);
         if (!kept) {
+            await phase(page, 'over');
             assert.equal(new URL(page.url()).search, '?lang=en');
             assert.deepEqual(await reminded(page), { day: 1, used: true });
+            await page.goto(site + '/one-ton');
         }
+        await tonAsks(page);
+        assert.equal(await page.locator('[data-remind-calendar]').isVisible(), shown, who);
         assert.deepEqual(page.broken, []);
         await page.context().close();
     }
@@ -1887,9 +1991,8 @@ const reminds = (posts, status = 200) => async (tab) => {
 
 test('at twelve only a calendar is offered', ready, async () => {
     const posts = [];
-    const page = await visit({ link: '/extreme-diff?lang=en', script: atLimit() + NOTIFIES('granted'), route: reminds(posts) });
-    await phase(page, 'over');
-    await page.clock.runFor(2500);
+    const page = await visit({ link: '/one-ton?lang=en', script: atLimit() + NOTIFIES('granted'), route: reminds(posts) });
+    await tonAsks(page);
     await page.locator('[data-remind-tap]').tap();
     await page.fill('[data-visit] input', '12');
     await page.click('[data-visit] button');
@@ -1901,9 +2004,8 @@ test('at twelve only a calendar is offered', ready, async () => {
 
 test('the reminder as a notification: a question, a time, and off again', ready, async () => {
     const posts = [];
-    const page = await visit({ link: '/extreme-diff?lang=en', script: atLimit() + NOTIFIES('granted'), route: reminds(posts) });
-    await phase(page, 'over');
-    await page.clock.runFor(2500);
+    const page = await visit({ link: '/one-ton?lang=en', script: atLimit() + NOTIFIES('granted'), route: reminds(posts) });
+    await tonAsks(page);
     const [tap, calendar] = ['tap', 'calendar'].map((name) => page.locator(`[data-remind-${name}]`));
     assert.equal(await tap.isVisible(), true);
     assert.equal(await calendar.isVisible(), false);
@@ -1933,8 +2035,7 @@ test('the reminder as a notification: a question, a time, and off again', ready,
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/remind-on.png` });
     // Still on after a reload, and the same day isn't passed on twice.
     await page.reload();
-    await phase(page, 'over');
-    await page.clock.runFor(2500);
+    await tonAsks(page);
     await page.waitForSelector('[data-remind-on] button');
     assert.equal(posts.length, 1);
     await page.locator('[data-remind-on] button').tap();
@@ -1953,9 +2054,8 @@ test('the reminder after a no, a question nobody sees and a service that is down
         ['our service is down', NOTIFIES('granted'), 503, 'Put it in my calendar']
     ]) {
         const posts = [];
-        const page = await visit({ link: '/extreme-diff?lang=en', script: atLimit() + script, route: reminds(posts, status) });
-        await phase(page, 'over');
-        await page.clock.runFor(2500);
+        const page = await visit({ link: '/one-ton?lang=en', script: atLimit() + script, route: reminds(posts, status) });
+        await tonAsks(page);
         await page.locator('[data-remind-tap]').tap();
         await page.fill('[data-visit] input', '13');
         await page.click('[data-visit] button');
@@ -1968,6 +2068,24 @@ test('the reminder after a no, a question nobody sees and a service that is down
         assert.deepEqual(page.broken, []);
         await page.context().close();
     }
+});
+
+test('whoever has the reminder on reads so where Extreme Diff’s free rounds end, and after turning it off nobody asks again', ready, async () => {
+    const posts = [];
+    const on = "sessionStorage.getItem('may') || (sessionStorage.setItem('may', 'granted'), sessionStorage.setItem('on', 'true'));";
+    const page = await visit({ link: '/extreme-diff?lang=en', script: atLimit({ at: '18:30', told: '1.1' }) + on + NOTIFIES('granted'), route: reminds(posts) });
+    await phase(page, 'over');
+    await page.clock.runFor(2500);
+    const line = page.locator('[data-limit] [data-remind-on]');
+    await line.locator('button').waitFor();
+    assert.match(await line.innerText(), /^We’ll remind you every day at 6:30\sPM\.\s+Turn it off$/);
+    await line.locator('button').evaluate(button => button.click());
+    await page.waitForFunction(() => !window.asked.on);
+    assert.deepEqual(posts, [{ off: 'https://fcm.googleapis.com/fcm/send/me' }]);
+    assert.deepEqual(await reminded(page), {});
+    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
 });
 
 test('the reminder goes on by itself: a new finished day is passed on once, and switched off in the browser is off', ready, async () => {

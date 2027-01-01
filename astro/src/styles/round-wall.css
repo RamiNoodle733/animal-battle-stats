@@ -61,7 +61,7 @@
 .door-free:lang(it), .door-free:lang(pl), .door-free:lang(fr), .door-free:lang(es) { font-size: clamp(1.9rem, 9.5vw, 2.4rem); }
 .door-account:lang(ja) { font-size: 1.2rem; }
 .wall [data-limit-offer] { margin-top: 14px; overflow-wrap: anywhere; }
-.wall .limit-space { min-height: 0; font: 600 15px/1.35 var(--font-body); }
+.wall .limit-space { min-height: 0; font: 600 15px/1.35 var(--font-body); text-wrap: balance; }
 .wall [data-limit-offer] > p { margin: 8px 0 0; font: 500 15px/1.35 var(--font-body); color: var(--text-2); }
 .wall [data-limit-offer] > p b { font-weight: 700; color: white; }
 .wall [data-limit-offer] .xd-link { padding: 0 6px; background: none; border: 0; color: #ffe9ad; font: 600 1rem/1.2 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -103,8 +103,9 @@
 .wall.free > [data-wait] .btn { width: auto; min-height: 44px; margin: 0 auto; padding: 0 8px; background: none; border: 0; border-image: none; box-shadow: none; color: #ffe9ad; font: 600 1rem/1.2 var(--font-body); letter-spacing: 0; text-transform: none; text-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
 
 /* A guest's closest win in the level's place, in the frame of the score screen (--rim in ExtremeDiff.astro). The corner says how many animals there are. */
-.wall .door-level.won img { padding: 3px; border: 2px solid var(--rim); border-radius: 9px; background: #1b1a19; }
+.wall .door-level.won img { padding: 3px; border: 2px solid var(--rim); border-radius: 9px; box-shadow: 0 0 0 2px #17120a; background: #1b1a19; } /* the dark edge keeps a gold rim in sight on the gold door */
 .wall .door-level.won b { right: -6px; bottom: -6px; min-width: 24px; padding: 4px 6px; border-radius: 12px; background: #17120a; font-size: 1rem; text-align: center; }
 .wall .door-level.won b:empty { display: none; }
 /* Extreme Diff has no button under its clock. */
 .xd .wall [data-wait] > [data-line-only] { display: none; }
+.xd .wall [data-wait]:has(> [data-line-only]) { justify-content: center; }

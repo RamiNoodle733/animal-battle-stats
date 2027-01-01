@@ -10,6 +10,7 @@ const { matchups, closest, record, valueFor } = require('../astro/src/lib/game-a
 const { animalOnGoogle } = require('../astro/src/lib/google.mjs');
 const game = games.find(g => g.code === 'feral');
 const ranked = gameRanking(game.animals.map(slug => ({ slug })), cards);
+const others = game.animals.length - 1; // the game gets new ones
 const base = '/tier-list/' + game.key;
 const read = path => fs.readFileSync('dist' + path + '.html', 'utf8');
 const built = { skip: !fs.existsSync('dist/tier-list.html') && 'dist/ not built' };
@@ -105,7 +106,7 @@ test('only opted-in pages exist, with distinct search text, links, date, records
         assert.equal(clean(heading), a.name + ' in FERAL');
         assert.ok(title.startsWith(clean(heading) + ': ') && title.length <= 60, title);
         assert.ok(description.length <= 158, description);
-        for (const text of [game.name, 'Roblox', a.name, a.health + ' health', a.damage + ' damage', value.cost, a.wins + ' of 32']) {
+        for (const text of [game.name, 'Roblox', a.name, a.health + ' health', a.damage + ' damage', value.cost, a.wins + ' of ' + others]) {
             assert.ok(description.includes(text), description);
         }
         assert.ok(near.some(r => description.includes(r.other.name + ' by ' + r.health + ' health')));
@@ -128,7 +129,7 @@ test('only opted-in pages exist, with distinct search text, links, date, records
         assert.ok(clean(intro).includes(value.cost));
         assert.ok(clean(body).includes(a.ability));
         assert.equal((body.match(/<section class="gn faq"[\s\S]*?<\/section>/)[0].match(/<summary/g) || []).length, 3);
-        assert.ok(clean(body).includes(record(a, 32)));
+        assert.ok(clean(body).includes(record(a, others)));
         const letters = [...intro.matchAll(/fg-grade fg-(\w)/g)].map(m => m[1]).join('');
         if (LETTERS[a.slug]) assert.equal(letters, LETTERS[a.slug], a.slug);
         assert.ok(clean(body).includes([value.title, ...value.lines].join(' ')));
@@ -136,7 +137,7 @@ test('only opted-in pages exist, with distinct search text, links, date, records
         const roster = [...body.matchAll(/data-animal="([^"]+)"/g)].map(m => JSON.parse(m[1].replaceAll('&quot;', '"')));
         assert.deepEqual(roster.map(b => b.name), ranked.map(b => b.name));
         const results = [...body.matchAll(/data-result="(\w+)" data-left="(\d+)" href="([^"]+)"[^>]*>(.*?)<\/a>/g)];
-        assert.equal(results.length, 32);
+        assert.equal(results.length, others);
         actual.set(a.slug, new Map(results.map(([, result, left, href, content], i) => {
             const { other, health } = all[i];
             assert.equal(href, base + '/' + other.slug);
@@ -150,6 +151,6 @@ test('only opted-in pages exist, with distinct search text, links, date, records
     for (const [slug, records] of actual) for (const [other, [result, health]] of records) {
         assert.deepEqual(actual.get(other).get(slug), [{ win: 'loss', loss: 'win', draw: 'draw' }[result], health]);
     }
-    for (const set of [titles, descriptions, headings]) assert.equal(set.size, 33);
+    for (const set of [titles, descriptions, headings]) assert.equal(set.size, ranked.length);
     assert.ok(!read('/stats/snow-leopard').includes('href="' + base + '/'));
 });

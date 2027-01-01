@@ -13,5 +13,5 @@ export const fightOnGoogle = (path) => FIGHTS_ON_GOOGLE || kept.has(path);
 
 // The page of an animal a Roblox game got after December 30, 2026: for people who follow a link and for the other
 // search engines. Google finds the game’s list, where the same animal stands with its numbers and its fights.
-const newcomers = new Set(['/tier-list/feral-animal-survival/giraffe']);
-export const animalOnGoogle = (path) => !newcomers.has(path);
+export const NEW_ANIMALS = ['/tier-list/feral-animal-survival/giraffe'];
+export const animalOnGoogle = (path) => !NEW_ANIMALS.includes(path);

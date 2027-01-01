@@ -1,6 +1,7 @@
 'use strict';
 
-// Google leaves out the animal lists, the letter pages and the fight pages nobody opened from there, exactly as
+// Google leaves out the animal lists, the letter pages, the fight pages nobody opened from there and the pages of
+// animals that are new in a Roblox game, exactly as
 // astro/src/lib/google.mjs says, and never any other page.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -61,8 +62,8 @@ const left = pathname => fs.readFileSync([pathname === '/' ? 'index.html' : path
     .map(name => path.join(dist, name)).find(name => fs.existsSync(name)), 'utf8').includes(TAG);
 
 test('Google leaves out these pages and nothing else, and they have a sitemap of their own', { skip: !built && 'dist/ not built' }, async () => {
-    const { LISTS_ON_GOOGLE, fightOnGoogle } = await import('../astro/src/lib/google.mjs');
-    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one))]);
+    const { LISTS_ON_GOOGLE, NEW_ANIMALS, fightOnGoogle } = await import('../astro/src/lib/google.mjs');
+    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...NEW_ANIMALS]);
     const main = locs('sitemap.xml');
     assert.deepEqual(main.filter(left), [], 'the main sitemap only names pages for Google');
     assert.equal(fs.existsSync(path.join(dist, 'sitemap-lists.xml')), all.size > 0);

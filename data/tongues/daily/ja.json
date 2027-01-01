@@ -12,6 +12,7 @@
 "{name} holds your {animal} now.":"君の{animal}は今{name}のもの。",
 "Take it back":"取り返す",
 "Take the {animal} from {name}.":"{name}から{animal}を奪おう。",
+"Nobody holds the {animal} yet.":"{animal}はまだ誰のものでもない。",
 "One of these 7 is its fight. Find it, win with {n} HP or less, and it carries your name.":"この7戦のどれかがその出番。見つけて残り{n}HP以下で勝てば、君の名前が付く。",
 "One of these 7 is its fight. Find it, win with {n} HP or less, and it can carry your name.":"この7戦のどれかがその出番。見つけて残り{n}HP以下で勝てば、君の名前を付けられる。",
 "Dare a friend to take it":"「奪ってみて」と送る",

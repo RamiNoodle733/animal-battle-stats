@@ -4,6 +4,7 @@ import { watchRound } from './round-clock.js';
 import { priceLabel } from './vip-price.js';
 import { foreverPrice } from './forever-price.js';
 import { named, say, tongue } from '../lib/tongue.mjs';
+import { aimWords } from './held.js';
 import { loadAnimalIndex } from './site.js';
 import prices from '../styles/vip-price.css?inline';
 import styles from '../styles/round-wall.css?inline';
@@ -18,6 +19,12 @@ async function wins(today) {
     } catch { return null; }
 }
 
+// The animal somebody came to take (take-it.js leaves it on the card) stays in sight. A slow answer doesn't hold up the doors.
+async function aimOf({ wanted }, { back }) {
+    const take = await Promise.race([wanted, new Promise(resolve => setTimeout(resolve, 1500))]);
+    return take?.open && back === '/extreme-diff#take-' + take.slug ? take : null;
+}
+
 // Extreme Diff already speaks the player's language. One Ton only needs it here.
 async function wallLanguage() {
     const { learn } = await import('./tongue.js');
@@ -27,6 +34,7 @@ async function wallLanguage() {
 export async function showDoors(here, card, bell, today, praise, ended, remind, joined, points) {
     const oneTon = here.back === '/one-ton#more';
     if (oneTon) await wallLanguage();
+    const aim = card.wanted ? await aimOf(card, here) : null;
     if (here.closed) return;
     const $ = selector => card.querySelector(selector);
     const free = $('[data-free-round]');
@@ -47,6 +55,7 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
             here.says = sum => n > 1 ? say('Your {n} animals, {bp} BattlePoints and {xp} XP come with you.', { ...sum, n })
                 : say('Your {animal}, {bp} BattlePoints and {xp} XP come with you.', { ...sum, animal: animal.n });
         }
+        if (aim) here.badge = '';
         points();
         const name = '{name}';
         await openLimit(card, here, say('Play now'), say('Creating account…'), joined, {
@@ -66,7 +75,8 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
     const message = $('[data-limit-text]');
     const daily = here.force && card.parentElement.querySelector('a');
     $('[data-reset]').hidden = true;
-    title.textContent = say(praise);
+    if (aim) title.replaceChildren(...aimWords(aim));
+    else title.textContent = say(praise);
     message.textContent = here.guest ? say('That was your free extra round today.') : ended
         ? say('Your {days} days are over. That was your last free round today.', { days: TRIAL_DAYS })
         : say('That was your last free round today.');
@@ -85,12 +95,12 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
     wait.append(bell);
     remind(true);
     clock.querySelectorAll('small').forEach((label, i) => { label.textContent = units[i]; });
-    // The closest win stands in the level's place, in the frame it has on the score screen.
-    const tile = mine && free.querySelector('.door-level');
+    // The animal they came for stands in the level's place, or their closest win in the frame it has on the score screen.
+    const tile = (aim || mine) && free.querySelector('.door-level');
     const medal = tile?.firstElementChild.src;
     if (tile) {
-        tile.className = 'door-level won ' + mine.rim;
-        tile.firstElementChild.src = mine.animal.i;
+        tile.className = 'door-level won ' + (aim ? '' : mine.rim);
+        tile.firstElementChild.src = (aim || mine).animal.i;
     }
     free.hidden = !here.guest;
     // A guest has one thing to do. Waiting is a line at the end, not a second door beside it.

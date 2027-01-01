@@ -12,6 +12,7 @@
 "{name} holds your {animal} now.":"Твоё животное «{animal}» теперь у игрока {name}.",
 "Take it back":"Вернуть",
 "Take the {animal} from {name}.":"{animal}: забери у игрока {name}.",
+"Nobody holds the {animal} yet.":"Животное «{animal}» пока ничьё.",
 "One of these 7 is its fight. Find it, win with {n} HP or less, and it carries your name.":"Один из этих 7 боёв для него. Найди его, победи с {n} HP или меньше, и у него будет твоё имя.",
 "One of these 7 is its fight. Find it, win with {n} HP or less, and it can carry your name.":"Один из этих 7 боёв для него. Найди его, победи с {n} HP или меньше, и у него может быть твоё имя.",
 "Dare a friend to take it":"Кто заберёт его у меня?",

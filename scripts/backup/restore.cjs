@@ -228,11 +228,26 @@ async function restoreInto(db, second, live = false) {
     await second(destination(db));
 }
 
-async function restore(keys, filename, uri, live = false) {
-    return withCopy(filename, keys, async (_verified, second) => {
+// Passes only these collections on.
+function only(names, visitor) {
+    let on = false;
+    return {
+        async begin(next) {
+            on = names.includes(next.name);
+            if (on) await visitor.begin(next);
+        },
+        async document(...document) { if (on) await visitor.document(...document); },
+        async finish(next) { if (on) await visitor.finish(next); }
+    };
+}
+
+// whole: a second file with everything, for what a light copy left out
+async function restore(keys, filename, uri, live = false, whole) {
+    return withCopy(filename, keys, async ({ manifest }, second) => {
         const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
         try {
             await restoreInto(client.db(), second, live);
+            if (whole && manifest.without) await withCopy(whole, keys, (_, again) => again(only(manifest.without, destination(client.db()))));
         } finally {
             await client.close();
         }
@@ -240,14 +255,16 @@ async function restore(keys, filename, uri, live = false) {
 }
 
 if (require.main === module) {
-    const [keyFile, file, uri, flag] = process.argv.slice(2);
+    const [keyFile, file, uri, ...flags] = process.argv.slice(2);
+    const whole = flags.includes('--with') ? flags[flags.indexOf('--with') + 1] : undefined;
     Promise.resolve().then(() => restore(JSON.parse(fs.readFileSync(keyFile, 'utf8')), file, uri,
-        flag === '--yes-this-is-the-new-live-database')).then(({ manifest }) => {
+        flags.includes('--yes-this-is-the-new-live-database'), whole)).then(({ manifest }) => {
         console.log('Restored collections:', manifest.collections.length);
+        if (manifest.without) console.log(whole ? 'From the whole copy:' : 'Not in this light copy, --with <whole copy> adds it:', manifest.without.join(', '));
     }).catch(error => {
         console.error(error.message === 'target' ? 'Use a -test database or explicitly confirm the new live database.' :
             error.message === 'not empty' ? 'The destination must be empty.' : 'Restore failed. Do not use this destination.');
         process.exitCode = 1;
     });
 }
-module.exports = { inOrder, restore, withCopy, restoreInto };
+module.exports = { inOrder, restore, withCopy, restoreInto, only };

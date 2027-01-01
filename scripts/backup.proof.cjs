@@ -15,6 +15,8 @@ const { generate } = require('./backup/make-keys.cjs');
 const { restore } = require('./backup/restore.cjs');
 const { compare } = require('./backup/check.cjs');
 
+const names = ['users', 'claims', 'events', 'empty', 'siteactivity'];
+
 async function seed(db) {
     const users = await db.createCollection('users');
     await users.createIndex({ username: 1 }, { unique: true });
@@ -103,11 +105,14 @@ async function proof(uri) {
         timer = setInterval(sample, 10);
         const seconds = Math.floor(Date.now() / 1000);
         const signature = crypto.createHmac('sha256', secret).update('abs-backup:' + seconds).digest('hex');
-        const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/backup-stream', {
-            headers: { 'x-abs-backup': seconds + '.' + signature }
-        });
-        if (!response.ok) throw new Error();
-        await pipeline(response.body, fs.createWriteStream(file, { flags: 'wx' }));
+        const save = async (name, more) => {
+            const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/backup-stream', {
+                headers: { 'x-abs-backup': seconds + '.' + signature, ...more }
+            });
+            if (!response.ok) throw new Error();
+            await pipeline(response.body, fs.createWriteStream(name, { flags: 'wx' }));
+        };
+        await save(file);
         sample();
         clearInterval(timer);
         await slow?.end();
@@ -118,6 +123,17 @@ async function proof(uri) {
         const after = await compare(other, verified);
         if (before.join() !== after.join()) throw new Error();
         console.log('collections rows accounts indexes extra_bytes\n' + [...after, extra].join(' '));
+        // A light copy has everything but the visit log, and together with the whole one it restores to the same database.
+        const small = path.join(dir, 'light.abs');
+        await save(small, { 'x-abs-light': '1' });
+        for (const name of names) await other.collection(name).drop();
+        const light = await restore(privateKeys, small, target);
+        const partly = await compare(other, light);
+        if (light.manifest.without.join() !== 'siteactivity' || partly[0] !== after[0] - 1 || partly[2] !== after[2]) throw new Error();
+        for (const name of names) await other.collection(name).drop();
+        await restore(privateKeys, small, target, false, file);
+        if ((await compare(other, verified)).join() !== after.join()) throw new Error();
+        console.log('light collections rows accounts indexes\n' + partly.join(' '));
     } finally {
         clearInterval(timer);
         server.closeAllConnections();
@@ -125,7 +141,7 @@ async function proof(uri) {
         try {
             if (created) {
                 for (const database of [db, other]) {
-                    for (const name of ['users', 'claims', 'events', 'empty', 'siteactivity']) await database.collection(name).drop();
+                    for (const name of names) await database.collection(name).drop();
                 }
             }
         } finally {

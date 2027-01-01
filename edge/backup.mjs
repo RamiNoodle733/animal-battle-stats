@@ -6,6 +6,7 @@ const DAY = 86400000;
 const PIECE = 1000000;
 const ONE = 400 * PIECE;
 const ALL = 3000 * PIECE;
+const LIGHT = 5;
 const headers = { 'Cache-Control': 'no-store, no-transform' };
 const json = value => Response.json(value, { headers });
 const missing = () => new Response(null, { status: 404, headers });
@@ -130,12 +131,14 @@ export class Copies {
         this.sql('CREATE TABLE IF NOT EXISTS pieces (id TEXT, part INTEGER, data BLOB NOT NULL, PRIMARY KEY(id, part))');
     }
 
-    list() {
-        return this.sql('SELECT * FROM copies WHERE whole=1 ORDER BY made DESC');
+    // whole: 1 with everything, 2 without the visit log
+    list(whole = 1) {
+        return this.sql('SELECT * FROM copies WHERE whole=? ORDER BY made DESC', whole);
     }
 
     prune() {
         const keep = keepCopies(this.list(), Date.now());
+        for (const { id } of this.list(2).filter(c => Date.now() - c.made < 30 * DAY).slice(0, LIGHT)) keep.add(id);
         for (const { id } of this.sql('SELECT id FROM copies')) {
             if (!keep.has(id)) {
                 this.sql('DELETE FROM pieces WHERE id=?', id);
@@ -147,6 +150,7 @@ export class Copies {
     async fetch(request) {
         const url = new URL(request.url);
         if (url.pathname === '/start') {
+            await this.storage.put('want', 'night');
             await this.run(0);
             return json(true);
         }
@@ -155,17 +159,19 @@ export class Copies {
             if (this.busy) return json({ started: false });
             await this.storage.delete('failed');
             await this.storage.put('attempt', 0);
+            await this.storage.put('want', url.searchParams.has('light') ? 'light' : 'whole');
             await this.storage.setAlarm(Date.now());
             return json({ started: true });
         }
         const copies = this.list();
+        const light = this.list(2);
         const newest = copies[0];
         const overdue = Boolean(newest && Date.now() - newest.made >= 30 * DAY);
         if (url.pathname === '/status') return json({ build: this.env.BUILD || '', last: newest ? day(newest.made) : null,
             whole: Boolean(newest), copies: copies.length, ...(overdue && { overdue }) });
-        if (url.pathname === '/list') return json({ copies, overdue, failed: await this.storage.get('failed') || null });
+        if (url.pathname === '/list') return json({ copies, light, overdue, failed: await this.storage.get('failed') || null });
         const id = url.searchParams.get('copy');
-        const found = copies.find(c => c.id === id);
+        const found = [...copies, ...light].find(c => c.id === id);
         if (url.pathname !== '/get' || !found) return missing();
         let part = 0, sent = 0;
         const stream = new ReadableStream({
@@ -180,13 +186,13 @@ export class Copies {
         return new Response(stream, { headers: { ...headers, 'Content-Type': 'application/octet-stream' } });
     }
 
-    async take(restart) {
+    async take(light, restart) {
         this.prune();
-        const used = this.list().reduce((total, c) => total + c.bytes, 0);
+        const used = [...this.list(), ...this.list(2)].reduce((total, c) => total + c.bytes, 0);
         const id = crypto.randomUUID();
         this.sql('INSERT INTO copies(id,made,keyId) VALUES(?,?,?)', id, Date.now(), keys.id);
         const response = await fetch(this.env.ABS_ORIGIN + '/api/backup-stream', {
-            headers: { 'x-abs-backup': await sign(this.env.ABS_EDGE_SECRET), ...(restart && { 'x-abs-restart': '1' }) },
+            headers: { 'x-abs-backup': await sign(this.env.ABS_EDGE_SECRET), ...(light && { 'x-abs-light': '1' }), ...(restart && { 'x-abs-restart': '1' }) },
             redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15 * 60000)
         });
         if (response.status !== 200 || !response.body) {
@@ -198,8 +204,17 @@ export class Copies {
         });
         const [stored] = this.sql('SELECT SUM(length(data)) AS bytes, COUNT(*) AS parts FROM pieces WHERE id=?', id);
         if (stored.bytes !== bytes || stored.parts !== count) throw new Failure('storage length');
-        this.sql('UPDATE copies SET bytes=?,sha256=?,whole=1 WHERE id=?', bytes, sha256, id);
+        this.sql('UPDATE copies SET bytes=?,sha256=?,whole=? WHERE id=?', bytes, sha256, light ? 2 : 1, id);
         this.prune();
+    }
+
+    async copy(light) {
+        try {
+            await this.take(light, false);
+        } catch (error) {
+            if (!(error instanceof Failure) || error.message !== 'snapshot') throw error;
+            await this.take(light, true);
+        }
     }
 
     async run(attempt) {
@@ -211,12 +226,10 @@ export class Copies {
             if (attempt < 4) await this.storage.setAlarm(Date.now() + 20 * 60000);
             this.prune();
             await wake(this.env.ABS_ORIGIN);
-            try {
-                await this.take(false);
-            } catch (error) {
-                if (!(error instanceof Failure) || error.message !== 'snapshot') throw error;
-                await this.take(true);
-            }
+            // The night makes a light copy first: it gets through even when the database is slow. Later attempts keep it.
+            const want = await this.storage.get('want');
+            if (want === 'light' || (want === 'night' && !this.list(2).some(c => Date.now() - c.made < 3 * 3600000))) await this.copy(true);
+            if (want !== 'light') await this.copy(false);
             await this.storage.deleteAlarm();
             await this.storage.delete('failed');
         } catch (error) {
@@ -238,7 +251,7 @@ export default {
     },
     async fetch(request, env) {
         const url = new URL(request.url);
-        const start = request.method === 'POST' && url.pathname === '/api/backup/start' && !url.search;
+        const start = request.method === 'POST' && url.pathname === '/api/backup/start' && ['', '?light=1'].includes(url.search);
         if (request.method !== 'GET' && !start) return missing();
         try {
             if (url.pathname === '/api/backup' && !url.search) {
@@ -246,7 +259,7 @@ export default {
                 return await stub(env).fetch('https://copies/status');
             }
             if (!keys.ready || !await owner(request, keys.owner)) return missing();
-            if (start) return await stub(env).fetch('https://copies/now');
+            if (start) return await stub(env).fetch('https://copies/now' + url.search);
             if (url.pathname === '/api/backup/list' && !url.search) return await stub(env).fetch('https://copies/list');
             if (url.pathname === '/api/backup/get' && /^\?copy=[a-f0-9-]{36}$/.test(url.search)) {
                 return await stub(env).fetch('https://copies/get' + url.search);

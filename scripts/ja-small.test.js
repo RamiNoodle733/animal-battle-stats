@@ -75,7 +75,7 @@ async function shelf(page, here) {
 async function end(page, path, again, send) {
     const post = page.locator('[data-end] .xd-x');
     await post.waitFor();
-    assert.equal(await post.innerText(), 'ポスト');
+    assert.equal((await post.innerText()).trim(), 'ポスト'); // Safari's engine ends it with a new line
     assert.ok(await post.locator('svg').count());
     const params = new URL(await post.getAttribute('href')).searchParams;
     assert.ok(params.get('url').endsWith(path) || params.get('text').includes('animalbattlestats.com' + path));

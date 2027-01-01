@@ -32,7 +32,9 @@ async function fits(page, button) {
             const r = node.getBoundingClientRect();
             if (!r.width) continue;
             if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1 ||
-                node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) issues.push(node.outerHTML.slice(0, 90));
+                node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) {
+                issues.push(`${node.outerHTML.slice(0, 90)} ${node.scrollWidth}x${node.scrollHeight} in ${node.clientWidth}x${node.clientHeight}, at ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`);
+            }
         }
         return issues;
     });
@@ -127,7 +129,7 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
         assert.equal(await find('tbody img').count(), 5);
         assert.equal(await find('[data-total]').innerText(), String(played.reduce((sum, r) => sum + r.points, 0)));
         const link = find('.men-share .xd-x');
-        assert.equal(await link.innerText(), 'ポスト');
+        assert.equal((await link.innerText()).trim(), 'ポスト'); // Safari's engine ends it with a new line
         assert.equal(await link.locator('svg').count(), 1);
         const intent = new URL(await link.getAttribute('href'));
         assert.ok(intent.searchParams.get('text').startsWith(post(played) + '\n'));

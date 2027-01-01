@@ -9,6 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { test, before, after } = require('node:test');
 const { chromium } = require('playwright');
+const { LEFT } = require('./page-errors');
 
 const root = path.join(__dirname, '..');
 const dist = path.join(root, 'dist');
@@ -41,7 +42,7 @@ async function visit(link, { answers = {}, on = { google: true, roblox: true, gi
     const page = await context.newPage();
     page.broken = [];
     page.sent = [];
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(String(error))) page.broken.push(String(error)); }); // Chrome's own note about its page switch
+    page.on('pageerror', (error) => { if (!LEFT.test(String(error))) page.broken.push(String(error)); }); // Chrome's own note about its page switch
     await page.route('**/api/**', (route) => {
         const action = new URL(route.request().url()).searchParams.get('action');
         const reply = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });

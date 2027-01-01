@@ -10,6 +10,7 @@ const { payFor, EXTRA } = require('../lib/extreme-pay.mjs');
 const { progressOf, totalXpForLevel, grantProgress } = require('../lib/xpSystem');
 const { economyForUser } = require('../lib/rewards');
 const grounds = require('../data/grounds.json');
+const { LEFT } = require('./page-errors');
 
 const live = 'https://animalbattlestats.com';
 const now = FIRST + 43200000;
@@ -43,7 +44,7 @@ async function visit(t, width, height, { guest = false, saved = false, broken = 
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
     const errors = [];
-    page.on('pageerror', error => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     await page.clock.install({ time: now });
     await page.addInitScript(({ key, value }) => {
         Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });

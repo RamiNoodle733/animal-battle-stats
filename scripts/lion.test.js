@@ -10,6 +10,7 @@ const playwright = require('playwright');
 const cardUnder = require('./on-roblox-card');
 const known = require('../data/lion.json');
 const { payFor } = require('../lib/lion-pay.mjs');
+const { LEFT } = require('./page-errors');
 
 const SITE = process.env.SITE || 'http://127.0.0.1:8799';
 const safari = process.env.BROWSER === 'webkit';
@@ -43,7 +44,7 @@ async function phone(t, { width = 390, height = 700, late = 0, address = PAGE, c
     const page = await context.newPage();
     page.setDefaultTimeout(25000);
     page.wrong = [];
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     if (late) {
         await page.routeWebSocket(/\/api\/party\//, (here) => {
             const room = here.connectToServer();

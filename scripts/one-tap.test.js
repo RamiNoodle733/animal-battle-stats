@@ -9,6 +9,7 @@ const { FIRST } = require('../astro/src/lib/week.mjs');
 const { LOOKS } = require('../astro/src/lib/zoom.mjs');
 const { collectionState } = require('../lib/collection');
 const { chromium, webkit } = require('playwright');
+const { LEFT } = require('./page-errors');
 const now = dayStart(1) + 43200000;
 const wall = '/extreme-diff#continue-17';
 const offer = '/extreme-diff';
@@ -45,7 +46,7 @@ async function phone(t, width, path, options = {}) {
     page.setDefaultTimeout(20000);
     const errors = [];
     // Safari's engine also reports a file or a question that was still on its way when the page was left.
-    page.on('pageerror', error => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|Importing a module script failed|due to access control checks/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     const state = { page, user: options.user, requests: [], suggestions: 0, saved: 0, plans: 0, taken: options.taken || 0, refused: new Set() };
     state.records = [];

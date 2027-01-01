@@ -8,6 +8,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const playwright = require('playwright');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin;
@@ -29,7 +30,7 @@ async function open(t, at) {
     const page = await context.newPage();
     page.wrong = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     const wait = new Promise((resolve) => { page.come = resolve; });
     await context.route('**/*', async (route) => {
         const url = new URL(route.request().url());

@@ -20,6 +20,8 @@ const animals = new Map([...rows].map(row => {
 }));
 const cards = [...root.querySelectorAll('.gf-card')];
 const picks = cards.map(card => card.querySelector('select'));
+const heading = $('#gf-title');
+const singleTitle = heading.textContent;
 const button = $('[data-fight]');
 const outcome = $('[data-outcome]');
 const next = $('[data-next]');
@@ -54,6 +56,7 @@ function reset(counts = [1, 1], pack = false) {
     frame = 0;
     held = false;
     many = counts;
+    heading.textContent = many.some(n => n > 1) ? `${many.join(' vs ')} in ${root.dataset.short}` : singleTitle;
     root.style.paddingTop = '';
     button.disabled = false;
     button.hidden = pack;

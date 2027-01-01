@@ -72,6 +72,8 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         const bars = () => box.locator('.gf-health span').allTextContents();
         const labels = () => box.locator('.gf-card b span').allTextContents();
         const counts = () => box.locator('.gf-art').evaluateAll(list => list.map(el => el.dataset.many || ''));
+        const heading = () => box.locator('#gf-title').textContent();
+        assert.equal(await heading(), `Who wins a 1v1 in ${game.short}?`);
         const inView = locator => locator.evaluate(el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight);
         const pack = box.locator('[data-pack]');
         // “Send 5 Wolves” is there as soon as one of two has lost.
@@ -169,6 +171,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
                     [...root.querySelectorAll('.gf-art')].map(el => getComputedStyle(el, '::after').content)];
             }), [true, 'hidden', inOrder(packName(small, n), big.name), inOrder(shown(n * fullHealth(small)) + '', startHealth(big)), inOrder(`"×${n}"`, '""')]);
             await box.locator('h3').waitFor();
+            assert.equal(await heading(), inOrder(n, 1).join(' vs ') + ' in ' + game.short);
             const ended = packFight(big, small, n), said = packWords(ended, n, game.short), link = packLink(big, small, n);
             assert.match(said.title, / win$/);
             assert.equal(await box.locator('h3').textContent(), said.title);
@@ -187,6 +190,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
             else await box.getByRole('button', { name: 'Next fight' }).click();
             const now = (await picks.evaluateAll(list => list.map(el => el.value))).map(animal);
             assert.deepEqual([await labels(), await bars(), await counts()], [now.map(entry => entry.name), now.map(startHealth), ['', '']]);
+            assert.equal(await heading(), `Who wins a 1v1 in ${game.short}?`);
             assert.ok(await button.isVisible());
         }
         await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -215,6 +219,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         };
         assert.deepEqual(await open(full), [[last.slug, ranked[0].slug], [packName(last, most), ranked[0].name]]);
         assert.deepEqual(await counts(), ['×' + most, '']);
+        assert.equal(await heading(), `${most} vs 1 in ${game.short}`);
         assert.ok(await button.isEnabled() && await inView(button));
         await button.click();
         assert.equal(await box.locator('h3').textContent(), packName(last, most) + ' win');

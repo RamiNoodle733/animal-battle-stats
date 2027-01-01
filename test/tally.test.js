@@ -76,6 +76,18 @@ test('dare, review and extra round counts are private to the enabled edition and
     }
 });
 
+test('the first home focus and the first daily fight each reach the counter by name alone', async () => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const one = new Tally(storage());
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
+    for (const name of ['home_type', 'home_fight', 'puzzle_start']) {
+        assert.equal((await send(name)).status, 204);
+        assert.equal((await send(name + '_leopard')).status, 400);
+    }
+    assert.deepEqual(Object.values(one.read(Date.now()).days), [{ home_type: 1, home_fight: 1, puzzle_start: 1 }]);
+});
+
 test('review impressions require a visible half, and stop after the first one or dismissal', () => {
     const source = read('astro/src/scripts/review-seen.js').replace(/^import .*$/m, '').replace('export function', 'function');
     let report, active;
@@ -386,7 +398,7 @@ test('home screen views and launches count once per page, next-day attribution s
 test('the day’s own game counts under its name, every other round with “_more”', async () => {
     const { COUNTED, countedAs } = await import('../astro/src/lib/counted.mjs');
     assert.equal(countedAs('puzzle_start', { mode: 'daily' }), 'puzzle_start');
-    for (const name of ['xd_send', 'xd_panic']) assert.equal(countedAs(name), name);
+    for (const name of ['xd_send', 'xd_panic', 'home_type', 'home_fight']) assert.equal(countedAs(name), name);
     assert.equal(countedAs('puzzle_finish', { mode: 'league', score: 412 }), 'puzzle_finish');
     assert.equal(countedAs('puzzle_start', { mode: 'practice' }), 'puzzle_more_start');
     assert.equal(countedAs('puzzle_start', { mode: 'team' }), ''); // six orcas, nine wolves
@@ -477,7 +489,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
         });
         const taps = ['week_home_tap', 'week_home_tap', 'week_take', 'week_take', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
         taps.push('home_tap', 'home_tap', 'home_add', 'home_no', 'trial_tap', 'trial_tap');
-        taps.push('signup_quick', 'signup_quick', 'warmup_play', 'warmup_play');
+        taps.push('signup_quick', 'signup_quick', 'warmup_play', 'warmup_play', 'home_type', 'home_fight');
         taps.push('remind_tap', 'remind_tap', 'table_take', 'table_take', 'xd_send', 'xd_send', 'xd_panic', 'xd_panic');
         const outcomes = ['on', 'no', 'add', 'off'];
         const events = outcomes.map(step => 'reminder_' + step);

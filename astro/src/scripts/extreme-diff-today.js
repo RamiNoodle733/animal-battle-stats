@@ -33,9 +33,11 @@ try { guessed = JSON.parse(localStorage.getItem(`abs-mystery-${today}`)).tries.l
 // They locked in a guess about today's hidden animal (scripts/next-opponent.js) and haven't seen it yet. Then nothing here
 // gives it away: the card shows the same close-up again.
 let waiting = false;
+let locked = false;
 function checkGuess(account) {
     const kept = readGuess(today);
-    waiting = !kept?.opened && Boolean(kept?.guess || account?.day === today);
+    locked = Boolean(kept?.guess || account?.day === today);
+    waiting = !kept?.opened && locked;
 }
 checkGuess();
 window.addEventListener('pageshow', ({ persisted }) => {
@@ -66,6 +68,9 @@ function lines({ note, go }) {
 function draw() {
     for (const link of links) {
         const { ask, to = '/extreme-diff', ...texts } = lines(link);
+        if (link.node.classList.contains('dg-stage')) {
+            link.node.classList.toggle('dg-resume', locked || score !== null || fought > 0 || Boolean(here?.startedAt));
+        }
         link.node.setAttribute('href', to);
         link.ask.replaceChildren(...(ask ? [ask] : link.question));
         for (const [name, text] of Object.entries(texts)) {

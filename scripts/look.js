@@ -20,6 +20,7 @@ async function photograph(browser, engine, site, line, number) {
     const [first, ...steps] = line.split('|').map(part => part.trim());
     const [address, ...words] = first.split(/\s+/);
     const desktop = words.includes('desktop');
+    const big = words.includes('big');
     const screens = Number(words.find(word => /^x\d+$/.test(word))?.slice(1)) || 1;
     const size = desktop ? { width: 1280, height: 800 } : { width: 390, height: 844 };
     const context = await browser.newContext(desktop ? { viewport: size } : { viewport: size, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
@@ -30,6 +31,8 @@ async function photograph(browser, engine, site, line, number) {
     page.on('pageerror', error => console.log(`${line}: ${engine} says ${error.message}`));
     try {
         await page.goto(site + address, { waitUntil: 'load', timeout: 30000 });
+        // The large text setting of a phone, as an app's own browser applies it: the words grow, the boxes don't.
+        if (big) await page.evaluate(() => document.documentElement.style.setProperty('-webkit-text-size-adjust', '130%'));
         await page.waitForTimeout(900);
         for (const step of steps) {
             if (step === 'shot') await shot();

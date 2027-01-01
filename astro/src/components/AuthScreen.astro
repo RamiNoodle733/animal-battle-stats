@@ -11,6 +11,7 @@ import collection from '../../../lib/collection.js';
 import { ACCOUNT, TRIAL_DAYS } from '../../../lib/allowance.mjs';
 import { getAnimal } from '../lib/catalog.js';
 import { cardFiles } from '../lib/card.js';
+import { PRIZE } from '../lib/prize.mjs';
 import { SITE, SOCIAL } from '../lib/site.js';
 
 const { mode } = Astro.props;
@@ -36,7 +37,7 @@ const PERKS = [
     <div class="auth" data-auth data-mode={mode} data-discord={discord}>
         <section class="auth-hero enter" aria-hidden="true">
             <div class="hero-cards">
-                {lineup.map((animal, index) => <HoloCard animal={animal} tag="span" sizes="220px" priority={index === 1} />)}
+                {lineup.map((animal, index) => <HoloCard animal={animal} tag="span" sizes="(max-width: 900px) 100px, 220px" priority={index === 1} />)}
             </div>
             <ul class="perks">
                 {PERKS.map(([icon, title, text]) => <li><Icon name={icon} size={30} /><span><b>{title}</b><span>{text}</span></span></li>)}
@@ -64,11 +65,11 @@ const PERKS = [
                     <p class="auth-sub" hidden={mode === 'signup'}>{copy.sub}</p>
                     {mode === 'signup' && (
                         <ul class="auth-benefits">
-                            <li><Icon name="target" size={20} /><span data-rounds={limited ? ACCOUNT : undefined} data-days={limited ? TRIAL_DAYS : undefined}>{limited
+                            <li><Icon name="fire" size={22} /><span data-rounds={limited ? ACCOUNT : undefined} data-days={limited ? TRIAL_DAYS : undefined}>{limited
                                 ? `No limit for ${TRIAL_DAYS} days, then ${ACCOUNT} extra rounds a day.`
                                 : 'Extra rounds without a limit.'}</span></li>
-                            <li><Icon name="trophy" size={20} /><span>Your name in this week’s ranking.</span></li>
-                            <li><Icon name="cards" size={20} /><span>A free animal card every day.</span></li>
+                            <li><img src={PRIZE['medal-1'].small} alt="" width="24" height="24" /><span>Your name in this week’s ranking.</span></li>
+                            <li><img src={cardFiles(lineup[0]).thumb} alt="" width="17" height="24" /><span>A free animal card every day.</span></li>
                         </ul>
                     )}
                 </div>
@@ -83,13 +84,13 @@ const PERKS = [
                     <div class="provider-row" data-providers-row hidden>
                         <div class="provider-choices">
                             {mode === 'signup' && <div class="or" hidden>or</div>}
-                            <a class="provider" href="/api/auth?action=roblox-start" aria-label="Continue with Roblox" data-roblox hidden>
+                            <a class="provider metal" href="/api/auth?action=roblox-start" aria-label="Continue with Roblox" data-roblox hidden>
                                 <span><RobloxMark size={22} /></span>{'Roblox'}
                             </a>
-                            <a class="provider" href="/api/auth?action=google-start" aria-label="Continue with Google" data-google hidden>
+                            <a class="provider metal" href="/api/auth?action=google-start" aria-label="Continue with Google" data-google hidden>
                                 <span><GoogleMark size={22} /></span>{'Google'}
                             </a>
-                            {mode === 'login' && <a class="provider" href="/api/auth?action=github-start" aria-label="Continue with GitHub" data-github hidden>
+                            {mode === 'login' && <a class="provider metal" href="/api/auth?action=github-start" aria-label="Continue with GitHub" data-github hidden>
                                 <span><PlatformIcon name="github-mark" /></span>{'GitHub'}
                             </a>}
                         </div>
@@ -157,15 +158,16 @@ const PERKS = [
     .perks li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 0.84rem; color: var(--text-2); }
     .perks b { display: block; font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
 
-    .auth-panel { max-height: 100%; background: #17191d; border: 1px solid #35373f; border-image: none; }
+    .auth-panel { max-height: 100%; background-color: var(--panel-2); }
     .auth-panel .panel-title::before { display: none; }
     .auth-body { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 12px; overflow-y: auto; }
-    .auth-seg { display: flex; background: #101114; padding: 3px; border-radius: 12px; }
+    .auth-seg, .auth-body :global(input) { background: #090b1099; box-shadow: var(--slot-shadow); }
+    .auth-seg { display: flex; padding: 3px; border-radius: 12px; }
     .auth-seg a { flex: 1; display: grid; place-items: center; min-height: 44px; font-weight: 700; color: var(--text-2); border-radius: 9px; text-align: center; }
-    .auth-seg [aria-current] { background: #303238; color: white; }
-    .auth-seg a:hover, .provider:hover { background: #373941; color: white; }
+    .auth-seg [aria-current] { border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 11px; color: white; background: #24262b padding-box; }
+    .auth-seg a:hover { color: white; }
     .auth-why { display: flex; align-items: center; gap: 14px; }
-    .auth-why img { flex: none; width: 92px; height: auto; border-radius: 7px; }
+    .auth-why > img { flex: none; width: 92px; height: auto; border-radius: 7px; }
     .auth-why img[hidden] { display: none; }
     .auth-sub { margin: 0; font-size: 0.9rem; color: var(--text-2); }
     .auth-offer { display: grid; gap: 6px; text-align: center; overflow-wrap: anywhere; }
@@ -174,16 +176,17 @@ const PERKS = [
     .auth-offer:not([hidden]) ~ .auth-quick :global(.join-other) { grid-area: auto; justify-self: center; max-width: none; }
     .auth-offer:not([hidden]) ~ .auth-quick :global(.join-form .btn) { white-space: normal; overflow-wrap: anywhere; text-transform: none; letter-spacing: normal; }
     .auth-benefits { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; text-align: left; font: 600 .86rem/1.2 var(--font-body); }
-    .auth-benefits li { display: grid; grid-template-columns: 20px 1fr; gap: 7px; align-items: center; }
+    .auth-benefits li { display: grid; grid-template-columns: 24px 1fr; gap: 7px; align-items: center; }
+    .auth-benefits li > :first-child { justify-self: center; }
     .auth-note { scroll-margin: calc(var(--hud-h) + 14px) 0 calc(var(--dock-h) + 40px); margin: 0; padding: 9px 12px; font-size: 0.86rem; border-radius: 8px; border: 1px solid rgba(53, 220, 143, 0.45); background: rgba(53, 220, 143, 0.08); color: #b8f5d8; }
     .auth-note.error { border-color: rgba(255, 77, 94, 0.5); background: rgba(255, 77, 94, 0.1); color: #ffc2c8; }
     .auth-form { display: grid; gap: 10px; }
     .fld { display: grid; gap: 4px; }
     .fld > span, .fld > label { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
-    .fld input { height: 44px; padding: 0 12px; font: inherit; color: var(--text); background: rgba(9, 10, 12, 0.6); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35); }
-    .fld input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(246, 180, 0, 0.18); }
+    .fld input { height: 44px; padding: 0 12px; font: inherit; color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; }
+    .fld input:focus { outline: 2px solid var(--gold-2); }
     .fld input[aria-invalid="true"] { border-color: var(--red); }
-    .fld small { font-size: 0.72rem; color: var(--dim); }
+    .fld small { font-size: 0.72rem; color: var(--text-2); }
     .fld, .fld input, .auth-form { min-width: 0; }
     .password { position: relative; }
     .password input { width: 100%; padding-right: 7rem; }
@@ -208,16 +211,16 @@ const PERKS = [
     .or { flex-basis: 100%; text-align: center; font-size: .85rem; color: var(--text-2); }
     .provider-row { display: grid; gap: 8px; }
     .provider-choices { display: flex; flex-wrap: wrap; gap: 7px; }
-    .provider { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: center; gap: 8px; padding: 8px 4px; background: #26282e; border-radius: 12px; min-height: 52px; color: white; font: 700 .95rem/1.2 var(--font-body); }
-    .provider span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #0b0c0e; }
-    [data-google] span { background: white; }
+    .provider { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: center; gap: 8px; padding: 7px 4px; border-radius: 12px; min-height: 52px; font: 700 .95rem/1.2 var(--font-body); }
+    .provider span { display: grid; place-items: center; width: 30px; height: 30px; }
+    [data-google] span { background: white; border-radius: 50%; }
     .provider-row p { margin: 0; line-height: 1.35; }
     .provider-row p:empty { display: none; }
     @media (max-width: 900px) {
         .auth-body { padding: 10px 12px; gap: 8px; }
         .auth-form, .provider-row { gap: 6px; }
         .auth-sub { font-size: .84rem; line-height: 1.25; }
-        .auth-why img { width: 46px; }
+        .auth-why > img { width: 46px; }
         .fld { gap: 2px; line-height: 1.2; }
         .auth-submit { margin: 0; min-height: 46px; }
     }
@@ -248,5 +251,15 @@ const PERKS = [
         .auth, .auth-panel { height: auto; }
         .auth { grid-template-rows: auto; }
         .auth-body { overflow-y: visible; }
+    }
+    @media (max-width: 900px) and (min-height: 740px) {
+        .auth:is([data-mode="signup"], [data-mode="login"]) { grid-template-rows: 116px minmax(0, 1fr); gap: 0; }
+        .auth:is([data-mode="signup"], [data-mode="login"]) .auth-hero { display: block; isolation: isolate; }
+        .perks { display: none; }
+        .hero-cards :global(.card) { flex: none; width: 98px; }
+        .hero-cards :global(.card:first-child) { transform: translate(10px, 6px) rotate(-12deg); }
+        .hero-cards :global(.card:nth-child(2)) { width: 116px; animation: none; }
+        .hero-cards :global(.card:last-child) { transform: translate(-10px, 6px) rotate(12deg); }
+        .auth-panel { z-index: 1; }
     }
 </style>

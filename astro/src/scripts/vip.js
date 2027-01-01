@@ -172,8 +172,10 @@ function choices(offers, name, number) {
     }
     for (const offer of offers) {
         const card = document.createElement('label');
-        card.className = 'plan';
-        card.innerHTML = '<input type="radio" name="plan"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+        card.className = 'plan plan-' + offer.plan;
+        card.innerHTML = '<input type="radio" name="plan"><span class="keys" aria-hidden="true">' +
+            '<img src="/images/ui/vip-sign-small.webp" width="68" height="60" alt="">'.repeat(offer.plan === 'friends' ? 4 : 1) +
+            '</span><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
         const radio = card.querySelector('input');
         radio.value = offer.plan;
         radio.checked = offer === initial;

@@ -5,13 +5,9 @@ import { pathIn } from '../lib/daily-abroad.mjs';
 import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 
+// Our own posts on X with the films. With an address here every shared result quotes it, and the game's address stands in the words.
 const OURS = { daily: '', rare: '' };
 const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn' };
-
-export function intentFor(which, words, ours = OURS[which]) {
-    const text = words + '\n' + (ours ? GAME[which].slice(8) : '');
-    return `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(ours || GAME[which])}`;
-}
 
 // Only the score, its seven squares and a fixed verdict. No names or typed answers.
 export function rarePostFor({ no, sum, max, signs, verdict }) {
@@ -27,6 +23,13 @@ export const postFor = ({ results, day, practice }) => [
     `称号「${say(rankFor(results).title)}」`,
     practice ? '#EXTREMEDIFF' : `#EXTREMEDIFF ${day + 1}日目`
 ].join('\n');
+
+export function linkFor(words, film = OURS.daily, which = 'daily') {
+    const text = film ? `${words}\n${GAME[which].slice('https://'.length)}` : words;
+    return `https://x.com/intent/tweet?text=${encodeURIComponent(text + '\n')}&url=${encodeURIComponent(film || GAME[which])}`;
+}
+
+export const intentFor = (which, words, ours = OURS[which]) => linkFor(words, ours, which);
 
 function offer(share, which, words, hidden, content) {
     let link = share.parentNode.querySelector('.xd-x');

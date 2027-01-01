@@ -724,7 +724,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         border-top: 2px solid var(--tier);
         border-radius: 0 0 8px 8px;
     }
-    .cb-plate::before { content: ""; position: absolute; left: 18px; top: 50%; width: 12px; height: 18px; transform: translateY(-50%); background: var(--gold); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+    .cb-plate::before { content: ""; position: absolute; left: 18px; top: 50%; width: 12px; height: 18px; transform: translateY(-50%); background: var(--plate-gold) center / 100% 100%; clip-path: polygon(0 0, 100% 50%, 0 100%); }
     .cb-name { font-family: var(--font-display); font-size: clamp(2rem, 3.6vw, 3.2rem); font-weight: 900; line-height: 0.92; letter-spacing: 0.02em; text-transform: uppercase; }
     .sci { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 5px 0 0; font-size: 0.84rem; color: var(--muted); }
     .sci em { color: var(--text-2); }
@@ -770,8 +770,9 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .vb.up:hover, .vb.up.on { background: rgba(59, 214, 90, 0.2); border-color: #3bd65a; }
     .vb.down:hover, .vb.down.on { background: rgba(255, 65, 80, 0.2); border-color: #ff4150; }
     .vb.on { box-shadow: 0 0 14px color-mix(in srgb, currentColor 35%, transparent); }
-    .vb-meter { height: 6px; border-radius: 3px; background: rgba(255, 65, 80, 0.4); overflow: hidden; }
-    .vb-meter i { display: block; width: var(--p, 50%); height: 100%; background: #3bd65a; transition: width 0.6s var(--ease); }
+    .vb-meter { position: relative; height: 6px; border-radius: 3px; background: var(--shine) #85202c; }
+    .vb-meter::after { content: ""; position: absolute; inset: -2px; border-image: url("/images/ui/made/hp-steel.webp") 30 fill / 6px; }
+    .vb-meter i { display: block; width: var(--p, 50%); height: 100%; background: var(--shine) #3bd65a; transition: width 0.6s var(--ease); }
     .vb-note { margin: 0; font-size: 0.74rem; color: var(--muted); }
     .vb-note :global(a) { color: var(--gold-2); font-weight: 700; text-decoration: underline; }
     .vb-share { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font: inherit; font-size: 0.78rem; font-weight: 800; color: var(--text); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line-2); border-radius: 8px; cursor: pointer; }

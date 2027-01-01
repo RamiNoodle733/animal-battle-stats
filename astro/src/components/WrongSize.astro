@@ -1,5 +1,6 @@
 ---
 import { unitPair } from '../lib/unit-text.mjs';
+import '../styles/size-ground.css';
 import DailyThree from './DailyThree.astro';
 import KeepScore from './KeepScore.astro';
 import OnRoblox from './OnRoblox.astro';
@@ -14,7 +15,7 @@ import slugs from '../../../data/wrong-size.json';
 const animals = new Map(pool.map((animal) => [animal.slug, animal]));
 const list = slugs.slice(0, DEALT).map((s) => {
     const animal = animals.get(s);
-    const { name, w, h, img, turn, left, hash, widths, at, kg } = figure(animal);
+    const { name, w, h, img, turn, left, hash, widths, at, ground, kg } = figure(animal);
     const { height, length, up, as } = sizesOf(animal);
     const special = { wide: 'wide', wingspan: 'wingspan', 'leg span': 'leg span', shell: 'shell length', body: 'body length', legs: 'body length', tentacles: 'with tentacles' };
     const label = height ? 'tall' : special[as] || 'long';
@@ -22,7 +23,7 @@ const list = slugs.slice(0, DEALT).map((s) => {
     const noun = article(name) + ' ' + spoken(name);
     const source = creditFor(s);
     const credit = source?.license.startsWith('CC BY') ? `Photo cutout by ABS from ${source.artist} · ${source.license}` : '';
-    return { s, name, noun, w, h, img, turn, left, hash, widths, at, kg, cm: height || length, kind, label, up, credit };
+    return { s, name, noun, w, h, img, turn, left, hash, widths, at, ground, kg, cm: height || length, kind, label, up, credit };
 });
 const [first] = list;
 ---
@@ -39,7 +40,7 @@ const [first] = list;
             <h2 data-title>This raccoon is the wrong size. Fix it.</h2>
             <p data-hint>drag up or down</p>
         </div>
-        <div class="ws-stage" data-stage role="group" aria-label="Drag up to grow or down to shrink. You can also use the arrow keys.">
+        <div class="ws-stage size-scene" data-stage role="group" aria-label="Drag up to grow or down to shrink. You can also use the arrow keys.">
             <div class="ws-floor" data-floor>
                 <div class="ws-photo" data-reference data-land><span><img src="/images/human/human.svg" alt="" draggable="false" /></span></div>
                 <div class="ws-photo" data-ghost hidden><span><img alt="" draggable="false" /></span></div>
@@ -90,9 +91,8 @@ const [first] = list;
     .ws-words h2 { font: 900 clamp(1.65rem, min(8.5vw, 5.8dvh), 3.6rem)/1 var(--font-display); text-wrap: balance; }
     .ws-words p { font: 700 clamp(.9rem, 3.8vw, 1.18rem)/1.12 var(--font-body); text-wrap: balance; }
     .ws:is([data-phase="answer"], [data-phase="end"]) h2 { font-size: clamp(1.35rem, min(7vw, 5dvh), 3rem); }
-    .ws-stage { position: relative; flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; background: radial-gradient(120% 90% at 50% 40%, #8d8475 0%, #6a6154 45%, #3a342c 100%); }
+    .ws-stage { flex: 1; min-height: 0; user-select: none; -webkit-user-select: none; }
     .ws[data-phase="ask"] .ws-stage { cursor: ns-resize; touch-action: none; }
-    .ws-stage[data-sea] { background: radial-gradient(120% 95% at 50% 20%, #5b93a5 0%, #2f6376 45%, #123240 100%); }
     .ws-floor { position: absolute; inset: 0 0 54px; pointer-events: none; }
     .ws-photo { position: absolute; left: 0; bottom: 0; transform-origin: 0 100%; will-change: transform; }
     .ws-photo span, .ws-photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; }

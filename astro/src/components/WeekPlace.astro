@@ -33,7 +33,7 @@
     .week-place .wp-actions:empty { display: none; }
     .week-place :is(.wp-actions, [data-sunday-offer]) button { border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px; border-radius: 8px; background: #2e3036 padding-box; color: #fff; cursor: pointer; }
     .week-place .wp-actions button { flex: 1; min-width: 44px; min-height: 44px; margin-block: -1px; padding: 1px 3px; font: 800 1.05rem/1 var(--font-display); }
-    .week-place .wp-actions button:first-child { border-image-source: var(--plate-gold); background-color: #e2a520; color: #1d1400; }
+    .week-place .wp-actions button:first-child { border-image-source: var(--plate-gold); background: #e2a520 padding-box; color: #1d1400; text-shadow: 0 1px 0 #fff6; }
     .week-place .wp-actions button small { display: inline-block; margin-left: 7px; color: inherit; font: 800 .8rem/1.05 var(--font-body); }
     .week-place .wp-actions button + button small { display: block; margin: 0; }
     .week-place .wp-actions button:focus-visible { outline: 2px solid #fff; }
@@ -45,7 +45,7 @@
     .wp-quick .wp-actions [data-week-join] { flex: 1.15; white-space: pre-line; overflow-wrap: anywhere; font: 600 .86rem/1.1 var(--font-body); }
     .wp-quick [data-week-join]::first-line { font: 800 1.05rem/1.1 var(--font-display); }
     .wp-quick small.join-free { display: flex; justify-content: center; align-items: center; gap: 5px; min-height: 40px; color: inherit; font: 600 .82rem/1.2 var(--font-body); }
-    .wp-quick .join-other { flex: none; min-height: 36px; margin: 0; padding-inline: 0; color: inherit; font-size: .82rem; }
+    .wp-quick .join-other { flex: none; min-height: 44px; margin: 0; padding-inline: 0; color: inherit; font-size: .82rem; }
     .wp-quick .join-other:focus-visible { outline: 2px solid currentColor; }
     .wp-quick strong.join-free { color: inherit; }
     .week-place li:has(.join-form, strong.join-free) { height: auto; padding-block: 7px; }

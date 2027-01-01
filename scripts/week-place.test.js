@@ -189,9 +189,9 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
         assert.equal(await page.locator('[data-week-join]').count(), member ? 0 : 1);
         assert.ok(await page.evaluate(rowHeight => {
             const mine = document.querySelector('.week-place .is-me');
-            // Your own row: the strong plate with gold in it, the others the plain one.
+            // Your own row stands on the strong plate, the others on the plain one.
             const plate = (row) => getComputedStyle(row).backgroundImage;
-            const gold = /gradient\(.*url\(/.test(plate(mine)) && /^url\(/.test(plate(document.querySelector('.week-place li:not(.is-me)')));
+            const gold = plate(mine).includes('hex-card') && plate(document.querySelector('.week-place li:not(.is-me)')).includes('hex-panel');
             const buttons = [...mine.querySelectorAll('button')];
             return gold && mine.getBoundingClientRect().height === rowHeight &&
                 document.querySelector('.week-place li:not(.is-me)').getBoundingClientRect().height === 44 &&

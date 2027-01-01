@@ -1,16 +1,16 @@
 /* The owner's card about one person (scripts/owner-profile.js): one look, phone first. */
 .owner-card { display: grid; gap: 10px; min-width: 0; font-size: 0.9rem; line-height: 1.35; overflow-wrap: anywhere; }
 .owner-card header { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.owner-card .oc-face { flex: none; width: 60px; height: 60px; overflow: hidden; background: rgba(9, 10, 12, 0.6); border-radius: 10px; }
+.owner-card .oc-face { flex: none; width: 60px; height: 60px; overflow: hidden; background: var(--hex-strong) center / var(--hex-card-size); border-radius: 10px; }
 .owner-card .oc-face .av { display: block; width: 60px; height: 60px; margin: 0; object-fit: contain; border: 0; border-radius: 10px; }
 .owner-card h3 { margin: 0; font-family: var(--font-display); font-size: 1.7rem; font-weight: 900; line-height: 1; color: #fff; }
 .owner-card p { margin: 0; }
 .owner-card .oc-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 0.82rem; color: var(--text-2); }
 .owner-card .oc-marks b { padding: 2px 9px; color: var(--gold-2); background: rgba(246, 180, 0, 0.14); border-radius: 6px; }
-.owner-card .oc-marks .oc-vip { color: #17130a; background: var(--gold); }
-.owner-card .oc-mail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; padding: 8px 10px; background: rgba(9, 10, 12, 0.6); border-radius: 8px; }
+.owner-card .oc-marks .oc-vip { color: #17130a; background: none; border-image: var(--plate-gold) 24 fill / 6px; }
+.owner-card .oc-mail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; padding: 8px 10px; background: var(--hex-strong) center / var(--hex-card-size); border-radius: 8px; }
 .owner-card .oc-mail b { flex: 1 0 100%; min-width: 0; font-size: 1rem; color: #fff; user-select: all; }
-.owner-card .oc-mail .btn { flex: none; min-height: 36px; }
+.owner-card .oc-mail .btn { flex: none; min-height: 44px; }
 .owner-card .oc-mail small { flex: 1; min-width: 0; }
 .owner-card small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--text-2); }
 .owner-card dl { display: grid; gap: 8px; margin: 0; }

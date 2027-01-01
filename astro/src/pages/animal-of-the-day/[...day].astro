@@ -176,8 +176,8 @@ const jsonLd = [
     .ad .ad-until { color: #fff; font-weight: 700; }
 
     .ad-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-    .ad-days button { display: grid; justify-items: center; align-content: end; gap: 3px; width: 100%; height: 100%; padding: 8px 6px 9px; font-weight: 700; font-size: .92rem; line-height: 1.2; color: #fff; background: #14161a; border: 1px solid var(--line-2); border-radius: 12px; cursor: pointer; }
-    .ad-days button:hover, .ad-days button[aria-current] { border-color: var(--gold); }
+    .ad-days button { display: grid; justify-items: center; align-content: end; gap: 3px; width: 100%; height: 100%; padding: 8px 6px 9px; font-weight: 700; font-size: .92rem; line-height: 1.2; color: #fff; min-height: 44px; background: var(--hex-strong) center / var(--hex-card-size); border-image: url("/images/ui/made/hp-steel.webp") 30 / 6px; border-radius: 8px; cursor: pointer; }
+    .ad-days button:hover, .ad-days button[aria-current] { border-image-source: url("/images/ui/made/hp-gold.webp"); }
     .ad-days img { width: 84px; height: 58px; object-fit: contain; }
     .ad-days small { font-size: .86rem; font-weight: 600; color: var(--text-2); }
     .ad section[data-before] { max-width: none; }

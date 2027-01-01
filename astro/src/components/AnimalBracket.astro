@@ -23,7 +23,7 @@ const HALVES = [
 ];
 const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => from + index);
 ---
-<section class="xd ab" data-bracket data-phase="wait" data-arena="land" aria-label="Animal Bracket">
+<section class="xd ab hex-stage" data-bracket data-phase="wait" data-arena="land" aria-label="Animal Bracket">
     <header class="ab-head">
         <h1>Animal Bracket</h1>
         <a class="xd-link" href="#all" data-title>No. 1: {data.themes[first.theme].name}</a>
@@ -90,7 +90,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
 
 <style is:global>
     /* “html” in front of everything: these rules also have to win where the built page loads them before the daily game's. */
-    html .ab { --right: #1f7a37; --wrong: #922f2f; --gap: 8px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(66px, 20vw, 120px) minmax(0, 1fr); grid-template-areas: "head head head" "pit pit pit" "side side side" "left mid right" "links links links"; align-content: start; }
+    html .ab { --gap: 8px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(66px, 20vw, 120px) minmax(0, 1fr); grid-template-areas: "head head head" "pit pit pit" "side side side" "left mid right" "links links links"; align-content: start; }
     html .ab-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 14px; }
     html .ab-head h1 { font: 900 1.6rem/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; white-space: nowrap; }
     html .ab-head .xd-link { display: block; overflow: hidden; min-height: 0; padding: 5px 0; line-height: 1.25; font-size: .92rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -120,7 +120,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
     html .ab-end [data-next] { flex-direction: column; gap: 2px; padding-block: 6px; }
     html .ab-end [data-next] small { font: 700 .82rem/1.1 var(--font-body); letter-spacing: 0; text-transform: none; white-space: normal; text-wrap: balance; }
     html .ab-links { grid-area: links; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 0 12px 12px !important; }
-    html .ab-links .xd-link { min-height: 34px; padding: 0; font-size: .92rem; }
+    html .ab-links .xd-link { min-height: 44px; padding: 0; font-size: .92rem; }
     html .ab-said:not(:empty) { margin-top: 7px !important; font-weight: 700; overflow-wrap: anywhere; }
     html .ab-pay { margin: 12px auto 0; }
 
@@ -128,30 +128,35 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
     html .ab-half { grid-area: left; display: flex; gap: var(--gap); min-width: 0; padding: 2px 0 10px 8px; }
     html .ab-right { grid-area: right; flex-direction: row-reverse; padding: 2px 8px 10px 0; }
     html .ab-col { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; margin: 0; padding: 0; list-style: none; }
-    html .ab-col li { position: relative; display: flex; flex: 1 1 0; align-items: center; min-height: 29px; }
+    html .ab-col li { position: relative; display: flex; flex: 1 1 0; align-items: center; min-height: 48px; }
     html .ab-col + .ab-col li::before, html .ab-col + .ab-col li::after { content: ""; position: absolute; right: 100%; width: calc(var(--gap) / 2); border: 0 solid rgba(255, 255, 255, .34); }
     html .ab-col + .ab-col li::before { top: 25%; bottom: 25%; margin-right: calc(var(--gap) / 2); border-width: 2px 2px 2px 0; }
     html .ab-col + .ab-col li::after { top: calc(50% - 1px); border-top-width: 2px; }
     html .ab-right .ab-col + .ab-col li::before, html .ab-right .ab-col + .ab-col li::after { right: auto; left: 100%; }
     html .ab-right .ab-col + .ab-col li::before { margin: 0 0 0 calc(var(--gap) / 2); border-width: 2px 0 2px 2px; }
-    html .ab-slot { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-width: 0; height: 26px; padding: 1px 2px; font: 800 .98rem/1 var(--font-display); letter-spacing: .01em; color: #fff; text-align: left; background: rgba(255, 255, 255, .12); border: 0; border-radius: 6px; cursor: pointer; }
-    html .ab-slot:disabled { background: rgba(255, 255, 255, .06); cursor: default; }
+    html .ab-slot { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-width: 0; height: 44px; padding: 1px 2px; font: 800 .98rem/1 var(--font-display); letter-spacing: .01em; color: #fff; text-align: left; background: var(--plate-steel) center / 100% 100% #262a32; border: 0; border-radius: 6px; cursor: pointer; }
+    html .ab-slot:disabled { background: linear-gradient(#080a0d99, #080a0d44), var(--hex-strong) 0 0 / var(--hex-card-size) #101114; border: 1px solid transparent; border-image: var(--panel-frame); box-shadow: var(--slot-shadow); cursor: default; }
+    html :is(.ab-col + .ab-col, .ab-mid) .ab-slot:enabled:not(.off, .yes, .no) { background: var(--plate-gold) center / 100% 100% #e2a520; color: #17110a; }
     html .ab-slot img { flex: none; width: 100%; height: 100%; object-fit: contain; }
     html .ab-slot b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); font: inherit; }
-    html .ab-slot.off :is(img, b) { opacity: .4; }
+    html .ab-slot.off img { opacity: .4; }
     html .ab-slot.off img { filter: grayscale(.7); }
     html .ab-slot:is(.yes, .no) :is(img, b) { opacity: 1; filter: none; }
     html .ab-slot.now { box-shadow: 0 0 0 2px var(--extreme); }
-    html .ab-slot.yes { background: var(--right); }
-    html .ab-slot.no { background: var(--wrong); }
+    html .ab-slot.yes { background: linear-gradient(#0009, #0008), url("/images/ui/btn-green.png") center / 100% 100% #1f7a37; }
+    html .ab-slot.no { background: linear-gradient(#0009, #0005), url("/images/ui/btn-red.png") center / 100% 100% #922f2f; }
     html .ab-slot:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
     html .ab-mid { grid-area: mid; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; padding: 2px var(--gap) 10px; }
-    html .ab-mid .ab-slot { height: 36px; }
     html .ab-mid .ab-champ { flex-direction: column; gap: 2px; height: 78px; padding: 4px; }
     html .ab-champ b { position: static; overflow: visible; width: auto; height: auto; clip-path: none; font-size: .86rem; text-align: center; color: var(--text-2); }
     html .ab-champ img { flex: 1 1 0; min-height: 0; }
     html .ab-champ img:not([hidden]) + b { display: none; }
 
+    @media (max-width: 419px) {
+        html .ab { --gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "head head" "pit pit" "side side" "left right" "mid mid" "links links"; }
+        html .ab-half { padding-inline: 4px; }
+        html .ab-mid { flex-direction: row; }
+    }
     @media (min-width: 700px) {
         html .ab { --gap: 14px; }
         html .ab-col li { min-height: 54px; }
@@ -169,7 +174,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
         html .ab .ab-mid .ab-slot:not(.ab-champ) { height: 98px; }
         html .ab .ab-mid .ab-champ { height: 132px; }
         html .ab .ab-mid .ab-champ { --size: 1.13rem; }
-        html .ab .ab-champ img:not([hidden]) + b { display: block; color: #fff; }
+        html .ab .ab-champ img:not([hidden]) + b { display: block; color: inherit; }
     }
     @media (min-width: 1000px) {
         html .ab { grid-template-columns: minmax(0, 1fr) minmax(400px, 36vw) minmax(0, 1fr); grid-template-rows: auto minmax(190px, 1fr) auto auto auto; grid-template-areas: "left head right" "left pit right" "left side right" "left mid right" "left links right"; min-height: max(580px, calc(100dvh - var(--hud-h))); }

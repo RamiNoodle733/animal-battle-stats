@@ -282,8 +282,8 @@ body.game {
 .player-chip .lvl, .player-chip .bp, .player-chip .bp img { flex: none; }
 .player-chip .bp { max-width: 96px; }
 .player-chip .bp > span { overflow: hidden; text-overflow: ellipsis; }
-.player-chip .xpbar { width: 70px; height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
-.player-chip .xpbar i { display: block; height: 100%; background: var(--gold); }
+.player-chip .xpbar { width: 70px; height: 6px; margin-top: 2px; padding: 1px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); border-image: url("/images/ui/made/hp-steel.webp") 30 / 3px; }
+.player-chip .xpbar i { display: block; height: 100%; background: var(--shine) var(--extreme); }
 .player-chip .bp { display: flex; align-items: center; gap: 4px; color: var(--gold-2); font-family: var(--font-display); font-size: 1.05rem; }
 .player-chip .bp img { width: 20px; height: 20px; }
 
@@ -622,6 +622,8 @@ body.game {
     border-radius: var(--r);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 26px rgba(0, 0, 0, 0.35);
 }
+.xd.hex-stage { background: var(--tex-bg) 0 0 / var(--tex-bg-size) #101114; }
+.arena-floor { background: #101114 var(--arena-art, url("/images/ui/stage.webp")) center 76% / cover no-repeat; border-radius: 12px; }
 .panel.gold { --trim: var(--gold); }
 .panel.hot { --trim: var(--orange); }
 .panel-head {
@@ -676,6 +678,20 @@ body.game {
    Three sizes: 34 (small), 42 (default), 50 (large). Gold = the main action,
    red = fight, silver = secondary on dark, steel = everything else. */
 
+.metal, .plate-set :where(a, button):not(.btn) {
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-image: var(--plate-steel) 24 fill / 10px;
+    background: #24262b padding-box;
+    color: #fff;
+    border-radius: 9px;
+}
+.plate-set :is([aria-pressed="true"], [aria-current="page"], .main-plate) {
+    border-image-source: var(--plate-gold);
+    background: #e2a520 padding-box;
+    color: #17110a;
+}
+.metal:hover, .plate-set :is(a, button):hover { filter: brightness(1.1); }
 .btn {
     --plate: var(--plate-steel);
     --fg: #fff;
@@ -942,8 +958,8 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
     display: flex; flex-direction: column; align-items: center;
     min-width: 21cqw;
     padding: 1.2cqw 2.6cqw 0.8cqw;
-    background: rgba(8, 9, 11, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid transparent;
+    border-image: var(--plate-steel) 24 fill / 4cqw;
     border-radius: 2.5cqw;
 }
 .card-power b { font-family: var(--font-display); font-size: clamp(0.78rem, 11cqw, 1.35rem); font-weight: 900; line-height: 1; color: #fff; }
@@ -968,7 +984,7 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
     left: 3.6cqw; top: 50%;
     width: 3.6cqw; height: 5.6cqw;
     transform: translateY(-50%);
-    background: var(--gold);
+    background: var(--plate-gold) center / 100% 100%;
     clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 .card-name {
@@ -992,7 +1008,7 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
     position: absolute; right: 3.5cqw; bottom: calc(26% + 2.5cqw); z-index: 3;
     padding: 0.4cqw 2cqw;
     font-family: var(--font-display); font-size: clamp(0.6rem, 6.4cqw, 0.85rem); font-weight: 900; color: var(--text-2);
-    background: rgba(8, 9, 11, 0.72);
+    border-image: var(--plate-steel) 24 fill / 3cqw;
     border-radius: 2cqw;
 }
 /* Small cards drop the extras instead of overlapping them. */

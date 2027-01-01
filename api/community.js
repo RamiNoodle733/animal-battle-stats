@@ -35,7 +35,7 @@ const { readGlobeVisitors } = require('../lib/globe-visitors');
 const { describePage } = require('../lib/page-labels');
 
 // Presence lives in Mongo (lib/models/Presence.js) so every serverless instance
-// sees the same visitors. Pages ping every ~45 seconds while visible, so a tab
+// sees the same visitors. Pages ping every 45 to 90 seconds while visible, so a tab
 // counts as online for two minutes after its last ping.
 const PRESENCE_WINDOW_MS = 2 * 60 * 1000;
 const PUBLIC_LOCATION_MINIMUM = 1;
@@ -1034,7 +1034,7 @@ async function handlePing(req, res) {
     const userId = authUser && mongoose.isValidObjectId(authUser.id) ? String(authUser.id) : null;
     const identity = requestIdentity(req, userId);
 
-    // A tab pings on load and every ~45 seconds while visible. This leaves room
+    // A tab pings on load and every 45 to 90 seconds while visible. This leaves room
     // for fast browsing and several tabs while capping writes per visitor.
     const budget = await consumeRateLimit({
         scope: 'community-presence-ping',

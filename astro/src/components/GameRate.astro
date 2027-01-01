@@ -51,15 +51,15 @@ const first = game.animals[0];
     .gr p, .gr h2, .gr button { font: 600 .8rem/1.2 Inter, system-ui, sans-serif; color: var(--text-2); }
     .gr b { display: block; font: 900 1.18rem/1 var(--font-display); text-wrap: balance; }
     .gr button { min-width: 44px; min-height: 44px; padding: 0 2px; color: #fff; background: #2e3036 padding-box; border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px; border-radius: 8px; cursor: pointer; touch-action: manipulation; }
-    .gr button[aria-pressed="true"] { color: #1d1400; background-color: #e2a520; border-image-source: var(--plate-gold); }
+    .gr button[aria-pressed="true"] { color: #1d1400; background: #e2a520 padding-box; border-image-source: var(--plate-gold); text-shadow: 0 1px 0 #fff6; }
     .gr button:hover { filter: brightness(1.1); }
     .gr-question { display: grid; grid-template-columns: 68px 1fr 44px; align-items: center; gap: 4px; text-align: left; min-height: 70px; }
     .gr-photo { position: relative; z-index: 1; pointer-events: none; }
     .gr-photo :global(img) { display: block; width: 68px; height: 60px; object-fit: contain; }
-    .gr-choices { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); }
-    .gr-choices button { position: relative; isolation: isolate; display: grid; place-items: center; background: var(--badge); border: 0; }
-    .gr-choices button::before { content: ""; position: absolute; inset: 0; border: 1px solid transparent; border-image: url("/images/ui/btn-silver.png") 24 fill / 10px; mix-blend-mode: multiply; }
-    .gr .tier-badge { width: 36px; height: 43px; }
+    .gr-choices { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .gr-choices button { position: relative; isolation: isolate; display: grid; place-items: center; min-width: 0; background: var(--shine) var(--badge); border: 0; }
+    .gr-choices button::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid transparent; border-image: url("/images/ui/btn-silver.png") 24 fill / 10px; mix-blend-mode: multiply; }
+    .gr .tier-badge { width: min(36px, 100%); height: 43px; }
     .gr-done { min-height: 108px; display: grid; gap: 8px; align-content: center; }
     .gr-done a { white-space: normal; }
     .gr [data-result] { min-height: 20px; line-height: 20px; color: var(--gold-2); }

@@ -7,7 +7,7 @@
 }
 .panel.field-guide {
     --guide: "Field Guide", var(--font-display), sans-serif;
-    --paper: #dcc9a0 url("/images/games/feral-paper.webp") center / cover;
+    --paper: url("/images/games/feral-paper.webp") center / 100% 100%;
     --valley: url("/images/grounds/mountains-800.webp");
     --edge: 12px;
     background: #15130f;
@@ -38,7 +38,7 @@
     font: 700 1.05rem/1 var(--guide);
 }
 .fg-top .gf-card, .fg-foe {
-    padding: 9px; border-radius: 7px; background: var(--paper); color: #231a12;
+    padding: 9px; border-radius: 7px; background: #dcc9a0 var(--paper); color: #231a12;
     box-shadow: 0 6px 16px #0008, inset 0 0 0 1px #5a401e73; text-align: left; text-shadow: none;
 }
 .fg-top .gf-card:first-child { transform: rotate(-.7deg); }
@@ -81,7 +81,8 @@
 }
 .fg-row > span:first-child, .fg-row em { padding-top: 3px; }
 .fg-row em { font-style: normal; font-size: 1.16em; text-transform: none; }
-.fg-bar { height: 12px; padding: 2px; border-radius: 6px; background: #241c16; box-shadow: inset 0 2px 3px #000, 0 1px 0 #fff8; }
+.fg-bar { position: relative; height: 12px; padding: 2px; border-radius: 5px; background: var(--hex-strong) center / var(--hex-card-size); }
+.fg-bar::after { content: ""; position: absolute; inset: 0; border-image: url("/images/ui/made/hp-steel.webp") 30 fill / 6px; }
 .fg-bar i { display: block; height: 100%; border-radius: 4px; background: var(--shine) #d8534b; }
 .fg-row + .fg-row i { background-color: #e6883a; }
 .fg-grade { display: grid; place-items: center; height: 18px; padding-top: 3px; border-radius: 4px; color: white; font-size: 1.2em; box-shadow: 0 0 0 1.5px #241c16; }
@@ -111,7 +112,7 @@
 .fg-top .fg-foe .gf-art { height: 104px; }
 .fg-foe b { display: block; margin: 0 0 5px; min-height: 0; overflow-wrap: anywhere; }
 .fg-top .gd-grid { margin-inline: 0; }
-.fg-top .gd-grid button { background: var(--paper); color: #231a12; text-shadow: none; box-shadow: inset 0 0 0 1px #5a401e73; }
+.fg-top .gd-grid button { min-height: 44px; background: #dcc9a0 var(--paper); color: #231a12; text-shadow: none; box-shadow: inset 0 0 0 1px #5a401e73; }
 .fg-top .gd-grid button:disabled { opacity: 1; filter: grayscale(1) brightness(.82); }
 .fg-top .gd-grid button:enabled:focus { outline: 3px solid white; }
 @media (min-width: 350px) and (max-width: 520px) {

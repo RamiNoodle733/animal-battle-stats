@@ -35,17 +35,8 @@ function plainPieces() {
 }
 
 const LEFT = {
-    'components/AnimalBracket.astro': 2, 'components/AnimalDatabase.astro': 1, 'components/AnimalWheel.astro': 2, 'components/ChatFight.astro': 1,
-    'components/CommonChat.astro': 1, 'components/GameAnimal.astro': 4, 'components/GameFight.astro': 1,
-    'components/GameNumbers.astro': 1, 'components/GameRate.astro': 1, 'components/LionGame.astro': 2,
-    'components/LiveNow.astro': 3, 'components/RandomAnimal.astro': 1, 'components/RareSpawn.astro': 1, 'components/SizeStage.astro': 4,
-    'components/TierMaker.astro': 4, 'components/TrailerSlot.astro': 2, 'components/VsScreen.astro': 2, 'components/WeekPlace.astro': 1,
-    'components/WinSets.astro': 2, 'pages/animal-of-the-day/[...day].astro': 1, 'pages/collection.astro': 2, 'pages/community.astro': 1,
-    'pages/extreme-diff-meaning.astro': 1, 'pages/profile.astro': 1, 'pages/roblox.astro': 2, 'pages/six-orcas.astro': 2,
-    'pages/stats/[slug].astro': 2, 'pages/zoo/[zoo].astro': 1, 'styles/abs.css': 6, 'styles/cards.css': 1, 'styles/career-review.css': 1,
-    'styles/field-guide.css': 3, 'styles/name-field.css': 1,
-    'styles/owner-card.css': 3, 'styles/profile.css': 4, 'styles/rare-list.css': 2, 'styles/rewards.css': 3, 'styles/round-wall.css': 2,
-    'styles/shows.css': 2
+    'components/ChatFight.astro': 1, 'components/CommonChat.astro': 1, 'components/LionGame.astro': 2, 'components/RareSpawn.astro': 1,
+    'components/TrailerSlot.astro': 2, 'components/VsScreen.astro': 2, 'styles/abs.css': 2, 'styles/cards.css': 1
 };
 
 test('no new button, bar, card or box that is only one color', () => {

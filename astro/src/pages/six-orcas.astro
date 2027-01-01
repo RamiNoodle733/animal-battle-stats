@@ -228,8 +228,8 @@ const policy = "default-src 'none'; img-src data:" + (team ? ' ' + google : '') 
         #question { font-size:clamp(44px,13vw,64px); margin:9px 0; color:white }
         #duel p { font-size:clamp(13px,3.7vw,17px); color:#d5e6f5 }
         .versus { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:clamp(16px,3svh,32px) }
-        .versus button { min-width:0; padding:0 0 13px; border:2px solid #4ebfff; background:#103252; border-radius:12px; font-size:clamp(24px,7.8vw,38px); text-shadow:0 2px 3px #000 }
-        .versus button + button { background:#521f21; border-color:#ff856d }
+        .versus button { min-width:0; padding:0 0 13px; border:2px solid #4ebfff; background:#103252 var(--hex) center/320px; background-blend-mode:luminosity; border-radius:12px; font-size:clamp(24px,7.8vw,38px); text-shadow:0 2px 3px #000 }
+        .versus button + button { background:#521f21 var(--hex) center/320px; border-color:#ff856d }
         .versus button:hover,.versus button:focus-visible { border-color:#ffcf4c }
         .versus button > span { display:grid; height:clamp(131px,min(44vw,25svh),212px); margin-bottom:13px; border-radius:10px 10px 0 0; background:radial-gradient(#b8ebff,#1877bc) }
         .versus .flock { grid-template-columns:repeat(3,1fr); padding:11% 9% 11% 4%; gap:4% 0 }

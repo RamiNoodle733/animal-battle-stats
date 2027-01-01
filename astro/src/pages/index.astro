@@ -563,6 +563,7 @@ const jsonLd = [
     .mm-picture .mm-cutout { width: var(--art); height: 100%; object-fit: contain; filter: drop-shadow(0 2px 2px #000b); }
     .mm-picture .mm-cutout.mirror { transform: scaleX(-1); }
     .mm-picture.duel .mm-cutout { width: calc(var(--art) * .59); }
+    .mm-picture.duel::after { background: linear-gradient(90deg, #090807ef, #090807c9 calc(100% - var(--art) * 1.36), transparent calc(100% - var(--art) * .98)); }
     .mm-picture .mm-tier { position: absolute; right: 2px; top: 2px; width: auto; height: 50%; }
     .mm-picture .mm-card { height: 88%; width: auto; max-width: calc(var(--art) * .53); object-fit: contain; transform: rotate(-10deg); }
     .mm-card + .mm-card { margin: 0 4px 0 -7px; transform: rotate(8deg); }

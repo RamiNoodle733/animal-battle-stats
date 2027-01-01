@@ -10,7 +10,7 @@
 .owner-card .oc-marks .oc-vip { color: #17130a; background: none; border-image: var(--plate-gold) 24 fill / 6px; }
 .owner-card .oc-mail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; padding: 8px 10px; background: var(--hex-strong) center / var(--hex-card-size); border-radius: 8px; }
 .owner-card .oc-mail b { flex: 1 0 100%; min-width: 0; font-size: 1rem; color: #fff; user-select: all; }
-.owner-card .oc-mail .btn { flex: none; min-height: 44px; }
+.owner-card .oc-mail .btn { flex: none; min-height: 44px; margin-block: -4px; }
 .owner-card .oc-mail small { flex: 1; min-width: 0; }
 .owner-card small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--text-2); }
 .owner-card dl { display: grid; gap: 8px; margin: 0; }

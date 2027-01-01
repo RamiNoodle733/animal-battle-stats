@@ -719,18 +719,19 @@ test('all three plans and the payment button fit a phone, including a chosen pla
     await page.locator('[data-checkout]').waitFor();
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator('.plan').count(), 3);
-    const fits = () => page.evaluate(() => {
+    const outside = () => page.evaluate(() => {
         const dock = document.querySelector('.dock')?.getBoundingClientRect();
         const bottom = dock?.height ? dock.top : innerHeight;
-        return [...document.querySelectorAll(innerWidth === 320 ? '.plan' : '.plan, [data-checkout]')].every(node => {
+        return [...document.querySelectorAll(innerWidth === 320 ? '.plan' : '.plan, [data-checkout]')].flatMap(node => {
             const rect = node.getBoundingClientRect();
-            return rect.top >= 0 && rect.bottom <= bottom && node.scrollWidth <= node.clientWidth + 1;
+            return rect.top >= 0 && rect.bottom <= bottom && node.scrollWidth <= node.clientWidth + 1 ? [] :
+                [`${node.className}: ${Math.round(rect.top)} to ${Math.round(rect.bottom)} of ${Math.round(bottom)}, ${node.scrollWidth - node.clientWidth} px too wide`];
         });
     });
-    assert.ok(await fits());
+    assert.deepEqual(await outside(), []);
     await page.setViewportSize({ width: 320, height: 568 });
     await page.locator('.plans').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    assert.ok(await fits());
+    assert.deepEqual(await outside(), []);
     await page.goto(origin + '/vip?plan=friends');
     assert.equal(await page.locator('[data-checkout]').textContent(), 'Get it for $14.99');
     assert.equal(await page.locator('.plan input:checked').inputValue(), 'friends');

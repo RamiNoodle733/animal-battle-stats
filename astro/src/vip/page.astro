@@ -152,7 +152,7 @@ import { ACCOUNT } from '../../../lib/allowance.mjs';
     .plan-friends img:nth-child(3) { transform: translateX(-16%) rotate(13deg); }
     .plan-friends img:last-child { transform: translateX(-16%) rotate(40deg); }
     .plan.is-on { filter: none; }
-    .plan.is-on::after { content: ""; position: absolute; inset: -3px; pointer-events: none; border-image: url("/images/ui/made/hp-steel.webp") 30 / 10px; }
+    .plan.is-on::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-image: url("/images/ui/made/hp-steel.webp") 30 / 10px / 3px; }
     .plan .dot { display: none; }
     .plan.is-on .dot { display: grid; place-items: center; position: absolute; z-index: 1; top: -6px; left: -5px; width: 22px; height: 22px; background: var(--plate-gold) center / 100% 100%; border-radius: 50%; color: #160f02; }
     .plan .dot svg { width: 16px; height: 16px; }

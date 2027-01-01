@@ -1,0 +1,52 @@
+# Photographs pages on a phone and a desktop screen, in Chrome and Safari's engine, for a look by eye before a release. The pages stand in
+# the commit's message (scripts/look.js says how):
+#     git push -f origin "$(git commit-tree HEAD^{tree} -p HEAD -m Look -m '/extreme-diff x2'):refs/heads/look/anything"
+name: Look at pages
+
+on:
+  push:
+    branches: ['look/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: look-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PUBLIC_ABS_VIP: 'on'
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Restore pictures
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: |
+            .cache/image-variants
+            .cache/cards
+            .cache/sizes
+          key: drawn-${{ github.sha }}
+          restore-keys: drawn-
+      - run: npm run build
+      - run: bash scripts/install-safari.sh && node scripts/look.js
+        env:
+          CHROME_CHANNEL: chrome
+          LOOK: ${{ github.event.head_commit.message }}
+          SHOTS: ${{ runner.temp }}/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: look
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore

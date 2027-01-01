@@ -209,6 +209,7 @@ the number of animals on every page follow. GitHub deploys the counter again by 
 
 `codes` holds what we typed into the game ourselves and on which day: `works`, and in `gone` what the game itself calls expired.
 With `start`, what its tutorial gives, the page also says what they buy. `rewards` is a week of its daily rewards and the day we read them.
+`group` is what its makers’ Roblox group gives, by the game’s own page. Either of the two makes the question how to get its money fast.
 
 ## Try it here
 

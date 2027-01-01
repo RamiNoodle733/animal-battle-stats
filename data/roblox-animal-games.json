@@ -31,10 +31,10 @@
       "key": "savannah-life",
       "code": "savannah",
       "codes": {"tried": "2027-01-01", "where": "In the main menu press CODES at the bottom, type the code and press Claim.", "works": [{"code": "SPIKY", "gives": "400 coins"}, {"code": "VENOM", "gives": "350 coins"}, {"code": "SCAVENGER", "gives": "350 coins"}, {"code": "CARRY", "gives": "275 coins"}]},
+      "group": {"read": "2027-01-01", "name": "NOYO", "gives": 500, "more": "10%"},
       "daily": true,
       "asked": [
-        ["Savannah Life codes: where do I enter them?","New ones are in the game’s own update log, and it says which ones have expired."],
-        ["How do I get coins fast in Savannah Life?","Everybody in its makers’ Roblox group, NOYO, gets 500 free coins and 10% more coins. Roblox Plus and Premium members earn 15% more, and both count together. That’s what the game’s own page says."]
+        ["Savannah Life codes: where do I enter them?","New ones are in the game’s own update log, and it says which ones have expired."]
       ],
       "round": "mvd99zh",
       "name": "Savannah Life",

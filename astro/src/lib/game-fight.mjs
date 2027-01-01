@@ -182,10 +182,12 @@ export function bestBuys(ranked, key = 'price') {
     return buys;
 }
 
+const dearest = (ranked, coins) => ranked.filter(({ price }) => price > 0 && price <= coins).sort((a, b) => b.price - a.price)[0];
+
 // What the codes buy a new player, with what the game’s tutorial gives (`start`): the dearest animal, and the strongest one it still beats.
 export function codesBuy(game, ranked, currency) {
     const { all, sum } = codesWorth(game, currency), { start = 0 } = game;
-    const [animal] = ranked.filter(({ price }) => price > 0 && price <= sum + start).sort((a, b) => b.price - a.price);
+    const animal = dearest(ranked, sum + start);
     if (!sum || !animal) return null;
     return {
         animal, rival: ranked.find(other => fight(animal, other).winner?.animal === animal),
@@ -193,12 +195,20 @@ export function codesBuy(game, ranked, currency) {
     };
 }
 
-// What the game itself pays in the first week, and the strongest animal that’s enough for.
+// What its makers’ group and the codes give, and the animal that’s enough for. Or what the game itself pays in the first week, and the strongest one for that.
 function payWords(game, ranked, currency) {
-    const { start, rewards: { read, days } } = game, { n, sum } = codesWorth(game, currency);
+    const { start, rewards, group } = game, { n, sum } = codesWorth(game, currency);
+    const those = `the ${n > 1 ? worded(n) + ' codes' : 'code'} on this page`;
+    if (group) {
+        const total = group.gives + sum, animal = dearest(ranked, total);
+        return [`Join its makers’ Roblox group, ${group.name}: that gives ${format(group.gives)} ${currency} and ${group.more} more ${currency}, says the game’s own page.`,
+            sum && `And ${those} give${n > 1 ? '' : 's'} ${format(sum)}. That’s ${format(total)} in all${animal ? `, enough for the ${animal.name}` : ''}.`,
+            `We read that on ${longDay(group.read)}.`].filter(Boolean).join(' ');
+    }
+    const { read, days } = rewards;
     const week = days.reduce((a, b) => a + b, 0), total = start + sum + week;
     const best = ranked.find(({ price }) => price > 0 && price <= total);
-    return `The tutorial gives ${format(start)} ${currency}${sum ? ` and the ${n > 1 ? worded(n) + ' codes' : 'code'} on this page ${format(sum)}` : ''}. The daily rewards pay ${list(days.map(format))} over ${worded(days.length)} days, ${format(week)} in all. `
+    return `The tutorial gives ${format(start)} ${currency}${sum ? ` and ${those} ${format(sum)}` : ''}. The daily rewards pay ${list(days.map(format))} over ${worded(days.length)} days, ${format(week)} in all. `
         + `That’s ${format(total)}, enough for the ${best.name}, the strongest animal you can buy for it. We read that in the game on ${longDay(read)}.`;
 }
 
@@ -364,7 +374,7 @@ export function gameQuestions(game, ranked, date, cards) {
     const top = ranked.slice(0, 5).map((a, i) => `${i + 1}. ${a.name}`);
     add(`What are the top ${top.length} animals in ${short}?`, `${top.join(', ')}, by how many of the other ${others} they beat in a 1v1.`);
     if (buys.length > 1 && buys[0].price === 0) add(`What should I get first in ${short}?`, buyingSteps(buys, currency));
-    if (game.rewards) add(`How do you get ${currency} fast in ${short}?`, payWords(game, ranked, currency));
+    if (game.rewards || game.group) add(`How do you get ${currency} fast in ${short}?`, payWords(game, ranked, currency));
     for (const [question, answer] of game.asked || []) add(question, codes && aboutCodes(question) ? codes + ' ' + answer : answer);
     const bySlug = new Map(ranked.map(a => [a.slug, a]));
     for (const [left, right, question] of game.matchups || matchups) {

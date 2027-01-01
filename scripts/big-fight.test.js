@@ -294,10 +294,13 @@ test('"who wins?" on the home page: a tap on a name starts that fight, with the 
     await pick.tap();
     await page.waitForURL(/\/compare/, { waitUntil: 'commit' });
     await begun(page);
-    assert.equal(await page.textContent('.side-b [data-f-name]'), name);
+    // The fight's own page can have the two the other way round.
+    const [side, other] = await page.textContent('.side-b [data-f-name]') === name ? ['b', 'a'] : ['a', 'b'];
+    assert.equal(await page.textContent(`.side-${side} [data-f-name]`), name);
     assert.equal(new URL(page.url()).hash, '', 'loading the page again would start it again');
     await over(page);
-    assert.match(await page.getAttribute('[data-vote-side=b]', 'class'), /picked/);
+    assert.match(await page.getAttribute(`[data-vote-side=${side}]`, 'class'), /picked/);
+    assert.doesNotMatch(await page.getAttribute(`[data-vote-side=${other}]`, 'class'), /picked/);
     assert.equal(await page.getAttribute('[data-call]', 'data-state'), 'called');
     await page.reload();
     await page.waitForFunction(() => window.ABS_AUTH === 'guest');

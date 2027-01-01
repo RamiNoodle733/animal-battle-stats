@@ -13,6 +13,7 @@ const { ASKS, SECONDS, verdict } = require('../astro/src/lib/rare-daily.mjs');
 const { destination, onward, milesOf, stepOf } = require('../astro/src/lib/rare-road.mjs');
 const ladders = require('../data/rare/ladders.json');
 const { LEFT } = require('./page-errors');
+const oneByOne = require('./one-by-one');
 
 const safari = process.env.BROWSER === 'webkit';
 const site = 'https://animalbattlestats.com';
@@ -86,6 +87,7 @@ async function open(t, reduced = false) {
         localStorage.setItem('abs-rare-best', '321');
     });
     await page.clock.install();
+    await oneByOne(page);
     await page.goto(site + '/rare-spawn/road');
     await page.locator('[data-look="road"] [data-play]').waitFor();
     await page.waitForFunction(() => {

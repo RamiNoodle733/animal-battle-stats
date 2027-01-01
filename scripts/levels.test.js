@@ -12,6 +12,7 @@ const { economyForUser } = require('../lib/rewards');
 const grounds = require('../data/grounds.json');
 const { LEFT } = require('./page-errors');
 const { pictureWidths } = require('./page-ready');
+const oneByOne = require('./one-by-one');
 
 const live = 'https://animalbattlestats.com';
 const now = FIRST + 43200000;
@@ -98,6 +99,7 @@ async function visit(t, width, height, { guest = false, saved = false, broken = 
             default: return route.fulfill({ status: 401, json: {} });
         }
     });
+    await oneByOne(page);
     const go = path => page.goto(live + path);
     const fits = async () => {
         await page.evaluate(() => document.fonts.ready);

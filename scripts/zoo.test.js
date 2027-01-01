@@ -7,6 +7,7 @@ const http = require('node:http');
 const { chromium } = require('playwright');
 const { hide } = require('../astro/src/lib/again.mjs');
 const { LEFT } = require('./page-errors');
+const oneByOne = require('./one-by-one');
 const live = 'https://animalbattlestats.com';
 const home = live + '/zoo/potter-park';
 const first = Date.parse('2026-12-28T12:00:00-06:00');
@@ -72,6 +73,7 @@ async function visit(t, [width, height], options = {}) {
         return route.fulfill({ body, status: response.status, contentType: response.headers.get('content-type') || undefined })
             .catch(() => { /* page already closed */ });
     });
+    await oneByOne(page);
     await page.goto(home + (options.hash || ''), { waitUntil: 'domcontentloaded' });
     if (!options.slow && !options.broken) await page.waitForSelector(ready);
     return page;

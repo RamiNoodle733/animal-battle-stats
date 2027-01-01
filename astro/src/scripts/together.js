@@ -34,6 +34,7 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
     async function send() {
         const list = take();
         if (!list.length) return;
+        let waiting = list.filter(({ done }) => done).length;
         try {
             const answer = await ask(WHERE, { method: 'POST', credentials: 'same-origin', keepalive: true, body: written(list) });
             if (answer.status === 429) return list.forEach(({ done }) => done?.(new Response(null, { status: 429 }))); // the day's share is used up
@@ -46,7 +47,7 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
                 }
                 return;
             }
-            if (!list.some(({ done }) => done)) return;
+            if (!waiting) return;
             // One line for each answer, as soon as it's there.
             const reader = answer.body.getReader(), words = new TextDecoder();
             for (let text = '', part; !(part = await reader.read()).done;) {
@@ -55,10 +56,12 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
                 for (const line of lines) {
                     const { i, s, h, b } = JSON.parse(line);
                     list[i].done?.(new Response(s === 204 ? null : b, { status: s, headers: h }));
+                    waiting -= 1;
                 }
             }
             throw new TypeError('Failed to fetch'); // for whoever got no line
         } catch (error) {
+            if (waiting) on = false;
             list.forEach(({ fail }) => fail?.(error));
         }
     }
@@ -72,7 +75,9 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
     // After everybody else's own last words.
     window.addEventListener('load', () => window.addEventListener('pagehide', leave));
 
-    window.fetch = (...all) => {
+    // An add-on may have put its own in place for good. Then those calls go alone, as before.
+    const put = (where, name, value) => { try { Object.defineProperty(where, name, { value, configurable: true, writable: true }); } catch { /* as before */ } };
+    put(window, 'fetch', (...all) => {
         const [u, { method: m = 'GET', headers: h, body: b, signal } = {}] = all;
         const told = on && typeof u === 'string' ? toldOnly(m, u) : undefined;
         // Logging out waits for its note.
@@ -86,8 +91,8 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
             // The page is waiting for who somebody is. In the game only the last screen needs the ways to sign in.
             add({ m, u, h, b, done, fail }, u.endsWith('=me') ? FIRST : u.endsWith('=providers') && document.querySelector('[data-extreme]') ? LATER : SOON);
         });
-    };
-    navigator.sendBeacon = (u, data) => {
+    });
+    put(navigator, 'sendBeacon', (u, data) => {
         if (!on || !beacon) return beacon?.(u, data) || false;
         if (u === '/api/tally' && typeof data === 'string' && !data.startsWith('miss_')) {
             names.push(data);
@@ -100,5 +105,5 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
         calls.push({ m: 'POST', u, h: { 'Content-Type': data.type }, b: data.words });
         leave();
         return true;
-    };
+    });
 }

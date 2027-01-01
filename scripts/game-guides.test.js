@@ -9,6 +9,7 @@ const numbers = require('../data/game-numbers.json');
 const { fmtRankingWeight } = require('../astro/src/lib/measurements.mjs');
 const { standings, packSize, siteSlugs } = require('../test/helpers/game-cards.cjs');
 const { plural } = require('../lib/animal-label.mjs');
+const oneByOne = require('./one-by-one');
 
 let server, origin, browser;
 before(async () => {
@@ -60,6 +61,7 @@ test('a tap on a game in the home page’s row counts under its own name', async
         if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 401, json: { success: false } });
         return route.fulfill({ response: await route.fetch({ url: origin + url.pathname + url.search }) });
     });
+    await oneByOne(page);
     for (const href of doors) {
         await page.goto(live + '/');
         await page.locator(`.other-roblox a[href="${href}"]`).tap();

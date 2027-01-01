@@ -11,6 +11,7 @@ const { upgrades, standings, siteSlugs, packSize } = require('../test/helpers/ga
 const { gameCodes } = require('../astro/src/lib/game-codes.mjs');
 const { FIGHTS } = require('../discord/src/setup.mjs');
 const { LEFT } = require('./page-errors');
+const oneByOne = require('./one-by-one');
 const ready = games.filter(game => gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]));
 let browser, server, origin;
 
@@ -332,6 +333,7 @@ for (const game of games) for (const width of [320, 390, 1366]) test(`${game.sho
         if (url.pathname.startsWith('/api/')) return route.fulfill({ json: url.pathname === '/api/tally' ? { people: 0, animals: {} } : { success: true, data: { user: null } } });
         return route.fulfill({ response: await route.fetch({ url: origin + url.pathname + url.search }) });
     });
+    await oneByOne(page);
     await page.goto(live + '/tier-list/' + game.key);
     await page.evaluate(() => document.fonts.ready.then(() => true));
     const command = Object.keys(FIGHTS).find(name => FIGHTS[name].code === game.code);

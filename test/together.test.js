@@ -8,7 +8,7 @@ const http = require('node:http');
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'fetch'];
 let pages = 0;
 // The script in a page of its own: what it sends, and the page's own fetch and sendBeacon as it leaves them.
-async function open(t, answer, { hostname = 'animalbattlestats.com', webdriver = false, game = true } = {}) {
+async function open(t, answer, { hostname = 'animalbattlestats.com', webdriver = false, game = true, taken = false } = {}) {
     const saved = GLOBALS.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     t.after(() => { for (const [name, was] of saved) if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; });
     const sent = [], listeners = {};
@@ -19,6 +19,7 @@ async function open(t, answer, { hostname = 'animalbattlestats.com', webdriver =
         document: { hidden: false, addEventListener: (name, run) => { listeners[name] = run; }, querySelector: () => game || null }
     };
     values.window.addEventListener = (name, run) => { listeners[name] = run; };
+    if (taken) Object.freeze(values.navigator);
     for (const [name, value] of Object.entries(values)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     await import(`../astro/src/scripts/together.js?${pages += 1}`);
     return { sent, fetch: globalThis.window.fetch, beacon: globalThis.navigator.sendBeacon, fire: (name) => listeners[name](), hide: () => { globalThis.document.hidden = true; listeners.visibilitychange(); } };
@@ -127,10 +128,20 @@ test('a day whose share is used up is not asked twice, a Worker that stumbles ov
     const broken = await open(t, async (to) => (to === '/api/together' ? new Response(null, { status: 503 }) : Response.json({ to })));
     for (const turn of [1, 2]) assert.deepEqual([await (await broken.fetch('/api/auth?action=me')).json(), broken.sent.length], [{ to: '/api/auth?action=me' }, turn + 1]);
     const page = await open(t, async () => { throw new TypeError('Failed to fetch'); });
-    await assert.rejects(page.fetch('/api/auth?action=me'), /Failed to fetch/);
+    for (const to of ['/api/together', '/api/auth?action=me']) {
+        await assert.rejects(page.fetch('/api/auth?action=me'), /Failed to fetch/);
+        assert.equal(page.sent.at(-1).to, to, 'after a lost one each call goes alone');
+    }
     const stop = new AbortController(), slow = (await open(t, () => new Promise(() => {}))).fetch('/api/auth?action=world', { signal: stop.signal });
     stop.abort();
     await assert.rejects(slow, { name: 'AbortError' });
+});
+
+test('whoever has put a sending function of their own in place for good keeps it, and everything still arrives', async (t) => {
+    const page = await open(t, works, { taken: true });
+    assert.equal((await page.fetch('/api/auth?action=me')).status, 200);
+    page.beacon('/api/tally', 'rare_start');
+    assert.deepEqual(page.sent.map(({ to, method }) => `${method} ${to}`), ['POST /api/together', 'beacon /api/tally']);
 });
 
 test('everything else goes out untouched: saving, signing up, logging out, other sites, tests and other addresses', async (t) => {

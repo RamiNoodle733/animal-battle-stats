@@ -9,6 +9,7 @@ const { chromium, webkit } = require('playwright');
 const { HELD, TAKE } = require('../astro/src/lib/held.mjs');
 const { answers, closest, deal, dealExtra } = require('../astro/src/lib/extreme-diff.mjs');
 const { addUp } = require('../lib/extreme-record.mjs');
+const { payFor } = require('../lib/extreme-pay.mjs');
 const { showcase } = require('../lib/player-profile');
 const { utcDay } = require('../lib/game-day.mjs');
 const { fightersOf } = require('../lib/extreme-replay.mjs');
@@ -20,13 +21,15 @@ const month = '2027-01';
 const LONG = 'WWWWWWWWWWWWWWWWWWWW';
 const holder = { username: LONG, profileUrl: '/profile/' + LONG, hp: 15 };
 const enabled = { skip: !(HELD && TAKE) };
-let server, browser, origin, picks, roster, models;
+let server, browser, origin, daily, roster, models;
 
 before(async () => {
     if (enabled.skip) return;
     roster = require('../dist/data/animals-lite.json');
     models = fightersOf(roster);
-    picks = answers(engine, models, deal(today, pools)).map(answer => answer.slug);
+    const best = answers(engine, models, deal(today, pools));
+    const score = best.reduce((sum, { points }) => sum + points, 0);
+    daily = { day: today, picks: best.map(({ slug }) => slug), score, streak: 1, ...payFor(score, 1) };
     server = http.createServer(require('./pages-only'));
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     origin = 'http://127.0.0.1:' + server.address().port;
@@ -42,12 +45,15 @@ async function visit(t, [width, height], { member = true, done = true, plate = {
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     page.on('pageerror', error => { if (!/ResizeObserver loop|ViewTransition/.test(error.message)) errors.push(error.message); });
     await page.clock.install({ time: now });
-    await page.addInitScript(({ today, picks }) => {
+    await page.addInitScript(({ today, daily, member }) => {
         localStorage.setItem('abs-rounds-import', 'done');
-        if (picks) localStorage.setItem('abs-extreme-diff-' + today, JSON.stringify({ picks, score: 1, saved: true }));
-    }, { today, picks: done ? picks : null });
+        if (daily) localStorage.setItem('abs-extreme-diff-' + today, JSON.stringify({ picks: daily.picks, score: daily.score, saved: member }));
+    }, { today, daily: done ? daily : null, member });
     const account = { id: 'collector', username: 'Collector', displayName: 'Collector', profileAnimal: 'Bengal Tiger',
         level: 1, xp: 0, xpToNext: 500, allowance: { left, used: 5 - left }, ...showcase({}, { own: true, now, kept: {} }) };
+    // A game marked as saved that this account doesn't have is another player's, and the page takes it off the device.
+    Object.assign(account.extreme, done ? { game: daily, last: today, streak: 1, best: 1, played: 1, top: daily.score, average: daily.score }
+        : { game: null, last: null });
     account.economy = { extreme: account.extreme, ready: 0 };
     await page.route('**/*', async route => {
         const req = route.request();

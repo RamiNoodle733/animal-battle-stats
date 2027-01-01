@@ -13,7 +13,8 @@ const NAV_KEY = 'abs:nav';
 const LAST_PING_KEY = 'abs:last-presence-ping';
 const NOTIFY = '/api/animals?action=notify';
 const PING = '/api/community?action=ping';
-const PING_EVERY = 45 * 1000;
+// The server calls somebody online for two minutes after the last one (api/community.js), and it may wait up to 25 seconds for company (together.js).
+const PING_EVERY = 90 * 1000;
 
 const automated = navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed/i.test(navigator.userAgent);
 const pagePath = location.pathname.replace(/\/for\/[^/]+\/?$/, '');
@@ -171,7 +172,7 @@ if (!automated && !local && !untracked) {
             pages: current.pages,
             sessionId: current.id
         });
-        if (navigator.sendBeacon) navigator.sendBeacon(NOTIFY, new Blob([body], { type: 'application/json' }));
+        if (navigator.sendBeacon) navigator.sendBeacon(NOTIFY, Object.assign(new Blob([body], { type: 'application/json' }), { words: body })); // together.js can't wait to read a blob
         // Coming back later in this tab starts a new visit.
         write(SESSION_KEY, null);
         write(LAST_PING_KEY, null);

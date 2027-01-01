@@ -2,7 +2,7 @@
 // How often each game is started and finished, hour by hour, and nothing about who: a page says "rare_start" and one number goes up
 // (astro/src/lib/counted.mjs has the names). Google's report knows the same, but only hours later and not from everybody. docs/tally.md
 //
-//   POST /api/tally   what happened, as plain text
+//   POST /api/tally   what happened, as plain text, or several things with a space between them
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
@@ -144,8 +144,11 @@ export async function tally(request, env) {
             if (!/^miss_[a-z0-9]{2,50}$/.test(what)) return no(400);
             return no((await theOne(env).fetch('https://tally/miss', { method: 'POST', body: what.slice(5) })).status);
         }
-        if (what.length > 60 || !visible(what) || !known(what)) return no(400);
-        await count(env, [[what, 1]]);
+        const all = what.split(' ');
+        if (all.length > 24) return no(400);
+        const good = all.filter((name) => name.length <= 60 && visible(name) && known(name));
+        if (!good.length) return no(400);
+        await count(env, good.map((name) => [name, 1]));
         return no(204);
     } catch (error) {
         // A number that is missing is no reason to disturb anybody.

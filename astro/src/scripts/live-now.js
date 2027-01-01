@@ -4,10 +4,10 @@ const AGAIN = 3 * 60 * 1000;
 const lines = document.querySelectorAll('[data-live-now]');
 let timer = 0;
 
-export async function look() {
+export async function look(said = fetch('/api/live')) {
     clearTimeout(timer);
     if (!lines.length) return;
-    const { link, until } = await fetch('/api/live').then((answer) => (answer.ok ? answer.json() : {})).catch(() => ({}));
+    const { link, until } = await said.then((answer) => (answer.ok ? answer.json() : {})).catch(() => ({}));
     const on = Boolean(link) && until > Date.now();
     if (on) for (const line of lines) line.href = link;
     document.documentElement.classList.toggle('is-live-now', on);

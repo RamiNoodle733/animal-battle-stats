@@ -215,7 +215,8 @@ async function showHeld($, game, animals, rims, today, line, signal) {
         const join = document.createElement('a');
         join.href = '/signup?returnTo=' + encodeURIComponent(location.pathname);
         join.textContent = say('Make a free account');
-        Object.assign(join.style, { display: 'inline-flex', minHeight: '44px', alignItems: 'center', color: 'var(--gold)' });
+        // 44 px to tap, without pushing the lines of the sentence apart.
+        Object.assign(join.style, { display: 'inline-block', padding: '14px 0', margin: '-14px 0', color: 'var(--gold)' });
         join.onclick = event => {
             const quick = [$('.join-quick'), $('.wp-quick [data-week-join]')].find(button => button?.getClientRects().length);
             if (!quick) return;

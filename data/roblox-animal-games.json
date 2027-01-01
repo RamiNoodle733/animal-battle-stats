@@ -46,7 +46,7 @@
       "except": "the warthog",
       "first": ["rhinoceros", "hippopotamus"],
       "omitted": "How fast an animal attacks: the game doesn’t show it, so here both hit equally often. Special attacks, shields, poison and running away aren’t in it either. And a newborn starts with less: these are the numbers of grown animals.",
-      "rule": "Worked out from health and damage. The game doesn’t show how fast an animal attacks, so here both hit equally often. Special attacks, the porcupine’s shield, the cobra’s poison and running away aren’t in it.",
+      "rule": "Worked out from health and damage. The game doesn’t show how fast an animal attacks, so here both hit equally often. Special attacks, the porcupine’s shield, the cobra’s poison and running away aren’t in it. Since December 29 an animal’s build changes its stats a little. These are the numbers on the cards.",
       "matchups": [
         ["rhinoceros", "hippopotamus", "Rhino or hippo: who wins"],
         ["african-lion", "hyena", "Lion or hyena: who wins"],
@@ -65,6 +65,8 @@
       "key": "pixel-savannah",
       "code": "pixel",
       "codes": {"tried": "2027-01-01", "where": "In the main menu press CODES, the yellow ticket at the bottom right, type the code and press REDEEM. New players get there after the short tutorial.", "works": [{"code": "ONEMILLION", "gives": "1,000 bones"}, {"code": "LIGHTNING", "gives": "750 bones"}, {"code": "BROKENBONES", "gives": "750 bones"}, {"code": "LITTLEROAR", "gives": "750 bones"}, {"code": "DEATHROLL", "gives": "750 bones"}, {"code": "BIGSPLASH", "gives": "500 bones"}], "gone": ["DEADWEIGHT", "BATTLESCARS", "STAMPEDE"]},
+      "start": 500,
+      "rewards": {"read": "2027-01-01", "days": [125, 1000, 1500, 500, 750, 950, 1750]},
       "daily": true,
       "round": "s5twfzf",
       "name": "Pixel Savannah",

@@ -202,6 +202,13 @@ Record the reading date in `read` and the Roblox update timestamp in `updated`.
 Run `node scripts/roblox-animal-games.mjs` daily. If it says CHANGED, read all cards twice again.
 Run `node --test test/game-fight.test.js` before releasing.
 
+A new animal: its slug in `animals` and `added` and `listed` one higher (`data/roblox-animal-games.json`), its card in
+`data/game-numbers.json`, then `node scripts/build-game-days.mjs savannah --keep open`. The tiers, the packs, the questions and
+the number of animals on every page follow. GitHub deploys the counter again by itself, because its roster changed.
+
+`codes` holds what we typed into the game ourselves and on which day: `works`, and in `gone` what the game itself calls expired.
+With `start`, what its tutorial gives, the page also says what they buy. `rewards` is a week of its daily rewards and the day we read them.
+
 ## Try it here
 
     npx --yes wrangler@4.172.1 dev --config edge/party.wrangler.jsonc --port 8798

@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fight, fullHealth, shown, startHealth, closePairs, otherPairs, bestBuys, photoNote,
     resultWords, tierFor, standing, firstPair, gameRanking, gameQuestions, animalWords,
-    MOST, packFight, packLink, packName, packNeeded, packRows, packWords, reachRule } = require('../astro/src/lib/game-fight.mjs');
+    codesBuy, MOST, packFight, packLink, packName, packNeeded, packRows, packWords, reachRule } = require('../astro/src/lib/game-fight.mjs');
 const { gameCodes } = require('../astro/src/lib/game-codes.mjs');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
@@ -211,11 +211,13 @@ test('FERAL facts and questions use the same numbers, class rules and names as t
 });
 
 const savannah = games.find(g => g.code === 'savannah');
-const grown = gameRanking(savannah.animals.map(slug => ({ slug })), numbers.savannah);
+// What’s written out below is from before the meerkat came. It’s in every check that goes through the whole list.
+const everyone = gameRanking(savannah.animals.map(slug => ({ slug })), numbers.savannah);
+const grown = gameRanking(savannah.animals.filter(slug => slug !== 'meerkat').map(slug => ({ slug })), numbers.savannah);
 const pick = slug => grown.find(a => a.slug === slug);
 
 test('Savannah Life uses simultaneous hits, including the last hit, in either order', () => {
-    const pair = firstPair(grown, savannah.added, savannah.first);
+    const pair = firstPair(grown, [], ['rhinoceros', 'hippopotamus']);
     assert.deepEqual(pair.map(a => a.name), ['White Rhinoceros', 'Hippopotamus']);
     const result = fight(...pair);
     assert.deepEqual(result.sides.map(s => [s.needed, s.hits.length, s.left]), [[20, 20, 300], [25, 20, 0]]);
@@ -225,7 +227,7 @@ test('Savannah Life uses simultaneous hits, including the last hit, in either or
     const draw = fight(pick('nile-crocodile'), pick('cape-buffalo'));
     assert.equal(draw.winner, null);
     assert.equal(resultWords(draw, savannah.short).detail, 'Both reach zero health after 23 hits.');
-    for (const a of grown) for (const b of grown) {
+    for (const a of everyone) for (const b of everyone) {
         const round = fight(a, b);
         const hits = Math.min(Math.ceil(a.health / b.damage), Math.ceil(b.health / a.damage));
         assert.deepEqual(round.sides.map(s => s.left), [Math.max(0, a.health - hits * b.damage), Math.max(0, b.health - hits * a.damage)]);
@@ -265,7 +267,7 @@ test('Savannah Life top ten, growth upgrades and the closest 30 different decisi
 test('Savannah Life profiles and answers use its own names and grown stats', () => {
     const faq = gameQuestions({ ...savannah, animals: [{ name: 'Real leader' }] }, grown, 'December 28, 2026', numbers.savannah);
     const answer = prefix => faq.find(({ q }) => q.startsWith(prefix)).a;
-    assert.equal(faq.length, 30);
+    assert.equal(faq.length, 28 + savannah.asked.length);
     assert.equal(answer('What should I get first'), 'Start with the free Impala (2 wins). Then get the Wildebeest for 4,000 coins (14 wins) and the White Rhinoceros for 50,000 coins (19 wins).');
     assert.equal(answer('Savannah Life codes'), gameCodes(savannah).answer + ' New ones are in the game’s own update log, and it says which ones have expired.');
     assert.match(answer('What is the best'), /Bush Elephant.*all 20.*2,500 health and 95 damage a hit.*19 wins.*18\./);
@@ -276,7 +278,7 @@ test('Savannah Life profiles and answers use its own names and grown stats', () 
     assert.match(answer('Which animal does'), /Bush Elephant.*95 damage with one hit.*Hippopotamus.*145 damage with a special attack/);
     assert.match(answer('What is the fastest'), /Cheetah.*68\.06.*Vulture.*43\.75/);
     assert.match(answer('Which animal is the best swimmer'), /Nile Crocodile.*29\.17/);
-    assert.match(answer('What animals'), /The game has 22: we left out the warthog\./);
+    assert.match(answer('What animals'), new RegExp(`The game has ${savannah.listed}: we left out the warthog\\.`));
     assert.match(answer('Where do'), /100% growth, read on December 28, 2026\. On December 31, 2026 .*the same in the table.*3% higher.*NOYO Productions/);
     assert.match(answer('What isn’t'), /running away.*newborn/);
     assert.equal(answer('How many Lions does it take to beat the Bush Elephant in Savannah Life?'), '6. All of them attack at once and it takes them one by one. With 5 the Bush Elephant wins with 400 health left.');
@@ -289,6 +291,7 @@ test('Savannah Life profiles and answers use its own names and grown stats', () 
     assert.match(words('black-necked-spitting-cobra'), /36 studs.*48 damage in 6 seconds\./);
     assert.equal(photoNote(grown), 'For the Yellow Hornbill, the Porcupine and the Chacma Baboon we show a southern ground hornbill, a North American porcupine and an olive baboon.');
     for (const a of grown) assert.ok(answer('What animals').includes(a.name));
+    for (const a of everyone) assert.doesNotMatch(animalWords(a, numbers.savannah.currency), /undefined|NaN|[—–]/, a.name);
     // The cobra’s poison is the only thing this game gives in seconds.
     assert.doesNotMatch((JSON.stringify(faq) + grown.map(a => words(a.slug)).join(' ')).replace('in 6 seconds', ''), /bite|second|amber|stamina|undefined|NaN|—/i);
 });
@@ -348,6 +351,8 @@ test('Pixel Savannah’s answers say where the numbers are from and what isn’t
     assert.match(answer('What should I get first'), /^Start with the free Ram .* bones/);
     assert.equal(answer('Lynx or wolf'), 'The Wolf, with 137 health left. It has 480 health, 49 damage a hit and 5 armor. The Lynx has 410, 40 and 5.');
     assert.equal(answer('Tiger or lion'), 'The Tiger, but it’s close: 135 health left. It has 980 health, 70 damage a hit and 10 armor. The Lion has 880, 62 and 15. Special attacks and running away decide a fight like this.');
+    assert.equal(answer('How do you get bones fast'), 'The tutorial gives 500 bones and the six codes on this page 4,500. The daily rewards pay 125, 1,000, 1,500, 500, 750, 950 and 1,750 over seven days, 6,575 in all. That’s 11,575, enough for the Buffalo, the strongest animal you can buy for it. We read that in the game on January 1, 2027.');
+    assert.match(gameQuestions({ ...pixel, codes: undefined }, filmed, 'January 1, 2027', numbers.pixel).find(({ q }) => q.includes('bones fast')).a, /^The tutorial gives 500 bones\. The daily/);
     assert.match(answer('What does Elder V'), /20%.*from 980 health to 1,176/);
     assert.match(answer('What does armor'), /15 armor takes 13% off.*80 takes 44% off.*players’ videos/);
     assert.equal(answer('Which animal has the most armor'), 'The Rhino leads at 80 armor.');
@@ -382,11 +387,28 @@ test('codes: what worked and on which day, first among the questions or in the g
     assert.equal(gone, 'Stopped working: OLDFIXTURE, OLDER');
     const one = gameCodes({ codes: { ...codes, works: codes.works.slice(0, 1), gone: undefined } });
     assert.deepEqual([one.tried, one.answer, one.gone], ['We typed it in on January\u00a01,\u00a02027. It worked.', 'On January 1, 2027 this one worked: FIXTUREONE (200 bones). Tap the gift and type one in.', '']);
-    const faq = (game, list, codes) => gameQuestions({ ...game, codes, animals: game.animals.map(() => ({ name: 'Real leader' })) }, list, 'January 1, 2027', numbers[game.code]);
+    const faq = (game, list, codes) => gameQuestions({ ...game, codes, rewards: undefined, animals: game.animals.map(() => ({ name: 'Real leader' })) }, list, 'January 1, 2027', numbers[game.code]);
     assert.deepEqual(faq(pixel, filmed, codes), [{ q: 'What are the codes for Pixel Savannah?', a: answer }, ...faq(pixel, filmed)]);
     const before = faq(savannah, grown), after = faq(savannah, grown, codes);
     assert.deepEqual(after.map(({ q }) => q), before.map(({ q }) => q));
     assert.deepEqual(after.filter(({ a }, i) => a !== before[i].a).map(({ q, a }) => [q, a.startsWith(answer)]), [['Savannah Life codes: where do I enter them?', true]]);
+});
+
+test('what the codes add up to, the dearest animal that buys and the strongest one it beats', () => {
+    const buy = (game, list = filmed) => codesBuy(game, list, numbers[game.code].currency);
+    const { animal, rival, words } = buy(pixel);
+    assert.deepEqual([animal.slug, rival.slug, words], ['gray-wolf', 'chimpanzee', 'All six: 4,500 bones. With the 500 from the tutorial that’s the Wolf.']);
+    assert.equal(resultWords(fight(animal, rival), pixel.short, pixel.close).title, 'Close! Wolf wins with 40 health left');
+    for (const stronger of filmed.slice(0, filmed.indexOf(rival))) assert.notEqual(fight(animal, stronger).winner?.animal, animal, stronger.name);
+    // It stays right when a code stops working, and where a game gives nothing at the start.
+    const left = (n, more = {}) => buy({ ...pixel, ...more, codes: { ...pixel.codes, works: pixel.codes.works.slice(0, n) } })?.words;
+    assert.equal(left(5), 'All five: 4,000 bones. With the 500 from the tutorial that’s enough for the Zebra.');
+    assert.equal(left(2), 'Both: 1,750 bones. With the 500 from the tutorial that’s enough for the Baboon.');
+    assert.equal(left(1, { start: undefined }), 'This one: 1,000 bones. That’s the Kangaroo.');
+    assert.deepEqual([left(0), left(0, { start: 9000 })], [undefined, undefined]);
+    const mixed = { ...pixel, codes: { works: [...pixel.codes.works, { code: 'FIXTUREONE', gives: 'a skin' }, { code: 'fixture2' }] } };
+    assert.match(buy(mixed).words, /^Together: 4,500 bones\./);
+    assert.equal(buy(savannah, grown), null);
 });
 
 test('packs: the fewest that win, for every two animals of every game', () => {
@@ -396,7 +418,7 @@ test('packs: the fewest that win, for every two animals of every game', () => {
     assert.deepEqual([result.time, result.standing, result.winner.animal, ...result.sides.map(side => side.left)], [2, 1, two, 0, 12]);
     assert.deepEqual([packNeeded(one, two), packNeeded(two, one), packNeeded(one, one), packNeeded({ ...one, health: 1e6 }, three)], [2, 1, 2, 0]);
     assert.equal(MOST, 50);
-    for (const [list, rows] of [[ranked, [2, 3, 4, 5, 6, 7]], [grown, [2, 3, 5, 6, 7, 8, 9, 10, 11, 13, 18]], [filmed, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]]) {
+    for (const [list, rows] of [[ranked, [2, 3, 4, 5, 6, 7]], [grown, [2, 3, 5, 6, 7, 8, 9, 10, 11, 13, 18]], [everyone], [filmed, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]]) {
         for (const a of list) for (const b of list) {
             const n = packNeeded(a, b), names = b.name + ' ' + a.name;
             if (n === 1) { assert.equal(fight(a, b).winner.animal, b, names); continue; }
@@ -410,7 +432,7 @@ test('packs: the fewest that win, for every two animals of every game', () => {
         for (const a of list) assert.match(packLink(a, a, 50), /^#50-([a-z-]+)\/\1$/, 'the page reads its links like this');
         // The list has everybody but the best one, each once.
         const board = packRows(list);
-        assert.deepEqual(board.map(([n]) => n), rows);
+        if (rows) assert.deepEqual(board.map(([n]) => n), rows);
         assert.deepEqual(board.flatMap(([, some]) => some).map(a => a.slug).sort(), list.slice(1).map(a => a.slug).sort());
     }
     assert.deepEqual(packRows(filmed).map(([, some]) => some[0].name), ['Rhino', 'Nile Croc', 'Grizzly Bear', 'Buffalo', 'Anaconda', 'Jaguar', 'Wolf', 'Chimpanzee', 'Cheetah', 'Red Fox']);

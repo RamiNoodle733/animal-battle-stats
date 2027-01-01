@@ -6,7 +6,7 @@ import GameFight from './GameFight.astro';
 import GameNumbers from './GameNumbers.astro';
 import GameCodes from './GameCodes.astro';
 import numbers from '../../../data/game-numbers.json';
-import { gameQuestions, gameRanking, thresholds, winCount } from '../lib/game-fight.mjs';
+import { codesBuy, gameQuestions, gameRanking, thresholds, winCount } from '../lib/game-fight.mjs';
 import { gameCodes, longDay } from '../lib/game-codes.mjs';
 import Icon from './Icon.astro';
 import UiIcon from './UiIcon.astro';
@@ -162,7 +162,7 @@ const jsonLd = [
                     <p class="tl-game">{game.of ? `${list.length} of ${game.short}’s ${game.of} animals` : game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
                     <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>
                 </>)}
-                {codes && <GameCodes game={game} codes={codes} />}
+                {codes && <GameCodes game={game} codes={codes} buy={ranked && codesBuy(game, ranked, cards.currency)} looksLeft={looksLeft} />}
                 {game && <GameRate game={ratingGame} numbers={Boolean(ranked)} />}
                 {ranked ? (<>
                     <div data-other-boards hidden><TierBoard list={list} full={false} /></div>

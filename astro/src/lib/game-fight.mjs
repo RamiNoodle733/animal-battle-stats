@@ -1,5 +1,5 @@
 import { plural } from '../../../lib/animal-label.mjs';
-import { gameCodes } from './game-codes.mjs';
+import { codesWorth, gameCodes, longDay, worded } from './game-codes.mjs';
 
 // Round off arithmetic noise before counting a whole bite or comparing two clocks.
 const clean = value => Number(value.toPrecision(13));
@@ -182,6 +182,26 @@ export function bestBuys(ranked, key = 'price') {
     return buys;
 }
 
+// What the codes buy a new player, with what the game’s tutorial gives (`start`): the dearest animal, and the strongest one it still beats.
+export function codesBuy(game, ranked, currency) {
+    const { all, sum } = codesWorth(game, currency), { start = 0 } = game;
+    const [animal] = ranked.filter(({ price }) => price > 0 && price <= sum + start).sort((a, b) => b.price - a.price);
+    if (!sum || !animal) return null;
+    return {
+        animal, rival: ranked.find(other => fight(animal, other).winner?.animal === animal),
+        words: `${all}: ${format(sum)} ${currency}. ${start ? `With the ${format(start)} from the tutorial that’s` : 'That’s'} ${sum + start > animal.price ? 'enough for ' : ''}the ${animal.name}.`
+    };
+}
+
+// What the game itself pays in the first week, and the strongest animal that’s enough for.
+function payWords(game, ranked, currency) {
+    const { start, rewards: { read, days } } = game, { n, sum } = codesWorth(game, currency);
+    const week = days.reduce((a, b) => a + b, 0), total = start + sum + week;
+    const best = ranked.find(({ price }) => price > 0 && price <= total);
+    return `The tutorial gives ${format(start)} ${currency}${sum ? ` and the ${n > 1 ? worded(n) + ' codes' : 'code'} on this page ${format(sum)}` : ''}. The daily rewards pay ${list(days.map(format))} over ${worded(days.length)} days, ${format(week)} in all. `
+        + `That’s ${format(total)}, enough for the ${best.name}, the strongest animal you can buy for it. We read that in the game on ${longDay(read)}.`;
+}
+
 // `close` is the game's sentence for a fight that could go the other way.
 export function resultWords({ sides, winner, time }, game, close) {
     const [a, b] = sides;
@@ -338,6 +358,7 @@ export function gameQuestions(game, ranked, date, cards) {
     const top = ranked.slice(0, 5).map((a, i) => `${i + 1}. ${a.name}`);
     add(`What are the top ${top.length} animals in ${short}?`, `${top.join(', ')}, by how many of the other ${others} they beat in a 1v1.`);
     if (buys.length > 1 && buys[0].price === 0) add(`What should I get first in ${short}?`, buyingSteps(buys, currency));
+    if (game.rewards) add(`How do you get ${currency} fast in ${short}?`, payWords(game, ranked, currency));
     for (const [question, answer] of game.asked || []) add(question, codes && aboutCodes(question) ? codes + ' ' + answer : answer);
     const bySlug = new Map(ranked.map(a => [a.slug, a]));
     for (const [left, right, question] of game.matchups || matchups) {

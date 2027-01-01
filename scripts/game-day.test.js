@@ -175,8 +175,9 @@ test('midnight keeps the original seven and then offers a new day', async t => {
     assert.match(await page.locator('.gd details tr').first().innerText(), /Polar Bear\s+Hippopotamus\s+4%/);
 });
 
-for (const [code, short, tiles] of [['savannah', 'Savannah Life', 21], ['pixel', 'Pixel Savannah', 27]]) test(short + ' deals its own seven, with hits instead of bites', async t => {
+for (const [code, short] of [['savannah', 'Savannah Life'], ['pixel', 'Pixel Savannah']]) test(short + ' deals its own seven, with hits instead of bites', async t => {
     const plan = require('../data/game-days.json')[code], cards = require('../data/game-numbers.json')[code].animals;
+    const tiles = games.find(game => game.code === code).animals.length;
     const list = '/tier-list/' + games.find(game => game.code === code).key;
     for (const width of [320, 375]) {
         const page = await phone(t, width, dayStart(plan.first) + 3600000);

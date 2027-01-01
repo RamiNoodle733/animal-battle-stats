@@ -6,7 +6,7 @@ const http = require('node:http');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
 const guests = require('../data/guest-animals.json').animals;
-const { gameRanking, fight, firstPair, fullHealth, closePairs, packFight, packLink, packName, packNeeded, packRows, packWords, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
+const { codesBuy, gameRanking, fight, firstPair, fullHealth, closePairs, packFight, packLink, packName, packNeeded, packRows, packWords, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
 const { gameCodes } = require('../astro/src/lib/game-codes.mjs');
 const { LEFT } = require('./page-errors');
 const ready = games.filter(game => gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]));
@@ -336,6 +336,22 @@ for (const game of games) for (const width of [320, 390, 1366]) test(`${game.sho
             return document.elementFromPoint(left + width / 2, top + height / 2) === title;
         });
         await page.evaluate(() => { document.querySelector('.board-scroll').scrollTop = 0; scrollTo(0, 0); });
+    }
+    // “Who does the Wolf beat?” puts the two into the fight at the top, also a second time and after another one was picked.
+    const buy = codesBuy(game, gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]), numbers[game.code].currency);
+    const picks = page.locator('[data-game-fight] select'), ask = block.locator('.gc-buy a');
+    assert.equal(await ask.count(), Number(Boolean(buy)));
+    if (buy) for (let i = 0; i < 2; i++) {
+        assert.ok(await ask.evaluate(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth + 1));
+        assert.ok(await block.locator('.gc-buy img').evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
+        await ask.click();
+        const fighters = [buy.animal, buy.rival];
+        await page.waitForFunction(() => { const { top, bottom } = document.querySelector('[data-fight]').getBoundingClientRect(); return top > 0 && bottom < innerHeight; });
+        assert.deepEqual(await picks.evaluateAll(list => list.map(pick => pick.value)), fighters.map(({ slug }) => slug));
+        await page.locator('[data-fight]').click();
+        const { title } = resultWords(fight(...fighters), game.short, game.close);
+        await page.waitForFunction(title => document.querySelector('[data-outcome] h3').textContent === title, title);
+        await picks.nth(0).selectOption(game.animals.find(slug => slug !== buy.animal.slug));
     }
     assert.deepEqual(await rows.evaluateAll(list => list.map(row => {
         const code = row.querySelector('code'), button = row.querySelector('button'), look = getComputedStyle(code);

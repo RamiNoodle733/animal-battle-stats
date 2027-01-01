@@ -9,7 +9,7 @@ const test = require('node:test');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
 const guests = require('../data/guest-animals.json').animals;
-const { gameRanking, packRows } = require('../astro/src/lib/game-fight.mjs');
+const { codesBuy, gameRanking, packRows } = require('../astro/src/lib/game-fight.mjs');
 const { gameCodes } = require('../astro/src/lib/game-codes.mjs');
 const { plural } = require('../lib/animal-label.mjs');
 const rounds = require('../data/own-rounds.json');
@@ -67,6 +67,14 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
             const order = ['data-fight', 'id="codes"', 'data-game-rate='].map(part => html.indexOf(part));
             assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2], String(order));
             for (const words of [game.short + ' codes', codes.tried.replaceAll('\u00a0', ' '), codes.where, codes.gone, ...codes.works.map(({ code, gives = '' }) => code + ' ' + gives)]) assert.ok(plain(block).includes(words), words);
+            // What they buy, with that animal's picture and a link that puts it against the strongest one it beats.
+            const buy = codesBuy(game, gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]), numbers[game.code].currency);
+            assert.equal(block.includes('class="gc-buy"'), Boolean(buy), game.key);
+            if (buy) {
+                const { animal, rival, words } = buy;
+                assert.ok(plain(block).includes(words + ' Who does the ' + animal.name + ' beat?'), words);
+                assert.match(block, new RegExp(`<img[^>]*/images/animals/v/${animal.slug}-[\\s\\S]*<a class="btn" href="#${animal.slug}/${rival.slug}"`));
+            }
             const asked = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?"FAQPage"[\s\S]*?)<\/script>/)[1]);
             assert.ok(JSON.stringify(asked).includes(JSON.stringify(codes.answer).slice(1, -1)), game.key);
         }

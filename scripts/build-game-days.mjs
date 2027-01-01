@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { gameRanking } from '../astro/src/lib/game-fight.mjs';
 import { answersFor } from '../astro/src/lib/game-day.mjs';
 import { shuffled } from '../astro/src/lib/extreme-diff.mjs';
+import { latestDay } from '../lib/game-day.mjs';
 import games from '../data/roblox-animal-games.json' with { type: 'json' };
 import numbers from '../data/game-numbers.json' with { type: 'json' };
 
@@ -11,7 +12,7 @@ const known = ['polar-bear', 'siberian-tiger', 'gray-wolf', 'african-lion', 'sal
     'hippopotamus', 'grizzly-bear', 'gorilla', 'cheetah', 'bison', 'alligator', 'cougar'];
 const slugOf = key => key.split('*').at(-1);
 // The first day dealt, how much health the best answer may have left (percent, against one animal and against a group), and which
-// of the seven are groups. Savannah Life has 21 animals: with FERAL's limits the same opponents came back every other day.
+// of the seven are groups. Savannah Life has few animals: with FERAL's limits the same opponents came back every other day.
 // opens: fights set by hand on a day. shown: days on which a clip of ours shows who barely beats one of them.
 // later: what came into the cards after the days were dealt and decides no fight.
 const RULES = {
@@ -127,12 +128,12 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const [, , code = 'feral', option, value] = process.argv;
-    if (option && (option !== '--keep' || !/^\d+$/.test(value))) throw new Error('Use <code> --keep <day>');
+    if (option && (option !== '--keep' || !/^(\d+|open)$/.test(value))) throw new Error('Use <code> --keep open, or a day instead of open');
     const file = name => new URL('../data/' + name + '.json', import.meta.url);
     const read = name => existsSync(file(name)) ? JSON.parse(readFileSync(file(name), 'utf8')) : {};
     const plans = read('game-days');
     const book = catalog(code);
-    plans[code] = buildDays(code, 60, plans[code], Number(value || 0), book);
+    plans[code] = buildDays(code, 60, plans[code], value === 'open' ? latestDay(Date.now()) : Number(value || 0), book);
     // Tiny registry for shared code, so other pages never import cards or schedules.
     const codes = read('game-day-codes');
     codes[code] = book.fingerprint;

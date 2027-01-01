@@ -1,12 +1,15 @@
-// Extreme Diff inside Discord. Three doors:
-//   /interactions   Discord itself: the slash command and the buttons, every request signed
+// Animal Battle Stats inside Discord.
+//   /add            Discord's account and server install page
+//   /interactions   Discord itself: commands, suggestions and buttons, every request signed
 //   /api/play/*     the game's page, for a player whose link this Worker wrote
 //   /api/activity   the same page opened as a Discord Activity, which gets its link here
 // Pages and pictures are served by Cloudflare from dist/. What is stored, and for how long: src/boards.mjs.
 // How it goes live, and what it needs: SETUP.md
 import { call } from './api.mjs';
 import { readLink, signed, sorry, writeLink } from './discord.mjs';
-import { dayNumber, dateAt, offsetOf } from '../../lib/game-day.mjs';
+import { fightMessage, suggestions } from './fights.mjs';
+import { COMMAND, FIGHTS, installUrl } from './setup.mjs';
+import { dayNumber, dateAt, offsetOf, utcDay } from '../../lib/game-day.mjs';
 
 export { Boards } from './boards.mjs';
 
@@ -18,17 +21,38 @@ const nameOf = (user, member) => member?.nick || user.global_name || user.userna
 const DOWN = 'The game can’t save anything right now. Try again in a few minutes.';
 // How often one person may knock (wrangler.jsonc). Counted before the store is asked anything.
 const tooOften = async (limit, key) => !(await limit.limit({ key })).success;
+// One shared store. Resolving it is optional for fights and unnecessary while typing.
+const store = env => env.BOARDS.get(env.BOARDS.idFromName('all'));
+async function count(env, name) {
+    try { await store(env).count(utcDay(Date.now()), name); }
+    catch { /* A missing count must never cost someone their reply. */ }
+}
 
-async function interactions(request, env, boards) {
+async function interactions(request, env, ctx) {
     const body = await request.text();
     if (!await signed(request, body, env.DISCORD_PUBLIC_KEY)) return new Response('Bad signature', { status: 401 });
-    const { type, data, token, guild_id: server, channel_id: channel, member, message } = JSON.parse(body);
+    const { type, data, token, guild_id: server, channel_id: channel, member, user, message } = JSON.parse(body);
     // Discord sends one of these when the address is saved, and wants it back.
     if (type === 1) return json({ type: 1 });
-    if (!server || !member) return json(sorry('Extreme Diff is played in a server, so your friends can see the board.'));
-    if (await tooOften(env.PRESSES, member.user.id)) return json(sorry('That was a lot of presses. Wait a minute, then try again.'));
+    const player = member?.user || user;
+    const fight = (type === 2 || type === 4) && Object.hasOwn(FIGHTS, data?.name);
+    if (type === 4) {
+        const allowed = fight && player?.id && !await tooOften(env.SUGGESTIONS, player.id);
+        return json({ type: 8, data: { choices: allowed ? suggestions(data) : [] } });
+    }
+    const daily = type === 2 && data?.name === COMMAND.name;
+    if (!player?.id || (!fight && !daily && type !== 3)) return json(sorry('Pick a command from the list.'));
+    if (!fight && (!server || !member?.user)) return json(sorry('Extreme Diff is played in a server, so your friends can see the board.'));
+    if (await tooOften(env.PRESSES, player.id)) return json(sorry('That was a lot of presses. Wait a minute, then try again.'));
+    if (type === 2) {
+        ctx.waitUntil(count(env, data.name));
+        if (fight) {
+            const reply = fightMessage(data);
+            return json(reply.error ? sorry(reply.error) : { type: 4, data: reply });
+        }
+    }
     try {
-        return json(await boards.interaction({
+        return json(await store(env).interaction({
             action: type === 3 ? data.custom_id : 'today', message: message?.id, token,
             server, channel, user: member.user.id, name: nameOf(member.user, member), origin: new URL(request.url).origin
         }));
@@ -57,16 +81,20 @@ async function activity(request, env, { code, instance }) {
 }
 
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         const { pathname } = new URL(request.url);
+        if (pathname === '/add') return Response.redirect(installUrl(env.DISCORD_APP_ID), 302);
         // For whoever puts it live (deploy.mjs): which build answers, and which settings it has. Never what they are.
-        if (pathname === '/health') return json({ build: env.BUILD || null, has: SECRETS.filter((name) => env[name]) });
+        if (pathname === '/health') {
+            let counts = null;
+            try { counts = await store(env).counts(utcDay(Date.now())); }
+            catch { /* Unavailable counts are different from a day with no commands. */ }
+            return json({ build: env.BUILD || null, has: SECRETS.filter((name) => env[name]), counts });
+        }
         if (request.method !== 'POST') return new Response('Not found', { status: 404 });
         // Nothing Discord or the page sends comes near this.
         if (Number(request.headers.get('content-length')) > 100000) return new Response('Too big', { status: 413 });
-        // Every server's games and boards are in one store. On the free plan, one is all that may stay awake all day.
-        const boards = env.BOARDS.get(env.BOARDS.idFromName('all'));
-        if (pathname === '/interactions') return interactions(request, env, boards);
+        if (pathname === '/interactions') return interactions(request, env, ctx);
         const body = await request.json().catch(() => null) || {};
         if (pathname === '/api/activity') return activity(request, env, body);
         const step = pathname.match(/^\/api\/play\/(\w+)$/)?.[1];
@@ -84,7 +112,7 @@ export default {
                     player.day = body.day === local - 1 ? body.day : local;
                 }
             }
-            const answer = await boards.play(player, step, { round: body.round, pick: body.pick });
+            const answer = await store(env).play(player, step, { round: body.round, pick: body.pick });
             return json(answer.body, answer.status);
         } catch (error) {
             console.error(error);

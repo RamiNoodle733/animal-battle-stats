@@ -19,13 +19,22 @@
     footer { display: flex; gap: 8px; padding: 10px; background: #2b2d31; } footer button { flex: 1; text-align: left; background: #383a40; color: #b5bac1; }
     iframe { position: fixed; inset: 26px 0 0; width: 100%; height: calc(100% - 26px); border: 0; background: #000; }
     .link { color: #00a8fc; }
+    .embed { margin-top: 6px; max-width: 480px; padding: 12px 14px; border-left: 4px solid; border-radius: 4px; background: #2b2d31; }
+    .embed table { width: 100%; border-collapse: collapse; }
+    .embed td { vertical-align: top; padding: 0; }
+    .embed .photo { width: 84px; text-align: right; }
+    .embed img { max-width: 76px; max-height: 76px; }
+    .embed .match { color: #dbdee1; font-weight: 600; font-size: 13px; }
+    .embed h2 { font-size: 17px; line-height: 1.25; margin: 6px 0; }
+    .embed .small { color: #b5bac1; margin-top: 9px; }
+    .row .watch { background: #4e5058; font-size: 13px; padding: 0 11px; }
 </style>
 </head>
 <body>
 <div class="fake">Stand-in for Discord, on a test computer</div>
 <header># animal-fights</header>
 <div id="messages"></div>
-<footer><button id="command">/extremediff</button></footer>
+<footer><button id="command">/extremediff</button><button id="duel">/feral tiger lion</button></footer>
 <script type="module">
     // What one player sees: the channel, their own private replies, and an Activity in a frame when it is asked
     // for (?activity=<instance>), talked to the way Discord's client talks to the Embedded App SDK.
@@ -38,6 +47,14 @@
         .replace(/https:\/\/discord\.com\/channels\/\S+/g, '#animal-fights')
         .replace(/\*\*(.+?)\*\*(?!\*)/g, '<b>$1</b>').replace(/\\(.)/g, '$1');
     const line = (text) => (text.startsWith('## ') ? `<h2>${tidy(text.slice(3))}</h2>` : text.startsWith('-# ') ? `<p class="small">${tidy(text.slice(3))}</p>` : `<p>${tidy(text)}</p>`);
+    function card(embed) {
+        const { author, color, description, footer, thumbnail, title } = embed;
+        return `<div class="embed" style="border-left-color:#${color.toString(16).padStart(6, '0')}">
+            <table><tr><td><p class="match">${tidy(author.name)}</p>
+            <h2>${tidy(title)}</h2><p>${tidy(description)}</p></td>
+            ${thumbnail ? `<td class="photo"><img alt="" src="${thumbnail.url}"></td>` : ''}</tr></table>
+            <p class="small">${tidy(footer.text)}</p></div>`;
+    }
     const act = (what) => fetch(`/act?user=${user}`, { method: 'POST', body: JSON.stringify(what) }).then(draw);
     let drawn = '';
     async function draw() {
@@ -47,11 +64,12 @@
         box.replaceChildren(...messages.map((message) => {
             const node = document.createElement('article');
             node.className = message.flags ? 'whisper' : 'board';
-            node.innerHTML = `<p class="who">Extreme Diff<small>APP</small></p>${message.content.split('\n').map(line).join('')}<div class="row"></div>${message.flags ? '<p class="small">Only you can see this</p>' : ''}`;
+            const body = message.embeds ? message.embeds.map(card).join('') : message.content.split('\n').map(line).join('');
+            node.innerHTML = `<p class="who">Animal Battle Stats<small>APP</small></p>${body}<div class="row"></div>${message.flags ? '<p class="small">Only you can see this</p>' : ''}`;
             for (const { label, style, url, custom_id: button } of message.components.flatMap((row) => row.components)) {
                 const press = document.createElement('button');
                 press.textContent = label;
-                press.className = style === 1 || url ? 'one' : '';
+                press.className = message.embeds ? 'watch' : style === 1 || url ? 'one' : '';
                 press.onclick = () => (url ? location.assign(url) : act({ button, message: message.id }));
                 node.lastElementChild.closest('article').querySelector('.row').append(press);
             }
@@ -60,6 +78,7 @@
         box.scrollTop = box.scrollHeight;
     }
     document.querySelector('#command').onclick = () => act({ command: 'extremediff' });
+    document.querySelector('#duel').onclick = () => act({ command: 'feral', options: { first: 'tiger', second: 'lion' } });
     const instance = params.get('activity');
     if (instance) {
         const frame = document.createElement('iframe');

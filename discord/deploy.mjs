@@ -52,6 +52,6 @@ for (let tries = 1; !invite; tries += 1) {
         await pause(30000);
     }
 }
-const words = `Extreme Diff is live in Discord. This link adds it to a server: ${invite}`;
+const words = `Animal Battle Stats is live in Discord. Add it to your account or server at ${invite}`;
 console.log(words);
 if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${words}\n`);

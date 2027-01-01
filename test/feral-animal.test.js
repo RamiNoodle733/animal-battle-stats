@@ -6,26 +6,35 @@ const fs = require('node:fs');
 const { games } = require('../data/roblox-animal-games.json');
 const { feral: cards } = require('../data/game-numbers.json');
 const { gameRanking, fight, shown, format } = require('../astro/src/lib/game-fight.mjs');
-const { matchups, closest, record, valueFor } = require('../astro/src/lib/game-animal.mjs');
-const { animalOnGoogle } = require('../astro/src/lib/google.mjs');
+const { matchups, closest, record, valueFor, cardBars } = require('../astro/src/lib/game-animal.mjs');
 const game = games.find(g => g.code === 'feral');
-const ranked = gameRanking(game.animals.map(slug => ({ slug })), cards);
+const { siteSlugs } = require('./helpers/game-cards.cjs');
+const ranked = gameRanking(siteSlugs(game).map(slug => ({ slug })), cards);
 const others = game.animals.length - 1; // the game gets new ones
 const base = '/tier-list/' + game.key;
 const read = path => fs.readFileSync('dist' + path + '.html', 'utf8');
-const built = { skip: !fs.existsSync('dist/tier-list.html') && 'dist/ not built' };
+const built = { skip: process.env.GAME_CARDS_ONLY || !fs.existsSync('dist/tier-list.html') && 'dist/ not built' };
 const clean = s => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replaceAll('&amp;', '&').trim();
 const rows = new Map(ranked.map(a => [a.slug, matchups(a, ranked)]));
 
 // Health, damage, bite speed, speed and stamina as the game's own cards grade them.
 const LETTERS = { 'gray-wolf': 'CCABA', 'king-cobra': 'CBCDB', 'asian-elephant': 'SSCDC', cheetah: 'CCBSD',
-    'honey-badger': 'CCBCS', 'peregrine-falcon': 'DDSSA', 'alligator-snapping-turtle': 'BADDC' };
+    'honey-badger': 'CCBCS', 'peregrine-falcon': 'DDSSA', 'alligator-snapping-turtle': 'BBDDC' };
+
+test('the five grades from the original FERAL cards', () => {
+    const { feral } = require('./fixtures/game-cards.json').numbers;
+    const snapshot = Object.values(feral.animals);
+    for (const [slug, letters] of Object.entries(LETTERS)) {
+        const html = cardBars(feral.animals[slug], snapshot, feral.letters);
+        assert.equal([...html.matchAll(/fg-grade fg-(\w)/g)].map(m => m[1]).join(''), letters, slug);
+    }
+});
 
 test('a record says it in words, also when an animal beats all or none', () => {
-    assert.equal(record({ wins: 32, losses: 0, draws: 0 }, 32), 'Beats all 32 other animals.');
-    assert.equal(record({ wins: 0, losses: 32, draws: 0 }, 32), 'Loses to all 32 other animals.');
-    assert.equal(record({ wins: 12, losses: 20, draws: 0 }, 32), 'Beats 12 of the other 32 and loses to 20.');
-    assert.equal(record({ wins: 12, losses: 19, draws: 1 }, 32), 'Beats 12 of the other 32, loses to 19 and draws with 1.');
+    assert.equal(record({ wins: others, losses: 0, draws: 0 }, others), `Beats all ${others} other animals.`);
+    assert.equal(record({ wins: 0, losses: others, draws: 0 }, others), `Loses to all ${others} other animals.`);
+    assert.equal(record({ wins: 12, losses: others - 12, draws: 0 }, others), `Beats 12 of the other ${others} and loses to ${others - 12}.`);
+    assert.equal(record({ wins: 12, losses: others - 13, draws: 1 }, others), `Beats 12 of the other ${others}, loses to ${others - 13} and draws with 1.`);
 });
 
 test('all records and both views of each close fight agree with the 1v1', () => {
@@ -67,7 +76,8 @@ test('prices count only strict differences, name the cheapest three, and explain
         if (!a.price) {
             for (const [i, b] of paid.slice(0, 3).entries()) {
                 assert.ok(lines[i].includes(b.name + ' costs ' + format(price(b.slug)) + ' Amber.'));
-                assert.ok(lines[i].includes(a.name + (wins.includes(b) ? ' beats it.' : ' loses to it.')));
+                const verb = wins.includes(b) ? ' beats' : a.ties.some(t => t.slug === b.slug) ? ' draws with' : ' loses to';
+                assert.ok(lines[i].includes(a.name + verb + ' it.'));
             }
         } else if (cheaper.length) {
             assert.ok(lines[0].startsWith(cheaper.length + ' cheaper '));
@@ -106,9 +116,10 @@ test('only opted-in pages exist, with distinct search text, links, date, records
         assert.equal(clean(heading), a.name + ' in FERAL');
         assert.ok(title.startsWith(clean(heading) + ': ') && title.length <= 60, title);
         assert.ok(description.length <= 158, description);
-        for (const text of [game.name, 'Roblox', a.name, a.health + ' health', a.damage + ' damage', value.cost, a.wins + ' of ' + others]) {
+        for (const text of [game.name, 'Roblox', a.name, a.health.toLocaleString('en-US') + ' health', a.damage + ' damage', value.cost]) {
             assert.ok(description.includes(text), description);
         }
+        assert.ok(description.includes(a.wins + ' of ' + others) || description.includes(a.wins + '/' + others + ' wins'), description);
         assert.ok(near.some(r => description.includes(r.other.name + ' by ' + r.health + ' health')));
         titles.add(title);
         headings.add(heading);
@@ -116,7 +127,7 @@ test('only opted-in pages exist, with distinct search text, links, date, records
         assert.ok(html.includes('<link rel="canonical" href="' + url + '"'));
         assert.equal(picture(html), picture(tier));
         // A page Google leaves out stands in the other sitemap, and only there.
-        const open = animalOnGoogle(path), listed = sitemaps.map(text => text.split('<loc>' + url + '</loc>')[1]);
+        const open = !game.added.includes(a.slug), listed = sitemaps.map(text => text.split('<loc>' + url + '</loc>')[1]);
         assert.equal(/<meta name="googlebot" content="noindex/.test(html), !open, path);
         assert.ok(listed[open ? 0 : 1]?.trimStart().startsWith('<lastmod>' + cards.read + '</lastmod>'), path);
         assert.equal(listed[open ? 1 : 0], undefined, path);
@@ -128,10 +139,15 @@ test('only opted-in pages exist, with distinct search text, links, date, records
         assert.equal((intro.match(/class="fg-row"/g) || []).length, 5);
         assert.ok(clean(intro).includes(value.cost));
         assert.ok(clean(body).includes(a.ability));
-        assert.equal((body.match(/<section class="gn faq"[\s\S]*?<\/section>/)[0].match(/<summary/g) || []).length, 3);
+        const faq = body.match(/<section class="gn faq"[\s\S]*?<\/section>/)[0];
+        const expected = [`How much health and damage does the ${a.name} have in ${game.short}?`, `What beats the ${a.name} in ${game.short}?`];
+        if (a.price != null) expected.push(`How much does the ${a.name} cost in ${game.short}?`);
+        assert.deepEqual([...faq.matchAll(/<summary\b[^>]*>([\s\S]*?)<\/summary>/g)].map(m => clean(m[1])), expected);
         assert.ok(clean(body).includes(record(a, others)));
         const letters = [...intro.matchAll(/fg-grade fg-(\w)/g)].map(m => m[1]).join('');
-        if (LETTERS[a.slug]) assert.equal(letters, LETTERS[a.slug], a.slug);
+        const grades = ['health', 'damage', 'bites', 'speed', 'stamina'].map(key =>
+            'SABCD'[Object.values(cards.letters[key]).filter(min => a[key] < min).length]);
+        assert.equal(letters, grades.join(''), a.slug);
         assert.ok(clean(body).includes([value.title, ...value.lines].join(' ')));
         assert.deepEqual([...body.matchAll(/data-rival="([^"]+)"/g)].map(m => m[1]), near.map(row => row.other.slug));
         const roster = [...body.matchAll(/data-animal="([^"]+)"/g)].map(m => JSON.parse(m[1].replaceAll('&quot;', '"')));
@@ -152,5 +168,6 @@ test('only opted-in pages exist, with distinct search text, links, date, records
         assert.deepEqual(actual.get(other).get(slug), [{ win: 'loss', loss: 'win', draw: 'draw' }[result], health]);
     }
     for (const set of [titles, descriptions, headings]) assert.equal(set.size, ranked.length);
-    assert.ok(!read('/stats/snow-leopard').includes('href="' + base + '/'));
+    const outside = games.flatMap(g => g.animals).find(slug => !game.animals.includes(slug));
+    if (outside) assert.ok(!read('/stats/' + outside).includes('href="' + base + '/'));
 });

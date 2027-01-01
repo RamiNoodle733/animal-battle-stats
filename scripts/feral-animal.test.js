@@ -76,7 +76,7 @@ async function fits(page) {
 
 for (const width of [320, 390, 1366]) {
     test('a picture starts the 1v1 against the card at ' + width, async t => {
-        const slug = width === 390 ? 'alligator-snapping-turtle' : 'king-cobra';
+        const slug = width === 390 ? 'alligator-snapping-turtle' : width === 320 ? game.added.at(-1) : 'king-cobra';
         const { page, hook } = await visit(t, width, slug, false);
         await hook.click();
         const box = page.locator('[data-game-fight]');
@@ -85,7 +85,11 @@ for (const width of [320, 390, 1366]) {
         const pair = () => box.locator('select').evaluateAll(list => list.map(select => select.value));
         assert.deepEqual(await pair(), ['', slug]);
         await fits(page);
-        const pick = 'gray-wolf';
+        assert.equal(await gallery.locator('[data-pick]').count(), game.animals.length - 1);
+        const pick = ['gray-wolf', ...game.animals].find(other => {
+            const { winner } = fight(animal(other), animal(slug));
+            return winner && packNeeded(winner.animal, animal(winner.animal.slug === slug ? other : slug)) > 1;
+        });
         await gallery.locator('[data-pick="' + pick + '"]').click();
         const title = box.locator('[data-outcome] h3');
         await title.waitFor();
@@ -112,7 +116,7 @@ for (const width of [320, 390, 1366]) {
         assert.equal(await box.locator('.gf-card b span').first().textContent(), animal(other).name);
     });
     test('a daily opponent opens the seven with no close fights at ' + width, async t => {
-        const slug = width === 320 ? plan.days[0].find(key => key.includes('*')).split('*')[1] : 'king-cobra';
+        const slug = width === 320 ? plan.days[0].find(key => key.includes('*')).split('*')[1] : plan.days[width === 390 ? 0 : 1][0];
         const { page, hook, first } = await visit(t, width, slug, true);
         assert.equal(await page.locator('[data-rival]:visible, .ga-row:visible, [data-value] p:visible').count(), 0);
         await hook.click();

@@ -7,7 +7,10 @@ const { dayStart } = require('../lib/game-day.mjs');
 const { games } = require('../data/roblox-animal-games.json');
 const { LEFT } = require('./page-errors');
 const path = '/tier-list/feral-animal-survival';
-const picks = ['hippopotamus', 'african-lion', 'saltwater-crocodile', 'grizzly-bear', 'komodo-dragon', 'king-cobra', 'asian-elephant'];
+const { firstFeralDay, dailyResult } = require('../test/helpers/game-cards.cjs');
+const { LABELS, squares } = require('../astro/src/lib/extreme-diff.mjs');
+const { picks, plan, animals, grades, results, points, extremes } = firstFeralDay();
+const first = animals.get(plan.days[0][0]);
 let browser, server, origin;
 
 before(async () => {
@@ -63,7 +66,7 @@ for (const width of [375, 320]) test('two actions and a playable grid at ' + wid
     const early = chunks.length;
     assert.ok(early <= 1, chunks.join(' '));
     assert.equal(await page.locator('.gf [data-fight].btn-gold').count(), 0);
-    assert.equal(await page.locator(entry + ' small').innerText(), 'Who barely beats the Polar Bear?');
+    assert.equal(await page.locator(entry + ' small').innerText(), `Who barely beats the ${first.name}?`);
     await fits(page);
     if (width === 375) {
         for (const selector of ['[data-fight]', entry]) assert.ok(await page.locator(selector).evaluate(el => {
@@ -76,7 +79,7 @@ for (const width of [375, 320]) test('two actions and a playable grid at ' + wid
     await page.waitForSelector(ready);
     assert.ok(chunks.length > early, 'the round comes with the tap');
     await page.waitForSelector(ready);
-    assert.equal(await page.locator('[data-pick]').count(), 34);
+    assert.equal(await page.locator('[data-pick]').count(), animals.size);
     assert.equal(await page.locator('[data-pick="polar-bear"]').isDisabled(), true);
     const tiles = await page.locator('[data-pick]').evaluateAll(list => list.map(el => {
         const { top, width, height } = el.getBoundingClientRect();
@@ -110,19 +113,20 @@ test('seven picks, reload, two wolves, exact score, invite and a finished day', 
         }
         await fits(page);
         await page.locator('[data-pick="' + slug + '"]').click();
-        assert.equal(await page.locator('.gd [role=status] h3').textContent(), i < 6 ? 'Extreme diff' : 'Mid diff');
-        if (!i) assert.equal(await page.locator('.gd-points').textContent(), '+96');
+        assert.equal(await page.locator('.gd [role=status] h3').textContent(), LABELS[grades[i]]);
+        assert.equal(await page.locator('.gd-points').textContent(), '+' + results[i].points);
         await page.locator('[data-advance]').press(i % 2 ? 'Enter' : 'Space');
     }
-    assert.equal(await page.locator('.gd-total').textContent(), '602 / 700');
-    assert.match(await page.locator('.gd').innerText(), /Best possible today: 658/);
+    assert.equal(await page.locator('.gd-total').textContent(), points + ' / 700');
+    assert.ok((await page.locator('.gd').innerText()).includes('Best possible today: ' + plan.best[0]));
     assert.equal(await page.locator('.gd tr').count(), 8);
-    assert.deepEqual(await page.locator('.gd-stats div').allInnerTexts().then(all => all.map(one => one.replace(/\s+/g, ' '))), ['1 day played', '602 your best', '602 average', '6 extreme diffs']);
+    assert.deepEqual(await page.locator('.gd-stats div').allInnerTexts().then(all => all.map(one => one.replace(/\s+/g, ' '))),
+        ['1 day played', points + ' your best', points + ' average', extremes + (extremes === 1 ? ' extreme diff' : ' extreme diffs')]);
     assert.equal(await page.locator('.gd details').count(), 0);
     await page.locator('.gd [data-share]').click();
-    const url = origin + path + '#beat-602-6';
+    const url = origin + path + '#beat-' + points + '-' + plan.first;
     await page.waitForFunction(() => window.copied);
-    assert.equal(await page.evaluate(() => window.copied), '602 of 700 in today’s 7 FERAL fights 🟨🟨🟨🟨🟨🟨🟦 Who barely beats the Polar Bear?\n' + url);
+    assert.equal(await page.evaluate(() => window.copied), `${points} of 700 in today’s 7 FERAL fights ${squares(results)} Who barely beats the ${first.name}?\n${url}`);
     await page.locator('.gd .join-other').click();
     await page.waitForSelector('.gd input[name=username]');
     assert.equal(await page.locator('.gd input[name=password]').count(), 0);
@@ -131,14 +135,14 @@ test('seven picks, reload, two wolves, exact score, invite and a finished day', 
     await page.waitForSelector('.gd-total');
     await page.locator('.gd [data-duel]').click();
     await page.reload();
-    assert.equal(await page.locator(entry + ' b').textContent(), 'Today: 602 points');
+    assert.equal(await page.locator(entry + ' b').textContent(), `Today: ${points} points`);
     assert.equal(await page.locator('.gd-total').count(), 0);
     assert.equal(await page.locator('.gf [data-fight].btn-gold').count(), 1);
     await page.locator(entry).click();
     await page.waitForSelector('.gd-total');
     const friend = await phone(t);
     await friend.goto(url);
-    assert.equal(await friend.locator(entry + ' b').textContent(), 'Beat 602: the same 7 fights');
+    assert.equal(await friend.locator(entry + ' b').textContent(), `Beat ${points}: the same 7 fights`);
     assert.ok(await friend.locator(entry).evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
     const later = await phone(t, 375, dayStart(7));
     await later.goto(url);
@@ -158,12 +162,12 @@ test('midnight keeps the original seven and then offers a new day', async t => {
         await page.locator('[data-pick="' + slug + '"]').click();
     }
     await page.locator('[data-advance]').click();
-    assert.equal(await page.locator('.gd-total').textContent(), '602 / 700');
+    assert.equal(await page.locator('.gd-total').textContent(), points + ' / 700');
     await page.locator('[data-duel]').click();
     assert.equal(await page.locator(entry + ' b').textContent(), 'Play today’s 7 fights');
     await page.locator(entry).click();
     await page.waitForSelector(ready);
-    assert.match(await page.locator('.gd h2').textContent(), /Reticulated Python/);
+    assert.ok((await page.locator('.gd h2').textContent()).includes(animals.get(plan.days[1][0]).name));
     for (let i = 0; i < 7; i++) {
         await page.waitForSelector(ready);
         await page.locator('[data-pick]:enabled').first().click();
@@ -172,7 +176,11 @@ test('midnight keeps the original seven and then offers a new day', async t => {
     assert.equal(await page.locator('.gd details').getAttribute('open'), null);
     await page.locator('.gd summary').click();
     assert.equal(await page.locator('.gd details tr').count(), 7);
-    assert.match(await page.locator('.gd details tr').first().innerText(), /Polar Bear\s+Giraffe\s+4%/);
+    const answers = [...animals.values()].filter(a => a !== first).map(a => ({ name: a.name, hp: dailyResult(a, first, 1).hp })).filter(a => a.hp);
+    const least = Math.min(...answers.map(a => a.hp));
+    const [foe, answer, hp] = await page.locator('.gd details tr').first().locator('td').allTextContents();
+    assert.deepEqual([foe, hp], [first.name, least + '%']);
+    assert.ok(answers.some(a => a.name === answer && a.hp === least), answer);
 });
 
 for (const [code, short] of [['savannah', 'Savannah Life'], ['pixel', 'Pixel Savannah']]) test(short + ' deals its own seven, with hits instead of bites', async t => {

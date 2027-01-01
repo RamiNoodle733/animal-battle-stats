@@ -180,13 +180,13 @@ test('the actual reward transaction saves a device once, and the gift cannot gro
     assert.equal((await claimGames('one', batch, stamp)).xp, 0);
     assert.deepEqual(user.toObject(), before);
     const now = dayStart(6);
-    const picks = ['hippopotamus', 'african-lion', 'saltwater-crocodile', 'grizzly-bear', 'komodo-dragon', 'king-cobra', 'asian-elephant'];
+    const { picks, points, extremes } = require('./helpers/game-cards.cjs').firstFeralDay();
     const feral = require('../lib/game-day.js').checkDays('feral', [{ day: 6, picks }], now);
     const combined = await claimGames('one', { feral, mystery: [games.mystery[2](6)] }, now);
     assert.deepEqual(combined.days.map(row => row.streak), [5, 5]);
-    assert.equal(combined.economy.feral.game.points, 602);
-    assert.equal(combined.economy.feral.game.coins, 782);
-    assert.equal(combined.economy.feral.extremes, 6);
+    assert.equal(combined.economy.feral.game.points, points);
+    assert.equal(combined.economy.feral.game.coins, points + 100 + 4 * 20);
+    assert.equal(combined.economy.feral.extremes, extremes);
     assert.equal(user.economy.run.days, 5);
     assert.equal(claims.size, 8);
     assert.equal((await claimGames('one', { feral }, now)).coins, 0);

@@ -1,0 +1,440 @@
+{
+  "firstFeralDay": ["polar-bear", "bison", "siberian-tiger", "2*gray-wolf", "honey-badger", "porcupine", "3*vulture"],
+  "games": [
+    {
+      "code": "feral",
+      "name": "FERAL Animal Survival",
+      "short": "FERAL",
+      "maker": "Elasmonian Games",
+      "look": "field-guide",
+      "listed": 34,
+      "first": [
+        "giraffe",
+        "polar-bear"
+      ],
+      "added": [
+        "giraffe"
+      ],
+      "profiles": [
+        ["giraffe","giraffe"],
+        ["polar-bear","polar bear"],
+        ["gray-wolf","wolf"],
+        ["siberian-tiger","tiger"],
+        ["african-lion","lion"],
+        ["elephant-seal","elephant seal"]
+      ],
+      "matchups": [
+        ["giraffe","african-lion","Giraffe or lion: who wins"],
+        ["giraffe","hippopotamus","Giraffe or hippo: who wins"],
+        ["giraffe","polar-bear","Giraffe or polar bear: who wins"],
+        ["african-lion","siberian-tiger","Lion or tiger: who is better"],
+        ["siberian-tiger","polar-bear","Tiger or polar bear: which one is stronger"],
+        ["siberian-tiger","grizzly-bear","Tiger or grizzly bear: who wins"],
+        ["grizzly-bear","gorilla","Bear or gorilla: who wins"],
+        ["polar-bear","grizzly-bear","Polar bear or grizzly: who wins"],
+        ["saltwater-crocodile","alligator","Crocodile or alligator: who wins"],
+        ["reticulated-python","king-cobra","Python or king cobra: who wins"],
+        ["orangutan","gorilla","Orangutan or gorilla: who wins"],
+        ["rhinoceros","hippopotamus","Rhino or hippo: who wins"],
+        ["polar-bear","elephant-seal","Polar bear or elephant seal: who wins"],
+        ["saltwater-crocodile","polar-bear","Crocodile or polar bear: who wins"],
+        ["gray-wolf","cougar","Wolf or cougar: who wins"]
+      ],
+      "animals": [
+        "african-lion",
+        "alligator",
+        "alligator-snapping-turtle",
+        "asian-elephant",
+        "bald-eagle",
+        "bison",
+        "cheetah",
+        "cougar",
+        "elephant-seal",
+        "elk",
+        "giraffe",
+        "gorilla",
+        "gray-wolf",
+        "grizzly-bear",
+        "harpy-eagle",
+        "hellbender",
+        "hippopotamus",
+        "honey-badger",
+        "kangaroo",
+        "king-cobra",
+        "komodo-dragon",
+        "orangutan",
+        "otter",
+        "peregrine-falcon",
+        "polar-bear",
+        "porcupine",
+        "red-deer",
+        "red-fox",
+        "red-panda",
+        "reticulated-python",
+        "rhinoceros",
+        "saltwater-crocodile",
+        "siberian-tiger",
+        "vulture"
+      ],
+      "packs": [
+        ["gray-wolf","grizzly-bear"],
+        ["african-lion","asian-elephant"],
+        ["honey-badger","siberian-tiger"]
+      ],
+      "asked": [
+        ["Does FERAL Animal Survival have codes?","We found no place to type a code in its menus on January 1, 2027. You get Amber for free by playing: one hour a day pays 760. The daily quests and the daily rewards come on top."],
+        ["How do I get Amber fast in FERAL?","Do the quick quests while you play. Three new ones come every 10 minutes, and on January 1, 2027, a set of three paid 131 to 151 Amber: up to about 850 an hour. Play for an hour each day: that pays 20 Amber after 1 minute, 40 after 5, 60 after 10, 90 after 20, 130 after 30, 180 after 45 and 240 after 60, together 760. Finish the three daily quests: on January 1, 2027, they paid 140, 156 and 183, and 234 more for doing all three, together 713. Take the daily reward: it grows for seven days in a row, and a missed day starts over. Ranks in Animal Mastery pay Amber, too: 100 for half an hour with one animal, 250 for two hours, 500 for five and 1,000 for ten."],
+        [
+          "How long does it take to get the tiger in FERAL?",
+          {
+            "hour": 760,
+            "quests": 713,
+            "seen": "2027-01-01",
+            "rewards": [
+              108,
+              405,
+              540,
+              765,
+              945,
+              1440,
+              2385
+            ],
+            "to": "siberian-tiger",
+            "also": [
+              "red-fox",
+              "cougar",
+              "bald-eagle",
+              "african-lion",
+              "polar-bear",
+              "asian-elephant"
+            ]
+          }
+        ],
+        [
+          "How do I get the giraffe in FERAL fast?",
+          {
+            "hour": 760,
+            "quests": 713,
+            "quick": 393,
+            "seen": "2027-01-01",
+            "rewards": [
+              108,
+              405,
+              540,
+              765,
+              945,
+              1440,
+              2385
+            ],
+            "to": "giraffe"
+          }
+        ],
+        ["How do I grow faster in FERAL?","Each cub you have makes you grow 10% faster, say the game’s update notes of December 8, 2026."],
+        ["Is there a white tiger or a black panther in FERAL?","Yes, as coats: the White Tiger for the Siberian Tiger, the White Lion for the African Lion and the Black Panther for the Cougar. These three cost Robux. Other coats cost Amber, like Golden Tabby (6,000) and Snow (25,000) for the Siberian Tiger or Florida Panther (3,000) for the Cougar. A coat only changes how the animal looks. We saw no snow leopard on December 28, 2026."],
+        ["When is the next FERAL update?","Its update notes name no date. But from November 27, 2026, to January 1, 2027, nine updates brought a new animal each, and every one came on a Tuesday or a Friday: the African Lion, the Orangutan, the Red Kangaroo, the Japanese Giant Salamander, the Cheetah, the Harpy Eagle, the Polar Bear, the Elephant Seal and the Giraffe."],
+        ["Is there a giraffe in FERAL?","Yes, since the update of January 1, 2027. It costs 19,000 Amber. Hold its ability Neck Slam to wind up the neck, let go, and every animal in front of it flies. It can also kick an animal behind it. In a 1v1 the Hippopotamus is just as strong for 14,000: with its armor it has as much health, and the same damage and bites a second. Coats for it cost Amber: the Dark Giraffe 8,000, the White Giraffe 16,000."],
+        ["What happens when you die in FERAL?","You lose all your growth and keep your Amber. The game then offers Revive, Restart and Change animal. Our first revive on January 1, 2027, was free and gave the growth back."],
+        ["How many elder tiers are there in FERAL?","Ten, I to X, since the update of December 25, 2026. An animal is an elder at 200% growth, and after that it gains tiers by time alive: 15 minutes to the first one. Before the update of January 1, 2027, it was 20. Older videos show five tiers. Everybody’s old tiers were doubled."],
+        ["What did the lion update bring to FERAL?","The African Lion came on November 27, 2026, with its ability Pride Pounce. On December 1 it got a new model."],
+        ["What changed for the bear in FERAL?","The Grizzly Bear got a new model on December 4, 2026, the new ability Bear Maul on December 8 and a stronger, reworked version of it on December 11."],
+        ["What does First Dash do in FERAL?","It’s on the cards of the White-tailed Deer, the Elk, the Red Kangaroo, the Porcupine, the Red Panda and the Giraffe: after the first hit on them they’re 20% faster for 7 seconds. Before January 1, 2027, it was 5."]
+      ]
+    },
+    {
+      "code": "savannah",
+      "name": "Savannah Life",
+      "short": "Savannah Life",
+      "maker": "NOYO Productions",
+      "listed": 22,
+      "first": [
+        "rhinoceros",
+        "hippopotamus"
+      ],
+      "profiles": [
+        ["african-lion","lion"],
+        ["hippopotamus","hippo"],
+        ["nile-crocodile","crocodile"],
+        ["cheetah","cheetah"],
+        ["black-necked-spitting-cobra","cobra"],
+        ["leopard","leopard"]
+      ],
+      "matchups": [
+        ["rhinoceros","hippopotamus","Rhino or hippo: who wins"],
+        ["african-elephant","rhinoceros","Elephant or rhino: who wins"],
+        ["giraffe","african-lion","Giraffe or lion: who wins"],
+        ["african-lion","hyena","Lion or hyena: who wins"],
+        ["african-lion","leopard","Lion or leopard: who wins"],
+        ["hippopotamus","nile-crocodile","Hippo or crocodile: who wins"],
+        ["cheetah","leopard","Cheetah or leopard: who wins"],
+        ["african-lion","cape-buffalo","Lion or buffalo: who wins"],
+        ["black-necked-spitting-cobra","african-lion","Cobra or lion: who wins"]
+      ],
+      "animals": [
+        "african-elephant",
+        "african-lion",
+        "african-wild-dog",
+        "baboon",
+        "black-necked-spitting-cobra",
+        "cape-buffalo",
+        "cheetah",
+        "flamingo",
+        "giraffe",
+        "hippopotamus",
+        "hyena",
+        "impala",
+        "leopard",
+        "nile-crocodile",
+        "ostrich",
+        "porcupine",
+        "rhinoceros",
+        "southern-ground-hornbill",
+        "vulture",
+        "wildebeest",
+        "zebra"
+      ],
+      "packs": [
+        ["hyena","african-lion"],
+        ["african-lion","african-elephant"],
+        ["african-wild-dog","cape-buffalo"]
+      ],
+      "asked": [
+        ["Savannah Life codes: where do I enter them?","New ones are in the game’s own update log, and it says which ones have expired."]
+      ],
+      "omitted": "How fast an animal attacks: the game doesn’t show it, so here both hit equally often. Special attacks, shields, poison and running away aren’t in it either. And a newborn starts with less: these are the numbers of grown animals.",
+      "group": {
+        "read": "2027-01-01",
+        "name": "NOYO",
+        "gives": 500,
+        "more": "10%"
+      }
+    },
+    {
+      "then": [["siberian-tiger","african-lion"],["grizzly-bear","gorilla"],["african-lion","cape-buffalo"],["lynx","gray-wolf"],["hippopotamus","nile-crocodile"],["african-elephant","rhinoceros"]],
+      "reach": ["Since update 1.10 the Elephant’s bite hits three at once.","Before the update of January 1, 2027, 5 Wolves were enough."],
+      "rule": "Worked out from health, damage and armor. Both hit equally often. Bleeding, special attacks and running away aren’t in it.",
+      "code": "pixel",
+      "name": "Pixel Savannah",
+      "short": "Pixel Savannah",
+      "maker": "Pixel Savannah’s own group",
+      "listed": 29,
+      "first": [
+        "siberian-tiger",
+        "liger"
+      ],
+      "added": [
+        "snow-leopard",
+        "nile-crocodile",
+        "green-anaconda"
+      ],
+      "profiles": [
+        ["siberian-tiger","tiger"],
+        ["african-lion","lion"],
+        ["hippopotamus","hippo"],
+        ["jaguar","jaguar"],
+        ["gray-wolf","wolf"],
+        ["cheetah","cheetah"]
+      ],
+      "matchups": [
+        ["lynx","gray-wolf","Lynx or wolf: who wins"],
+        ["siberian-tiger","african-lion","Tiger or lion: who wins"],
+        ["grizzly-bear","gorilla","Grizzly bear or gorilla: who wins"],
+        ["african-lion","cape-buffalo","Lion or buffalo: who wins"],
+        ["liger","siberian-tiger","Liger or tiger: who wins"],
+        ["hippopotamus","nile-crocodile","Hippo or crocodile: who wins"],
+        ["african-elephant","rhinoceros","Elephant or rhino: who wins"],
+        ["snow-leopard","jaguar","Snow leopard or jaguar: who wins"],
+        ["bighorn-sheep","hyena","Ram or hyena: which free animal is better"]
+      ],
+      "animals": [
+        "african-elephant",
+        "african-lion",
+        "baboon",
+        "bighorn-sheep",
+        "cape-buffalo",
+        "capybara",
+        "cheetah",
+        "chimpanzee",
+        "giant-panda",
+        "golden-eagle",
+        "gorilla",
+        "gray-wolf",
+        "green-anaconda",
+        "grizzly-bear",
+        "hippopotamus",
+        "hyena",
+        "jaguar",
+        "kangaroo",
+        "lynx",
+        "moose",
+        "nile-crocodile",
+        "red-fox",
+        "reindeer",
+        "rhinoceros",
+        "siberian-tiger",
+        "snow-leopard",
+        "zebra"
+      ],
+      "packs": [
+        ["gray-wolf","african-elephant"],
+        ["african-lion","african-elephant"],
+        ["red-fox","siberian-tiger"]
+      ],
+      "asked": [
+        ["What does Elder V do in Pixel Savannah?","Elder V has 20% more health, damage and stamina, say the game’s update notes. A Tiger goes from 980 health to 1,176. It’s the same for every animal, so between two at Elder V the same one wins."],
+        ["What does armor do in Pixel Savannah?","It makes every hit weaker: the Lion’s 15 armor takes 13% off, the Rhino’s 80 takes 44% off. The game doesn’t say so, we worked it out from hits in players’ videos. An Elephant’s 90 damage did 60 to another Elephant, and a Lion’s 62 did 46 to a Buffalo."],
+        ["Is a male or a female better in Pixel Savannah?","Mostly the male is stronger and the female faster. The male Tiger has 980 health, 70 damage and speed 52. The female has 882, 63 and 56. Hyena, Eagle, Capybara and Anaconda are the other way around: there the female has more health and damage."],
+        ["How do I get the tiger in Pixel Savannah?","On January 1, 2027 it was in early access, for Robux only. After that it costs 35,000 bones."],
+        ["How do I get the liger in Pixel Savannah?","On January 1, 2027 you couldn’t: only creators had it. Its card shows 1,200 health and 72 damage."],
+        ["How do I get the grizzly bear in Pixel Savannah?","On January 1, 2027 it wasn’t on sale. The gorilla wasn’t either."],
+        ["Is there a Pixel Savannah wiki?","We found none on January 1, 2027. This page has every animal’s health, damage, speed and price, the codes that work, and a tool that says who wins a 1v1."],
+        ["Is there a mammoth or a sabertooth in Pixel Savannah?","Both are in its menu, but on January 1, 2027 they weren’t on sale, and their cards had no numbers yet."]
+      ],
+      "close": "Special attacks and running away decide a fight like this.",
+      "omitted": "Bleeding, special attacks and running away. How fast an animal attacks isn’t on its card, so here both hit equally often: five animals we timed in videos need a little under a second for a hit. And a young animal has far less: at 3% growth a Tiger had 196 health, grown up it has 980.",
+      "start": 500,
+      "rewards": {
+        "read": "2027-01-01",
+        "days": [
+          125,
+          1000,
+          1500,
+          500,
+          750,
+          950,
+          1750
+        ]
+      }
+    }
+  ],
+  "numbers": {
+    "feral": {
+      "read": "2027-01-01",
+      "updated": "2027-01-01T14:59:26.571Z",
+      "dealt": {
+        "read": "2026-12-28",
+        "updated": "2026-12-26T20:46:40.457Z"
+      },
+      "currency": "Amber",
+      "classes": {
+        "Predator": {"first":0.5},
+        "Tank": {"armor":0.1},
+        "Scavenger": {"last":0.2,"under":0.2},
+        "Prey": {"words":"20% faster for 7 seconds after the first hit on it"},
+        "Healer": {"words":"heals twice as fast"}
+      },
+      "letters": {
+        "health": {"S":600,"A":390,"B":200,"C":90},
+        "damage": {"S":30,"A":25,"B":19,"C":12},
+        "bites": {"S":1.7,"A":1.2,"B":0.9,"C":0.6},
+        "speed": {"S":60,"A":40,"B":30,"C":20},
+        "stamina": {"S":150,"A":100,"B":75,"C":50}
+      },
+      "older": "An update can change them: older videos show the Polar Bear with 460 health, today it has 440.",
+      "young": "And a newborn starts with far less: a wolf pup had 46 health when we looked, a grown wolf has 160.",
+      "animals": {
+        "african-lion": {"name":"African Lion","health":275,"damage":23,"bites":1.1,"speed":35,"stamina":70,"class":"Predator","price":14000,"lb":419,"region":"Savannah","ability":"Pride Pounce","does":"leaps, clamps the throat and pins its prey, stronger with every lion that joins","effect":"bleeding"},
+        "alligator": {"name":"American Alligator","health":240,"damage":27,"bites":0.6,"speed":19,"stamina":60,"class":"Predator","price":9000,"lb":794,"region":"Forest","ability":"Death Grip","does":"holds an animal in its jaws and drags it, even into water","effect":"bleeding"},
+        "alligator-snapping-turtle": {"name":"Alligator Snapping Turtle","health":315,"damage":23,"bites":0.5,"speed":8,"stamina":70,"class":"Predator","price":4000,"lb":176,"region":"Forest","ability":"Lockjaw","does":"opens wide, snaps shut and hangs on","effect":"bleeding"},
+        "asian-elephant": {"name":"Asian Elephant","health":980,"damage":34,"bites":0.6,"speed":12,"stamina":50,"class":"Tank","price":25000,"lb":8818,"region":"Forest","ability":"Stomp","does":"slams its front feet down and hurts everything around it"},
+        "bald-eagle": {"name":"Bald Eagle","health":95,"damage":9,"bites":1.4,"speed":38,"stamina":85,"class":"Predator","price":6000,"lb":9.9,"region":"Forest","ability":"Dive","does":"snatches light animals, flies off with them and drops them","effect":"bleeding"},
+        "bison": {"name":"American Bison","health":400,"damage":19,"bites":0.8,"speed":26,"stamina":80,"class":"Tank","price":8000,"lb":1764,"region":"Forest","ability":"Charge","does":"charges and sends what it hits flying, but trees and rocks daze it"},
+        "cheetah": {"name":"Cheetah","health":140,"damage":14,"bites":1.1,"speed":60,"stamina":45,"class":"Predator","price":4000,"lb":110,"region":"Savannah","ability":"Sonic Takedown","does":"crashes into its target at full speed, but giants don’t fall","effect":"bleeding"},
+        "cougar": {"name":"Cougar","health":185,"damage":16,"bites":1.1,"speed":36,"stamina":75,"class":"Predator","price":3000,"lb":137,"region":"All regions","ability":"Pounce","does":"leaps from a crouch, rides big animals and pins small ones","effect":"bleeding"},
+        "elephant-seal": {"name":"Elephant Seal","health":600,"damage":31,"bites":0.7,"speed":9,"stamina":55,"class":"Tank","price":21000,"lb":6614,"region":"Tundra","ability":"Body Slam","does":"charges and drops its weight on the target"},
+        "giraffe": {"name":"Giraffe","health":550,"damage":30,"bites":0.6,"speed":27,"stamina":80,"class":"Prey","price":19000,"lb":2425,"region":"Savannah","ability":"Neck Slam","does":"winds up its neck while you hold the key, then swings it and sends every animal in front of it flying","effect":"an injury","read":"2027-01-01"},
+        "elk": {"name":"Elk","health":280,"damage":13,"bites":1.1,"speed":36,"stamina":100,"class":"Prey","price":5000,"lb":705,"region":"Forest","ability":"Head Down","does":"lowers its antlers for 10 seconds and pushes away what it hits"},
+        "gorilla": {"name":"Silverback Gorilla","health":330,"damage":26,"bites":0.7,"speed":24,"stamina":60,"class":"Predator","price":10000,"lb":353,"region":"Forest","ability":"Pound Run","does":"charges for 2 seconds, shoves animals aside and sends light ones flying"},
+        "gray-wolf": {"name":"Gray Wolf","health":160,"damage":14,"bites":1.2,"speed":38,"stamina":120,"class":"Predator","price":0,"lb":99,"region":"All regions","ability":"Lunge","does":"jumps on, holds on with its teeth and slows the other animal down","effect":"bleeding"},
+        "grizzly-bear": {"name":"Grizzly Bear","health":390,"damage":23,"bites":0.9,"speed":25,"stamina":80,"class":"Tank","price":16000,"lb":595,"region":"Forest","ability":"Bear Maul","does":"charges, catches its target in its jaws and throws it","effect":"bleeding"},
+        "harpy-eagle": {"name":"Harpy Eagle","health":90,"damage":12,"bites":1,"speed":30,"stamina":86,"class":"Predator","price":9000,"lb":17,"region":"Forest","ability":"Talon Slide","does":"hits at full speed, drags its target along and carries light ones off"},
+        "hellbender": {"name":"Giant Salamander","photoOf":"a hellbender","health":185,"damage":13,"bites":0.8,"speed":20,"stamina":70,"class":"Healer","price":2500,"lb":55,"region":"Forest","ability":"Pepper Cloud","does":"leaves a cloud for 12 seconds that makes other animals collapse","effect":"bleeding"},
+        "hippopotamus": {"name":"Hippopotamus","health":500,"damage":30,"bites":0.6,"speed":16,"stamina":50,"class":"Tank","price":14000,"lb":3307,"region":"Savannah","ability":"Crusher Bite","does":"opens its mouth wide and bites harder the longer you hold the key"},
+        "honey-badger": {"name":"Honey Badger","health":175,"damage":15,"bites":1,"speed":28,"stamina":150,"class":"Scavenger","rage":{"under":0.3,"faster":0.5},"price":5000,"lb":24,"region":"Savannah","ability":"Face Attack","does":"jumps at the face of an animal of any size and slows it down"},
+        "kangaroo": {"name":"Red Kangaroo","health":190,"damage":17,"bites":0.9,"speed":40,"stamina":90,"class":"Prey","price":3000,"lb":187,"region":"Savannah","ability":"Double Kick","does":"kicks with both feet: small animals fly, big ones stumble"},
+        "king-cobra": {"name":"King Cobra","health":195,"damage":20,"bites":0.6,"speed":17,"stamina":90,"class":"Predator","price":7000,"lb":13,"region":"Forest","ability":"King’s Strike","does":"throws itself at a target close by, or spits venom from far away","effect":"venom"},
+        "komodo-dragon": {"name":"Komodo Dragon","health":205,"damage":19,"bites":0.8,"speed":24,"stamina":75,"class":"Scavenger","price":10000,"lb":176,"region":"Savannah","ability":"Venom Lunge","does":"bites with venom that drains stamina until the other animal collapses","effect":"bleeding and venom"},
+        "orangutan": {"name":"Orangutan","health":240,"damage":21,"bites":1,"speed":27,"stamina":110,"class":"Healer","price":7000,"lb":176,"region":"Forest","ability":"Arm Yank","does":"grabs with a long arm. Small animals get thrown, medium ones fall, big ones stumble"},
+        "otter": {"name":"River Otter","health":110,"damage":7,"bites":1.7,"speed":26,"stamina":120,"class":"Predator","price":900,"lb":22,"region":"Forest","ability":"Frenzy","does":"grabs a leg and bites so fast that even big animals limp","effect":"bleeding"},
+        "peregrine-falcon": {"name":"Peregrine Falcon","health":70,"damage":5,"bites":2,"speed":60,"stamina":120,"class":"Predator","price":2000,"lb":2,"region":"All regions","ability":"Dive Bomb","does":"hits harder the faster it flies, and the crash knocks it out for a moment","effect":"bleeding"},
+        "polar-bear": {"name":"Polar Bear","health":440,"damage":27,"bites":0.8,"speed":21,"stamina":60,"class":"Predator","price":21000,"lb":992,"region":"Tundra","ability":"Polar Pound","does":"tackles its target onto its back and rakes it with its paws","effect":"bleeding"},
+        "porcupine": {"name":"Porcupine","health":205,"damage":9,"bites":1.2,"speed":22,"stamina":70,"class":"Prey","price":1000,"lb":24,"region":"Forest","ability":"Quill Guard","does":"puts its quills up for 8 seconds, and whoever bites it gets hurt"},
+        "red-deer": {"name":"White-Tailed Deer","photoOf":"a red deer","health":205,"damage":7,"bites":1.1,"speed":47,"stamina":100,"class":"Prey","price":1500,"lb":198,"region":"Forest","ability":"Side Hop","does":"hops aside so that lunges miss, and shakes off whoever holds it"},
+        "red-fox": {"name":"Red Fox","health":110,"damage":9,"bites":1.8,"speed":45,"stamina":110,"class":"Scavenger","price":300,"lb":14,"region":"All regions","ability":"Bounce Dive","does":"pounces, leaves a deep bleeding bite and slides out of reach","effect":"bleeding"},
+        "red-panda": {"name":"Red Panda","health":120,"damage":10,"bites":1.7,"speed":32,"stamina":120,"class":"Prey","price":1500,"lb":11,"region":"Forest","ability":"Rear & Strike","does":"stands up tall, pounces, rakes twice and springs back"},
+        "reticulated-python": {"name":"Reticulated Python","health":260,"damage":14,"bites":0.6,"speed":13,"stamina":66,"class":"Predator","price":8000,"lb":165,"region":"Forest","ability":"Constrict","does":"wraps around its prey and squeezes tighter and tighter","effect":"bleeding"},
+        "rhinoceros": {"name":"White Rhino","health":490,"damage":28,"bites":0.7,"speed":19,"stamina":60,"class":"Tank","price":15000,"lb":5071,"region":"Savannah","ability":"Ram","does":"charges horn first and tosses the first animal it hits","effect":"an injury"},
+        "saltwater-crocodile": {"name":"Saltwater Crocodile","health":430,"damage":40,"bites":0.5,"speed":11,"stamina":50,"class":"Predator","price":18000,"lb":992,"region":"Forest","ability":"Death Roll","does":"bites down and rolls, twice on land and three times in water","effect":"bleeding"},
+        "siberian-tiger": {"name":"Siberian Tiger","health":350,"damage":23,"bites":1,"speed":34,"stamina":50,"class":"Predator","price":15000,"lb":474,"region":"Tundra","ability":"Takedown","does":"pins its prey for up to 5 seconds and keeps biting","effect":"bleeding"},
+        "vulture": {"name":"Griffon Vulture","health":160,"damage":8,"bites":1.1,"speed":30,"stamina":116,"class":"Scavenger","price":3000,"lb":18,"region":"Savannah","ability":"Pin Down","does":"lands on a target from the air and pins small or badly hurt animals","effect":"bleeding"}
+      }
+    },
+    "savannah": {
+      "read": "2026-12-28",
+      "updated": "2026-12-25T15:50:45.698Z",
+      "checked": "2026-12-31",
+      "table": "https://noyoproductions.com/animals/",
+      "currency": "coins",
+      "older": "On December 31, 2026 health, damage, special attacks and growing times were the same in the table on its makers’ own site, where the prices come from. That table gives every speed about 3% higher than the game did. An update can change them all.",
+      "animals": {
+        "impala": {"name":"Impala","health":180,"damage":15,"special":20,"grow":15,"speed":50.56,"swim":5.83,"diet":"Herbivore","price":0},
+        "african-wild-dog": {"name":"African Wild Dog","health":150,"damage":15,"special":15,"grow":12,"speed":48.61,"swim":5.83,"diet":"Carnivore","price":0},
+        "zebra": {"name":"Plains Zebra","health":500,"damage":25,"special":50,"grow":30,"speed":46.67,"swim":5.83,"diet":"Herbivore","price":4000},
+        "wildebeest": {"name":"Wildebeest","health":625,"damage":28,"special":50,"grow":30,"speed":38.89,"swim":5.83,"diet":"Herbivore","price":4000},
+        "porcupine": {"name":"Porcupine","health":400,"damage":15,"grow":20,"speed":25.28,"swim":5.83,"diet":"Herbivore","price":5000,"extra":"It has a defense shield of 50% and sends 35% of the damage back.","photoOf":"a North American porcupine"},
+        "cape-buffalo": {"name":"Cape Buffalo","health":1000,"damage":40,"grow":30,"speed":40.83,"swim":5.83,"diet":"Herbivore","price":8000},
+        "baboon": {"name":"Chacma Baboon","health":180,"damage":28,"special":15,"grow":18,"speed":35,"swim":7.78,"diet":"Omnivore","price":10000,"photoOf":"an olive baboon"},
+        "hyena": {"name":"Spotted Hyena","health":300,"damage":35,"special":25,"grow":20,"speed":43.75,"swim":5.83,"diet":"Carnivore","price":12000},
+        "cheetah": {"name":"Cheetah","health":200,"damage":20,"special":25,"grow":22,"speed":68.06,"swim":7.78,"diet":"Carnivore","price":15000},
+        "leopard": {"name":"Leopard","health":250,"damage":25,"special":30,"grow":25,"speed":43.75,"swim":7.78,"diet":"Carnivore","price":16500},
+        "african-lion": {"name":"Lion","health":350,"damage":35,"special":30,"grow":30,"speed":48.61,"swim":5.83,"diet":"Carnivore","price":20000},
+        "giraffe": {"name":"Giraffe","health":1200,"damage":35,"special":45,"grow":40,"speed":40.83,"swim":7.78,"diet":"Herbivore","price":20000},
+        "hippopotamus": {"name":"Hippopotamus","health":1400,"damage":60,"special":145,"grow":45,"speed":25.28,"swim":24.31,"diet":"Herbivore","price":50000},
+        "rhinoceros": {"name":"White Rhinoceros","health":1500,"damage":70,"grow":40,"speed":33.06,"swim":5.83,"diet":"Herbivore","price":50000},
+        "african-elephant": {"name":"Bush Elephant","health":2500,"damage":95,"special":52,"grow":60,"speed":27.22,"swim":5.83,"diet":"Herbivore","price":80000},
+        "nile-crocodile": {"name":"Nile Crocodile","health":900,"damage":45,"special":40,"grow":80,"speed":19.44,"swim":29.17,"diet":"Carnivore","price":35000},
+        "black-necked-spitting-cobra": {"name":"Spitting Cobra","health":320,"damage":30,"special":18,"grow":25,"speed":21.39,"swim":15.56,"diet":"Carnivore","price":15000,"extra":"It spits up to 36 studs, and its poison does 48 damage in 6 seconds."},
+        "southern-ground-hornbill": {"name":"Yellow Hornbill","health":100,"damage":8,"special":12,"grow":10,"speed":14.58,"swim":4.86,"fly":34.03,"diet":"Herbivore","price":0,"photoOf":"a southern ground hornbill"},
+        "flamingo": {"name":"Flamingo","health":200,"damage":13,"special":30,"grow":18,"speed":19.44,"swim":11.67,"fly":38.89,"diet":"Herbivore","price":3000},
+        "vulture": {"name":"Vulture","health":250,"damage":15,"special":18,"grow":18,"speed":17.5,"swim":4.86,"fly":43.75,"diet":"Carnivore","price":8000},
+        "ostrich": {"name":"Ostrich","health":280,"damage":15,"special":45,"grow":25,"speed":58.33,"swim":5.83,"diet":"Herbivore","price":10000}
+      }
+    },
+    "pixel": {
+      "read": "2027-01-01",
+      "updated": "2027-01-01T08:51:19.070Z",
+      "stage": "All grown males, no elder levels.",
+      "currency": "bones",
+      "older": "An update can change them: in older videos the Elephant has 2,100 health, in version 1.10 it’s 2,500.",
+      "animals": {
+        "african-elephant": {"name":"Elephant","health":2500,"damage":90,"reach":3,"plates":50,"speed":35,"stamina":100,"grow":60,"price":80000,"diet":"Herbivore","ability":"Earthshaker","does":"shakes the ground and hurts everything close by"},
+        "rhinoceros": {"name":"Rhino","health":1800,"damage":86,"reach":3,"plates":80,"speed":41,"stamina":80,"grow":50,"price":50000,"diet":"Herbivore","ability":"Charge","does":"runs into its target, and speed makes the hit stronger"},
+        "hippopotamus": {"name":"Hippo","health":1650,"damage":88,"reach":3,"plates":40,"speed":38,"stamina":85,"grow":45,"price":42000,"diet":"Herbivore","ability":"Hurl","does":"picks up a smaller animal with its mouth and throws it","extra":"On January 1, 2027 it was in early access."},
+        "liger": {"name":"Liger","photo":false,"health":1200,"damage":72,"plates":20,"speed":51,"stamina":100,"grow":46,"diet":"Carnivore","ability":"Rampage","does":"jumps on its prey up to three times in a row","extra":"On January 1, 2027 it wasn’t on sale: only creators had it."},
+        "cape-buffalo": {"name":"Buffalo","health":1200,"damage":42,"plates":35,"speed":44,"stamina":100,"grow":25,"price":10000,"diet":"Herbivore","ability":"Horn Heave","does":"throws its target up with its horns"},
+        "nile-crocodile": {"name":"Nile Croc","health":1180,"damage":81,"reach":3,"plates":45,"speed":38,"stamina":80,"grow":42,"price":38000,"diet":"Carnivore","ability":"Death Roll","does":"bites, holds on and rolls over"},
+        "moose": {"name":"Moose","health":1110,"damage":44,"plates":25,"speed":52,"stamina":110,"grow":25,"price":11000,"diet":"Herbivore","ability":"Jackhammer","does":"stamps on smaller animals with its front hooves"},
+        "grizzly-bear": {"name":"Grizzly Bear","health":1060,"damage":79,"plates":30,"speed":48,"stamina":85,"grow":44,"diet":"Omnivore","ability":"Maul","does":"strikes with both front paws, then drops on its target","extra":"On January 1, 2027 it wasn’t on sale."},
+        "gorilla": {"name":"Gorilla","health":1045,"damage":70,"plates":20,"speed":46,"stamina":100,"grow":41,"diet":"Herbivore","ability":"Beatdown","does":"swings a smaller animal around and throws it","extra":"On January 1, 2027 it wasn’t on sale."},
+        "zebra": {"name":"Zebra","health":1000,"damage":35,"plates":5,"speed":54,"stamina":120,"grow":18,"price":4000,"diet":"Herbivore","extra":"Its special attack kicks backward, and the animal it hits gets slower."},
+        "siberian-tiger": {"name":"Tiger","health":980,"damage":70,"plates":10,"speed":52,"stamina":95,"grow":40,"price":35000,"diet":"Carnivore","ability":"Shadow Slash","does":"strikes out of the dark and drags its prey along","extra":"On January 1, 2027 it was in early access, for Robux only."},
+        "african-lion": {"name":"Lion","health":880,"damage":62,"plates":15,"speed":54,"stamina":90,"grow":30,"price":20000,"diet":"Carnivore","ability":"Takedown","does":"bites the neck and pulls its prey to the ground"},
+        "green-anaconda": {"name":"Anaconda","health":700,"damage":55,"plates":15,"speed":38,"stamina":90,"grow":32,"price":22000,"diet":"Carnivore","ability":"Constrict","does":"wraps itself around its prey and squeezes"},
+        "reindeer": {"name":"Reindeer","health":640,"damage":40,"plates":10,"speed":55,"stamina":140,"grow":18,"price":3000,"diet":"Herbivore","extra":"Its special attack shoves other animals away with its antlers."},
+        "giant-panda": {"name":"Panda","health":620,"damage":52,"plates":30,"speed":32,"stamina":70,"grow":28,"price":15000,"diet":"Herbivore","ability":"Haymaker","does":"strikes with one paw and shoves its target away"},
+        "jaguar": {"name":"Jaguar","health":575,"damage":60,"plates":8,"speed":59,"stamina":90,"grow":28,"price":16500,"diet":"Carnivore","ability":"Ambush Bite","does":"jumps on its prey and bites, best from behind"},
+        "bighorn-sheep": {"name":"Ram","health":500,"damage":31,"plates":15,"speed":44,"stamina":110,"grow":12,"price":0,"diet":"Herbivore","ability":"Head-Butt","does":"runs its horns into the animal ahead of it"},
+        "chimpanzee": {"name":"Chimpanzee","health":495,"damage":42,"plates":0,"speed":44,"stamina":110,"grow":25,"price":11500,"diet":"Omnivore","ability":"Scavenge","does":"picks up a rock or a stick to hit with or to throw"},
+        "gray-wolf": {"name":"Wolf","health":480,"damage":49,"plates":5,"speed":52,"stamina":150,"grow":20,"price":5000,"diet":"Carnivore","ability":"Hamstring","does":"bites a back leg, so the other one gets slower"},
+        "snow-leopard": {"name":"Snow Leopard","health":470,"damage":53,"plates":8,"speed":57,"stamina":90,"grow":26,"price":14000,"diet":"Carnivore","ability":"Avalanche","does":"knocks its prey over with one long jump"},
+        "kangaroo": {"name":"Kangaroo","health":470,"damage":37,"plates":5,"speed":57,"stamina":120,"grow":15,"price":1000,"diet":"Herbivore","ability":"Tail Kick","does":"kicks so hard that smaller animals fly off"},
+        "baboon": {"name":"Baboon","health":462,"damage":30,"plates":0,"speed":43,"stamina":100,"grow":15,"price":2000,"diet":"Omnivore","ability":"Kidnap","does":"carries a smaller animal away on its back","photoOf":"an olive baboon"},
+        "hyena": {"name":"Hyena","health":460,"damage":32,"plates":10,"speed":48,"stamina":140,"grow":12,"price":0,"diet":"Carnivore","ability":"Latch","does":"holds on with its teeth and keeps biting"},
+        "capybara": {"name":"Capybara","health":450,"damage":34,"plates":5,"speed":43,"stamina":100,"grow":18,"price":3500,"diet":"Herbivore","ability":"Good Vibes","does":"stops every attack around it for a while, and everybody near gets health back"},
+        "golden-eagle": {"name":"Eagle","health":440,"damage":37,"plates":0,"speed":63,"stamina":110,"grow":22,"price":8000,"diet":"Carnivore","ability":"Talon Grab","does":"grabs an animal, flies up and drops it"},
+        "cheetah": {"name":"Cheetah","health":430,"damage":42,"plates":0,"speed":73,"stamina":60,"grow":25,"price":12000,"diet":"Carnivore","ability":"Bolt","does":"hits three times in a row as it runs past"},
+        "lynx": {"name":"Lynx","health":410,"damage":40,"plates":5,"speed":54,"stamina":95,"grow":21,"price":7000,"diet":"Carnivore","ability":"Rodeo","does":"rides on another animal’s back and claws it"},
+        "red-fox": {"name":"Red Fox","health":390,"damage":30,"plates":0,"speed":57,"stamina":130,"grow":15,"price":2500,"diet":"Omnivore","ability":"Nosedive","does":"jumps up and lands on its target head first"}
+      }
+    }
+  }
+}

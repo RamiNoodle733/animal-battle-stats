@@ -41,10 +41,10 @@ const RULES = {
     }
 };
 
-export function catalog(code) {
+export function catalog(code, source = { games: games.games, numbers }) {
     const { first, limits, groups, opens = {}, shown = {}, later = [] } = RULES[code] || { ...RULES.feral, opens: {} };
-    const roster = games.games.find(game => game.code === code).animals;
-    const ranked = gameRanking(roster.map(slug => ({ slug })), numbers[code]);
+    const roster = source.games.find(game => game.code === code).animals;
+    const ranked = gameRanking(roster.map(slug => ({ slug })), source.numbers[code]);
     // Without a photo an animal is in the 1v1 only.
     const animals = new Map(ranked.filter(a => a.photo !== false).map(a => [a.slug, a]));
     const order = [...known, ...animals.keys()];
@@ -58,7 +58,7 @@ export function catalog(code) {
     }
     // Preserve the original schedule seed. Only the health scale existed when it was dealt.
     // The same numbers read again on a later day deal the same schedule.
-    const { dealt, ...cards } = numbers[code];
+    const { dealt, ...cards } = source.numbers[code];
     const inputs = { ...cards, ...dealt };
     if (cards.letters?.health) inputs.letters = cards.letters.health;
     const fingerprint = createHash('sha256').update(JSON.stringify([roster, inputs], (key, value) => later.includes(key) ? undefined : value)).digest('hex');

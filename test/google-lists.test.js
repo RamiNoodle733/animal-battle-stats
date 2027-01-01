@@ -11,7 +11,15 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
-const built = fs.existsSync(path.join(dist, 'sitemap.xml'));
+const built = !process.env.GAME_CARDS_ONLY && fs.existsSync(path.join(dist, 'sitemap.xml'));
+const newcomers = require('../data/roblox-animal-games.json').games.filter(g => g.pages)
+    .flatMap(g => (g.added || []).map(slug => '/tier-list/' + g.key + '/' + slug));
+
+test('every newcomer with a page is kept out of Google', async () => {
+    const { NEW_ANIMALS, animalOnGoogle } = await import('../astro/src/lib/google.mjs');
+    assert.deepEqual([...NEW_ANIMALS].sort(), [...newcomers].sort());
+    for (const path of newcomers) assert.equal(animalOnGoogle(path), false, path);
+});
 const TAG = '<meta name="googlebot" content="noindex, follow"';
 
 // These modules read JSON the way the site's build does.
@@ -62,8 +70,8 @@ const left = pathname => fs.readFileSync([pathname === '/' ? 'index.html' : path
     .map(name => path.join(dist, name)).find(name => fs.existsSync(name)), 'utf8').includes(TAG);
 
 test('Google leaves out these pages and nothing else, and they have a sitemap of their own', { skip: !built && 'dist/ not built' }, async () => {
-    const { LISTS_ON_GOOGLE, NEW_ANIMALS, fightOnGoogle } = await import('../astro/src/lib/google.mjs');
-    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...NEW_ANIMALS]);
+    const { LISTS_ON_GOOGLE, fightOnGoogle } = await import('../astro/src/lib/google.mjs');
+    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...newcomers]);
     const main = locs('sitemap.xml');
     assert.deepEqual(main.filter(left), [], 'the main sitemap only names pages for Google');
     assert.equal(fs.existsSync(path.join(dist, 'sitemap-lists.xml')), all.size > 0);

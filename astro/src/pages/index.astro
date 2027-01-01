@@ -361,7 +361,7 @@ const jsonLd = [
         cancelAnimationFrame(raf);
         raf = 0;
     }
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) run(); else stop(); }).observe(carousel);
+    new IntersectionObserver((entries) => { const entry = entries[entries.length - 1]; visible = entry.isIntersecting; if (visible) run(); else stop(); }).observe(carousel);
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else run(); });
     run();
     // Dragging the ring must never pick up a card's picture or link (the browser's

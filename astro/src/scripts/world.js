@@ -200,7 +200,8 @@ export function mountGlobe(stage, { onSelect } = {}) {
     });
 
     new ResizeObserver(() => { resize(); draw(performance.now()); }).observe(stage);
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver((entries) => {
+        const entry = entries[entries.length - 1];
         visible = entry.isIntersecting;
         if (visible) start();
     }).observe(canvas);

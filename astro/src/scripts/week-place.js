@@ -185,7 +185,8 @@ export function makeWeek(root, signedIn, door, returned) {
         ending?.rows(list);
         answerEarly(box);
         if ('IntersectionObserver' in window) {
-            seen = new IntersectionObserver(([entry], observer) => {
+            seen = new IntersectionObserver((entries, observer) => {
+                const entry = entries[entries.length - 1];
                 if (!entry.isIntersecting) return;
                 observer.disconnect();
                 measure(table ? 'table_seen' : 'week_seen');

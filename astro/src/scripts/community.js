@@ -319,7 +319,9 @@ const play = personal.querySelector('[data-table-play]');
 for (const link of [play, hub.querySelector('[data-rank-play]')]) {
     link.addEventListener('click', () => measure('week_play'));
 }
-if ('IntersectionObserver' in window) new IntersectionObserver(([entry], observer) => {
+if ('IntersectionObserver' in window) new IntersectionObserver((entries, observer) => {
+    // A busy phone hands over "not yet" and "in sight" in one go. Only the newest one counts.
+    const entry = entries[entries.length - 1];
     if (!entry.isIntersecting) return;
     observer.disconnect();
     measure('week_play_seen');

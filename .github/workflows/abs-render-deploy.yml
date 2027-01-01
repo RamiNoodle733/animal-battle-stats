@@ -43,6 +43,7 @@ permissions:
 # VIP is on sale (docs/VIP.md). The backend has the same setting.
 env:
   PUBLIC_ABS_VIP: 'on'
+  PUBLIC_ABS_DISCORD: ${{ vars.ABS_DISCORD }}
 
 jobs:
   # A new version drops every line that is open, so it only goes up when something in it changed.

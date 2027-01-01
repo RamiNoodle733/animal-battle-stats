@@ -189,6 +189,13 @@ next.addEventListener('click', () => {
     hold(button, top);
     button.focus({ preventScroll: true });
 });
+if (import.meta.env.PUBLIC_ABS_DISCORD === 'on') {
+    const discord = $('[data-discord]');
+    if (discord) {
+        COUNTED.add(eventName + '_discord');
+        discord.addEventListener('click', () => measure(eventName + '_discord'));
+    }
+}
 $('[data-send]').addEventListener('click', () => {
     measure(eventName + '_send');
     share();

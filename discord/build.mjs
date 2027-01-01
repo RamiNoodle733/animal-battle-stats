@@ -11,6 +11,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import sharp from 'sharp';
+// Keep the site's counters out of the catalogue bundle.
+import { NEVER_OURS } from '../astro/src/lib/extreme-diff.mjs';
 
 const here = import.meta.dirname;
 const site = path.join(here, '..');
@@ -33,7 +35,7 @@ await build({
 });
 const data = await import(pathToFileURL(path.join(work, 'animals.mjs')));
 const animals = await data.GET().json();
-writeFileSync(path.join(work, 'fights.json'), JSON.stringify(data.fightData()));
+writeFileSync(path.join(work, 'fights.json'), JSON.stringify(data.fightData(NEVER_OURS)));
 writeFileSync(path.join(work, 'fighters.json'), JSON.stringify(
     animals.map(({ n, s, g, w, atk, def, agi, sta, int, spl, gr, tm, cw, cm, kd, ed }) => ({ n, s, g, w, atk, def, agi, sta, int, spl, gr, tm, cw, cm, kd, ed }))
 ));

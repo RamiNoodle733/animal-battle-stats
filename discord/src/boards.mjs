@@ -53,6 +53,29 @@ export class Boards extends DurableObject {
         return week;
     }
 
+    // All health checks share this object, including requests from different edge locations.
+    installs() {
+        return this.pendingInstalls ??= this.#readInstalls().finally(() => { this.pendingInstalls = null; });
+    }
+    async #readInstalls() {
+        const cached = await this.ctx.storage.get('installs');
+        const now = Date.now();
+        if (cached && now < cached.until) return cached.value;
+
+        // Reserve the interval even if the request fails or this object restarts. Don't retry a 429.
+        const until = now + 10 * 60 * 1000;
+        await this.ctx.storage.put('installs', { until, value: null });
+        const { status, body } = await call(this.env, 'GET', '/applications/@me', { patience: 1500 }, false);
+        if (status !== 200) return null;
+        const count = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
+        const people = count(body?.approximate_user_install_count);
+        const servers = count(body?.approximate_guild_count);
+        if (people === null && servers === null) return null;
+        const value = { people, servers };
+        await this.ctx.storage.put('installs', { until, value });
+        return value;
+    }
+
     /* ------------------------------------------------------------ the game */
 
     // A fight whose time ran out while nobody was looking is lost, as it is on the site.

@@ -8,6 +8,7 @@ const numbers = require('../data/game-numbers.json');
 const guests = require('../data/guest-animals.json').animals;
 const { codesBuy, gameRanking, fight, firstPair, fullHealth, closePairs, packFight, packLink, packName, packNeeded, packRows, packWords, resultWords, shown, startHealth, bestBuys, format } = require('../astro/src/lib/game-fight.mjs');
 const { gameCodes } = require('../astro/src/lib/game-codes.mjs');
+const { FIGHTS } = require('../discord/src/setup.mjs');
 const { LEFT } = require('./page-errors');
 const ready = games.filter(game => gameRanking(game.animals.map(slug => ({ slug })), numbers[game.code]));
 let browser, server, origin;
@@ -322,6 +323,26 @@ for (const game of games) for (const width of [320, 390, 1366]) test(`${game.sho
     });
     await page.goto(live + '/tier-list/' + game.key);
     await page.evaluate(() => document.fonts.ready.then(() => true));
+    const command = Object.keys(FIGHTS).find(name => FIGHTS[name].code === game.code);
+    const enabled = process.env.PUBLIC_ABS_DISCORD === 'on' && game.daily && command;
+    const discord = page.locator('[data-discord]');
+    assert.equal(await discord.count(), enabled ? 1 : 0);
+    if (enabled && width === 390) {
+        const add = 'https://play.animalbattlestats.com/add';
+        assert.equal(await discord.getAttribute('aria-label'), 'Add our Discord app, then type /' + command);
+        assert.equal(await discord.getAttribute('rel'), 'noopener nofollow');
+        assert.equal(await discord.getAttribute('href'), add);
+        assert.ok(await discord.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return el.previousElementSibling.matches('[data-day-start]') && el.nextElementSibling.matches('.gf-rules')
+                && r.height >= 44 && r.bottom <= document.querySelector('.dock').getBoundingClientRect().top;
+        }));
+        await page.context().route(add, route => route.fulfill({ contentType: 'text/html', body: '' }));
+        const [tab] = await Promise.all([page.context().waitForEvent('page', { timeout: 8000 }), discord.tap()]);
+        await tab.waitForURL(add);
+        await tab.close();
+        assert.deepEqual(sent.filter(name => name.endsWith('_discord')), [`fight_${game.code}_discord`]);
+    }
     const codes = gameCodes(game), chip = page.locator('.tl-codes'), block = page.locator('#codes'), rows = block.locator('li');
     await fits(page);
     if (!codes) return assert.equal(await chip.count() + await block.count(), 0);

@@ -3,7 +3,6 @@
 import numbers from '../data/game-numbers.json';
 import { ANIMAL_GAMES } from '../astro/src/lib/animal-games.js';
 import { animals, guestImage, guests } from '../astro/src/lib/catalog.js';
-import { NEVER_OURS } from '../astro/src/lib/extreme-diff.mjs';
 import { fighterData } from '../astro/src/lib/game-animal.mjs';
 import { gameRanking } from '../astro/src/lib/game-fight.mjs';
 import { PAIRS } from '../astro/src/lib/matchups.js';
@@ -15,7 +14,7 @@ function photo({ slug, img = guestImage(slug) }) {
     return img?.variants[1]?.src || img?.variants[0]?.src || guests[slug]?.image;
 }
 
-export function fightData() {
+export function fightData(NEVER_OURS) {
     const games = {};
     for (const game of ANIMAL_GAMES) {
         const { code, key, short, maker, close, first = [], then = [], profiles = [] } = game;

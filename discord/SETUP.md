@@ -23,6 +23,8 @@ Without a saved bot token, a release skips the app.
    The run's summary shows the install link.
 5. **Add it.** Open https://play.animalbattlestats.com/add and choose **Add to My Apps** or **Add to Server**.
    Press **Authorize**. Try `/feral` in a chat.
+6. Once the app answers in Discord, run `gh variable set ABS_DISCORD --body on --repo RamiNoodle733/animal-battle-stats`.
+   The next release shows the button on all three game pages. Run it with `--body off` to hide it on the next release.
 
 Everything else happens in step 4 (`deploy.mjs`). Discord gives the app's ID and public key for the token. Cloudflare gets
 the Worker at https://play.animalbattlestats.com. Discord checks the address and enables both installation options.

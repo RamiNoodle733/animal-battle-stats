@@ -25,16 +25,26 @@ test('the game has a page in every language it speaks', async () => {
     assert.deepEqual([...CODES].sort(), fs.readdirSync(path.join(root, 'data/tongues/daily')).map((file) => file.slice(0, 2)).sort());
 });
 
-test('a post on X fits, says the score, gives no answer away and leads to the Japanese game', async () => {
+test('a post on X fits, says the score, gives no answer away and leads to the Japanese game', async (t) => {
     const { speak } = await import('../astro/src/lib/tongue.mjs');
-    const { postFor } = await import('../astro/src/scripts/post-on-x.js').catch(() => ({}));
-    if (!postFor) return; // its counter needs a browser
+    // Its counter needs a page to stand in.
+    Object.assign(globalThis, { location: new URL('http://127.0.0.1/ja/extreme-diff'), document: { addEventListener() {}, querySelector: () => null } });
+    t.after(() => { delete globalThis.location; delete globalThis.document; });
+    const { linkFor, postFor } = await import('../astro/src/scripts/post-on-x.js');
     speak('ja', { ...json('data/tongues/ja.json'), lines: { ...json('data/tongues/ja.json').lines, ...json('data/tongues/daily/ja.json').lines } });
     const results = Array.from({ length: 7 }, () => ({ grade: 'extreme', points: 100, score: 100 }));
     const text = postFor({ results, day: 1234, practice: false });
     // X counts a Japanese letter twice and a link as 23.
-    const long = [...text].reduce((sum, letter) => sum + (letter.codePointAt(0) < 0x1100 ? 1 : 2), 0) + 24;
-    assert.ok(long <= 280, `${long} of 280`);
+    const count = (words) => [...words].reduce((sum, letter) => sum + (letter.codePointAt(0) < 0x1100 ? 1 : 2), 0);
+    const game = 'animalbattlestats.com/ja/extreme-diff', film = 'https://x.com/somebody/status/2139000000000000000';
+    for (const post of ['', film]) {
+        const link = new URL(linkFor(text, post)).searchParams;
+        assert.equal(link.get('url'), post || 'https://' + game);
+        // X counts a Japanese letter twice and any link as 23. With the film it is the last link, so X shows it as a quote.
+        assert.equal(link.get('text'), text + (post && '\n' + game) + '\n');
+        const long = count(text) + 2 + 23 * (post ? 2 : 1);
+        assert.ok(long <= 280, `${long} of 280`);
+    }
     assert.match(text, /1235日目/);
 });
 

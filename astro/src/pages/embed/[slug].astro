@@ -8,6 +8,7 @@ import { fighterData } from '../../lib/game-animal.mjs';
 import { firstPair, gameRanking, startHealth } from '../../lib/game-fight.mjs';
 import numbers from '../../../../data/game-numbers.json';
 import facing from '../../../../data/art-facing.json';
+import { version } from '../../../../package.json';
 
 export function getStaticPaths() {
     return embeds.map(props => ({ params: { slug: props.slug }, props }));
@@ -30,6 +31,7 @@ const href = `/tier-list/${game.key}?utm_source=embed&utm_medium=widget&utm_camp
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex, nofollow" />
+        <meta name="abs-version" content={version} />
         <title>{title}</title>
     </head>
     <body>

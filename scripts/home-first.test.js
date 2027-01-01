@@ -223,7 +223,7 @@ test('misses, disabled animals, spelling help and keyboard submit', async t => {
     for (const [name, slug] of [['Sugar Glider', rounds[0].slug], ['Orca', 'orca']]) {
         await input.fill(name);
         const item = page.locator(options + '[data-slug="' + slug + '"][aria-disabled="true"]');
-        await item.tap();
+        await item.tap({ force: true }); // it's switched off, and a player can still tap it
         assert.equal(page.url(), origin + '/');
         assert.equal(await saved(page), null);
     }

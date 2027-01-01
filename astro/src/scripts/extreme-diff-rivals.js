@@ -18,7 +18,7 @@ const KNOWN = 'abs-rivals';
 const JOINED = 'abs-rival-joined';
 
 // animalNamed(name): an animal's row in the roster.
-export function makeRivals({ root, today, animalNamed, land }) {
+export async function makeRivals({ root, today, animalNamed, land }) {
     const $ = (selector) => root.querySelector(selector);
     const params = new URLSearchParams(location.search);
     const whole = (name, max) => (/^\d{1,5}$/.test(params.get(name) || '') && Number(params.get(name)) <= max ? Number(params.get(name)) : null);
@@ -27,11 +27,25 @@ export function makeRivals({ root, today, animalNamed, land }) {
     const score = location.pathname.startsWith('/score/') ? guestScore(location.pathname.slice(7)) : null;
     const seed = score !== null && guestExtra(params.get('s'), land);
     const day = score === null ? whole(sender ? 'd' : 'day', 99999) : guestDay(params.get('d'), latestDay(Date.now()));
-    const code = import.meta.env.PUBLIC_ABS_VIP === 'on' && DARE && score !== null && params.get('f');
+    const enabled = import.meta.env.PUBLIC_ABS_VIP === 'on' && DARE && score !== null;
+    const code = enabled && !params.has('same') && params.get('f');
+    const referred = code && /^[a-zA-Z0-9]{10}$/.test(code);
     const dated = day && day - 1 <= today;
-    const match = code && /^[a-zA-Z0-9]{10}$/.test(code) && (seed
-        ? { round: seed.seed, animal: seed.animal, ...(dated && params.has('set') && { day: day - 1, set: params.get('set') }) }
-        : dated && { day: day - 1 });
+    const same = enabled && !params.has('f') && params.get('same');
+    let receipt, match;
+    if (seed) {
+        if (referred || (same === 'set' && dated && params.has('set') && !seed.animal))
+            match = { round: seed.seed, animal: seed.animal, ...(dated && params.has('set') && { day: day - 1, set: params.get('set') }) };
+    } else if (enabled && dated && !params.has('s') && !params.has('set')
+        && ['d', 'f', 'same'].every(k => params.getAll(k).length <= 1)) {
+        if (day - 1 === today && referred) match = { day: today };
+        else if (day - 1 < today && (referred || (same && /^[\w-]{43}$/.test(same)))) {
+            const body = { replay: true, day: day - 1, ...(referred ? { code } : { receipt: same }) };
+            const reply = await authApi('dare', { method: 'POST', body }).catch(() => null);
+            receipt = reply?.ok && reply.body?.data?.receipt;
+            if (typeof receipt === 'string' && /^[\w-]{43}$/.test(receipt)) match = { day: day - 1 };
+        }
+    }
     // A dare with today's own seven is today's round here too: played once, for real. As practice it would show its answers first.
     const extra = seed || (match && match.day < today && { seed: match.day });
     let told = false;
@@ -220,9 +234,10 @@ export function makeRivals({ root, today, animalNamed, land }) {
     return {
         extra,
         match,
+        receipt,
         // day: today's own round, which also counts when it was finished before the link was opened. Nothing for a round played from the link.
         finishDare(picks, day) {
-            if (told || !match || (day !== undefined && (match.round !== undefined || match.day !== day)) || picks.filter(Boolean).length < 5) return;
+            if (told || !referred || !match || (day !== undefined && (match.round !== undefined || match.day !== day)) || picks.filter(Boolean).length < 5) return;
             told = true;
             authApi('dare', { method: 'POST', body: { code, ...match, picks } });
             import('./dare.js').then(({ countDare }) => countDare('dare_finish', today)).catch(() => {});

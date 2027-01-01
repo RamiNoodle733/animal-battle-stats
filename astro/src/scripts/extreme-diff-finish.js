@@ -372,7 +372,14 @@ function shareText(game, account, world) {
         if (game.themed || game.past) return { words: say('Challenge a friend') + ' · Extreme Diff', url: location.origin + '/extreme-diff' };
         const score = totalOf(game.results);
         const url = new URL('/score/' + score, location.origin);
-        url.searchParams.set('s', game.day + (game.animal ? '-' + game.animal : ''));
+        // A daily number is not an extra seed. Forward only the original deal.
+        const sent = game.sent && game.sentDeal;
+        if (!sent || sent.set) url.searchParams.set('s', game.day + (game.animal ? '-' + game.animal : ''));
+        if (sent) {
+            url.searchParams.set('d', sent.day + 1);
+            if (sent.set) url.searchParams.set('set', sent.set);
+            url.searchParams.set('same', sent.set ? 'set' : sent.receipt);
+        }
         return { words: `EXTREME DIFF: ${score}/${MAX_SCORE}\n${squares(game.results)}\n${say('Same 7 fights for you. Can you beat it?')}`, url: url.href };
     }
     const { username, requiresUsernameChange } = window.ABS_USER || {};

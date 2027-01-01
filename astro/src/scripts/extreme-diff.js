@@ -803,8 +803,8 @@ const animalNamed = (name) => roster.find(({ n, en = n }) => en === name); // th
 // A friend's link, a league or rivals from an earlier visit need this at once, everybody else with the first pick.
 let rivals, loadingRivals;
 function prepareRivals() {
-    loadingRivals ||= import('./extreme-diff-rivals.js').then(({ makeRivals }) => {
-        rivals = makeRivals({ root, today, animalNamed, land: pools.land });
+    loadingRivals ||= import('./extreme-diff-rivals.js').then(async ({ makeRivals }) => {
+        rivals = await makeRivals({ root, today, animalNamed, land: pools.land });
         if (game && root.dataset.phase === 'intro') rivals.intro(game.picks.length, game.sent);
     }).catch((error) => { loadingRivals = null; throw error; }); // the next try asks again
     return loadingRivals;
@@ -904,8 +904,13 @@ function goOn() {
 
 function playSent(seed, animal, match) {
     begin(seed, true, false, false, animal);
-    if (match?.set && made) game.rounds = sets.dealSet(made, seed, { secret: secretOn(match.day, pools), ordinary: game.rounds });
-    else if (match && match.round === undefined) game.rounds = deal(match.day, pools);
+    if (match?.set && made) {
+        game.rounds = sets.dealSet(made, seed, { secret: secretOn(match.day, pools), ordinary: game.rounds });
+        game.sentDeal = { day: match.day, set: made.theme };
+    } else if (match && match.round === undefined && rivals?.receipt) {
+        game.rounds = deal(match.day, pools);
+        game.sentDeal = { day: match.day, receipt: rivals.receipt };
+    }
     game.sent = true;
     startRound();
 }

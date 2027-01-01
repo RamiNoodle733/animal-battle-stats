@@ -5,10 +5,14 @@
 packages=$(mktemp); engine=$(mktemp)
 for try in 1 2 3 4; do
     limit=180; [ $try = 1 ] && limit=75
-    [ $try -gt 1 ] && [ -f /etc/apt/apt-mirrors.txt ] && sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+    if [ $try -gt 1 ]; then
+        [ -f /etc/apt/apt-mirrors.txt ] && sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+        # The time limit may have cut an installation in half. That one comes to its end first, or every later try fails at once.
+        sudo dpkg --configure -a > /dev/null 2>&1
+        sudo timeout -k 10 $limit apt-get -y --fix-broken install > /dev/null 2>&1
+    fi
     if ! sudo timeout -k 10 $limit env "PATH=$PATH" npx playwright install-deps webkit > $packages 2>&1; then
         echo "The packages for Safari's engine did not come (try $try)."; tail -n 3 $packages
-        sudo dpkg --configure -a > /dev/null 2>&1
         continue
     fi
     timeout -k 10 120 npx playwright install webkit > $engine 2>&1 && exit 0

@@ -52,8 +52,10 @@ async function fits(frame, width) {
         if (document.readyState !== 'complete') await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
         await document.fonts.ready;
         const doc = document.documentElement;
+        // The steel frame of a health bar lies around it on purpose, so there the words decide.
+        const words = bar => { const [out, within] = [bar.firstElementChild.nextElementSibling.getBoundingClientRect(), bar.getBoundingClientRect()]; return out.left < within.left || out.right > within.right || out.height > within.height + 1; };
         const overflow = [...main.querySelectorAll('h1, b, .health, [role=status], button, a, footer')]
-            .filter(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
+            .filter(el => el.matches('.health') ? words(el) : el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
             .map(el => el.textContent.trim());
         return [innerWidth, doc.scrollWidth, innerHeight, doc.scrollHeight, main.offsetHeight, overflow,
             main.querySelector('.daily').getBoundingClientRect().top];

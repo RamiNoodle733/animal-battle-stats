@@ -50,7 +50,7 @@ const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#
     </section>
 ))}
 <section class="gn" aria-labelledby="gn-title">
-    <h2 id="gn-title">Every animal in {game.short}</h2>
+    <h2 id="gn-title">{ranked.length < game.listed ? `${ranked.length} of ${game.listed} animals ranked` : `Every animal in ${game.short}`}</h2>
     <div class="gn-scroll" tabindex="0" role="region" aria-labelledby="gn-title">
         <table data-stats>
             <thead><tr>{['Animal', ...columns.map(([, name]) => name), money].filter(Boolean).map(name => <th scope="col" aria-sort={name === 'Wins' ? 'descending' : undefined}><button>{name}</button></th>)}</tr></thead>

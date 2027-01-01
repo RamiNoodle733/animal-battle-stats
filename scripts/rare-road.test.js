@@ -65,9 +65,14 @@ async function open(t, reduced = false) {
         }
         // The public URL redirects after launch. Continue testing the isolated, uncounted preview itself.
         if (OPEN && url.pathname === '/rare-spawn/road') return route.fulfill({ path: path.resolve('dist/rare-spawn/road.html'), contentType: 'text/html' });
-        const response = await context.request.get(origin + url.pathname + url.search, { maxRetries: 2 });
-        if (!response.ok() && /^\/(images\/road|images\/rare|_astro)\//.test(url.pathname)) errors.push(url.pathname);
-        return route.fulfill({ response });
+        try {
+            const response = await context.request.get(origin + url.pathname + url.search, { maxRetries: 2 });
+            if (!response.ok() && /^\/(images\/road|images\/rare|_astro)\//.test(url.pathname)) errors.push(url.pathname);
+            return await route.fulfill({ response });
+        } catch (error) {
+            // A picture can still be on its way when its visit is already over.
+            if (!/disposed|closed/i.test(error.message)) throw error;
+        }
     });
     await page.addInitScript(() => {
         window.beacons = [];

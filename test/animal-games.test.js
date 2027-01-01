@@ -90,6 +90,10 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
         if (ranked) {
             assert.ok(text.includes(`by ${game.short}’s own numbers`) && text.includes(`not connected with its makers, ${game.maker}`), game.key);
             assert.equal((html.match(/data-animal="/g) || []).length, ranked.length);
+            const partial = ranked.length < game.listed;
+            const coverage = `${ranked.length} of ${game.listed}`;
+            if (game.look !== 'field-guide') assert.ok(text.includes((partial ? coverage + ' ranked' : ranked.length + ' animals') + ' · '), game.key);
+            assert.equal(html.match(/<h2 id="gn-title"[^>]*>([^<]*)<\/h2>/)[1], partial ? coverage + ' animals ranked' : 'Every animal in ' + game.short);
             assert.match(html, /data-game-board/);
             assert.ok(text.includes(`Who wins a 1v1 in ${game.short}?`));
             // How many of each it takes to beat the best one: real text and a link to that fight, without a script.

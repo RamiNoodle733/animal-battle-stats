@@ -128,7 +128,7 @@ const jsonLd = [
             {!guide && <div class:list={['panel-head', codes && 'tl-with-codes']}>
                 <Icon name="crown" size={30} />
                 <h1 id="tl-title" class="panel-title">{heading}</h1>
-                <span class="aside">{order.length} animals · {year}</span>
+                <span class="aside">{ranked && ranked.length < game.listed ? `${ranked.length} of ${game.listed} ranked` : `${order.length} animals`} · {year}</span>
                 {!game && <a class="tl-vote-chip" href="/vote#rank" title="Vote animals underrated or overrated"><span aria-hidden="true">▲▼</span>Vote</a>}
                 {codes && <a class="tl-codes" href="#codes"><span><UiIcon name="gift" size={17} />Codes</span></a>}
             </div>}

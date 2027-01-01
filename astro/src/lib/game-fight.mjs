@@ -203,7 +203,7 @@ function payWords(game, ranked, currency) {
     if (group) {
         const total = group.gives + sum, animal = dearest(ranked, total);
         return [`Join its makers’ Roblox group, ${group.name}: that gives ${format(group.gives)} ${currency} and ${group.more} more ${currency}, says the game’s own page.`,
-            sum && `And ${those} give${n > 1 ? '' : 's'} ${format(sum)}. That’s ${format(total)} in all${animal ? `, enough for the ${animal.name}` : ''}.`,
+            sum && `And ${those} give${n > 1 ? '' : 's'} ${format(sum)}. That’s ${format(total)} before bonuses${animal ? `, enough for the ${animal.name}` : ''}.`,
             `We read that on ${longDay(group.read)}.`, earn].filter(Boolean).join(' '); // `earn`: what playing pays, seen in the game
     }
     const { read, days } = rewards;

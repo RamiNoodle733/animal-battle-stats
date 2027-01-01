@@ -27,8 +27,8 @@ const RULES = {
     savannah: {
         first: 9, limits: [30, 20], groups: [1, 3, 6], opens: { 10: { 0: 'african-lion' } }, later: ['currency', 'price', 'checked', 'table', 'older'],
         shown: {
-            'cape-buffalo': [[7, 9]], 'nile-crocodile': [[9, 11]], hippopotamus: [[9, 11]], cheetah: [[10, 12]], hyena: [[10, 13]],
-            porcupine: [[11, 13]], 'african-wild-dog': [[12, 14]], baboon: [[13, 15]], vulture: [[13, 15]]
+            'cape-buffalo': [[7, 9]], 'nile-crocodile': [[9, 11]], hippopotamus: [[9, 11]], cheetah: [[10, 12], [20, 22]], hyena: [[10, 13], [16, 18]],
+            porcupine: [[11, 13]], 'african-wild-dog': [[12, 14]], baboon: [[13, 15]], vulture: [[13, 15]], meerkat: [[10, 12]]
         }
     },
     pixel: {

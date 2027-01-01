@@ -19,7 +19,7 @@ const rows = new Map(ranked.map(a => [a.slug, matchups(a, ranked)]));
 
 // Health, damage, bite speed, speed and stamina as the game's own cards grade them.
 const LETTERS = { 'gray-wolf': 'CCABA', 'king-cobra': 'CBCDB', 'asian-elephant': 'SSCDC', cheetah: 'CCBSD',
-    'honey-badger': 'CCBCS', 'peregrine-falcon': 'DDSSA', 'alligator-snapping-turtle': 'BADDC' };
+    'honey-badger': 'CCBCS', 'peregrine-falcon': 'DDSSA', 'alligator-snapping-turtle': 'BBDDC' };
 
 test('a record says it in words, also when an animal beats all or none', () => {
     assert.equal(record({ wins: 32, losses: 0, draws: 0 }, 32), 'Beats all 32 other animals.');

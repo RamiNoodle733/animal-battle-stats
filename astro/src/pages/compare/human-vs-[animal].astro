@@ -48,16 +48,18 @@ const howMany = humanWins
     : enough
         ? `${num(enough)}. That is the smallest number of average men, unarmed and fighting together, that beats one ${lower} in the Animal Battle Stats model.${sure ? ` About ${num(sure)} would win 9 times out of 10.` : ''}`
         : `Even a million unarmed men would not be favoured in this model; the ${lower} lives where people cannot fight it.`;
+const gorilla = animal.slug === 'gorilla';
 const extraFaq = [
     { q: `Can a human beat ${an} ${lower}?`, a: canWin },
     { q: `How many humans would it take to beat ${an} ${lower}?`, a: howMany },
+    // Typed into Bing and DuckDuckGo about as often as "who wins" (January 2027).
+    ...(gorilla ? [{ q: 'Is there a 100 men vs 1 gorilla game?', a: 'Yes, this page is one: a simulator that runs in your browser, with nothing to download and no sign-up. Tap 25, 50, 100 or 250 men, or type a number of your own, and watch the fight. The result comes from the Animal Battle Stats model, where numbers count about as much as body weight.' }] : []),
     { q: 'Who is the Human in these matchups?', a: `An average adult man, about 80 kg and 1.75 m, unarmed and untrained, rated on the same 0 to 100 scale as the animals: attack ${human.attack}, defense ${human.defense}, agility ${human.agility}, stamina ${human.stamina}, intelligence ${human.intelligence}, special ${human.special}. Humans are not ranked or listed with the animals.` }
 ];
 // Short enough to show whole in search results. The line under the title asks what the page answers: with the number in it, 151 people
 // saw it in second or third place for "how many men would it take to beat a polar bear" and one of them came (December 2026).
-const gorilla = animal.slug === 'gorilla';
-const title = gorilla ? '100 Men vs 1 Gorilla: Who Wins? Pick Any Number' : fitTitle(`Human vs ${aName}: Who Would Win${humanWins ? '? Can a Man Win?' : ' & How Many Men It Takes'}`);
-const description = gorilla ? 'Would 100 unarmed men beat one gorilla, and how few would do? Pick a number, then watch the fight. Free, no sign-up.' : fitDescription(humanWins
+const title = gorilla ? '100 Men vs 1 Gorilla Simulator: Who Wins? Pick a Number' : fitTitle(`Human vs ${aName}: Who Would Win${humanWins ? '? Can a Man Win?' : ' & How Many Men It Takes'}`);
+const description = gorilla ? 'Would 100 unarmed men beat one gorilla, and how few would do? Pick a number and watch the fight. A free browser game, no sign-up.' : fitDescription(humanWins
     ? [`Could an unarmed man beat ${an} ${lower}?`, `Watch the fight, then see how many ${lowers} it takes to beat him.`, 'Free, no sign-up.']
     : [`Could an unarmed man beat ${an} ${lower}, and how many would it take?`, 'Watch the fight, then bring in more men until they win.', 'Free, no sign-up.']);
 const jsonLd = [

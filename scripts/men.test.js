@@ -163,4 +163,5 @@ test('without scripts the link remains and the first question matches the search
     const faq = graph.find(item => item['@type'] === 'FAQPage').mainEntity[0];
     assert.equal(faq.name, question);
     assert.equal(faq.acceptedAnswer.text, answer);
+    assert.match(await page.locator('[data-faq] details', { hasText: 'Is there a 100 men vs 1 gorilla game?' }).locator('p').textContent(), /^Yes, this page is one: .+ Tap 25, 50, 100 or 250 men/);
 });

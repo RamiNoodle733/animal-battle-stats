@@ -58,8 +58,8 @@ test('every built page has the line of its half, short enough for Google, and th
     for (const file of fs.readdirSync(folder).filter((name) => name.startsWith('human-vs-'))) {
         const { page, line } = read(path.join(folder, file));
         if (file === 'human-vs-gorilla.html') {
-            assert.ok(page.includes('<title>100 Men vs 1 Gorilla: Who Wins? Pick Any Number</title>'));
-            assert.equal(line, 'Would 100 unarmed men beat one gorilla, and how few would do? Pick a number, then watch the fight. Free, no sign-up.');
+            assert.ok(page.includes('<title>100 Men vs 1 Gorilla Simulator: Who Wins? Pick a Number</title>'));
+            assert.equal(line, 'Would 100 unarmed men beat one gorilla, and how few would do? Pick a number and watch the fight. A free browser game, no sign-up.');
         } else assert.match(line, /^Could an unarmed man beat an? .+ Watch the fight, then /, file);
     }
     const animals = path.join(folder, '..', 'stats');

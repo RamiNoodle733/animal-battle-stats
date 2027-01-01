@@ -34,7 +34,11 @@ Where to correct a language:
   counts as an animal with a longer name), `drop` `[id]`, `hide` `["name never shown on a letter page"]`, `words` and `no_words`
   `{ colour: [...] }` (more or fewer words for a question), `top` and `low` (the look-ups worth 10 and 100 points).
   `not` `["an English name"]` (its page there isn't the animal) and `pages` `{ "barn owl": "Tyto alba" }` (the page it really has).
+  `looks` `{ id: number }` corrects November 2026 look-ups before the scale, aliases and examples are made.
+  `rows` adds missing animals as `[Wikidata id or null, English name, groups, name to show, ...other names]`.
+  Without an id the English name is the local key. Look-ups start at null.
   `without` `{ "an English name": ["a name that isn't its name"] }`.
+- `words.wild` lists forms of "wild" to ignore when checking a longer name for a pig.
 - `words.nothing` in `said/<code>.json`: everyday words that are no animal and never a slip of one ("Tisch" isn't "Fisch").
 
 A name in `names` and `also` can be the Wikidata id or the English name. An everyday word without a page of its own never gets a made-up number: it

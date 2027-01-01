@@ -1213,6 +1213,28 @@
   ],
   "Q582991": [
    "Ziemiórka"
+  ],
+  "Q240034": [
+   "Tamaryna"
+  ],
+  "Q22312407": [
+   "Delfin rzeczny"
+  ],
+  "Q2189969": [
+   "Krab pająkowaty"
+  ],
+  "Q752188": [
+   "Kieszeniec",
+   "Krab kieszeniec"
+  ],
+  "Q261025": [
+   "Korowódka sosnówka"
+  ],
+  "Q637549": [
+   "Modrolotka"
+  ],
+  "Q908136": [
+   "Wróbliczka"
   ]
  },
  "also": {
@@ -1707,7 +1729,8 @@
    "Andaluz"
   ],
   "Q242419": [
-   "Mrówkożer"
+   "Mrówkożer",
+   "Numbat"
   ],
   "Q620938": [
    "Gąsior",
@@ -1755,7 +1778,8 @@
    "Mrówka leśna"
   ],
   "Q26764": [
-   "Kapustnik"
+   "Kapustnik",
+   "Bielinki kapustniki"
   ],
   "Q29273": [
    "Brytyjczyk",
@@ -1788,7 +1812,8 @@
    "Delfin różowy"
   ],
   "Q119195": [
-   "Topik wodny"
+   "Topik wodny",
+   "Pająk wodny"
   ],
   "Q157609": [
    "Pokrzywnik"
@@ -1946,6 +1971,157 @@
   "Q1284059": [
    "Oposy",
    "Oposa"
+  ],
+  "Q285838": [
+   "Pyszczak"
+  ],
+  "Q177832": [
+   "Molinezja"
+  ],
+  "Q492178": [
+   "Kiełż"
+  ],
+  "Q617087": [
+   "Bilbi"
+  ],
+  "Q325064": [
+   "Kangur drzewny"
+  ],
+  "Q463135": [
+   "Kakadu białoczuba"
+  ],
+  "Q515217": [
+   "Papużki nierozłączki",
+   "Papużka nierozłączka"
+  ],
+  "Q1044378": [
+   "Żółw pudełkowy"
+  ],
+  "Q277794": [
+   "Żółw żabuti"
+  ],
+  "Q742698": [
+   "Myszołów towarzyski"
+  ],
+  "Q431981": [
+   "Uchatka Stellera"
+  ],
+  "Q209324": [
+   "Foka harfowa"
+  ],
+  "Q883145": [
+   "Scynk niebieskojęzyczny"
+  ],
+  "Q1502132": [
+   "Wobbegong"
+  ],
+  "Q848812": [
+   "Connemara"
+  ],
+  "Q303261": [
+   "Pszczoła murarka"
+  ],
+  "Q337509": [
+   "Pająk krzyżak"
+  ],
+  "Q27016": [
+   "Szczur wodny"
+  ],
+  "Q159543": [
+   "Siedmiokropka"
+  ],
+  "Q111846": [
+   "Pancernik trójpaskowy"
+  ],
+  "Q168327": [
+   "Koziorożce"
+  ],
+  "Q212398": [
+   "Monarchowie"
+  ],
+  "Q501733": [
+   "Wojownicy zbrojni"
+  ],
+  "Q127470": [
+   "Ogórki morskie"
+  ],
+  "Q206474": [
+   "Cytrynki"
+  ],
+  "Q159080": [
+   "Trzcinniczki"
+  ],
+  "Q173651": [
+   "dziki pies",
+   "pies dziki",
+   "dzikie psy",
+   "psy dzikie",
+   "dzikiego psa",
+   "psa dzikiego",
+   "dzikich psów",
+   "psów dzikich"
+  ],
+  "Q43576": [
+   "dziki kot",
+   "kot dziki",
+   "dzikie koty",
+   "koty dzikie",
+   "dzikiego kota",
+   "kota dzikiego",
+   "dzikich kotów",
+   "kotów dzikich"
+  ],
+  "Q25851": [
+   "dziki królik",
+   "dzikie króliki",
+   "dzikiego królika",
+   "królika dzikiego",
+   "dzikich królików",
+   "królików dzikich"
+  ],
+  "Q208140": [
+   "dziki osioł",
+   "osioł dziki",
+   "dzikie osły",
+   "osły dzikie",
+   "dzikiego osła",
+   "osła dzikiego",
+   "dzikich osłów",
+   "osłów dzikich"
+  ],
+  "Q1914208": [
+   "dziki bawół",
+   "bawół dziki",
+   "dzikie bawoły",
+   "bawoły dzikie",
+   "dzikiego bawołu",
+   "bawołu dzikiego",
+   "dzikich bawołów",
+   "bawołów dzikich"
+  ],
+  "Q25348": [
+   "dzika kaczka",
+   "kaczka dzika",
+   "dzikie kaczki",
+   "kaczki dzikie",
+   "dziką kaczkę",
+   "kaczkę dziką"
+  ],
+  "Q25882": [
+   "dzika gęś",
+   "gęś dzika",
+   "dzikie gęsi",
+   "gęsi dzikie"
+  ],
+  "Q178228": [
+   "dzika koza",
+   "koza dzika",
+   "dzikie kozy",
+   "kozy dzikie"
+  ],
+  "Q186267": [
+   "dzika owca",
+   "dzikie owce"
   ]
  },
  "as": [
@@ -1963,7 +2139,7 @@
   ],
   [
    "Płaszczka",
-   "Stingray"
+   "Q5328202"
   ],
   [
    "Rak",
@@ -2236,6 +2412,14 @@
   [
    "Gacki",
    "Q279869"
+  ],
+  [
+   "Glonojad",
+   "Q632110"
+  ],
+  [
+   "Tamaryna",
+   "Q240034"
   ]
  ],
  "drop": [
@@ -3885,6 +4069,17 @@
   ],
   "Q26700": [
    "Uszatki"
+  ],
+  "Q145409": [
+   "Arapaima"
+  ],
+  "Q726259": [
+   "Rekin młot"
+  ],
+  "Q1536199": [
+   "Płaszczka",
+   "Płaszczki",
+   "Płaszczkę"
   ]
  },
  "no_words": {
@@ -3917,5 +4112,92 @@
    "trójzębny",
    "pięciopalczasty"
   ]
+ },
+ "rows": [
+  [
+   "Q269354",
+   "Daphnia",
+   "k",
+   "Rozwielitka",
+   "Dafnia",
+   "Daphnia"
+  ],
+  [
+   "Q133019",
+   "Latimeria",
+   "f",
+   "Latimeria"
+  ],
+  [
+   null,
+   "Rock dove",
+   "v",
+   "Gołąb skalny",
+   "Columba livia",
+   "dziki gołąb",
+   "gołąb dziki",
+   "dzikie gołębie",
+   "gołębie dzikie",
+   "dzikiego gołębia",
+   "gołębia dzikiego",
+   "dzikich gołębi",
+   "gołębi dzikich"
+  ],
+  [
+   null,
+   "European river lamprey",
+   "f",
+   "Minóg rzeczny",
+   "Lampetra fluviatilis"
+  ],
+  [
+   null,
+   "Brook lamprey",
+   "f",
+   "Minóg strumieniowy",
+   "Lampetra planeri"
+  ],
+  [
+   null,
+   "Sztum horse",
+   "H",
+   "Koń sztumski"
+  ],
+  [
+   null,
+   "Felin pony",
+   "H",
+   "Kuc feliński"
+  ],
+  [
+   null,
+   "Pinto horse",
+   "H",
+   "Pinto"
+  ],
+  [
+   null,
+   "Nicrophorus vespillo",
+   "i",
+   "Grabarz pospolity",
+   "Nicrophorus vespillo"
+  ],
+  [
+   null,
+   "Apple blossom weevil",
+   "i",
+   "Kwieciak jabłkowiec",
+   "Anthonomus pomorum"
+  ]
+ ],
+ "looks": {
+  "Q5328202": 1453,
+  "Q9948893": 908,
+  "Q632110": 806,
+  "Q208490": 652,
+  "Q2574250": 478,
+  "Q269354": 953,
+  "Q133019": 756,
+  "Q242419": 521
  }
 }

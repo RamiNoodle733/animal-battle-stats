@@ -57,12 +57,32 @@ for (const code of codes) {
         if (!by.has(q)) { const one = { q, n: a[0], v: a[1], g: a[3], looks: seenHere[q] ?? 0, ...(a[2] && { p: a[2] }), names: [...new Set([asked, name])] }; all.push(one); by.set(q, one); }
         leadsTo.set(en.keyOf(word), q);
     }
+    // Local names with no entry in the English list or the language's pages.
+    for (const [id, n, g, ...names] of fix.rows || []) {
+        const q = id || n;
+        if (drop.has(q) || PIGS.test(n) || names.some(swine)) continue;
+        if (!by.has(q)) {
+            const a = { q, n, g, looks: null, names };
+            by.set(q, a);
+            all.push(a);
+        } else {
+            const a = by.get(q);
+            a.names = [...new Set([...names, ...a.names])];
+            delete a.latin;
+        }
+    }
     const put = (q, names, first = false) => { let a = by.get(q); if (!a && ourOwn.has(q) && names.length) { const { n, v, g, p } = ourOwn.get(q); a = { q, n, v, g, looks: null, ...(p && { p }), names: [] }; all.push(a); by.set(q, a); } if (!a) return false; const list = names.filter(Boolean); a.names = first ? [...new Set([...list, ...a.names])] : [...new Set([...a.names, ...list])]; if (first) { a.sure = 1; delete a.latin; } return true; };
     let fighters = 0; const lost = [], plainOnes = [];
     for (const [slug, { name, also = [] }] of Object.entries(tongues.names)) { const q = leadsTo.get(en.keyOf(slug.replace(/-/g, ' '))) || qOf(slug.replace(/-/g, ' ')); const a = q && by.get(q); if (!a) { if (fresh && q && !drop.has(q) && !PIGS.test(ourOwn.get(q)?.n) && put(q, [name, ...also], true)) continue; lost.push(slug); continue; } if (plainOf(slug.replace(/-/g, ' '))) { plainOnes.push([name, q], ...also.map((one) => [one, q])); continue; } if (a.sure) { put(q, [name, ...also]); continue; } put(q, [name, ...also], true); fighters += 1; }
     for (const [word, { name, also = [] }] of Object.entries(tongues.general)) { const q = leadsTo.get(en.keyOf(word)) || qOf(word); if (q) put(q, [name, ...also], !plainOf(word) && !by.get(q)?.sure); }
     for (const [who, names] of Object.entries(fix.names || {})) { const q = known(who); if (q && !put(q, names, true)) wrong.push(who); for (const one of own.filter((o) => o.n === who && o.q !== q && by.has(o.q))) put(one.q, names, true); for (const a of all) if (a.q === q || a.n === who) a.hand = 1; }
     for (const [who, names] of Object.entries(fix.also || {})) { const q = known(who); if (q && !put(q, names)) wrong.push(who); }
+    // Apply the same count before deriving short names, points and examples.
+    for (const [id, looks] of Object.entries(fix.looks || {})) {
+        const a = by.get(id);
+        if (!a || !Number.isSafeInteger(looks) || looks < 0) throw new Error(`${code}: invalid look-ups for ${id}`);
+        a.looks = looks;
+    }
     const as = (fix.as || []).map(([word, who]) => [word, known(who)]).filter(([, q]) => q);
     // ---- one animal, not many: "Ameise" for "Ameisen", when the language's own pages know that name too
     const leads = read(`${cache}/redirects/${code}.json`, {}), { keyOf: like } = makeTongue(code, { ...raw, words }, { top: 6000, low: 120, heads: {} });

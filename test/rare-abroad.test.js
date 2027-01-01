@@ -267,6 +267,14 @@ test('it refuses what is no answer', async () => {
     assert.deepEqual(taken, []);
 });
 
+test('a well-known animal never counts as another one that shares its name', async () => {
+    for (const [code, id, typed, is] of [['es', 'place', 'gato', 'no'], ['es', 's', 'gato', 'no'], ['es', 'hasl', 'perro', 'no'], ['es', 'cat', 'gato', 'yes'], ['es', 'g', 'gato', 'yes'], ['es', 'place', 'gato persa', 'yes'],
+        ['pt', 'colour', 'gato', 'no'], ['pt', 'cat', 'gato', 'yes'], ['fr', 'job', 'renard', 'no'], ['fr', 'sky', 'dauphin', 'no'], ['fr', 'r', 'renard', 'yes'], ['fr', 'whale', 'dauphin', 'yes'], ['it', 's', 'pavone', 'no'], ['it', 'p', 'pavone', 'yes']]) {
+        const { ask } = await speak(code);
+        assert.strictEqual(ask(id, typed).is, is, `${code} ${id} ${typed}`);
+    }
+});
+
 test('pigs and people get their own answer', async () => {
     for (const code of CODES) {
         const { ask, game } = await speak(code);

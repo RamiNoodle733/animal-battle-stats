@@ -229,7 +229,9 @@ export function makeTongue(code, said, count) {
             if (match) return { ...yes(match), slip: { of: signed, far: 1 } };
         }
         const first = best(rule, exact, key, text);
-        if (first) return yes(first);
+        // "gato" is also a name of a ray and of a shark: where the name is the question, the cat itself has to fit
+        const other = first && rule.fits && !rule.fits(typed) && flat(first.name) !== text && exact.some(({ animal: [name] }) => flat(name) === text);
+        if (first && !other) return yes(first);
         // "Tisch" is no slip of "Fisch"
         if (nothing.has(text)) return { is: exact ? 'no' : 'unknown' };
         // "blanco" for a shark, "Hammer" too. A real animal stays that animal.

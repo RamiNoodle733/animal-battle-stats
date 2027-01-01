@@ -111,3 +111,149 @@ test('event queries remain unavailable to guests and regular players', () => wit
     assert.equal(player.statusCode, 403);
     assert.equal(finds.length, 0);
 }));
+
+const sift = require('sift').default;
+const id = n => n.toString(16).padStart(24, '0');
+
+function eventsFrom(rows) {
+    SiteActivity.countDocuments = async q => rows.filter(sift(q)).length;
+    SiteActivity.find = q => ({
+        sort() { return this; }, select() { return this; },
+        limit(n) { this.n = n; return this; },
+        async lean() { return rows.filter(sift(q)).slice(0, this.n); }
+    });
+}
+
+test('only the matched visible page gets owner contact summaries, including retained copies', () => withModels(async () => {
+    const at = new Date(100);
+    const live = ['Brook', 'Cloud', 'Reed', 'Shared', 'Shared', 'Later'].map((username, i) =>
+        ({ _id: id(i + 1), username, createdAt: new Date(1) }));
+    const reads = [];
+    let removed = false;
+    User.find = async (q, fields, options) => {
+        if (!q._id) {
+            assert.doesNotMatch(fields, /email|quickAt/);
+            return live;
+        }
+        reads.push(q._id.$in);
+        assert.equal(fields, 'email quickAt');
+        assert.equal(options.lean, true);
+        return [
+            { _id: id(1), email: removed ? null : 'current@example.test', quickAt: at, passwordChangedAt: new Date(200) },
+            { _id: id(2), email: 'user@Sub.No-Email.Invalid.', signupMethod: 'password', authProviders: [{ email: 'old@example.test' }] },
+            { _id: id(3), email: 'name@no-email.invalid', quickAt: at }
+        ].filter(sift(q));
+    };
+    Deleted.find = async (q, fields) => {
+        assert.ok(q.expiresAt.$gt instanceof Date);
+        if (!q._id) {
+            assert.doesNotMatch(fields, /email|quickAt/);
+            return [{ _id: id(7), deletedAt: new Date(300), user: { username: 'Old', createdAt: new Date(1) } }];
+        }
+        reads.push(q._id.$in);
+        assert.equal(fields, 'user.email user.quickAt');
+        return [{ _id: id(7), expiresAt: new Date(removed ? 0 : Date.now() + 60000), user: { email: 'copy@example.test' } }].filter(sift(q));
+    };
+    const rows = [[1,'Past'],[null,'Brook'],[2,'Cloud'],[3,'Reed'],[7,'Old'],[null,'Anonymous'],
+        [null,'Shared'],[99,'Brook'],[null,'Missing'],[6,'Later']].map(([n, username], i) =>
+        ({ _id: id(40 - i), username, accountId: n ? id(n) : null, occurredAt: at, eventType: 'login' }));
+    const original = structuredClone(rows);
+    eventsFrom(rows);
+    const res = response(), headers = {};
+    res.setHeader = (key, value) => { headers[key] = value; };
+    await handler(request({ limit: '9' }), res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(headers['Cache-Control'], 'private, no-store');
+    const { events, nextCursor } = res.body.data;
+    assert.equal(nextCursor, id(32));
+    assert.deepEqual(reads, [[id(1), id(2), id(3)], [id(7)]]);
+    assert.deepEqual(events.slice(0, 5).map(e => e.ownerAccount), [
+        { email: 'current@example.test', oneTap: true }, { email: 'current@example.test', oneTap: true },
+        { email: null, oneTap: false }, { email: null, oneTap: true }, { email: 'copy@example.test', oneTap: false }
+    ]);
+    for (const e of events.slice(5)) assert.ok(!('ownerAccount' in e));
+    assert.doesNotMatch(JSON.stringify(events.map(e => e.details)), /ownerAccount|@example/);
+    assert.doesNotMatch(JSON.stringify(res.body), /old@example|quickAt|no-email\.invalid/i);
+    assert.deepEqual(rows, original);
+    // A second request must not reuse a removed address or a copy that expired after matching.
+    removed = true;
+    const fresh = response();
+    await handler(request({ limit: '9' }), fresh);
+    assert.deepEqual(fresh.body.data.events[0].ownerAccount, { email: null, oneTap: true });
+    assert.ok(!('ownerAccount' in fresh.body.data.events[4]));
+    assert.doesNotMatch(JSON.stringify(fresh.body), /@example/);
+}));
+
+test('Texas and Houston scope counts, pages and city choices while preserving exact filters', t => withModels(async () => {
+    const locations = [
+        ['US','TX','Houston'], ['US','Texas','Katy'], ['US','tx','Sugar Land'], ['US','TX','Austin'],
+        ['US','MS','Houston'], ['CA','TX','Houston'], ['US','TX','Houston Heights'], ['US','TX','Springfield'],
+        ['US','Texas','CYPRESS'], ['US','TX','The Woodlands'], ['US','TX','Pearland'], ['US','TX','Spring'],
+        ['US','Texas','Tomball'], ['US','TX','Houston','Hidden'], ['US','TX','Unknown']
+    ];
+    const rows = locations.map(([country, region, city, username = 'Anonymous'], i) =>
+        ({ country, region, city, username, occurredAt: new Date(100), _id: id(30 - i), eventType: 'site_visit' }));
+    eventsFrom(rows);
+    const read = async query => {
+        const res = response();
+        await handler(request({ exclude: 'Hidden', ...query }), res);
+        assert.equal(res.statusCode, 200);
+        return res.body.data;
+    };
+    assert.equal((await read({ country: 'US' })).total, 13);
+    assert.equal((await read({ area: 'texas' })).total, 12);
+    const first = await read({ country: 'US', area: 'houston', limit: '3' });
+    assert.equal(first.total, 8);
+    assert.equal(first.filters.area, 'houston');
+    assert.deepEqual(first.events.map(e => e.id), [30,29,28].map(id));
+    const next = await read({ area: 'houston', cursor: first.nextCursor });
+    assert.equal(next.total, null);
+    assert.deepEqual(next.events.map(e => e.id), [22,21,20,19,18].map(id));
+    assert.equal((await read({ area: 'houston', city: 'Austin' })).total, 0);
+    assert.equal((await read({ area: 'texas', region: 'TX', city: 'Katy' })).total, 0);
+    const scopes = [];
+    t.mock.method(SiteActivity, 'aggregate', async pipeline => {
+        scopes.push(rows.filter(sift(pipeline[1].$facet.cities[0].$match)).map(row => row.city));
+        return [{}];
+    });
+    for (const area of ['texas', 'houston']) await read({ options: '1', area, country: 'US' });
+    assert.ok(scopes[0].includes('Austin') && !scopes[0].includes('Unknown'));
+    assert.deepEqual(scopes[1], ['Houston','Katy','Sugar Land','CYPRESS','The Woodlands','Pearland','Spring','Tomball','Houston']);
+}));
+
+test('unknown or contradictory areas are rejected before events are queried', () => withModels(async ({ finds, counts }) => {
+    for (const query of [{ area: '.*' }, { area: ['houston'] }, { area: 'texas', country: 'CA' }, { area: 'other', options: '1' }]) {
+        const res = response();
+        await handler(request(query), res);
+        assert.equal(res.statusCode, 400);
+    }
+    assert.deepEqual([finds, counts], [[], []]);
+}));
+
+test('options, public stats, retired exports and denied requests never read page contacts', t => withModels(async () => {
+    User.find = async (q, fields) => {
+        assert.doesNotMatch(fields, /email|quickAt/);
+        return [{ _id: id(1), username: 'Brook', createdAt: new Date(1) }];
+    };
+    t.mock.method(SiteActivity, 'aggregate', async () => [{ accounts: [{ _id: id(1), count: 1 }] }]);
+    for (const name of ['User','Vote','Comment','ChatMessage','Presence']) {
+        t.mock.method(require('../lib/models/' + name), 'countDocuments', async () => 1);
+    }
+    t.mock.method(require('../lib/models/SiteStats'), 'findOne', async () => ({ totalVisits: 1 }));
+    t.mock.method(require('../lib/models/BattleStats'), 'aggregate', async () => []);
+    const check = async (req, status) => {
+        const res = response();
+        await handler(req, res);
+        assert.equal(res.statusCode, status);
+        assert.doesNotMatch(JSON.stringify(res.body), /ownerAccount|quickAt|email/i);
+    };
+    await check(request({ options: '1' }), 200);
+    await check({ method: 'GET', query: { action: 'stats' }, headers: {} }, 200);
+    await check(request({ action: 'gone' }), 410);
+    User.find = async () => assert.fail('must not load accounts');
+    for (const role of ['moderator', 'admin']) {
+        User.findById = () => ({ select: () => ({ lean: async () => ({ _id: id(22), role, username: 'Other' }) }) });
+        await check(request({}), 403);
+        await check(request({ options: '1' }), 403);
+    }
+}));

@@ -289,12 +289,23 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                                 <button type="button" aria-pressed="true" data-ev-mode="time">Timeline</button>
                                 <button type="button" aria-pressed="false" data-ev-mode="people">By player</button>
                             </div>
-                            <button class="btn btn-sm" type="button" data-ev-preset="signup">Sign-ups</button>
-                            <button class="btn btn-sm" type="button" data-ev-preset="today">Last 24 hours</button>
-                            <button class="btn btn-sm" type="button" data-ev-preset="week">7 days</button>
-                            <button class="btn btn-sm" type="button" data-ev-preset="actions">Actions</button>
-                            <button class="btn btn-sm" type="button" data-ev-preset="all">All events</button>
-                            <button class="btn btn-sm" type="button" data-ev-refresh>Refresh</button>
+                            <button class="btn btn-sm ev-refresh" type="button" data-ev-refresh>Refresh</button>
+                            <div class="ev-choice ev-kinds" role="group" aria-label="Event type shortcuts">
+                                <button type="button" data-ev-preset="all" aria-pressed="true" aria-label="All events">All<span class="ev-long"> events</span></button>
+                                <button type="button" data-ev-preset="signup" aria-pressed="false">Sign-ups</button>
+                                <button type="button" data-ev-preset="actions" aria-pressed="false">Actions</button>
+                            </div>
+                            <div class="ev-choice ev-dates" role="group" aria-label="Time range">
+                                <button type="button" data-ev-preset="today" aria-pressed="false" title="Since local midnight">Today</button>
+                                <button type="button" data-ev-preset="day" aria-pressed="false" aria-label="Last 24 hours"><span class="ev-long">Last </span>24<span class="ev-long"> hours</span><span class="ev-short">h</span></button>
+                                <button type="button" data-ev-preset="week" aria-pressed="false" aria-label="7 days">7<span class="ev-long"> days</span><span class="ev-short">d</span></button>
+                            </div>
+                            <div class="ev-choice ev-places" role="group" aria-label="Location shortcuts">
+                                <button type="button" data-ev-place="all" aria-pressed="true">Anywhere</button>
+                                <button type="button" data-ev-place="us" aria-pressed="false">USA</button>
+                                <button type="button" data-ev-place="texas" aria-pressed="false">Texas</button>
+                                <button type="button" data-ev-place="houston" aria-pressed="false">Houston area</button>
+                            </div>
                         </div>
                         <details class="ev-filter-box" data-ev-filter-box>
                         <summary>Filters <span data-ev-filter-count></span><small>Accounts, countries, states, cities, pages and dates</small></summary>
@@ -330,7 +341,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                             <label class="small">Hide accounts<input class="ev-select" name="exclude" type="text" placeholder="Comma-separated names" aria-label="Accounts to hide from events" maxlength="1000" /></label>
                             <button class="btn btn-sm" type="button" data-ev-reset>Reset filters</button>
                         </form>
-                        <p class="small muted">Filters only change this view. Location is approximate. Choices show up to 500 values with the most events; type a player name to find another account.</p>
+                        <p class="small muted">Filters only change this view. Location is approximate. Houston area includes Houston and nearby Texas cities. For Houston alone, choose the city. Choices show up to 500 values with the most events. Type a player name to find another account.</p>
                         <p class="small muted" role="status" data-ev-options-status></p>
                         </details>
                         <div class="ev-line"><p class="small" data-ev-summary role="status"></p><button type="button" class="link-btn" data-ev-order hidden>Oldest first</button></div>
@@ -635,13 +646,19 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .ev-filter-box > p { padding: 0 12px 10px; margin: 8px 0 0; }
     .ev-filter-box[open] { max-height: 42vh; overflow-y: auto; }
     .ev-quick .btn { min-height: 36px; }
-    .ev-quick .btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-2); }
+    .ev-quick .ev-refresh { margin-left: auto; order: 1; }
+    .ev-choice { display: flex; align-items: stretch; padding: 2px; gap: 2px; border-radius: 9px; background: rgba(0,0,0,.36); }
+    .ev-choice button { min-height: 32px; padding: 4px 10px; border: 0; border-radius: 7px; background: none; color: var(--text-2); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+    .ev-choice button:hover { background: rgba(255,255,255,.08); }
+    .ev-choice button[aria-pressed="true"] { background: rgba(255,190,53,.14); color: var(--gold-2); box-shadow: inset 0 0 0 1px rgba(255,190,53,.42); }
+    .ev-choice button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .ev-short { display: none; }
     .ev-views { align-self: flex-start; }
     .ev-views button, .ev-views a { padding: 5px 11px; }
     .ev-quick .seg button { padding:5px 9px; }
     .hub :global(.ev-list .ev-group) { display:block; padding:0; }
     .hub :global(.ev-group > details > summary) { border-left:3px solid var(--gold); border-radius:8px; }
-    .hub :global(.ev-group > details > summary .what) { white-space:nowrap; }
+    .hub :global(.ev-group > details > summary .what) { overflow-wrap: anywhere; }
     .hub :global(.ev-group > details > summary::before) { content:none; }
     .hub :global(.ev-group .ev-list) { margin:4px 8px 8px 16px; min-height:0; }
     .hub :global(.players .player.is-me) { --sign: currentColor; background: var(--gold); border-color: var(--gold); color: #171108; }
@@ -727,6 +744,14 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.ev-list .when) { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .hub :global(.ev-list .when small) { color: var(--muted); font-size: 0.7rem; }
     .hub :global(.ev-list .ev-type) { display: inline-block; margin-right: 6px; font-size: 0.95rem; }
+    .hub :global(.ev-list summary.ev-signup) { border-left: 3px solid var(--gold); background: rgba(255,185,39,.07); border-radius: 8px; }
+    .hub :global(.ev-list summary.ev-tap) { border-left-color: #58d9be; background: rgba(42,201,171,.085); }
+    .hub :global(.ev-list .ev-badge) { display: inline-block; vertical-align: 1px; padding: 2px 6px; margin-right: 7px; border-radius: 5px; font-size: .7rem; line-height: 1.4; font-weight: 800; color: var(--gold-2); background: rgba(255,190,53,.13); }
+    .hub :global(.ev-list .ev-tap .ev-badge) { color: #8ff2dc; background: rgba(42,201,171,.15); }
+    .hub :global(.ev-list .ev-subline) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 14px; min-width: 0; font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
+    .hub :global(.ev-list .ev-address) { font-weight: 600; color: var(--text-2); user-select: all; -webkit-user-select: all; }
+    .hub :global(.ev-list .ev-no-address) { font-style: italic; }
+    .hub :global(.ev-list .ev-subline > span) { min-width: 0; }
     .hub :global(.ev-list details[open]) { background: rgba(246, 180, 0, 0.04); }
     .hub :global(.ev-more) { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 0; padding: 4px 10px 10px 30px; font-size: 0.76rem; }
     .hub :global(.ev-more dt) { color: var(--muted); font-weight: 700; }
@@ -812,12 +837,32 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         .hub :global(.player .av) { width:23px; height:23px; }
         .hub :global(.player .rank-xp) { font-size:.9rem; }
     }
+    @media (max-width: 760px) {
+        .ev-stream:not([data-person]) { flex: none; min-height: calc(100vh - var(--hud-h)); scroll-margin-top: calc(var(--hud-h) + 56px); gap: 5px; }
+        .ev-stream:not([data-person]) :global(.ev-list) { flex: none; overflow: visible; }
+        .ev-quick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px; }
+        .ev-quick .seg { justify-self: start; }
+        .ev-quick .ev-refresh { order: 0; justify-self: end; }
+        .ev-choice { grid-column: 1 / -1; }
+        .ev-choice button { flex: 1 0 auto; padding-inline: 6px; min-height: 34px; font-size: .77rem; }
+        .ev-long { display: none; }
+        .ev-short { display: inline; }
+    }
+    @media (min-width: 375px) and (max-width: 760px) {
+        .ev-quick { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+        .ev-kinds, .ev-dates { grid-column: auto; }
+        .ev-kinds button, .ev-dates button { padding-inline: 4px; min-width: 36px; }
+    }
     @media (max-width: 480px) {
         .ev-filter-box > summary small { display: none; }
         .ev-quick { gap: 4px; }
         .ev-quick .btn { font-size: 0.74rem; padding: 0 8px; }
-        .hub :global(.ev-list summary) { grid-template-columns: minmax(0, 1fr); }
-        .hub :global(.ev-list .when) { grid-row: 3; }
+        .hub :global(.ev-list summary) { padding: 9px 10px; gap: 5px 6px; }
+        .hub :global(.ev-list .ev-subline) { flex-direction: column; align-items: stretch; }
+        .hub :global(.ev-list .ev-subline > span) { max-width: 100%; }
+        .hub :global(.ev-list .when) { align-self: start; }
+        .hub :global(.ev-group .ev-list) { margin: 4px 2px 6px 6px; }
+        .hub :global(.ev-more) { padding-left: 10px; grid-template-columns: minmax(0, 31%) minmax(0, 1fr); overflow-wrap: anywhere; }
         .hub-tabs :global(img), .hub-tabs :global(.rbx-mark) { display: none; }
         .hub-tabs button { flex:1 0 auto; padding: 9px 5px; font-size:clamp(.78rem,3.65vw,1rem); }
         .hub-tabs { gap:1px; }

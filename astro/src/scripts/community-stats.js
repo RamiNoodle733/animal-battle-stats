@@ -119,7 +119,23 @@ export function mountStats(root, { person }) {
         }
     };
     queueMicrotask(revealOwner);
-    document.addEventListener('abs:user', revealOwner);
+    document.addEventListener('abs:user', () => {
+        if (isOwner()) return revealOwner();
+        // A tab can outlive the owner's session. Discard rows and ignore late responses.
+        ++eventRequest;
+        ++optionsRequest;
+        clearTimeout(filterTimer);
+        clearInterval(liveTimer);
+        loadedEvents = [];
+        shownPerson = null;
+        cursor = null;
+        ownerPreferencesLoaded = false;
+        eventList.replaceChildren();
+        $('[data-ev-visitor-name]').replaceChildren();
+        $('[data-place-events]')?.replaceChildren();
+        $('[data-owner-only]').hidden = true;
+        if (showing === 'events') showIntel('activity');
+    });
 
     // ------------------------------------------------------------ live: presence + all-time numbers
     async function loadPresence() {
@@ -320,7 +336,7 @@ export function mountStats(root, { person }) {
                 ${isOwner() ? '<section><h4 class="sub-h">Latest events here (owner only)</h4><ol class="ev-list" data-place-events><li class="muted small">Loading…</li></ol></section>' : ''}`;
             if (isOwner()) {
                 const events = await loadEventPage({ key });
-                detail.querySelector('[data-place-events]').innerHTML = events.rows || '<li class="muted small">No events.</li>';
+                if (isOwner()) detail.querySelector('[data-place-events]').innerHTML = events.rows || '<li class="muted small">No events.</li>';
             }
         } catch {
             detail.innerHTML = '<div class="pd-head"><button class="btn btn-sm" type="button" data-place-back>Back</button></div><p class="muted small">This place is unavailable right now.</p>';
@@ -427,14 +443,40 @@ export function mountStats(root, { person }) {
         return rows.join('');
     }
 
+    // Contacts are returned only for accounts confidently resolved by the owner API.
+    // The address can change after signup. One Tap describes how the account began.
+    function contactLine(event, extra) {
+        const info = event.ownerAccount;
+        let contact = '';
+        if (info && typeof info.email === 'string' && info.email) {
+            contact = `<span class="ev-address" dir="auto" title="Current account email" data-clarity-mask="true" data-nosnippet>${escapeHtml(info.email)}</span>`;
+        } else if (info?.email === null) {
+            contact = '<span class="ev-no-address">No email</span>';
+        } else if (event.accountId || !isGuest(event.username)) {
+            contact = '<span class="ev-no-address">Email unavailable</span>';
+        }
+        return `<span class="ev-subline">${contact}${extra ? `<span>${escapeHtml(extra)}</span>` : ''}</span>`;
+    }
+
+    function signupMark(event) {
+        if (!event) return { style: '', label: '' };
+        const tap = event.ownerAccount?.oneTap === true;
+        return {
+            style: tap ? 'ev-signup ev-tap' : 'ev-signup',
+            label: `<span class="ev-badge">${tap ? 'One Tap sign-up' : 'Sign-up'}</span>`
+        };
+    }
+
     function eventRow(event) {
-        const what = VERBS[event.eventType] || whatHtml(event);
-        const where = [event.location?.city, event.location?.country].filter(Boolean).join(', ');
+        const mark = signupMark(event.eventType === 'signup' ? event : null);
+        const what = event.eventType === 'signup' ? '' : VERBS[event.eventType] || whatHtml(event);
+        const where = [event.location?.city, event.location?.region, event.location?.country].filter(Boolean).join(', ');
         const extra = [where, [event.device, event.browser].filter(Boolean).join(' '), event.eventType !== 'site_visit' && event.pageLabel ? `on ${event.pageLabel}` : ''].filter(Boolean).join(' · ');
-        return `<li><details><summary>
-            <span class="what"><span class="ev-type" aria-hidden="true">${ICONS[event.eventType] || '•'}</span>${shownPerson && event.username === shownPerson.username ? '' : whoHtml(event) + ' '}${what}</span>
+        const icon = mark.label || `<span class="ev-type" aria-hidden="true">${ICONS[event.eventType] || '•'}</span>`;
+        return `<li><details><summary class="${mark.style}">
+            <span class="what">${icon}${shownPerson && event.username === shownPerson.username ? '' : whoHtml(event) + ' '}${what}</span>
             <span class="when"><small>${ago(event.occurredAt)}</small></span>
-            <small>${escapeHtml(extra)}</small>
+            ${contactLine(event, extra)}
         </summary><dl class="ev-more">${detailRows(event)}</dl></details></li>`;
     }
 
@@ -442,6 +484,10 @@ export function mountStats(root, { person }) {
         const params = new URLSearchParams({ action: 'admin-analytics', limit: '40' });
         for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
         const body = await getJson(`/api/community?${params}`);
+        // During a rolling deploy an older server can silently ignore a new shortcut.
+        if (query.area && body.data?.filters?.area !== query.area) {
+            throw new Error('Location shortcuts are updating. Try Refresh in a moment.');
+        }
         const events = body.data?.events || [];
         return { events, person: body.data?.person, total: body.data?.total, get rows() { return events.map(eventRow).join(''); }, next: body.data?.nextCursor || null };
     }
@@ -461,10 +507,11 @@ export function mountStats(root, { person }) {
             const location = entries.find((entry) => entry.location?.city || entry.location?.country)?.location;
             const place = [location?.city, location?.region, location?.country].filter(Boolean).join(', ');
             const actions = entries.filter((ev) => !['site_visit', 'site_leave'].includes(ev.eventType)).length;
+            const mark = signupMark(entries.find(entry => entry.eventType === 'signup'));
             return `<li class="ev-group"><details data-group="${escapeHtml(key)}" ${opened.has(key) ? 'open' : ''}>
-                <summary><span class="what">▸ ${whoHtml(first)} · ${fmt(entries.length)} loaded · ${fmt(actions)} actions</span>
+                <summary class="${mark.style}"><span class="what">▸ ${mark.label}${whoHtml(first)} · ${fmt(entries.length)} loaded · ${fmt(actions)} ${actions === 1 ? 'action' : 'actions'}</span>
                 <span class="when"><small>${ago(first.occurredAt)}</small></span>
-                <small>${escapeHtml([place, first.pageLabel, first.device].filter(Boolean).join(' · '))}</small></summary>
+                ${contactLine(first, [place, first.pageLabel, first.device].filter(Boolean).join(' · '))}</summary>
                 <ol class="ev-list"></ol></details></li>`;
         }).join('') || '<li class="muted small">No events match.</li>';
         // Build the detailed rows only for groups that are opened.
@@ -499,6 +546,7 @@ export function mountStats(root, { person }) {
     async function loadEvents(fresh, turned = false) {
         if (!isOwner()) return;
         if (!fresh && loadingEvents) return;
+        syncShortcuts();
         loadingEvents = true;
         $('[data-ev-refresh]').disabled = true;
         $('[data-ev-more]').disabled = true;
@@ -506,6 +554,14 @@ export function mountStats(root, { person }) {
         if (fresh) { eventList.scrollTop = 0; $('[data-ev-more]').hidden = true; cursor = null; loadedEvents = []; }
         if (fresh && !turned) eventList.innerHTML = '<li class="muted small">Loading events…</li>';
         const form = new FormData(filters);
+        // Keep the cutoff fixed across cursor pages. Refresh starts a new time window.
+        if (fresh && filters.dataset.period) {
+            const period = filters.dataset.period;
+            const cutoff = new Date();
+            if (period === 'today') cutoff.setHours(0, 0, 0, 0);
+            else cutoff.setTime(cutoff.getTime() - DAY * (period === 'week' ? 7 : 1));
+            filters.dataset.since = cutoff.toISOString();
+        }
         const activeFilters = [...form.values()].filter((value) => String(value).trim()).length + Number(Boolean(visitorFilter)) + Number(Boolean(filters.dataset.since));
         $('[data-ev-filter-count]').textContent = activeFilters ? `· ${activeFilters} active` : '';
         const type = String(form.get('eventType') || '');
@@ -541,6 +597,7 @@ export function mountStats(root, { person }) {
                 from: form.get('from') ? `${form.get('from')}T00:00:00.000Z` : '',
                 to: form.get('to') ? `${form.get('to')}T23:59:59.999Z` : '',
                 country: form.get('country'),
+                area: filters.dataset.area,
                 region: form.get('region'),
                 city: form.get('city'),
                 audience: form.get('audience'),
@@ -550,7 +607,7 @@ export function mountStats(root, { person }) {
                 ...(filters.dataset.since ? { from: filters.dataset.since } : {}),
                 cursor
             });
-            if (request !== eventRequest) return;
+            if (request !== eventRequest || !isOwner()) return;
             loadedEvents.push(...page.events);
             if (fresh) eventTotal = page.total;
             if (fresh && !turned && page.person) {
@@ -587,9 +644,37 @@ export function mountStats(root, { person }) {
     }
     let filterTimer = 0;
     let optionsRequest = 0;
+    // Independent controls: "Sign-ups" + "7 days" + "Houston area" is one server query.
+    const kinds = { all: '', signup: 'signup', actions: '-views' };
+    function syncShortcuts() {
+        const { country, region, city, eventType } = filters.elements;
+        const place = city.value || region.value ? '' : filters.dataset.area ||
+            (country.value === 'US' ? 'us' : country.value ? '' : 'all');
+        $$('[data-ev-place]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.evPlace === place)));
+        $$('[data-ev-preset]').forEach(button => {
+            const preset = button.dataset.evPreset;
+            const active = preset in kinds ? kinds[preset] === eventType.value : filters.dataset.period === preset;
+            button.setAttribute('aria-pressed', String(active));
+        });
+    }
+    $$('[data-ev-place]').forEach(button => button.addEventListener('click', () => {
+        clearTimeout(filterTimer);
+        const place = button.dataset.evPlace;
+        const { country, region, city } = filters.elements;
+        // Presets also work before the choices arrive or when a location has zero events.
+        if (place !== 'all' && ![...country.options].some(o => o.value === 'US')) country.add(new Option('United States', 'US'));
+        country.value = place === 'all' ? '' : 'US';
+        region.value = city.value = '';
+        if (place === 'texas' || place === 'houston') filters.dataset.area = place;
+        else delete filters.dataset.area;
+        loadFilterOptions();
+        loadEvents(true);
+    }));
     async function loadFilterOptions() {
         const request = ++optionsRequest;
         const params = new URLSearchParams({ action: 'admin-analytics', options: '1', country: filters.elements.country.value, region: filters.elements.region.value });
+        const area = filters.dataset.area;
+        if (area) params.set('area', area);
         try {
             const body = await getJson(`/api/community?${params}`);
             if (request !== optionsRequest) return;
@@ -598,7 +683,9 @@ export function mountStats(root, { person }) {
                 const select = filters.elements[field];
                 const chosen = select.value;
                 const rows = [...(options[key] || [])].sort((a,b) => String(a._id).localeCompare(String(b._id)));
-                select.replaceChildren(new Option(all, ''));
+                const hint = field === 'region' && area ? 'Texas (preset)' :
+                    field === 'city' && area === 'houston' ? 'Houston area (preset)' : all;
+                select.replaceChildren(new Option(hint, ''));
                 for (const row of rows) {
                     const label = field === 'country' ? countryName(row._id) : row._id;
                     const value = field === 'account' ? encodeURIComponent(row._id) + '/' + (row.accountId || 'open') : row._id;
@@ -616,28 +703,46 @@ export function mountStats(root, { person }) {
     }
     filters.addEventListener('input', (event) => {
         if (event.target.name === 'account') history.replaceState(history.state, '', event.target.value ? '#events/' + event.target.value : '#events');
-        if (event.target.name === 'country') { filters.elements.region.value = ''; filters.elements.city.value = ''; loadFilterOptions(); }
-        if (event.target.name === 'region') { filters.elements.city.value = ''; loadFilterOptions(); }
-        if (['from', 'to'].includes(event.target.name)) {
-            delete filters.dataset.since; $$('[data-ev-preset]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+        if (['country', 'region'].includes(event.target.name)) {
+            delete filters.dataset.area;
+            if (event.target.name === 'country') filters.elements.region.value = '';
+            filters.elements.city.value = '';
+            loadFilterOptions();
         }
-        if (event.target.name === 'eventType') $$('[data-ev-preset]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+        if (['from', 'to'].includes(event.target.name)) {
+            delete filters.dataset.since;
+            delete filters.dataset.period;
+        }
+        syncShortcuts();
         clearTimeout(filterTimer); filterTimer = setTimeout(() => loadEvents(true), 300);
     });
     filters.addEventListener('submit', (event) => event.preventDefault());
-    function clearFilters() { clearTimeout(filterTimer); filters.reset(); filters.elements.exclude.value = ''; delete filters.dataset.since; visitorFilter = null; $$('[data-ev-preset]').forEach((button) => button.setAttribute('aria-pressed', 'false')); }
+    function clearFilters() {
+        clearTimeout(filterTimer);
+        filters.reset();
+        filters.elements.exclude.value = '';
+        delete filters.dataset.area;
+        delete filters.dataset.since;
+        delete filters.dataset.period;
+        visitorFilter = null;
+        syncShortcuts();
+    }
     $('[data-ev-reset]').addEventListener('click', () => { history.replaceState(history.state, '', '#events'); clearFilters(); loadFilterOptions(); loadEvents(true); });
     $('[data-ev-refresh]').addEventListener('click', () => { clearTimeout(filterTimer); loadFilterOptions(); loadEvents(true); });
     $$('[data-ev-preset]').forEach((button) => button.addEventListener('click', () => {
-        // Shortcuts change the time/type cut, preserving account and location exclusions.
         clearTimeout(filterTimer);
-        filters.elements.from.value = ''; filters.elements.to.value = ''; delete filters.dataset.since;
         const preset = button.dataset.evPreset;
-        if (preset === 'today' || preset === 'week') filters.dataset.since = new Date(Date.now() - DAY * (preset === 'today' ? 1 : 7)).toISOString();
-        if (preset === 'actions') filters.elements.eventType.value = '-views';
-        else if (preset === 'signup') filters.elements.eventType.value = 'signup';
-        else filters.elements.eventType.value = '';
-        $$('[data-ev-preset]').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        if (preset in kinds) {
+            filters.elements.eventType.value = kinds[preset];
+        } else {
+            filters.elements.from.value = filters.elements.to.value = '';
+            if (filters.dataset.period === preset) {
+                delete filters.dataset.since;
+                delete filters.dataset.period;
+            } else {
+                filters.dataset.period = preset;
+            }
+        }
         loadEvents(true);
     }));
     $('[data-ev-export]').addEventListener('click', () => exportCsv('abs-events-loaded.csv', ['UTC time', 'Event', 'Player', 'Audience', 'Visitor', 'Page', 'Country', 'State / region', 'City', 'Device', 'Browser', 'OS'], loadedEvents.map((event) => [event.occurredAt, event.eventType, event.username, isGuest(event.username) ? 'Guest' : 'Account', event.visitorPseudonym, event.page, event.location?.country, event.location?.region, event.location?.city, event.device, event.browser, event.os])));
@@ -766,7 +871,12 @@ export function mountStats(root, { person }) {
         $$('[data-ev-pane]').forEach((pane) => { pane.hidden = pane.dataset.evPane !== view; });
         clearInterval(liveTimer);
         if (view === 'live') { loadLive(); liveTimer = setInterval(() => { if (showing === 'events' && ownerView === 'live' && !document.hidden && !root.hidden) loadLive(); }, 30000); }
-        if (view === 'stream') { loadFilterOptions(); loadEvents(true); }
+        if (view === 'stream') {
+            loadFilterOptions();
+            loadEvents(true);
+            // Let the first rows share the screen with the shortcuts. The tabs are one scroll back.
+            if (!filters.elements.account.value && window.matchMedia('(max-width: 760px)').matches) toPerson();
+        }
         if (view === 'settings') {
             loadSettings();
             import('./owner-events.js').then(({ oldEvents }) => oldEvents($('[data-old-events]'), getJson, postJson));

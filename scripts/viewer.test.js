@@ -68,6 +68,69 @@ async function openAsOwner(t, { width, height = 812, hash, answers }) {
     return { page, errors, asked };
 }
 
+test('Events · signup method, current email and stacked location shortcuts on a phone', async t => {
+    const item = { id: '1', username: 'River', accountId: id, eventType: 'signup', occurredAt: at,
+        ownerAccount: { oneTap: true, email: 'river@example.test' }, location: { city: 'Katy', region: 'TX', country: 'US' },
+        device: 'Mobile', os: 'iOS', page: '/extreme-diff', pageLabel: 'Extreme Diff' };
+    const regular = { ...item, id: '2', accountId: other, username: 'Lake', ownerAccount: { oneTap: false, email: null } };
+    const unknown = { ...item, id: '3', accountId: null, username: 'OldName', ownerAccount: undefined };
+    const long = { ...item, id: '4', accountId: '4'.repeat(24), username: 'Maple',
+        ownerAccount: { oneTap: true, email: 'one.really.long.email.address.that.wraps+<b>@example.test' } };
+    const { page, errors, asked } = await openAsOwner(t, { width: 390, height: 844, hash: '#events', answers: {
+        'admin-analytics': p => ({
+            events: p.get('cursor') ? [long] : [item, regular, unknown],
+            nextCursor: p.get('cursor') ? null : 'more', total: 4, filters: { area: p.get('area') }
+        })
+    } });
+    const list = page.locator('[data-ev-list]');
+    const tap = list.locator('summary.ev-tap').first();
+    await tap.getByText('One Tap sign-up', { exact: true }).waitFor();
+    assert.equal(await tap.locator('.ev-address').innerText(), item.ownerAccount.email);
+    assert.equal(await list.locator('summary.ev-signup:not(.ev-tap)').first().locator('.ev-no-address').innerText(), 'No email');
+    assert.equal(await list.locator('.ev-no-address').last().innerText(), 'Email unavailable');
+    assert.ok((await tap.boundingBox()).y < 720);
+    await tap.locator('.ev-badge').tap();
+    assert.match(await list.locator('details[open] .ev-more').innerText(), /iOS/);
+    const press = async selector => {
+        const previous = asked.length;
+        await page.locator(selector).tap();
+        await page.locator('[data-ev-refresh]:enabled').waitFor();
+        assert.ok(asked.length > previous, selector);
+        return asked.at(-1);
+    };
+    await press('[data-ev-preset="signup"]');
+    const today = await press('[data-ev-preset="today"]');
+    assert.match(today.get('from'), /T00:00:00\.000Z$/);
+    for (const area of ['us', 'texas', 'houston']) {
+        const p = await press('[data-ev-place="' + area + '"]');
+        assert.equal(p.get('country'), 'US');
+        assert.equal(p.get('area'), area === 'us' ? null : area);
+        assert.equal(p.get('eventType'), 'signup');
+        assert.equal(p.get('from'), today.get('from'));
+        assert.equal(p.get('audience'), 'accounts');
+    }
+    await page.locator('[data-ev-mode="people"]').tap();
+    await list.locator('.ev-group summary.ev-tap').first().waitFor();
+    assert.equal(await list.locator('.ev-group .ev-address').first().innerText(), item.ownerAccount.email);
+    await page.locator('[data-ev-mode="time"]').tap();
+    const week = await press('[data-ev-preset="week"]');
+    const next = await press('[data-ev-more]');
+    assert.equal(next.get('cursor'), 'more');
+    assert.equal(next.get('area'), 'houston');
+    assert.equal(next.get('from'), week.get('from'));
+    assert.equal(await list.locator('.ev-address').last().innerText(), long.ownerAccount.email);
+    assert.equal(await list.locator('.ev-address b').count(), 0);
+    assert.deepEqual(await tooWide(page), []);
+    const anywhere = await press('[data-ev-place="all"]');
+    assert.equal(anywhere.has('country') || anywhere.has('area'), false);
+    assert.equal(anywhere.get('eventType'), 'signup');
+    const off = await press('[data-ev-preset="week"]');
+    assert.equal(off.has('from'), false);
+    await page.evaluate(() => { window.ABS_USER = null; document.dispatchEvent(new CustomEvent('abs:user')); });
+    assert.equal(await list.locator('.ev-address').count(), 0);
+    assert.deepEqual(errors, []);
+});
+
 for (const width of [375, 320]) test(`${width}px · recycled names, deleted history and joining old events`, async t => {
     const old = { ...details, id, username: 'River', startedAs: 'Lake', since: at, deletedAt: at, by: 'person' };
     const current = { ...details, id: other, username: 'Lake', startedAs: 'Lake', since: at };

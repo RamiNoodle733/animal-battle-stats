@@ -10,8 +10,8 @@ export { drawThree } from './daily-three.js';
 export { roundEnd } from './load-effects.js';
 
 import { MAX_SCORE, NEVER_OURS, LABELS, answers, deal, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
-import { collecting } from '../lib/kept-fights.mjs';
-import { HELD } from '../lib/held.mjs';
+import { collecting, earned } from '../lib/kept-fights.mjs';
+import { HELD, TAKE } from '../lib/held.mjs';
 import { held, countHeld } from './held.js';
 import { pendingKeys } from './extreme-record.js';
 import { SETS, complete, rimOf, wonOf } from '../lib/win-keep.mjs';
@@ -157,6 +157,14 @@ export function showRecap($, game, score, animals, thumb, labelOf) {
 function medal(rim) {
     const label = say(rim === 'gold' ? 'Gold' : rim === 'silver' ? 'Silver' : 'Bronze');
     return tongue() === 'de' ? label : label.toLowerCase();
+}
+
+// The newest animal somebody took from this account, while somebody else still holds it.
+export async function recentLoss(game) {
+    if (!TAKE || !(window.ABS_USER || await scoreVisitor)) return null;
+    const lost = (await held({ lost: '1' }))?.lost;
+    // Won in the round that has just ended: its save may still be on the way.
+    return lost && !(game.practice && game.picks.some((slug, i) => slug === lost.slug && earned(game, i))) ? lost : null;
 }
 
 let heldRequest;
@@ -353,7 +361,9 @@ export function drawAgain($, game, todays, extras, back, pay) {
     const detail = [clue || reward, goal && extras.unlimited() ? '' : label].filter(Boolean).join(' · ');
     $('[data-again]').classList.toggle('goal', Boolean(goal));
     if (goal) measure('chase_seen');
-    $('[data-again]').innerHTML = '<span>' + say(todays ? 'Play today’s 7' : 'Play 7 more fights') + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>';
+    const look = !todays && game.again?.animal.n;
+    $('[data-again]').classList.toggle('look', Boolean(look));
+    $('[data-again]').innerHTML = '<span>' + (look ? say('Look for the {animal} again', { animal: esc(look) }) : say(todays ? 'Play today’s 7' : 'Play 7 more fights')) + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>';
 }
 
 // The seed and first animal travel together. A friend's round never spends a start.

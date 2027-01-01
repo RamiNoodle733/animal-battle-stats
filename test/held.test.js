@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const { registerHooks } = require('node:module');
 const { makeRow } = require('../lib/extreme-record.mjs');
 const { utcDay, DAY } = require('../lib/game-day.mjs');
-const { HELD } = require('../astro/src/lib/held.mjs');
+const { HELD, TAKE } = require('../astro/src/lib/held.mjs');
 const { fold, rebuild, view, current, heldBy, forget } = require('../lib/held');
 const User = require('../lib/models/User');
 const Round = require('../lib/models/ExtremeRound');
@@ -161,7 +161,7 @@ test('one notice per UTC day, with one animal link or a combined list, even afte
     const first = await open();
     assert.equal(first.person.authorUsername, 'noodle');
     assert.equal(first.words, 'took your Ostrich with 2 HP left');
-    assert.equal(first.href, '/stats/ostrich');
+    assert.equal(first.href, TAKE ? '/extreme-diff#take-ostrich' : '/stats/ostrich');
     [...notices.values()][0].seenAt = new Date(now);
     await news.tell('held', { ...event, now: now + 1 });
     assert.equal((await open()).count, 1);

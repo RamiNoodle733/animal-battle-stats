@@ -5,7 +5,7 @@
 //   POST /api/tally   what happened, as plain text
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
-import { HELD } from '../astro/src/lib/held.mjs';
+import { HELD, TAKE } from '../astro/src/lib/held.mjs';
 import { bookOf, filesForKey, keyOf } from '../astro/src/lib/rare.mjs';
 import data from '../data/roblox-animal-games.json' with { type: 'json' };
 
@@ -123,7 +123,7 @@ export async function tally(request, env) {
     if (from && from !== url.origin) return no(403);
     if (env.COUNTS && !(await env.COUNTS.limit({ key: request.headers.get('cf-connecting-ip') || 'nobody' })).success) return no(429);
     try {
-        const visible = name => (HELD || !name.startsWith('held_')) &&
+        const visible = name => (HELD || !name.startsWith('held_')) && (TAKE || !name.startsWith('take_')) &&
             (env.PUBLIC_ABS_VIP === 'on' || !(/^(vip|trial|review|career|extra_slot|dare)_/.test(name) || name === 'account_limit'));
         if (request.method === 'GET') {
             if (url.searchParams.has('missed')) return Response.json(await (await theOne(env).fetch('https://tally/missed')).json(), { headers });

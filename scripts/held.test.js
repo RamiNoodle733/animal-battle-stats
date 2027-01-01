@@ -5,7 +5,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium, webkit } = require('playwright');
-const { HELD } = require('../astro/src/lib/held.mjs');
+const { HELD, TAKE } = require('../astro/src/lib/held.mjs');
 const { answers, deal } = require('../astro/src/lib/extreme-diff.mjs');
 const { addUp } = require('../lib/extreme-record.mjs');
 const { showcase } = require('../lib/player-profile');
@@ -101,7 +101,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1366, 768]]) {
             assert.deepEqual(await rects(page), before);
             assert.ok(await fits(page));
             const play = plate.locator('[data-held-play]');
-            assert.equal(await play.getAttribute('href'), '/extreme-diff');
+            assert.equal(await play.getAttribute('href'), TAKE ? '/extreme-diff#take-ostrich' : '/extreme-diff');
             assert.ok((await play.boundingBox()).height >= 44);
             const text = await plate.innerText();
             if (answer?.holder) {

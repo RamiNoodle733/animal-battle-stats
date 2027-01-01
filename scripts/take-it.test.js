@@ -1,0 +1,222 @@
+'use strict';
+
+// The round that wins you a name (/extreme-diff#take-ostrich). Run against a local build with Chrome or BROWSER=webkit.
+// All players are made up, and no request leaves localhost.
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const { chromium, webkit } = require('playwright');
+const { HELD, TAKE } = require('../astro/src/lib/held.mjs');
+const { answers, closest, deal, dealExtra } = require('../astro/src/lib/extreme-diff.mjs');
+const { addUp } = require('../lib/extreme-record.mjs');
+const { showcase } = require('../lib/player-profile');
+const { utcDay } = require('../lib/game-day.mjs');
+const { fightersOf } = require('../lib/extreme-replay.mjs');
+const engine = require('../js/battle-engine');
+const pools = require('../data/extreme-diff-fighters.json');
+const now = Date.UTC(2027, 0, 7, 15);
+const today = utcDay(now);
+const month = '2027-01';
+const LONG = 'WWWWWWWWWWWWWWWWWWWW';
+const holder = { username: LONG, profileUrl: '/profile/' + LONG, hp: 15 };
+const enabled = { skip: !(HELD && TAKE) };
+let server, browser, origin, picks, roster, models;
+
+before(async () => {
+    if (enabled.skip) return;
+    roster = require('../dist/data/animals-lite.json');
+    models = fightersOf(roster);
+    picks = answers(engine, models, deal(today, pools)).map(answer => answer.slug);
+    server = http.createServer(require('./pages-only'));
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    origin = 'http://127.0.0.1:' + server.address().port;
+    browser = process.env.BROWSER === 'webkit' ? await webkit.launch()
+        : await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+async function visit(t, [width, height], { member = true, done = true, plate = { month, holder }, lost = null, left = 5 } = {}) {
+    const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true,
+        reducedMotion: 'reduce', timezoneId: 'UTC', locale: 'en-US', serviceWorkers: 'block' });
+    const errors = [], state = { starts: [], plate, asked: 0, page };
+    t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
+    page.on('pageerror', error => { if (!/ResizeObserver loop|ViewTransition/.test(error.message)) errors.push(error.message); });
+    await page.clock.install({ time: now });
+    await page.addInitScript(({ today, picks }) => {
+        localStorage.setItem('abs-rounds-import', 'done');
+        if (picks) localStorage.setItem('abs-extreme-diff-' + today, JSON.stringify({ picks, score: 1, saved: true }));
+    }, { today, picks: done ? picks : null });
+    const account = { id: 'collector', username: 'Collector', displayName: 'Collector', profileAnimal: 'Bengal Tiger',
+        level: 1, xp: 0, xpToNext: 500, allowance: { left, used: 5 - left }, ...showcase({}, { own: true, now, kept: {} }) };
+    account.economy = { extreme: account.extreme, ready: 0 };
+    await page.route('**/*', async route => {
+        const req = route.request();
+        const url = new URL(req.url());
+        if (url.origin !== origin) return route.abort();
+        if (!url.pathname.startsWith('/api/')) return route.continue();
+        const ok = data => route.fulfill({ json: { success: true, data } });
+        switch (url.searchParams.get('action')) {
+            case 'held':
+                if (url.searchParams.has('animal')) {
+                    state.asked++;
+                    if (state.plate) return ok(state.plate);
+                } else if (url.searchParams.has('lost')) return ok({ month, lost });
+                else if (url.searchParams.has('extra')) return ok({ month, taken: [] });
+                break;
+            case 'me': return ok({ user: member ? account : null });
+            case 'providers': return ok({});
+            case 'user':
+            case 'profile': return ok({ user: account });
+            case 'record': return ok(req.method() === 'POST' ? { kept: [], refused: [] } : addUp([]));
+            case 'allowance': {
+                if (req.method() === 'GET') return ok({ left, used: 5 - left });
+                state.starts.push(req.postDataJSON());
+                return ok({ accepted: true, left: left - 1, used: 6 - left, position: 6 - left });
+            }
+        }
+        return route.fulfill({ status: 503, json: { success: false } });
+    });
+    await page.goto(origin + '/extreme-diff#take-ostrich', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => {
+        const root = document.querySelector('[data-extreme]');
+        return root && !('coming' in root.dataset) && (root.dataset.phase !== 'intro' || !root.querySelector('[data-play]').disabled);
+    });
+    await page.evaluate(() => document.fonts.ready);
+    return state;
+}
+const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+const phase = (page, name) => page.locator('[data-extreme][data-phase="' + name + '"]').waitFor();
+// Above the bar at the bottom, without scrolling.
+const seen = (page, selector) => page.evaluate(selector => {
+    const box = document.querySelector(selector).getBoundingClientRect();
+    const dock = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-h')) || 60;
+    return scrollY === 0 && box.height >= 44 && box.top >= 0 && box.bottom <= innerHeight - dock;
+}, selector);
+
+// Which round it is only shows on the page through its opponents.
+async function playOn(state, { ostrich = false } = {}) {
+    const { page } = state;
+    const foes = [], verdicts = [];
+    for (let fight = 0; fight < 7; fight++) {
+        await phase(page, 'pick');
+        const foe = await page.locator('[data-side="them"] [data-art]').getAttribute('data-slug');
+        const arena = await page.locator('[data-extreme]').getAttribute('data-arena');
+        const mine = arena === 'land' && foe !== 'ostrich' && closest(engine, models[arena], foe, arena, [], 400).some(({ slug, hp }) => slug === 'ostrich' && hp <= 15);
+        foes.push({ slug: foe, mine });
+        assert.equal(await page.locator('[data-take-chip]').isVisible(), true);
+        assert.doesNotMatch(await page.locator('[data-screen="game"]').innerText(), /'s fight/, 'no hint');
+        const wanted = ostrich && mine ? 'ostrich' : [...models[arena].keys()].filter(slug => slug !== foe && slug !== 'ostrich')[20 + fight];
+        await page.locator('[data-input]').fill(roster.find(({ s }) => s === wanted).n);
+        await page.locator('[data-list] li[data-slug="' + wanted + '"]').click();
+        await phase(page, 'verdict');
+        verdicts.push(await page.locator('[data-fight-math]').innerText());
+        assert.equal(await page.locator('[data-take-chip]').isVisible(), false);
+        await page.locator('[data-next]').click();
+    }
+    await phase(page, 'over');
+    return { foes, verdicts };
+}
+
+for (const size of [[320, 568], [390, 664], [393, 727], [375, 553], [360, 560], [412, 780]]) {
+    test('the start screen and the pick at ' + size.join('x'), enabled, async t => {
+        const { page } = await visit(t, size);
+        const box = page.locator('[data-take]');
+        assert.match(await box.innerText(), /One of these 7 is the Ostrich's fight\.\s+Find it and win with 15 HP or less, and it carries your name\./);
+        assert.equal(await page.locator('[data-play-text]').innerText().then(said => said.toLowerCase()), 'find its fight');
+        if (size[0] > 320) assert.ok(await seen(page, '[data-play]'));
+        assert.ok(await fits(page));
+        for (const part of await box.locator('b, span').all()) assert.ok(await part.evaluate(node => parseFloat(getComputedStyle(node).fontSize) >= 13));
+        await page.locator('[data-play]').click();
+        await phase(page, 'pick');
+        const chip = page.locator('[data-take-chip]');
+        assert.match(await chip.innerText(), /15 HP or less/);
+        const field = () => page.locator('[data-input]').boundingBox();
+        const before = await field();
+        await chip.evaluate(node => { node.style.display = 'none'; });
+        assert.deepEqual(await field(), before, 'the answer box stays where it is');
+        assert.ok(await fits(page));
+        assert.equal(new URL(page.url()).hash, '');
+    });
+}
+
+test('a round without the name says which fight it was and looks again', enabled, async t => {
+    const state = await visit(t, [390, 664]);
+    const { page } = state;
+    await page.locator('[data-play]').click();
+    const { foes, verdicts } = await playOn(state);
+    assert.equal(foes.filter(foe => foe.mine).length, 1);
+    const at = foes.findIndex(foe => foe.mine);
+    verdicts.forEach((said, i) => assert.equal(/That was the Ostrich's fight\./.test(said), i === at));
+    assert.equal(await page.locator('[data-kind]').innerText(), `Its fight was number ${at + 1}, the ${roster.find(({ s }) => s === foes[at].slug).n}.`);
+    const again = page.locator('[data-again]');
+    await page.waitForFunction(() => /look for the ostrich again/i.test(document.querySelector('[data-again]').innerText));
+    assert.ok(await seen(page, '[data-again]'));
+    assert.equal(state.starts.length, 1);
+    const [{ round, animal }] = state.starts;
+    assert.deepEqual(dealExtra(Number(round.split('-')[1]), pools, animal).map(({ slug }) => slug), foes.map(({ slug }) => slug));
+    await again.click();
+    await phase(page, 'pick');
+    assert.equal(await page.locator('[data-take-chip]').isVisible(), true);
+});
+
+test('the right animal in the right fight: no line about a missed fight', enabled, async t => {
+    const state = await visit(t, [390, 844]);
+    await state.page.locator('[data-play]').click();
+    const { verdicts } = await playOn(state, { ostrich: true });
+    assert.ok(verdicts.every(said => !/Ostrich's fight/.test(said)));
+    assert.doesNotMatch(await state.page.locator('[data-kind]').innerText(), /Its fight/);
+    assert.doesNotMatch(await state.page.locator('[data-again]').innerText(), /look for/i);
+});
+
+test('today\'s seven stay the offer after it for somebody who has not played them', enabled, async t => {
+    const state = await visit(t, [390, 664], { done: false });
+    await state.page.locator('[data-play]').click();
+    await playOn(state);
+    assert.match(await state.page.locator('[data-again]').innerText(), /play today’s 7/i);
+});
+
+test('a guest, a name of their own and no signal promise nothing that is not true', enabled, async t => {
+    const guest = await visit(t, [390, 664], { member: false, plate: { month, holder: null } });
+    assert.match(await guest.page.locator('[data-take]').innerText(), /and it can carry your name/);
+    const mine = await visit(t, [390, 664], { plate: { month, holder: { ...holder, you: true } } });
+    assert.match(await mine.page.locator('[data-take]').innerText(), /^You already hold the Ostrich\.$/);
+    assert.match(await mine.page.locator('[data-play]').innerText(), /play 7 more fights/i);
+    const offline = await visit(t, [390, 664], { plate: null, done: false });
+    assert.equal(await offline.page.locator('[data-take]').count(), 0);
+    assert.match(await offline.page.locator('[data-play]').innerText(), /^play$/i);
+});
+
+test('with no round left the wall leads back to the same animal', enabled, async t => {
+    const { page } = await visit(t, [390, 664], { left: 0 });
+    await page.locator('[data-play]').click();
+    await phase(page, 'limit');
+    assert.equal(await page.locator('[data-extreme]').getAttribute('data-resume'), '/extreme-diff#take-ostrich');
+});
+
+for (const width of [320, 390]) test('take it back stands under the button for the next round at ' + width, enabled, async t => {
+    const state = await visit(t, [width, 664], { plate: null, lost: { slug: 'ostrich', from: LONG, took: true } });
+    const { page } = state;
+    const box = page.locator('[data-take-back]');
+    await box.waitFor();
+    assert.equal(await box.locator('p').innerText(), LONG + ' took your Ostrich.');
+    const button = box.getByRole('button');
+    const [mine, next] = [await button.boundingBox(), await page.locator('[data-again]').boundingBox()];
+    assert.ok(mine.height >= 44 && mine.y >= next.y + next.height);
+    assert.ok(await fits(page));
+    state.plate = { month, holder };
+    await button.click();
+    await page.locator('[data-take]').waitFor();
+    assert.match(await page.locator('[data-take]').innerText(), /Find it and win with 15 HP or less/);
+});
+
+test('a turned phone keeps the answer box and Next in reach', enabled, async t => {
+    const { page } = await visit(t, [740, 360]);
+    await page.locator('[data-play]').click();
+    await phase(page, 'pick');
+    await page.locator('[data-input]').scrollIntoViewIfNeeded();
+    await page.locator('[data-panic]').click();
+    await phase(page, 'verdict');
+    const next = await page.locator('[data-next]').boundingBox();
+    assert.ok(next.height >= 44 && next.y < 360);
+    assert.ok(await fits(page));
+});

@@ -31,7 +31,7 @@ import { latestDay } from '../lib/game-day.mjs';
 
 const paths = {
     numbers: 'data/game-numbers.json', games: 'data/roblox-animal-games.json',
-    days: 'data/game-days.json', codes: 'data/game-day-codes.json',
+    days: 'data/game-days.json', codes: 'data/game-day-codes.json', clips: 'data/game-clips.json',
     news: 'data/news-lines.json', google: 'astro/src/lib/google.mjs'
 };
 const schema = {
@@ -418,6 +418,7 @@ export function apply(code, trial, before, { writes, report, plan, open }, io = 
         }
         touched.add('days');
         touched.add('codes');
+        touched.add('clips'); // the builder takes the newest list of our clips over first (docs/game-day.md)
         io.run(['scripts/build-game-days.mjs', code, '--keep', 'open']);
         const after = JSON.parse(io.read(paths.days))[code];
         const kept = open - plan.first + 1;

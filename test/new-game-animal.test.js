@@ -18,7 +18,7 @@ const files = {
     numbers: pretty(numbers),
     games: pretty({ games: games.map(g => ({ ...g, read: numbers[g.code].read, key: gameKeys[g.code], pages: g.code === 'feral' })) }),
     days: pretty(Object.fromEntries(games.map(g => [g.code, { first: open - 1, days: [['giraffe'], ['african-lion'], ['cougar']], best: [600, 610, 620] }]))),
-    codes: '{}\n',
+    codes: '{}\n', clips: '{}\n',
     news: '[\n    { "at": "2027-01-01T12:00:00Z", "words": "Earlier.", "href": "/" }\n]\n',
     google: "export const NEW_ANIMALS = ['/tier-list/feral-animal-survival/giraffe'];\n"
 };
@@ -170,7 +170,7 @@ test('a credited guest can join Pixel Savannah without getting a daily slot or a
 
 test('trials and errors after either child process restore all original bytes, including local edits', () => {
     const paths = { numbers: 'data/game-numbers.json', games: 'data/roblox-animal-games.json', days: 'data/game-days.json',
-        codes: 'data/game-day-codes.json', news: 'data/news-lines.json', google: 'astro/src/lib/google.mjs' };
+        codes: 'data/game-day-codes.json', clips: 'data/game-clips.json', news: 'data/news-lines.json', google: 'astro/src/lib/google.mjs' };
     const before = Object.fromEntries(Object.entries(paths).map(([key, path]) => [path, files[key]]));
     const prepared = fresh();
     for (const fail of [0, 1, 2]) {
@@ -181,6 +181,7 @@ test('trials and errors after either child process restore all original bytes, i
                 assert.deepEqual(args, ['scripts/build-game-days.mjs', 'feral', '--keep', 'open']);
                 disk[paths.days] += '\n';
                 disk[paths.codes] = 'changed';
+                disk[paths.clips] = 'changed';
             } else assert.ok(args.includes('--test'));
             if (++count === fail) throw new Error('simulated failure');
         } };

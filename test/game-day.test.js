@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { codesBuy, fight, packFight } = require('../astro/src/lib/game-fight.mjs');
 const { dayAt, opponent, play, scoreFight } = require('../astro/src/lib/game-day.mjs');
-const { buildDays, bestTotal, catalog, freeOn } = require('../scripts/build-game-days.mjs');
+const { buildDays, bestTotal, catalog, freeOn, nextClips } = require('../scripts/build-game-days.mjs');
 const { dateKey, dayStart, latestDay } = require('../lib/game-day.mjs');
 const { replay, checkDays, addDays } = require('../lib/game-day.js');
 const { dailyPay, cardGames, history } = require('../lib/daily-run.mjs');
@@ -174,6 +174,20 @@ test('keep includes the given date and continues both cycles deterministically',
     checkPlan(next, feral, 60, 9);
     // Nobody is asked about again on the next two days.
     for (let i = 4; i < 60; i++) for (const key of next.days[i]) assert.ok(!next.days.slice(i - 2, i).flat().includes(key), key + ' on day ' + (next.first + i));
+});
+
+test('a newer list of our clips joins the old one from the first new day on, the days that stay keep theirs', () => {
+    const old = { lion: [[3, 5], [12, 14]], wolf: [[9, 11]], bear: [[16, 18]] };
+    assert.deepEqual(nextClips(old, { lion: [[13, 16]], wolf: [[12, 12]], fox: [[8, 10]], cat: [[10, 13], [20, 22]] }, 12),
+        { lion: [[3, 5], [12, 16]], wolf: [[9, 11]], bear: [[16, 18]], cat: [[13, 13], [20, 22]] });
+    assert.deepEqual(nextClips(old, old, 12), old);
+    assert.deepEqual(nextClips(undefined, { lion: [[1, 3]] }), { lion: [[1, 3]] });
+    // Nobody a clip moved to comes on those days, and the cycles stay whole.
+    const shown = nextClips(require('../data/game-clips.json').feral, { 'polar-bear': [[20, 24]], gorilla: [[18, 30]], '2*gray-wolf': [[19, 21]] }, 17);
+    const book = catalog('feral', { games: require('../data/roblox-animal-games.json').games, numbers: require('../data/game-numbers.json'), clips: { feral: shown } });
+    const plan = buildDays('feral', 60, plans.feral, 17, book);
+    checkPlan(plan, book, 60, 17);
+    for (const [key, from, to] of [['polar-bear', 20, 24], ['gorilla', 18, 30], ['2*gray-wolf', 19, 21]]) for (let day = from; day <= to; day++) assert.ok(!dayAt(plan, day).fights.includes(key), key + ' on day ' + day);
 });
 
 // A new animal goes in within the hour, in the middle of a cycle, while this week's clips still keep others out.

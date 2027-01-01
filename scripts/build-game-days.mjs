@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { gameRanking } from '../astro/src/lib/game-fight.mjs';
@@ -7,45 +8,31 @@ import { shuffled } from '../astro/src/lib/extreme-diff.mjs';
 import { latestDay, utcDay } from '../lib/game-day.mjs';
 import games from '../data/roblox-animal-games.json' with { type: 'json' };
 import numbers from '../data/game-numbers.json' with { type: 'json' };
+import clips from '../data/game-clips.json' with { type: 'json' };
 
 const known = ['polar-bear', 'siberian-tiger', 'gray-wolf', 'african-lion', 'saltwater-crocodile',
     'hippopotamus', 'grizzly-bear', 'gorilla', 'cheetah', 'bison', 'alligator', 'cougar'];
 const slugOf = key => key.split('*').at(-1);
 // The first day dealt, how much health the best answer may have left (percent, against one animal and against a group), and which
 // of the seven are groups. Savannah Life has few animals: with FERAL's limits the same opponents came back every other day.
-// opens: fights set by hand on a day. shown: from which day to which a clip of ours shows who barely beats one of them (the clip's day and two more).
+// opens: fights set by hand on a day. data/game-clips.json: from which day to which a clip of ours shows who barely beats one of them (the clip's day and two more).
 // later: what came into the cards after the days were dealt and decides no fight.
 const RULES = {
-    feral: { first: 6, limits: [20, 12], groups: [3, 6], opens: { 6: { 0: 'polar-bear', 3: '2*gray-wolf' } },
-        shown: {
-            'polar-bear': [[10, 12]], 'grizzly-bear': [[10, 12]], hippopotamus: [[10, 12]], 'komodo-dragon': [[10, 12], [19, 21]], '3*honey-badger': [[10, 12]],
-            bison: [[9, 13]], 'siberian-tiger': [[10, 13]], 'african-lion': [[11, 13]], elk: [[11, 13]], 'gray-wolf': [[12, 14]], gorilla: [[12, 14]],
-            'peregrine-falcon': [[12, 14]], 'king-cobra': [[13, 15]], orangutan: [[13, 15]], vulture: [[13, 15]],
-            giraffe: [[10, 13]], 'alligator-snapping-turtle': [[11, 13]]
-        }
-    },
+    feral: { first: 6, limits: [20, 12], groups: [3, 6], opens: { 6: { 0: 'polar-bear', 3: '2*gray-wolf' } } },
     savannah: {
-        first: 9, limits: [30, 20], groups: [1, 3, 6], opens: { 10: { 0: 'african-lion' } }, later: ['currency', 'price', 'checked', 'table', 'older'],
-        shown: {
-            'cape-buffalo': [[7, 9]], 'nile-crocodile': [[9, 11]], hippopotamus: [[9, 11]], cheetah: [[10, 12], [15, 17], [20, 22]], hyena: [[10, 13], [16, 18]],
-            porcupine: [[11, 13]], 'african-wild-dog': [[12, 14]], baboon: [[13, 15]], vulture: [[13, 15]], meerkat: [[10, 12]], '3*meerkat': [[13, 15]]
-        }
+        first: 9, limits: [30, 20], groups: [1, 3, 6], opens: { 10: { 0: 'african-lion' } }, later: ['currency', 'price', 'checked', 'table', 'older']
     },
     pixel: {
         first: 9, limits: [20, 12], groups: [1, 3, 6], opens: { 9: { 0: 'siberian-tiger' } },
-        later: ['read', 'updated', 'checked', 'table', 'videos', 'stage', 'older', 'currency', 'price', 'speed', 'stamina', 'grow', 'diet', 'ability', 'does', 'extra', 'reach'],
-        shown: {
-            'gray-wolf': [[10, 12], [18, 20]], 'african-lion': [[10, 12], [16, 18]], lynx: [[11, 13]], 'snow-leopard': [[11, 13]], 'giant-panda': [[11, 13]],
-            'siberian-tiger': [[10, 14]], 'cape-buffalo': [[12, 14]]
-        }
+        later: ['read', 'updated', 'checked', 'table', 'videos', 'stage', 'older', 'currency', 'price', 'speed', 'stamina', 'grow', 'diet', 'ability', 'does', 'extra', 'reach']
     }
 };
 
 export function catalog(code, source = { games: games.games, numbers }) {
-    const { first, limits, groups, opens = {}, shown: clips = {}, later = [] } = RULES[code] || { ...RULES.feral, opens: {} };
+    const { first, limits, groups, opens = {}, later = [] } = RULES[code] || { ...RULES.feral, opens: {} };
     const roster = source.games.find(game => game.code === code).animals;
     // A newcomer gets its clip the day it comes (`since` on its card). Until that is two days old nobody is asked about it.
-    const shown = { ...clips };
+    const shown = { ...(source.clips ?? clips)[code] };
     for (const slug of roster) {
         const day = utcDay(Date.parse(source.numbers[code].animals[slug]?.since));
         if (day >= 0) shown[slug] = [...(shown[slug] ?? []), [day, day + 2]];
@@ -94,6 +81,23 @@ export function bestTotal(fights, answers) {
 
 // May this opponent come on that day? Not while a clip of ours about it is fresh.
 export const freeOn = (shown, key, day) => !shown[key]?.some(([from, to]) => from <= day && day <= to);
+
+// A newer list of our clips joins the one in the repository, from the first new day on: the days that stay keep the list they were dealt with.
+// A day that a clip has left again stays free too, that costs nothing.
+export function nextClips(old = {}, fresh = {}, keep = 0) {
+    const list = {};
+    for (const key of new Set([...Object.keys(old), ...Object.keys(fresh)])) {
+        const spans = [...(old[key] ?? []),
+            ...(fresh[key] ?? []).filter(([, to]) => to > keep).map(([from, to]) => [Math.max(from, keep + 1), to])].sort((a, b) => a[0] - b[0]);
+        const joined = [];
+        for (const [from, to] of spans) {
+            if (joined.length && from <= joined.at(-1)[1] + 1) joined.at(-1)[1] = Math.max(joined.at(-1)[1], to);
+            else joined.push([from, to]);
+        }
+        if (joined.length) list[key] = joined;
+    }
+    return list;
+}
 
 export function buildDays(code, size = 60, previous = null, keep = 0, book = catalog(code)) {
     const { pools, answers, priority, positions, opens, shown } = book;
@@ -164,17 +168,32 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const [, , code = 'feral', option, value] = process.argv;
-    if (option && (option !== '--keep' || !/^(\d+|open)$/.test(value))) throw new Error('Use <code> --keep open, or a day instead of open');
+    const [, , code = 'feral', ...words] = process.argv;
+    const args = Object.fromEntries(words.flatMap((word, i) => i % 2 ? [] : [[word, words[i + 1] ?? '']]));
+    if (Object.keys(args).some(key => !['--keep', '--clips'].includes(key)) || !/^(\d+|open)$/.test(args['--keep'] ?? '0') || (args['--clips'] !== undefined && !existsSync(args['--clips'])))
+        throw new Error('Use <code> --keep open, or a day instead of open, and --clips <file> for a newer list of our clips');
+    const keep = args['--keep'] === 'open' ? latestDay(Date.now()) : Number(args['--keep'] || 0);
     const file = name => new URL('../data/' + name + '.json', import.meta.url);
     const read = name => existsSync(file(name)) ? JSON.parse(readFileSync(file(name), 'utf8')) : {};
     const plans = read('game-days');
+    // Without --clips the file counts that this computer's git names (git config abs.clips <file>), and without one the list in the repository.
+    let newer = args['--clips'];
+    if (!newer) try { newer = execFileSync('git', ['config', '--get', 'abs.clips'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* none named */ }
+    if (newer && existsSync(newer)) {
+        const fresh = JSON.parse(readFileSync(newer, 'utf8'))[code] ?? {};
+        clips[code] = nextClips(clips[code], fresh, keep);
+        const late = Object.entries(fresh).flatMap(([key, spans]) => spans.flatMap(([from, to]) => (plans[code]?.days ?? []).flatMap((row, i) =>
+            plans[code].first + i <= keep && from <= plans[code].first + i && plans[code].first + i <= to && row.includes(key) ? [key + ' on day ' + (plans[code].first + i)] : [])));
+        console.log('Clips: ' + Object.keys(fresh).length + ' animals, list of ' + statSync(newer).mtime.toLocaleString('en-US') + (late.length ? '. Shown by a clip on a day that stays: ' + late.join(', ') : ''));
+    } else console.log('Clips: the list in data/game-clips.json' + (newer ? ', because ' + newer + ' is not there' : ''));
     const book = catalog(code);
-    plans[code] = buildDays(code, 60, plans[code], value === 'open' ? latestDay(Date.now()) : Number(value || 0), book);
+    plans[code] = buildDays(code, 60, plans[code], keep, book);
     // Tiny registry for shared code, so other pages never import cards or schedules.
     const codes = read('game-day-codes');
     codes[code] = book.fingerprint;
     for (const key of Object.keys(codes)) if (!games.games.some(g => g.daily && g.code === key)) delete codes[key];
     writeFileSync(file('game-days'), JSON.stringify(plans, null, 2).replace(/\[\s+("[^\]]+")\s+\]/g, (_, row) => '[' + row.replace(/,\s+/g, ', ') + ']') + '\n');
     writeFileSync(file('game-day-codes'), JSON.stringify(codes, null, 2) + '\n');
+    writeFileSync(file('game-clips'), '{\n' + Object.entries(clips).map(([key, list]) => '  "' + key + '": {\n' + Object.entries(list).map(([who, spans]) =>
+        '    ' + JSON.stringify(who) + ': ' + JSON.stringify(spans).replace(/,/g, ', ')).join(',\n') + '\n  }').join(',\n') + '\n}\n');
 }

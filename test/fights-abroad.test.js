@@ -73,6 +73,7 @@ test('every language says everything, and knows every form of every animal', asy
 test('the addresses are plain, no two are the same, and nothing else is built next to them', { skip }, async () => {
     const { ABROAD, FIGHTS, pathOf } = await words;
     const letters = await import('../astro/src/lib/letters-abroad.js');
+    const { CODES } = await import('../astro/src/lib/daily-abroad.mjs');
     const seen = new Set();
     for (const code of new Set([...Object.keys(ABROAD), ...letters.TONGUES_OF_LETTERS])) {
         const fights = ABROAD[code] ? FIGHTS : [];
@@ -83,7 +84,7 @@ test('the addresses are plain, no two are the same, and nothing else is built ne
         }
         // beside them stand the tier list and, where Rare Spawn speaks the language, the game and its animals by letter
         const game = letters.TONGUES_OF_LETTERS.includes(code) ? ['rare-spawn', 'rare-spawn.html', ...[letters.allPath(code), ...letters.lettersOf(code).map((letter) => letters.pathOf(code, letter))].map((at) => `${at.split('/')[2]}.html`)] : [];
-        assert.deepEqual(fs.readdirSync(path.join(dist, code)).sort(), [...fights.map((fight) => `${pathOf(code, fight).split('/')[2]}.html`), ...(ABROAD[code] ? ['tier-list.html'] : []), ...game].sort(), code);
+        assert.deepEqual(fs.readdirSync(path.join(dist, code)).sort(), [...fights.map((fight) => `${pathOf(code, fight).split('/')[2]}.html`), ...(ABROAD[code] ? ['tier-list.html'] : []), ...(CODES.includes(code) ? ['extreme-diff.html'] : []), ...game].sort(), code);
     }
     assert.equal(seen.size, Object.keys(ABROAD).length * (FIGHTS.length + 1));
 });
@@ -175,7 +176,7 @@ test('the pages know each other, fit into a search result, and their buttons kee
             if (fight) assert.ok(links.includes(pathOf(code)), `${at}: its front page`);
             else for (const game of [`/vs-chat?lang=${code}`, `/fight?lang=${code}`]) assert.ok(links.includes(game), `${at}: ${game}`);
             const daily = fs.existsSync(path.join(__dirname, '..', 'data', 'tongues', 'daily', `${code}.json`));
-            assert.equal(links.includes(`/extreme-diff?lang=${code}`), daily, `${at}: the fights of the day, once they speak the language`);
+            assert.equal(links.includes(`/${code}/extreme-diff`), daily, `${at}: the fights of the day, once they speak the language`);
             assert.ok(!links.some((link) => /^\/(stats|tier-list|strongest-animals)\b/.test(link)), `${at}: stays out of the search test`);
         }
     }

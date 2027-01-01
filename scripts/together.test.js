@@ -1,7 +1,7 @@
 'use strict';
 
 // What a visit costs: the pages as on the real site, in a browser that isn't a robot's, and every request that reaches the server
-// (astro/src/scripts/together.js, edge/together.mjs). Everything goes through a proxy on this machine, so nothing is counted anywhere.
+// (astro/src/scripts/together.js, edge/together.mjs). All of it is answered here and the browser has no way out, so nothing is counted.
 // node --test scripts/together.test.js   (BROWSER=webkit for Safari's engine)
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -10,10 +10,10 @@ const playwright = require('playwright');
 const pages = require('./pages-only');
 const { LEFT } = require('./page-errors');
 
-const SITE = 'http://animalbattlestats.com';
+const SITE = 'https://animalbattlestats.com';
 const safari = process.env.BROWSER === 'webkit';
 const TYPED = ['lion', 'tiger', 'gorilla', 'leopard', 'bear', 'rhino', 'hippo'];
-let server, browser, together;
+let server, local, browser, together;
 let reached = [];
 
 // The answers a guest gets.
@@ -31,30 +31,22 @@ async function api(request) {
 
 before(async () => {
     ({ together } = await import('../edge/together.mjs'));
-    server = http.createServer(async (req, res) => {
-        const url = new URL(req.url, SITE); // a proxy is asked for whole addresses
-        if (url.origin !== SITE) return res.writeHead(200, { 'Content-Type': 'text/html' }).end('<!doctype html><title>Somewhere else</title>');
-        if (!url.pathname.startsWith('/api/')) {
-            req.url = url.pathname + url.search;
-            return pages(req, res);
-        }
-        const parts = [];
-        for await (const part of req) parts.push(part);
-        const body = Buffer.concat(parts).toString();
-        const request = new Request(url, { method: req.method, headers: req.headers, body: body || undefined });
-        const all = url.pathname === '/api/together';
-        reached.push(all ? JSON.parse(body).map(({ m, u, b }) => ({ m, u, b })) : `${req.method} ${url.pathname}${url.search}`);
-        const answer = await (all ? together(request, {}, undefined, api) : api(request));
-        res.writeHead(answer.status, Object.fromEntries(answer.headers));
-        for await (const part of answer.body || []) res.write(part);
-        res.end();
-    });
-    server.on('connect', (req, socket) => { socket.on('error', () => {}); socket.end('HTTP/1.1 502 No way out\r\n\r\n'); });
+    server = http.createServer(pages);
     await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
-    const proxy = { server: `http://127.0.0.1:${server.address().port}` };
-    browser = await playwright[safari ? 'webkit' : 'chromium'].launch({ proxy, ...(!safari && { channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) }) });
+    local = `http://127.0.0.1:${server.address().port}`;
+    const launch = { proxy: { server: 'http://127.0.0.1:9' } }; // nothing listens there
+    browser = await playwright[safari ? 'webkit' : 'chromium'].launch(safari ? launch : { ...launch, channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 });
 after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close(); });
+
+// One request of the page: its own files from here, and what it asks the server the way the Worker does it.
+async function answer(url, asked) {
+    if (!url.pathname.startsWith('/api/')) return fetch(local + url.pathname + url.search, { redirect: 'manual' });
+    const body = asked.postData() || undefined, all = url.pathname === '/api/together';
+    reached.push(all ? JSON.parse(body).map(({ m, u, b }) => ({ m, u, b })) : `${asked.method()} ${url.pathname}${url.search}`);
+    const request = new Request(url, { method: asked.method(), headers: asked.headers(), body });
+    return all ? together(request, {}, undefined, api) : api(request);
+}
 
 async function visit(t, at) {
     reached = [];
@@ -62,7 +54,19 @@ async function visit(t, at) {
         userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1' });
     t.after(() => context.close());
     context.setDefaultTimeout(25000);
-    await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+    await context.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+        // A beacon can slip past a test, a request can't.
+        const out = window.fetch.bind(window);
+        navigator.sendBeacon = (to, body) => { out(to, { method: 'POST', body, keepalive: true }).catch(() => {}); return true; };
+    });
+    await context.route('**/*', async (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin !== SITE) return route.abort();
+        const said = await answer(url, route.request());
+        const headers = Object.fromEntries([...said.headers].filter(([name]) => !/^(content-(encoding|length)|transfer-encoding)$/.test(name)));
+        await route.fulfill({ status: said.status, headers, body: Buffer.from(await said.arrayBuffer()) }).catch(() => {}); // the page is gone
+    });
     const page = await context.newPage();
     page.wrong = [];
     page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
@@ -70,6 +74,12 @@ async function visit(t, at) {
     await page.waitForFunction(() => window.ABS_AUTH === 'guest');
     return page;
 }
+// As a browser does it when somebody goes to another site.
+const leave = (page) => page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+    for (const [name, value] of [['hidden', true], ['visibilityState', 'hidden']]) Object.defineProperty(document, name, { configurable: true, get: () => value });
+    document.dispatchEvent(new Event('visibilitychange'));
+});
 const until = async (what, fits) => {
     for (let turn = 0; turn < 100; turn += 1) { if (fits()) return; await new Promise((done) => setTimeout(done, 100)); }
     assert.fail(`${what}: ${JSON.stringify(reached).slice(0, 3000)}`);
@@ -83,7 +93,7 @@ test('a look at the home page is two requests: one when it opens and one when so
     assert.ok(reached.every(Array.isArray), `went out alone: ${reached.filter((one) => !Array.isArray(one))}`);
     for (const asked of ['POST notify', 'POST visit', 'POST ping', 'GET me', 'GET /api/live']) assert.equal(parts().filter((part) => part === asked).length, 1, `${asked}: ${JSON.stringify(reached)}`);
     assert.equal(reached.length, 1, JSON.stringify(reached));
-    await page.goto('http://somewhere-else.test/');
+    await leave(page);
     await until('nobody said goodbye', () => /site_leave/.test(JSON.stringify(reached)));
     assert.equal(reached.length, 2, JSON.stringify(reached));
     assert.deepEqual(page.wrong, []);
@@ -105,7 +115,7 @@ test('a whole daily round is at most five, and nothing of it is missing or count
     await page.locator('[data-place] b').waitFor();
     await page.waitForTimeout(1500);
     t.diagnostic(`${reached.length} requests until the score: ${JSON.stringify(reached.map((one) => (Array.isArray(one) ? one.map(({ u, b }) => (u === '/api/tally' ? b : u.replace(/^.*action=/, ''))) : one)))}`);
-    await page.goto('http://somewhere-else.test/');
+    await leave(page);
     await until('nobody said goodbye', () => /site_leave/.test(JSON.stringify(reached)));
     assert.ok(reached.every(Array.isArray), `went out alone: ${reached.filter((one) => !Array.isArray(one))}`);
     assert.ok(reached.length <= 5, `${reached.length}: ${JSON.stringify(reached)}`);

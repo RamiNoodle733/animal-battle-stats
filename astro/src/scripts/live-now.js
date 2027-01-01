@@ -6,7 +6,6 @@ let timer = 0;
 
 export async function look(said = fetch('/api/live')) {
     clearTimeout(timer);
-    if (!lines.length) return;
     const { link, until } = await said.then((answer) => (answer.ok ? answer.json() : {})).catch(() => ({}));
     const on = Boolean(link) && until > Date.now();
     if (on) for (const line of lines) line.href = link;

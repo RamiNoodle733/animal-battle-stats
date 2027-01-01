@@ -24,7 +24,7 @@ freshFights(!finished(savedGame(dayNumber(Date.now()))));
 // Our own stream: asked for only in its hours, on opening a page and on coming back to it. The question doesn't wait for its script, so it
 // goes along with the page's first ones (together.js).
 const live = () => {
-    if (document.hidden || !(mayBeLive(Date.now()) || document.documentElement.classList.contains('is-live-now'))) return;
+    if (document.hidden || !document.querySelector('[data-live-now]') || !(mayBeLive(Date.now()) || document.documentElement.classList.contains('is-live-now'))) return;
     const said = fetch('/api/live').catch(() => ({}));
     import('./live-now.js').then(({ look }) => look(said)).catch(() => {});
 };

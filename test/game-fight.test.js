@@ -632,3 +632,8 @@ test('what Savannah Life’s answer about the lion says is true on today’s car
     assert.ok(answer.includes(`Save up ${lion.price.toLocaleString('en-US')} coins`) && answer.includes(`grows for ${lion.grow} minutes`) && answer.includes(`costs only ${wildebeest.price.toLocaleString('en-US')}`));
     assert.equal(fight(lion, wildebeest).winner.animal.slug, 'wildebeest');
 });
+
+test('Savannah Life’s own answers leave FERAL’s words out, before any page is built', () => {
+    const { games } = require('../data/roblox-animal-games.json');
+    for (const [question, answer] of games.find(({ code }) => code === 'savannah').asked) assert.doesNotMatch(question + ' ' + answer, /bite|second|amber|stamina/i, question);
+});

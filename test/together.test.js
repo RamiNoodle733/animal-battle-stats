@@ -202,6 +202,7 @@ test('the Worker answers them all at once, as the same visitor, and does not wai
     assert.deepEqual([asked.headers['x-abs-client-ip'], asked.headers['x-abs-client-country'], asked.headers['x-abs-client-city'], asked.headers['x-clock'], asked.headers['x-extreme'], asked.headers.cookie],
         ['203.0.113.9', 'JP', encodeURIComponent('Ōsaka'), '-540', '1', 'abs_auth_token=old']);
     assert.equal(seen.find(({ url }) => url.includes('=world')).body, '{"day":11}');
+    assert.ok(seen.findIndex(({ url }) => url.includes('=me')) < seen.findIndex(({ url }) => url.includes('=visit')), 'whoever is waited for goes first');
     assert.deepEqual([asked.headers.origin, seen.find(({ url }) => url.includes('=world')).headers.origin], [undefined, SITE]);
     assert.deepEqual(counted, [['puzzle_start bears_seen', '203.0.113.9', SITE]]);
     assert.ok(waiting.length); // the Worker stays awake for the visit

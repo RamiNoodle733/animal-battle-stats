@@ -36,18 +36,22 @@ export async function together(request, env, ctx, handle) {
     try { calls = JSON.parse(words); } catch { /* not ours */ }
     if (!Array.isArray(calls) || !calls.length || calls.length > MOST || calls.some((call) => toldOnly(call?.m, call?.u) === undefined)) return no(400);
 
-    const answers = calls.map(async (call, i) => {
+    const told = ({ m, u }) => toldOnly(m, u);
+    const one = async (call, i) => {
         try {
             const answer = await handle(single(request, call), env, ctx);
-            if (toldOnly(call.m, call.u)) return void await answer.body?.cancel();
+            if (told(call)) return void await answer.body?.cancel();
             const h = Object.fromEntries(BACK.filter((name) => answer.headers.has(name)).map((name) => [name, answer.headers.get(name)]));
             return { line: { i, s: answer.status, h: { date: new Date().toUTCString(), ...h }, b: await answer.text() }, cookies: answer.headers.getSetCookie() };
         } catch (error) {
             console.error('[together]', call.u, error?.message);
             return { line: { i, s: 502 }, cookies: [] };
         }
-    });
-    const asked = answers.filter((_, i) => !toldOnly(calls[i].m, calls[i].u));
+    };
+    // Cloudflare lets six calls at once wait for their answer, so those somebody waits for go first.
+    const answers = [];
+    for (const last of [false, true]) calls.forEach((call, i) => { if (told(call) === last) answers[i] = one(call, i); });
+    const asked = answers.filter((_, i) => !told(calls[i]));
     if (asked.length < calls.length) ctx?.waitUntil?.(Promise.all(answers));
     if (!asked.length) return no(204);
 

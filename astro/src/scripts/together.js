@@ -4,10 +4,15 @@
 // It has to run before anybody asks, so it stands in the head of every page (layouts/Base.astro).
 import { MOST, TOGETHER, toldOnly, WHERE } from '../lib/together.mjs';
 
-const FIRST = 40, SOON = 150, LATER = 25000;
+// A sign that somebody is still here counts for two minutes (api/community.js) and comes every 90 seconds, so it waits for 25 at most.
+const FIRST = 40, SOON = 150, SIGN = 25000, LATER = 90000;
+// The daily game's start screen doesn't wait for who somebody is. Whoever never signed in here starts there with one request: its script
+// gets this long to put its own question along with the page's.
+const NEW_HERE = 400;
 if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const ask = window.fetch.bind(window), beacon = navigator.sendBeacon?.bind(navigator);
-    let on = true, calls = [], names = [], due = Infinity, timer;
+    let on = true, calls = [], names = [], due = Infinity, timer, opening = false;
+    try { opening = !location.hash && !localStorage.getItem('abs:in') && !localStorage.getItem('abs:been'); } catch { /* storage is blocked */ }
 
     const within = (wait) => {
         const at = Date.now() + wait;
@@ -19,6 +24,7 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
     const take = () => {
         clearTimeout(timer);
         due = Infinity;
+        opening = false;
         if (names.length) calls.push({ m: 'POST', u: '/api/tally', b: names.join(' ') });
         const list = calls;
         [calls, names] = [[], []];
@@ -83,13 +89,14 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
         // Logging out waits for its note.
         if (told === undefined || (told && /"type":/.test(b))) return ask(...all);
         if (told) {
-            add({ m, u, h, b }, LATER);
+            add({ m, u, h, b }, u.endsWith('=ping') ? SIGN : LATER);
             return Promise.resolve(new Response(null, { status: 204 }));
         }
         return new Promise((done, fail) => {
             signal?.addEventListener('abort', () => fail(signal.reason), { once: true });
             // The page is waiting for who somebody is. In the game only the last screen needs the ways to sign in.
-            add({ m, u, h, b, done, fail }, u.endsWith('=me') ? FIRST : u.endsWith('=providers') && document.querySelector('[data-extreme]') ? LATER : SOON);
+            const game = document.querySelector('[data-extreme]');
+            add({ m, u, h, b, done, fail }, game && u.endsWith('=providers') ? LATER : game && opening ? NEW_HERE : u.endsWith('=me') ? FIRST : SOON);
         });
     });
     put(navigator, 'sendBeacon', (u, data) => {

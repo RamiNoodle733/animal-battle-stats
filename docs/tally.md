@@ -6,7 +6,7 @@ from browsers that block it. It counts what happened and never who: no name, no 
 | File | What it is |
 |---|---|
 | `astro/src/lib/counted.mjs` | The names that are counted. A round that isn't the day's own one has a name of its own, with `_more` |
-| `astro/src/scripts/analytics.js` | `measure()` says the name to `/api/tally` whenever it tells Google Analytics (only on the live site, never in an automated browser). It may arrive up to 25 seconds later, together with others (`docs/cloudflare-edge.md`) |
+| `astro/src/scripts/analytics.js` | `measure()` says the name to `/api/tally` whenever it tells Google Analytics (only on the live site, never in an automated browser). It may arrive up to a minute and a half later, together with others (`docs/cloudflare-edge.md`) |
 | `edge/tally.mjs` | The counter: one small table, `hour, what, n`, in a Durable Object |
 | `edge/party.mjs`, `edge/party.wrangler.jsonc` | The Cloudflare Worker it lives in (`abs-party`). The site's Worker passes `/api/tally` on to it |
 | `test/tally.test.js` | Its rules, without Cloudflare (part of `npm test`) |

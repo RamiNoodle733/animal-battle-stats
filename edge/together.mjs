@@ -1,6 +1,6 @@
 /* global URL, Request, Response, Headers, TransformStream, TextEncoder */
 // POST /api/together: what one page asks around the same moment, as one request (astro/src/scripts/together.js). Cloudflare counts what
-// reaches the Worker, not what the Worker asks, so a visit costs about five of the day's 100,000 instead of twenty.
+// reaches the Worker, not what the Worker asks, so a visit costs three or four of the day's 100,000 instead of twenty.
 //
 //   [{ m: "GET", u: "/api/auth?action=me", h: { "X-Clock": "-540" } }, { m: "POST", u: "/api/tally", b: "puzzle_start bears_seen" }]
 //   -> {"i":0,"s":200,"h":{"x-game-day":"11"},"b":"{…}"}

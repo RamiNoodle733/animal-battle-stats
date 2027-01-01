@@ -757,7 +757,7 @@ $('[data-league-new]').addEventListener('click', () => {
     if (!league) prepareLeague().then(() => league.start()).catch(retry);
 });
 // Scores are optional on the start screen. Load their table separately from the fights.
-// The question doesn't wait for its script, so it goes along with the page's first ones (together.js).
+// The question waits neither for its script nor for a new visitor's language, so it goes along with the page's first ones (together.js).
 let world, loadingWorld, firstWorld;
 function prepareWorld() {
     return loadingWorld ||= import('./extreme-diff-world.js').then(({ makeWorld }) => {
@@ -1055,6 +1055,7 @@ try { met ||= Boolean(localStorage.getItem('abs-rivals')); } catch { /* storage 
 const returning = sent || resume || take || archive || direct || more || member || finishedOn(today) || finishedOn(today - 1)
     || new URLSearchParams(location.search).has('from') || keptRounds().wait.length
     || Array.from({ length: 9 }, (_, i) => readGuess(today + 1 - i)).some(Boolean);
+if (!returning) firstWorld = authApi('world', { token: null });
 visitor.then(user => {
     if (user && game && root.dataset.phase === 'pick') drawGround();
     if (user && !returning) prepareFinish().catch(retry);

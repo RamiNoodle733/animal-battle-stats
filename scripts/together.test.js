@@ -100,7 +100,8 @@ test('a look at the home page is two requests: one when it opens and one when so
     assert.deepEqual(page.wrong, []);
 });
 
-test('a whole daily round is at most five, and nothing of it is missing or counted twice', async (t) => {
+// Three, and a fourth on a machine that needs longer than 400 ms to start the game.
+test('a whole daily round is three requests, and nothing of it is missing or counted twice', async (t) => {
     const page = await visit(t, '/extreme-diff');
     await page.locator('[data-play]:not([disabled])').tap();
     const left = [...TYPED];
@@ -129,7 +130,7 @@ test('a whole daily round is at most five, and nothing of it is missing or count
     await leave(page);
     await until('nobody said goodbye', () => /site_leave/.test(JSON.stringify(reached)));
     assert.ok(reached.every(Array.isArray), `went out alone: ${reached.filter((one) => !Array.isArray(one))}`);
-    assert.ok(reached.length <= 5, `${reached.length}: ${JSON.stringify(reached)}`);
+    assert.ok(reached.length <= 4, `${reached.length}: ${JSON.stringify(reached)}`);
     for (const once of ['POST visit', 'GET me', 'GET world', 'POST world']) assert.equal(parts().filter((part) => part === once).length, 1, once);
     for (const name of ['puzzle_start', 'puzzle_finish']) assert.equal(counted().filter((one) => one === name).length, 1, name);
     assert.deepEqual(page.wrong, []);

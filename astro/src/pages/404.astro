@@ -23,9 +23,11 @@ const sloth = getAnimal('sloth') || getAnimal('snapping-turtle');
     </div>
 </Base>
 <script>
+    import { nearest } from '../lib/near-address.mjs';
+
     // Wrong addresses that still say what they want: a matchup typed the other way round
     // (/compare/african-lion-vs-siberian-tiger when the page is siberian-tiger-vs-african-lion), any
-    // other pair (it opens in Versus), and an animal page under a shorter name (/stats/lion).
+    // other pair (it opens in Versus), an animal page under a shorter name (/stats/lion), and a place with a few letters off.
     const path = location.pathname.replace(/\/+$/, '').toLowerCase();
     const pair = path.match(/^\/compare\/([a-z0-9-]+?)-vs-([a-z0-9-]+)$/);
     const animal = path.match(/^\/stats\/([a-z0-9-]+)$/);
@@ -40,9 +42,21 @@ const sloth = getAnimal('sloth') || getAnimal('snapping-turtle');
             const words = want.split('-');
             const match = list.find((item) => item.s === want)
                 || list.find((item) => item.s.endsWith(`-${want}`))
-                || list.find((item) => words.every((word) => item.s.split('-').includes(word)));
+                || list.find((item) => words.every((word) => item.s.split('-').includes(word)))
+                || list.find((item) => item.s.split('-').some((word) => word.startsWith(want)))
+                || list.find((item) => item.s === nearest(want, list.map((one) => one.s)));
             if (match) location.replace(`/stats/${match.s}`);
         }).catch(() => {});
+    } else {
+        let typed = path;
+        try { typed = decodeURIComponent(path); } catch { /* A lone percent sign. */ }
+        const place = nearest(typed);
+        if (place && place !== path) {
+            // The visit begins there: the games' pages don't count people who come from a page of ours.
+            try { sessionStorage.removeItem('abs:entry'); } catch { /* Storage is blocked. */ }
+            document.head.append(Object.assign(document.createElement('meta'), { name: 'referrer', content: 'no-referrer' }));
+            location.replace(place);
+        }
     }
 </script>
 <style>

@@ -3,7 +3,7 @@ import { badgeAttrs, medal } from '../lib/prize.mjs';
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
 // the site's activity in depth. All user text is escaped.
-import { authApi, visitor, waitingSaved, loadAnimalIndex, escapeHtml, toast } from './site.js';
+import { authApi, scoreVisitor, visitor, waitingSaved, loadAnimalIndex, escapeHtml, toast } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { mountStats } from './community-stats.js';
@@ -586,8 +586,11 @@ async function loadPlayers() {
         emptyWeek.hidden = !weekly || early || Boolean(shown);
         head.parentElement.hidden = !shown;
         playerCount.textContent = shown ? `${fmt(shown)} players${table.offset === null ? ' · End of rankings' : ' loaded'}` : weekly ? '' : 'No players yet.';
+        const known = window.ABS_USER;
         await drawPlayers(table);
         if (first && !weekly) personalRows(table).catch(() => {});
+        // The list can be there before it's known who is looking. Then their own row turns gold a moment later.
+        else if (first && !known) scoreVisitor.then((user) => user && board === table && drawPlayers(table)).catch(() => {});
     } catch {
         if (board !== table) return;
         playerCount.textContent = 'Could not load players.';

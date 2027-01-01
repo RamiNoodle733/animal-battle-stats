@@ -34,8 +34,8 @@ for (const tier of tiers) {
                 <ol class="tier-list">
                     {tier.animals.map((animal) => [animal, tileOf(animal)]).map(([animal, { name, letters }]) => (
                         <li>
-                            <a class={`tchip bio-${animal.biome}`} href={hrefOf(animal)} title={about(animal)} data-sfx>
-                                <span class="tart"><AnimalImage animal={animal} sizes="(max-width: 760px) 66px, 80px" alt="" class="animal-art" /></span>
+                            <a class={`tchip bio-${animal.biome}`} style={animal.img ? undefined : 'justify-content:center'} href={hrefOf(animal)} title={about(animal)} data-sfx>
+                                <span class="tart" hidden={!animal.img}>{animal.img && <AnimalImage animal={animal} sizes="(max-width: 760px) 66px, 80px" alt="" class="animal-art" />}</span>
                                 <span class="tl-name" style={`--letters:${letters}`}>{name}</span>
                                 <span class="tl-score">{inGame ? animal.record : score(animal.powerIndex)}</span>
                             </a>

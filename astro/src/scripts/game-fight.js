@@ -25,6 +25,8 @@ const outcome = $('[data-outcome]');
 const next = $('[data-next]');
 let pairs;
 let choices;
+let asked = JSON.parse(root.dataset.then || '[]'); // the fights players ask for come first
+const sizes = $('.gf-photo img').sizes;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const eventName = 'fight_' + root.dataset.gameFight;
 COUNTED.add(eventName);
@@ -58,11 +60,13 @@ function reset() {
             return;
         }
         const photo = card.querySelector('.gf-photo');
-        const img = animal.image.cloneNode();
-        img.sizes = photo.firstElementChild.sizes;
-        img.loading = 'eager';
-        photo.replaceChildren(img);
-        photo.classList.toggle('flip', animal.left !== Boolean(i));
+        const img = animal.image?.cloneNode();
+        if (img) {
+            img.sizes = sizes;
+            img.loading = 'eager';
+            photo.replaceChildren(img);
+        } else photo.innerHTML = '<p style="margin:0;line-height:clamp(100px,31vw,170px);color:var(--text-2)">No photo yet</p>';
+        photo.classList.toggle('flip', !!img && animal.left !== Boolean(i));
         card.querySelector('b span').textContent = animal.name;
         if (letters) card.querySelector('.fg-stats').innerHTML = guideStats(animal, letters, startHealth(animal));
         else bar(i, fullHealth(animal), true);
@@ -76,7 +80,7 @@ function start() {
     visitStep('fight');
     const [a, b] = picks.map(pick => animals.get(pick.value));
     const result = fight(a, b);
-    const words = resultWords(result, root.dataset.short);
+    const words = resultWords(result, root.dataset.short, root.dataset.close);
     const hash = '#' + a.slug + '/' + b.slug;
     function finish() {
         result.sides.forEach((side, i) => {
@@ -86,6 +90,7 @@ function start() {
         $('h3').textContent = words.title;
         $('[data-outcome] p').textContent = words.detail;
         $('[data-compare]').href = `/compare?a=${a.slug}&b=${b.slug}`;
+        $('[data-compare]').hidden = !a.image || !b.image;
         if (!profile) history.replaceState(history.state, '', hash); // the address itself can be sent, too
         share = () => shareGame(words.share, location.origin + (profile?.dataset.list || location.pathname) + hash, 'game_fight', $('[data-copied]'));
         root.style.paddingTop = '';
@@ -93,6 +98,7 @@ function start() {
         outcome.hidden = false;
         pairs ??= closePairs([...animals.values()]);
         choices = otherPairs(pairs, a.slug, b.slug);
+        asked = otherPairs(asked, a.slug, b.slug);
         next.hidden = !choices.length;
     }
     if (reduced.matches) return finish();
@@ -118,7 +124,7 @@ function start() {
 
 button.addEventListener('click', start);
 next.addEventListener('click', () => {
-    const pair = choices[Math.floor(Math.random() * choices.length)];
+    const pair = asked[0] || choices[Math.floor(Math.random() * choices.length)];
     const top = next.getBoundingClientRect().top;
     picks.forEach((pick, i) => { pick.value = pair[i]; });
     reset();

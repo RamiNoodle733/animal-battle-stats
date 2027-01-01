@@ -5,7 +5,7 @@ import GameRate from './GameRate.astro';
 import GameFight from './GameFight.astro';
 import GameNumbers from './GameNumbers.astro';
 import numbers from '../../../data/game-numbers.json';
-import { bestBuys, gameQuestions, gameRanking, thresholds, winCount } from '../lib/game-fight.mjs';
+import { gameQuestions, gameRanking, thresholds, winCount } from '../lib/game-fight.mjs';
 import Icon from './Icon.astro';
 import HoloCard from './HoloCard.astro';
 import AnimalImage from './AnimalImage.astro';
@@ -30,9 +30,11 @@ const ranked = game && gameRanking(list, numbers[game.code]);
 const cards = ranked && numbers[game.code];
 const guide = ranked && game.look === 'field-guide';
 const growth = ranked?.[0]?.grow != null;
-const buys = ranked && bestBuys(ranked);
 const ratingGame = ranked ? { ...game, animals: list.map(a => ({ ...a, name: cards.animals[a.slug].name || a.name })) } : game;
-const date = ranked && new Date(numbers[game.code].read + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const long = (day) => new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const date = ranked && long(cards.read);
+const checked = cards?.checked && long(cards.checked); // against the table its makers publish
+const how = cards?.videos ? `read off the game’s own animal cards in players’ videos on ${date}` : `read in the game on ${date}`;
 const order = ranked || list;
 const section = group || ranked ? `tiers-${(group || game).key}` : 'tiers'; // the link picture
 const path = game || group ? `/tier-list/${(game || group).key}` : '/tier-list';
@@ -52,7 +54,7 @@ const sTier = list.filter((animal) => animal.tier === 'S');
 const looksLeft = (animal) => facing.left.includes(animal.slug); // in a fight the two look at each other
 const names = (some) => some.map((animal) => animal.name).join(', ');
 const description = ranked
-    ? fitDescription([`Health, damage, speed and ${growth ? 'growth time' : 'price'} of ${game.except ? '' : 'all '}${list.length} ${game.short} animals, read in the game on ${date}.`, 'Pick two and see who wins a 1v1.'])
+    ? fitDescription([`Health, damage, speed${growth ? cards.currency ? ', price and growth time' : ' and growth time' : ' and price'} of ${order.length < game.listed ? '' : 'all '}${order.length} ${game.short} animals, ${checked ? 'checked on ' + checked : cards.videos ? `read off players’ videos on ${date}` : how}.`, 'Pick two and see who wins a 1v1.'])
     : game
     ? fitDescription([`${list.length} animals from ${game.name} on Roblox, ranked S to F by how strong the real ones are: ${names(top.slice(0, 3))} on top.`, 'Then see who wins any fight.'])
     : group
@@ -68,7 +70,7 @@ const rosterQuestions = game && !ranked && [
     { q: `What animals are in ${game.short}?`, a: `${list.map((animal) => animal.name).sort((a, b) => a.localeCompare(b)).join(', ')}. ${game.of ? `Those are the ${list.length} we’ve seen in it so far, and its Roblox page says there are ${game.of}.` : `That’s ${game.except ? `${list.length} of the ${game.listed}` : `all ${game.listed}`} names on its Roblox page.`}` },
     ...(game.added ? [{ q: `What’s new in ${game.short}?`, a: `When we looked on ${game.day}, ${game.added.length === 1 ? 'one name was' : `${game.added.length} names were`} new ${game.of ? 'in it' : 'on its page'}: ${new Intl.ListFormat('en-GB').format(game.added.map((slug) => getAnimal(slug).name))}.` }] : []),
 ];
-const faq = ranked ? gameQuestions(game, ranked, date, cards, buys) : game ? [
+const faq = ranked ? gameQuestions(game, ranked, date, cards) : game ? [
     { q: `What is the best animal in ${game.short}?`, a: `If real strength decides, the ${top[0].name}. ${bestOf.length > 1 ? `${bestOf.slice(0, -1).join(', ')} and ${bestOf.at(-1)}` : bestOf}. How well each one does inside the game is up to its makers.` },
     ...rosterQuestions,
     { q: `What is the strongest animal in ${game.short}, in real life?`, a: `The ${top[0].name}, with a power index of ${fmtScore(top[0].powerIndex)} out of 100. Next come ${names(top.slice(1, 4))}.` },
@@ -93,7 +95,7 @@ const jsonLd = [
         mainEntity: {
             '@type': 'ItemList',
             name: heading,
-            numberOfItems: list.length,
+            numberOfItems: order.length,
             itemListOrder: 'https://schema.org/ItemListOrderDescending',
             itemListElement: order.slice(0, 60).map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${animal.name} (${animal.tier} tier)`, url: absoluteUrl(ranked ? path + '#' + animal.slug : `/stats/${animal.slug}`) }))
         }
@@ -122,7 +124,7 @@ const jsonLd = [
             {!guide && <div class="panel-head">
                 <Icon name="crown" size={30} />
                 <h1 id="tl-title" class="panel-title">{heading}</h1>
-                <span class="aside">{list.length} animals · {year}</span>
+                <span class="aside">{order.length} animals · {year}</span>
                 {!game && <a class="tl-vote-chip" href="/vote#rank" title="Vote animals underrated or overrated"><span aria-hidden="true">▲▼</span>Vote</a>}
             </div>}
             {!guide && <TierTabs game={game} group={group} />}
@@ -150,7 +152,7 @@ const jsonLd = [
                         </div>
                         <GameFight game={game} ranked={ranked} looksLeft={looksLeft} letters={cards.letters} />
                     </div>}
-                    <p class="tl-game">{game.except ? `${list.length} of the ${game.listed}` : `All ${list.length}`} animals by {game.short}’s own numbers, read in the game on {date}. We’re not connected with its makers, {game.maker}.</p>
+                    <p class="tl-game">{order.length < game.listed ? `${order.length} of the ${game.listed}` : `All ${order.length}`} animals by {game.short}’s own numbers, {how}{checked && <> and checked against <a href={cards.table} target="_blank" rel="noopener">its makers’ table</a> on {checked}</>}. {cards.stage && cards.stage + ' '}We’re not connected with its makers, {game.maker}.</p>
                     {!guide && <GameFight game={game} ranked={ranked} looksLeft={looksLeft} />}
                 </>) : game && (<>
                     <p class="tl-game">{game.of ? `${list.length} of ${game.short}’s ${game.of} animals` : game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
@@ -167,7 +169,7 @@ const jsonLd = [
                     <p class="tl-do tl-round">{game.daily
                         ? <button class="btn btn-gold" data-day-start>Play today’s 7 fights</button>
                         : <a href={`/round/${game.round}#play`} data-sfx><b>7 fights with the real animals</b></a>}</p>
-                    <GameNumbers game={game} ranked={ranked} looksLeft={looksLeft} buys={buys} currency={cards.currency} faq={faq} />
+                    <GameNumbers game={game} ranked={ranked} looksLeft={looksLeft} currency={cards.currency} faq={faq} />
                 </>) : <TierBoard list={list} full={!game} />}
                 {guide && <TierTabs game={game} group={group} />}
                 {game && (
@@ -217,7 +219,7 @@ const jsonLd = [
             <section class="panel info">
                 <div class="panel-head"><Icon name="book" size={28} /><h2 class="panel-title">How tiers work</h2></div>
                 <div class="panel-body scroll">
-                    {ranked && <p>Each animal fights every other one. A draw counts as half a win for its tier. We sort by wins, then health times damage a {growth ? 'hit' : 'second'}.</p>}
+                    {ranked && <p>Each animal fights every other one. A draw counts as half a win for its tier. We sort by wins, then health times damage a {growth ? 'hit' : 'second'}{ranked[0].plates != null && ', with armor'}.</p>}
                     <div class="tier-key">
                         {TIERS.map((tier) => <span class={`tier-${tier.id.toLowerCase()}`}><i class={`tier-badge tier-${tier.id.toLowerCase()}`}>{tier.id}</i>{tier.name}<em>{ranked ? (tier.id === 'F' ? '< 12%' : thresholds[tier.id] + '%+') : tier.id === 'F' ? `< ${TIERS[4].min}` : `${tier.min}+`} · {counts[tier.id]}</em></span>)}
                     </div>
@@ -254,6 +256,7 @@ const jsonLd = [
     .tl-own[hidden] { display: none; }
     .tl-game { margin: 0 0 12px; font-size: 0.92rem; line-height: 1.45; color: var(--text-2); }
     .tl-game b { color: var(--text); }
+    .tl-game a { color: var(--gold-2); text-decoration: underline; }
     .tl-fights { margin-top: 18px; }
     .tl-five { margin: 28px 0 10px; }
     .tl-five p { margin: 0 0 10px; font-size: .92rem; color: var(--text-2); }

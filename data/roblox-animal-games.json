@@ -1,5 +1,5 @@
 {
-  "about": "Roblox games by other makers in which people play as real animals. For games with numbers in data/game-numbers.json, \"animals\" come from the game's own cards and /tier-list/<key> ranks them by 1v1 wins. Otherwise the animals come from the game's Roblox page or its store on the day in \"read\" and are ranked by real strength. \"fights\" are matchup pages between them, \"round\" is the code of our own Extreme Diff round with seven of them (also in data/own-rounds.json, so it stays), \"asked\" what players type about the game, answered with what its menus, update notes or Roblox page show (with the day where it can change), \"first\" the pair the fight box starts with, \"matchups\" and \"profiles\" the fights and animals its questions are about, \"rule\" and \"omitted\" what the fights leave out where its cards show no attack speed, \"code\" its short word in our counter (docs/tally.md). Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there. `node scripts/roblox-new-games.mjs` looks for the next game worth a page.",
+  "about": "Roblox games by other makers in which people play as real animals. For games with numbers in data/game-numbers.json, \"animals\" come from the game's own cards and /tier-list/<key> ranks them by 1v1 wins. Otherwise the animals come from the game's Roblox page or its store on the day in \"read\" and are ranked by real strength. \"fights\" are matchup pages between them, \"round\" is the code of our own Extreme Diff round with seven of them (also in data/own-rounds.json, so it stays), \"asked\" what players type about the game, answered with what its menus, update notes or Roblox page show (with the day where it can change), \"first\" the pair the fight box starts with, \"matchups\" and \"profiles\" the fights and animals its questions are about, \"rule\" and \"omitted\" what the fights leave out where its cards show no attack speed, \"then\" the next fights after the first one, in this order, \"close\" our sentence for a winner who keeps less than 15% of its health, \"listed\" how many animals the game has together with the ones we have no photo of and the ones in \"except\", which we leave out, \"code\" its short word in our counter (docs/tally.md). Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there. `node scripts/roblox-new-games.mjs` looks for the next game worth a page.",
   "games": [
     {
       "key": "feral-animal-survival",
@@ -65,11 +65,37 @@
       "maker": "Pixel Savannah’s own group",
       "universeId": 10776357595,
       "read": "2026-12-31",
-      "listed": 21,
-      "of": 24,
-      "animals": ["african-elephant", "african-lion", "baboon", "bighorn-sheep", "cape-buffalo", "cheetah", "giant-panda", "golden-eagle", "gray-wolf", "green-anaconda", "hippopotamus", "hyena", "jaguar", "kangaroo", "nile-crocodile", "red-deer", "reindeer", "rhinoceros", "siberian-tiger", "snow-leopard", "zebra"],
+      "listed": 29,
+      "except": "the wild hog",
+      "first": ["lynx", "gray-wolf"],
+      "then": [["siberian-tiger", "african-lion"], ["grizzly-bear", "gorilla"], ["african-lion", "cape-buffalo"], ["liger", "siberian-tiger"], ["hippopotamus", "nile-crocodile"], ["african-elephant", "rhinoceros"]],
+      "close": "Special attacks and running away decide a fight like this.",
+      "omitted": "Bleeding, special attacks, packs and running away. How fast an animal attacks isn’t on its card, so here both hit equally often: five animals we timed in videos need a little under a second for a hit. And a young animal has far less: at 3% growth a Tiger had 196 health, grown up it has 980.",
+      "rule": "Worked out from health, damage and armor. Both hit equally often: five animals we timed in videos need a little under a second for a hit. Elder V has 20% more health, damage and stamina. Bleeding, special attacks and running away aren’t in it. The Zebra and the Reindeer are from their cards before the last update.",
+      "asked": [
+        ["What does Elder V do in Pixel Savannah?", "Elder V has 20% more health, damage and stamina, say the game’s update notes. A Tiger goes from 980 health to 1,176. It’s the same for every animal, so between two at Elder V the same one wins."],
+        ["What does armor do in Pixel Savannah?", "It makes every hit weaker: the Lion’s 15 armor takes 13% off, the Rhino’s 80 takes 44% off. The game doesn’t say so, we worked it out from hits in players’ videos. An Elephant’s 90 damage did 60 to another Elephant, and a Lion’s 62 did 46 to a Buffalo."],
+        ["Is a male or a female better in Pixel Savannah?", "A male is stronger, a female is faster. The male Tiger has 980 health, 70 damage and speed 52. The female has 882, 63 and 56."],
+        ["How do I get the tiger in Pixel Savannah?", "On December 31, 2026 it was in early access, for Robux only. After that it costs 35,000 bones."],
+        ["How do I get the liger in Pixel Savannah?", "On December 31, 2026 you couldn’t: only creators had it. Its card shows 1,200 health and 72 damage."],
+        ["How do I get the grizzly bear in Pixel Savannah?", "On December 31, 2026 it wasn’t on sale yet. The gorilla wasn’t either."],
+        ["Is there a mammoth or a sabertooth in Pixel Savannah?", "Both are in its menu, but on December 31, 2026 they weren’t on sale, and their cards had no numbers yet."]
+      ],
+      "matchups": [
+        ["lynx", "gray-wolf", "Lynx or wolf: who wins"],
+        ["siberian-tiger", "african-lion", "Tiger or lion: who wins"],
+        ["grizzly-bear", "gorilla", "Grizzly bear or gorilla: who wins"],
+        ["african-lion", "cape-buffalo", "Lion or buffalo: who wins"],
+        ["liger", "siberian-tiger", "Liger or tiger: who wins"],
+        ["hippopotamus", "nile-crocodile", "Hippo or crocodile: who wins"],
+        ["african-elephant", "rhinoceros", "Elephant or rhino: who wins"],
+        ["snow-leopard", "jaguar", "Snow leopard or jaguar: who wins"],
+        ["bighorn-sheep", "hyena", "Ram or hyena: which free animal is better"]
+      ],
+      "profiles": [["siberian-tiger", "tiger"], ["african-lion", "lion"], ["hippopotamus", "hippo"], ["jaguar", "jaguar"], ["gray-wolf", "wolf"], ["cheetah", "cheetah"]],
+      "animals": ["african-elephant", "african-lion", "baboon", "bighorn-sheep", "cape-buffalo", "capybara", "cheetah", "chimpanzee", "giant-panda", "golden-eagle", "gorilla", "gray-wolf", "green-anaconda", "grizzly-bear", "hippopotamus", "hyena", "jaguar", "kangaroo", "lynx", "moose", "nile-crocodile", "red-fox", "reindeer", "rhinoceros", "siberian-tiger", "snow-leopard", "zebra"],
       "added": ["snow-leopard", "nile-crocodile", "green-anaconda"],
-      "fights": ["african-elephant-vs-rhinoceros", "jaguar-vs-green-anaconda", "siberian-tiger-vs-african-lion", "jaguar-vs-hyena", "african-elephant-vs-hippopotamus", "rhinoceros-vs-siberian-tiger", "hyena-vs-gray-wolf", "cape-buffalo-vs-african-lion", "siberian-tiger-vs-cape-buffalo", "jaguar-vs-african-lion", "gray-wolf-vs-kangaroo", "bighorn-sheep-vs-kangaroo", "gray-wolf-vs-red-deer"]
+      "fights": ["african-elephant-vs-rhinoceros", "jaguar-vs-green-anaconda", "siberian-tiger-vs-african-lion", "jaguar-vs-hyena", "african-elephant-vs-hippopotamus", "rhinoceros-vs-siberian-tiger", "hyena-vs-gray-wolf", "cape-buffalo-vs-african-lion", "siberian-tiger-vs-cape-buffalo", "jaguar-vs-african-lion", "gray-wolf-vs-kangaroo", "bighorn-sheep-vs-kangaroo", "siberian-tiger-vs-grizzly-bear"]
     }
   ]
 }

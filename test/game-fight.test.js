@@ -70,6 +70,10 @@ test('a partial roster keeps the real board and a complete one starts with the l
     assert.equal(ranked[0].class, undefined);
     const partial = gameRanking(roster, { animals: { one, two: { health: 12, damage: 2, bites: 2 } } });
     assert.doesNotMatch(animalWords(partial[1]), /stamina|class/);
+    // An animal we have no photo of fights by its name alone. One of ours without a card stops the ranking.
+    const named = gameRanking(roster, { animals: { one, two, three: { ...two, name: 'Third', photo: false } } });
+    assert.deepEqual(named.map(a => [a.slug, a.wins, a.img]), [['one', 2, undefined], ['two', 0, undefined], ['three', 0, undefined]]);
+    assert.equal(gameRanking([...roster, { slug: 'three', name: 'Three' }], { animals: { one, two } }), null);
     assert.deepEqual(firstPair(ranked, ['two']), ranked);
     const bear = { ...three, slug: 'polar-bear' };
     assert.deepEqual(firstPair([...ranked, bear], ['one', 'two']), [ranked[1], bear]);
@@ -228,10 +232,15 @@ test('Savannah Life top ten, growth upgrades and the closest 30 different decisi
         ['Lion', 12, 0], ['Spotted Hyena', 10, 1]
     ]);
     assert.equal(pick('southern-ground-hornbill').wins, 0);
-    assert.deepEqual(bestBuys(grown).map(a => [a.grow, a.name]), [
+    assert.deepEqual(bestBuys(grown, 'grow').map(a => [a.grow, a.name]), [
         [12, 'African Wild Dog'], [15, 'Impala'], [18, 'Chacma Baboon'], [20, 'Spotted Hyena'],
         [30, 'Cape Buffalo'], [40, 'White Rhinoceros'], [60, 'Bush Elephant']
     ]);
+    assert.deepEqual(bestBuys(grown).map(a => [a.price, a.name, a.wins]), [
+        [0, 'Impala', 2], [4000, 'Wildebeest', 14], [8000, 'Cape Buffalo', 15],
+        [20000, 'Giraffe', 17], [50000, 'White Rhinoceros', 19], [80000, 'Bush Elephant', 20]
+    ]);
+    assert.deepEqual(grown.filter(a => a.price === 0).map(a => a.name), ['Impala', 'African Wild Dog', 'Yellow Hornbill']);
     const pairs = closePairs(grown);
     assert.equal(new Set(pairs.map(pair => pair.slice().sort().join('/'))).size, 30);
     const margins = [];
@@ -248,44 +257,123 @@ test('Savannah Life top ten, growth upgrades and the closest 30 different decisi
 test('Savannah Life profiles and answers use its own names and grown stats', () => {
     const faq = gameQuestions({ ...savannah, animals: [{ name: 'Real leader' }] }, grown, 'December 28, 2026', numbers.savannah);
     const answer = prefix => faq.find(({ q }) => q.startsWith(prefix)).a;
-    assert.equal(faq.length, 26);
+    assert.equal(faq.length, 27);
+    assert.equal(answer('What should I get first'), 'Start with the free Impala (2 wins). Then get the Wildebeest for 4,000 coins (14 wins) and the White Rhinoceros for 50,000 coins (19 wins).');
     assert.match(answer('Savannah Life codes'), /main menu.*Codes.*Enter.*NOYO Productions/);
     assert.doesNotMatch(answer('Savannah Life codes'), /[A-Z_]{5,}/, 'where they go, never a list that gets old');
     assert.match(answer('What is the best'), /Bush Elephant.*all 20.*2,500 health and 95 damage a hit.*19 wins.*18\./);
     assert.match(answer('Rhino or hippo'), /White Rhinoceros, with 300 health left/);
     assert.match(answer('Lion or hyena'), /Lion, with 35 health left/);
-    assert.match(answer('Is the lion'), /number 9 of 21.*12 animals.*grown up after 30 minutes/);
+    assert.match(answer('Is the lion'), /number 9 of 21.*12 animals.*costs 20,000 coins\. It’s grown up after 30 minutes/);
     assert.match(answer('Which animal grows'), /Yellow Hornbill, in 10 minutes.*Nile Crocodile takes longest: 80 minutes/);
     assert.match(answer('Which animal does'), /Bush Elephant.*95 damage with one hit.*Hippopotamus.*145 damage with a special attack/);
     assert.match(answer('What is the fastest'), /Cheetah.*68\.06.*Vulture.*43\.75/);
     assert.match(answer('Which animal is the best swimmer'), /Nile Crocodile.*29\.17/);
     assert.match(answer('What animals'), /The game has 22: we left out the warthog\./);
-    assert.match(answer('Where do'), /100% growth.*December 28, 2026.*NOYO Productions/);
+    assert.match(answer('Where do'), /100% growth, read on December 28, 2026\. On December 31, 2026 .*the same in the table.*3% higher.*NOYO Productions/);
     assert.match(answer('What isn’t'), /packs.*newborn/);
-    assert.equal(animalWords(pick('african-lion')), 'The Lion has 350 health and does 35 damage with a hit. Its special attack does 30. It sprints at 48.61 and swims at 5.83. It’s grown up after 30 minutes. It eats meat.');
-    assert.match(animalWords(pick('vulture')), /It flies at 43\.75\./);
-    assert.match(animalWords(pick('baboon')), /It eats plants and meat\./);
-    assert.match(animalWords(pick('porcupine')), /eats plants.*shield of 50%.*35%/);
-    assert.match(animalWords(pick('black-necked-spitting-cobra')), /36 studs.*48 damage in 6 seconds\./);
+    const words = slug => animalWords(pick(slug), numbers.savannah.currency);
+    assert.equal(words('african-lion'), 'The Lion has 350 health and does 35 damage with a hit. Its special attack does 30. It sprints at 48.61 and swims at 5.83. It’s grown up after 30 minutes. It eats meat. It costs 20,000 coins.');
+    assert.match(words('impala'), /It eats plants\. It’s free\.$/);
+    assert.match(words('vulture'), /It flies at 43\.75\./);
+    assert.match(words('baboon'), /It eats plants and meat\./);
+    assert.match(words('porcupine'), /eats plants.*shield of 50%.*35%/);
+    assert.match(words('black-necked-spitting-cobra'), /36 studs.*48 damage in 6 seconds\./);
     assert.equal(photoNote(grown), 'For the Yellow Hornbill, the Porcupine and the Chacma Baboon we show a southern ground hornbill, a North American porcupine and an olive baboon.');
     for (const a of grown) assert.ok(answer('What animals').includes(a.name));
     // The cobra’s poison is the only thing this game gives in seconds.
-    assert.doesNotMatch((JSON.stringify(faq) + grown.map(a => animalWords(a)).join(' ')).replace('in 6 seconds', ''), /bite|second|amber|stamina|undefined|NaN|—/i);
+    assert.doesNotMatch((JSON.stringify(faq) + grown.map(a => words(a.slug)).join(' ')).replace('in 6 seconds', ''), /bite|second|amber|stamina|undefined|NaN|—/i);
+});
+
+const pixel = games.find(g => g.code === 'pixel');
+const filmed = gameRanking(pixel.animals.map(slug => ({ slug })), numbers.pixel);
+const seen = slug => filmed.find(a => a.slug === slug);
+
+test('Pixel Savannah: armor weakens every hit, and a close fight is called close', () => {
+    const { animals } = numbers.pixel;
+    assert.equal(filmed.length, 28);
+    assert.deepEqual(Object.keys(animals).filter(slug => !pixel.animals.includes(slug)), ['liger']);
+    const verdict = (...pair) => { const { title, detail } = resultWords(fight(...pair.map(seen)), pixel.short, pixel.close); return title + '. ' + detail; };
+    assert.deepEqual(firstPair(filmed, pixel.added, pixel.first).map(a => a.name), ['Lynx', 'Wolf']);
+    assert.equal(verdict(...pixel.first), 'Wolf wins with 137 health left. It needs 9 hits. The Lynx would need 13.');
+    // Under 15% of its health left: close. Only where a game has a sentence for it.
+    assert.equal(verdict('siberian-tiger', 'african-lion'), 'Close! Tiger wins with 135 health left. It needs 15 hits. The Lion would need 18. Special attacks and running away decide a fight like this.');
+    assert.equal(verdict('african-lion', 'cape-buffalo'), 'Close! Buffalo wins with 52 health left. It needs 25 hits. The Lion would need 27. Special attacks and running away decide a fight like this.');
+    assert.equal(verdict('liger', 'siberian-tiger'), 'Liger wins with 325 health left. It needs 15 hits. The Tiger would need 21.');
+    assert.equal(resultWords(fight(seen('siberian-tiger'), seen('african-lion')), pixel.short).title, 'Tiger wins with 135 health left');
+    for (const pair of pixel.then) assert.ok(pair.length === 2 && pair.every(seen), pair);
+    // Armor weakens every hit. These are the damage numbers over bitten animals in the videos, the Tiger’s at Elder V.
+    const firstHit = (a, b) => Math.round(b.health - fight(a, b).sides[0].hits[0].left);
+    assert.equal(firstHit(seen('african-elephant'), seen('african-elephant')), 60);
+    assert.equal(firstHit(seen('african-lion'), seen('cape-buffalo')), 46);
+    assert.equal(firstHit(seen('grizzly-bear'), seen('gorilla')), 66);
+    assert.equal(firstHit({ ...seen('siberian-tiger'), damage: 84 }, seen('african-lion')), 73);
+    assert.equal(firstHit(seen('lynx'), seen('cheetah')), 40);
+    assert.equal(startHealth(seen('rhinoceros')), '1800');
+    assert.equal(fullHealth(seen('rhinoceros')), 1800);
+    // Health times armor times damage puts them in the same order, apart from a Ram and a Cheetah that draw with each other.
+    assert.deepEqual(filmed.map(a => a.name), ['Elephant', 'Rhino', 'Hippo', 'Nile Croc', 'Grizzly Bear', 'Liger', 'Gorilla', 'Tiger', 'Buffalo', 'Lion', 'Moose', 'Anaconda', 'Panda', 'Jaguar',
+        'Zebra', 'Reindeer', 'Snow Leopard', 'Wolf', 'Chimpanzee', 'Kangaroo', 'Ram', 'Cheetah', 'Lynx', 'Eagle', 'Hyena', 'Capybara', 'Baboon', 'Red Fox']);
+    for (const a of filmed) for (const b of filmed) {
+        // Whole numbers only, so that 13 hits of 62 on 620 health behind 30 armor are 13 and not 14.
+        const needed = (one, other) => Math.ceil(other.health * (100 + other.plates) / (100 * one.damage));
+        const { sides } = fight(a, b), hits = Math.min(needed(a, b), needed(b, a));
+        assert.deepEqual(sides.map(side => side.needed), [needed(a, b), needed(b, a)], a.name + ' ' + b.name);
+        sides.forEach((side, i) => {
+            const [own, other] = i ? [b, a] : [a, b];
+            assert.ok(Math.abs(side.left - Math.max(0, own.health - hits * other.damage * 100 / (100 + own.plates))) < 1e-6, a.name + ' ' + b.name);
+        });
+    }
+    for (const key of ['price', 'grow']) {
+        const buys = bestBuys(filmed, key);
+        assert.equal(buys.at(-1).name, 'Elephant');
+        for (const [i, a] of buys.slice(1).entries()) assert.ok(a[key] > buys[i][key] && a.wins > buys[i].wins, a.name);
+    }
+    assert.deepEqual(filmed.filter(a => a.price === 0).map(a => a.name).sort(), ['Hyena', 'Ram']);
+});
+
+test('Pixel Savannah’s answers say where the numbers are from and what isn’t in them', () => {
+    const { currency } = numbers.pixel;
+    const faq = gameQuestions({ ...pixel, animals: pixel.animals.map(() => ({ name: 'Real leader' })) }, filmed, 'December 31, 2026', numbers.pixel);
+    const answer = prefix => faq.find(({ q }) => q.startsWith(prefix)).a;
+    assert.match(answer('What is the best'), /^The Elephant\. It beats all \d+ others.*2,500 health, 90 damage a hit and 50 armor/);
+    assert.match(answer('What should I get first'), /^Start with the free Ram .* bones/);
+    assert.equal(answer('Lynx or wolf'), 'The Wolf, with 137 health left. It has 480 health, 49 damage a hit and 5 armor. The Lynx has 410, 40 and 5.');
+    assert.equal(answer('Tiger or lion'), 'The Tiger, but it’s close: 135 health left. It has 980 health, 70 damage a hit and 10 armor. The Lion has 880, 62 and 15. Special attacks and running away decide a fight like this.');
+    assert.match(answer('What does Elder V'), /20%.*from 980 health to 1,176/);
+    assert.match(answer('What does armor'), /15 armor takes 13% off.*80 takes 44% off.*players’ videos/);
+    assert.equal(answer('Which animal has the most armor'), 'The Rhino leads at 80 armor.');
+    assert.equal(answer('Which animal grows'), 'The Ram and the Hyena, in 12 minutes. The Elephant takes longest: 60 minutes.');
+    assert.equal(answer('What is the fastest'), 'The Cheetah leads at speed 73.');
+    assert.equal(faq.some(({ q }) => q.includes('swimmer')), false);
+    for (const a of filmed) assert.ok(answer('What animals').includes(a.name));
+    assert.match(answer('What animals'), /The game has 29: we left out the wild hog\.$/);
+    assert.match(answer('Where do'), /^Read off the game’s own animal cards in players’ videos, December 31, 2026\..*The Zebra and the Reindeer are from their cards before.*Pixel Savannah’s own group/);
+    assert.match(answer('What isn’t'), /special attacks.*both hit equally often/);
+    assert.match(answer('And in real life'), new RegExp(`out of ${pixel.animals.length} by`));
+    assert.equal(animalWords(seen('african-lion'), currency), 'The Lion has 880 health and does 62 damage with a hit. Its speed is 54. Its 15 armor takes 13% off every hit. It has 90 stamina. Its ability is Takedown: it bites the neck and pulls its prey to the ground. It’s grown up after 30 minutes. It eats meat. It costs 20,000 bones.');
+    assert.match(animalWords(seen('siberian-tiger'), currency), /early access, for Robux only\. It costs 35,000 bones\.$/);
+    assert.match(animalWords(seen('hyena'), currency), /It’s free\.$/);
+    assert.match(animalWords(seen('cheetah'), currency), /It has no armor\./);
+    assert.match(animalWords(seen('zebra'), currency), /card before the last update\. It costs 4,000 bones\.$/);
+    assert.match(animalWords(seen('liger'), currency), /only creators had it\.$/);
+    assert.doesNotMatch(JSON.stringify(faq), /bites? a second|amber|coins|undefined|NaN|[—–]/i);
+    for (const a of filmed) assert.doesNotMatch(animalWords(a, currency), /undefined|NaN|[—–]/, a.name);
 });
 
 test('each populated game has a real date and a complete roster of plausible cards', () => {
-    for (const [code, { read, animals }] of Object.entries(numbers)) {
+    for (const [code, { read, animals, videos, currency }] of Object.entries(numbers)) {
         if (code === 'about') continue;
         const game = games.find(item => item.code === code);
         assert.ok(game, code);
         if (!Object.keys(animals).length && !read) continue;
         assert.match(read, /^\d{4}-\d\d-\d\d$/);
         assert.equal(new Date(read).toISOString().slice(0, 10), read);
-        assert.deepEqual(Object.keys(animals).sort(), game.animals.slice().sort());
+        assert.deepEqual(Object.keys(animals).filter(slug => animals[slug].photo !== false).sort(), game.animals.slice().sort());
         const growth = Object.values(animals).some(a => a.grow != null);
         assert.ok(gameRanking(game.animals.map(slug => ({ slug })), numbers[code]));
         for (const [slug, card] of Object.entries(animals)) {
-            const fields = growth ? { grow: 10000, swim: 1000 } : { bites: 100, stamina: 10000 };
+            const fields = videos ? { grow: 10000, stamina: 10000 } : growth ? { grow: 10000, swim: 1000 } : { bites: 100, stamina: 10000 };
             if (growth) {
                 assert.equal(card.bites, undefined);
                 assert.ok(['Herbivore', 'Carnivore', 'Omnivore'].includes(card.diet));
@@ -293,8 +381,13 @@ test('each populated game has a real date and a complete roster of plausible car
                 if ('fly' in card) fields.fly = 1000;
             }
             for (const [key, max] of Object.entries({ health: 100000, damage: 10000, speed: 1000, ...fields })) {
+                // A speed off a card from before the last update doesn’t compare with the new ones.
+                if (videos && key === 'speed' && !(key in card) && /before the last update/.test(card.extra)) continue;
                 assert.ok(Number.isFinite(card[key]) && card[key] > 0 && card[key] <= max, code + '/' + slug + ' ' + key);
             }
+            // A card off a video can have no price, and then a sentence of ours says why.
+            if (currency && !(videos && card.extra)) assert.ok(Number.isInteger(card.price) && card.price >= 0, code + '/' + slug + ' price');
+            if (videos) assert.ok(Number.isInteger(card.plates) && card.plates >= 0, slug);
             if (card.armor != null) assert.ok(Number.isFinite(card.armor) && card.armor >= 0 && card.armor <= 1, slug);
             for (const key of ['class', 'ability', 'does', 'effect']) if (key in card) assert.equal(typeof card[key], 'string', slug);
         }

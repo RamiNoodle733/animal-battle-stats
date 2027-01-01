@@ -22,12 +22,14 @@ test('every game’s list is of animals we have, each once, and its fights are b
     for (const game of games) {
         assert.match(game.read, /^\d{4}-\d\d-\d\d$/, game.key);
         assert.equal(new Set(game.animals).size, game.animals.length, `${game.key}: twice in it`);
-        assert.equal(game.listed, game.animals.length + (game.except ? 1 : 0), `${game.key}: the number the page tells`);
+        const unseen = Object.values(numbers[game.code]?.animals || {}).filter(card => card.photo === false).length;
+        assert.equal(game.listed, game.animals.length + unseen + (game.except ? 1 : 0), `${game.key}: the number the page tells`);
         if (game.of) assert.ok(game.of > game.animals.length, `${game.key}: more in the game than on our page`);
         for (const slug of game.animals) assert.ok(roster.has(slug), `${game.key}: ${slug}`);
         for (const slug of game.added || []) assert.ok(game.animals.includes(slug), `${game.key}: ${slug} is new but not on the list`);
         if (game.first) assert.equal(new Set(game.first.filter(slug => game.animals.includes(slug))).size, 2);
-        for (const [a, b] of game.matchups || []) assert.ok(game.animals.includes(a) && game.animals.includes(b));
+        const fights = (slug) => game.animals.includes(slug) || numbers[game.code]?.animals[slug]?.photo === false;
+        for (const [a, b] of [...game.matchups || [], ...game.then || []]) assert.ok(a !== b && fights(a) && fights(b), `${game.key}: ${a}, ${b}`);
         for (const [slug] of game.profiles || []) assert.ok(game.animals.includes(slug));
         for (const fight of game.fights) for (const side of fight.split('-vs-')) assert.ok(game.animals.includes(side), `${game.key}: ${fight}`);
         assert.equal(new Set(game.fights).size, game.fights.length, `${game.key}: a fight twice`);
@@ -57,15 +59,25 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
             assert.match(html, /data-game-board/);
             assert.ok(text.includes(`Who wins a 1v1 in ${game.short}?`));
             if (ranked[0].grow != null) {
+                const { currency, videos, stage, checked, table } = numbers[game.code];
                 const parts = plain((html.match(/<section class="g[fn][\s\S]*?<\/section>/g) || []).join(' '));
                 assert.ok(parts.length > 2000);
-                assert.doesNotMatch(parts.replace('in 6 seconds', ''), /bite|second|amber|stamina/i);
-                const count = game.except ? `${ranked.length} of the ${game.listed}` : `All ${ranked.length}`;
-                assert.ok(text.includes(`${count} animals by ${game.short}’s own numbers`));
-                assert.ok(text.includes('Best animal for your time'));
+                if (!videos) assert.doesNotMatch(parts.replace('in 6 seconds', ''), /bite|second|amber|stamina/i);
+                const count = ranked.length < game.listed ? `${ranked.length} of the ${game.listed}` : `All ${ranked.length}`;
+                assert.ok(text.includes(`${count} animals by ${game.short}’s own numbers, ${videos ? 'read off the game’s own animal cards in players’ videos' : 'read in the game'} on `));
+                assert.ok(text.includes('Best animal for your time') && text.includes(`Best animal for your ${currency}`));
                 assert.ok(text.includes(game.rule));
-                assert.ok(text.includes('Animal Wins Health Damage Special Speed Swimming Grown up in'));
-                assert.equal((html.match(/<td>–<\/td>/g) || []).length, ranked.filter(a => a.special == null).length);
+                if (videos) assert.ok(text.includes(stage));
+                // Who checked it against what, with the way there.
+                assert.equal(html.split(`<a href="${table}" target="_blank" rel="noopener"`).length - 1, checked ? 1 : 0);
+                assert.ok(text.includes(videos ? 'Animal Wins Health Damage Armor Speed Stamina Grown up in Bones' : 'Animal Wins Health Damage Special Speed Swimming Grown up in Coins'));
+                const stats = html.match(/<table data-stats>[\s\S]*?<\/table>/)[0];
+                assert.equal((stats.match(/<td>–<\/td>/g) || []).length, ranked.flatMap(a => videos ? [a.price, a.speed] : [a.special]).filter(n => n == null).length);
+                // No photo of ours: its name stands alone, without a link to an animal we don’t have.
+                for (const a of ranked.filter(a => a.photo === false)) {
+                    assert.doesNotMatch(stats.match(new RegExp(`<a href="#${a.slug}"[\\s\\S]*?</a>`))[0], /<img/);
+                    assert.ok(!html.includes(`/stats/${a.slug}"`), a.slug);
+                }
                 if (game.first) assert.deepEqual([...html.matchAll(/<option value="([^"]+)" selected/g)].map(m => m[1]), game.first);
             }
             for (const a of ranked) assert.ok(html.includes(`<details id="${a.slug}"`), a.slug);
@@ -73,7 +85,7 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
             assert.ok(text.includes('ranked by how strong the real ones are. Not the game’s damage numbers') && text.includes(`not a page by its makers, ${game.maker}`), game.key);
             assert.doesNotMatch(html, /data-game-fight|data-game-board|GameFight\.astro/);
         }
-        assert.equal((html.match(/class="tchip/g) || []).length, game.animals.length * (ranked ? 2 : 1), `${game.key}: one tile per board for each animal`);
+        assert.equal((html.match(/class="tchip/g) || []).length, game.animals.length + (ranked?.length || 0), `${game.key}: one tile per board for each animal`);
         assert.doesNotMatch(plain(html.replaceAll('<td>–</td>', '')), /None in this group|undefined|NaN|[—–]/, game.key);
         assert.ok(html.includes(`href="/round/${game.round}#play"`) && text.includes(ranked ? '7 fights with the real animals' : `7 fights with ${game.short}’s animals`), `${game.key}: a round with its animals`);
         assert.equal((html.match(/data-roblox-place="tiers"/g) || []).length, require('../astro/src/lib/five.mjs').ROBLOX_GAMES.length, `${game.key}: our own Roblox games`);

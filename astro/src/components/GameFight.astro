@@ -11,7 +11,7 @@ const { game, ranked, looksLeft, letters, opponent } = Astro.props;
 const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en'));
 const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, game.first);
 ---
-<section class="gf" hidden={!!opponent} data-game-fight={game.code} data-letters={letters && JSON.stringify(letters)} data-codes={ANIMAL_GAMES.map(g => g.code).join(' ')} data-short={game.short} aria-labelledby="gf-title">
+<section class="gf" hidden={!!opponent} data-game-fight={game.code} data-letters={letters && JSON.stringify(letters)} data-codes={ANIMAL_GAMES.map(g => g.code).join(' ')} data-short={game.short} data-close={game.close} data-then={game.then && JSON.stringify(game.then)} aria-labelledby="gf-title">
     <h2 id="gf-title">Who wins a 1v1 in {game.short}?</h2>
     <div class="gf-pair">
         {pair.map((animal, index) => (<>

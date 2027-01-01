@@ -1,48 +1,53 @@
 ---
 import AnimalImage from './AnimalImage.astro';
 import { fighterData } from '../lib/game-animal.mjs';
-import { animalWords, format, photoNote } from '../lib/game-fight.mjs';
+import { animalWords, bestBuys, format, photoNote } from '../lib/game-fight.mjs';
 
-const { game, ranked, looksLeft, buys, currency, faq } = Astro.props;
+const { game, ranked, looksLeft, currency, faq } = Astro.props;
 const real = new Map(game.animals.map(animal => [animal.slug, animal]));
-const growth = ranked[0].grow != null;
-const columns = growth ? ['Animal', 'Wins', 'Health', 'Damage', 'Special', 'Speed', 'Swimming', 'Grown up in']
-    : ['Animal', 'Wins', 'Health', 'Damage', 'Bites a second', 'Damage a second', 'Speed', 'Stamina', 'Class'];
-if (!growth && buys.length) columns.push(currency);
+// A column for each number the game's cards show.
+const columns = Object.entries({ wins: 'Wins', health: 'Health', damage: 'Damage', bites: 'Bites a second', dps: 'Damage a second', special: 'Special', plates: 'Armor',
+    speed: 'Speed', stamina: 'Stamina', swim: 'Swimming', grow: 'Grown up in', class: 'Class' }).filter(([key]) => ranked.some(animal => animal[key] != null));
+const cell = (animal, key) => key === 'grow' ? `${animal.grow} min` : format(animal[key] ?? '–');
+const money = currency && currency[0].toUpperCase() + currency.slice(1);
+// What to get next, by money and by the time it takes to grow up.
+const shelves = ['price', 'grow'].map(key => [key, bestBuys(ranked, key)]).filter(([, buys]) => buys.length);
+const free = ranked.filter(({ price }) => price === 0).map(({ name }) => `the ${name}`);
+const starters = free.length > 1 ? ` ${new Intl.ListFormat('en-GB').format(free).replace('t', 'T')} are free.` : free.length ? ` Everybody starts with ${free[0]}.` : '';
 const note = photoNote(ranked);
 const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#' + slug;
 ---
-{buys.length > 0 && (
-    <section class="gn gn-buys" aria-labelledby="gn-buys">
-        <h2 id="gn-buys">Best animal for your {growth ? 'time' : currency}</h2>
-        <p>{growth ? 'The strongest animal you can grow up in the time you have.' : 'The strongest animal you can get for what you have.'}{buys[0].price === 0 && ` Everybody starts with the ${buys[0].name}.`}</p>
-        <div class="gn-scroll" tabindex="0" role="region" aria-labelledby="gn-buys">
+{shelves.map(([key, buys], index) => (
+    <section class="gn gn-buys" aria-labelledby={index ? 'gn-time' : 'gn-buys'}>
+        <h2 id={index ? 'gn-time' : 'gn-buys'}>Best animal for your {key === 'grow' ? 'time' : currency}</h2>
+        <p>{key === 'grow' ? 'The strongest animal you can grow up in the time you have.' : 'The strongest animal you can get for what you have.' + starters}</p>
+        <div class="gn-scroll" tabindex="0" role="region" aria-labelledby={index ? 'gn-time' : 'gn-buys'}>
             <table>
-                <thead><tr>{[growth ? 'Grown up in' : currency, 'Animal', 'Wins', 'Speed'].map(name => <th scope="col">{name}</th>)}</tr></thead>
+                <thead><tr>{[key === 'grow' ? 'Grown up in' : money, 'Animal', 'Wins', 'Speed'].map(name => <th scope="col">{name}</th>)}</tr></thead>
                 <tbody>
                     {buys.map(animal => (
                         <tr>
-                            <td>{growth ? `${animal.grow} min` : animal.price === 0 ? 'Free' : format(animal.price)}</td>
+                            <td>{key === 'price' && !animal.price ? 'Free' : cell(animal, key)}</td>
                             <th scope="row"><a href={link(animal.slug)}><AnimalImage animal={animal} sizes="32px" alt="" />{animal.name}</a></th>
-                            <td>{animal.wins}</td><td>{format(animal.speed)}</td>
+                            <td>{animal.wins}</td><td>{cell(animal, 'speed')}</td>
                         </tr>
                     ))}
                 </tbody>
             </table>
         </div>
     </section>
-)}
+))}
 <section class="gn" aria-labelledby="gn-title">
     <h2 id="gn-title">Every animal in {game.short}</h2>
     <div class="gn-scroll" tabindex="0" role="region" aria-labelledby="gn-title">
         <table data-stats>
-            <thead><tr>{columns.map(name => <th scope="col" aria-sort={name === 'Wins' ? 'descending' : undefined}><button>{name}</button></th>)}</tr></thead>
+            <thead><tr>{['Animal', ...columns.map(([, name]) => name), money].filter(Boolean).map(name => <th scope="col" aria-sort={name === 'Wins' ? 'descending' : undefined}><button>{name}</button></th>)}</tr></thead>
             <tbody>
-                {ranked.map(({ slug, name, health, damage, bites, dps, speed, stamina, wins, class: kind, price, special, swim, grow }, index) => (
-                    <tr data-animal={fighterData(ranked[index], game, looksLeft)}>
-                        <th scope="row"><a href={link(slug)}><AnimalImage animal={ranked[index]} sizes="32px" alt="" />{name}</a></th>
-                        {(growth ? [wins, health, damage, special ?? '–', speed, swim, `${grow} min`] : [wins, health, damage, bites, dps, speed, stamina, kind]).map(value => <td>{format(value)}</td>)}
-                        {!growth && buys.length > 0 && <td>{format(price)}</td>}
+                {ranked.map(animal => (
+                    <tr data-animal={fighterData(animal, game, looksLeft)}>
+                        <th scope="row"><a href={link(animal.slug)} style={animal.img ? undefined : 'padding-left:36px'}>{animal.img && <AnimalImage animal={animal} sizes="32px" alt="" />}{animal.name}</a></th>
+                        {columns.map(([key]) => <td>{cell(animal, key)}</td>)}
+                        {money && <td>{cell(animal, 'price')}</td>}
                     </tr>
                 ))}
             </tbody>
@@ -56,7 +61,7 @@ const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#
             {[['beats', animal.beats], ['loses to', animal.losesTo], ['draws with', animal.ties]].filter(([verb, group]) => group.length || verb !== 'draws with').map(([verb, group]) => (
                 <p>It {verb} {ranked.filter(({ slug }) => group.some(other => other.slug === slug)).map(({ name }) => name).join(', ') || 'no other animal'}.</p>
             ))}
-            <p><a href={'/stats/' + animal.slug}>The real {real.get(animal.slug).name}</a></p>
+            {real.has(animal.slug) && <p><a href={'/stats/' + animal.slug}>The real {real.get(animal.slug).name}</a></p>}
         </details>
     ))}
 </section>

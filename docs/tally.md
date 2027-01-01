@@ -180,6 +180,14 @@ For FERAL, open All animals and read Overview and Combat for every grown animal.
 For Savannah Life, choose each animal and set the Growth slider to 100%. Read the stats there.
 Record sprint speed, swimming and fast flight where shown. Omit special damage for N/A.
 Attack speed isn’t shown, so leave it out. Both animals hit equally often in the comparison.
+Its prices come from the table on its makers’ own site, `table` in `data/game-numbers.json`. Compare the whole table
+with our numbers and put the day into `checked`. Its speeds are 36/35 of what the game shows.
+For Pixel Savannah, read the Choose your animal cards in videos of people who play it: health, armor (`plates`), speed,
+damage, stamina, minutes to grow up, bones and the special attack. Use grown males without elder levels, and cards from
+after the last update. Where there’s only an older one, leave its speed out and say so in `extra` and in the `rule`.
+Look at a second moment or video wherever there is one. Armor N leaves 100/(100+N) of every hit: the damage numbers
+over bitten animals in four videos fit that (an Elephant’s 90 on an Elephant with 50 shows 60). After an update, look at
+such a hit again. An animal we have no photo of gets `"photo": false` and no other animal’s picture.
 Read each card twice independently and compare every field. Recheck any mismatch in the game.
 Keep the card name under the real animal’s slug in `data/game-numbers.json`, with class rules,
 prices (0 for a starter), health letter cutoffs and any substitute photo in `photoOf`.

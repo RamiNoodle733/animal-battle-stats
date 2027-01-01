@@ -58,13 +58,13 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         const cards = numbers[game.code];
         const ranked = gameRanking(game.animals.map(slug => ({ slug })), cards);
         const animal = slug => ranked.find(entry => entry.slug === slug);
-        for (const entry of ranked) assert.equal(names.get(entry.slug), entry.name);
+        for (const entry of ranked) assert.equal(names.get(entry.slug), entry.photo === false ? undefined : entry.name);
         const [a, b] = firstPair(ranked, game.added, game.first);
         assert.deepEqual(await picks.evaluateAll(list => list.map(el => el.value)), [a.slug, b.slug]);
         const pool = closePairs(ranked);
-        if (a.grow != null) assert.doesNotMatch((await page.locator('.gf, .gn').allTextContents()).join(' ').replace('in 6 seconds', ''), /bite|second|amber|stamina/i);
+        if (a.grow != null && !cards.videos) assert.doesNotMatch((await page.locator('.gf, .gn').allTextContents()).join(' ').replace('in 6 seconds', ''), /bite|second|amber|stamina/i);
         const result = fight(a, b);
-        const words = resultWords(result, game.short);
+        const words = resultWords(result, game.short, game.close);
         const bars = () => box.locator('.gf-health span').allTextContents();
         await fits(page);
         if (width === 375) {
@@ -77,7 +77,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
             }));
         }
         const options = await picks.first().locator('option').allTextContents();
-        assert.deepEqual(options, [...names.values()].sort((x, y) => x.localeCompare(y, 'en')));
+        assert.deepEqual(options, ranked.map(entry => entry.name).sort((x, y) => x.localeCompare(y, 'en')));
         await picks.nth(0).selectOption(a.slug);
         await picks.nth(1).selectOption(b.slug);
         if (game.code === 'feral') assert.deepEqual(await bars(), ['600 + 60 armor', '440']);
@@ -110,7 +110,8 @@ for (const game of games) for (const width of [320, 375, 1366]) {
             assert.notDeepEqual([...pair].sort(), [...previous].sort());
             const fighters = pair.map(animal);
             assert.ok(fighters.every(entry => ranked.indexOf(entry) < 25));
-            assert.ok(fight(...fighters).winner && pool.some(([x, y]) => x === pair[0] && y === pair[1]));
+            if (game.then) assert.deepEqual(pair, game.then[i]); // the fights players ask for come first
+            else assert.ok(fight(...fighters).winner && pool.some(([x, y]) => x === pair[0] && y === pair[1]));
             assert.deepEqual(await bars(), fighters.map(startHealth));
             assert.ok(await button.isEnabled());
             await button.click();
@@ -122,14 +123,26 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         await button.click();
         assert.match(await box.locator('h3').textContent(), /draw/);
         assert.equal(await box.locator('[data-outcome] p').first().textContent(), resultWords(fight(a, a), game.short).detail);
+        const unseen = ranked.find(entry => entry.photo === false);
+        if (unseen) {
+            await picks.nth(1).selectOption(unseen.slug);
+            const art = box.locator('.gf-photo').nth(1);
+            assert.equal(await art.textContent(), 'No photo yet');
+            assert.ok(await art.evaluate(el => !el.querySelector('img') && !el.classList.contains('flip')));
+            await button.click();
+            assert.ok(await box.locator('[data-outcome]').isVisible() && await box.locator('[data-compare]').isHidden());
+            await picks.nth(1).selectOption(b.slug);
+            assert.equal(await art.locator('img').getAttribute('sizes'), await box.locator('.gf-photo img').first().getAttribute('sizes'));
+        }
         await page.goto('about:blank');
         await page.goto(url);
         assert.deepEqual(await picks.evaluateAll(list => list.map(el => el.value)), [a.slug, b.slug]);
         assert.ok(await button.isEnabled() && await button.isVisible());
         assert.ok(await button.evaluate(el => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight));
         const table = page.locator('table[data-stats]');
-        const columns = a.grow != null ? [['Wins', 'wins', 2], ['Damage', 'damage', 4], ['Special', 'special', 5],
-            ['Speed', 'speed', 6], ['Swimming', 'swim', 7], ['Grown up in', 'grow', 8]] : [[cards.currency, 'price', 10]];
+        const own = cards.videos ? [['Armor', 'plates', 5], ['Stamina', 'stamina', 7]] : [['Special', 'special', 5], ['Swimming', 'swim', 7]];
+        const columns = a.grow != null ? [['Wins', 'wins', 2], ['Damage', 'damage', 4], ['Speed', 'speed', 6], ...own, ['Grown up in', 'grow', 8],
+            [cards.currency.replace(/^./, letter => letter.toUpperCase()), 'price', 9]] : [[cards.currency, 'price', 10]];
         for (const [header, key, column] of [['Health', 'health', 3], ...columns]) {
             if (!header) continue;
             // Its name gets an arrow as soon as the table is sorted by it.
@@ -152,7 +165,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         await byName.evaluate(el => el.scrollIntoView({ block: 'center' }));
         await byName.click();
         assert.deepEqual(await table.locator('tbody th').allTextContents(), options);
-        assert.deepEqual(await page.locator('.gn-buys tbody a').allTextContents(), bestBuys(ranked).map(entry => entry.name));
+        assert.deepEqual(await page.locator('.gn-buys tbody a').allTextContents(), [...bestBuys(ranked), ...bestBuys(ranked, 'grow')].map(entry => entry.name));
         if (width <= 375) assert.equal((await table.locator('tbody th').first().boundingBox()).width, 150);
         assert.equal(await page.locator('.board-scroll .faq details[open]').count(), 1);
         assert.equal(await page.locator('.side .faq').count(), 0);

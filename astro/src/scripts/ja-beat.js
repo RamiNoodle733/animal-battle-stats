@@ -17,15 +17,28 @@ const compare = $('[data-compare]');
 const top = () => { root.closest('.screen').scrollTop = 0; };
 let hand, results, words, others, frame;
 
+// Every animal brings its own picture. On a slow phone the place stays empty for
+// a moment, and the last animal never stands under the next one's name.
+const pictures = new Map();
+function pictureOf(a) {
+    if (!pictures.has(a.s)) {
+        const img = new Image();
+        img.alt = '';
+        img.style.cssText = a.place;
+        img.src = a.m;
+        pictures.set(a.s, img);
+    }
+    return pictures.get(a.s);
+}
+
 function stand() {
     const index = results.length;
     const a = hand[index];
     pair.style.setProperty('--w', a.w);
     pair.style.setProperty('--h', a.h);
     photo.toggleAttribute('data-turned', !a.left);
-    const img = photo.firstElementChild;
-    img.style.cssText = a.place;
-    img.src = a.m;
+    const img = pictureOf(a);
+    if (photo.firstElementChild !== img) photo.replaceChildren(img);
     $('[data-name]').textContent = a.n;
     $('[data-kg]').textContent = a.kg.toLocaleString('ja-JP') + ' kg';
     $('[data-progress]').textContent = index + 1 + '/' + hand.length;
@@ -33,12 +46,16 @@ function stand() {
     root.dataset.phase = 'ask';
     if (index && !still) {
         $('[data-them]').animate([{ transform: 'translateX(46cqw)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+        // It walks in, then it says something.
+        speech.animate([{ scale: 0 }, { scale: 0, offset: .6 }, { scale: 1 }], 360);
     }
-    for (const next of hand.slice(index + 1, index + 3)) new Image().src = next.m;
+    hand.slice(index + 1, index + 4).forEach(pictureOf);
 }
 function start() {
     cancelAnimationFrame(frame);
     hand = deck.next().value;
+    pictures.clear();
+    if (!results) pictures.set(hand[0].s, photo.firstElementChild); // the page came with this one
     results = [];
     $('[data-end]').hidden = true;
     $('[data-play]').hidden = false;

@@ -198,7 +198,8 @@ Read each card twice independently and compare every field. Recheck any mismatch
 Keep the card name under the real animal’s slug in `data/game-numbers.json`, with class rules,
 prices (0 for a starter), health letter cutoffs and any substitute photo in `photoOf`.
 Describe abilities in our own words. Match the slugs and count in `data/roblox-animal-games.json`.
-Record the reading date in `read` and the Roblox update timestamp in `updated`.
+Record the reading date in `read` and the Roblox update timestamp in `updated`. If only a newcomer’s card was read, the date goes
+into that card’s own `read`, and the page says so.
 Run `node scripts/roblox-animal-games.mjs` daily. If it says CHANGED, read all cards twice again.
 Run `node --test test/game-fight.test.js` before releasing.
 

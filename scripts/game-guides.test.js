@@ -45,7 +45,8 @@ test('on a computer the row stands below the one screen', async t => {
 test('a tap on a game in the home page’s row counts under its own name', async t => {
     const live = 'https://animalbattlestats.com', sent = [];
     const page = await browser.newPage({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
-    t.after(() => page.close());
+    // The last page is still loading its pictures when this ends.
+    t.after(async () => { await page.unrouteAll({ behavior: 'ignoreErrors' }); await page.close(); });
     await page.exposeFunction('told', name => { sent.push(name); });
     await page.addInitScript(() => {
         Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });

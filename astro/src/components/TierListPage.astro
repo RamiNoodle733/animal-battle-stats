@@ -6,7 +6,7 @@ import GameFight from './GameFight.astro';
 import GameNumbers from './GameNumbers.astro';
 import GameCodes from './GameCodes.astro';
 import numbers from '../../../data/game-numbers.json';
-import { codesBuy, gameQuestions, gameRanking, thresholds, winCount } from '../lib/game-fight.mjs';
+import { codesBuy, gameQuestions, gameRanking, laterWords, thresholds, winCount } from '../lib/game-fight.mjs';
 import { gameCodes, longDay } from '../lib/game-codes.mjs';
 import Icon from './Icon.astro';
 import UiIcon from './UiIcon.astro';
@@ -37,6 +37,7 @@ const ratingGame = ranked ? { ...game, animals: list.map(a => ({ ...a, name: car
 const codes = game && gameCodes(game);
 const date = ranked && longDay(cards.read);
 const checked = cards?.checked && longDay(cards.checked); // against the table its makers publish
+const later = ranked && laterWords(ranked), newest = ranked?.filter((animal) => animal.read).sort((a, b) => a.read < b.read ? 1 : -1)[0];
 const how = `read in the game on ${date}`;
 const order = ranked || list;
 const section = group || ranked ? `tiers-${(group || game).key}` : 'tiers'; // the link picture
@@ -57,7 +58,7 @@ const sTier = list.filter((animal) => animal.tier === 'S');
 const looksLeft = ({ slug }) => facing.left.includes(slug) || Boolean(guests[slug]?.left); // in a fight the two look at each other
 const names = (some) => some.map((animal) => animal.name).join(', ');
 const description = ranked
-    ? fitDescription([`Health, damage, speed${growth ? cards.currency ? ', price and growth time' : ' and growth time' : ' and price'} of ${order.length < game.listed ? '' : 'all '}${order.length} ${game.short} animals, ${checked ? 'checked on ' + checked : cards.videos ? `read off players’ videos on ${date}` : how}.`, 'Pick two and see who wins a 1v1.'])
+    ? fitDescription([`Health, damage, speed${growth ? cards.currency ? ', price and growth time' : ' and growth time' : ' and price'} of ${order.length < game.listed ? '' : 'all '}${order.length} ${game.short} animals, ${newest ? `with the new ${newest.name} (${longDay(newest.read)})` : checked ? 'checked on ' + checked : cards.videos ? `read off players’ videos on ${date}` : how}.`, 'Pick two and see who wins a 1v1.'])
     : game
     ? fitDescription([`${list.length} animals from ${game.name} on Roblox, ranked S to F by how strong the real ones are: ${names(top.slice(0, 3))} on top.`, 'Then see who wins any fight.'])
     : group
@@ -157,7 +158,7 @@ const jsonLd = [
                         <GameFight game={game} ranked={ranked} looksLeft={looksLeft} letters={cards.letters} />
                     </div>}
                     {!guide && <GameFight game={game} ranked={ranked} looksLeft={looksLeft} />}
-                    <p class="tl-game">{order.length < game.listed ? `${order.length} of the ${game.listed}` : `All ${order.length}`} animals by {game.short}’s own numbers, {how}{checked && <> and checked against <a href={cards.table} target="_blank" rel="noopener">its makers’ table</a> on {checked}</>}. {cards.stage && cards.stage + ' '}We’re not connected with its makers, {game.maker}.</p>
+                    <p class="tl-game">{order.length < game.listed ? `${order.length} of the ${game.listed}` : `All ${order.length}`} animals by {game.short}’s own numbers, {how}{checked && <> and checked against <a href={cards.table} target="_blank" rel="noopener">its makers’ table</a> on {checked}</>}. {later && later + ' '}{cards.stage && cards.stage + ' '}We’re not connected with its makers, {game.maker}.</p>
                 </>) : game && (<>
                     <p class="tl-game">{game.of ? `${list.length} of ${game.short}’s ${game.of} animals` : game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
                     <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>

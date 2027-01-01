@@ -13,10 +13,11 @@ const plans = require('../data/game-days.json');
 const codes = require('../data/game-day-codes.json');
 const feral = catalog('feral');
 const savannah = catalog('savannah');
+const pixel = catalog('pixel');
 const picks = ['hippopotamus', 'african-lion', 'saltwater-crocodile', 'grizzly-bear', 'komodo-dragon', 'king-cobra', 'asian-elephant'];
 
 test('one member matches the original simulation including every clock and hit', () => {
-    for (const { animals } of [feral, savannah]) for (const a of animals.values()) for (const b of animals.values()) {
+    for (const { animals } of [feral, savannah, pixel]) for (const a of animals.values()) for (const b of animals.values()) {
         assert.deepEqual(packFight(a, b, 1), fight(a, b));
     }
 });
@@ -40,7 +41,8 @@ test('a pack bites together, including last bites, with first strikes once per a
 test('all qualifying packs have their card names in the plural', () => {
     for (const [book, names] of [
         [feral, '2 Bald Eagles, 2 Cougars, 2 Gray Wolves, 2 Harpy Eagles, 2 Giant Salamanders, 2 Honey Badgers, 2 Red Kangaroos, 2 King Cobras, 2 Komodo Dragons, 2 River Otters, 2 Peregrine Falcons, 2 Porcupines, 2 White-Tailed Deer, 2 Reticulated Pythons, 3 Bald Eagles, 3 Harpy Eagles, 3 River Otters, 3 Peregrine Falcons, 3 White-Tailed Deer, 3 Red Foxes, 3 Red Pandas, 3 Griffon Vultures, 4 Peregrine Falcons'],
-        [savannah, '2 Chacma Baboons, 2 Cheetahs, 2 Flamingos, 2 Impalas, 2 Lions, 2 Plains Zebras, 2 Spitting Cobras, 2 Spotted Hyenas, 2 Vultures, 2 Yellow Hornbills, 3 African Wild Dogs, 3 Chacma Baboons, 3 Flamingos, 3 Lions, 3 Plains Zebras, 3 Porcupines, 3 Yellow Hornbills, 4 Leopards, 4 Yellow Hornbills']
+        [savannah, '2 Chacma Baboons, 2 Cheetahs, 2 Flamingos, 2 Impalas, 2 Lions, 2 Plains Zebras, 2 Spitting Cobras, 2 Spotted Hyenas, 2 Vultures, 2 Yellow Hornbills, 3 African Wild Dogs, 3 Chacma Baboons, 3 Flamingos, 3 Lions, 3 Plains Zebras, 3 Porcupines, 3 Yellow Hornbills, 4 Leopards, 4 Yellow Hornbills'],
+        [pixel, '2 Anacondas, 2 Cheetahs, 2 Chimpanzees, 2 Eagles, 2 Kangaroos, 2 Lions, 2 Moose, 2 Pandas, 2 Rams, 2 Red Foxes, 2 Wolves, 3 Capybaras, 3 Cheetahs, 3 Eagles, 3 Hyenas, 3 Kangaroos, 4 Capybaras, 4 Cheetahs, 4 Kangaroos, 4 Rams, 4 Red Foxes']
     ]) assert.deepEqual(book.pools[1].map(k => opponent(k, book.animals).name).sort(), names.split(', ').sort());
 });
 
@@ -100,8 +102,11 @@ test('the live schedules use current numbers, exact totals, and complete cycles'
     assert.deepEqual(savannah.pools.map(list => list.length), [15, 19]);
     assert.equal(plans.savannah.first, 9);
     assert.equal(plans.savannah.days[1][0], 'african-lion');
-    for (const [slug, [from, to]] of Object.entries(savannah.shown)) {
-        for (let day = Math.max(from, 9); day <= to; day++) assert.ok(!dayAt(plans.savannah, day).fights.includes(slug), slug + ' on day ' + day);
+    assert.deepEqual(pixel.pools.map(list => list.length), [22, 21]);
+    assert.equal(plans.pixel.first, 9);
+    assert.equal(plans.pixel.days[0][0], 'siberian-tiger');
+    for (const [code, { shown }] of Object.entries({ savannah, pixel })) for (const [slug, [from, to]] of Object.entries(shown)) {
+        for (let day = Math.max(from, 9); day <= to; day++) assert.ok(!dayAt(plans[code], day).fights.includes(slug), slug + ' on day ' + day);
     }
     assert.equal(bestTotal(['x', 'y'], new Map([['x', [{ slug: 'a', points: 100 }, { slug: 'b', points: 98 }]],
         ['y', [{ slug: 'a', points: 99 }]]])), 197);
@@ -123,6 +128,19 @@ test('Savannah can deal ten days and finish one with its own cards', () => {
     const row = play(plan.days[0], sent, savannah.animals);
     assert.equal(row.grades.length, 7);
     assert.ok(row.points > 0 && row.points <= plan.best[0]);
+});
+
+test('Pixel Savannah counts armor, and an animal without a photo is in no daily fight', () => {
+    assert.equal(pixel.animals.size, 27);
+    assert.ok(!pixel.animals.has('liger'));
+    // The Lion’s 62 on the Buffalo behind 35 armor: 27 hits of 46. The Buffalo’s 42 behind the Lion’s 15: 25 hits.
+    const row = play(['african-lion'], ['cape-buffalo'], pixel.animals);
+    assert.equal(row.results[0].hp, 4);
+    const day = plans.pixel.first, picks = [];
+    for (const key of dayAt(plans.pixel, day).fights) picks.push(pixel.answers.get(key).find(a => !picks.includes(a.slug)).slug);
+    const paid = replay('pixel', { day, picks }, dayStart(day));
+    assert.deepEqual(paid && [paid.finished, paid.points], [true, play(dayAt(plans.pixel, day).fights, picks, pixel.animals).points]);
+    assert.equal(replay('pixel', { day, picks: ['liger', ...picks.slice(1)] }, dayStart(day)), null);
 });
 
 test('server trusts only eligible picks and the original UTC day', () => {

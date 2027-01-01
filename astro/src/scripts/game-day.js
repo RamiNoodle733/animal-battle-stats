@@ -87,14 +87,14 @@ export function startDay({ box, letters, code, title, day, plan, animals, read, 
     function ask() {
         const i = save.picks.length;
         const foe = foes[i];
-        const { damage, bites } = foe.animal;
+        const { damage, bites, plates } = foe.animal;
         const tip = i === 0 ? 'Win with as little health left as you can.'
             : foes.findIndex(one => one.count > 1) === i ? `They all ${bites ? 'bite' : 'hit'} at once. Yours fights them one by one.` : '';
         const rate = bites ? ', ' + bites + (bites === 1 ? ' bite' : ' bites') + ' a second' : ' per hit';
         const card = letters
             ? `<div class="fg-foe"><div class="gd-foe gf-art"></div><div><b>${foe.name}</b>${stats(foe)}</div></div>`
             : `<div class="gd-foe${tip ? ' gd-low' : ''}"></div>${health(foe.full)}
-                <div class="gd-rate">${damage} damage${rate}${foe.count > 1 ? ' each' : ''}</div>`;
+                <div class="gd-rate">${damage} damage${rate}${plates ? ', ' + plates + ' armor' : ''}${foe.count > 1 ? ' each' : ''}</div>`;
         box.innerHTML = line(i) + `<h2>${question(foe)}</h2>${card}
             ${tip ? '<div class="gd-rate gd-tip">' + tip + '</div>' : ''}<div class="gd-grid"></div>`;
         group($('.gd-foe'), foe);

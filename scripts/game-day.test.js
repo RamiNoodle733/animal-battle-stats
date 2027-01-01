@@ -175,11 +175,12 @@ test('midnight keeps the original seven and then offers a new day', async t => {
     assert.match(await page.locator('.gd details tr').first().innerText(), /Polar Bear\s+Hippopotamus\s+4%/);
 });
 
-test('Savannah Life deals its own seven, with hits instead of bites', async t => {
-    const plan = require('../data/game-days.json').savannah;
+for (const [code, short, tiles] of [['savannah', 'Savannah Life', 21], ['pixel', 'Pixel Savannah', 27]]) test(short + ' deals its own seven, with hits instead of bites', async t => {
+    const plan = require('../data/game-days.json')[code], cards = require('../data/game-numbers.json')[code].animals;
+    const list = '/tier-list/' + games.find(game => game.code === code).key;
     for (const width of [320, 375]) {
         const page = await phone(t, width, dayStart(plan.first) + 3600000);
-        await page.goto(origin + '/tier-list/savannah-life');
+        await page.goto(origin + list);
         assert.equal(await page.locator('.gf [data-fight].btn-gold').count(), 0);
         assert.equal(await page.locator('.tl-round a').count(), 0);
         assert.match(await page.locator(entry + ' small').innerText(), /^Who barely beats the \S.*\?$/);
@@ -190,7 +191,9 @@ test('Savannah Life deals its own seven, with hits instead of bites', async t =>
             await page.waitForSelector(ready);
             const [slug, n = 1] = key.split('*').reverse();
             assert.equal(await page.locator('.gd-foe img').count(), Number(n));
-            assert.equal(await page.locator('[data-pick]').count(), 21);
+            assert.equal(await page.locator('[data-pick]').count(), tiles);
+            const { damage, plates } = cards[slug];
+            assert.equal(await page.locator('.gd-rate:not(.gd-tip)').innerText(), damage + ' damage per hit' + (plates ? ', ' + plates + ' armor' : '') + (n > 1 ? ' each' : ''));
             assert.ok(await page.locator('[data-pick="' + slug + '"]').isDisabled());
             const asked = await page.locator('.gd').innerText();
             assert.doesNotMatch(asked, /bite|a second|amber/i);
@@ -207,7 +210,7 @@ test('Savannah Life deals its own seven, with hits instead of bites', async t =>
         assert.equal(await page.locator('.gd details').count(), 0, 'nobody could play the day before the first');
         await page.locator('.gd [data-share]').click();
         await page.waitForFunction(() => window.copied);
-        assert.match(await page.evaluate(() => window.copied), /^\d+ of 700 in today’s 7 Savannah Life fights .+\nhttps?:\/\/[^/]+\/tier-list\/savannah-life#beat-\d+-9$/u);
+        assert.match(await page.evaluate(() => window.copied), new RegExp('^\\d+ of 700 in today’s 7 ' + short + ' fights .+\\nhttps?://[^/]+' + list + '#beat-\\d+-9$', 'u'));
     }
 });
 

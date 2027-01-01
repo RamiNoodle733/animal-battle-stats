@@ -60,6 +60,7 @@
     {
       "key": "pixel-savannah",
       "code": "pixel",
+      "daily": true,
       "round": "s5twfzf",
       "name": "Pixel Savannah",
       "short": "Pixel Savannah",

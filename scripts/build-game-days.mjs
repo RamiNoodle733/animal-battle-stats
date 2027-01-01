@@ -22,6 +22,11 @@ const RULES = {
             'cape-buffalo': [7, 9], 'nile-crocodile': [9, 11], hippopotamus: [9, 11], cheetah: [10, 12],
             hyena: [11, 13], 'african-wild-dog': [12, 14], baboon: [13, 15], vulture: [13, 15]
         }
+    },
+    pixel: {
+        first: 9, limits: [20, 12], groups: [1, 3, 6], opens: { 9: { 0: 'siberian-tiger' } },
+        later: ['read', 'updated', 'checked', 'table', 'videos', 'stage', 'older', 'currency', 'price', 'speed', 'stamina', 'grow', 'diet', 'ability', 'does', 'extra'],
+        shown: { 'snow-leopard': [10, 12], 'gray-wolf': [11, 13], cheetah: [12, 14] }
     }
 };
 
@@ -29,7 +34,8 @@ export function catalog(code) {
     const { first, limits, groups, opens = {}, shown = {}, later = [] } = RULES[code] || { ...RULES.feral, opens: {} };
     const roster = games.games.find(game => game.code === code).animals;
     const ranked = gameRanking(roster.map(slug => ({ slug })), numbers[code]);
-    const animals = new Map(ranked.map(a => [a.slug, a]));
+    // Without a photo an animal is in the 1v1 only.
+    const animals = new Map(ranked.filter(a => a.photo !== false).map(a => [a.slug, a]));
     const order = [...known, ...animals.keys()];
     const pools = [[], []];
     const answers = new Map();

@@ -292,7 +292,7 @@ if (daily) {
             if (button.disabled && !button.hidden) reset();
             root.hidden = true;
             box.hidden = false;
-            close = startDay({ box, letters, code, title: root.dataset.short, day, plan, animals, read, write, back, count, refresh, joined,
+            close = startDay({ box, letters, code, title: root.dataset.short, day, plan, animals: new Map([...animals].filter(([, { image }]) => image)), read, write, back, count, refresh, joined,
                 newDay: () => { back(); open(false); } });
         } catch (error) {
             back();

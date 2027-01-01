@@ -12,6 +12,7 @@
 "{name} holds your {animal} now.":"{name} a maintenant ton animal : {animal}.",
 "Take it back":"Le reprendre",
 "Take the {animal} from {name}.":"Prends {animal} à {name}.",
+"Nobody holds the {animal} yet.":"{animal} n’appartient encore à personne.",
 "One of these 7 is its fight. Find it, win with {n} HP or less, and it carries your name.":"Un de ces 7 combats est le sien. Trouve-le, gagne avec {n} HP ou moins, et il portera ton nom.",
 "One of these 7 is its fight. Find it, win with {n} HP or less, and it can carry your name.":"Un de ces 7 combats est le sien. Trouve-le, gagne avec {n} HP ou moins, et il pourra porter ton nom.",
 "Dare a friend to take it":"Qui osera le prendre ?",

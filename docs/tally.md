@@ -28,7 +28,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     take_found, take_missed                  Won its fight closely enough, or finished without that
     take_again, take_back                    Looked for it again, or tapped "Take it back" after a loss
     take_dare, take_dare_open                Sent a friend the dare to take an animal, or came through one
-                                             (each of these fifteen steps counts once per page, with no names or picks)
+    home_take_seen, home_take_tap            The animal the home page offers to somebody who has played: at least half of it in view, and a tap on it
+                                             (each of these seventeen steps counts once per page, with no names or picks)
     bears_seen                               First view of the five bears above Play
     animal_kept                              First new animal won by hand
     bear_first, bear_second, bear_all         First, second and fifth bear won
@@ -75,8 +76,7 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     next_remind                             A reminder turned on or a calendar tapped from that close-up
     next_open, next_right, next_wrong       A guess revealed and its result, once per guess
     week_seen                               weekly place in view after a round, once per page view
-    week_home_seen                          weekly link in view on the home page, once per page view
-    week_home_tap                           tap on that link
+    week_home_seen, week_home_tap           the weekly link that stood on the home page where home_take_* is now. Only pages opened before still send them
     week_play_seen                          today's fights offered above the weekly ranking, in view once per page view
     week_play                               tap to play today's fights above or below the ranking
     week_more                               One more round tapped in the weekly place

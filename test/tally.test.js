@@ -458,13 +458,13 @@ test('signup needs 1.5 seconds of visible time in total or one interaction, once
 
 test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
-    const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'table_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick'];
+    const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'table_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick'];
     names.push('home_seen', 'home_open', 'remind_seen');
     names.unshift('bears_seen', 'animal_kept', 'bear_first', 'bear_second', 'bear_all', 'near_miss_seen', 'chase_seen', 'chase_start', 'chase_won');
     names.unshift('held_seen', 'held_free_seen', 'held_tap', 'held_took', 'held_guest', 'held_bell', 'held_list',
-        'take_open', 'take_start', 'take_found', 'take_missed', 'take_again', 'take_back', 'take_dare', 'take_dare_open');
-    assert.deepEqual([...ONCE], [...names, 'remind_new_seen', 'many_fight', 'many_enough', 'trial_seen']);
-    names.push('many_fight', 'many_enough', 'trial_seen');
+        'take_open', 'take_start', 'take_found', 'take_missed', 'take_again', 'take_back', 'take_dare', 'take_dare_open', 'home_take_seen', 'home_take_tap');
+    assert.deepEqual([...ONCE], [...names, 'remind_new_seen', 'many_fight', 'many_enough', 'trial_seen', 'week_home_seen']);
+    names.push('many_fight', 'many_enough', 'trial_seen', 'week_home_seen');
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
     for (const webdriver of [false, true]) {
         const sent = [], analytics = [];

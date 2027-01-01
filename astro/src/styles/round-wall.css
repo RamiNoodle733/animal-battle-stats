@@ -4,7 +4,8 @@
 .wall .flip b { display: grid; place-items: center; width: .76em; height: 1.26em; border-radius: 6px; background: linear-gradient(#363942 0 49%, #0d0e11 49% 51.5%, #262931 51.5%); box-shadow: 0 2px 0 #000a; }
 .wall .flip small { grid-column: 1/-1; margin-top: 4px; font: 600 12px/1 var(--font-body); color: var(--text-2); text-align: center; letter-spacing: 0; opacity: 1; }
 .xd-limit.wall { max-width: 372px; width: 100%; margin: 20px auto 6px; text-align: center; }
-.xd-limit.wall h3 { margin: 0; font: 900 2.05rem/1 var(--font-display); }
+.xd-limit.wall h3 { margin: 0; font: 900 2.05rem/1 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; }
+.wall h3 bdi { display: inline-block; max-width: calc(100% - .35em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .xd-limit.wall h3 + p { margin: 6px 0 16px; font: 500 16px/1.35 var(--font-body); color: var(--text-2); }
 .wall .btn { width: 100%; }
 
@@ -94,6 +95,13 @@
 .wall.free .door-account:lang(ja) { font-size: 1rem; }
 .wall.free .door-days { grid-column: 3 / span 2; font-size: 16px; }
 .wall.free [data-free-round] .btn { grid-column: 1 / -1; margin-top: 11px; min-height: 60px; font-size: 1.6rem; }
+/* Russian words are the longest: on a narrow phone they pushed the door and its button over the edge. */
+.wall.free [data-free-round] .btn:lang(ru) { font-size: 1.3rem; }
+@media (max-width: 370px) {
+    .wall.free [data-free-round]:lang(ru) { column-gap: 4px; }
+    .wall.free .door-account:lang(ru) { font-size: 1.05rem; }
+    .wall.free .door-days:lang(ru) { font-size: 14px; }
+}
 .wall.free > [data-wait] { flex-flow: row wrap; justify-content: center; gap: 0 8px; min-height: 0; margin-top: 12px; padding: 0; background: none; font: 500 15px/1.3 var(--font-body); color: var(--text-2); }
 .wall.free > [data-wait] :is(strong, p) { font: inherit; }
 .wall.free .flip { gap: 0; font-size: 1.1rem; }
@@ -103,7 +111,7 @@
 .wall.free > [data-wait] .btn { width: auto; min-height: 44px; margin: 0 auto; padding: 0 8px; background: none; border: 0; border-image: none; box-shadow: none; color: #ffe9ad; font: 600 1rem/1.2 var(--font-body); letter-spacing: 0; text-transform: none; text-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
 
 /* A guest's closest win in the level's place, in the frame of the score screen (--rim in ExtremeDiff.astro). The corner says how many animals there are. */
-.wall .door-level.won img { padding: 3px; border: 2px solid var(--rim); border-radius: 9px; box-shadow: 0 0 0 2px #17120a; background: #1b1a19; } /* the dark edge keeps a gold rim in sight on the gold door */
+.wall .door-level.won img { padding: 3px; border: 2px solid var(--rim, #17120a); border-radius: 9px; box-shadow: 0 0 0 2px #17120a; background: #1b1a19; } /* the dark edge keeps a gold rim in sight on the gold door */
 .wall .door-level.won b { right: -6px; bottom: -6px; min-width: 24px; padding: 4px 6px; border-radius: 12px; background: #17120a; font-size: 1rem; text-align: center; }
 .wall .door-level.won b:empty { display: none; }
 /* Extreme Diff has no button under its clock. */

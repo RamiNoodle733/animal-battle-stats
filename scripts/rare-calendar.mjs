@@ -24,14 +24,14 @@ const playful = words('parrot+penguin owl+parrot bee+butterfly bear+penguin shar
 const isLetter = id => id.length === 1 || id.startsWith('has') || id[1] === '+';
 const unique = list => [...new Set(list)];
 
-export function edition(code) {
+export function edition(code, building) {
     const en = code === 'en';
     const folder = en ? 'data/rare/' : 'data/rare/abroad/' + code + '/';
     const file = en ? 'data/rare-days.json' : folder + 'game.json';
-    const game = read(file);
+    const game = building?.game ?? read(file);
     const plan = en ? game : game.plan;
     const rules = en ? daily : makeTongue(code, game, game.count);
-    const ladders = read(folder + 'ladders.json');
+    const ladders = building?.ladders ?? read(folder + 'ladders.json');
     const traits = {};
     if (en) for (const id of Object.keys(daily.TRAITS)) traits[id] = new Set(read(folder + 'traits/' + id + '.json').names);
     const animals = new Map();
@@ -48,7 +48,7 @@ export function edition(code) {
         }
     }
     const all = [...animals.values()].sort((a, b) => b[1] - a[1]);
-    const known = all.filter(a => en ? a[1] > 10000 : rules.pointsOf(a[1]) <= 62);
+    const known = all.filter(a => en ? a[1] > 10000 : code === 'ja' ? a[1] >= game.count.familiar : rules.pointsOf(a[1]) <= 62);
     const fits = (id, [name, , , groups]) => {
         if (!en) return rules.fits(id, name, groups);
         if (traits[id]) return traits[id].has(name);
@@ -111,7 +111,8 @@ function addPair(e, id) {
     const join = new Intl.ListFormat(code, { type: 'disjunction' });
     const lines = group ? parts.map(part => game.asks[part][0]) : parts.map(part => part.toLocaleUpperCase(code));
     if (group && (code !== 'de' || /^Ein/i.test(lines[1]))) lines[1] = lines[1][0].toLocaleLowerCase(code) + lines[1].slice(1);
-    const prompt = group ? join.format(lines) : game.asks.starts[0].replace('{letter}', join.format(lines));
+    const prompt = code === 'ja' ? (group ? lines.join('か、') : '「' + lines.join('」か「') + '」で始まる動物')
+        : group ? join.format(lines) : game.asks.starts[0].replace('{letter}', join.format(lines));
     if (prompt.length > 48) return false;
     game.asks[id] = [prompt, game.lines['Try again']];
     return true;
@@ -119,9 +120,10 @@ function addPair(e, id) {
 
 export function banks(e) {
     const { en, code, known, ladders, all, fits } = e;
-    const letters = [...alphabet(code)].filter(l => !'qx'.includes(l));
+    const letters = [...alphabet(code)].filter(l => !'qx'.includes(l) && (code !== 'ja' || ladders[l]));
     const candidates = en ? [...types, ...tricks, ...Object.keys(daily.TRAITS), ...letters, ...letters.map(l => 'has' + l), ...pairs].filter(id => daily.ASKS[id])
         : [...types, ...tricks, ...letters, ...letters.map(l => 'has' + l), ...pairs];
+    if (code === 'ja') candidates.push('four', 'five', 'six', 'long', 'endsn');
     // A pair of initials can include a scarce letter without making anybody rely on it.
     if (!en) for (let i = 0; i < letters.length - 1; i += 2) candidates.push(letters[i] + '+' + letters[i + 1]);
     const pool = en ? all.filter(([name, , image]) => image && name.length <= 24 && !SHY.test(name) && !NEVER.test(name)
@@ -132,6 +134,16 @@ export function banks(e) {
     for (const id of candidates) {
         if (id === 'hasz') continue;
         if (!en && id.includes('+') && !addPair(e, id)) continue;
+        if (code === 'ja') {
+            const accepted = new Set();
+            for (const row of all) {
+                if (!fits(id, row)) continue;
+                const got = e.ask(id, row[0]);
+                if (got.is === 'yes' && !got.slip && got.looks === row[1]) accepted.add(got.as || got.name);
+                if (accepted.size >= 60) break;
+            }
+            if (accepted.size < 60) continue;
+        }
         const matches = known.filter(a => fits(id, a));
         if (matches.length < 15) continue;
         const typed = new Set();
@@ -159,14 +171,15 @@ export function banks(e) {
     }
     const simple = [...ids.filter(id => id.length === 1).sort(byCount).slice(0, 8), ...ids.filter(id => id.startsWith('has')).sort(byCount).slice(0, 5)];
     const rest = ids.filter(id => ![...easy, ...simple, ...fun].includes(id));
-    const animals = rest.filter(id => !isLetter(id));
-    const spelling = rest.filter(isLetter);
+    const spellingOf = id => isLetter(id) || (code === 'ja' && ['four', 'five', 'six', 'long', 'endsn'].includes(id));
+    const animals = rest.filter(id => !spellingOf(id));
+    const spelling = rest.filter(spellingOf);
     return { easy, simple, animals, spelling, fun, available };
 }
 
 // A closed cycle: each of the first twelve days uses fresh questions. Mix
 // neighbouring dates and unused questions only where both ten-day gaps hold.
-export function calendar(e, bank, change = e.en ? FROM : CHANGE) {
+export function calendar(e, bank, change = e.en ? FROM : e.code === 'ja' ? e.plan.first : CHANGE) {
     const { easy, simple, animals, spelling, fun } = bank;
     const history = e.plan.days.slice(0, change - e.plan.first);
     const before = history.map(words);

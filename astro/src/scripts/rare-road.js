@@ -3,12 +3,13 @@ import { SECONDS, lineFor, KINDS as oldKinds, pointsOf, kindOf as oldKind } from
 import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf, onward, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
 import { photo, small, write } from './rare-card.js';
 import { buzz, sfx } from './sfx.js';
+import { say } from '../lib/tongue.mjs';
 import { NAME } from '../lib/heard.mjs';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const bestKey = 'abs-road-farthest'; // deliberately outside the account's game records
 const move = (x, y) => `translate3d(${x}px,${y}px,0)`;
-const mileage = (n) => `${n} ${n === 1 ? 'mile' : 'miles'}`;
+const mileage = (n) => say('{n} {unit}', { n, unit: say(n === 1 ? 'mile' : 'miles') });
 const ease = (part) => 1 - (1 - part) ** 2.2;
 const hits = [sfx.select, sfx.countdown, sfx.hit, sfx.crit, sfx.ko];
 
@@ -97,7 +98,7 @@ function stopLabel(pick, grade, format) {
     const value = document.createElement('strong');
     const miles = pick?.points || 0;
     li.className = `rs-${grade(miles).id}`;
-    write(name, pick?.name || 'Nothing');
+    write(name, pick?.name || say('Nothing'));
     value.textContent = `+${format(miles)}`;
     label.append(name, value);
     if (pick?.photo) li.append(image(small(pick.photo)));
@@ -105,8 +106,10 @@ function stopLabel(pick, grade, format) {
     return li;
 }
 
-export function makeRoad(box, $, here) {
+export function makeRoad(box, $, here, rules = {}) {
     const preview = !box.dataset.drive;
+    const foreign = Boolean(box.dataset.tongue);
+    const record = foreign ? 'abs-rare-' + box.dataset.tongue + '-best' : bestKey;
     const examples = preview ? [] : JSON.parse(box.dataset.drive);
     let grade, score, format, kinds, skipped;
     const terrain = scenery($('map'), $('strip'), here);
@@ -120,9 +123,9 @@ export function makeRoad(box, $, here) {
     let signs = [], better = [];
     let animation, pause;
     let best = 0;
-    try { best = Number(localStorage.getItem(bestKey)) || 0; } catch { /* tab only */ }
+    try { best = Number(localStorage.getItem(record)) || 0; } catch { /* tab only */ }
     // Whoever has finished a trip knows what counts (rare-spawn.js marks it).
-    const known = () => { if (preview) return best; try { return localStorage.getItem('abs-rare-driven'); } catch { return null; } };
+    const known = () => { if (preview || foreign) return best; try { return localStorage.getItem('abs-rare-driven'); } catch { return null; } };
 
     function arrange() {
         const trip = $('trip');
@@ -166,7 +169,7 @@ export function makeRoad(box, $, here) {
     function headline() {
         const shown = size.heading && lift ? better.filter(({ above }) => above).length : 0;
         $('better').hidden = !shown;
-        $('better').textContent = shown === 1 ? 'A better answer' : 'Better answers';
+        $('better').textContent = say(shown === 1 ? 'A better answer' : 'Better answers');
     }
 
     // No layout reads on the animation path. Camera, wheels, counter and signs share the same instant.
@@ -216,10 +219,10 @@ export function makeRoad(box, $, here) {
     function view(name, distance, rows = [], useMiles = true, untimed = false) {
         grade = useMiles ? kindOf : oldKind;
         score = useMiles ? milesOf : pointsOf;
-        format = useMiles ? mileage : n => n + ' points';
+        format = useMiles ? mileage : n => say('{n} points', { n });
         kinds = useMiles ? KINDS : oldKinds;
         skipped = untimed;
-        if (!preview) $('unit').textContent = useMiles ? 'miles' : 'points';
+        if (!preview) $('unit').textContent = say(useMiles ? 'miles' : 'points');
         // Next, replay and a replacement challenge all cancel the same frame and camera delay.
         cancelAnimationFrame(animation);
         clearTimeout(pause);
@@ -243,11 +246,11 @@ export function makeRoad(box, $, here) {
                 signs = examples.map(row => makeSign(row, score, grade));
                 $('signs').append(...signs.map(sign => sign.el));
             }
-            $('farthest').hidden = !preview || !best;
-            $('farthest').textContent = `Your farthest: ${mileage(best)}`;
+            $('farthest').hidden = (!preview && !foreign) || !best;
+            $('farthest').textContent = say('Your farthest: {distance}', { distance: mileage(best) });
         } else if (name === 'ask') {
             $('miles').textContent = format(miles);
-            if (useMiles && !miles && !known()) $('says').textContent = 'The fewer people know it, the farther you get.';
+            if (useMiles && !miles && !known()) $('says').textContent = say('The fewer people know it, the farther you get.');
             for (const [, , id] of rows) if (id) image(small(id));
         }
         if (name !== 'show') fit();
@@ -267,7 +270,7 @@ export function makeRoad(box, $, here) {
     }
 
     function land(index) {
-        banner.textContent = lands[index];
+        banner.textContent = say(lands[index]);
         banner.hidden = false;
         banner.animate([
             { opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1.03)', offset: .18 },
@@ -296,10 +299,10 @@ export function makeRoad(box, $, here) {
         result.className = `rr-result rs-${kind.id}`;
         pic.hidden = !got?.photo;
         if (got?.photo) pic.src = photo(got.photo); else pic.removeAttribute('src');
-        write($('name'), got?.name || (skipped ? 'Skipped.' : `${SECONDS} seconds, zero animals.`));
+        write($('name'), got?.name || (skipped ? say('Skipped.') : say('{s} seconds, zero animals.', { s: SECONDS })));
         $('points').textContent = got ? `+${format(points)}` : format(0);
-        $('kind').textContent = got ? kind.name : '';
-        $('line').textContent = got ? lineFor(kind.id, got.name, turn) : 'next one. type anything.';
+        $('kind').textContent = got ? (rules.kindName?.(kind.id) || say(kind.name)) : '';
+        $('line').textContent = got ? (rules.lineFor || lineFor)(kind.id, got.name, turn) : say('next one. type anything.');
         miles = origin = total - points;
         arrival = total;
         launch = points && !motion.matches ? 1 : 0;
@@ -319,7 +322,7 @@ export function makeRoad(box, $, here) {
                 link.href = `https://commons.wikimedia.org/wiki/${encodeURIComponent(credit[2].replace(/ /g, '_'))}`;
                 link.rel = 'noopener noreferrer';
                 link.target = '_blank';
-                link.textContent = `Photo: ${credit[0]}, ${credit[1]}`;
+                link.textContent = say('Photo: {name}', { name: credit[0] + ', ' + credit[1] });
                 $('credit').append(link);
             }
             box.dataset.motion = motion.matches ? 'raised' : 'stop';
@@ -371,7 +374,7 @@ export function makeRoad(box, $, here) {
             const shown = Math.floor(travelled);
             if (numberShown !== shown) {
                 numberShown = shown;
-                number.textContent = `+${shown} ${score === milesOf ? 'mi' : 'pts'}`;
+                number.textContent = '+' + say('{n} {unit}', { n: shown, unit: say(score === milesOf ? 'mi' : 'pts') });
                 while (stage + 1 < kinds.length && kinds[stage + 1].from <= shown) {
                     stage++;
                     count.className = `rr-count rs-${kinds[stage].id}`;
@@ -389,20 +392,23 @@ export function makeRoad(box, $, here) {
     function end(picks, sum, theirs) {
         stops = picks;
         $('total').textContent = sum;
-        $('place').textContent = score === milesOf ? destination(sum) : 'Original scoring';
+        $('place').textContent = score === milesOf ? destination(sum) : say('Original scoring');
         $('onward').textContent = score === milesOf ? onward(sum) : '';
         $('stops').replaceChildren(...picks.map(pick => stopLabel(pick, grade, format)));
         arrange();
+        if (foreign) {
+            try { best = Number(localStorage.getItem(record)) || best; } catch { /* tab only */ }
+        }
         if (!preview) return;
         $('best').hidden = sum <= best;
         $('dared').hidden = !theirs;
-        if (theirs) $('dared').textContent = sum > theirs ? `You beat your friend, ${sum} to ${theirs}.` : sum === theirs ? `As far as your friend: ${mileage(theirs)}.` : `Your friend got ${mileage(theirs)}.`;
+        if (theirs) $('dared').textContent = sum > theirs ? say('You beat your friend, {a} to {b}.', { a: sum, b: theirs }) : sum === theirs ? say('As far as your friend: {distance}.', { distance: mileage(theirs) }) : say('Your friend got {distance}.', { distance: mileage(theirs) });
         if (sum > best) {
             best = sum;
             try { localStorage.setItem(bestKey, String(best)); } catch { /* tab only */ }
         }
         sfx.win();
     }
-    const share = (sum, signs) => `${NAME}: ${sum} of ${MILES} miles. ${destination(sum, true)}\n${signs}`;
+    const share = (sum, signs) => say('{name}: {sum} of {max} miles.', { name: say(NAME), sum, max: MILES }) + ' ' + destination(sum, true) + '\n' + signs;
     return { view, drive, end, share, milesOf, kindOf };
 }

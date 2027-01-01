@@ -5,7 +5,20 @@ import { pathIn } from '../lib/daily-abroad.mjs';
 import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 
-const GAME = 'https://animalbattlestats.com' + pathIn('ja');
+const OURS = { daily: '', rare: '' };
+const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn' };
+
+export function intentFor(which, words, ours = OURS[which]) {
+    const text = words + '\n' + (ours ? GAME[which].slice(8) : '');
+    return `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(ours || GAME[which])}`;
+}
+
+// Only the score, its seven squares and a fixed verdict. No names or typed answers.
+export function rarePostFor({ no, sum, max, signs, verdict }) {
+    const title = say('Never Heard Of It');
+    const label = no == null ? title : say('{title} No. {no}', { title, no });
+    return [say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') }), signs, verdict].join('\n');
+}
 const MARK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
 
 export const postFor = ({ results, day, practice }) => [
@@ -15,13 +28,23 @@ export const postFor = ({ results, day, practice }) => [
     practice ? '#EXTREMEDIFF' : `#EXTREMEDIFF ${day + 1}日目`
 ].join('\n');
 
-export function offerPost(share, game) {
+function offer(share, which, words, hidden, content) {
     let link = share.parentNode.querySelector('.xd-x');
     if (!link) {
-        link = Object.assign(document.createElement('a'), { className: 'btn btn-lg xd-x', target: '_blank', rel: 'noopener', innerHTML: MARK + '<span>ポスト</span>' });
-        link.addEventListener('click', () => measure('share', { method: 'x', content_type: 'extreme_diff' }));
+        link = Object.assign(document.createElement('a'), { className: 'btn btn-lg xd-x', target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
+        link.querySelector('span').textContent = which === 'rare' ? say('Post') : 'ポスト';
+        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content }));
         share.before(link);
     }
-    link.hidden = share.hidden || Boolean(game.themed || game.past);
-    link.href = `https://x.com/intent/tweet?text=${encodeURIComponent(postFor(game) + '\n')}&url=${encodeURIComponent(GAME)}`;
+    link.dataset.content = content;
+    link.hidden = share.hidden || hidden;
+    link.href = intentFor(which, words);
+}
+
+export function offerPost(share, game) {
+    offer(share, 'daily', postFor(game), Boolean(game.themed || game.past), 'extreme_diff');
+}
+
+export function offerRarePost(share, result) {
+    offer(share, 'rare', rarePostFor(result), false, result.no == null ? 'rare_spawn_more' : 'rare_spawn');
 }

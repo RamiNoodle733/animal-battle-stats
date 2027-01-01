@@ -2,26 +2,29 @@
 // Rare Spawn in another language: the seven of the day (/de/rare-spawn) and round after round (/de/rare-spawn/unlimited). In December 2026
 // people looked for "krillion auf deutsch", "krillion en español" or "krillion po polsku" every day, and nobody had a game like that in their
 // language. The questions, the animals and the points are that language's own (lib/rare-abroad.mjs).
+import UiIcon from './UiIcon.astro';
 import Base from '../layouts/Base.astro';
 import RareSpawn from './RareSpawn.astro';
 import RareTongues from './RareTongues.astro';
 import { stamped } from '../lib/games.js';
-import { fightIn, pathIn, rareIn, versions } from '../lib/rare-tongues.js';
+import { fightIn, pathIn, rareIn, roadIn, versions } from '../lib/rare-tongues.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 
 const { code, endless = false } = Astro.props;
-const { game, page, example, text } = rareIn(code);
+const road = roadIn(code);
+const say = line => road.lines[line];
+const { game, page, example, text } = road ? {} : rareIn(code);
 const here = pathIn(code, endless);
-const title = text(endless ? page.title_endless : page.title);
-const description = text(endless ? page.description_endless : page.description);
-const [how, points, high, which, often, krillion] = page.faq.map(({ q, a }) => [text(q), text(a)]);
+const title = road ? say(endless ? 'Never Heard Of It Unlimited' : 'Never Heard Of It') : text(endless ? page.title_endless : page.title);
+const description = road ? say(endless ? 'Unlimited description' : 'Daily description') : text(endless ? page.description_endless : page.description);
+const [how, points, high, which, often, krillion] = road ? [] : page.faq.map(({ q, a }) => [text(q), text(a)]);
 const questions = endless ? [often, how, points, krillion] : [how, points, high, which, often, krillion];
-const links = [
+const links = road ? [] : [
     endless ? [pathIn(code), page.daily_link] : [pathIn(code, true), page.unlimited_link],
     [fightIn(code), page.fights_link],
     [`/games-like-krillion/${code}`, page.krillion_link]
 ];
-const jsonLd = [
+const jsonLd = road ? [] : [
     {
         '@type': 'WebApplication',
         name: 'Rare Spawn',
@@ -39,6 +42,20 @@ const jsonLd = [
     }
 ];
 ---
+{road ? (
+<Base title={title} description={description} path={here} lang={code} google={false} bodyClass="road-page public-road"
+    image={stamped('/images/road/preview-ja.jpg')} imageAlt={say('A jeep on a dirt road')} biome="arena">
+    <header slot="game-header" class="hud">
+        <a class="brand" href="/" aria-label={say('Home')}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
+        <div class="hud-right">
+            <button class="hud-btn" type="button" data-sound-toggle data-sound-label={say('Sound')} aria-label={say('Sound')} aria-pressed="true"><UiIcon name="sound" /></button>
+            <a class="player-chip" href="/login" data-player-chip data-register={say('Sign up')} data-profile={say('Your profile')} data-currency={say('BattlePoints')}><span class="lvl">?</span><span class="who">{say('Log in')}</span></a>
+        </div>
+    </header>
+    <RareSpawn tongue={code} look="road" roadName={say('Never Heard Of It')} signs={road.signs} lines={road.lines} endless={endless} />
+    <div class="rs-more" lang={code}><RareTongues here={code} endless={endless} label={say('Language')} /></div>
+</Base>
+) : (
 <Base title={title} description={description} path={here} lang={code} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn" active={endless ? 'rare-unlimited' : 'rare-spawn'} biome="arena" jsonLd={jsonLd}>
     <Fragment slot="head">
         {versions(endless).map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
@@ -53,6 +70,7 @@ const jsonLd = [
         <RareTongues here={code} endless={endless} label={game.lines.Language} />
     </div>
 </Base>
+)}
 <script>
     import '../scripts/rare-spawn.js';
 </script>

@@ -1,4 +1,5 @@
 import map from '../../../images/road/road.json' with { type: 'json' };
+import { say } from './tongue.mjs';
 import { SIZE } from './rare.mjs';
 
 export const MILES = SIZE * 100;
@@ -7,8 +8,8 @@ export const lands = ['farm', 'forest', 'savanna', 'jungle', 'nowhere'];
 export const zone = (miles) => Math.min(lands.length - 1, Math.floor(miles / (MILES / lands.length)));
 export function destination(miles, share = false) {
     const place = zone(miles);
-    if (!place) return share ? 'I’m still on the farm.' : 'You’re still on the farm.';
-    return `${share ? 'I' : 'You'} made it to the ${place === 4 ? 'middle of nowhere' : lands[place]}.`;
+    if (!place) return say(share ? 'I’m still on the farm.' : 'You’re still on the farm.');
+    return say(share ? 'I made it to the {place}.' : 'You made it to the {place}.', { place: say(place === 4 ? 'middle of nowhere' : lands[place]) });
 }
 
 // The next thing to reach, for the end of a trip.
@@ -16,7 +17,7 @@ export function onward(miles) {
     const place = zone(miles) + 1;
     const left = (place < lands.length ? place * MILES / lands.length : MILES) - miles;
     const goal = place < 4 ? lands[place] : place === 4 ? 'middle of nowhere' : 'end of the road';
-    return left > 0 ? `${left} more ${left === 1 ? 'mile' : 'miles'} to the ${goal}.` : '';
+    return left > 0 ? say('{left} more {unit} to the {goal}.', { left, unit: say(left === 1 ? 'mile' : 'miles'), goal: say(goal) }) : '';
 }
 
 const clamp = (low, value, high) => Math.max(low, Math.min(value, high));

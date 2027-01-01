@@ -10,7 +10,8 @@ const root = path.resolve(__dirname, '..');
 const source = (...file) => fs.readFileSync(path.join(root, 'astro', 'src', ...file), 'utf8');
 const folder = path.join(root, 'data', 'rare', 'abroad');
 const read = (code, file) => JSON.parse(fs.readFileSync(path.join(folder, code, `${file}.json`), 'utf8'));
-const CODES = fs.readdirSync(folder).sort();
+const CODES = fs.readdirSync(folder).filter(code => code !== 'road').sort();
+const indexed = CODES.filter(code => code !== 'ja');
 const answers = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rare-answers-abroad.json'), 'utf8'));
 const abroad = import('../astro/src/lib/rare-abroad.mjs');
 const english = import('../astro/src/lib/rare.mjs');
@@ -317,7 +318,8 @@ const OUT = {
     tr: [5, 'dog c dino food marsupial l four', 'mammal size horse f deer e y'],
     nl: [5, 'insect c snake body spider l same', 'dog sky amphibian k squid z m'],
     sv: [5, 'dog d bear job butterfly b same', 'insect sky whale o frog b p'],
-    id: [5, 'anybird c squid colour owl h five', 'duck body deer e crab r g']
+    id: [5, 'anybird c squid colour owl h five', 'duck body deer e crab r g'],
+    ja: [11, 'コ wolf frog hasマ squid+crab ミ shark+dino', 'shark+whale hasウ hasケ shark butterfly+bat hasヨ owl+parrot']
 };
 
 test('every day has seven different questions, and none comes back within three days', async () => {
@@ -386,7 +388,7 @@ test('the pages know each other', { skip: !fs.existsSync(path.join(root, 'dist',
         assert.ok(html.includes(`<html lang="${code}"`), code);
         assert.ok(html.includes(`<link rel="canonical" href="${at(code, end)}"`), code);
         const others = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, href]) => [lang, href]));
-        assert.deepEqual(others, { 'x-default': at('en', end), ...Object.fromEntries(['en', ...CODES].map((other) => [other, at(other, end)])) }, `${code}${end}`);
+        assert.deepEqual(others, code === 'ja' ? {} : { 'x-default': at('en', end), ...Object.fromEntries(['en', ...indexed].map((other) => [other, at(other, end)])) }, `${code}${end}`);
         for (const other of ['en', ...CODES]) assert.ok(html.includes(`href="${at(other, end).replace('https://animalbattlestats.com', '')}" lang="${other}"`), `${code}${end}: no way to ${other}`);
         if (code === 'en') continue;
         const [, title] = /<title>([^<]+)<\/title>/.exec(html);
@@ -397,7 +399,86 @@ test('the pages know each other', { skip: !fs.existsSync(path.join(root, 'dist',
         // a small style sheet stands in the page itself, so only the markup counts
         assert.ok(!html.replace(/<style[\s\S]*?<\/style>/g, '').includes('data-league'), `${code}: leagues are in English only`);
     }
-    for (const code of CODES) assert.ok(page(`games-like-krillion/${code}`).includes(`href="/${code}/rare-spawn"`), `${code}: the way from the Krillion page`);
+    for (const code of indexed) assert.ok(page(`games-like-krillion/${code}`).includes(`href="/${code}/rare-spawn"`), `${code}: the way from the Krillion page`);
+});
+
+test('Japanese readings, nicknames and voiced compounds reach the same files and scores', async () => {
+    const { alphabet, spell, fileLetter } = await abroad;
+    const { rules, ask, game } = await speak('ja');
+    const letters = [...alphabet('ja')].map(spell);
+    assert.equal(new Set(letters).size, letters.length);
+    assert.ok(letters.every(file => /^k-[a-z]+$/.test(file)));
+    assert.deepEqual(['ア', 'カ', 'ガ', '虎', 'a'].map(fileLetter), ['k-a', 'k-ka', 'k-ga', 'kanji', 'a']);
+    for (const names of [
+        ['ライオン', 'らいおん', 'ﾗｲｵﾝ', 'ライオンさん', 'ライオンちゃん', 'らいおんくん', 'ライオンさま', 'ライ・オン（動物）'],
+        ['馬', 'お馬さん'], ['ベロキラプトル', 'ヴェロキラプトル'], ['バビブベボ', 'ヴァヴィヴヴェヴォ'],
+        ['ジズ', 'ヂヅ'], ['lion', 'ＬＩＯＮ'], ['チーター', 'ちた']
+    ]) assert.equal(new Set(names.map(rules.keyOf)).size, 1, names.join(' '));
+    for (const [id, name, ...others] of [
+        ['cat', 'ライオン', 'らいおん', 'ﾗｲｵﾝ', 'ライオンさん'], ['cat', 'トラ', '虎'], ['mammal', 'ウマ', 'お馬さん'],
+        ['mammal', 'ゾウ', '象'], ['bear', '白熊', 'シロクマ'], ['owl', 'フクロウ', '梟'], ['whale', 'イルカ', '海豚'],
+        ['wolf', 'オオカミ', 'おおかみさん'], ['mammal', 'サル', 'お猿さん'], ['bear', 'クマ', '熊', 'くまさん'],
+        ['dog', 'ゴールデン・レトリバー', 'ゴールデンレトリバー'], ['shark', 'トラザメ', 'トラサメ'],
+        ['shark', 'ジンベエザメ', 'じんべえざめ', 'ジンベエサメ']
+    ]) {
+        const answer = ask(id, name);
+        assert.equal(answer.is, 'yes', name);
+        for (const typed of others) assert.deepEqual(ask(id, typed), answer, typed);
+    }
+    for (const pair of ['サメ ザメ', 'カエル ガエル', 'クモ グモ', 'サル ザル', 'トリ ドリ', 'キツネ ギツネ', 'カメ ガメ', 'カニ ガニ', 'ハチ バチ', 'ハト バト', 'シカ ジカ', 'タヌキ ダヌキ']) {
+        const [a, b] = pair.split(' ');
+        assert.ok(game.count.heads[a] && game.count.heads[a] === game.count.heads[b], pair);
+    }
+    for (const name of ['オオサンショウウオ', 'オオサンショウウオ属']) assert.equal(ask('amphibian', name).is, 'yes', name);
+    assert.equal(ask('mammal', 'オランウータソ').slip.far, 1);
+    for (const name of ['オランウーソソ', 'ライオソ']) assert.equal(ask('mammal', name).is, 'unknown', name);
+    for (const [id, name] of [['four', 'チーター'], ['five', 'ハムスター'], ['six', 'チンパンジー'], ['long', 'ミシシッピアカミミガメ'], ['endsn', 'らいおん'], ['four', '白熊'], ['ア', 'あり'], ['beast', 'ネコザメ'], ['colour', 'シロフクロウ']]) {
+        assert.equal(ask(id, name).is, 'yes', name);
+    }
+    for (const [id, name] of [['four', 'チンパンジー'], ['endsn', 'トラ'], ['colour', 'クロコダイル'], ['colour', 'ペンギン'], ['colour', 'キリン'], ['colour', 'フクロウ'], ['beast', 'カメレオン'], ['shark', 'チョウザメ'], ['shark', 'コバンザメ'], ['shark', 'イルカ'], ['snake', 'カナヘビ']]) {
+        assert.equal(ask(id, name).is, 'no', name);
+    }
+});
+
+test('Japanese names that sound like pigs and names that may never appear as examples', async () => {
+    const { BAD } = await import('../scripts/rare-abroad/shown.mjs');
+    const { ask, rules, letters, names } = await speak('ja');
+    for (const typed of ['ぶた', 'ブタ', '豚', '猪', 'イノシシ', 'ミニブタ', 'イボイノシシ', 'ニホンイノシシ', 'イノブタ', 'ブタさん', 'ﾌﾞﾀ', 'クビワペッカリー', 'バビルサ']) {
+        assert.equal(ask('mammal', typed).is, 'pig', typed);
+    }
+    for (const [id, typed] of [['mammal', 'ツチブタ'], ['whale', '海豚'], ['anyfish', '河豚'], ['mammal', 'ブタバナアナグマ'], ['turtle', 'ブタバナガメ'], ['mammal', 'ミナミブタオザル']]) {
+        assert.equal(rules.isPig(typed), false, typed);
+        assert.equal(ask(id, typed).is, 'yes', typed);
+    }
+    for (const [id, typed] of [['insect', 'オニヤンマ'], ['anybird', 'フンボルトペンギン'], ['insect', 'アノフタルムス・ヒトラリ']]) {
+        const got = ask(id, typed);
+        assert.equal(got.is, 'yes', typed);
+        assert.equal(got.photo, 0, typed);
+    }
+    for (const letter of letters) for (const [name, , photo] of names(letter).animals) {
+        assert.ok(!rules.isPig(name), name);
+        if (photo) assert.doesNotMatch(name, BAD.ja);
+    }
+    for (const [name] of Object.values(read('ja', 'ladders')).flat()) assert.doesNotMatch(name, BAD.ja);
+});
+
+test('Japanese uses the easy questions and the road distance from day eleven', async () => {
+    const { milesOf } = await import('../astro/src/lib/rare-scale.mjs');
+    const { rules, game } = await speak('ja');
+    assert.equal(game.plan.repeatFrom, 11);
+    for (const views of [null, 0, 999, 1000, 1100, 2500, 11734, 65672, 250000]) assert.equal(rules.pointsOf(views), milesOf(views));
+    const used = new Set(game.plan.days.join(' ').split(' '));
+    for (const id of ['ア', 'カ', 'サ', 'タ', 'ハ', 'マ', 'colour', 'beast', 'four', 'five', 'six', 'long', 'endsn']) assert.ok(used.has(id), id);
+    assert.equal(fs.existsSync(path.join(folder, 'ja', 'letters.json')), false);
+    const page = read('ja', 'page');
+    for (const title of [page.title, page.title_endless]) assert.match(title, /^初耳アニマル/);
+    assert.doesNotMatch(JSON.stringify([page, Object.values(game.lines)]), /Rare Spawn/);
+    assert.doesNotMatch(page.title + page.title_endless, /Krillion/);
+    const typed = require('../scripts/rare-abroad/typed/ja.json');
+    const tries = Object.entries(typed).flatMap(([id, list]) => list.map(name => [id, name]));
+    const { ask } = await speak('ja');
+    assert.ok(tries.length >= 800 && tries.filter(([id, name]) => ask(id, name).is !== 'yes').length < tries.length * .02);
+    assert.ok(Object.values(answers.ja.wrong).flat().length >= 30);
 });
 
 test('Russian letters, endings and slips stay distinct from the ASCII file names', async () => {

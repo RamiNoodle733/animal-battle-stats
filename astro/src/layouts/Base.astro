@@ -47,6 +47,7 @@ const {
     lang = 'en' // of what the page itself says. The header and the menu are English everywhere
 } = Astro.props;
 // Turkish writes a big i with a dot: without this, capitals turn the English menu into "ANİMALS"
+const gameHeader = Astro.slots.has('game-header');
 const english = lang === 'tr' ? 'en' : undefined;
 
 const canonical = absoluteUrl(canonicalPath || path);
@@ -252,10 +253,10 @@ const year = new Date().getFullYear();
         </script>}
     </head>
     <body class={`game bio-${biome} ${bodyClass}`.trim()}>
-        <a class="skip-link" href="#main">Skip to content</a>
+        <a class="skip-link" href="#main">{gameHeader ? 'ゲームへ' : 'Skip to content'}</a>
         <div class="arena" aria-hidden="true"></div>
 
-        <header class="hud" lang={english}>
+        {gameHeader ? <slot name="game-header" /> : <header class="hud" lang={english}>
             <a class="brand" href="/" aria-label="Animal Battle Stats home">
                 <img src={SITE.logoHeader} alt="" width="40" height="40" />
                 <span class="brand-word"><b>Animal Battle</b><span>Stats</span></span>
@@ -297,13 +298,13 @@ const year = new Date().getFullYear();
                     <UiIcon name="menu" />
                 </button>
             </div>
-        </header>
+        </header>}
 
         <main class="screen" id="main">
             <slot />
         </main>
 
-        <nav class="dock" aria-label="Quick" lang={english}>
+        {!gameHeader && <><nav class="dock" aria-label="Quick" lang={english}>
             {DOCK.map((item) => (
                 <a href={item.href} aria-label={item.label} class={item.key === 'extreme-diff' ? 'dock-main' : undefined} aria-current={active === item.key ? 'page' : undefined}>
                     <UiIcon name={item.icon} size={22} />
@@ -383,7 +384,7 @@ const year = new Date().getFullYear();
                 <kbd class="chip">Esc</kbd>
             </div>
             <ul class="search-results" role="listbox" data-search-results></ul>
-        </dialog>
+        </dialog></>}
 
         <script>
             import '../scripts/site.js';

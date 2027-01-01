@@ -1,8 +1,8 @@
 ---
 // /de/rare-spawn, /es/rare-spawn … (components/RareAbroad.astro)
 import RareAbroad from '../../../components/RareAbroad.astro';
-import { TONGUES_OF_RARE } from '../../../lib/rare-tongues.js';
+import { PLAYABLE } from '../../../lib/rare-tongues.js';
 
-export const getStaticPaths = () => TONGUES_OF_RARE.map((tongue) => ({ params: { tongue } }));
+export const getStaticPaths = () => PLAYABLE.map((tongue) => ({ params: { tongue } }));
 ---
 <RareAbroad code={Astro.params.tongue} />

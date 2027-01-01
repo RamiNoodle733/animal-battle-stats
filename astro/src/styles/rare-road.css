@@ -151,6 +151,30 @@ body.game.road-page {
 .rr-trip li div { min-width: 0; }
 .rr-trip li strong { display: block; color: var(--kind); margin-top: 2px; }
 
+/* Full-width kana need a little leading. Keep the road visible above the keyboard. */
+body.public-road:lang(ja) { --dock-h: 0px; }
+.public-road .rs:lang(ja) { font-family: system-ui, sans-serif; }
+.public-road .rs:lang(ja) :is(h1, h2, input, button, .btn, b, strong, .rr-better) {
+    text-transform: none; letter-spacing: normal; line-height: 1.2;
+}
+.public-road .rs:lang(ja) .rr-start p { line-height: 1.42; text-wrap: pretty; }
+.public-road .rs:lang(ja) .rr-start h1 { font-size: clamp(2rem, min(11.7vw, 8vh), 4.5rem); }
+.public-road .rs:lang(ja) .rs-ask h2 { font-size: clamp(1.4rem, 7vw, 2.5rem); }
+.public-road .rs:lang(ja) .rs-box :is(input, button) { font: 750 clamp(1rem, 5vw, 1.4rem)/1.25 system-ui, sans-serif; }
+.public-road .rs:lang(ja) .rs-top { font-size: 1rem; }
+.public-road .rs:lang(ja) .rr-signs b { font-size: clamp(.62rem, calc(var(--sign-width) / var(--long)), .9rem); }
+.public-road .rs:lang(ja) .rr-result b { font-size: clamp(.96rem, calc(60vw / var(--long)), 1.48rem); }
+.public-road .rs:lang(ja) .rr-result span { font-size: .92rem; }
+.public-road .rs:lang(ja) .rr-trip li b { font-size: clamp(.65rem, calc(27vw / var(--long)), .94rem); }
+.public-road .rs:lang(ja) .rr-trip li { gap: 3px; font-size: .9rem; }
+.public-road .rs:lang(ja) .rr-trip li img { width: 32px; height: 32px; }
+.public-road .rs:lang(ja) .rr-end > div:last-child { flex-flow: row wrap; max-width: 360px; margin: auto; width: 100%; }
+.public-road .rs:lang(ja) .rr-end :is(p, [data-more]) { flex-basis: 100%; }
+.public-road .rs:lang(ja) .rr-end :is(.xd-x, [data-share]) { flex: 1; min-width: 0; padding-inline: 5px; font-size: clamp(.88rem, 4vw, 1rem); gap: 5px; }
+.public-road .rs:lang(ja) .rr-end [data-share] { flex-grow: 1.4; }
+.public-road .rs:lang(ja)[data-tight] .rs-ask h2 { font-size: 1.18rem; }
+.public-road .rs:lang(ja)[data-keyboard] .rs-ask h2 { font-size: 1rem; }
+
 /* Height follows the visible viewport, which often differs from CSS media queries by a whole keyboard. */
 .road-page [data-short] .btn { min-height: 46px; }
 [data-short] .rr-start { padding-block: 5% 3%; }

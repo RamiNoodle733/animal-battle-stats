@@ -1,4 +1,14 @@
 {
+ "ja": {
+  "Wikipedia has no page about it": "日本語版ウィキペディアに記事なし",
+  "Playing today": "今日の参加者",
+  "Your points": "走った距離",
+  "No connection. Refresh the page.": "つながらないみたい。ページを読み込んでみて。",
+  "Play Rare Spawn": "初耳アニマルで遊ぶ",
+  "Win the week and everybody fights the animal you pick.": "今週の1位になったら、みんなが戦う動物を選べるよ。",
+  "{bp} BattlePoints and {xp} XP are waiting for you.": "{bp} BattlePointsと{xp} XPが待ってるよ。",
+  "{n} XP to level {level}": "レベル{level}まであと{n} XP"
+ },
  "de": {
   "Wikipedia has no page about it": "Hat auf der deutschen Wikipedia keine Seite",
   "Playing today": "Heute gespielt",

@@ -6,7 +6,7 @@ import { ROBLOX_IDS as ROBLOX } from './five.mjs?ids';
 export { ROBLOX };
 export const PLACES = ['page', 'home', 'games', 'round', 'tiers'];
 // Rare Spawn and the animals by letter in other languages (lib/rare-abroad.mjs), each under a name of its own: rare_start_de
-export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'];
+export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id', 'ja'];
 const ZOOS = ['potter_park', 'sedgwick_county', 'milwaukee_county', 'brevard', 'hogle', 'akron', 'franklin_park', 'blank_park', 'fort_wayne', 'tulsa'];
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
@@ -25,7 +25,7 @@ export const COUNTED = new Set([
     ...(!import.meta.env ? ['feral', 'savannah', 'pixel'].flatMap(code => ['seen', 'fight', 'out'].map(step => `embed_${step}_${code}`)) : []),
     // Only the pages with these controls register their steps in the browser.
     ...(!import.meta.env ? ['clicks_play', 'xd_send', 'xd_panic', 'home_type', 'home_fight', 'men_seen', 'men_pick', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
-    ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
+    ...ONCE, 'came_ja_rare', 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'trial_tap', 'vip_open', 'vip_parent', 'vip_gift',
         'review_seen', 'review_open', 'review_free', 'review_full', 'review_swap', 'review_offer_seen', 'review_offer', 'career_open', 'career_offer',

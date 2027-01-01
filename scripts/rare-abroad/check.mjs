@@ -2,9 +2,10 @@
 import fs from 'node:fs';
 import { cache, here, root } from './where.mjs';
 
-const { ABROAD, flat } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
+const { ABROAD, flat: standard, japanese } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
 const N = Number(process.env.N || 1700);
 for (const code of process.argv.slice(2).length ? process.argv.slice(2) : ABROAD) {
+    const flat = code === 'ja' ? japanese : standard;
     const all = JSON.parse(fs.readFileSync(`${cache}/${code}/built.json`, 'utf8')).filter((a) => !a.latin);
     // by how well-known it is there, and by how well-known it is in English when there is no page
     const rank = (a) => Math.max(a.looks ?? 0, a.looks === null ? a.v / 12 : 0, a.v / 40);

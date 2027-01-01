@@ -110,7 +110,7 @@ test('only the English boundary moves, with no retroactive changes even in UTC+1
     assert.deepEqual(roundOf('mk7m2x', updated), roundOf('mk7m2x', plan));
     assert.deepEqual(updated.dealt, plan.dealt);
     assert.match(fs.readFileSync(path.join(root, 'astro/src/lib/heard.mjs'), 'utf8'), /FROM = 11;/);
-    const rows = [['en', updated], ...ABROAD.map(code => [code, require(path.join(root, 'data/rare/abroad', code, 'game.json')).plan])];
+    const rows = [['en', updated], ...ABROAD.filter(code => code !== 'ja').map(code => [code, require(path.join(root, 'data/rare/abroad', code, 'game.json')).plan])];
     for (const [, p] of rows.slice(1)) assert.equal(p.repeatFrom, 15);
     const prefix = rows.map(([code, p]) => [code, p.first, p.days.slice(0, p.repeatFrom - p.first)]);
     const pin = require('node:crypto').createHash('sha256').update(JSON.stringify(prefix)).digest('hex');
@@ -126,11 +126,17 @@ test('temporary redirects, chat transition and news are gated', () => {
     assert.equal(require('../lib/news').LINES.filter(l => l.words.startsWith('Rare Spawn is now ' + NAME)).length, Number(OPEN));
 });
 
-test('all twelve daily and unlimited pages use the correct name, units, links and metadata', { skip: !fs.existsSync('dist/rare-spawn.html') }, () => {
+test('all daily and unlimited pages use the correct name, units, links and metadata', { skip: !fs.existsSync('dist/rare-spawn.html') }, () => {
     const starts = [];
     for (const code of ['en', ...ABROAD]) for (const more of [false, true]) {
         const drive = OPEN && code === 'en';
         const html = fs.readFileSync('dist/' + (code === 'en' ? '' : code + '/') + 'rare-spawn' + (more ? '/unlimited' : '') + '.html', 'utf8');
+        if (code === 'ja') {
+            assert.match(html, /data-look="road"[^>]*data-drive=/);
+            assert.match(html, /初耳アニマル/);
+            assert.doesNotMatch(html, /Rare Spawn|Never Heard Of It/);
+            continue;
+        }
         assert.equal(html.includes('data-look="road"'), drive, code);
         assert.equal(html.includes(NAME), drive, code);
         if (!drive) {

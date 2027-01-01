@@ -17,7 +17,7 @@ const { ABROAD, makeTongue } = require('../astro/src/lib/rare-abroad.mjs');
 const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
-const CODES = (process.env.TONGUES || ABROAD.join()).split(',');
+const CODES = (process.env.TONGUES || ABROAD.join()).split(',').filter(code => code !== 'ja'); // Both engines play that edition in rare-road-ja.test.js
 const read = (code, file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'rare', 'abroad', code, `${file}.json`), 'utf8'));
 let server, browser, origin;
 before(async () => {

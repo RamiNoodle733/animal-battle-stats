@@ -47,9 +47,9 @@
 
 /* every letter on one line of the page, for the languages (LetterBar.astro does it in English) */
 .ln-bar { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
-.ln-bar a { display: grid; place-items: center; min-height: 44px; border-radius: 8px; background: #16181d; color: #fff; font: 900 1.35rem/1 var(--font-display); text-decoration: none; }
-.ln-bar a:hover { background: #262b34; }
-.ln-bar a[aria-current] { background: var(--gold); color: #17130a; }
+.ln-bar a { display: grid; place-items: center; min-height: 44px; border-radius: 8px; border-image: var(--plate-steel) 24 fill / 7px; color: #fff; font: 900 1.35rem/1 var(--font-display); text-decoration: none; }
+.ln-bar a:hover { filter: brightness(1.15); }
+.ln-bar a[aria-current] { border-image-source: var(--plate-gold); color: #17130a; }
 .ln-photos small { padding: 4px 8px 9px; font-size: .88rem; line-height: 1.25; color: var(--text-2); overflow-wrap: break-word; }
 .ln-ways { display: grid; justify-items: start; margin: 0; padding: 0; list-style: none; }
 .ln-ways a { display: inline-flex; align-items: center; min-height: 44px; }

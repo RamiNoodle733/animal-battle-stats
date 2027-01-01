@@ -106,7 +106,7 @@ const image = new URL(`/images/zoo/${slug}.jpg`, Astro.site).href;
     button, input { min-height: 52px; border: 0; border-radius: 12px; font: inherit; padding: 0 14px; }
     input { flex: 1; min-width: 0; color: #161719; background: #fff; }
     input::placeholder { color: #52545a; }
-    button { font-weight: 700; background: var(--gold); color: #191919; cursor: pointer; }
+    button { font-weight: 700; background: none; border-image: url("/images/ui/btn-gold.png") 24 fill / 12px; color: #191919; cursor: pointer; }
     :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     /* The answer only takes the focus so that a screen reader says it. */
     [data-answer] { outline: 0; }

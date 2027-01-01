@@ -35,10 +35,15 @@ import { SETS } from '../lib/win-keep.mjs';
     [data-won], [data-finished], p a { color: var(--gold-2); }
     [data-finished] { font-weight: 800; }
     .win-slots { display: flex; flex-wrap: wrap; gap: 6px; }
-    .win-slots a { display: grid; place-items: center; width: clamp(44px, 12vw, 54px); aspect-ratio: 1; border-radius: 50%; background: #64605a; }
-    .win-slots img { object-fit: contain; width: 86%; height: 86%; filter: brightness(0); }
-    .win-slots [data-win-rim] { background: #1e1b16; }
-    [data-win-rim] img { filter: none; }
+    .win-slots a { display: grid; place-items: center; width: clamp(44px, 12vw, 54px); aspect-ratio: 1; border-radius: 50%; background: url("/images/ui/prize/medal-2-96.webp") center / contain no-repeat; }
+    .win-slots a::before, .win-slots img { grid-area: 1 / 1; width: 70%; height: 70%; border-radius: 50%; }
+    .win-slots a::before { content: ""; background: var(--hex-strong) center / var(--hex-card-size); }
+    .win-slots img { object-fit: contain; }
+    .win-slots a:not([data-win-rim]) { filter: grayscale(1) brightness(.72); }
+    .win-slots a:not([data-win-rim])::before { background: url("/images/ui/btn-silver.png") center / 160% 160%; }
+    .win-slots a:not([data-win-rim]) img { filter: brightness(0); }
+    .win-slots [data-win-rim="gold"] { background-image: url("/images/ui/prize/medal-1-96.webp"); }
+    .win-slots [data-win-rim="bronze"] { background-image: url("/images/ui/prize/medal-3-96.webp"); }
     summary:focus-visible, a:focus-visible { outline: 2px solid white; outline-offset: 2px; }
     p { margin: 7px 0 0; }
     p a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }

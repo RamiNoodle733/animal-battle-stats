@@ -19,17 +19,21 @@ const words = 'Type an animal in the chat and play against the computer';
     .live-now b { font: 900 1.25rem/1 var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; }
     .live-now small { font: 600 0.78rem/1.25 var(--font-body); color: var(--text-2); text-wrap: balance; }
 
-    :global(.is-live-now) .is-chip { display: inline-flex; flex: none; gap: 5px; height: 34px; padding: 0 10px 0 8px; border-radius: 8px; background: #b9141b; font: 900 1.1rem/1 var(--font-display); letter-spacing: 0.05em; text-transform: uppercase; }
+    .is-chip, .is-bar em {
+        background: #bdbdbd url("/images/ui/btn-red.png") center / 100% 100%; background-blend-mode: multiply;
+        border-radius: 8px; text-shadow: 0 1px 2px #000;
+    }
+    :global(.is-live-now) .is-chip { display: inline-flex; flex: none; gap: 5px; min-height: 44px; padding: 0 10px 0 8px; font: 900 1.1rem/1 var(--font-display); letter-spacing: 0.05em; text-transform: uppercase; }
     .is-chip { --pf-bg: #b9141b; }
     .is-chip :global(.pf-icon) { color: #fff; }
-    .is-chip:hover { filter: brightness(1.15); }
+    .is-chip:hover { background-color: #c7c7c7; }
     :global(.hud.is-full) .is-chip { display: none; }
 
     /* The stream speaks English, so these words stand on English pages only. */
-    :global(.is-live-now) .is-bar:lang(en) { display: flex; gap: 12px; width: 100%; min-height: 58px; padding: 8px 10px 8px 14px; border: 1px solid var(--frame); border-radius: 12px; background: rgba(18, 19, 22, 0.86); }
+    :global(.is-live-now) .is-bar:lang(en) { display: flex; gap: 12px; width: 100%; min-height: 58px; padding: 8px 10px 8px 14px; border: 1px solid var(--frame); border-radius: 12px; background: var(--hex-strong) center / var(--hex-card-size); }
     .is-bar span { flex: 1; gap: 3px; }
-    .is-bar em { flex: none; padding: 11px 13px 10px; border-radius: 8px; background: #b9141b; font: 900 1.05rem/1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
-    .is-bar:hover em { filter: brightness(1.15); }
+    .is-bar em { flex: none; display: grid; align-items: center; min-height: 44px; padding: 11px 13px 10px; font: 900 1.05rem/1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
+    .is-bar:hover em { background-color: #c7c7c7; }
     @media (max-width: 420px) {
         :global(.is-live-now) .is-bar:lang(en) { gap: 9px; padding: 7px 8px 7px 10px; }
         .is-bar :global(.pf-icon) { width: 30px; height: 30px; }

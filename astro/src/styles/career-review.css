@@ -13,7 +13,7 @@
 #ar-history p b { color:var(--text); }
 .ar-career .ar-actions { display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; }
 .ar-career .ar-actions a, .ar-career .ar-more { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; font-weight:700; color:var(--gold-2); text-decoration:underline; text-underline-offset:3px; }
-.ar-career button.ar-hero { width:100%; display:grid; grid-template-columns:25% minmax(0,1fr) 25%; gap:4px; padding:14px 8px; border-radius:12px; align-items:center; text-align:center; background:#282116; }
+.ar-career button.ar-hero { width:100%; display:grid; grid-template-columns:25% minmax(0,1fr) 25%; gap:4px; padding:14px 8px; border-radius:12px; align-items:center; text-align:center; background:var(--hex-strong) center / var(--hex-card-size); border-image: url("/images/ui/made/hp-gold.webp") 30 / 7px; }
 .ar-hero span { text-wrap:balance; font-size:.87rem; line-height:1.3; }
 .ar-hero b { display:block; margin-bottom:6px; font:900 1.52rem/1 var(--font-display); color:var(--extreme); text-transform:uppercase; }
 .ar-hero .rv-photo { height:76px; }

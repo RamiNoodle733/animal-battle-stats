@@ -32,7 +32,7 @@
 .cm-list button:not(.btn):hover, .cm-sheet button:not(.btn):hover, .cm-list :is([data-read],[data-more-replies],.cm-status button):not(.btn) { color:var(--gold-2); }
 .cm > footer { gap:4px; color:var(--muted); font-size:14px; }
 .cm-votes { position:relative; gap:0; isolation:isolate; }
-.cm-votes::before { content:""; position:absolute; inset:5px 0; background:#292b30; border-radius:30px; z-index:-1; }
+.cm-votes::before { content:""; position:absolute; inset:5px 0; background:#292b30; border-radius:8px; border-image: url("/images/ui/made/hp-steel.webp") 30 / 6px; z-index:-1; }
 .cm-votes b { min-width:12px; text-align:center; }
 .cm-votes [aria-pressed=true][data-vote=up] { color:var(--gold); }
 .cm-votes [aria-pressed=true][data-vote=down] { color:#ff8c87; }
@@ -45,7 +45,7 @@
 .cm-status { font-size:14px; font-weight:700; color:var(--muted); }
 .cm-compose { display:grid; grid-template-columns:38px minmax(0,1fr); gap:8px; padding:10px 0; }
 .cm > .cm-compose { margin-left:-40px; }
-.cm-compose textarea { display:block; width:100%; min-height:44px; padding:10px; border-radius:12px; font:400 16px/1.4 var(--font-body); color:var(--text); border:1px solid var(--line-2); background:#111216; resize:none; }
+.cm-compose textarea { display:block; width:100%; min-height:44px; padding:10px; border-radius:12px; font:400 16px/1.4 var(--font-body); color:var(--text); border:1px solid transparent; border-image: url("/images/ui/made/hp-steel.webp") 30 / 6px; background:#111216; resize:none; }
 .cm-compose textarea:focus { outline:2px solid var(--gold); }
 .cm-tools { justify-content:flex-end; flex-wrap:wrap; margin-top:6px; }
 .cm-tools label { font-size:13px; min-height:44px; margin-right:auto; cursor:pointer; }

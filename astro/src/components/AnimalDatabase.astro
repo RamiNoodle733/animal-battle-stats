@@ -557,13 +557,11 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .c-pick { width: 48px; }
     .db-table thead th.c-pick { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.07em; color: var(--muted); }
     .c-pick button {
-        display: inline-grid; place-items: center; min-width: 36px; height: 30px; padding: 0 6px;
+        display: inline-grid; place-items: center; min-width: 36px; min-height: 44px; padding: 0 6px;
         font-family: var(--font-display); font-size: 0.9rem; font-weight: 900; letter-spacing: 0.04em;
-        color: var(--gold-2); background: rgba(246, 180, 0, 0.06); border: 1px solid rgba(246, 180, 0, 0.35); border-radius: 7px;
-        transition: background 0.15s, color 0.15s;
+        color: var(--gold-2); background: none; border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px;
     }
-    .c-pick button:hover { color: #1d1400; background: var(--gold-2); border-color: var(--gold-2); }
-    .c-pick button[aria-pressed="true"] { color: #1d1400; background: var(--gold); border-color: var(--gold-2); box-shadow: 0 0 10px rgba(246, 180, 0, 0.4); }
+    .c-pick button:hover, .c-pick button[aria-pressed="true"] { color: #1d1400; border-image-source: var(--plate-gold); }
     /* The sorted column is lit. */
     .dbp[data-sort="attack"] [data-col="attack"], .dbp[data-sort="defense"] [data-col="defense"], .dbp[data-sort="agility"] [data-col="agility"],
     .dbp[data-sort="stamina"] [data-col="stamina"], .dbp[data-sort="intelligence"] [data-col="intelligence"], .dbp[data-sort="special"] [data-col="special"],

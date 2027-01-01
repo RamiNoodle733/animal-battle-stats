@@ -76,7 +76,7 @@ import { ACCOUNT } from '../../../lib/allowance.mjs';
     .membership [data-recipient] img { display:inline-block; vertical-align:middle; width:58px; height:46px; margin:0 6px; }
     .membership [data-look] { margin:4px 0 12px; }
     .membership ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 8px; padding: 0; list-style: none; }
-    .membership li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 8px; border-radius: 13px; background: #1c1d21; font: 900 1.16rem/1.02 var(--font-display); }
+    .membership li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 8px; border-radius: 13px; background: var(--hex-strong) center / var(--hex-card-size); font: 900 1.16rem/1.02 var(--font-display); }
     .membership li :global(svg) { width: 32px; height: 32px; color: #f6b400; }
     .membership li small { color: var(--text-2); font: 500 14px/1.25 Inter, sans-serif; }
     .membership a { display:inline-flex; align-items:center; min-height:44px; }
@@ -90,11 +90,15 @@ import { ACCOUNT } from '../../../lib/allowance.mjs';
         .membership { width:min(760px,100%); }
         .membership > section > :not(ul) { max-width:520px; margin-inline:auto; }
         .sign { width:168px; height:126px; }
+        .membership li :global(svg) { display:none; }
+        .membership li::before { content:""; width:84px; height:48px; border-radius:6px; background:url("/images/ui/stage.webp") center / cover; }
+        .membership li + li::before { background:url("/images/ui/prize/medal-1-96.webp") center / contain no-repeat; }
     }
     @media (max-width: 760px) {
         .membership { padding-top:4px; }
         .sign, .membership h1 { display:inline-block; vertical-align:middle; }
-        .sign { width:92px; height:69px; }
+        .sign { width:76px; height:57px; }
+        .membership .vp-preview { margin-block:6px 0; }
         .membership h1 { margin:0 0 0 6px; }
         .membership .recipient :global(.prize-name) { padding:5px 14px; }
         .membership [data-look] { margin:2px 0 6px; line-height:1.25; }
@@ -105,6 +109,14 @@ import { ACCOUNT } from '../../../lib/allowance.mjs';
         .membership [data-buy] > ul:first-child { gap: 9px; margin-bottom: 8px; }
         .membership [data-buy] > ul:first-child li { display:grid; grid-template-columns:24px 1fr; justify-items:start; gap:1px 12px; line-height:1.2; }
         .membership [data-buy] > ul:first-child li :global(svg) { grid-row:1 / 3; }
+    }
+    @media (max-width: 760px) and (max-height: 700px) {
+        .sign { width:64px; height:48px; }
+        .membership [data-buy] > ul:first-child { gap:4px; margin-block:2px; }
+        .membership li small { font-size:14px; }
+        .membership .vp-preview p { font-size:1.12rem; }
+        .membership [data-recipient] img { width:45px; height:36px; }
+        .membership .recipient :global(.prize-name) { font-size:1.35rem; }
     }
     @media (max-height: 620px) {
         .membership .recipient img { display:none; }
@@ -120,24 +132,44 @@ import { ACCOUNT } from '../../../lib/allowance.mjs';
     }
 </style>
 <style is:global>
-    .plans { display: grid; gap: 10px; margin: 16px 0 14px; }
-    .plan { position: relative; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; min-height: 76px; padding: 10px 16px 10px 14px; border: 2px solid #34373f; border-radius: 15px; background: #1b1d22; color: #fff; text-align: left; }
-    .plan .dot { width: 24px; height: 24px; border: 2px solid #6d727d; border-radius: 50%; }
-    .plan strong { font: 900 1.42rem/1.05 var(--font-display); } .plan small { display: block; margin-top: 4px; font: 500 14px/1.25 var(--font-body); color: var(--text-2); }
-    .plan .price { font-size: 2.55rem; }
-    .plan.is-on { border-color: #f6b400; background: #2b2412; } .plan.is-on small { color: #e8d8a8; } .plan.is-on .price { color: #ffd34d; }
-    .plan.is-on .dot { display: grid; place-items: center; border-color: #f6b400; background: #f6b400; color: #1a1204; } .plan.is-on .dot svg { width: 16px; height: 16px; }
-    .plan .tag { position: absolute; top: -11px; right: 14px; padding: 4px 9px 5px; border-radius: 7px; background: #f6b400; color: #1a1204; font: 800 12px/1 var(--font-body); }
+    .plans { display: grid; gap: 10px; margin: 12px 0 8px; }
+    .plan {
+        position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center;
+        gap: 10px; min-height: 72px; padding: 9px 12px; cursor: pointer; text-align: left;
+        border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 14px;
+        color: #fff; filter: brightness(.91);
+    }
+    .plan strong { font: 900 1.42rem/1.05 var(--font-display); }
+    .plan small { display: block; margin-top: 3px; font: 600 14px/1.2 var(--font-body); }
+    .plan-forever { border-image-source: var(--plate-gold); color: #160f02; text-shadow: 0 1px 0 #fff6; }
+    .plan-friends { color: var(--gold-2); background-blend-mode: multiply; border-image: url("/images/ui/made/hp-gold.webp") 30 / 8px; background: #c8c8c8 var(--hex-strong) center / var(--hex-card-size); border-radius: 9px; }
+    .plan-friends small { color: #fff; }
+    .plan .keys { display: grid; width: 100%; aspect-ratio: 68 / 60; grid-template-columns: minmax(0, 1fr); place-items: center; }
+    .plan .keys img { grid-area: 1 / 1; width: 100%; height: auto; }
+    .plan-month img { filter: grayscale(1); }
+    .plan-friends .keys img { width: 65%; transform-origin: 85% 85%; transform: translateX(-16%) rotate(-40deg); }
+    .plan-friends img:nth-child(2) { transform: translateX(-16%) rotate(-13deg); }
+    .plan-friends img:nth-child(3) { transform: translateX(-16%) rotate(13deg); }
+    .plan-friends img:last-child { transform: translateX(-16%) rotate(40deg); }
+    .plan.is-on { filter: none; }
+    .plan.is-on::after { content: ""; position: absolute; inset: -3px; pointer-events: none; border-image: url("/images/ui/made/hp-steel.webp") 30 / 10px; }
+    .plan .dot { display: none; }
+    .plan.is-on .dot { display: grid; place-items: center; position: absolute; z-index: 1; top: -6px; left: -5px; width: 22px; height: 22px; background: var(--plate-gold) center / 100% 100%; border-radius: 50%; color: #160f02; }
+    .plan .dot svg { width: 16px; height: 16px; }
+    .plan .tag { position: absolute; top: -10px; right: 14px; z-index: 1; padding: 4px 14px 5px; border-image: url("/images/ui/btn-brass.webp") 24 fill / 8px; color: #080500; font: 800 12px/1 var(--font-body); }
+    .plan .tag::before, .plan .tag::after { content: ""; position: absolute; top: 7px; left: 4px; width: 6px; height: 6px; background: url("/images/ui/prize/coin-96.webp") center / contain; filter: grayscale(1); }
+    .plan .tag::after { left: auto; right: 4px; }
     .buy { width: 100%; min-height: 62px !important; font-size: 1.6rem !important; }
-    .membership .plan { cursor: pointer; grid-template-columns: 26px minmax(0, 1fr) auto; }
-    .plan input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    .plan:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
-    .plan:not(.is-on) svg { display: none; }
+    .membership .plan input { position: absolute; width: 1px; min-height: 0; height: 1px; margin: 0; opacity: 0; }
+    .plan:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 4px; }
+    @media (prefers-reduced-motion: no-preference) {
+        .plan { transition: transform .1s, filter .1s; }
+        .plan:active { transform: translateY(2px) scale(.99); filter: brightness(.85); }
+    }
     .membership .btn:disabled, .membership button.is-waiting { opacity: 1; filter: none; -webkit-text-fill-color: currentColor; }
-    @media (max-width: 370px) {
-        .membership .plan { gap: 7px; padding: 10px 8px; grid-template-columns: 24px minmax(0, 1fr) auto; }
+    @media (max-width: 420px) {
+        .plan { gap: 6px; padding: 9px; grid-template-columns: clamp(36px, 12vw, 50px) minmax(0, 1fr) auto; min-height: 64px; }
         .plan strong { font-size: 1.16rem; }
         .plan small { font-size: 13px; }
-        .plan .price { font-size: 2.1rem; }
     }
 </style>

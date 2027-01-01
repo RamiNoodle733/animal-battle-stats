@@ -127,7 +127,7 @@ const fighters = ranked.map(a => fighterData(a, game, looksLeft));
     .ga h1 { margin: 0; font: 700 clamp(1.25rem, 6.4vw, 2.4rem)/1.1 var(--guide); text-transform: uppercase; text-wrap: balance; }
     .ga p { line-height: 1.45; margin: 6px 0 12px; font-size: .96rem; }
     .ga h1 + p { margin: 2px 0 9px; }
-    .ga-paper { max-width: 450px; margin: auto; background: var(--paper); color: #231a12; padding: 10px 12px; border-radius: 9px; text-shadow: none; }
+    .ga-paper { max-width: 450px; margin: auto; background: #dcc9a0 var(--paper); color: #231a12; padding: 10px 12px; border-radius: 9px; text-shadow: none; }
     .ga-art { position: relative; }
     .ga-art :global(img) { width: 85%; height: clamp(110px, 36vw, 168px); object-fit: contain; }
     .ga-art strong { position: absolute; left: 0; top: 0; padding: 6px 8px 3px; border-radius: 5px; font: 700 1.08rem var(--guide); text-transform: uppercase; }
@@ -135,11 +135,10 @@ const fighters = ranked.map(a => fighterData(a, game, looksLeft));
     .ga-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; font: 700 .83rem var(--guide); text-transform: uppercase; margin-block: 4px 8px; }
     .ga-meta :global(.fg-badge) { margin: 0; }
     .ga-bars :global(.fg-row) { grid-template-columns: 5.3em minmax(0, 1fr) 1.6em 3.2em; font-size: clamp(.73rem, 3.4vw, .92rem); margin: 6px 0; text-align: left; }
-    .ga-bars :global(.fg-bar) { height: 13px; background: #131519; box-shadow: var(--slot-shadow); }
-    .ga-bars :global(.fg-row:first-child i) { background-color: #367634; }
-    .ga-bars :global(.fg-row:nth-child(2) i) { background-color: #d8534b; }
-    .ga-bars :global(.fg-row:nth-child(n+4) i) { background-color: #296a79; }
-    .ga-bars :global(.fg-row .fg-bar i) { background-image: linear-gradient(#ffffff61, transparent 45%, #0006); }
+    .ga-bars :global(.fg-bar) { height: 13px; }
+    .ga-bars :global(.fg-row:first-child i) { background: var(--shine) #367634; }
+    .ga-bars :global(.fg-row:nth-child(2) i) { background: var(--shine) #d8534b; }
+    .ga-bars :global(.fg-row:nth-child(n+4) i) { background: var(--shine) #296a79; }
     .ga [data-hook] { width: min(100%, 450px); min-height: 52px; margin: 12px auto 4px; font-size: 1.24rem; letter-spacing: normal; text-transform: none; }
     .ga [data-back-card] { padding: 0 12px; font-size: .92rem; }
     .ga :global(.empty .gf-photo), .ga :global(.empty .fg-stats), .ga :global(.empty .gf-health) { visibility: hidden; }

@@ -302,7 +302,7 @@ test('Savannah Life profiles and answers use its own names and grown stats', () 
     assert.equal(faq.length, 31 + savannah.asked.length);
     // Its makers’ group and the codes, and the animal that buys, if there is one. Never that somebody should buy Premium.
     const coins = codes => gameQuestions({ ...savannah, codes, animals: [{ name: 'Real leader' }] }, grown, 'December 28, 2026', numbers.savannah).filter(({ q }) => q.includes('coins fast'));
-    assert.deepEqual(coins(four), [{ q: 'How do you get coins fast in Savannah Life?', a: 'Join its makers’ Roblox group, NOYO: that gives 500 coins and 10% more coins, says the game’s own page. And the four codes on this page give 1,375. That’s 1,875 in all. We read that on January 1, 2027.' }]);
+    assert.deepEqual(coins(four), [{ q: 'How do you get coins fast in Savannah Life?', a: 'Join its makers’ Roblox group, NOYO: that gives 500 coins and 10% more coins, says the game’s own page. And the four codes on this page give 1,375. That’s 1,875 in all. We read that on January 1, 2027. ' + savannah.earn }]);
     assert.match(coins(paying('coins', 2500))[0].a, /And the code on this page gives 2,500\. That’s 3,000 in all, enough for the Flamingo\./);
     assert.match(coins()[0].a, /says the game’s own page\. We read that on/);
     assert.doesNotMatch(JSON.stringify(faq), /Premium|Roblox Plus/);

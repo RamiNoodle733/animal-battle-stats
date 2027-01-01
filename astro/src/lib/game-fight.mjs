@@ -198,13 +198,13 @@ export function codesBuy(game, ranked, currency) {
 
 // What its makers’ group and the codes give, and the animal that’s enough for. Or what the game itself pays in the first week, and the strongest one for that.
 function payWords(game, ranked, currency) {
-    const { start, rewards, group } = game, { n, sum } = codesWorth(game, currency);
+    const { start, rewards, group, earn } = game, { n, sum } = codesWorth(game, currency);
     const those = `the ${n > 1 ? worded(n) + ' codes' : 'code'} on this page`;
     if (group) {
         const total = group.gives + sum, animal = dearest(ranked, total);
         return [`Join its makers’ Roblox group, ${group.name}: that gives ${format(group.gives)} ${currency} and ${group.more} more ${currency}, says the game’s own page.`,
             sum && `And ${those} give${n > 1 ? '' : 's'} ${format(sum)}. That’s ${format(total)} in all${animal ? `, enough for the ${animal.name}` : ''}.`,
-            `We read that on ${longDay(group.read)}.`].filter(Boolean).join(' ');
+            `We read that on ${longDay(group.read)}.`, earn].filter(Boolean).join(' '); // `earn`: what playing pays, seen in the game
     }
     const { read, days } = rewards;
     const week = days.reduce((a, b) => a + b, 0), total = start + sum + week;

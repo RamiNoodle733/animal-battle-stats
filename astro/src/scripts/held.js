@@ -40,29 +40,30 @@ export function pictures(row, animals) {
     return strip;
 }
 
+// The plaque an animal stands on. Until the answer is here, and without one, it claims nothing.
 export async function plate(box) {
-    if (!box.isConnected) return;
-    box.addEventListener('click', () => countHeld('held_tap'));
+    const play = box.querySelector('[data-held-play]');
+    if (!box.isConnected || !play) return;
+    play.addEventListener('click', () => countHeld('held_tap'));
     const data = await held({ animal: box.dataset.heldPlate });
     if (!box.isConnected || !data || !Object.hasOwn(data, 'holder')) return;
-    const label = box.querySelector('b');
-    const play = box.querySelector('[data-held-play]');
+    const [who, take] = play.children;
     const row = data.holder;
     if (row === null) {
-        label.textContent = 'Nobody holds it yet';
-        play.textContent = 'Win with it at 15 HP or less and it carries your name.';
+        who.textContent = 'Nobody holds it yet';
+        play.title = 'Win with it at 15 HP or less and it carries your name.';
     } else {
-        if (!/^\/profile\/[^/?#]+$/.test(row.profileUrl) || !row.username || !(row.hp >= 1 && row.hp <= 15)) return;
-        const name = document.createElement('a');
-        name.href = row.profileUrl;
-        name.textContent = name.title = row.username;
-        name.setAttribute('aria-label', 'View ' + row.username + '’s profile');
+        if (!row.username || !(row.hp >= 1 && row.hp <= 15)) return;
+        const name = document.createElement('b');
+        name.textContent = row.username;
         if (import.meta.env.PUBLIC_ABS_VIP === 'on' && row.vip && Number.isInteger(row.vipNumber)) name.className = 'prize-name';
-        label.replaceChildren('Held by ', name);
-        play.textContent = 'Won with ' + row.hp + ' HP left. Win just as close and take it.';
+        const left = document.createElement('span');
+        left.textContent = '· ' + row.hp + ' HP';
+        who.replaceChildren('Held by ', name, ' ', left);
+        if (row.you) take.textContent = 'Yours';
+        play.title = (row.you ? 'Yours' : 'Held by ' + row.username) + ' in ' + monthName(data.month) + ', won with ' + row.hp + ' HP left. '
+            + (row.you ? 'Whoever wins just as close takes it.' : 'Win just as close and take it.');
     }
-    label.hidden = false;
-    box.setAttribute('aria-label', 'Extreme Diff in ' + monthName(data.month));
     if (!('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;

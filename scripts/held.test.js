@@ -4,6 +4,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
+const path = require('node:path');
 const { chromium, webkit } = require('playwright');
 const { HELD, TAKE } = require('../astro/src/lib/held.mjs');
 const { answers, deal } = require('../astro/src/lib/extreme-diff.mjs');
@@ -71,50 +72,69 @@ async function visit(t, width, height, reply, { member = false, completed = fals
 }
 
 const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+const photo = async (page, name) => {
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `held-${name}.png`) });
+};
+// The plaque, the animal on it, the card and what comes after the card.
 const rects = page => page.evaluate(() => {
     const plate = document.querySelector('[data-held-plate]');
-    const next = plate.closest('.cb-plate').parentElement.nextElementSibling;
-    const rect = el => { const { x, y, width, height } = el.getBoundingClientRect(); return [x, y + scrollY, width, height]; };
-    return [rect(plate), rect(next)];
+    const card = plate.closest('.cb-frame');
+    return [plate, card.querySelector('.podium img'), card, card.nextElementSibling].map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x, y + scrollY, width, height];
+    });
 });
 
-for (const [width, height] of [[320, 568], [390, 844], [1366, 768]]) {
-    test('held, free and unavailable plates stay put at ' + width, enabled, async t => {
+const LONG = 'TheRealPowerscaler99';
+for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [768, 1024], [1366, 650], [1366, 768]]) {
+    test('the animal stands on its plaque, and no answer moves anything, at ' + width + ' by ' + height, enabled, async t => {
         let gate;
         const page = await visit(t, width, height, params => {
             if (params.get('animal') !== 'ostrich') return null;
             return gate.promise;
         });
-        for (const answer of [{ month, holder }, { month, holder: null }, null]) {
+        for (const [name, answer, words] of [
+            ['held', { month, holder }, ['Held by rhino_szn · 3 HP', 'Take it']],
+            ['long', { month, holder: { ...holder, username: LONG, hp: 15 } }, ['Held by ' + LONG + ' · 15 HP', 'Take it']],
+            ['yours', { month, holder: { ...holder, you: true } }, ['Held by rhino_szn · 3 HP', 'Yours']],
+            ['free', { month, holder: null }, ['Nobody holds it yet', 'Take it']],
+            ['silent', null, ['It can carry your name', 'Take it']]
+        ]) {
             gate = Promise.withResolvers();
             const response = page.waitForResponse(r => r.url().includes('action=held'));
             await page.goto(origin + '/stats/ostrich', { waitUntil: 'domcontentloaded' });
             const plate = page.locator('[data-held-plate][data-nosnippet]');
+            const play = plate.locator('[data-held-play]');
             await plate.waitFor();
             await page.evaluate(() => document.fonts.ready);
+            await page.waitForFunction(() => document.querySelector('.cb-frame .podium img').complete);
+            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             const before = await rects(page);
-            assert.match(await plate.innerText(), /can carry your name/i);
+            const said = () => play.evaluate(a => [...a.children].map(part => part.textContent.replace('›', '').replace(/\s+/g, ' ').trim()));
+            assert.deepEqual(await said(), ['It can carry your name', 'Take it'], 'it claims nothing before the answer');
             gate.resolve(answer);
             await response;
-            if (answer) await plate.locator('b').waitFor();
+            if (answer) await page.waitForFunction(() => document.querySelector('[data-held-play]').firstElementChild.textContent !== 'It can carry your name');
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-            assert.deepEqual(await rects(page), before);
+            assert.deepEqual(await said(), words);
+            assert.deepEqual(await rects(page), before, 'nothing moves');
             assert.ok(await fits(page));
-            const play = plate.locator('[data-held-play]');
             assert.equal(await play.getAttribute('href'), TAKE ? '/extreme-diff#take-ostrich' : '/extreme-diff');
-            assert.ok((await play.boundingBox()).height >= 44);
-            const text = await plate.innerText();
-            if (answer?.holder) {
-                const name = plate.locator('b a');
-                assert.equal(await name.getAttribute('href'), holder.profileUrl);
-                assert.ok((await name.boundingBox()).height >= 44);
-                assert.match(text, /rhino_szn/i);
-                assert.match(text, /Won with 3 HP left/);
-                await name.focus();
-                await page.keyboard.press('Tab');
+            assert.match(await play.getAttribute('title'), { held: /^Held by rhino_szn in January, won with 3 HP left/, long: /with 15 HP left/, yours: /^Yours in January/, free: /carries your name/, silent: /can carry your name/ }[name]);
+            const look = await plate.evaluate(el => {
+                const box = part => part.getBoundingClientRect(), field = box(el.closest('.cb-field')), link = box(el.querySelector('a'));
+                const [who, take] = [...el.querySelector('a').children].map(box), animal = box(el.closest('.cb-field').querySelector('.podium img')), player = el.querySelector('b');
+                return { tall: link.height, inside: link.left >= field.left && link.right <= field.right && link.bottom <= field.bottom, line: who.right <= take.left && take.right <= link.right && who.height < 34,
+                    feet: Math.round(link.bottom - animal.bottom), animal: Math.round(animal.height), cut: player && player.scrollWidth > player.clientWidth };
+            });
+            assert.ok(look.tall >= 44 && look.inside && look.line, JSON.stringify(look));
+            assert.ok(look.feet >= 30 && look.animal >= 56, 'the whole animal is above the metal: ' + JSON.stringify(look));
+            if (name === 'held') assert.equal(look.cut, false, 'an ordinary name fits');
+            await photo(page, [name, width, height].join('-'));
+            if (name === 'held') {
+                await play.focus();
                 assert.ok(await play.evaluate(a => a === document.activeElement));
-            } else if (answer) assert.match(text, /nobody holds it yet/i);
-            else assert.doesNotMatch(text, /nobody|held by/i);
+            }
         }
         await page.goto(origin + '/stats/orca');
         assert.equal(await page.locator('[data-held-plate]').count(), 0);
@@ -129,6 +149,8 @@ for (const member of [true, false]) test('a close daily finish for a ' + (member
     await line.waitFor();
     assert.equal(await line.count(), 1);
     assert.match(await line.innerText(), member ? /carries your name tomorrow/ : /can carry your name/);
+    await line.scrollIntoViewIfNeeded();
+    await photo(page, 'finish-' + (member ? 'member' : 'guest'));
     if (!member) {
         const link = line.getByRole('link', { name: 'Make a free account' });
         assert.ok((await link.boundingBox()).height >= 44);
@@ -160,6 +182,7 @@ test('ten leaders, the player below them, the profile link and the empty month',
     assert.equal(await box.locator('li').first().locator('img').count(), 5);
     assert.ok((await box.innerText()).includes((Number(await box.getAttribute('data-total')) - table.count) + ' animals are still free'));
     assert.ok(await fits(page));
+    await photo(page, 'list');
     await box.locator('.is-me').click();
     const profile = page.locator('[data-p-held]');
     await profile.waitFor();

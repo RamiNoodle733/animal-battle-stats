@@ -742,6 +742,9 @@ const jsonLd = [
         .debate-name { align-self: center; font: 800 0.98rem/1.05 var(--font-display); text-transform: uppercase; text-wrap: balance; }
         .debate-name i { color: var(--gold); }
         .mm :global(img) { width: 30px; height: 30px; }
+        @media (max-width: 350px) {
+            .mm.pictured > span { margin-right: 14px; }
+        }
         /* A phone stacks the pair: the fight across the top, then Roblox as a strip with its picture cut in at the end. */
         @container (max-width: 439.98px) {
             .games { grid-template-columns: minmax(0, 1fr); }

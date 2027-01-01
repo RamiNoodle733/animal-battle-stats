@@ -939,8 +939,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             --first: clamp(150px, calc(var(--page) - var(--hud-h) - var(--dock-h) - var(--under)), calc(var(--page) * .54));
             --then: clamp(120px, calc(var(--page) - var(--hud-h) - var(--dock-h) - var(--under) - 180px), calc(var(--page) * .46));
             --row: var(--first);
-            --names: 45px; /* the name and the health bar with its frame: the animals begin below them */
+            --names: 50px; /* the name beside its tier, and the health bar in its frame: the animals begin below them */
         }
+        .vs.is-sealed { --names: 40px; }
         .vs.has-fought { --row: var(--then); }
         .ring {
             --room: calc(var(--row) + 4px);
@@ -956,7 +957,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             position: absolute; z-index: 2; left: 0; top: calc(var(--names) + (var(--rest) - var(--names)) * .46); width: min(66vw, 460px); height: calc((var(--rest) - var(--names)) * .54);
             padding: 0; transform-origin: 50% 100%;
         }
-        .side-b .f-stage { --high: calc((var(--room) - 36px - var(--names)) * .54); --rest: calc(var(--high) + var(--names)); --fight: calc((var(--ring, 0px) - 104px) * .54 + 44px); z-index: 1; left: auto; right: 0; top: var(--names); height: var(--high); }
+        .side-b .f-stage { --high: calc((var(--room) - 36px - var(--names)) * .54); --rest: calc(var(--high) + var(--names)); --fight: calc((var(--ring, 0px) - 60px - var(--names)) * .54 + var(--names)); z-index: 1; left: auto; right: 0; top: var(--names); height: var(--high); }
         .f-platform { left: 8%; right: 8%; bottom: -5%; height: 16%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); transform: none; }
         /* What a friend asks comes before the names of the tabs, so it is seen. */
         .vs.friend-round .challenge-note { order: -1; }
@@ -975,8 +976,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     @media (max-width: 900px) and (min-height: 480px) {
         .vs.in-ring .ring { --room: var(--ring); z-index: 4; }
         .vs.in-ring .f-head, .vs.in-ring .hp { z-index: 7; }
-        .vs.in-ring .side-a .f-stage, .vs.in-ring .side-b .f-stage { z-index: 5; top: 44px; width: min(66vw, 460px); height: calc((var(--ring) - 104px) * .54); pointer-events: none; animation: step-in .4s var(--ease); }
-        .vs.in-ring .side-a .f-stage { z-index: 6; top: calc(64px + (var(--ring) - 104px) * .46); }
+        .vs.in-ring .side-a .f-stage, .vs.in-ring .side-b .f-stage { z-index: 5; top: var(--names); width: min(66vw, 460px); height: calc((var(--ring) - 60px - var(--names)) * .54); pointer-events: none; animation: step-in .4s var(--ease); }
+        .vs.in-ring .side-a .f-stage { z-index: 6; top: calc(20px + var(--names) + (var(--ring) - 60px - var(--names)) * .46); }
         .vs.left-ring .f-stage { animation: step-back .4s var(--ease); }
         .vs.in-ring .lunge .f-art :global(img:not(.ghost)) { transform: translate(24%, -22%) rotate(-6deg) scale(1.1) scaleX(var(--face, 1)); }
         .vs.in-ring .side-b.lunge .f-art :global(img:not(.ghost)) { transform: translate(-24%, 22%) rotate(6deg) scale(1.1) scaleX(var(--face, 1)); }

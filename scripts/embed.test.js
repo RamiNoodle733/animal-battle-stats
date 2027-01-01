@@ -50,7 +50,9 @@ async function fresh(t, reducedMotion = 'reduce') {
 async function fits(frame, width) {
     const dimensions = await frame.locator('main').evaluate(async main => {
         if (document.readyState !== 'complete') await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
-        await document.fonts.ready;
+        // ready alone answers at once while nothing has asked for a font yet.
+        await Promise.all([...document.fonts].map(face => face.load().catch(() => {})));
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
         const doc = document.documentElement;
         // The steel frame of a health bar lies around it on purpose, so there the words decide.
         const words = bar => { const [out, within] = [bar.firstElementChild.nextElementSibling.getBoundingClientRect(), bar.getBoundingClientRect()]; return out.left < within.left || out.right > within.right || out.height > within.height + 1; };

@@ -216,13 +216,15 @@ function payWords(game, ranked, currency) {
 // `close` is the game's sentence for a fight that could go the other way.
 // How many days an animal takes, and some others, when somebody does it all: an hour of play, the daily quests, and the
 // daily rewards in a row. After the last reward only play and quests count, because the game doesn’t say how they go on.
-function savingWords(ranked, { hour, quests, seen, rewards, to, also }, currency) {
+// `quick` is what three sets of quick quests pay at least.
+function savingWords(ranked, { hour, quests, quick = 0, seen, rewards, to, also = [] }, currency) {
     const one = ranked.find(a => a.slug === to);
-    const gifts = day => rewards.slice(0, day).reduce((a, b) => a + b, 0), has = day => day * (hour + quests) + gifts(day);
+    const gifts = day => rewards.slice(0, day).reduce((a, b) => a + b, 0), has = day => day * (hour + quests + quick) + gifts(day);
     const days = a => { let day = 1; while (has(day) < a.price) day++; return day; }, n = days(one), row = Math.min(n, rewards.length);
     const others = ranked.filter(a => also.includes(a.slug)).sort((a, b) => a.price - b.price);
-    return `${count(n, 'day')}, if you do it all. An hour of play a day pays ${format(hour)} ${currency}, the daily quests paid ${format(quests)} on ${longDay(seen)}, and the daily rewards add ${format(gifts(n))} over ${row} days in a row. That makes ${format(has(n))}, and the ${one.name} costs ${format(one.price)}. `
-        + `${list(others.map((a, i) => i ? `the ${a.name} ${days(a)}` : `The ${a.name} takes ${count(days(a), 'day')}`))}. With the hour of play alone, the ${one.name} takes ${count(Math.ceil(one.price / hour), 'day')}. Quick quests aren’t counted here, so it can go faster.`;
+    return `${count(n, 'day')}, if you do it all. An hour of play a day pays ${format(hour)} ${currency}, the daily quests paid ${format(quests)} on ${longDay(seen)}, ${quick ? `three sets of quick quests pay ${format(quick)} or more, ` : ''}and the daily rewards add ${format(gifts(n))} over ${row} days in a row. That makes ${format(has(n))}, and the ${one.name} costs ${format(one.price)}. `
+        + (others.length ? `${list(others.map((a, i) => i ? `the ${a.name} ${days(a)}` : `The ${a.name} takes ${count(days(a), 'day')}`))}. ` : '')
+        + `With the hour of play alone, the ${one.name} takes ${count(Math.ceil(one.price / hour), 'day')}.${quick ? '' : ' Quick quests aren’t counted here, so it can go faster.'}`;
 }
 
 export function resultWords({ sides, winner, time }, game, close) {

@@ -200,6 +200,12 @@ test('FERAL facts and questions use the same numbers, class rules and names as t
     assert.deepEqual(told.pop(), ['Siberian Tiger', Math.ceil(priceOf('Siberian Tiger') / hour)], 'with the hour of play alone');
     assert.deepEqual(told.map(([name]) => name), ['Red Fox', 'Cougar', 'Bald Eagle', 'African Lion', 'Polar Bear', 'Asian Elephant']);
     for (const [name, n] of told) assert.equal(n, days(name), name);
+    // The giraffe with three sets of quick quests a day.
+    const giraffe = 'How do I get the giraffe in FERAL fast?', plan = feral.asked.find(([q]) => q === giraffe)[1], words = questions.find(({ q }) => q === giraffe).a;
+    let has = 0, day = 0;
+    while (has < priceOf('Giraffe')) has += hour + quests + plan.quick + (rewards[day++] || 0);
+    assert.deepEqual(plan.rewards, rewards);
+    assert.ok(words.startsWith(`${day} days, if you do it all. `) && words.includes(`That makes ${has.toLocaleString('en-US')}, and the Giraffe costs ${priceOf('Giraffe').toLocaleString('en-US')}. With the hour`), words);
     // The newest animal comes first, with the closest fight it wins.
     const opening = fight(...firstPair(ranked, feral.added, feral.first));
     assert.deepEqual(opening.sides.map(side => side.animal.name), ['Giraffe', 'Polar Bear']);

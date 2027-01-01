@@ -202,7 +202,6 @@ test('the Worker answers them all at once, as the same visitor, and does not wai
     assert.deepEqual([asked.headers['x-abs-client-ip'], asked.headers['x-abs-client-country'], asked.headers['x-abs-client-city'], asked.headers['x-clock'], asked.headers['x-extreme'], asked.headers.cookie],
         ['203.0.113.9', 'JP', encodeURIComponent('Ōsaka'), '-540', '1', 'abs_auth_token=old']);
     assert.equal(seen.find(({ url }) => url.includes('=world')).body, '{"day":11}');
-    assert.ok(seen.findIndex(({ url }) => url.includes('=me')) < seen.findIndex(({ url }) => url.includes('=visit')), 'whoever is waited for goes first');
     assert.deepEqual([asked.headers.origin, seen.find(({ url }) => url.includes('=world')).headers.origin], [undefined, SITE]);
     assert.deepEqual(counted, [['puzzle_start bears_seen', '203.0.113.9', SITE]]);
     assert.ok(waiting.length); // the Worker stays awake for the visit
@@ -212,6 +211,11 @@ test('the Worker answers them all at once, as the same visitor, and does not wai
 test('who somebody is comes first and alone, everything else when it is ready', async (t) => {
     const { together } = await import('../edge/together.mjs');
     const open = {};
+    // Six calls at once may wait for their answer there, so a count that stands first still goes last.
+    const order = [];
+    const count = [{ m: 'POST', u: '/api/tally', b: 'rare_start' }, { m: 'GET', u: '/api/auth?action=me' }];
+    await together(new Request(SITE + '/api/together', { method: 'POST', body: JSON.stringify(count) }), {}, undefined, async (request) => { order.push(new URL(request.url).pathname); return new Response('{}'); });
+    assert.deepEqual(order, ['/api/auth', '/api/tally']);
     const handle = (request) => new Promise((done) => { open[new URL(request.url).search || '/live'] = (...answer) => done(new Response(...answer)); });
     const calls = ['/api/auth?action=world', '/api/live', '/api/auth?action=me'].map((u) => ({ m: 'GET', u }));
     let response;

@@ -53,7 +53,7 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
                 text = lines.pop();
                 for (const line of lines) {
                     const { i, s, h, b } = JSON.parse(line);
-                    list[i].done(new Response(s === 204 ? null : b, { status: s, headers: h }));
+                    list[i].done?.(new Response(s === 204 ? null : b, { status: s, headers: h }));
                 }
             }
             throw new TypeError('Failed to fetch'); // for whoever got no line
@@ -91,6 +91,7 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
         if (u === '/api/tally' && typeof data === 'string' && !data.startsWith('miss_')) {
             names.push(data);
             if (document.hidden) leave();
+            else if (names.length === MOST) send();
             else within(LATER);
             return true;
         }

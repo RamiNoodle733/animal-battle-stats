@@ -1,11 +1,9 @@
-// Extreme Diff inside Discord. Its own Worker on the free plan: the site's Worker (edge/) knows nothing
+// Animal Battle Stats inside Discord. Its own Worker on the free plan: the site's Worker (edge/) knows nothing
 // about it. Setup, step by step: SETUP.md
 {
     "name": "abs-discord",
     "main": "./src/worker.mjs",
     "compatibility_date": "2026-12-01",
-    // lib/extreme.js asks for node:fs and node:path when it loads.
-    "compatibility_flags": ["nodejs_compat"],
 
     // The game's page, pictures and scripts, written by build.mjs. Cloudflare serves these itself.
     "assets": { "directory": "./dist" },
@@ -18,7 +16,8 @@
     // day's game. PRESSES: the command and the buttons in Discord. STEPS: what the game's page sends.
     "ratelimits": [
         { "name": "PRESSES", "namespace_id": "7301", "simple": { "limit": 20, "period": 60 } },
-        { "name": "STEPS", "namespace_id": "7302", "simple": { "limit": 60, "period": 60 } }
+        { "name": "STEPS", "namespace_id": "7302", "simple": { "limit": 60, "period": 60 } },
+        { "name": "SUGGESTIONS", "namespace_id": "7303", "simple": { "limit": 120, "period": 60 } }
     ],
 
     // Players see this address, so it is the site's own. Cloudflare's free workers.dev address has the name of

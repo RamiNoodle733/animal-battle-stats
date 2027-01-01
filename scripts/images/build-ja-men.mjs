@@ -26,7 +26,7 @@ for (const [depth, men] of CROWD.entries()) {
 }
 const gorilla = await sharp('images/animals/gorilla.png').trim().flop(!facing.left.includes('gorilla')).resize({ height: 420 }).png().toBuffer();
 const broad = (await sharp(gorilla).metadata()).width;
-const ground = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><filter id="b"><feGaussianBlur stdDeviation="11"/></filter></defs>'
+const ground = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><filter id="b" x="-20%" y="-150%" width="140%" height="400%"><feGaussianBlur stdDeviation="11"/></filter></defs>'
     + '<ellipse cx="925" cy="572" rx="' + Math.round(broad * .46) + '" ry="20" fill="#000" fill-opacity=".6" filter="url(#b)"/></svg>');
 const scene = await sharp('images/games/extreme-diff/land.webp').resize(1200, 630).modulate({ brightness: .76 })
     .composite([{ input: ground, left: 0, top: 0 }, ...crowd, { input: gorilla, left: Math.round(925 - broad / 2), top: 160 }]).png().toBuffer();

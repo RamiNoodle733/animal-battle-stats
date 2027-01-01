@@ -123,7 +123,7 @@ test('outside entries count once per day, and the server takes only the named co
     const script = read('astro/src/scripts/analytics.js').replace(/^import .*$/gm, '').replace(/^export /gm, '');
     const open = referrer => require('node:vm').runInNewContext(script, {
         ...counters, URL, URLSearchParams, localStorage, sessionStorage: storage(),
-        document: { referrer, querySelector: selector => selector === '[data-ja-men]' ? { dataset: { arrival: 'ja_men' } } : null, addEventListener() {} },
+        document: { referrer, querySelector: selector => selector === '[data-arrival]' ? { dataset: { arrival: 'ja_men' } } : null, addEventListener() {} },
         location: { hostname: 'animalbattlestats.com', pathname: path, search: '', hash: '' },
         window: {}, navigator: { sendBeacon: (_, name) => sent.push(name) }
     });

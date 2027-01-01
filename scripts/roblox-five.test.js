@@ -106,8 +106,8 @@ test('the green button at the top and the home page’s tile lead there', async 
                 size.tileHeight <= 60 && size.scrollWidth <= size.clientWidth + 1,
                 JSON.stringify({ width, game, ...size }));
         }
-        if (width === 390) assert.ok(await home.locator('.home-search').evaluate(button =>
-            button.getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top));
+        if (width === 390) assert.ok(await home.locator('.other-roblox').evaluate(row =>
+            row.getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top));
     }
     const mark = home.locator('.hud .play-btn');
     assert.equal(await mark.getAttribute('aria-label'), 'Play on Roblox');

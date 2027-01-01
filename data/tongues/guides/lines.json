@@ -1,6 +1,6 @@
 {
   "en": {
-    "heading": "Other Roblox games: 7 fights a day",
+    "heading": "Roblox animal games: who wins?",
     "tile": "{n} animals",
     "note": "These games aren’t ours.",
     "guide": "Roblox animal rankings and fights",
@@ -11,7 +11,7 @@
     "krillion": "Find other games to play"
   },
   "de": {
-    "heading": "Andere Roblox-Spiele: 7 Kämpfe am Tag",
+    "heading": "Roblox-Tierspiele: Wer gewinnt?",
     "tile": "{n} Tiere",
     "note": "Diese Spiele sind nicht von uns.",
     "guide": "Tierranglisten und Kämpfe in Roblox",
@@ -22,7 +22,7 @@
     "krillion": "Entdecke weitere ähnliche Spiele"
   },
   "es": {
-    "heading": "Otros juegos de Roblox: 7 combates al día",
+    "heading": "Juegos de animales de Roblox: ¿quién gana?",
     "tile": "{n} animales",
     "note": "Estos juegos no son nuestros.",
     "guide": "Clasificación y combates de animales en Roblox",
@@ -33,7 +33,7 @@
     "krillion": "Descubre otros juegos parecidos"
   },
   "fr": {
-    "heading": "Autres jeux Roblox : 7 combats par jour",
+    "heading": "Jeux d’animaux Roblox : qui gagne ?",
     "tile": "{n} animaux",
     "note": "Ces jeux ne sont pas les nôtres.",
     "guide": "Classement et combats d’animaux sur Roblox",
@@ -44,7 +44,7 @@
     "krillion": "Découvre d’autres jeux similaires"
   },
   "it": {
-    "heading": "Altri giochi Roblox: 7 scontri al giorno",
+    "heading": "Giochi di animali su Roblox: chi vince?",
     "tile": "{n} animali",
     "note": "Questi giochi non sono nostri.",
     "guide": "Classifica e scontri tra animali su Roblox",
@@ -55,7 +55,7 @@
     "krillion": "Scopri altri giochi simili"
   },
   "pl": {
-    "heading": "Inne gry na Robloxie: 7 walk dziennie",
+    "heading": "Gry o zwierzętach na Robloxie: kto wygra?",
     "tile": "Zwierzęta: {n}",
     "note": "To nie są nasze gry.",
     "guide": "Ranking i walki zwierząt na Robloxie",
@@ -66,7 +66,7 @@
     "krillion": "Znajdź inne podobne gry"
   },
   "pt": {
-    "heading": "Outros jogos do Roblox: 7 lutas por dia",
+    "heading": "Jogos de animais do Roblox: quem ganha?",
     "tile": "{n} animais",
     "note": "Esses jogos não são nossos.",
     "guide": "Classificação e lutas de animais no Roblox",
@@ -77,7 +77,7 @@
     "krillion": "Descubra outros jogos parecidos"
   },
   "ru": {
-    "heading": "Другие игры Roblox: 7 боёв в день",
+    "heading": "Игры про животных в Roblox: кто победит?",
     "tile": "Животных: {n}",
     "note": "Эти игры создали не мы.",
     "guide": "Рейтинг и бои животных в Roblox",
@@ -88,7 +88,7 @@
     "krillion": "Найди другие похожие игры"
   },
   "ja": {
-    "heading": "ほかのRobloxゲーム：毎日7戦",
+    "heading": "Robloxの動物ゲーム：勝つのはどっち？",
     "tile": "{n}種の動物",
     "note": "どれも私たちが作ったゲームではありません。",
     "guide": "Robloxの動物ランキングと対戦",

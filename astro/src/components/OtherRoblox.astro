@@ -1,6 +1,8 @@
 ---
-// The three Roblox games of other makers whose animals have seven daily fights here: on the home page and under the browser games.
+// The three Roblox games of other makers whose animals fight here, one on one, in packs and seven times a day: on the home page, where
+// taps are counted (home_row_*, pages/index.astro), and under the browser games.
 import roster from '../../../data/roblox-animal-games.json';
+import numbers from '../../../data/game-numbers.json';
 import { copy, guides } from '../lib/game-guides.mjs';
 import { getAnimal } from '../lib/catalog.js';
 
@@ -11,10 +13,10 @@ const words = copy(Astro.props.code);
     {guides.map(({ slug, animal }) => {
         const game = roster.games.find(({ key }) => key === slug);
         return (
-            <a href={'/tier-list/' + slug} class={game.look || game.code}>
+            <a href={'/tier-list/' + slug} class={game.look || game.code} data-row={game.code}>
                 <img src={getAnimal(animal).img.thumb} alt="" width="96" height="40" loading="lazy" decoding="async" />
                 <b>{game.short}</b>
-                <span>{words.tile.replace('{n}', game.animals.length)}</span>
+                <span>{words.tile.replace('{n}', Object.keys(numbers[game.code].animals).length)}</span>
             </a>
         );
     })}
@@ -40,6 +42,8 @@ const words = copy(Astro.props.code);
     .other-roblox .field-guide b { font-size: 24px; letter-spacing: .03em; }
     .other-roblox span { font-size: 12px; font-weight: 700; }
     .other-roblox a:hover b { text-decoration: underline; }
+    /* On phones it stands in the menu column, between the tiles and the search. */
+    @media (max-width: 900px) { .in-home { max-width: none; margin: 4px 0 2px; } }
     .in-games { max-width: none; margin: 6px 0 8px; }
     .in-games h2 { font: 900 clamp(1.2rem, 5.6vw, 1.7rem)/1 var(--font-display); letter-spacing: .01em; margin-bottom: 5px; }
 </style>

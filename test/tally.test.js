@@ -403,7 +403,7 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('share', { tongue: 'de' }), 'share');
     assert.equal(countedAs('mystery_start', { game: 'run' }), 'mystery_more_start');
-    for (const name of ['next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back', 'guess_open', 'guess_locked', 'guess_play', 'week_seen', 'week_home_seen', 'week_home_tap', 'week_play_seen', 'week_play', 'week_more', 'week_take', 'table_seen', 'table_play', 'table_take', 'table_join', 'week_join', 'record_seen', 'record_keep', 'today_waiting', 'today_thing']) {
+    for (const name of ['next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back', 'guess_open', 'guess_locked', 'guess_play', 'week_seen', 'week_home_seen', 'week_home_tap', 'home_row_feral', 'home_row_savannah', 'home_row_pixel', 'week_play_seen', 'week_play', 'week_more', 'week_take', 'table_seen', 'table_play', 'table_take', 'table_join', 'week_join', 'record_seen', 'record_keep', 'today_waiting', 'today_thing']) {
         assert.equal(countedAs(name), name);
         assert.ok(read('docs/tally.md').includes(name));
     }

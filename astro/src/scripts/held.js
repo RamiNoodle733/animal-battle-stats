@@ -118,7 +118,8 @@ export async function plate(box) {
             + (row.you ? 'Whoever wins just as close takes it.' : 'Win just as close and take it.');
     }
     if (!('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver((entries) => {
+        const entry = entries[entries.length - 1];
         if (!entry.isIntersecting) return;
         observer.disconnect();
         countHeld(row ? 'held_seen' : 'held_free_seen');

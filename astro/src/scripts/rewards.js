@@ -386,7 +386,8 @@ function showThings() {
     if (coins) {
         $('[data-waiting]').textContent = `${count(coins)} BattlePoints are waiting for you`;
         if (!('IntersectionObserver' in window)) return;
-        const seen = new IntersectionObserver(([entry]) => {
+        const seen = new IntersectionObserver((entries) => {
+            const entry = entries[entries.length - 1];
             if (!entry.isIntersecting) return;
             measure('today_waiting');
             seen.disconnect();

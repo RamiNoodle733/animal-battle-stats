@@ -74,7 +74,8 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         }
     });
 
-    const seen = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => {
+    const seen = typeof IntersectionObserver === 'function' ? new IntersectionObserver((entries) => {
+        const entry = entries[entries.length - 1];
         if (!seenToday && loaded && daily && entry.intersectionRatio >= .5) {
             seenToday = true;
             once('next_seen', today);

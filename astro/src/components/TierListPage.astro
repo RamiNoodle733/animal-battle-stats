@@ -129,13 +129,13 @@ const jsonLd = [
                 <Icon name="crown" size={30} />
                 <h1 id="tl-title" class="panel-title">{heading}</h1>
                 <span class="aside">{order.length} animals · {year}</span>
-                {!game && <a class="tl-vote-chip" href="/vote#rank" title="Vote animals underrated or overrated"><span aria-hidden="true">▲▼</span>Vote</a>}
-                {codes && <a class="tl-codes" href="#codes"><span><UiIcon name="gift" size={17} />Codes</span></a>}
+                {!game && <a class="tl-vote-chip metal" href="/vote#rank" title="Vote animals underrated or overrated"><span aria-hidden="true">▲▼</span>Vote</a>}
+                {codes && <a class="tl-codes metal" href="#codes"><span><UiIcon name="gift" size={17} />Codes</span></a>}
             </div>}
             {!guide && <TierTabs game={game} group={group} />}
             {!game && (
-                <p class="tl-do">
-                    <a class="tl-make" href={home ? '#make' : '/tier-list#make'} data-sfx><b>Make your own</b></a>
+                <p class="tl-do plate-set">
+                    <a class="tl-make main-plate" href={home ? '#make' : '/tier-list#make'} data-sfx><b>Make your own</b></a>
                     <a href="/animals-i-could-beat-in-a-fight" data-sfx><img src={getAnimal('goose').img.thumb} width="44" height="33" alt="" /><b>Which could you beat?</b></a>
                 </p>
             )}
@@ -161,7 +161,7 @@ const jsonLd = [
                     <details class="tl-game"><summary>Where the numbers come from</summary><p>{order.length < game.listed ? `${order.length} of the ${game.listed}` : `All ${order.length}`} animals by {game.short}’s own numbers, {how}{checked && <> and checked against <a href={cards.table} target="_blank" rel="noopener">its makers’ table</a> on {checked}</>}. {later && later + ' '}{cards.stage && cards.stage + ' '}We’re not connected with its makers, {game.maker}.</p></details>
                 </>) : game && (<>
                     <p class="tl-game">{game.of ? `${list.length} of ${game.short}’s ${game.of} animals` : game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
-                    <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>
+                <p class="tl-do tl-round plate-set"><a class="tl-make main-plate" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>
                 </>)}
                 {codes && <GameCodes game={game} codes={codes} buy={ranked && codesBuy(game, ranked, cards.currency)} looksLeft={looksLeft} />}
                 {game && <GameRate game={ratingGame} numbers={Boolean(ranked)} />}
@@ -172,7 +172,7 @@ const jsonLd = [
                         <p>The {ranked[0].name} beats {ranked[0].wins === ranked.length - 1 ? 'all ' : ''}{ranked[0].wins} others in a 1v1. Then come the {ranked[1].name} with {winCount(ranked[1])} and the {ranked[2].name} with {ranked[2].wins}.</p>
                     </div>}
                     <TierBoard list={ranked.map(a => ({ ...a, record: winCount(a) }))} full={false} inGame />
-                    <p class="tl-do tl-round">{game.daily
+                    <p class="tl-do tl-round plate-set">{game.daily
                         ? <button class="btn btn-gold" data-day-start>Play today’s 7 fights</button>
                         : <a href={`/round/${game.round}#play`} data-sfx><b>7 fights with the real animals</b></a>}</p>
                     <GameNumbers game={game} ranked={ranked} looksLeft={looksLeft} currency={cards.currency} faq={faq} />
@@ -241,10 +241,7 @@ const jsonLd = [
     .tiers { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); max-width: 1600px; margin: 0 auto; }
     .board { min-height: 0; }
     .tl-do { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 10px 2px; }
-    .tl-do a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 4px 10px; color: #fff; background: #2a2d34; border-radius: 9px; text-decoration: none; }
-    .tl-do a:hover { background: #363a43; }
-    .tl-do .tl-make { color: #17110a; background: var(--gold); }
-    .tl-do .tl-make:hover { background: var(--gold-2); }
+    .tl-do a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 4px 10px; text-decoration: none; overflow-wrap: anywhere; }
     .tl-do img { flex: none; width: 44px; height: 38px; object-fit: contain; }
     .tl-do b { font: 900 1.12rem/1.02 var(--font-display); letter-spacing: .01em; }
     .tl-do .tl-make b { font-size: 1.4rem; }
@@ -294,13 +291,12 @@ const jsonLd = [
     .tl-vote-chip { display: none; }
     /* 44 px to tap, and the head stays as low as it is without it. */
     .tl-codes { flex: none; display: grid; place-items: center; min-height: 44px; margin: -6px -6px -6px 0; }
-    .tl-codes span { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; font: 900 1rem/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: #1d1400; background: linear-gradient(165deg, var(--gold-2), var(--gold)); border-radius: 8px; }
-    .tl-codes:hover span { filter: brightness(1.1); }
+    .tl-codes span { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; font: 900 1rem/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; }
     @media (max-width: 1000px) {
         .tiers { grid-template-columns: 1fr; }
         .side { display: none; }
         /* The side panel's vote prompt, as a button in the board's head. */
-        .tl-vote-chip { display: inline-flex; align-items: center; gap: 5px; flex: none; margin-left: 8px; padding: 4px 10px; font-family: var(--font-display); font-size: 0.9rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #1d1400; background: linear-gradient(165deg, var(--gold-2), var(--gold)); border-radius: 8px; }
+        .tl-vote-chip { display: inline-flex; align-items: center; gap: 5px; flex: none; margin-left: 8px; padding: 4px 10px; font-family: var(--font-display); font-size: 0.9rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
         .tl-vote-chip span { font-size: 0.62rem; letter-spacing: -1px; }
     }
     @media (max-width: 640px) {

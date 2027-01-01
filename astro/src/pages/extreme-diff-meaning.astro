@@ -84,7 +84,7 @@ const jsonLd = [
                         <div class="xm-words"><h3>{name}</h3><p>{means}</p></div>
                         <span class="xm-pic"><AnimalImage animal={animal} sizes="150px" alt="" class="animal-art" /></span>
                         <p class="xm-left"><a href={`/stats/${animal.slug}`}>{animal.name}</a><b>{hp} HP left</b></p>
-                        <span class="xm-bar" aria-hidden="true"><i></i></span>
+                        <span class="xm-bar xd-bar" aria-hidden="true"><i></i></span>
                     </li>
                 ))}
             </ol>
@@ -137,8 +137,8 @@ const jsonLd = [
     .xm-left { align-self: center; text-align: right; }
     .xm-left a { font-weight: 700; color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.4); }
     .xm-left b { display: block; margin-top: 2px; font: 900 1.45rem/1.1 var(--font-display); color: var(--g); }
-    .xm-bar { grid-column: 1 / -1; height: 20px; margin-top: 6px; background: #2a1413; border: 2px solid #f4ecdc; border-radius: 3px; box-shadow: 0 0 0 2px #0a0706; }
-    .xm-bar i { display: block; width: max(4px, calc(var(--hp) * 100%)); height: 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--g) 55%, #fff), var(--g) 45%, color-mix(in srgb, var(--g) 74%, #000)); }
+    .xm-bar { grid-column: 1 / -1; height: 16px; margin: 8px 4px 2px; }
+    .xm-bar i { display: block; width: max(4px, calc(var(--hp) * 100%)); height: 100%; background: var(--shine), var(--g); background-image: linear-gradient(180deg, color-mix(in srgb, var(--g) 55%, #fff), var(--g) 45%, color-mix(in srgb, var(--g) 74%, #000)); }
     .xm .xm-note { font-size: 0.88rem; }
 
     .xm-fights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 12px 0 0; padding: 0; list-style: none; }

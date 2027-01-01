@@ -1,4 +1,5 @@
 ---
+import '../styles/answer.css';
 // "Make your own" on /tier-list (#make): animals come one after the other, a tap on a tier puts them there, and the end is a tier list with a
 // picture and a link to send. scripts/tier-maker.js runs it, lib/my-tiers.mjs has the questions and the rules.
 import UiIcon from './UiIcon.astro';
@@ -17,11 +18,11 @@ const first = getAnimal(ASKS[0].animals[0]);
 <section class="tm" data-maker data-phase="play" aria-labelledby="tm-title">
     <header class="tm-head">
         <h2 class="tm-title" id="tm-title" tabindex="-1" data-title>Animal tier list maker</h2>
-        <div class="tm-asks" role="group" aria-label="What is your list about?" data-asks>
+        <div class="tm-asks plate-set" role="group" aria-label="What is your list about?" data-asks>
             {ASKS.map((ask, index) => <button type="button" data-ask={ask.key} aria-pressed={String(!index)}>{ask.label}</button>)}
         </div>
         <p class="tm-agree">Would you change anything?</p>
-        <a class="tm-close" href="/tier-list" aria-label="Back to the tier list of all animals" data-close><span aria-hidden="true">×</span></a>
+        <a class="tm-close metal" href="/tier-list" aria-label="Back to the tier list of all animals" data-close><span aria-hidden="true">×</span></a>
     </header>
     <div class="tm-stage" data-stage>
         <picture aria-hidden="true">
@@ -47,8 +48,8 @@ const first = getAnimal(ASKS[0].animals[0]);
         <button class="btn" type="button" data-done disabled>I’m done</button>
     </p>
     <div class="tm-find" data-finder hidden>
-        <div class="tm-bar"><label class="visually-hidden" for="tm-find">Add an animal</label><input id="tm-find" type="search" placeholder="Type any animal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-find /><button type="button" data-shut>Close</button></div>
-        <div class="tm-found" data-found></div>
+        <div class="tm-bar answer"><label class="visually-hidden" for="tm-find">Add an animal</label><input id="tm-find" type="search" placeholder="Type any animal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-find /><button class="btn" type="button" data-shut>Close</button></div>
+        <div class="tm-found plate-set" data-found></div>
     </div>
     <div class="tm-end" data-end hidden>
         <p class="tm-two tm-send">
@@ -84,10 +85,8 @@ const first = getAnimal(ASKS[0].animals[0]);
     .tm[data-phase="play"] .tm-title { display: none; }
     .tm-asks { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .tm-asks::-webkit-scrollbar { display: none; }
-    .tm-asks button { flex: none; min-height: 40px; padding: 0 11px; font: 800 1.08rem/1 var(--font-display); letter-spacing: .01em; color: #fff; background: #1a1c21; border: 1px solid var(--line-2); border-radius: 9px; cursor: pointer; }
-    .tm-asks button[aria-pressed="true"] { color: #17110a; background: var(--gold); border-color: var(--gold); }
-    .tm-close { grid-column: 2; display: grid; place-items: center; width: 40px; height: 40px; font: 600 1.7rem/1 Inter, system-ui, sans-serif; color: #fff; background: #1a1c21; border-radius: 9px; text-decoration: none; }
-    .tm-close:hover, .tm-asks button:hover:not([aria-pressed="true"]) { background: #2a2d34; }
+    .tm-asks button { flex: none; padding: 0 11px; font: 800 1.08rem/1 var(--font-display); letter-spacing: .01em; cursor: pointer; }
+    .tm-close { grid-column: 2; display: grid; place-items: center; width: 44px; font: 600 1.7rem/1 Inter, system-ui, sans-serif; text-decoration: none; }
 
     /* whoever is next */
     .tm-stage { position: relative; overflow: hidden; border-radius: 12px; background: #1b1512; container-type: size; }
@@ -124,13 +123,10 @@ const first = getAnimal(ASKS[0].animals[0]);
     .tm-press .btn[disabled] { opacity: .45; }
 
     /* any other animal */
-    .tm-find { position: absolute; z-index: 6; inset: 54px 10px auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; background: #14161a; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, .7); }
-    .tm-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
-    .tm-bar input { min-width: 0; height: 48px; padding: 0 14px; font: 600 1.06rem Inter, system-ui, sans-serif; color: #17110a; background: #fff; border: 0; border-radius: 9px; }
-    .tm-bar button { min-width: 64px; font: 800 1.05rem/1 var(--font-display); color: #fff; background: #2a2d34; border: 0; border-radius: 9px; cursor: pointer; }
+    .tm-find { position: absolute; z-index: 6; inset: 54px 10px auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; background: var(--hex) 0 0 / var(--hex-size) #14161a; border: 1px solid transparent; border-image: var(--panel-frame); border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, .7); }
     .tm-found { display: grid; gap: 2px; }
-    .tm-found button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 8px; font: 700 1rem Inter, system-ui, sans-serif; text-align: left; color: #fff; background: none; border: 0; border-radius: 7px; cursor: pointer; }
-    .tm-found button:hover, .tm-found button:first-child { background: #262a31; }
+    .tm-found button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 8px; font: 700 1rem Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
+    .tm-found button:first-child { filter: brightness(1.15); }
     .tm-found img { width: 46px; height: 36px; object-fit: contain; }
     .tm-found p { padding: 8px; }
 
@@ -168,7 +164,6 @@ const first = getAnimal(ASKS[0].animals[0]);
     @media (max-width: 899px) and (max-height: 620px) {
         .tm { gap: 5px; padding-block: 5px; min-height: 0; }
         .tm-board { gap: 2px; }
-        .tm-asks button, .tm-close, .tm-press .btn { min-height: 36px; height: 36px; }
         .tm-asks button { padding: 0 9px; font-size: 1rem; }
         .tm-photo { top: 26px; bottom: 32px; }
         .tm-name { font-size: min(1.5rem, (100cqw - 20px) / (var(--letters) * .47)); }
@@ -179,7 +174,7 @@ const first = getAnimal(ASKS[0].animals[0]);
         .tm-title, .tm[data-phase="play"] .tm-title { display: block; margin-right: 12px; font-size: 2rem; }
         .tm-agree { grid-area: auto; }
         .tm-close { grid-column: 3; }
-        .tm-asks button { min-height: 42px; padding: 0 15px; }
+        .tm-asks button { padding: 0 15px; }
         .tm-stage { grid-area: stage; }
         .tm-photo { inset: 60px 70px 66px; }
         .tm-hint { inset-inline: 110px; top: 18px; font-size: 1.1rem; }

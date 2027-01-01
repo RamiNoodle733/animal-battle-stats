@@ -1,5 +1,6 @@
 ---
-import { mountains } from '../../../data/ground-credits.json';
+import grounds from '../../../data/ground-credits.json';
+import { GROUNDS } from '../lib/sizes.js';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import UiIcon from '../components/UiIcon.astro';
@@ -7,6 +8,8 @@ import AnimalImage from '../components/AnimalImage.astro';
 import { animals, getAnimal, guests, guestImage, sourceCount, researchedCount } from '../lib/catalog.js';
 import { creditFor, gamePhotoFor } from '../lib/credits.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
+
+const { mountains } = grounds;
 
 // Every animal's photo credit (the site's own), and under it the Roblox game's
 // photo where the game's card uses a different one: the game names nobody and
@@ -40,6 +43,14 @@ const jsonLd = [{ '@type': 'WebPage', url: absoluteUrl('/credits'), name: 'Photo
                 <p>In the <a class="link" href="/animal-size-comparison">size comparison</a>, the tennis ball is “Do you like tennis?” by honey-bee (<a class="link" href="https://commons.wikimedia.org/wiki/File:Do_you_like_tennis%3F_(500891469).jpg" rel="noopener" target="_blank">CC BY 2.0</a>) and the paper clip is “Un trombone sur une table 01” by Fawaz.tairou (<a class="link" href="https://commons.wikimedia.org/wiki/File:Un_trombone_sur_une_table_01.jpg" rel="noopener" target="_blank">CC BY-SA 4.0</a>), both cut out.</p>
                 <p>Icons are the Animal Battle Stats game icon set, shared with the Roblox game. Fonts: Inter and Big Shoulders Display (SIL Open Font License).</p>
                 <p>On the <a class="link" href="/tier-list/feral-animal-survival">FERAL tier list</a> and its link picture, the <a class="link" href={mountains.sourcePage}>mountain photo</a> by {mountains.artist} is cropped and shaded (<a class="link" href={mountains.licenseUrl}>{mountains.license}</a>). The paper is ours. The card lettering uses a <a class="link" href="https://openfontlicense.org/">subset of Josefin Sans Bold</a>.</p>
+                <details>
+                    <summary>Ground photos in Wrong Size and the size comparison</summary>
+                    <p>These photos are cropped, blurred and darkened. Each adaptation keeps the original license.</p>
+                    <ul>{[...new Set(Object.values(GROUNDS))].map((key) => {
+                        const photo = grounds[key];
+                        return <li><a class="link" href={photo.sourcePage}>{key}</a> by {photo.artist} ({photo.licenseUrl ? <a class="link" href={photo.licenseUrl}>{photo.license}</a> : photo.license})</li>;
+                    })}</ul>
+                </details>
                 <p>See each photo’s license for reuse terms. Cutout images derived from CC BY-SA photos are shared under the same license.</p>
             </div>
         </aside>

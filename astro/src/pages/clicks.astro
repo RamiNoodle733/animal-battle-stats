@@ -1,4 +1,5 @@
 ---
+import '../styles/answer.css';
 import Base from '../layouts/Base.astro';
 import UiIcon from '../components/UiIcon.astro';
 import { animals, month, more, rows, wikipedia } from '../lib/clicks.js';
@@ -31,7 +32,7 @@ const lists = ['List of carnivorans by population', 'List of primates by populat
 
         <section>
             <h2><label for="clicks-search">Find an animal</label></h2>
-            <div class="lookup" hidden>
+            <div class="lookup answer" hidden>
                 <UiIcon name="search" />
                 <input id="clicks-search" type="search" placeholder="Type an animal name" autocomplete="off" spellcheck="false" aria-controls="clicks-rows" />
             </div>
@@ -86,8 +87,6 @@ const lists = ['List of carnivorans by population', 'List of primates by populat
     .clicks .play a { min-height: 52px; max-width: 100%; padding: 6px 12px; font-size: clamp(1.16rem, 4vw, 1.5rem); white-space: normal; }
     .clicks h2 { margin: 0 0 12px; font: 900 clamp(1.55rem, 4vw, 2rem)/1.1 var(--font-display); }
     .clicks .lookup { position: relative; margin-bottom: 14px; }
-    .clicks .lookup svg { position: absolute; top: 14px; left: 14px; width: 20px; height: 20px; color: #5c6068; }
-    .clicks input { width: 100%; min-width: 0; height: 48px; padding: 0 12px 0 44px; border: 0; border-radius: 10px; font: 700 1rem var(--font-body); color: #111; background: white; }
     .clicks table { border-collapse: collapse; width: 100%; table-layout: fixed; text-align: right; font-variant-numeric: tabular-nums; font-size: clamp(.75rem, 3.6vw, 1rem); }
     .clicks caption { text-align: left; font-size: .94rem; }
     .clicks th:first-child, .clicks td:first-child { text-align: left; width: 35%; }

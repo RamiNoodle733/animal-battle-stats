@@ -31,17 +31,23 @@ function said(animal) {
     return cm ? [`${metres(cm)} ${word}`, `${feet(cm)} ${word}`] : ['', ''];
 }
 
+export const GROUNDS = {
+    arena: 'savanna', savanna: 'savanna', forest: 'forest', jungle: 'jungle', desert: 'desert',
+    mountains: 'mountains', arctic: 'ice', wetlands: 'swamp', ocean: 'beach'
+};
+
 // One animal as the page needs it (and /data/animal-sizes.json).
 export function figure(animal) {
     const photo = photos.animals[animal.slug], { length, height, up, weight, as } = sizesOf(animal);
     const [, hash] = animal.img.variants[0].src.match(/-([0-9a-f]{10})-\d+\.webp$/);
     const kg = weight ? fmtWeight(weight) : null;
+    const at = movesIn(animal);
     return {
         s: animal.slug, name: animal.name, sizes: said(animal).map(typeset),
         w: photo.w, h: photo.h, line: photo.line || 0,
         img: photo.img, turn: photo.turn || 0, left: facing.left.includes(animal.slug) ? 1 : 0,
         hash, widths: [...(animal.img.tiny ? [animal.img.tiny.width] : []), ...animal.img.variants.map((variant) => variant.width)],
-        at: movesIn(animal), kg: weight,
+        at, ground: at === 'water' ? undefined : GROUNDS[animal.biome], kg: weight,
         row: [length ? [metres(length), feet(length), NOTES[as] || ''] : null, height ? [metres(height), feet(height), up ? 'standing up' : ''] : null, kg ? [kg.metric, kg.imperial] : null]
     };
 }

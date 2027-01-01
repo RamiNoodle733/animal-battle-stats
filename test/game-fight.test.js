@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { fight, fullHealth, shown, startHealth, closePairs, otherPairs, bestBuys, photoNote,
     resultWords, tierFor, standing, firstPair, gameRanking, gameQuestions, animalWords,
     codesBuy, laterWords, MOST, packFight, packLink, packName, packNeeded, packRows, packWords, reachRule } = require('../astro/src/lib/game-fight.mjs');
-const { gameCodes } = require('../astro/src/lib/game-codes.mjs');
+const { gameCodes, longDay } = require('../astro/src/lib/game-codes.mjs');
 const { games } = require('../data/roblox-animal-games.json');
 const numbers = require('../data/game-numbers.json');
 
@@ -297,12 +297,13 @@ test('Savannah Life profiles and answers use its own names and grown stats', () 
     assert.match(answer('What is the fastest'), /Cheetah.*68\.06.*Vulture.*43\.75/);
     assert.match(answer('Which animal is the best swimmer'), /Nile Crocodile.*29\.17/);
     assert.match(answer('What animals'), new RegExp(`The game has ${savannah.listed}: we left out the warthog\\.`));
-    assert.match(answer('Where do'), /100% growth, read on December 28, 2026\. On December 31, 2026 .*the same in the table.*3% higher.*NOYO Productions/);
+    const checked = 'On ' + longDay(numbers.savannah.checked);
+    assert.match(answer('Where do'), new RegExp(`100% growth, read on December 28, 2026\\. ${checked} .*the same in the table.*3% higher.*NOYO Productions`));
     // A card read later than the rest says so, until all of them are read again.
     assert.equal(laterWords(grown), '');
     const newer = grown.map(a => ['cheetah', 'leopard'].includes(a.slug) ? { ...a, read: '2027-01-05' } : a.slug === 'zebra' ? { ...a, read: '2027-01-02' } : a);
     assert.equal(laterWords(newer.filter(a => a.slug !== 'zebra')), 'The Leopard’s and the Cheetah’s are from January 5, 2027.');
-    assert.match(gameQuestions(savannah, newer, 'December 28, 2026', numbers.savannah).find(({ q }) => q.startsWith('Where do')).a, /read on December 28, 2026\. The Plains Zebra’s are from January 2, 2027\. The Leopard’s and the Cheetah’s are from January 5, 2027\. On December 31/);
+    assert.match(gameQuestions(savannah, newer, 'December 28, 2026', numbers.savannah).find(({ q }) => q.startsWith('Where do')).a, new RegExp('read on December 28, 2026\\. The Plains Zebra’s are from January 2, 2027\\. The Leopard’s and the Cheetah’s are from January 5, 2027\\. ' + checked));
     assert.match(answer('What isn’t'), /running away.*newborn/);
     assert.equal(answer('How many Lions does it take to beat the Bush Elephant in Savannah Life?'), '6. All of them attack at once and it takes them one by one. With 5 the Bush Elephant wins with 400 health left.');
     const words = slug => animalWords(pick(slug), numbers.savannah.currency);

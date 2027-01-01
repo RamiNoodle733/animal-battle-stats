@@ -202,6 +202,50 @@ test('the account wall keeps the trial message, falls back to VIP and offers the
     }
 });
 
+test('a guest’s closest win stands on the door with the number of animals, and without one the level stays', async () => {
+    const roster = [{ s: 'sun-bear', n: 'Sun Bear', i: '/sun-bear.webp' }, { s: 'leopard', n: 'Leopard', i: '/leopard.webp' }];
+    const two = [{ slug: 'leopard', rim: 'gold' }, { slug: 'sun-bear', rim: 'bronze' }];
+    const code = source('scripts/round-wall.js')
+        .replace(/async function wallLanguage[\s\S]*?export async function/, 'async function wallLanguage() {}\nasync function')
+        .replace("await import('./join-form.js')", 'await Promise.resolve({ openLimit: async () => {} })')
+        .replace("await import('./extreme-keeps.js')", 'await Promise.resolve({ comeAlong: along })');
+    for (const [all, list, back, said, badge] of [
+        [[], roster, '/extreme-diff#continue-17'],
+        [two.slice(0, 1), roster, '/extreme-diff#continue-17', 'Your Leopard, 733 BattlePoints and 153 XP come with you.', ''],
+        [two, roster, '/extreme-diff#continue-17', 'Your 2 animals, 733 BattlePoints and 153 XP come with you.', 2],
+        [two, [], '/extreme-diff#continue-17'],
+        [null, roster, '/extreme-diff#continue-17'],
+        [two, roster, '/one-ton#more']
+    ]) {
+        const elements = {};
+        const get = key => elements[key] ||= {
+            dataset: {}, classList: { add() {}, remove() {} }, append() {}, after() {}, remove() {}, prepend() {}, removeAttribute() {},
+            querySelector: child => get(key + ' ' + child), querySelectorAll: () => []
+        };
+        const tile = get('card [data-free-round] .door-level');
+        Object.assign(tile, { className: 'door-level', firstElementChild: { src: '/level.webp' } });
+        const { say } = require('../astro/src/lib/tongue.mjs');
+        const show = runInNewContext(code + '\nshowDoors', {
+            document: { createElement: get }, prices: '', styles: '', dayStart, say, tongue: () => 'en', named: animals => animals,
+            ...require('../lib/allowance.mjs'), matchMedia: () => ({ matches: true }), watchRound: () => () => {},
+            loadAnimalIndex: async () => list,
+            along(today) { assert.equal(today, 1); assert.notEqual(back, '/one-ton#more'); if (!all) throw new Error('broken'); return all; }
+        });
+        const here = { guest: true, back };
+        let drawn = 0;
+        await show(here, get('card'), {}, 1, 'You were cooking.', null, () => {}, () => {}, () => {
+            drawn++;
+            assert.equal(here.says?.({ bp: '733', xp: '153' }), said, 'the line is right the first time it is drawn');
+        });
+        assert.equal(drawn, 1);
+        assert.equal(here.badge, badge);
+        assert.equal(get('card [data-free-round]').hidden, false);
+        assert.deepEqual([tile.className, tile.firstElementChild.src], said ? ['door-level won gold', '/leopard.webp'] : ['door-level', '/level.webp']);
+        here.close();
+        assert.deepEqual([tile.className, tile.firstElementChild.src], ['door-level', '/level.webp'], 'the next wall starts with the medal');
+    }
+});
+
 test('a guest waits for the displayed name, sends once and uses the same clock without asking for a price', async () => {
     for (const taken of [false, true]) {
         const elements = {};

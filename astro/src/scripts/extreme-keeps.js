@@ -1,17 +1,30 @@
 // Private, game-only presentation of the wins in the existing round record.
-import { SETS, complete, has, nextSet, rimOf, together, wonOf } from '../lib/win-keep.mjs';
+import { SETS, WIN_KEEP, complete, has, nextSet, rimOf, together, wonOf } from '../lib/win-keep.mjs';
 import { earned } from '../lib/kept-fights.mjs';
-import { savedGame, saveKey } from '../lib/extreme-diff-day.mjs';
-import { panicField } from '../../../lib/extreme-pay.mjs';
+import { savedGame, saveKey, unsaved } from '../lib/extreme-diff-day.mjs';
+import { KEPT_DAYS, panicField } from '../../../lib/extreme-pay.mjs';
+import { addUp } from '../../../lib/extreme-record.mjs';
 import { say } from '../lib/tongue.mjs';
 import { COUNTED, ONCE } from '../lib/counted.mjs';
-import { accountRecord, deviceRecord, prepareRecord } from './extreme-record.js';
+import { accountRecord, deviceRecord, prepareRecord, stored } from './extreme-record.js';
 import { authApi, loadAnimalIndex, scoreVisitor } from './site.js';
 import { measure } from './analytics.js';
 
 const [bears, cats] = SETS;
 const cache = 'abs:xd-kept';
 const told = 'abs:kept-told';
+
+// The animals that come with a guest who makes an account, the closest win first and the newest of equals. The server takes
+// the extra rounds of the last 60 days, and a day's seven fights only together with that day's score (verify in
+// lib/extreme-rounds.js). A day that is on an account already stays there, and so do its animals.
+export function comeAlong(today) {
+    if (!WIN_KEEP) return [];
+    const days = new Set(unsaved(null, today).map(({ day }) => day));
+    const { kept } = addUp(stored().filter(({ d, r }) => r === null ? days.has(d) : d > today - KEPT_DAYS));
+    return Object.keys(kept).filter(slug => has(kept, slug)).reverse()
+        .sort((a, b) => kept[a][0] - kept[b][0] || kept[b][1] - kept[a][1])
+        .map(slug => ({ slug, rim: rimOf(kept[slug][0]) }));
+}
 
 export function makeKeeps(root, today, redraw) {
     const $ = selector => root.querySelector(selector);

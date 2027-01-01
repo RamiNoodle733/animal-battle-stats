@@ -3,9 +3,20 @@ import { dayStart } from '../lib/extreme-diff-day.mjs';
 import { watchRound } from './round-clock.js';
 import { priceLabel } from './vip-price.js';
 import { foreverPrice } from './forever-price.js';
-import { say, tongue } from '../lib/tongue.mjs';
+import { named, say, tongue } from '../lib/tongue.mjs';
+import { loadAnimalIndex } from './site.js';
 import prices from '../styles/vip-price.css?inline';
 import styles from '../styles/round-wall.css?inline';
+
+// The animals a guest won are a better reason than a level. Null without one, and the door stays as it is.
+async function wins(today) {
+    try {
+        const { comeAlong } = await import('./extreme-keeps.js');
+        const all = comeAlong(today);
+        const animal = all.length && named(await loadAnimalIndex()).find(({ s }) => s === all[0].slug);
+        return animal ? { n: all.length, rim: all[0].rim, animal } : null;
+    } catch { return null; }
+}
 
 // Extreme Diff already speaks the player's language. One Ton only needs it here.
 async function wallLanguage() {
@@ -19,14 +30,23 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
     if (here.closed) return;
     const $ = selector => card.querySelector(selector);
     const free = $('[data-free-round]');
+    let mine = null;
     if (here.guest) {
+        const asked = oneTon ? null : wins(today);
         const { openLimit } = await import('./join-form.js');
+        mine = await asked;
         if (here.closed) return;
         card.lang = tongue();
         free.querySelector('.door-free').textContent = say('FREE');
         free.querySelector('.door-account').textContent = say('account');
         free.querySelector('.door-days').textContent = say('No limit for {n} days.', { n: TRIAL_DAYS });
         $('[data-limit-login]').textContent = say('Log in');
+        if (mine) {
+            const { n, animal } = mine;
+            here.badge = n > 1 ? n : '';
+            here.says = sum => n > 1 ? say('Your {n} animals, {bp} BattlePoints and {xp} XP come with you.', { ...sum, n })
+                : say('Your {animal}, {bp} BattlePoints and {xp} XP come with you.', { ...sum, animal: animal.n });
+        }
         points();
         const name = '{name}';
         await openLimit(card, here, say('Play now'), say('Creating account…'), joined, {
@@ -65,6 +85,13 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
     wait.append(bell);
     remind(true);
     clock.querySelectorAll('small').forEach((label, i) => { label.textContent = units[i]; });
+    // The closest win stands in the level's place, in the frame it has on the score screen.
+    const tile = mine && free.querySelector('.door-level');
+    const medal = tile?.firstElementChild.src;
+    if (tile) {
+        tile.className = 'door-level won ' + mine.rim;
+        tile.firstElementChild.src = mine.animal.i;
+    }
     free.hidden = !here.guest;
     // A guest has one thing to do. Waiting is a line at the end, not a second door beside it.
     if (here.guest) {
@@ -125,6 +152,10 @@ export async function showDoors(here, card, bell, today, praise, ended, remind, 
         here.stopDare?.();
         here.detach?.();
         sheet.remove();
+        if (tile) {
+            tile.className = 'door-level';
+            tile.firstElementChild.src = medal;
+        }
         if (daily) daily.hidden = false;
         $('[data-reset]').hidden = false;
         card.classList.remove('wall', 'free');

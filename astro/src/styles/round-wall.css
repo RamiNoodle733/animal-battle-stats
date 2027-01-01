@@ -101,3 +101,10 @@
 .wall.free .flip > span + span::before { content: ":"; margin: 0 1px; color: var(--text-2); }
 .wall.free .flip small { display: none; }
 .wall.free > [data-wait] .btn { width: auto; min-height: 44px; margin: 0 auto; padding: 0 8px; background: none; border: 0; border-image: none; box-shadow: none; color: #ffe9ad; font: 600 1rem/1.2 var(--font-body); letter-spacing: 0; text-transform: none; text-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
+
+/* A guest's closest win in the level's place, in the frame of the score screen (--rim in ExtremeDiff.astro). The corner says how many animals there are. */
+.wall .door-level.won img { padding: 3px; border: 2px solid var(--rim); border-radius: 9px; background: #1b1a19; }
+.wall .door-level.won b { right: -6px; bottom: -6px; min-width: 24px; padding: 4px 6px; border-radius: 12px; background: #17120a; font-size: 1rem; text-align: center; }
+.wall .door-level.won b:empty { display: none; }
+/* Extreme Diff has no button under its clock. */
+.xd .wall [data-wait] > [data-line-only] { display: none; }

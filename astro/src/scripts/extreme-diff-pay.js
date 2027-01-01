@@ -11,6 +11,7 @@ import { canKeep, onThisDevice, dropRounds, finished, keepRound, keptRounds, mar
 import { count, say, tongue } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, loadAnimalIndex, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
 import { pendingKeys, prepareRecord, syncRecord } from './extreme-record.js';
+import { comeAlong } from './extreme-keeps.js';
 import { sfx } from './sfx.js';
 import { offerJoin, signIns } from './join.js';
 import { waitingLine } from './waiting-line.js';
@@ -279,14 +280,19 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         clear('guest');
         numbers(lines, total('xp'), total('coins'));
         join.hidden = false;
-        why = extra ? say(rounds < EXTRA.most ? 'Make a free account to keep it.' : 'That’s the most that can wait here. Make a free account to keep it.') : (streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: streak })
-            : friendName() ? say('Make a free account to keep it and take on {name} every day.', { name: friendName() }) : say('Make a free account to keep it and start your streak.'))
+        const animals = comeAlong(today).length;
+        const won = animals > 1 && say('Make a free account to keep it, and your {n} animals.', { n: animals });
+        why = extra ? (rounds < EXTRA.most ? won || say('Make a free account to keep it.') : say('That’s the most that can wait here. Make a free account to keep it.'))
+            : (streak > 1 ? (won ? say('Make a free account to keep it, your {n} animals and your {days}-day streak.', { n: animals, days: streak })
+                : say('Make a free account to keep it, and your {n}-day streak.', { n: streak }))
+            : friendName() ? say('Make a free account to keep it and take on {name} every day.', { name: friendName() })
+                : won || say('Make a free account to keep it and start your streak.'))
             // An account with a save of its own only takes the last two days (lib/extreme-pay.mjs).
             + (own.length < kept.length || paid.some(({ day }) => day < today - 1) ? ` ${say('An account you already have takes today’s and yesterday’s scores.')}` : '');
         const waiting = waitingLine(total('coins'), total('xp'));
         week.waits(waiting);
         drawJoin();
-        join.toggleAttribute('data-streak', !extra && streak > 1); // a reason worth a line under the place too
+        join.toggleAttribute('data-streak', !extra && (streak > 1 || animals > 1)); // a reason worth a line under the place too
         offerJoin(join, back());
         const { xp } = guestLevel();
         const after = progress(xp);

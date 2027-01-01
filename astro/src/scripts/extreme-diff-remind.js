@@ -9,7 +9,8 @@ import { measure } from './analytics.js';
 // { day: when they last put it in a calendar, used: that entry has opened the game since, at: '19:30' while notifications are
 // on, told: the last finished day that was passed on, with its streak }
 const KEY = 'abs:remind';
-// Restore both invitations on Extreme Diff results and the next opponent here.
+// Extreme Diff asks nobody any more, neither under a score, nor at the next opponent, nor where the free rounds end.
+// This switch brings all of it back. Whoever has the reminder on still reads so, and One Ton still asks at its limit.
 export const SCORE_INVITES = false;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const write = (value) => { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch { /* storage is blocked */ } };
@@ -185,7 +186,7 @@ export function makeReminder({ box, today, back, run, offer }) {
         if (promoted) over = true;
         const kept = read();
         const running = Boolean(kept.at) && notifies();
-        const invite = over && (SCORE_INVITES || !box.closest('[data-extreme]') || box.closest('[data-limit]'));
+        const invite = over && (SCORE_INVITES || !box.closest('[data-extreme]'));
         tap.hidden = !invite || running || !notifies() || failed || calendarOnly || Boolean(question);
         // Whoever has the calendar's entry isn't asked again. After a tap that never led back here it returns in a week.
         const has = kept.used || (kept.day < today && today - kept.day < 7);

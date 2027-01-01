@@ -110,6 +110,11 @@ test('IndexNow compares both maps by page content, including removed addresses',
     assert.deepEqual(changedUrls(after, after), []);
     const merged = build('1.0.3', { '': 'New', same: 'Same', added: 'New', list: 'New', moved: 'Moved' });
     assert.deepEqual(changedUrls(after, merged), [site + '/fresh']);
+    // Another look, or other tiles in the menu that stands under every page, is nothing to read again. A new link in the text is.
+    const tiles = (look, more) => `<h1 class="${look}" style="--i:1">Lion</h1><nav class="${look}"><ul><li><a href="/${look}"><img src="/${look}.webp" alt="">${look}</a></li></ul></nav><p>Strong.${more}</p>`;
+    const plain = build('1.0.4', { lion: tiles('plain', ''), tiger: tiles('plain', '') });
+    const plates = build('1.0.5', { lion: tiles('steel', ''), tiger: tiles('steel', ' <a href="/liger">Liger</a>') });
+    assert.deepEqual(changedUrls(plain, plates), [site + '/tiger']);
     fs.writeFileSync(path.join(merged, 'sitemap.xml'), '<urlset>');
     assert.throws(() => changedUrls(after, merged), /Incomplete sitemap/);
 });

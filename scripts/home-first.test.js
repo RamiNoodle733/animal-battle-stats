@@ -2,7 +2,7 @@
 
 // After npm run build, in Chromium and with BROWSER=webkit. Only the local site serves these visits.
 const assert = require('node:assert/strict');
-const { test, before, after } = require('node:test');
+const { test: always, before, after } = require('node:test');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -27,6 +27,9 @@ const game = '/extreme-diff';
 const phone = [390, 664];
 const safari = process.env.BROWSER === 'webkit';
 let server, origin, browser, roster;
+// TYPE_HERE in index.astro can take the field off the tile.
+const typeHere = fs.readFileSync(path.join(__dirname, '../dist/index.html'), 'utf8').includes('data-home-first');
+const test = typeHere ? always : always.skip;
 
 before(async () => {
     roster = JSON.parse(fs.readFileSync(path.join(__dirname, '../dist/data/animals-lite.json'), 'utf8'));
@@ -129,6 +132,15 @@ async function verdict(page, slug) {
     assert.deepEqual(await saved(page), { picks: [slug], startedAt: null });
     assert.equal(await page.locator('[data-clock]').isVisible(), false);
 }
+
+always('without the field the whole tile leads to the game', { skip: typeHere }, async t => {
+    for (const size of [[320, 480], phone, [1366, 768]]) {
+        const page = await visit(t, size);
+        assert.equal(await page.locator('.dg-stage').getAttribute('href'), game);
+        assert.ok(await page.locator('.dg-stage [data-dg-go]').isVisible());
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+});
 
 for (const size of [[320, 480], [360, 560], [375, 553], phone, [412, 780], [1366, 768], [664, 390]]) {
     test('home to first verdict at ' + size.join('x'), { timeout: 60000 }, async t => {

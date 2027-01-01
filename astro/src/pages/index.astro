@@ -79,6 +79,9 @@ const jsonLd = [
         }
     }
 ];
+
+// The first tile takes the first animal right there. false: the whole tile only leads to the game, as it did until January 1, 2027.
+const TYPE_HERE = true;
 ---
 
 <Base title={title} description={description} path="/" image={sectionPreview('home')} imageAlt={sectionAlt('home')} jsonLd={jsonLd} active="" biome="savanna" seed={3}>
@@ -95,7 +98,7 @@ const jsonLd = [
             <p class="intro">Research-backed battle stats for {animals.length} real animals: {researchedCount} full research profiles with {sourceCount.toLocaleString('en-US')} cited sources. Settle any "who would win" debate.</p>
             <nav class="main-menu" aria-label="Main menu">
                 <div class="games">
-                    <div class="opener">
+                    {TYPE_HERE ? <div class="opener">
                         <DailyGame look="stage" />
                         <form class="first-pick" data-home-first action="/extreme-diff" autocomplete="off" data-nosnippet>
                             <label class="visually-hidden" for="home-animal">Type an animal</label>
@@ -109,7 +112,7 @@ const jsonLd = [
                                 <p id="home-hint" role="status"></p>
                             </div>
                         </form>
-                    </div>
+                    </div> : <DailyGame look="stage" />}
                     {/* scripts/home-take.js offers an animal here to somebody who has played. */}
                     {HELD && TAKE && <>
                         <div class="take-way" data-home-take={offers()} data-nosnippet hidden></div>
@@ -238,8 +241,8 @@ const jsonLd = [
     // usual tile if signing in changes where the stage points.
     const stage = document.querySelector('[data-daily-game]');
     const form = document.querySelector('[data-home-first]');
-    const field = form.querySelector('input');
-    const opener = form.parentElement;
+    const field = form?.querySelector('input');
+    const opener = form?.parentElement;
     let loading;
     function loadPicker() {
         return loading ||= import('../scripts/home-first.js').then(module => module.homeFirst(stage, form)).catch(() => {
@@ -266,27 +269,30 @@ const jsonLd = [
         loadPicker();
     }
     function closePicker() {
+        if (!form) return;
         opener.classList.remove('typing');
         document.body.classList.remove('home-typing');
         field.setAttribute('aria-expanded', 'false');
         field.removeAttribute('aria-activedescendant');
     }
-    field.addEventListener('focus', typing);
-    if (document.activeElement === field) typing();
-    (window.visualViewport || window).addEventListener('resize', lineUp);
-    form.addEventListener('mousedown', event => { if (event.target.closest('button')) event.preventDefault(); });
-    form.addEventListener('focusout', () => setTimeout(() => {
-        if (!form.contains(document.activeElement)) closePicker();
-    }));
-    form.addEventListener('submit', async event => {
-        const typed = field.value.trim();
-        if (!typed) return; // the form without a pick is the ordinary link, even without scripts
-        event.preventDefault();
-        if (!opener.classList.contains('typing')) field.focus({ preventScroll: true });
-        const picker = await loadPicker();
-        if (field.value.trim() === typed) picker?.submit();
-    });
-    window.addEventListener('pagehide', () => { field.value = ''; closePicker(); });
+    if (form) {
+        field.addEventListener('focus', typing);
+        if (document.activeElement === field) typing();
+        (window.visualViewport || window).addEventListener('resize', lineUp);
+        form.addEventListener('mousedown', event => { if (event.target.closest('button')) event.preventDefault(); });
+        form.addEventListener('focusout', () => setTimeout(() => {
+            if (!form.contains(document.activeElement)) closePicker();
+        }));
+        form.addEventListener('submit', async event => {
+            const typed = field.value.trim();
+            if (!typed) return; // the form without a pick is the ordinary link, even without scripts
+            event.preventDefault();
+            if (!opener.classList.contains('typing')) field.focus({ preventScroll: true });
+            const picker = await loadPicker();
+            if (field.value.trim() === typed) picker?.submit();
+        });
+        window.addEventListener('pagehide', () => { field.value = ''; closePicker(); });
+    }
     const nextGames = [...document.querySelectorAll('.mm[href="/rare-spawn"], .home-todo a[href="/mystery-fighter"]')].map(link => ({
         tile: link.closest('li') || link, slot: document.createComment(''), href: link.getAttribute('href')
     }));

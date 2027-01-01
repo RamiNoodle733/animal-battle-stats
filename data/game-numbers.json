@@ -81,7 +81,7 @@
       "flamingo": {"name":"Flamingo","health":200,"damage":13,"special":30,"grow":18,"speed":19.44,"swim":11.67,"fly":38.89,"diet":"Herbivore","price":3000},
       "vulture": {"name":"Vulture","health":250,"damage":15,"special":18,"grow":18,"speed":17.5,"swim":4.86,"fly":43.75,"diet":"Carnivore","price":8000},
       "ostrich": {"name":"Ostrich","health":280,"damage":15,"special":45,"grow":25,"speed":58.33,"swim":5.83,"diet":"Herbivore","price":10000},
-      "meerkat": {"name":"Meerkat","health":140,"damage":12,"special":12,"grow":12,"speed":31.11,"swim":5.83,"diet":"Omnivore","price":0,"extra":"It has a defense shield of 35% and sends 10% of the damage back.","read":"2027-01-01"}
+      "meerkat": {"name":"Meerkat","health":140,"damage":12,"special":12,"grow":12,"speed":31.11,"swim":5.83,"diet":"Omnivore","price":0,"extra":"It digs dens with tunnels. Its defense shield of 35% makes it take less damage and sends 10% back.","read":"2027-01-01"}
     }
   },
   "pixel": {

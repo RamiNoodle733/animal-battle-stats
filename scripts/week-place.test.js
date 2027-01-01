@@ -2,6 +2,7 @@
 
 const { test, before, after } = require('node:test');
 const { WIN_KEEP } = require('../astro/src/lib/win-keep.mjs');
+const { HELD } = require('../astro/src/lib/held.mjs');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
@@ -608,7 +609,7 @@ test('both tables at 320, local time, the gold row and bars relative to first', 
     await page.locator(table + ' .is-me').waitFor();
     assert.equal(await page.locator('[data-week-border]').textContent(), 'Everybody starts at zero every Monday at 8 AM. Win the week and everybody fights the animal you pick.');
     assert.equal(await page.locator(table + ' .pass').textContent(), '60 XP more and you pass rhino_szn');
-    assert.deepEqual(await page.locator('[data-mid-tab]').allTextContents(), ['This week', 'All time', 'Trending', 'Records']);
+    assert.deepEqual(await page.locator('[data-mid-tab]').allTextContents(), ['This week', 'All time', ...(HELD ? ['Held'] : []), 'Trending', 'Records']);
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.locator('.mid > .tabs').evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && new Set([...el.children].map((button) => button.offsetTop)).size === 1));
     await page.locator(tab('all')).click();

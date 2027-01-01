@@ -226,16 +226,15 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                         <AnimalImage animal={animal} priority sizes="(max-width: 760px) 70vw, 520px" class="hero-art" />
                     </div>
                     {credit && <p class="credit">Photo: {credit.artist} · <a href={credit.sourcePage} rel="noopener" target="_blank">{credit.license}</a></p>}
+                    {hasPlate && (
+                        <div class="held-plate" data-held-plate={animal.slug} data-nosnippet>
+                            <a data-held-play href="/extreme-diff" title="Win with it at 15 HP or less and it can carry your name."><span class="held-who">It can carry your name</span><span class="held-take">Take it <span aria-hidden="true">›</span></span></a>
+                        </div>
+                    )}
                 </div>
                 <div class="cb-plate">
                     <h1 id="animal-name" class="cb-name">{animal.name}</h1>
                     <p class="sci"><em>{animal.scientific_name}</em><span>{animal.tier} tier · {tier.name}</span><span>{ordinal(inGroup.rank)} of {inGroup.total} {group?.label.toLowerCase()}</span></p>
-                    {hasPlate && (
-                        <div class="held-plate" data-held-plate={animal.slug} data-nosnippet role="group" aria-label="Extreme Diff" aria-live="polite">
-                            <b hidden></b>
-                            <a data-held-play href="/extreme-diff">Win with it at 15 HP or less and it can carry your name.</a>
-                        </div>
-                    )}
                 </div>
             </div>
             <QuickFacts animal={animal} phone />
@@ -728,23 +727,30 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .cb-name { font-family: var(--font-display); font-size: clamp(2rem, 3.6vw, 3.2rem); font-weight: 900; line-height: 0.92; letter-spacing: 0.02em; text-transform: uppercase; }
     .sci { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 5px 0 0; font-size: 0.84rem; color: var(--muted); }
     .sci em { color: var(--text-2); }
-    .held-plate {
-        position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center;
-        height: max(102px, 6.5rem); max-width: 360px; margin: 10px auto 0; padding: 0 10px;
-        background: linear-gradient(#2c220f, #17130c); border: 1px solid #af8000; border-radius: 10px;
-        font: 800 .9rem/1.18 var(--font-body); color: white; text-align: center;
+
+    /* Whose animal this is this month (scripts/held.js): a brass plaque, and the animal stands on it. It lies over the picture,
+       so its words can change without moving anything. 44 px to tap, the metal itself is lower. */
+    .held-plate { position: absolute; z-index: 4; left: 42px; right: 12px; bottom: 4px; max-width: 440px; margin-inline: auto; }
+    .held-plate a {
+        --air: 8px;
+        position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        height: 44px; padding: var(--air) 14px 0;
+        font: 900 1.12rem/1.3 var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
+        color: #1d1200; text-shadow: 0 1px 0 rgba(255, 238, 196, 0.5);
     }
-    .held-plate b:not([hidden]) {
-        display: flex; align-items: center; justify-content: center; gap: .22em; white-space: nowrap;
-        color: var(--gold); font: 900 1.35rem/1 var(--font-display); text-transform: uppercase;
+    .held-plate a::before {
+        content: ""; position: absolute; inset: var(--air) 0 0; z-index: -1;
+        border: 1px solid transparent; border-image: url("/images/ui/btn-brass.webp") 24 fill / 12px / 0 stretch; border-radius: 9px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
     }
-    .held-plate b :global(a) {
-        position: relative; z-index: 1; line-height: 44px; min-width: 44px; overflow: hidden; text-overflow: ellipsis; color: white;
-    }
-    .held-plate b :global(.prize-name) { color: var(--gold); }
-    [data-held-play] { display: grid; align-items: center; min-height: 44px; text-wrap: balance; color: inherit; }
-    [data-held-play]::after { content: ""; position: absolute; inset: 0; }
-    .held-plate :global(a:focus-visible) { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .held-plate a:hover { filter: brightness(1.08); }
+    .held-plate a:active { transform: translateY(1px); }
+    .held-plate a:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; border-radius: 9px; }
+    .held-who { display: flex; align-items: center; gap: 0.28em; min-width: 0; }
+    .held-who :global(b) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .held-who :global(b.prize-name) { padding: 1px 9px; text-shadow: none; }
+    .held-take { flex: none; font-size: 0.88em; }
+    .stage[data-has-plate] .podium { inset: 7% 4% calc(4% + 32px) 36px; }
+    .stage[data-has-plate] .credit { bottom: 47px; }
 
     .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .chip.status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -893,11 +899,13 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     @media (max-width: 900px) and (max-height: 700px) {
         .stage { grid-template-rows: auto clamp(120px, 22vh, 220px) auto auto auto auto; }
     }
+    /* The plaque takes 32 px of the picture. */
     @media (min-width: 761px) and (max-width: 900px) {
-        .stage[data-has-plate] { grid-template-rows: auto minmax(345px, auto) auto auto auto auto; }
+        .stage[data-has-plate] { grid-template-rows: auto clamp(220px, 30vh, 330px) auto auto auto auto; }
+        .stage[data-has-plate] .podium { left: 26px; }
     }
     @media (min-width: 901px) {
-        .stage[data-has-plate] { grid-template-rows: auto minmax(350px, 1fr) auto auto auto auto; }
+        .stage[data-has-plate] { grid-template-rows: auto minmax(270px, 1fr) auto auto auto auto; }
     }
     /* Phones: the page scrolls (abs.css), so the card is big again and nothing is squeezed. */
     @media (max-width: 760px) {
@@ -923,7 +931,11 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         }
         .cb-power > b { font-size: 1.5rem; }
         .cb-field .tier-badge { top: 4px; }
-        .podium { position: relative; inset: auto; }
+        .podium, .stage[data-has-plate] .podium { position: relative; inset: auto; }
+        .stage[data-has-plate] .cb-field { height: calc(min(52vw, 260px) + 14px); padding-bottom: 35px; }
+        .stage[data-has-plate] .cb-band { bottom: 35px; letter-spacing: 0.16em; }
+        .held-plate { left: 5px; right: 5px; bottom: 3px; }
+        .held-plate a { --air: 11px; padding-inline: 12px; font-size: 1.04rem; }
         .vb { font-size: 1rem; min-height: 46px; }
         .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
         .vital { padding: 8px 9px; }
@@ -933,6 +945,8 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     /* A phone whose browser takes its share: the facts and the question under them still fit the first screen. */
     @media (max-width: 760px) and (max-height: 700px) {
         .cb-field { height: min(44vw, 220px); }
+        .stage[data-has-plate] .cb-field { height: calc(min(44vw, 220px) + 10px); }
+        .stage[data-has-plate] .cb-band { letter-spacing: 0.05em; }
     }
     @media(max-width:365px) {
         .vb { font-size:.88rem; letter-spacing:.02em; }

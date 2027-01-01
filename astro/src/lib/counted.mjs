@@ -26,7 +26,8 @@ export const COUNTED = new Set([
     ...(!import.meta.env ? ['feral', 'savannah', 'pixel'].flatMap(code => ['seen', 'fight', 'out'].map(step => `embed_${step}_${code}`)) : []),
     // Only the pages with these controls register their steps in the browser.
     ...(!import.meta.env ? ['clicks_play', 'xd_send', 'xd_panic', 'home_type', 'home_fight', 'men_seen', 'men_pick', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
-    ...ONCE, 'came_ja_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'ja_shelf',
+    ...ONCE, 'came_ja_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'came_ja_beat', 'ja_shelf',
+    'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10),
     'size_start_ja', 'size_finish_ja', 'zoom_start_ja', 'zoom_finish_ja', 'ja_men_start', 'ja_men_finish', 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'trial_tap', 'vip_open', 'vip_parent', 'vip_gift',

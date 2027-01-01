@@ -16,7 +16,7 @@ const slugs = require('../data/wrong-size.json').slice(0, size.DEALT);
 const read = path => fs.readFileSync(path, 'utf8');
 const out = process.env.JA_SMALL_DIST || 'dist';
 const paths = { size: 'wrong-size', zoom: 'guess-the-animal' };
-const games = ['extreme-diff', 'how-many-men', 'wrong-size', 'rare-spawn', 'guess-the-animal'];
+const games = ['extreme-diff', 'could-you-beat-it', 'how-many-men', 'wrong-size', 'rare-spawn', 'guess-the-animal'];
 const gaps = s => (s.match(/\{\w+\}/g) || []).sort();
 
 test('every small game line and all measurements have Japanese text with matching gaps', () => {

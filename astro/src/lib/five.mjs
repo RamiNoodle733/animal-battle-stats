@@ -9,7 +9,7 @@
 //   shows  what our copy shows
 // Set both fields on this line together. The news time is UTC, for example 2026-12-28T18:49:00Z.
 const release = {
-    open: false, newsAt: ''
+    open: true, newsAt: '2027-01-01T02:00:00Z'
 };
 export const DUEL = (import.meta.env ? import.meta.env.ROBLOX_DUEL : release.open) ? {
     ...release,

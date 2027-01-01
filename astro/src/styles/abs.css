@@ -74,6 +74,7 @@
     --tex-bg-size: 166.5px 144px;
     --plate-steel: url("/images/ui/btn-steel.png");
     --plate-gold: url("/images/ui/btn-gold.png");
+    --shine: linear-gradient(#ffffff1a, #ffffff80 22%, #ffffff33 42%, #fff0 52%, #00000014 60%, #00000057);
 
     --hud-h: 56px;
     --dock-h: 0px;
@@ -732,6 +733,13 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
 }
 .btn[aria-disabled="true"] { opacity: 0.55; filter: none; transform: none; cursor: default; pointer-events: none; }
 .btn:disabled { filter: grayscale(0.7) brightness(0.7); transform: none; cursor: default; pointer-events: none; }
+
+/* Every health bar: the steel frame of the Extreme Diff sign and its shadow, with light on whatever color lies inside (scripts/assets/build-health-bar.py). */
+:is(.gf-health, .xd-bar, .hp) { --frame: 4px; position: relative; background: #1a1210; border-radius: 5px; }
+:is(.gf-health, .xd-bar, .hp)::after {
+    content: ""; position: absolute; inset: calc(-1 * var(--frame)); pointer-events: none;
+    border: calc(2.3 * var(--frame)) solid transparent; border-image: url("/images/ui/made/hp-steel.webp") 30 fill;
+}
 
 .chip {
     display: inline-flex; align-items: center; gap: 5px;

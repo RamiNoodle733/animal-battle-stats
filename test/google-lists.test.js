@@ -71,7 +71,7 @@ const left = pathname => fs.readFileSync([pathname === '/' ? 'index.html' : path
 
 test('Google leaves out these pages and nothing else, and they have a sitemap of their own', { skip: !built && 'dist/ not built' }, async () => {
     const { LISTS_ON_GOOGLE, fightOnGoogle } = await import('../astro/src/lib/google.mjs');
-    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...newcomers]);
+    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...newcomers, '/embed']);
     const main = locs('sitemap.xml');
     assert.deepEqual(main.filter(left), [], 'the main sitemap only names pages for Google');
     assert.equal(fs.existsSync(path.join(dist, 'sitemap-lists.xml')), all.size > 0);
@@ -79,6 +79,7 @@ test('Google leaves out these pages and nothing else, and they have a sitemap of
     assert.deepEqual([...lists(), ...fights()].filter(one => !all.has(one) && !main.includes(one)), [], 'what stays is in the main sitemap');
     if (!all.size) return;
     const own = locs('sitemap-lists.xml');
+    assert.ok(![...main, ...own].some(path => path.startsWith('/embed/')));
     assert.deepEqual([...own].sort(), [...all].sort());
     assert.deepEqual(own.filter(one => !left(one)), []);
     assert.deepEqual(main.filter(one => all.has(one)), []);

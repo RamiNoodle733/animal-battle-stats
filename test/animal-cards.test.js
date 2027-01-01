@@ -125,7 +125,8 @@ test('every page links a preview picture that is in the build', { skip: !built &
     const walk = (dir) => {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
             const file = path.join(dir, entry.name);
-            if (entry.isDirectory() && !['images', 'data', '_astro'].includes(entry.name)) walk(file);
+            // embed/ holds the calculators other sites frame: nobody shares those.
+            if (entry.isDirectory() && !['images', 'data', '_astro', 'embed'].includes(entry.name)) walk(file);
             else if (entry.name.endsWith('.html')) pages.push(file);
         }
     };

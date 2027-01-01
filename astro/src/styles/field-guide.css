@@ -74,18 +74,16 @@
 .fg-scavenger { background: #a92583; }
 .fg-prey { background: #6a3fb0; }
 .fg-healer { background: #a4410d; }
-.fg-top .gf .gf-health { max-width: none; height: 25px; background: #241c16; border-radius: 7px; font: 700 .84rem/28px var(--guide); }
-.fg-top .gf-health i { inset: 3px; border-radius: 5px; background: linear-gradient(#398230, #26671c); }
-.fg-top .gf-health span { display: block; text-align: center; text-shadow: 0 1px 2px black; }
+.fg-top .gf .gf-health { height: 21px; margin-block: 5px 9px; font: 700 .84rem/24px var(--guide); }
 .fg-row {
     display: grid; grid-template-columns: 4.8em minmax(0, 1fr) 1.65em 2.8em; gap: 4px; align-items: center;
     margin-top: 4px; font: 700 clamp(.59rem, 2.88vw, .8rem)/1 var(--guide); text-transform: uppercase;
 }
 .fg-row > span:first-child, .fg-row em { padding-top: 3px; }
 .fg-row em { font-style: normal; font-size: 1.16em; text-transform: none; }
-.fg-bar { height: 11px; padding: 2px; border-radius: 6px; background: #241c16; }
-.fg-bar i { display: block; height: 100%; border-radius: 4px; background: #d8534b; }
-.fg-row + .fg-row i { background: #e6883a; }
+.fg-bar { height: 12px; padding: 2px; border-radius: 6px; background: #241c16; box-shadow: inset 0 2px 3px #000, 0 1px 0 #fff8; }
+.fg-bar i { display: block; height: 100%; border-radius: 4px; background: var(--shine) #d8534b; }
+.fg-row + .fg-row i { background-color: #e6883a; }
 .fg-grade { display: grid; place-items: center; height: 18px; padding-top: 3px; border-radius: 4px; color: white; font-size: 1.2em; box-shadow: 0 0 0 1.5px #241c16; }
 .fg-S { background: #f1b539; color: #231a12; }
 .fg-A { background: #4f6e24; }

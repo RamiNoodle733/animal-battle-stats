@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { absoluteUrl, SITE } from '../lib/site.js';
+import { embeds } from '../lib/embeds.js';
+
+const title = 'Put the fight calculator on your site';
+const description = 'Free. One line to paste. When the game changes, it changes by itself. No account, no ads, no cookies.';
+---
+<Base title={title} description={description} path="/embed" google={false}>
+    <article class="embeds">
+        <h1 class="screen-title">{title}</h1>
+        <p>{description}</p>
+        {embeds.map(({ game, slug, height, title }) => {
+            const src = '/embed/' + slug;
+            // Without color-scheme, a browser paints white corners behind the card on a dark site.
+            const line = `<iframe src="${absoluteUrl(src)}" title="${title}" width="100%" height="${height}" style="border:0;max-width:640px;color-scheme:light" loading="lazy"></iframe>`;
+            return <section class="panel">
+                <h2>{game.short}</h2>
+                <iframe src={src} title={title} width="100%" height={height} loading="lazy"></iframe>
+                <input readonly aria-label={game.short + ' embed code'} value={line} />
+                <button type="button" class="btn btn-gold" data-copy-line>Copy the line</button>
+            </section>;
+        })}
+        <p>Another size, color or game? <a href={`mailto:${SITE.email}`}>Write to us.</a></p>
+        <p>We're not connected with the makers of these games.</p>
+    </article>
+</Base>
+<script>
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-line]')) {
+        const input = button.parentElement.querySelector('input');
+        let timer;
+        button.addEventListener('click', async () => {
+            clearTimeout(timer);
+            try {
+                await navigator.clipboard.writeText(input.value);
+                button.textContent = 'Copied';
+            } catch {
+                input.focus();
+                input.select();
+                button.textContent = 'Copy the selected line';
+            }
+            timer = setTimeout(() => { button.textContent = 'Copy the line'; }, 2400);
+        });
+    }
+</script>
+<style>
+    .embeds { max-width: 640px; margin: 0 auto; text-align: center; padding: 12px 0 28px; }
+    .embeds h1 { white-space: normal; text-wrap: balance; }
+    p { margin: 10px 0; color: var(--text-2); text-wrap: balance; }
+    section { margin: 26px 0; padding: 16px 12px 14px; align-items: center; }
+    h2 { margin: 0 0 10px; font: 900 1.75rem/1.1 var(--font-display); }
+    iframe { display: block; border: 0; color-scheme: light; }
+    input { width: 100%; display: block; margin: 12px 0; padding: 12px; font: 16px monospace; color: var(--text); background: #0b0c0e; border: 1px solid transparent; border-image: url("/images/ui/panel-frame.png") 40 / 16px; border-radius: 10px; box-shadow: inset 0 3px 8px #000; }
+    button { width: min(100%, 300px); }
+    a { color: var(--gold-2); text-decoration: underline; }
+</style>

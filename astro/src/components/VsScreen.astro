@@ -409,13 +409,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .f-title small { font-size: 0.78rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .vs.is-sealed .f-tier, .vs.is-sealed .f-rank { display:none; }
     .tier-badge.tier-h { --tier: #aab4d6; }
-    .hp { position: relative; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
-    .hp i { position: absolute; top: 0; bottom: 0; width: 100%; border-radius: inherit; transition: width calc(0.45s / var(--fs, 1)) var(--ease), background 0.3s; }
-    .hp i { background: linear-gradient(180deg, #ffe38a, #f2ac00 55%, #c98a00); }
+    .hp { --frame: 3px; height: 13px; margin: 3px; }
+    .hp i { position: absolute; top: 0; bottom: 0; width: 100%; transition: width calc(0.45s / var(--fs, 1)) var(--ease), background 0.3s; }
+    .hp i { background: var(--shine) #f0aa0c; }
     .side-a .hp i { right: 0; }
     .side-b .hp i { left: 0; }
-    .hp.mid i { background: var(--gold); }
-    .hp.low i { background: var(--red); }
+    .hp.low i { background-color: var(--red); }
 
     /* One explicit row: an implicit auto row would grow to the photo and let tall animals spill. */
     .f-stage { position: relative; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding-bottom: 6%; }
@@ -784,7 +783,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .f-head .tier-badge { width: 24px; height: 29px; }
         .f-name { font-size: 1.1rem; }
         .f-title small { display: none; }
-        .hp { height: 6px; }
+        .hp { height: 11px; }
         .f-foot { gap: 4px; }
         .f-change { min-height: 32px; padding: 0 8px; font-size: 0.78rem; }
         .count { height: 32px; }

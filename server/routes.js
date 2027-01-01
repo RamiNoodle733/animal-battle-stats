@@ -4,14 +4,15 @@
 //
 // Vercel order (with cleanUrls + trailingSlash:false): headers apply to every
 // response, redirects run first, then the filesystem (static files and API
-// functions), then rewrites, then the 404 page. Patterns in vercel.json only use
-// `:name`, `:name*` and `(.*)`, which is all this matcher supports.
+// functions), then rewrites, then the 404 page.
+const OUTSIDE_EMBEDS = '/((?!embed/).*)';
 
 function escapeRegex(text) {
     return text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function compilePattern(source) {
+    if (source === OUTSIDE_EMBEDS) return { regex: new RegExp('^' + source + '$'), names: [] };
     const names = [];
     let pattern = '';
     let last = 0;
@@ -97,4 +98,4 @@ function createRouter(config) {
     };
 }
 
-module.exports = { createRouter, compilePattern, matchPattern, fillDestination, MOVED };
+module.exports = { createRouter, compilePattern, matchPattern, fillDestination, MOVED, OUTSIDE_EMBEDS };

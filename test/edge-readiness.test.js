@@ -23,6 +23,8 @@ async function run(samples, { staging = true, broken, commit = current.commit, b
     const routes = {
         '/': reply(html, 200, { 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff',
             'strict-transport-security': 'max-age=63072000', 'x-robots-tag': staging ? 'noindex' : 'index' }),
+        ...Object.fromEntries(['/embed', '/login', '/tier-list/feral-animal-survival'].map(path => [path, reply(html, 200, { 'x-frame-options': 'DENY' })])),
+        ...Object.fromEntries(['feral', 'savannah-life', 'pixel-savannah'].map(game => ['/embed/' + game, reply(html, 200, { 'content-security-policy': 'frame-ancestors *' })])),
         '/robots.txt': reply('User-agent: *\nAllow: /\nDisallow: /api/'),
         '/stats/': redirect('/stats?x=1'), '/stats.html': redirect('/stats?x=1'),
         '/battle': redirect('/compare?a=lion&b=tiger'), '/methodology': redirect('/about#model'),
@@ -47,7 +49,7 @@ async function run(samples, { staging = true, broken, commit = current.commit, b
             if (pathname !== '/version.json') {
                 calls.push(pathname);
                 if (pathname === broken) {
-                    if (pathname === '/') return reply(html); // 200 but missing security headers
+                    if (pathname === '/' || pathname.startsWith('/embed')) return reply(html); // 200 but missing security headers
                     return reply('', 503);
                 }
                 return routes[pathname] || reply();
@@ -150,10 +152,10 @@ test('bad version responses fail immediately, and other edge failures stay failu
             assert.equal(result.now, count * 2000);
         }
     }
-    for (const broken of ['/', '/healthz', '/api/community']) {
+    for (const broken of ['/', '/embed', '/embed/feral', '/healthz', '/api/community']) {
         const result = await run([current], { broken });
         assert.equal(result.exit, 1, result.log);
         assert.ok(result.calls.includes(broken));
-        assert.equal(result.versions.length, broken === '/' ? 1 : 2);
+        assert.equal(result.versions.length, broken === '/' || broken.startsWith('/embed') ? 1 : 2);
     }
 });

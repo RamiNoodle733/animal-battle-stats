@@ -25,9 +25,9 @@ const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#
 ---
 <section class="gn gn-packs" aria-labelledby="gn-packs">
     <h2 id="gn-packs">How many does it take to beat the {best.name} in {game.short}?</h2>
-    <p>{few} are enough, but it takes {many}. They all attack at once. {game.reach?.[0]} Tap one to see the fight.</p>
+    <p>{few} are enough, but it takes {many}. All attack at once. Tap to see the fight.</p>
     <TierBoard packs={packs} />
-    {game.reach && <p><small>{game.reach[1]}</small></p>}
+    {game.reach && <details><summary>{game.reach[0]}</summary><p>{game.reach[1]}</p></details>}
 </section>
 {shelves.map(([key, buys], index) => (
     <section class="gn gn-buys" aria-labelledby={index ? 'gn-time' : 'gn-buys'}>
@@ -87,11 +87,9 @@ const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#
     [data-numbers] .top-wrap img { width: 100%; height: 100px; object-fit: contain; }
     [data-numbers] .runners a { gap: 4px; font-size: .8rem; }
     [data-numbers] .runners span { white-space: nowrap; }
-    [data-numbers] .gr-tabs { display: flex; gap: 4px; }
+    [data-numbers] .gr-tabs { display: flex; gap: 4px; min-height: 48px; }
     [data-numbers] .gr-tabs > * { flex: 1; }
-    [data-numbers] .gr-tabs .gr-views { grid-template-columns: 1fr; }
-    [data-numbers] .gr-tabs button { background: #292b30; color: white; }
-    [data-numbers] .gr .gr-tabs button[aria-pressed="true"] { background: #393c42; color: var(--gold-2); }
+    [data-numbers] .gr-tabs .gr-views { grid-template-columns: 1fr; margin: 0; }
     @media (max-width: 1000px) {
         .tiers[data-numbers] .side { display: flex; flex-direction: column; }
         .tiers[data-numbers] .top-body { grid-template-columns: minmax(86px, 36%) 1fr; gap: 6px; }
@@ -107,7 +105,8 @@ const link = slug => game.pages === true ? `/tier-list/${game.key}/${slug}` : '#
     .gn th, .gn td { padding: 4px 8px; border-bottom: 1px solid var(--line); }
     .gn [data-stats] th:first-child { position: sticky; left: 0; background: #1c1e24; text-align: left; }
     .gn-buys th:nth-child(2) { text-align: left; }
-    .gn button { min-height: 44px; width: 100%; border: 0; padding: 0; background: none; font: inherit; color: var(--gold-2); text-align: inherit; cursor: pointer; }
+    .gn button { min-height: 44px; min-width: 44px; width: 100%; border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 9px; border-radius: 8px; padding: 0 4px; background: #2e3036 padding-box; font: inherit; color: #fff; cursor: pointer; }
+    .gn [aria-sort] button { border-image-source: var(--plate-gold); background-color: #e2a520; color: #1d1400; }
     .gn [aria-sort="descending"] button::after { content: " ↓"; }
     .gn [aria-sort="ascending"] button::after { content: " ↑"; }
     .gn th a { display: flex; align-items: center; gap: 4px; width: 176px; min-height: 44px; }

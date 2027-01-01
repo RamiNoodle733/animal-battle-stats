@@ -4,6 +4,7 @@
 // no: what it says to an animal that doesn't fit. tongue: another language, with its own `say` (components/LettersAbroad.astro).
 import { SECONDS, SIZE } from '../lib/rare.mjs';
 import { OPEN, TITLE } from '../lib/heard.mjs';
+import '../styles/answer.css';
 
 const { letter, ask, only, words, no, tongue, say, compare } = Astro.props;
 const text = say || {
@@ -42,22 +43,20 @@ const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
 <style>
     .lt label { display: block; font: 900 1.7rem/1 var(--font-display); letter-spacing: .01em; }
     .lt p { margin: 0; }
-    .lt-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-top: 9px; overflow: hidden; border-radius: 12px; background: #1d2026; border: 2px solid #fff; }
-    .lt-box input { min-width: 0; height: 56px; padding: 0 14px; border: 0; background: none; color: #fff; font: 800 1.55rem/1 var(--font-display); letter-spacing: .01em; outline: 0; }
-    .lt-box input::placeholder { color: #b9bdc7; opacity: 1; }
-    .lt-box:focus-within { border-color: var(--gold-2); }
+    .lt-box { margin-top: 9px; }
+    .lt-box input { height: 56px; font-size: 1.55rem; }
     .lt-box .btn { min-width: 74px; padding: 0 12px; font-size: 1.25rem; }
     .lt .lt-says { min-height: 1.5em; margin-top: 8px; font-size: 1.04rem; font-weight: 600; color: var(--gold-2); }
     .lt-got { margin-top: 10px; }
     .lt-animal { display: block; width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; border-radius: 14px; }
-    .lt-card { position: relative; overflow: hidden; border-radius: 14px; background: #16181d; border: 5px solid var(--kind); }
+    .lt-card { position: relative; }
     .lt-card img { display: block; width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; }
     .lt-card img:not([src]) { display: none; }
-    .lt-kind { position: absolute; left: 0; top: 0; padding: 6px 11px 7px; border-radius: 0 0 11px 0; background: var(--kind); color: #101114; font: 900 1.25rem/1 var(--font-display); }
+    .lt-kind { padding: 6px 11px 7px; font: 900 1.25rem/1 var(--font-display); }
     .lt-card img:not([src]) + .lt-kind { position: static; display: inline-block; }
     .lt-card p { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 13px 11px; }
     .lt-card b { font: 900 1.7rem/1 var(--font-display); overflow-wrap: anywhere; }
-    .lt-card strong { font: 900 3.2rem/.8 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
+    .lt-card strong { font: 900 3.2rem/.8 var(--font-display); font-variant-numeric: tabular-nums; }
     .lt .lt-looks { margin-top: 8px; font-size: .95rem; color: var(--text-2); }
     .lt-go { padding-top: 12px; }
     .lt-go .btn { width: 100%; justify-content: center; min-height: 58px; font-size: 1.42rem; }

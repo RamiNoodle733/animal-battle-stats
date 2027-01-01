@@ -86,7 +86,7 @@ const fighters = ranked.map(a => fighterData(a, game, looksLeft));
         <section>
             <h2>{name} against every other animal</h2>
             <p data-record>{record(animal, rows.length)}</p>
-            <p class="ga-note">{game.rule || rules}</p>
+            <details><summary>How the fights work</summary><p class="ga-note">{game.rule || rules}</p></details>
             <details open data-results>
                 <summary>All {rows.length} fights</summary>
                 {rows.map(({ other, result, health }) => (
@@ -135,22 +135,25 @@ const fighters = ranked.map(a => fighterData(a, game, looksLeft));
     .ga-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; font: 700 .83rem var(--guide); text-transform: uppercase; margin-block: 4px 8px; }
     .ga-meta :global(.fg-badge) { margin: 0; }
     .ga-bars :global(.fg-row) { grid-template-columns: 5.3em minmax(0, 1fr) 1.6em 3.2em; font-size: clamp(.73rem, 3.4vw, .92rem); margin: 6px 0; text-align: left; }
-    .ga-bars :global(.fg-row:first-child i) { background: #367634; }
-    .ga-bars :global(.fg-row:nth-child(2) i) { background: #d8534b; }
-    .ga-bars :global(.fg-row:nth-child(n+4) i) { background: #296a79; }
+    .ga-bars :global(.fg-bar) { height: 13px; background: #131519; box-shadow: var(--slot-shadow); }
+    .ga-bars :global(.fg-row:first-child i) { background-color: #367634; }
+    .ga-bars :global(.fg-row:nth-child(2) i) { background-color: #d8534b; }
+    .ga-bars :global(.fg-row:nth-child(n+4) i) { background-color: #296a79; }
+    .ga-bars :global(.fg-row .fg-bar i) { background-image: linear-gradient(#ffffff61, transparent 45%, #0006); }
     .ga [data-hook] { width: min(100%, 450px); min-height: 52px; margin: 12px auto 4px; font-size: 1.24rem; letter-spacing: normal; text-transform: none; }
-    .ga [data-back-card] { background: none; border: 0; color: white; font-size: .92rem; text-decoration: underline; }
+    .ga [data-back-card] { padding: 0 12px; font-size: .92rem; }
     .ga :global(.empty .gf-photo), .ga :global(.empty .fg-stats), .ga :global(.empty .gf-health) { visibility: hidden; }
     .ga :global(.empty .gf-art) { display: grid; place-items: center; }
     .ga :global(.empty .gf-art::before) { content: '?'; position: absolute; font: 700 3rem var(--guide); color: white; }
     [data-gallery] { display: grid; grid-template-columns: repeat(auto-fit,minmax(76px,1fr)); gap: 4px; }
-    [data-gallery] button { background: var(--paper); border: 0; border-radius: 6px; padding: 4px; color: #231a12; font: 800 .93rem/1 var(--font-display); }
+    [data-gallery] button { padding: 3px; font: 800 .93rem/1 var(--font-display); }
     [data-gallery] :global(img) { display: block; width: 100%; height: 50px; object-fit: contain; }
     .ga h2 { margin: 22px 0 8px; font: 900 1.5rem/1.07 var(--font-display); }
     .ga h3 { margin: 4px 0; font: 800 1.1rem var(--font-display); color: var(--gold-2); }
     .ga-close { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); }
-    .ga-close button, .ga-row { display: grid; width: 100%; grid-template-columns: 44px minmax(0,1fr) minmax(0,42%); align-items: center; gap: 6px; padding: 4px; font-size: .88rem; text-align: left; color: inherit; border: 0; background: none; }
-    .ga :is(.ga-row, .ga-close button):hover, [data-gallery] button:hover { background: #393128; color: white; }
+    .ga-close button, .ga-row { display: grid; width: 100%; grid-template-columns: 44px minmax(0,1fr) minmax(0,42%); align-items: center; gap: 6px; padding: 3px; font-size: .88rem; text-align: left; }
+    .ga :is([data-back-card], [data-gallery] button, .ga-close button, .ga-row) { background: #2e3036 padding-box; border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px; border-radius: 8px; color: #fff; }
+    .ga :is([data-back-card], [data-gallery] button, .ga-close button, .ga-row):hover { filter: brightness(1.1); }
     .ga-close :global(img), .ga-row :global(img) { width: 44px; height: 42px; object-fit: contain; }
     .ga-row b { color: var(--gold-2); }
     .ga-row span, .ga-close span { text-align: right; }

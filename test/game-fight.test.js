@@ -323,6 +323,7 @@ test('Savannah Life profiles and answers use its own names and grown stats', () 
     assert.equal(laterWords(grown), '');
     const newer = grown.map(a => ['cheetah', 'leopard'].includes(a.slug) ? { ...a, read: '2027-01-05' } : a.slug === 'zebra' ? { ...a, read: '2027-01-02' } : a);
     assert.equal(laterWords(newer.filter(a => a.slug !== 'zebra')), 'The Leopard’s and the Cheetah’s are from January 5, 2027.');
+    assert.equal(laterWords(newer.filter(a => a.slug !== 'zebra'), '2027-01-05'), '', 'read on the same day as all the others');
     assert.match(gameQuestions(savannah, newer, 'December 28, 2026', numbers.savannah).find(({ q }) => q.startsWith('Where do')).a, new RegExp('read on December 28, 2026\\. The Plains Zebra’s are from January 2, 2027\\. The Leopard’s and the Cheetah’s are from January 5, 2027\\. ' + checked));
     assert.match(answer('What isn’t'), /running away.*newborn/);
     assert.equal(answer('How many Lions does it take to beat the Bush Elephant in Savannah Life?'), '6. All of them attack at once and it takes them one by one. With 5 the Bush Elephant wins with 400 health left.');

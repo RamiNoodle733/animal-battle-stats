@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { codesBuy, fight, packFight } = require('../astro/src/lib/game-fight.mjs');
 const { dayAt, opponent, play, scoreFight } = require('../astro/src/lib/game-day.mjs');
-const { buildDays, bestTotal, catalog } = require('../scripts/build-game-days.mjs');
+const { buildDays, bestTotal, catalog, freeOn } = require('../scripts/build-game-days.mjs');
 const { dayStart, latestDay } = require('../lib/game-day.mjs');
 const { replay, checkDays, addDays } = require('../lib/game-day.js');
 const { dailyPay, cardGames, history } = require('../lib/daily-run.mjs');
@@ -85,7 +85,8 @@ function checkPlan(plan, book, size, out = 0) {
         assert.equal(new Set(row.map(key => key.split('*').at(-1))).size, 7);
         row.forEach((key, j) => {
             const kind = book.positions[j];
-            if (!left[kind].size) left[kind] = new Set(book.pools[kind]);
+            const day = plan.first + i; // who a clip has just shown waits for the next cycle
+            if (!left[kind].size || day > out && ![...left[kind]].some(key => freeOn(book.shown, key, day))) left[kind] = new Set(book.pools[kind]);
             assert.ok(left[kind].delete(key) || plan.first + i <= out, key);
             if (!kind) assert.ok(book.priority(row[0]) <= book.priority(key));
             const wins = book.answers.get(key);
@@ -128,13 +129,15 @@ test('keep includes the given date and continues both cycles deterministically',
     assert.deepEqual(next.days.slice(0, 4), plans.feral.days.slice(0, 4));
     assert.notDeepEqual(next.days.slice(4), plans.feral.days.slice(4));
     assert.deepEqual(next, buildDays('feral', 60, plans.feral, 9, feral));
-    checkPlan(next, feral, 60);
+    checkPlan(next, feral, 60, 9);
+    // Nobody is asked about again on the next two days.
+    for (let i = 4; i < 60; i++) for (const key of next.days[i]) assert.ok(!next.days.slice(i - 2, i).flat().includes(key), key + ' on day ' + (next.first + i));
 });
 
 test('Savannah can deal ten days and finish one with its own cards', () => {
     // Without the first week’s own exceptions: they leave too few animals once another one is in.
     const plan = buildDays('savannah', 10, null, 0, { ...savannah, opens: {}, shown: {} });
-    checkPlan(plan, savannah, 10);
+    checkPlan(plan, { ...savannah, shown: {} }, 10);
     const sent = [];
     for (const key of plan.days[0]) sent.push(savannah.answers.get(key).find(a => !sent.includes(a.slug))?.slug ?? null);
     const row = play(plan.days[0], sent, savannah.animals);

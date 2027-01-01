@@ -37,7 +37,7 @@ const ratingGame = ranked ? { ...game, animals: list.map(a => ({ ...a, name: car
 const codes = game && gameCodes(game);
 const date = ranked && longDay(cards.read);
 const checked = cards?.checked && longDay(cards.checked); // against the table its makers publish
-const later = ranked && laterWords(ranked), newest = ranked?.filter((animal) => animal.read).sort((a, b) => a.read < b.read ? 1 : -1)[0];
+const later = ranked && laterWords(ranked, cards.read), newest = ranked?.filter((animal) => animal.read).sort((a, b) => a.read < b.read ? 1 : -1)[0];
 const how = `read in the game on ${date}`;
 const order = ranked || list;
 const section = group || ranked ? `tiers-${(group || game).key}` : 'tiers'; // the link picture

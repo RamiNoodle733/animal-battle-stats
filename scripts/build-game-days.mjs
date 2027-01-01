@@ -18,9 +18,10 @@ const slugOf = key => key.split('*').at(-1);
 const RULES = {
     feral: { first: 6, limits: [20, 12], groups: [3, 6], opens: { 6: { 0: 'polar-bear', 3: '2*gray-wolf' } },
         shown: {
-            'polar-bear': [[10, 12]], 'grizzly-bear': [[10, 12]], hippopotamus: [[10, 12]], 'komodo-dragon': [[10, 12]], '3*honey-badger': [[10, 12]],
+            'polar-bear': [[10, 12]], 'grizzly-bear': [[10, 12]], hippopotamus: [[10, 12]], 'komodo-dragon': [[10, 12], [19, 21]], '3*honey-badger': [[10, 12]],
             bison: [[9, 13]], 'siberian-tiger': [[10, 13]], 'african-lion': [[11, 13]], elk: [[11, 13]], 'gray-wolf': [[12, 14]], gorilla: [[12, 14]],
-            'peregrine-falcon': [[12, 14]], 'king-cobra': [[13, 15]], orangutan: [[13, 15]], vulture: [[13, 15]]
+            'peregrine-falcon': [[12, 14]], 'king-cobra': [[13, 15]], orangutan: [[13, 15]], vulture: [[13, 15]],
+            giraffe: [[10, 13]], 'alligator-snapping-turtle': [[11, 13]]
         }
     },
     savannah: {
@@ -85,6 +86,9 @@ export function bestTotal(fights, answers) {
     return Math.max(...best);
 }
 
+// May this opponent come on that day? Not while a clip of ours about it is fresh.
+export const freeOn = (shown, key, day) => !shown[key]?.some(([from, to]) => from <= day && day <= to);
+
 export function buildDays(code, size = 60, previous = null, keep = 0, book = catalog(code)) {
     const { pools, answers, priority, positions, opens, shown } = book;
     const first = previous?.first ?? book.first;
@@ -106,16 +110,20 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
         const seed = [code, book.fingerprint, keep, day, attempts].join('/');
         // Retry the whole day if the tail of either cycle conflicts. Back up a
         // day if no arrangement works. First place must respect cycle order too.
+        // Rather nobody who was asked about yesterday or the day before.
+        const lately = new Set(days.slice(-2).flat());
         for (let trial = 0; trial < 80; trial++) {
             const next = left.map(list => list.slice());
             const row = [];
             const used = new Set();
             for (const [i, kind] of positions.entries()) {
-                if (!next[kind].length) next[kind] = [...pools[kind]];
+                // A cycle is over, too, when a clip has just shown all who are left. They come in the next one, like a newcomer.
+                if (!next[kind].some(key => freeOn(shown, key, day))) next[kind] = [...pools[kind]];
                 const forced = opens[day]?.[i];
-                const key = shuffled(next[kind], seed + '/' + trial + '/' + i).find(key =>
-                    (!forced || forced === key) && !used.has(slugOf(key)) && !shown[key]?.some(([from, to]) => from <= day && day <= to) &&
+                const fits = shuffled(next[kind], seed + '/' + trial + '/' + i).filter(key =>
+                    (!forced || forced === key) && !used.has(slugOf(key)) && freeOn(shown, key, day) &&
                     (kind || !i || priority(key) > priority(row[0])));
+                const key = fits.find(key => !lately.has(key)) ?? fits[0];
                 if (!key) break;
                 next[kind].splice(next[kind].indexOf(key), 1);
                 row.push(key);

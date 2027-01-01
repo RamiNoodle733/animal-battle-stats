@@ -329,8 +329,8 @@ export function photoNote(ranked) {
 }
 
 // A newcomer’s card has its own reading date, until all of them are read again.
-export function laterWords(ranked) {
-    return [...Map.groupBy(ranked.filter(a => a.read), a => a.read)].sort().map(([day, some]) =>
+export function laterWords(ranked, all) { // `all`: the day the whole list was read
+    return [...Map.groupBy(ranked.filter(a => a.read && a.read !== all), a => a.read)].sort().map(([day, some]) =>
         `${list(some.map((a, i) => `${i ? 'the' : 'The'} ${a.name}’s`))} are from ${longDay(day)}.`).join(' ');
 }
 
@@ -439,7 +439,7 @@ export function gameQuestions(game, ranked, date, cards) {
     const total = game.except ? `The game has ${game.listed}: we left out ${game.except}.` : `That’s ${ranked.length} on its cards.`;
     add(`What animals are in ${short}?`, `${ranked.map(a => a.name).sort((a, b) => a.localeCompare(b, 'en')).join(', ')}. ${total}`);
     const source = `From each animal’s ${growth ? 'stats when you choose one, at 100% growth' : 'own card in the game (All animals, then Combat)'}, read on ${date}`;
-    add('Where do the numbers come from?', `${[source + '.', laterWords(ranked), older || 'An update can change them.'].filter(Boolean).join(' ')} The makers, ${maker}, have nothing to do with this page.`);
+    add('Where do the numbers come from?', `${[source + '.', laterWords(ranked, cards.read), older || 'An update can change them.'].filter(Boolean).join(' ')} The makers, ${maker}, have nothing to do with this page.`);
     if (game.omitted) add('What isn’t in the numbers?', game.omitted);
     if (young) add('What isn’t in the numbers?', `Abilities (F), bleeding, venom, injuries, healing, size and running away. ${young}`);
     questions.push({ q: 'And in real life?', a: `The ${game.animals[0].name} ranks first out of ${game.animals.length} by real strength.`, real: true });

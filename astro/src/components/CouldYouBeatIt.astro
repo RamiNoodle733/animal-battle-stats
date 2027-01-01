@@ -50,9 +50,11 @@ const first = pool.find(a => a.s === FIRST[0]);
                 <b data-stamp hidden></b>
                 <p data-count></p>
                 <p data-line></p>
+                <div class="jb-others">
+                    <p data-compare hidden></p>
+                    <a class="link" href={POLL.link} data-poll target="_blank" rel="noopener" hidden></a>
+                </div>
             </div>
-            <p data-compare hidden></p>
-            <a class="link" href={POLL.link} data-poll target="_blank" rel="noopener" hidden></a>
             <button type="button" class="btn btn-lg btn-gold" data-again>もう一回</button>
             <div class="ja-share">
                 <button type="button" class="btn btn-lg" data-share><UiIcon name="share" />友だちに送る</button>

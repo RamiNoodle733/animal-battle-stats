@@ -1,5 +1,6 @@
 import { readGuess } from '../lib/next-guess.mjs';
 import { highest, scene } from './ground.js';
+import { remember } from './round-store.js';
 import { guestLevel } from '../lib/guest-level.mjs';
 // Runs Extreme Diff (components/ExtremeDiff.astro). The rules live in lib/extreme-diff.mjs, the jokes in
 // lib/extreme-diff-comments.mjs, and everything that moves in scripts/extreme-diff-show.js.
@@ -108,12 +109,6 @@ const loadingKeeps = WIN_KEEP && import('./extreme-keeps.js').then(({ makeKeeps 
     keeps = makeKeeps(root, today, drawKeeps);
     drawKeeps();
 }).catch(() => {});
-
-// The record of finished rounds also comes right after the page, minutes before a seventh pick. One that is not here by then is
-// asked for again and gets the round as soon as it is.
-const loadRecord = () => import('./extreme-record.js').then(module => { remember = module.remember; });
-let remember = (...round) => loadRecord().then(() => remember(...round)).catch(() => {});
-loadRecord().catch(() => {});
 
 /* ---------------------------------------------------------------- saving */
 

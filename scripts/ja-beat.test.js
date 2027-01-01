@@ -37,7 +37,8 @@ async function fits(page, playing) {
             const r = node.getBoundingClientRect();
             if (!r.width) continue;
             if (r.left < -1 || r.right > innerWidth + 1 || (play && node.closest('[data-play]') && (r.top < -1 || r.bottom > innerHeight + 1)) ||
-                node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) problems.push(node.outerHTML.slice(0, 90));
+                // The speech bubble's tail hangs out below.
+                node.scrollWidth > node.clientWidth + 2 || (!node.matches('[data-says]') && node.scrollHeight > node.clientHeight + 2)) problems.push(node.outerHTML.slice(0, 90));
         }
         if (play) {
             const stage = document.querySelector('.jb-stage').getBoundingClientRect();

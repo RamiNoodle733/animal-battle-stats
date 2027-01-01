@@ -38,6 +38,41 @@ async function seed(db) {
         })));
     }
     await db.createCollection('empty');
+    const log = await db.createCollection('siteactivity');
+    await log.insertMany(Array.from({ length: 2000 }, (_, n) => ({ n, page: '/', ...(n % 200 === 0 && { expiresAt: new Date(Date.now() + 86400000) }) })));
+}
+
+// The database keeps history for 8 seconds here and the visit log takes 10: a snapshot would be too old before its end.
+async function slowed(client, db) {
+    const admin = client.db('admin');
+    const name = 'minSnapshotHistoryWindowInSeconds';
+    const usual = (await admin.command({ getParameter: 1, [name]: 1 }))[name];
+    await admin.command({ setParameter: 1, [name]: 8 });
+    const old = client.startSession({ snapshot: true });
+    await db.collection('users').findOne({}, { session: old });
+    const clock = client.db('abs-proof-clock-test').collection('ticks');
+    const slow = async function* (cursor) {
+        let n = 0;
+        for await (const row of cursor) {
+            if (++n === 500) for (let tick = 0; tick < 20; tick++) {
+                await clock.updateOne({ _id: 1 }, { $set: { tick } }, { upsert: true });
+                await new Promise(done => setTimeout(done, 500));
+            }
+            yield row;
+        }
+    };
+    const view = Object.create(db, { collection: { value(name) {
+        const c = db.collection(name);
+        if (name !== 'siteactivity') return c;
+        return { collectionName: name, listIndexes: () => c.listIndexes(), find: (...args) => ({ sort: by => slow(c.find(...args).sort(by)) }) };
+    } } });
+    return { view, async end() {
+        const error = await db.collection('users').find({}, { session: old }).toArray().then(() => null, e => e);
+        await old.endSession();
+        await admin.command({ setParameter: 1, [name]: usual });
+        await clock.drop();
+        if (error?.code !== 239) throw new Error('the snapshot was still good, so this proved nothing');
+    } };
 }
 
 async function proof(uri) {
@@ -50,13 +85,15 @@ async function proof(uri) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'abs-proof-'));
     const secret = crypto.randomBytes(32).toString('hex');
     const { publicKeys, privateKeys } = generate();
-    const route = backupRoute({ publicKeys, connect: async () => db, limit: async () => ({ allowed: true }), save: async () => {} });
+    let readFrom = db, slow;
+    const route = backupRoute({ publicKeys, connect: async () => readFrom, limit: async () => ({ allowed: true }), save: async () => {} });
     const server = http.createServer((req, res) => route(req, res, () => res.writeHead(404).end(), secret));
     let created = false, timer;
     try {
         if (await db.listCollections().hasNext() || await other.listCollections().hasNext()) throw new Error();
         created = true;
         await seed(db);
+        if ((await db.command({ hello: 1 })).setName) readFrom = (slow = await slowed(client, db)).view;
         server.listen(0, '127.0.0.1');
         await once(server, 'listening');
         const file = path.join(dir, 'copy.abs');
@@ -73,6 +110,7 @@ async function proof(uri) {
         await pipeline(response.body, fs.createWriteStream(file, { flags: 'wx' }));
         sample();
         clearInterval(timer);
+        await slow?.end();
         const extra = peak - baseline;
         if (extra >= 120 * 1024 * 1024) throw new Error('memory');
         const verified = await restore(privateKeys, file, target);
@@ -87,7 +125,7 @@ async function proof(uri) {
         try {
             if (created) {
                 for (const database of [db, other]) {
-                    for (const name of ['users', 'claims', 'events', 'empty']) await database.collection(name).drop();
+                    for (const name of ['users', 'claims', 'events', 'empty', 'siteactivity']) await database.collection(name).drop();
                 }
             }
         } finally {

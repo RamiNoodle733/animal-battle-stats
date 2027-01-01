@@ -88,6 +88,16 @@
       "permanent": false
     },
     {
+      "source": "/savannahlife",
+      "destination": "/tier-list/savannah-life?utm_source=video&utm_medium=short-address&utm_campaign=savannahlife",
+      "permanent": false
+    },
+    {
+      "source": "/pixelsavannah",
+      "destination": "/tier-list/pixel-savannah?utm_source=video&utm_medium=short-address&utm_campaign=pixelsavannah",
+      "permanent": false
+    },
+    {
       "source": "/nfl-mascots",
       "destination": "/animal-bracket",
       "permanent": true

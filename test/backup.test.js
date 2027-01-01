@@ -259,6 +259,32 @@ test('every application cursor uses the same pinned snapshot and the drill rerea
     await assert.rejects(compare(db, verified), /check/);
 });
 
+test('the visit log comes last and outside the snapshot', async () => {
+    const read = [];
+    const session = { endSession: async () => {} };
+    const db = {
+        client: { startSession: () => session },
+        listCollections: () => ({ toArray: async () => ['siteactivity', 'users', 'votes'].map(name => ({ name, type: 'collection' })) }),
+        collection: name => ({
+            collectionName: name,
+            findOne: async () => { session.snapshotTime = new Date(); },
+            listIndexes: () => ({ toArray: async () => [] }),
+            find: (_, options) => { read.push([name, options.session === session]); return { sort: () => [] }; }
+        })
+    };
+    await copyMongo(db, { publicKeys, write() {} });
+    assert.deepEqual(read, [['users', true], ['votes', true], ['siteactivity', false]]);
+});
+
+test('a snapshot that got too old asks for a new start', async t => {
+    const get = await serve(t, { copy: async (_, output) => {
+        await output.write(Buffer.from(MAGIC));
+        // MongoDB's own words. They don't say "snapshot".
+        throw Object.assign(new Error('Read timestamp Timestamp(1798768684, 1) is older than the oldest available timestamp.'), { code: 239 });
+    } });
+    assert.equal(await (await get({ 'x-abs-backup': auth() })).text(), MAGIC + '\nABSRETRY1');
+});
+
 test('owner signature binds method, exact query and time. Disabled worker cannot wake the server', async () => {
     const { default: service, owner } = await worker;
     const route = '/api/backup/get?copy=one';

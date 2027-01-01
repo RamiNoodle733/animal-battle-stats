@@ -857,9 +857,8 @@ function scheduleCron() {
     console.log(`[cron] ${job.path} daily at ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} UTC`);
 }
 
-// The World Stats activity answer takes about 13 seconds to build and is then kept in
-// memory (api/community.js, globeBody). Ask for the default range once, a few seconds
-// after start, so the first visitor after a restart does not wait for it.
+// The World Stats activity answer waits in the database (api/community.js, globeStore).
+// Ask for it once, a few seconds after start, so it is in memory for the first visitor.
 function warmActivity() {
     const timer = setTimeout(() => {
         const request = http.request({

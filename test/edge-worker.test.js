@@ -232,7 +232,11 @@ test('vercel.json redirects answer at the edge and keep the query', async () => 
     const guess = 'utm_source=video&utm_medium=short-address&utm_campaign=guess#guess';
     assert.deepEqual(await location('/guess'), [307, '/extreme-diff?' + guess]);
     assert.deepEqual(await location('/guess?lang=fr&utm_campaign=other'), [307, '/extreme-diff?lang=fr&' + guess]);
-    assert.deepEqual(await location('/feral'), [307, '/tier-list/feral-animal-survival?utm_source=video&utm_medium=short-address&utm_campaign=feral']);
+    for (const [short, page] of [['feral', 'feral-animal-survival'], ['savannahlife', 'savannah-life'], ['pixelsavannah', 'pixel-savannah']]) {
+        const there = [307, '/tier-list/' + page + '?utm_source=video&utm_medium=short-address&utm_campaign=' + short];
+        for (const typed of [short, short.toUpperCase(), short[0].toUpperCase() + short.slice(1)]) assert.deepEqual(await location('/' + typed), there);
+    }
+    assert.deepEqual(await location('/SavannahLife?lang=de'), [307, '/tier-list/savannah-life?lang=de&utm_source=video&utm_medium=short-address&utm_campaign=savannahlife']);
     assert.deepEqual(await location('/methodology?from=nav'), [308, '/about?from=nav#model']);
     assert.deepEqual(await location('/compare/bald-eagle-vs-pelican?utm=x'), [308, '/compare?utm=x&a=bald-eagle&b=pelican']);
     assert.deepEqual(await location('/compare/bald-eagle-vs-pelican?a=other'), [308, '/compare?a=bald-eagle&b=pelican']);

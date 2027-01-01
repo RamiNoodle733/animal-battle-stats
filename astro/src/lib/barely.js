@@ -23,6 +23,13 @@ export function holdable() {
             foe !== slug && roster.has(foe) && fight(model, roster.get(slug), roster.get(foe), arena).grade === 'extreme'))) : []);
 }
 
+// Animals everybody knows, in the order the Held tab offers the ones nobody holds (pages/community.astro). No fight of the
+// orca or the elephant is close enough today, so those only wait here.
+const FAMOUS = ['bengal-tiger', 'african-lion', 'gorilla', 'polar-bear', 'saltwater-crocodile', 'great-white-shark', 'gray-wolf',
+    'hippopotamus', 'orca', 'african-elephant', 'king-cobra', 'komodo-dragon', 'bald-eagle', 'grizzly-bear', 'cheetah', 'ostrich',
+    'giraffe', 'leopard', 'jaguar', 'honey-badger', 'moose', 'cougar', 'green-anaconda', 'snow-leopard', 'red-fox'];
+export const famous = () => FAMOUS.filter((slug) => holdable().has(slug)).map((slug) => lite.find((animal) => animal.s === slug));
+
 // The answers of a day nobody has played yet stay secret: on the day an animal is an opponent, and on the day before,
 // its card shows the day's game instead. The site is built often, so the next hundred days travel with the pages.
 const AHEAD = 100;

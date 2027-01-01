@@ -90,7 +90,7 @@ function showMid(name) {
 async function showHeld(box, signal) {
     box.textContent = 'Loading…';
     try {
-        const { held, countHeld, monthName, pictures } = await import('./held.js');
+        const [{ held, countHeld, monthName, pictures }, { stillFree }] = await Promise.all([import('./held.js'), import('./still-free.js')]);
         if (signal.aborted || !box.isConnected) return;
         const [table, list] = await Promise.all([held({}, signal), loadAnimalIndex()]);
         if (signal.aborted || !box.isConnected) return;
@@ -116,14 +116,14 @@ async function showHeld(box, signal) {
             item.append(link);
             rows.append(item);
         }
-        const free = Number(box.dataset.total) - table.count;
-        note.textContent = table.count ? fmt(free) + (free === 1 ? ' animal is still free.' : ' animals are still free.')
-            : 'Nobody holds an animal yet this month.';
+        note.textContent = 'Nobody holds an animal yet this month.';
+        note.hidden = Boolean(table.count);
+        const free = stillFree(hub.querySelector('[data-still-free]'), table.taken, Number(box.dataset.total) - table.count);
         const play = document.createElement('a');
         play.href = '/extreme-diff';
         play.className = 'btn btn-gold';
         play.textContent = 'Play Extreme Diff';
-        box.replaceChildren(title, rows, note, play);
+        box.replaceChildren(title, rows, note, free, play);
         countHeld('held_list');
     } catch {
         if (!signal.aborted && box.isConnected) box.textContent = 'Could not load the animals. Try again.';

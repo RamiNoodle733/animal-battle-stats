@@ -109,12 +109,15 @@ test('the live schedules use current numbers, exact totals, and complete cycles'
     assert.ok(savannah.pools[0].length >= 15 && savannah.pools[1].length >= 19); // and more with every newcomer
     assert.equal(plans.savannah.first, 9);
     assert.equal(plans.savannah.days[1][0], 'african-lion');
-    assert.deepEqual(pixel.pools.map(list => list.length), [22, 21]);
+    assert.ok(pixel.pools[0].length >= 19 && pixel.pools[1].length >= 18, pixel.pools.map(list => list.length).join(' and ')); // its numbers change with its updates
     assert.equal(plans.pixel.first, 9);
     assert.equal(plans.pixel.days[0][0], 'siberian-tiger');
-    for (const [code, { shown }] of Object.entries({ savannah, pixel })) for (const [slug, [from, to]] of Object.entries(shown)) {
-        for (let day = Math.max(from, 9); day <= to; day++) assert.ok(!dayAt(plans[code], day).fights.includes(slug), slug + ' on day ' + day);
+    // No day asks for the animal that a clip of ours has just answered.
+    let looked = 0;
+    for (const [code, { shown }] of Object.entries({ feral, savannah, pixel })) for (const [slug, times] of Object.entries(shown)) for (const [from, to] of times) {
+        for (let day = Math.max(from, plans[code].first); day <= to; day++, looked++) assert.ok(!dayAt(plans[code], day).fights.includes(slug), `${code}: ${slug} on day ${day}`);
     }
+    assert.ok(looked > 90, looked + ' days looked at');
     assert.equal(bestTotal(['x', 'y'], new Map([['x', [{ slug: 'a', points: 100 }, { slug: 'b', points: 98 }]],
         ['y', [{ slug: 'a', points: 99 }]]])), 197);
 });

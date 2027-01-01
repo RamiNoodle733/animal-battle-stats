@@ -13,23 +13,29 @@ const known = ['polar-bear', 'siberian-tiger', 'gray-wolf', 'african-lion', 'sal
 const slugOf = key => key.split('*').at(-1);
 // The first day dealt, how much health the best answer may have left (percent, against one animal and against a group), and which
 // of the seven are groups. Savannah Life has few animals: with FERAL's limits the same opponents came back every other day.
-// opens: fights set by hand on a day. shown: days on which a clip of ours shows who barely beats one of them.
+// opens: fights set by hand on a day. shown: from which day to which a clip of ours shows who barely beats one of them (the clip's day and two more).
 // later: what came into the cards after the days were dealt and decides no fight.
 const RULES = {
-    feral: { first: 6, limits: [20, 12], groups: [3, 6], opens: { 6: { 0: 'polar-bear', 3: '2*gray-wolf' } } },
+    feral: { first: 6, limits: [20, 12], groups: [3, 6], opens: { 6: { 0: 'polar-bear', 3: '2*gray-wolf' } },
+        shown: {
+            'polar-bear': [[10, 12]], 'grizzly-bear': [[10, 12]], hippopotamus: [[10, 12]], 'komodo-dragon': [[10, 12]], '3*honey-badger': [[10, 12]],
+            bison: [[9, 13]], 'siberian-tiger': [[10, 13]], 'african-lion': [[11, 13]], elk: [[11, 13]], 'gray-wolf': [[12, 14]], gorilla: [[12, 14]],
+            'peregrine-falcon': [[12, 14]], 'king-cobra': [[13, 15]], orangutan: [[13, 15]], vulture: [[13, 15]]
+        }
+    },
     savannah: {
         first: 9, limits: [30, 20], groups: [1, 3, 6], opens: { 10: { 0: 'african-lion' } }, later: ['currency', 'price', 'checked', 'table', 'older'],
         shown: {
-            'cape-buffalo': [7, 9], 'nile-crocodile': [9, 11], hippopotamus: [9, 11], cheetah: [10, 12],
-            hyena: [11, 13], 'african-wild-dog': [12, 14], baboon: [13, 15], vulture: [13, 15]
+            'cape-buffalo': [[7, 9]], 'nile-crocodile': [[9, 11]], hippopotamus: [[9, 11]], cheetah: [[10, 12]], hyena: [[10, 13]],
+            porcupine: [[11, 13]], 'african-wild-dog': [[12, 14]], baboon: [[13, 15]], vulture: [[13, 15]]
         }
     },
     pixel: {
         first: 9, limits: [20, 12], groups: [1, 3, 6], opens: { 9: { 0: 'siberian-tiger' } },
         later: ['read', 'updated', 'checked', 'table', 'videos', 'stage', 'older', 'currency', 'price', 'speed', 'stamina', 'grow', 'diet', 'ability', 'does', 'extra', 'reach'],
         shown: {
-            'gray-wolf': [10, 12], 'african-lion': [10, 12], lynx: [11, 13], 'snow-leopard': [11, 13], 'giant-panda': [11, 13],
-            'siberian-tiger': [12, 14], 'cape-buffalo': [12, 14]
+            'gray-wolf': [[10, 12]], 'african-lion': [[10, 12], [16, 18]], lynx: [[11, 13]], 'snow-leopard': [[11, 13]], 'giant-panda': [[11, 13]],
+            'siberian-tiger': [[10, 14]], 'cape-buffalo': [[12, 14]]
         }
     }
 };
@@ -108,7 +114,7 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
                 if (!next[kind].length) next[kind] = [...pools[kind]];
                 const forced = opens[day]?.[i];
                 const key = shuffled(next[kind], seed + '/' + trial + '/' + i).find(key =>
-                    (!forced || forced === key) && !used.has(slugOf(key)) && !(shown[key]?.[0] <= day && day <= shown[key][1]) &&
+                    (!forced || forced === key) && !used.has(slugOf(key)) && !shown[key]?.some(([from, to]) => from <= day && day <= to) &&
                     (kind || !i || priority(key) > priority(row[0])));
                 if (!key) break;
                 next[kind].splice(next[kind].indexOf(key), 1);

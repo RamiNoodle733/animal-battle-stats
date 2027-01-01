@@ -104,8 +104,8 @@ test('IndexNow compares both maps by page content, including removed addresses',
         }
         return dir;
     }
-    const before = build('1.0.1', { '': 'Old', same: 'Same', gone: 'Gone', moved: 'Moved' }, { list: 'Old', retired: 'Gone' });
-    const after = build('1.0.2', { '': 'New', same: 'Same', added: 'New' }, { list: 'New', moved: 'Moved', fresh: 'New' });
+    const before = build('1.0.1', { '': 'Old', same: 'Same  ', gone: 'Gone', moved: 'Moved' }, { list: 'Old', retired: 'Gone' });
+    const after = build('1.0.2', { '': 'New', same: 'Same ', added: 'New' }, { list: 'New', moved: 'Moved', fresh: 'New' });
     assert.deepEqual(changedUrls(before, after).sort(), ['', 'added', 'fresh', 'gone', 'list', 'retired'].map(slug => site + '/' + slug));
     assert.deepEqual(changedUrls(after, after), []);
     const merged = build('1.0.3', { '': 'New', same: 'Same', added: 'New', list: 'New', moved: 'Moved' });

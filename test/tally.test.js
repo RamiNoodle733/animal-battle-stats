@@ -86,6 +86,10 @@ test('home, number picks and the daily fight each reach the counter by name alon
         assert.equal((await send(name + '_leopard')).status, 400);
     }
     assert.deepEqual(Object.values(one.read(Date.now()).days), [{ home_type: 1, home_fight: 1, men_seen: 1, men_pick: 1, puzzle_start: 1 }]);
+    for (const game of ['feral', 'savannah', 'pixel']) {
+        for (const step of ['seen', 'fight', 'out']) assert.equal((await send(`embed_${step}_${game}`)).status, 204);
+    }
+    for (const name of ['embed_seen_other', 'embed_out_pixel_extra', 'embed_open_feral']) assert.equal((await send(name)).status, 400);
 });
 
 test('review impressions require a visible half, and stop after the first one or dismissal', () => {

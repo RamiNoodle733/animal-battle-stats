@@ -112,6 +112,13 @@ async function main() {
     check('home page', home.status === 200 && /<html/i.test(home.body), `http ${home.status}`);
     check('security headers on a built page',
         home.headers.get('x-frame-options') === 'DENY' && home.headers.get('x-content-type-options') === 'nosniff');
+    for (const path of ['/embed', '/login', '/tier-list/feral-animal-survival', '/embed/feral', '/embed/savannah-life', '/embed/pixel-savannah']) {
+        const { status, headers } = await get(path, { method: 'HEAD' });
+        const frame = headers.get('x-frame-options');
+        const policy = headers.get('content-security-policy');
+        check('framing on ' + path, status === 200 && (path.startsWith('/embed/')
+            ? frame === null && policy === 'frame-ancestors *' : frame === 'DENY' && !policy));
+    }
     if (secure) check('HSTS on a built page', home.headers.get('strict-transport-security') === 'max-age=63072000');
     check(staging ? 'workers.dev address is noindex' : 'the site is not marked noindex',
         (home.headers.get('x-robots-tag') === 'noindex') === staging, String(home.headers.get('x-robots-tag')));

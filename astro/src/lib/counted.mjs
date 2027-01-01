@@ -22,6 +22,7 @@ export const ONCE = new Set([
     ...(!import.meta.env ? ['week_home_seen'] : []) // from a home page opened before home_take_seen took its place
 ]);
 export const COUNTED = new Set([
+    ...(!import.meta.env ? ['feral', 'savannah', 'pixel'].flatMap(code => ['seen', 'fight', 'out'].map(step => `embed_${step}_${code}`)) : []),
     // Only the pages with these controls register their steps in the browser.
     ...(!import.meta.env ? ['clicks_play', 'xd_send', 'xd_panic', 'home_type', 'home_fight', 'men_seen', 'men_pick', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',

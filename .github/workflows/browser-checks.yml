@@ -29,6 +29,9 @@ jobs:
       fail-fast: false
       matrix:
         part:
+          - name: Fight calculators on other sites
+            os: ubuntu-24.04
+            run: bash scripts/install-safari.sh && node --test scripts/embed.test.js && BROWSER=webkit node --test scripts/embed.test.js
           - name: First fight from home
             os: ubuntu-24.04
             run: bash scripts/install-safari.sh && node --test scripts/home-first.test.js && BROWSER=webkit node --test scripts/home-first.test.js

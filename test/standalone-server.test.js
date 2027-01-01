@@ -104,6 +104,9 @@ test('standalone server routes a built site', async (t) => {
     write('index.html', '<h1>home</h1>');
     write('stats.html', '<h1>stats</h1>');
     write('stats/orca.html', '<h1>orca</h1>');
+    const protectedPages = ['/login', '/embed', '/embedded', '/tier-list/feral-animal-survival'];
+    const widgets = ['/embed/feral', '/embed/pixel-savannah', '/embed/savannah-life'];
+    for (const page of [...protectedPages, ...widgets]) write(page.slice(1) + '.html', '<h1>page</h1>');
     const profilePage = '<head><title>Player profile</title></head><h1>profile</h1>';
     write('profile.html', profilePage);
     write('extreme-diff.html', '<head><title>Extreme Diff</title></head><h1>game</h1>');
@@ -281,6 +284,13 @@ test('standalone server routes a built site', async (t) => {
     assert.equal(JSON.parse(health.body).indexes, 'missing', 'this server has no reachable database');
     assert.equal((await get(port, '/healthz')).body, 'ok');
     assert.equal((await get(port, '/stats')).headers['x-frame-options'], 'DENY');
+    for (const page of ['/', ...protectedPages, ...widgets]) {
+        const { status, headers } = await get(port, page);
+        assert.equal(status, 200, page);
+        assert.equal(headers['x-frame-options'], widgets.includes(page) ? undefined : 'DENY', page);
+        assert.equal(headers['content-security-policy'], widgets.includes(page) ? 'frame-ancestors *' : undefined, page);
+        assert.equal(headers['x-content-type-options'], 'nosniff', page);
+    }
     assert.equal((await get(port, '/stats', { method: 'POST' })).status, 405);
 
     const www = await get(port, '/stats?x=1', { headers: { Host: 'www.animalbattlestats.com' } });

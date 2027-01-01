@@ -109,8 +109,7 @@ async function compareWithOthers(percent) {
     }
     const asked = bravest(results).find(a => a.poll);
     if (!asked || unsourced.includes(asked.s)) return;
-    const source = Object.assign(document.createElement('span'), { className: 'phrase', textContent: '（YouGov、2021年）' });
-    poll.replaceChildren('アメリカ人の' + asked.poll.percent + '%が「素手で' + asked.poll.name + 'に勝てる」と回答。', source);
+    inPhrases(poll, ['アメリカ人の' + asked.poll.percent + '%が', '「素手で' + asked.poll.name + 'に勝てる」', 'と回答。', '（YouGov、2021年）']);
     poll.hidden = false;
 }
 

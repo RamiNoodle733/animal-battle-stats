@@ -63,7 +63,7 @@ Numbers and animal names in brackets vary by round. Names come from [the Japanes
 | 過信度 | Overconfidence score |
 | 勝てない[N]匹のうち、[M]匹に勝てる気がしていました。 | Of the [N] animals favored to beat you, you thought you could beat [M]. |
 | あなたより過信している人は、100人中[N]人。 | [N] out of 100 are more overconfident than you. |
-| アメリカ人の[P]%は、素手で[動物]に勝てると答えています。（YouGov、2021年） | [P]% of Americans said they could beat [animal] bare-handed. (YouGov, 2021) |
+| アメリカ人の[P]%が「素手で[動物]に勝てる」と回答。（YouGov、2021年） | [P]% of Americans answer "I could beat [animal] bare-handed." (YouGov, 2021) |
 | ワシ / オオカミ / ワニ / ゾウ / ライオン | Eagle / wolf / crocodile / elephant / lion, using the poll's general animal names |
 | 過信 | Overconfident pick |
 | 100回戦って[N]勝 | [N] wins in 100 fights |
@@ -85,6 +85,7 @@ Numbers and animal names in brackets vary by round. Names come from [the Japanes
 - I used the English lists and photos, the 175 cm silhouette, kilograms throughout and the Japanese shelf's existing rule of omitting the current game. The fixed opener resets on reload. Replays use all 84 animals in seven rounds before reshuffling, with five or six favored picks and at least one zero-win opponent last. The first round keeps the requested order.
 - I excluded domestic cats and dogs, dingoes and African wild dogs, the existing pig exclusions, venomous species including monitors, the Tasmanian devil for the wording rule and the wolverine for its exact tie. Wild felines and wolves remain.
 - I used a 450 ms reply window and accept the next pick during the walk-in. Reduced motion skips movement and counting animation. Verdict lines apply to any roster. The result buttons come before the scrollable list.
+- The comparison is asked for once a visit, at the tenth answer (`/api/tally?beat`, `docs/tally.md`), and kept for the next rounds. With no answer, an error or fewer than 50 rounds the poll line stands there. It names the strongest picked animal with a poll number and stays away if that's one YouGov's page gives no total for (eagle, chimpanzee, king cobra, kangaroo, wolf, crocodile).
 - The displayed score rounds to the nearest percent, then rounds down to tens for counting. The higher-band comparison uses completed rounds across returned days, including replays, without identifying unique players. I kept these counters unsampled in busy hours. Below 50 rounds the poll only appears for a matching yes pick. With none, an error or a timeout, the space stays empty.
 - For the poll and the post I ranked yes picks by fewest human wins, then greatest weight. Shares total only the displayed names. Zero overconfidence still shows the actual picks and totals. No picks gets its own sentence. The X film slot stays empty.
 - The Google hold follows the other Japanese page. It needs a later release change to lift it. Nothing was sent, posted or deployed.

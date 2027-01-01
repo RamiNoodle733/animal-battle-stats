@@ -6,6 +6,7 @@ import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { fitTitle } from '../lib/seo.js';
 import { cardTraits, format, photoNote, rules } from '../lib/game-fight.mjs';
 import { guideBadges } from '../lib/field-guide.mjs';
+import { animalOnGoogle } from '../lib/google.mjs';
 import { cardBars, closest, fighterData, matchups, questions, record, summary, valueFor } from '../lib/game-animal.mjs';
 import facing from '../../../data/art-facing.json';
 import guideStyles, { valley } from '../lib/field-guide-look.js';
@@ -33,7 +34,7 @@ const note = photoNote(ranked);
 const traits = [...cardTraits(animal), animal.words && `${animal.class}: ${animal.words}.`, animal.extra].filter(Boolean);
 const fighters = ranked.map(a => fighterData(a, game, looksLeft));
 ---
-<Base title={title} description={description} path={path} image={sectionPreview(section)} imageAlt={sectionAlt(section)} active="tiers" jsonLd={jsonLd} bodyClass="animal-guide">
+<Base google={animalOnGoogle(path)} title={title} description={description} path={path} image={sectionPreview(section)} imageAlt={sectionAlt(section)} active="tiers" jsonLd={jsonLd} bodyClass="animal-guide">
     <style slot="head" is:inline set:html={guideStyles} />
     <link slot="head" rel="preload" as="image" href={valley} fetchpriority="high" />
     <article class="panel field-guide ga" data-game-animal={game.code} data-list={list} data-slug={slug}>

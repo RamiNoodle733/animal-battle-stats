@@ -7,6 +7,7 @@ const { games } = require('../data/roblox-animal-games.json');
 const { feral: cards } = require('../data/game-numbers.json');
 const { gameRanking, fight, shown, format } = require('../astro/src/lib/game-fight.mjs');
 const { matchups, closest, record, valueFor } = require('../astro/src/lib/game-animal.mjs');
+const { animalOnGoogle } = require('../astro/src/lib/google.mjs');
 const game = games.find(g => g.code === 'feral');
 const ranked = gameRanking(game.animals.map(slug => ({ slug })), cards);
 const base = '/tier-list/' + game.key;
@@ -85,7 +86,7 @@ test('only opted-in pages exist, with distinct search text, links, date, records
         assert.equal(fs.existsSync('dist/tier-list/' + g.key + '/' + g.animals[0] + '.html'), false);
     }
     assert.deepEqual(fs.readdirSync('dist' + base).sort(), game.animals.map(slug => slug + '.html').sort());
-    const sitemap = fs.readFileSync('dist/sitemap.xml', 'utf8');
+    const sitemaps = ['sitemap.xml', 'sitemap-lists.xml'].map(file => fs.readFileSync('dist/' + file, 'utf8'));
     const tier = read(base);
     const picture = html => html.match(/<meta property="og:image" content="([^"]+)"/)[1];
     const titles = new Set(), descriptions = new Set(), headings = new Set();
@@ -113,7 +114,11 @@ test('only opted-in pages exist, with distinct search text, links, date, records
         descriptions.add(description);
         assert.ok(html.includes('<link rel="canonical" href="' + url + '"'));
         assert.equal(picture(html), picture(tier));
-        assert.ok(sitemap.split('<loc>' + url + '</loc>')[1]?.trimStart().startsWith('<lastmod>' + cards.read + '</lastmod>'));
+        // A page Google leaves out stands in the other sitemap, and only there.
+        const open = animalOnGoogle(path), listed = sitemaps.map(text => text.split('<loc>' + url + '</loc>')[1]);
+        assert.equal(/<meta name="googlebot" content="noindex/.test(html), !open, path);
+        assert.ok(listed[open ? 0 : 1]?.trimStart().startsWith('<lastmod>' + cards.read + '</lastmod>'), path);
+        assert.equal(listed[open ? 1 : 0], undefined, path);
         assert.ok(tier.includes('href="' + path + '"'));
         assert.ok(read('/stats/' + a.slug).includes('href="' + path + '"'));
         assert.ok(body.includes('href="/stats/' + a.slug + '"'));

@@ -17,7 +17,7 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
 ---
 <section class="gf" hidden={!!opponent} data-game-fight={game.code} data-letters={letters && JSON.stringify(letters)} data-codes={ANIMAL_GAMES.map(g => g.code).join(' ')} data-short={game.short} data-close={game.close} data-then={game.then && JSON.stringify(game.then)} aria-labelledby="gf-title">
     <h2 id="gf-title">Who wins a 1v1 in {game.short}?</h2>
-    <div class="gf-pair">
+    <div class:list={['gf-pair', !letters && 'gf-stage']}>
         {pair.map((animal, index) => (<>
             {index === 1 && <strong aria-hidden="true">VS</strong>}
             <div class="gf-card" data-photo={animal.slug}>
@@ -58,7 +58,10 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
             <PlatformIcon name="discord" /> Type /{command} in Discord
         </a>
     )}
-    <p class="gf-rules">{game.rule || rules} In a pack all attack at once, and the other animal takes them one by one. {reachRule(ranked)}</p>
+    <details class="gf-rules">
+        <summary>How a fight is worked out</summary>
+        <p>{game.rule || rules} In a pack all attack at once, and the other animal takes them one by one. {reachRule(ranked)}</p>
+    </details>
 </section>
 {game.daily && (<>
     <section class="gf gd" data-game-day hidden tabindex="-1" aria-label={game.short + ' daily fights'}></section>
@@ -95,9 +98,27 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
     }
     .gf-card b { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 2.3em; font: 900 clamp(1rem, 4.5vw, 1.28rem)/1 var(--font-display); overflow-wrap: anywhere; }
     .gf-card small { font-size: .65rem; color: var(--gold-2); }
-    .gf-health { position: relative; background: #111; border-radius: 6px; overflow: hidden; font: 800 .9rem/22px system-ui, sans-serif; }
-    .gf-health i { position: absolute; inset: 0; background: #187544; transform-origin: left; }
-    .gf-health span { position: relative; color: white; }
+    .gf-health { margin-inline: 4px; font: 800 .9rem/20px system-ui, sans-serif; text-align: center; }
+    .gf-health i { position: absolute; inset: 0; background: var(--shine) #1f9a50; transform-origin: left; }
+    .gf-health span { position: relative; z-index: 1; color: white; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+    /* Both stand in our arena, like in Extreme Diff: bars on top, and they drain towards each other. */
+    .gf-stage { padding: 14px 12px 8px; border: 1px solid transparent; border-image: url("/images/ui/panel-frame.png") 40 / 20px; border-radius: 12px; background: linear-gradient(#0a0706e0, #0a070600 55%), #4b2f1c url("/images/games/extreme-diff/land-800.webp") 50% 100% / cover; }
+    .gf-pair.gf-stage { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 46px; }
+    .gf-stage > strong { position: absolute; top: 5px; left: 50%; width: 50px; height: 37px; translate: -50%; font-size: 0; background: url("/images/ui/vs.svg") center / contain no-repeat; }
+    .gf-stage .gf-card { display: flex; flex-direction: column; padding: 0; background: none; }
+    .gf-stage .gf-health { order: -2; }
+    .gf-stage .gf-card:first-child i { transform-origin: right; }
+    .gf-stage .gf-card b { order: -1; align-items: flex-start; justify-content: flex-start; min-height: 2em; margin: 9px 4px 0; text-align: left; text-transform: uppercase; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+    .gf-stage .gf-card:last-child b { justify-content: flex-end; text-align: right; }
+    .gf-stage .gf-art { margin: 0 -22px 0 -6px; }
+    .gf-stage .gf-card:last-child .gf-art { margin: 0 -6px 0 -22px; }
+    .gf-stage .gf-art::before { content: ""; position: absolute; inset: auto 8% -5px; height: 17px; background: radial-gradient(closest-side, #000c, #0000); }
+    .gf-stage img { position: relative; object-position: 50% 100%; }
+    /* The loser lies on its back in the sand, as in Extreme Diff. */
+    .gf-stage .gf-card.lost .gf-art { transform: translateY(8%) scale(.84, -.84); }
+    .gf-stage .lost img { object-position: 50% 0; }
+    .gf-stage .lost .gf-art::before { content: none; }
+    .blow { position: absolute; top: 46%; left: 50%; z-index: 3; translate: -50%; color: white; -webkit-text-stroke: .12em #8f0f12; paint-order: stroke fill; pointer-events: none; font: 900 2.1rem/1 var(--font-display); }
     .gf .btn { min-height: 48px; width: min(100%, 300px); touch-action: manipulation; }
     .gf-actions { display: flex; gap: 6px; width: min(100%, 300px); margin: auto; }
     .gf-actions .btn { width: auto; flex: 1 0 auto; padding: 0 7px; font-size: .92rem; letter-spacing: .02em; }
@@ -105,6 +126,7 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
     .gf p, .gf a { font-size: .9rem; line-height: 1.35; margin: 6px 0 10px; overflow-wrap: anywhere; }
     .gf a { display: block; text-decoration: underline; }
     .gf .gf-rules { color: var(--text-2); font-size: .8rem; }
+    .gf-rules summary { min-height: 44px; line-height: 44px; cursor: pointer; text-decoration: underline; }
     .gf h3 { color: var(--gold-2); margin-bottom: 0; text-wrap: balance; }
     .gf :is(.gd-start, .gf-pack) { display: flex; flex-direction: column; gap: 2px; margin: 7px auto 0; height: 56px; padding: 0 4px; letter-spacing: normal; text-transform: none; font-size: 1.25rem; }
     .gf .gf-pack { height: auto; min-height: 56px; line-height: 1.05; white-space: normal; }

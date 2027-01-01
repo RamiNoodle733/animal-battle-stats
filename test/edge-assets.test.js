@@ -113,6 +113,8 @@ test('the _headers file carries every vercel.json header rule and the standalone
     assert.equal(rules.get('/version.json').get('cache-control').value, 'no-store, max-age=0');
     assert.equal(rules.get('/*').get('strict-transport-security').value, 'max-age=63072000');
     assert.equal(rules.get('/*').get('x-frame-options').value, 'DENY');
+    assert.ok(text.includes('\n/embed/*\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors *\n'));
+    assert.equal(text.match(/! X-Frame-Options/g).length, 1);
     assert.equal(rules.get('https://:worker.:account.workers.dev/*').get('x-robots-tag').value, 'noindex');
     assert.match(text, /^\/\*\n( {2}.+\n)+/m, 'a rule is an address line followed by indented headers');
 });

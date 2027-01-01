@@ -4,6 +4,7 @@ import { COUNTED } from '../lib/counted.mjs';
 import { measure, visitStep } from './analytics.js';
 import { shareGame } from './share-game.js';
 import { sfx } from './sfx.js';
+import { blow } from './blow.js';
 import { dayNumber, dayStart, untilNext } from '../lib/extreme-diff-day.mjs';
 import { dayAt } from '../lib/game-plan.mjs';
 
@@ -151,12 +152,14 @@ function start() {
         result.sides.forEach((side, i) => {
             // A whole pack strikes in the same moment: one blow and one sound.
             let last;
+            const before = side.hits[hits[i] - 1]?.left ?? many[1 - i] * fullHealth(fighters[1 - i]);
             for (let hit; (hit = side.hits[hits[i]]) && elapsed >= 100 + (result.time ? hit.at / result.time : 0) * 1300; hits[i]++) last = hit;
             if (!last) return;
             const art = cards[i].querySelector('.gf-art');
             art.animate([{ transform: 'none' }, { transform: `translateX(${i ? -14 : 14}%) scale(1.07)`, offset: .3 },
                 { transform: 'none' }], { duration: 180, easing: 'ease-out' });
             bar(1 - i, last.left, undefined, last.standing);
+            blow(cards[1 - i], before - last.left);
             sfx.hit();
         });
         if (elapsed >= 1600) finish();

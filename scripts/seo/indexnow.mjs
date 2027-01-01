@@ -32,14 +32,15 @@ function pages(dir) {
 }
 
 // Ignore release stamps, compiled styles and executable scripts. Keep page text,
-// links, image references, metadata and structured data.
+// links, image references, metadata and structured data. One more space in a shared part (January 1, 2027) called 1,650 pages new.
 function content(dir, url) {
     const path = new URL(url).pathname.slice(1) || 'index';
     return readFileSync(join(dir, path + '.html'), 'utf8')
         .replace(/<meta name="abs-version"[^>]*>| · v\d+\.\d+\.\d+ · /gu, '')
         .replace(/<script\b(?![^>]*type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/giu, '')
         .replace(/<style\b[^>]*>[\s\S]*?<\/style>|<link\b[^>]*href="\/_astro\/[^>]*>/giu, '')
-        .replace(/ data-astro-cid-[\w-]+/gu, '');
+        .replace(/ data-astro-cid-[\w-]+/gu, '')
+        .replace(/\s*(<[^>]*>)\s*/gu, '$1').replace(/\s+/gu, ' ');
 }
 
 export function changedUrls(before, after) {

@@ -207,5 +207,12 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
         else redraw();
     }
     const resumed = seed => Object.entries(remaining?.animals || {}).find(([id]) => id.startsWith('extra-' + seed + '-'));
-    return { draw, start, told, refresh, resumed, ready, atDoors, position: () => position, unlimited: () => current().left === null, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
+    function fresh(seed) {
+        const left = current().left;
+        if (player === undefined || !(left === null || left > 0) || resumed(seed)) return false;
+        const { starts, wait } = keptRounds();
+        const prefix = 'extra-' + seed + '-';
+        return !wait.some(row => row?.round === seed) && ![...known, ...untold.keys(), ...(starts?.starts || [])].some(id => String(id).startsWith(prefix));
+    }
+    return { draw, start, told, refresh, resumed, fresh, ready, atDoors, position: () => position, unlimited: () => current().left === null, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
 }

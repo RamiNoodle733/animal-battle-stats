@@ -207,6 +207,65 @@ test('looking at a clue costs no card, playing it takes just that card, midnight
     assert.equal(firstGoal(engine, land, 2, pools, {}, []), null);
 });
 
+test('the last animal can be earned later in a normal, replayable extra without changing the first fight', async () => {
+    const { lastChance } = require('../astro/src/lib/kept-score.mjs');
+    const { guestExtra } = require('../astro/src/lib/extreme-diff.mjs');
+    const { loadFighters, checkRounds } = require('../lib/extreme');
+    const { verify } = require('../lib/extreme-rounds');
+    const models = await loadFighters();
+    const day = 4, seed = 99999;
+    const first = starters.find(s => validFirst(day, pools, s));
+    const all = SETS.flatMap(set => set.animals);
+    const owned = list => Object.fromEntries(list.map(s => [s, [5, 1]]));
+    const find = (kept, d = day, fresh = () => true) => lastChance(engine, models, d, pools, kept, seed, fresh);
+    assert.equal(find({}), null);
+    assert.equal(find(owned(all)), null);
+    assert.equal(find(owned(all.filter(s => s !== 'sun-bear'))), null);
+    assert.equal(find(owned(all.filter(s => s !== 'polar-bear' && s !== 'sun-bear'))), null);
+    for (const [pick, protectedDay] of [['polar-bear', 1], ['jaguar', 6], ['bengal-tiger', 6], ['siberian-tiger', 7]]) {
+        const kept = owned((pick === 'polar-bear' ? SETS[0].animals : all).filter(s => s !== pick));
+        assert.equal(firstGoal(engine, models.land, day, pools, kept, starters), null);
+        assert.ok(secretOn(protectedDay, pools).has(pick));
+        assert.equal(find(kept, protectedDay), null);
+        if (pick === 'siberian-tiger') {
+            assert.ok(secretOn(2, pools).has('thresher-shark'));
+            assert.equal(find(kept, 2).round, null);
+        }
+        assert.equal(find(kept, day, () => false), null);
+        const chance = find(kept);
+        const r = chance.round;
+        assert.ok(Number.isInteger(r) && r !== seed);
+        assert.notEqual(find(kept, day, n => n !== r)?.round, r);
+        assert.ok(chance.accepts(first, kept));
+        assert.ok(!chance.accepts('unknown', kept) && !chance.accepts(first, owned(all)));
+        const cards = dealExtra(r, pools, first);
+        assert.equal(cards[0].slug, first);
+        const secret = secretOn(day, pools);
+        assert.ok(cards.every(c => !secret.has(c.slug)));
+        const slot = cards.findIndex(({ slug, arena }, i) => i && slug !== pick && models[arena].has(pick)
+            && fight(engine, models[arena].get(pick), models[arena].get(slug), arena).grade === 'extreme');
+        assert.ok(slot > 0);
+        const p = [];
+        for (const [i, { slug, arena }] of cards.entries()) {
+            p.push(i === slot ? pick : pools[arena].find(s => s !== slug && !all.includes(s) && !p.includes(s)));
+        }
+        const record = { d: day, r, p, animal: first };
+        const checked = verify([record], [], models, day);
+        const row = [...checked.rows.values()][0];
+        assert.deepEqual(row.o, cards.map(c => c.slug));
+        assert.ok(has(addUp([row]).kept, pick));
+        assert.ok(!has(addUp([{ ...row, z: 1 << slot }]).kept, pick));
+        assert.equal(verify([{ ...record, animal: 'unknown' }], [], models, day).refused.size, 1);
+        const start = 'extra-' + r + '-' + '0'.repeat(24);
+        const sent = { round: r, picks: p, animal: first, start };
+        const bound = { day, starts: [start], animals: { [start]: first } };
+        assert.equal((await checkRounds([sent], bound))[0].score, row.s);
+        assert.deepEqual(await checkRounds([{ ...sent, round: seed }, { ...sent, animal: 'unknown' }], bound), []);
+        const link = guestExtra(r + '-' + first, pools.land);
+        assert.deepEqual(dealExtra(link.seed, pools, link.animal), cards);
+    }
+});
+
 test('turning off the single switch disables the verdict, finish and chase without changing a round', async t => {
     // Load a fresh module graph with just the build-time switch replaced.
     const hook = require('node:module').registerHooks({

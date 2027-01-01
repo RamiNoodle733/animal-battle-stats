@@ -15,7 +15,7 @@ import { say, tongue, named, heavy } from '../lib/tongue.mjs';
 import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { EXTRA, packGrades, panicField } from '../../../lib/extreme-pay.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
-import { remember } from './extreme-record.js';
+import { deviceReview, remember } from './extreme-record.js';
 import { extraRounds } from './extra-rounds.js';
 import { preparePrizes } from './load-effects.js';
 import { counts, startId } from '../../../lib/allowance.mjs';
@@ -624,9 +624,19 @@ function blockedRound(day, themed) {
     toTop();
 }
 const offerToday = () => (game.themed || ((game.sent || game.take) && account?.game?.day !== today && account?.last !== today)) && !finishedOn(today);
+const freshSeed = seed => extras.fresh(seed) && !deviceReview('E' + today + '-' + seed);
+function afterDaily() {
+    return keeps && root.dataset.phase === 'over' && !game.themed && !game.start && ownDaily() && game.picks.length === ROUNDS
+        && !resume && !sent && !archive && !more && !made && !direct && !rivals?.extra
+        && location.pathname === '/extreme-diff' && (!location.hash || location.hash === '#play')
+        && !new URLSearchParams(location.search).has('beat')
+        && !game.nextGoal && finishedOn(today);
+}
 function drawAgain() {
     if (root.dataset.phase !== 'over') return;
     game.nextGoal = keeps && !game.practice && !newDay() && !extras.blocked() && finish.firstGoal(engine, models.land, today, pools, keeps.current());
+    game.chance = afterDaily() && !finish.weeklyFight(today, pools.land)
+        ? finish.lastChance(engine, models, today, pools, keeps.current(), nextSeed, freshSeed, game.chance) : null;
     finish.drawAgain($, game, offerToday(), extras, backTo(nextSeed, false), pay);
     if (keeps) $('[data-gold]').hidden = !game.gold || newDay() || $('[data-again]').hidden;
 }
@@ -1010,7 +1020,11 @@ function extra(themed = false, day = nextSeed) {
     sfx.go();
     const goal = !saved && !themed && root.dataset.phase === 'over' && game?.nextGoal;
     const pick = !goal && !saved && !themed && !startedExtra ? finish?.weeklyFight(today, pools.land) : null;
-    begin(day, true, themed, false, themed ? undefined : saved?.[1] || pick?.animal || firstExtra(today, pools, goal?.animal));
+    const animal = themed ? undefined : saved?.[1] || pick?.animal || firstExtra(today, pools, goal?.animal);
+    const chance = game?.chance;
+    if (!saved && !pick && !themed && chance?.round != null && day === chance.seed && afterDaily()
+        && extras.fresh(day) && freshSeed(chance.round) && chance.accepts(animal, keeps.current())) day = chance.round;
+    begin(day, true, themed, false, animal);
     if (goal && game.animal === goal.animal) {
         game.goal = goal;
         measure('chase_start');

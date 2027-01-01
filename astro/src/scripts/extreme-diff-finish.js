@@ -16,7 +16,7 @@ import { held, countHeld } from './held.js';
 import { pendingKeys } from './extreme-record.js';
 import { SETS, complete, rimOf, wonOf } from '../lib/win-keep.mjs';
 import { roundKeeps } from '../lib/kept-score.mjs';
-export { firstGoal } from '../lib/kept-score.mjs';
+export { firstGoal, lastChance } from '../lib/kept-score.mjs';
 import { dayNumber, keptRounds, onThisDevice, savedGame } from '../lib/extreme-diff-day.mjs';
 import { EXTRA } from '../../../lib/extreme-pay.mjs';
 import { escapeHtml as esc, scoreVisitor } from './site.js';

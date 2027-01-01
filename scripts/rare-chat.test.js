@@ -12,6 +12,7 @@ const playwright = require('playwright');
 const ladders = require('../data/rare/ladders.json');
 const { ASKS, SIZE } = require('../astro/src/lib/rare.mjs');
 const { TWITCH_CLIENT_ID } = require('../astro/src/lib/extreme-chat.mjs');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin;
@@ -43,7 +44,7 @@ async function open(t, { address = '/rare-spawn/chat', size = LAPTOP, ticking = 
     page.wrong = [];
     page.sent = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks|reading 'querySelector'|root2\.querySelector/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message) && !/reading 'querySelector'|root2\.querySelector/.test(error.message)) page.wrong.push(error.message); });
     page.on('request', (request) => page.sent.push(`${request.url()} ${request.postData() || ''}`));
     const free = { 'Access-Control-Allow-Origin': '*' };
     await context.route('**/*', async (route) => {

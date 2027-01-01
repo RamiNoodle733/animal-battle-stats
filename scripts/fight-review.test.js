@@ -11,6 +11,7 @@ const { createReview } = require('../astro/src/lib/fight-review.mjs');
 const { addUp, rowKey } = require('../lib/extreme-record.mjs');
 const { dayStart } = require('../lib/game-day.mjs');
 const all = require('../dist/data/animals-lite.json');
+const { LEFT } = require('./page-errors');
 const picks = ['hedgehog', 'greyhound', 'anglerfish', 'orangutan', 'pygmy-hippopotamus', 'bull-shark', 'spectacled-bear'];
 const models = fightersOf(all);
 const sample = replayRow({ d: 6, r: 15362, p: picks }, models);
@@ -39,7 +40,7 @@ async function visit(t, url, width = 390, access = 'guest', previous = null, dai
     const user = access === 'guest' ? null : { id: 'test', username: 'TestEmu', displayName: 'TestEmu',
         createdAt: new Date(dayStart(1)).toISOString(), level: 2, xp: 4, xpToNext: 500, titles: [], mains: [], hasPassword: true,
         collection: { count: 0, best: [] }, extreme, economy: { extreme, ready: 0 }, allowance: { left: 4 }, vip: access === 'vip', vipNumber: 1 };
-    page.on('pageerror', e => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(e.message)) errors.push(e.message); });
+    page.on('pageerror', e => { if (!LEFT.test(e.message)) errors.push(e.message); });
     t.after(async () => {
         if (t.passed === false) console.error((await page.locator('body').innerText()).slice(0, 650), calls.slice(-10));
         await page.close();

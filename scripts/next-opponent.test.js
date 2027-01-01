@@ -10,6 +10,7 @@ const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { unhide } = require('../astro/src/lib/again.mjs');
 const { LOOK } = require('../astro/src/lib/next-pay.mjs');
 const { id, x, y, r } = require('../data/zoom.json').find((photo) => unhide(photo.id) === 'hedgehog');
+const { LEFT } = require('./page-errors');
 const picks = ['guinea-pig', 'pangolin', 'kangaroo', 'beaver', 'german-shepherd', 'narwhal', 'elk'];
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin;
@@ -30,7 +31,7 @@ async function visit(t, { width = 375, height = 812, motion = false, saved = tru
     const page = await context.newPage();
     const state = { page, began: true, at: 0, user: null, photos: [], guesses: [], claims: [], broken: [] };
     page.setDefaultTimeout(12000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) state.broken.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) state.broken.push(error.message); });
     await page.clock.install({ time: dayStart(1) + 43200000 });
     await page.addInitScript(({ picks, saved }) => {
         delete window.PushManager;

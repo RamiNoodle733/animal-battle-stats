@@ -12,6 +12,7 @@ const engine = require('../js/battle-engine.js');
 const { brackets, themes } = require('../data/animal-brackets.json');
 const { PAY, ROUNDS, encode, factsOf, play, score, whyOf, winnersOf } = require('../astro/src/lib/bracket.mjs');
 const { fightersOf } = require('../lib/extreme.js');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin, animals, models;
@@ -52,7 +53,7 @@ async function open(t, { size = PHONE, hash = '', motion = 'reduce', user = null
     page.wrong = [];
     page.asked = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();

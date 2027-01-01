@@ -15,6 +15,7 @@ const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { ASKS, SECONDS, SIZE } = require('../astro/src/lib/rare.mjs');
 const { payFor, roundOf } = require('../astro/src/lib/rare-day.mjs');
 const { replay } = require('../lib/rare');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin;
@@ -53,7 +54,7 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', t
     page.wrong = [];
     page.asked = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     page.down = down; // no names while the connection is down
     await context.route('**/*', async (route) => {
         const url = new URL(route.request().url());

@@ -12,6 +12,7 @@ const extreme = require('../lib/extreme-pay.mjs');
 const mystery = require('../astro/src/lib/mystery.mjs');
 const rare = require('../astro/src/lib/rare-day.mjs');
 const day = require('../data/rare-days.json').first;
+const { LEFT } = require('./page-errors');
 const now = dayStart(day) + 43200000;
 const live = 'https://animalbattlestats.com';
 let browser, server, origin, user, store;
@@ -68,7 +69,7 @@ for (const [width, height] of [[375, 812], [320, 568]]) for (const member of [fa
         t.after(() => context.close());
         const page = await context.newPage();
         const errors = [];
-        page.on('pageerror', error => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+        page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
         await page.clock.install({ time: now });
         await page.addInitScript(({ store, member }) => {
             for (const [key, value] of Object.entries(store)) localStorage.setItem(key, JSON.stringify({ ...value, saved: member }));

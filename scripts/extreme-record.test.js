@@ -11,6 +11,7 @@ const { answers, deal, dealExtra, dayStart, EXTRAS } = require('../astro/src/lib
 const { fightersOf, replayRow } = require('../lib/extreme');
 const { rowKey } = require('../lib/extreme-record.mjs');
 const { addGames, newSave, unpackGrades } = require('../lib/extreme-pay.mjs');
+const { LEFT } = require('./page-errors');
 
 test('guest finishes both kinds, pay answers first, a failed record retries on the profile', { timeout: 120000 }, async t => {
     const server = http.createServer(require('./pages-only'));
@@ -40,7 +41,7 @@ test('guest finishes both kinds, pay answers first, a failed record retries on t
     const calls = [];
     const records = [];
     const errors = [];
-    page.on('pageerror', error => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', error => { if (!LEFT.test(error.message)) errors.push(error.message); });
     await page.route('**/*', async route => {
         const req = route.request();
         const url = new URL(req.url());

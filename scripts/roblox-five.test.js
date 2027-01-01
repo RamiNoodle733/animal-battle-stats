@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
 const cardUnder = require('./on-roblox-card');
 const { AGES, DUEL, heading, ROBLOX_GAMES, playUrl } = require('../astro/src/lib/five.mjs');
 const { dayNumber } = require('../astro/src/lib/extreme-diff-day.mjs');
+const { LEFT } = require('./page-errors');
 
 let server, browser, origin;
 before(async () => {
@@ -34,7 +35,7 @@ async function open(t, address, { size = PHONE, motion = 'no-preference', script
     page.setDefaultTimeout(20000);
     page.wrong = [];
     page.films = [];
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin || url.pathname.startsWith('/api/')) return route.abort();

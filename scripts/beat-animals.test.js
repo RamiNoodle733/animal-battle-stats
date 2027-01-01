@@ -10,6 +10,7 @@ const http = require('node:http');
 const path = require('node:path');
 const playwright = require('playwright');
 const { LISTS, PAY, SIZE, TIERS, judge, linkOf, says, verdict } = require('../astro/src/lib/beat.mjs');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 const at = '/animals-i-could-beat-in-a-fight';
@@ -43,7 +44,7 @@ async function open(t, { size = PHONE, hash = '', motion = 'reduce', user = null
     page.wrong = [];
     page.asked = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     page.on('response', (answer) => { if (answer.status() === 404) page.wrong.push(`404 ${answer.url()}`); });
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());

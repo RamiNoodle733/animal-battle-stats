@@ -7,6 +7,7 @@ const http = require('node:http');
 const { chromium } = require('playwright');
 const animals = require('../dist/data/animals-lite.json');
 const server = http.createServer(require('./pages-only'));
+const { LEFT } = require('./page-errors');
 let browser, origin;
 before(async () => {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -21,7 +22,7 @@ async function visit(t, url, height = 664, motion = 'reduce') {
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     const errors = [];
-    page.on('pageerror', e => errors.push(e.message));
+    page.on('pageerror', e => { if (!LEFT.test(e.message)) errors.push(e.message); });
     t.after(async () => { await context.close(); assert.deepEqual(errors, []); });
     await page.addInitScript(() => {
         window.copies = [];

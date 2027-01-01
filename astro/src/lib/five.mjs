@@ -14,8 +14,8 @@ const release = {
 export const DUEL = (import.meta.env ? import.meta.env.ROBLOX_DUEL : release.open) ? {
     ...release,
     id: 'extreme_diff', file: 'extreme-diff', name: 'Extreme Diff', full: 'Extreme Diff: Animal Battle Stats',
-    place: 120502113093969, universe: 10796523187, picture: 137722906216584,
-    does: 'Type an animal that beats theirs, but only just.', dare: 'Beat somebody live.', shows: 'A canary has beaten a scorpion and has 1 HP left'
+    place: 120502113093969, universe: 10796523187, picture: 86119770199849, film: 'extreme-diff-2',
+    does: 'Name an animal that wins, but only just.', dare: 'Win with 1 HP left.', shows: 'A capybara has beaten a maned wolf and has 1 HP left'
 } : null;
 const others = [
     { id: 'dig_out', file: 'dig-out', name: 'Dig Out', full: 'Dig Out: Drill Every Floor', place: 115411470750854, universe: 10793539595, picture: 104643529680457,
@@ -40,7 +40,7 @@ export const forWhom = (them) => `On Roblox ${them} open to players ${AGES} and 
 
 // Browsers keep files under /images for a year. A picture has its number in its name; anything else that changes gets a new name too.
 const FOLDER = '/images/roblox-games/1';
-const paths = ({ file, picture }) => ({ small: `${FOLDER}/${file}-${picture}-480.webp`, big: `${FOLDER}/${file}-${picture}-960.webp`, icon: `${FOLDER}/${file}-icon.webp`, film: `${FOLDER}/${file}.mp4` });
+const paths = ({ file, picture, film = file }) => ({ small: `${FOLDER}/${file}-${picture}-480.webp`, big: `${FOLDER}/${file}-${picture}-960.webp`, icon: `${FOLDER}/${file}-icon.webp`, film: `${FOLDER}/${film}.mp4` });
 export const pictures = DUEL ? game => ({ ...paths(game), ...(game.film === false && { film: undefined }) }) : paths;
 export const LOGO = `${FOLDER}/a2-ozoll.webp`;
 export const SHARE = `${FOLDER}/share-2.jpg`;

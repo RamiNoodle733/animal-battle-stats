@@ -12,7 +12,7 @@ const games = fixed ? [DUEL] : ROBLOX_GAMES;
 ---
 <section class="orx" data-on-roblox data-fixed={fixed ? '' : undefined} data-pictures={JSON.stringify(games.map(firstPicture))} aria-label="One of our Roblox games" hidden>
     <a href={playUrl(games[0])} target="_blank" rel="noopener" data-roblox-place="round" data-roblox-game={games[0].id}>
-        <b data-on-roblox-says>{fixed ? 'Now beat somebody live.' : <Fragment>{done ? 'Done for today?' : 'Enough animals?'}{' '}<span></span></Fragment>}</b>
+        <b data-on-roblox-says>{fixed ? 'Now challenge a friend on Roblox.' : <Fragment>{done ? 'Done for today?' : 'Enough animals?'}{' '}<span></span></Fragment>}</b>
         <Film game={games[0]} sizes="430px" />
         <span class="btn btn-play"><RobloxMark size={22} /><span>Play free on Roblox</span></span>
     </a>

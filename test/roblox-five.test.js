@@ -115,7 +115,7 @@ test('the built page has all open games, says who can open them, and other pages
 test('the opening line belongs to the same release as the first tile', async () => {
     const { DUEL } = await list();
     const news = require('../lib/news').LINES.filter(line => line.href === '/roblox-games');
-    assert.deepEqual(news, DUEL?.newsAt ? [{ words: 'Extreme Diff is on Roblox now. Beat somebody live.', href: '/roblox-games', at: new Date(DUEL.newsAt) }] : []);
+    assert.deepEqual(news, DUEL?.newsAt ? [{ words: 'Extreme Diff is on Roblox now. Win the five bears there too.', href: '/roblox-games', at: new Date(DUEL.newsAt) }] : []);
 });
 
 test('the built site offers only open games, with the duel first and only on finished Extreme Diff rounds', { skip: !fs.existsSync(path.join(dist, 'roblox-games.html')) }, async () => {
@@ -140,7 +140,7 @@ test('the built site offers only open games, with the duel first and only on fin
         const html = page(name);
         const card = html.match(/<section class="orx"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
         assert.equal(card.includes(duel), open);
-        assert.equal(card.includes('Now beat somebody live.'), open);
+        assert.equal(card.includes('Now challenge a friend on Roblox.'), open);
         if (open) {
             assert.doesNotMatch(card, /Done for today|Enough animals|dig-out/);
             assert.equal(card.includes('data-film='), DUEL.film !== false);
@@ -156,7 +156,7 @@ test('the built site offers only open games, with the duel first and only on fin
     assert.equal(files.some(name => name.startsWith('extreme-diff')), open);
     for (const file of fs.readdirSync(path.join(dist, '_astro')).filter(file => /^(analytics|OnRoblox).*js$/.test(file))) {
         const js = read('_astro/' + file);
-        if (!open || file.startsWith('analytics')) assert.doesNotMatch(js, /137722906216584|Beat somebody live|extreme-diff-icon|canary has beaten/);
+        if (!open || file.startsWith('analytics')) assert.doesNotMatch(js, /86119770199849|challenge a friend on Roblox|extreme-diff-icon|capybara has beaten/);
     }
 });
 

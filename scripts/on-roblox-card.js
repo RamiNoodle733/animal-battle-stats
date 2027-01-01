@@ -17,7 +17,7 @@ module.exports = async function cardUnder(page, words, called) {
     assert.equal(await link.getAttribute('data-roblox-place'), 'round');
     const fixed = DUEL && await card.evaluate(node => Boolean(node.closest('[data-extreme], [data-own]')));
     if (fixed) assert.equal(id, DUEL.id);
-    assert.equal(await card.locator('[data-on-roblox-says]').textContent(), fixed ? 'Now beat somebody live.' : `${words} ${shown.dare}`);
+    assert.equal(await card.locator('[data-on-roblox-says]').textContent(), fixed ? 'Now challenge a friend on Roblox.' : `${words} ${shown.dare}`);
     if (shown.film === false) assert.equal(await card.locator('[data-film], video').count(), 0);
     assert.match(await card.locator('small').textContent(), new RegExp(`players ${AGES} and older for now`));
     // Below the buttons of the round itself, and nothing lies over anything.

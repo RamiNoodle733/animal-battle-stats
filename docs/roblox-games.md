@@ -1,8 +1,8 @@
 # Our Roblox games on the site
 
 `astro/src/lib/five.mjs` lists the games in display order. Only open games get a tile, a picture in the build, a link and a place in the
-counter. Extreme Diff is a live duel with the same animals, fights and seven opponents a day as the site. Both players type an animal
-that wins by as little as possible. The other games are Dig Out, Launch an AI, Filthy, Big Swing and Bubble Brawl.
+counter. Extreme Diff is the site's game once more: the same seven opponents a day, 30 seconds each, typed answers and points. A player
+can challenge a friend with Roblox's own invite. The other games are Dig Out, Launch an AI, Filthy, Big Swing and Bubble Brawl.
 The two older animal games have their own pages here, described in `docs/GAMES.md`.
 
 ## On the day it opens

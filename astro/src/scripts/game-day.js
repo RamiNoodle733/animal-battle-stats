@@ -89,7 +89,7 @@ export function startDay({ box, letters, code, title, day, plan, animals, read, 
         const foe = foes[i];
         const { damage, bites } = foe.animal;
         const tip = i === 0 ? 'Win with as little health left as you can.'
-            : i === 3 ? 'They all bite at once. Yours fights them one by one.' : '';
+            : foes.findIndex(one => one.count > 1) === i ? `They all ${bites ? 'bite' : 'hit'} at once. Yours fights them one by one.` : '';
         const rate = bites ? ', ' + bites + (bites === 1 ? ' bite' : ' bites') + ' a second' : ' per hit';
         const card = letters
             ? `<div class="fg-foe"><div class="gd-foe gf-art"></div><div><b>${foe.name}</b>${stats(foe)}</div></div>`

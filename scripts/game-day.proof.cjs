@@ -25,7 +25,8 @@ const { dailyPay } = require('../lib/daily-run.mjs');
 const { dayAt } = require('../astro/src/lib/game-day.mjs');
 const { hiddenOn } = require('../astro/src/lib/mystery.mjs');
 const { importGames } = require('../astro/src/lib/device-run.mjs');
-const plan = require('../data/game-days.json').feral;
+const plans = require('../data/game-days.json');
+const plan = plans.feral;
 const fighters = require('../data/mystery-fighters.json');
 const server = http.createServer(handle);
 let origin;
@@ -99,7 +100,17 @@ async function proof() {
     const saved = await User.findById(both.id).lean();
     assert.equal(saved.economy.run.days, 2);
     assert.equal(saved.economy.feral.game.streak, 2);
-    console.log('Replay, refusal, single payout, guest import and shared streak passed.');
+
+    // A second game of this kind has its own save and pays by itself, on the same streak.
+    const cards = Object.keys(require('../data/game-numbers.json').savannah.animals);
+    const mine = [];
+    for (const key of dayAt(plans.savannah, day).fights) mine.push(cards.find(slug => !mine.includes(slug) && slug !== key.split('*').at(-1)));
+    const second = await post(api, both, { savannah: [{ day, picks: mine }] });
+    assert.equal(second.coins - second.levelCoins, dailyPay(replay('savannah', { day, picks: mine }).points, 2, 'points').coins);
+    assert.deepEqual([(await post(api, both, { savannah: [{ day, picks: mine }] })).coins, (await post(api, both, game)).coins], [0, 0]);
+    const two = await User.findById(both.id).lean();
+    assert.deepEqual([two.economy.savannah.played, two.economy.feral.played, two.economy.run.days], [1, 1, 2]);
+    console.log('Replay, refusal, single payout, guest import, a second game and shared streak passed.');
 }
 proof().catch(error => {
     console.error('Proof failed.', error.name, error.stack?.split('\n').find(line => line.includes('game-day.proof.cjs:'))?.trim());

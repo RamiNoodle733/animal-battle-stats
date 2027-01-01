@@ -115,6 +115,7 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     came_savannah_fight                     first 1v1 started in a visit that began on Savannah Life
     fight_savannah                          each press that starts a Savannah Life 1v1
     fight_savannah_send                     each tap on Send this fight on Savannah Life
+    day_savannah_start, day_savannah_finish, day_savannah_send, day_savannah_join   the same four for its seven daily fights
     tier_feral_people                       first rating on this game’s list, once per device
     tier_feral_cheetah_b                    one B for Cheetah, once per device and animal across all six tiers
     sign_up                                  a new account, however it was made

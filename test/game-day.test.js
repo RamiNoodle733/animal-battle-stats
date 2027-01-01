@@ -40,7 +40,7 @@ test('a pack bites together, including last bites, with first strikes once per a
 test('all qualifying packs have their card names in the plural', () => {
     for (const [book, names] of [
         [feral, '2 Bald Eagles, 2 Cougars, 2 Gray Wolves, 2 Harpy Eagles, 2 Giant Salamanders, 2 Honey Badgers, 2 Red Kangaroos, 2 King Cobras, 2 Komodo Dragons, 2 River Otters, 2 Peregrine Falcons, 2 Porcupines, 2 White-Tailed Deer, 2 Reticulated Pythons, 3 Bald Eagles, 3 Harpy Eagles, 3 River Otters, 3 Peregrine Falcons, 3 White-Tailed Deer, 3 Red Foxes, 3 Red Pandas, 3 Griffon Vultures, 4 Peregrine Falcons'],
-        [savannah, '2 Impalas, 2 Plains Zebras, 2 Chacma Baboons, 2 Cheetahs, 2 Lions, 2 Yellow Hornbills, 2 Vultures, 3 Plains Zebras, 3 Porcupines, 3 Lions, 3 Flamingos, 4 Leopards']
+        [savannah, '2 Chacma Baboons, 2 Cheetahs, 2 Flamingos, 2 Impalas, 2 Lions, 2 Plains Zebras, 2 Spitting Cobras, 2 Spotted Hyenas, 2 Vultures, 2 Yellow Hornbills, 3 African Wild Dogs, 3 Chacma Baboons, 3 Flamingos, 3 Lions, 3 Plains Zebras, 3 Porcupines, 3 Yellow Hornbills, 4 Leopards, 4 Yellow Hornbills']
     ]) assert.deepEqual(book.pools[1].map(k => opponent(k, book.animals).name).sort(), names.split(', ').sort());
 });
 
@@ -74,12 +74,12 @@ function checkPlan(plan, book, size) {
         assert.equal(row.length, 7);
         assert.equal(new Set(row.map(key => key.split('*').at(-1))).size, 7);
         row.forEach((key, j) => {
-            const kind = Number(j === 3 || j === 6);
+            const kind = book.positions[j];
             if (!left[kind].size) left[kind] = new Set(book.pools[kind]);
             assert.ok(left[kind].delete(key), key);
             if (!kind) assert.ok(book.priority(row[0]) <= book.priority(key));
             const wins = book.answers.get(key);
-            assert.ok(wins.length >= 3 && wins[0].hp <= (kind ? 12 : 20));
+            assert.ok(wins.length >= 3 && wins[0].hp <= book.limits[kind]);
         });
         assert.equal(plan.best[i], exact(row, book));
         assert.deepEqual(dayAt(plan, plan.first + size + i), { fights: row, best: plan.best[i] });
@@ -97,6 +97,9 @@ test('the live schedules use current numbers, exact totals, and complete cycles'
     assert.equal(plans.feral.first, 6);
     assert.equal(plans.feral.days[0][0], 'polar-bear');
     assert.equal(plans.feral.days[0][3], '2*gray-wolf');
+    assert.deepEqual(savannah.pools.map(list => list.length), [15, 19]);
+    assert.equal(plans.savannah.first, 9);
+    assert.equal(plans.savannah.days[1][0], 'african-lion');
     assert.equal(bestTotal(['x', 'y'], new Map([['x', [{ slug: 'a', points: 100 }, { slug: 'b', points: 98 }]],
         ['y', [{ slug: 'a', points: 99 }]]])), 197);
 });

@@ -118,7 +118,7 @@ const seen = (page, selector) => page.evaluate(selector => {
 }, selector);
 
 // Which round it is only shows on the page through its opponents.
-async function playOn(state, { ostrich = false } = {}) {
+async function playOn(state, { ostrich = false, close = false } = {}) {
     const { page } = state;
     const foes = [], verdicts = [], used = new Set();
     for (let fight = 0; fight < 7; fight++) {
@@ -129,7 +129,8 @@ async function playOn(state, { ostrich = false } = {}) {
         foes.push({ slug: foe, mine });
         assert.equal(await page.locator('[data-take-chip]').isVisible(), true);
         assert.doesNotMatch(await page.locator('[data-screen="game"]').innerText(), /'s fight/, 'no hint');
-        const wanted = ostrich && mine ? 'ostrich' : [...models[arena].keys()].slice(20).find(slug => slug !== foe && slug !== 'ostrich' && !used.has(slug));
+        const others = close ? closest(engine, models[arena], foe, arena, [], 400).map(({ slug }) => slug) : [...models[arena].keys()].slice(20);
+        const wanted = ostrich && mine ? 'ostrich' : others.find(slug => slug !== foe && slug !== 'ostrich' && !used.has(slug));
         used.add(wanted); // an animal fights once a round
         await page.locator('[data-input]').fill(roster.find(({ s }) => s === wanted).n);
         await page.locator('[data-list] li[data-slug="' + wanted + '"]').click();
@@ -233,7 +234,7 @@ test('a guest wins the name and makes the account with one tap: the line and the
     const copied = await copies(page);
     await page.evaluate(() => { window.sameVisit = true; });
     await page.locator('[data-play]').click();
-    await playOn(state, { ostrich: true });
+    await playOn(state, { ostrich: true, close: true }); // others win closer, but the Ostrich is what they came for
     const line = page.locator('[data-held-result]');
     await line.waitFor();
     assert.match((await line.innerText()).trim(), /^The Ostrich can carry your name\. Make a free account$/);

@@ -191,8 +191,10 @@ async function showHeld($, game, animals, rims, today, line, signal, was) {
     const live = () => !signal.aborted && line.isConnected && line.closest('[data-phase="over"]');
     const player = window.ABS_USER || await scoreVisitor;
     if (!live() || (!player && window.ABS_UNSURE)) return;
+    // The animal they came to take goes first, then the closest win.
+    const came = ({ slug }) => slug === game.take?.slug;
     const wins = game.picks.flatMap((slug, i) => rims[i] ? [{ slug, hp: game.results[i].hp }] : [])
-        .sort((a, b) => a.hp - b.hp);
+        .sort((a, b) => came(b) - came(a) || a.hp - b.hp);
     const animal = slug => animals.get(slug).n;
     const day = game.animal ? today : dayNumber(Date.now());
     const key = game.practice ? 'E' + day + '-' + game.day : 'D' + game.day;

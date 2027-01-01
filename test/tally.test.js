@@ -136,6 +136,24 @@ test('the chart and the live round’s address accept only their arrival and pla
     for (const name of ['came_ja_size_play', 'came_ja_zoom_play', 'came_ja_rare_play', 'came_ja_rare_rate', 'came_clicks_play', 'came_clicks_rate', 'clicks_unknown', 'came_100men_rate', 'came_64men', '100men']) assert.equal((await send(name)).status, 400);
 });
 
+test('Japanese confidence buckets count every round, even in a crowded hour', async () => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const { countedAs } = await import('../astro/src/lib/counted.mjs');
+    const one = new Tally(storage());
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
+    const events = ['came_ja_beat', 'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)];
+    const now = Date.now();
+    one.add('share', 600, now);
+    for (const name of events) {
+        assert.equal(countedAs(name, { tongue: 'ja' }), name);
+        assert.equal((await send(name)).status, 204);
+        one.add(name, 1, now, .99);
+        assert.equal(Object.values(one.read(now).days)[0][name], 2);
+    }
+    for (const name of ['came_ja_beat_play', 'ja_beat_p01', 'ja_beat_p5', 'ja_beat_p110', 'ja_beat_p00']) assert.equal((await send(name)).status, 400);
+});
+
 test('a visit from /100men counts once per device and day, before the fight can start', async () => {
     const { countedAs } = await import('../astro/src/lib/counted.mjs');
     const source = read('astro/src/scripts/short-address.js').replace(/^import .*$/m, '');

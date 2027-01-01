@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import JapaneseHeader from './JapaneseHeader.astro';
+import JapaneseShelf from './JapaneseShelf.astro';
+import UiIcon from './UiIcon.astro';
+import { stamped } from '../lib/games.js';
+import { POLL } from '../lib/beat.mjs';
+import { beatPool } from '../lib/ja-beat-pool.js';
+import { FIRST, greeting } from '../lib/ja-beat.mjs';
+import '../styles/ja-small.css';
+import '../styles/ja-beat.css';
+
+const pool = beatPool();
+const first = pool.find(a => a.s === FIRST[0]);
+---
+<Base title="勝てる気がする。" description="素手で、勝てる？12匹の動物から勝てる気がする相手を選ぶと、あなたの過信度がわかります。"
+    path="/ja/could-you-beat-it" lang="ja" google={false} bodyClass="ja-small jb-page" biome="arena"
+    image={stamped('/images/ja-beat/preview-ja.jpg')} imageAlt="勝てる気がする。人間とアフリカゾウ">
+    <JapaneseHeader slot="game-header" />
+    <section class="jb" data-ja-beat data-arrival="ja_beat" data-phase="ask" data-pool={JSON.stringify(pool)}>
+        <div data-play>
+            <h1>素手で、勝てる？ <small data-progress>1/12</small></h1>
+            <div class="jb-stage">
+                <picture>
+                    <source media="(max-width: 760px)" srcset={stamped('/images/games/extreme-diff/land-800.webp')} />
+                    <img class="jb-land" src={stamped('/images/games/extreme-diff/land.webp')} alt="" fetchpriority="high" />
+                </picture>
+                <div data-pair style={`--w:${first.w};--h:${first.h}`}>
+                    <img data-you src="/images/human/human.svg" alt="" />
+                    <div data-them>
+                        <span data-photo data-turned={first.left ? undefined : ''}><img src={first.m} alt="" fetchpriority="high" style={first.place} /></span>
+                    </div>
+                    <p data-says>{greeting(first.s)}</p>
+                </div>
+                <div class="jb-tags" aria-live="polite">
+                    <b>あなた</b>
+                    <b><span data-name>{first.n}</span><small data-kg>{first.kg} kg</small></b>
+                </div>
+            </div>
+            <div class="jb-choices">
+                <button type="button" class="btn btn-lg btn-gold" data-pick="yes">勝てる気がする</button>
+                <button type="button" class="btn btn-lg" data-pick="no">無理</button>
+            </div>
+            <p>武器なし。一対一。</p>
+        </div>
+        <div data-end hidden>
+            <div class="jb-verdict">
+                <h2>過信度</h2>
+                <strong><span data-total>0</span>%</strong>
+                <b data-stamp hidden></b>
+                <p data-count></p>
+                <p data-line></p>
+            </div>
+            <p data-compare hidden></p>
+            <a class="link" href={POLL.link} data-poll target="_blank" rel="noopener" hidden></a>
+            <button type="button" class="btn btn-lg btn-gold" data-again>もう一回</button>
+            <div class="ja-share">
+                <button type="button" class="btn btn-lg" data-share><UiIcon name="share" />友だちに送る</button>
+            </div>
+            <p role="status"></p>
+            <textarea aria-label="結果をコピー" readonly hidden></textarea>
+            <ol data-rows></ol>
+            <p class="jb-note"><span>0勝は1勝未満、</span><span>100勝は99勝を超える場合です。</span></p>
+        </div>
+    </section>
+    <p class="jb-note">
+        <span>人間は武器なしの大人で</span><span>計算しています（約80kg）。</span><span>強さのデータから計算したもので、</span><span>誰も戦っていません。</span><span>野生の動物には近づかないのが一番です。</span>
+        <a class="link" href="/credits">写真の出典</a>
+    </p>
+    <JapaneseShelf here="could-you-beat-it" />
+</Base>
+<script>
+    import '../scripts/ja-beat.js';
+</script>

@@ -7,10 +7,10 @@ import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 
 // Our own posts on X with the films. With an address here every shared result quotes it, and the game's address stands in the words.
-const OURS = { daily: 'https://x.com/A2_OZOLL/status/2139120448575312293', rare: '', size: '', zoom: '', men: '' };
+const OURS = { daily: 'https://x.com/A2_OZOLL/status/2139120448575312293', rare: '', size: '', zoom: '', men: '', beat: '' };
 const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn',
     size: 'https://animalbattlestats.com/ja/wrong-size', zoom: 'https://animalbattlestats.com/ja/guess-the-animal',
-    men: 'https://animalbattlestats.com/ja/how-many-men' };
+    men: 'https://animalbattlestats.com/ja/how-many-men', beat: 'https://animalbattlestats.com/ja/could-you-beat-it' };
 
 // Only the score, its seven squares and a fixed verdict. No names or typed answers.
 export function rarePostFor({ no, sum, max, signs, verdict }) {
@@ -39,7 +39,7 @@ function offer(share, which, words, hidden, content) {
     if (!link) {
         link = Object.assign(document.createElement('a'), { className: 'btn btn-lg xd-x', target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
         link.querySelector('span').textContent = which === 'rare' ? say('Post') : 'ポスト';
-        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men'].includes(which) && { tongue: 'ja' }) }));
+        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue: 'ja' }) }));
         share.before(link);
     }
     link.dataset.content = content;
@@ -59,6 +59,10 @@ export function offerSmallPost(share, which, scores, line) {
 
 export function offerPost(share, game) {
     offer(share, 'daily', postFor(game), Boolean(game.themed || game.past), 'extreme_diff');
+}
+
+export function offerBeatPost(share, words) {
+    offer(share, 'beat', words, false, 'ja_beat');
 }
 
 export function offerMenPost(share, words) {

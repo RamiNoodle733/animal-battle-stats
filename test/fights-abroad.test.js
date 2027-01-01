@@ -83,7 +83,7 @@ test('the addresses are plain, no two are the same, and nothing else is built ne
             seen.add(at);
         }
         // beside them stand the tier list and, where Rare Spawn speaks the language, the game and its animals by letter
-        const game = code === 'ja' ? ['guess-the-animal.html', 'how-many-men.html', 'rare-spawn', 'rare-spawn.html', 'wrong-size.html'] : letters.TONGUES_OF_LETTERS.includes(code) ? ['rare-spawn', 'rare-spawn.html', ...[letters.allPath(code), ...letters.lettersOf(code).map((letter) => letters.pathOf(code, letter))].map((at) => `${at.split('/')[2]}.html`)] : [];
+        const game = code === 'ja' ? ['could-you-beat-it.html', 'guess-the-animal.html', 'how-many-men.html', 'rare-spawn', 'rare-spawn.html', 'wrong-size.html'] : letters.TONGUES_OF_LETTERS.includes(code) ? ['rare-spawn', 'rare-spawn.html', ...[letters.allPath(code), ...letters.lettersOf(code).map((letter) => letters.pathOf(code, letter))].map((at) => `${at.split('/')[2]}.html`)] : [];
         assert.deepEqual(fs.readdirSync(path.join(dist, code)).sort(), [...fights.map((fight) => `${pathOf(code, fight).split('/')[2]}.html`), ...(ABROAD[code] ? ['tier-list.html'] : []), ...(CODES.includes(code) ? ['extreme-diff.html'] : []), ...game].sort(), code);
     }
     assert.equal(seen.size, Object.keys(ABROAD).length * (FIGHTS.length + 1));

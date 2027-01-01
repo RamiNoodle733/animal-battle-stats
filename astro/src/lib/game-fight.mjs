@@ -214,12 +214,15 @@ function payWords(game, ranked, currency) {
 }
 
 // `close` is the game's sentence for a fight that could go the other way.
-// How many days of play an animal takes, and some others, by what an hour a day pays.
-function savingWords(ranked, { hour, to, also }, currency) {
-    const one = ranked.find(a => a.slug === to), days = a => Math.ceil(a.price / hour);
+// How many days an animal takes, and some others, when somebody does it all: an hour of play, the daily quests, and the
+// daily rewards in a row. After the last reward only play and quests count, because the game doesn’t say how they go on.
+function savingWords(ranked, { hour, quests, seen, rewards, to, also }, currency) {
+    const one = ranked.find(a => a.slug === to);
+    const gifts = day => rewards.slice(0, day).reduce((a, b) => a + b, 0), has = day => day * (hour + quests) + gifts(day);
+    const days = a => { let day = 1; while (has(day) < a.price) day++; return day; }, n = days(one), row = Math.min(n, rewards.length);
     const others = ranked.filter(a => also.includes(a.slug)).sort((a, b) => a.price - b.price);
-    return `${count(days(one), 'day')} with an hour of play a day, which pays ${format(hour)} ${currency}: the ${one.name} costs ${format(one.price)}. `
-        + `${list(others.map((a, i) => i ? `the ${a.name} ${days(a)}` : `The ${a.name} takes ${count(days(a), 'day')}`))}, and the daily rewards make it faster.`;
+    return `${count(n, 'day')}, if you do it all. An hour of play a day pays ${format(hour)} ${currency}, the daily quests paid ${format(quests)} on ${longDay(seen)}, and the daily rewards add ${format(gifts(n))} over ${row} days in a row. That makes ${format(has(n))}, and the ${one.name} costs ${format(one.price)}. `
+        + `${list(others.map((a, i) => i ? `the ${a.name} ${days(a)}` : `The ${a.name} takes ${count(days(a), 'day')}`))}. With the hour of play alone, the ${one.name} takes ${count(Math.ceil(one.price / hour), 'day')}. Quick quests aren’t counted here, so it can go faster.`;
 }
 
 export function resultWords({ sides, winner, time }, game, close) {

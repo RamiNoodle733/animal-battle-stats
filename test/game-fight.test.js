@@ -181,16 +181,23 @@ test('the top ten, all Amber upgrades, and the pool of close fights', () => {
 
 test('FERAL facts and questions use the same numbers, class rules and names as the table', () => {
     const questions = gameQuestions({ ...feral, animals: roster }, ranked, 'December 28, 2026', cards);
-    assert.equal(questions.length, 37);
+    assert.equal(questions.length, 32 + feral.asked.length);
     // The rhino has less health and less damage than the hippo and still wins, so the answer says why.
     assert.match(questions.find(({ q }) => q.startsWith('Rhino or hippo')).a, /^The White Rhino, with 29 health left\. .* But the White Rhino bites more often: 0\.7 times a second against 0\.6\.$/);
-    // How long the tiger takes: from the prices, and from what an hour pays by the answer above it.
+    // How long the tiger takes: from the prices, and from what a day pays by the answer above it.
     const long = questions.findIndex(({ q }) => q === 'How long does it take to get the tiger in FERAL?');
-    const hour = [...questions[long - 1].a.matchAll(/(\d+)(?: Amber)? after \d+/g)].reduce((sum, [, amber]) => sum + Number(amber), 0);
-    assert.ok(hour > 0 && questions[long - 1].a.includes(`together ${hour}.`) && questions.some(({ a }) => a.includes(`one hour a day pays ${hour}.`)));
-    const days = name => Math.ceil(ranked.find(a => a.name === name).price / hour);
-    assert.ok(questions[long].a.startsWith(`${days('Siberian Tiger')} days with an hour of play a day, which pays ${hour} Amber: the Siberian Tiger costs `), questions[long].a);
-    const told = [...questions[long].a.matchAll(/[Tt]he ([A-Z]\w+(?: [A-Z]\w+)*) (?:takes )?(\d+)/g)].map(([, name, n]) => [name, Number(n)]);
+    const amber = questions[long - 1].a, sum = list => list.reduce((all, n) => all + Number(n), 0);
+    const hour = sum([...amber.matchAll(/(\d+)(?: Amber)? after \d+/g)].map(([, n]) => n));
+    assert.ok(hour > 0 && amber.includes(`together ${hour}.`) && questions.some(({ a }) => a.includes(`one hour a day pays ${hour}.`)));
+    const quests = sum(amber.match(/paid (\d+), (\d+) and (\d+), and (\d+) more for doing all three/).slice(1));
+    assert.ok(amber.includes(`together ${quests}.`));
+    const { rewards } = feral.asked.find(([q]) => q === questions[long].q)[1];
+    assert.equal(rewards.length, 7);
+    const priceOf = name => ranked.find(a => a.name === name).price;
+    const days = name => { let day = 0; for (let has = 0; has < priceOf(name); day++) has += hour + quests + (rewards[day] || 0); return day; };
+    assert.ok(questions[long].a.startsWith(`${days('Siberian Tiger')} days, if you do it all. `), questions[long].a);
+    const told = [...questions[long].a.split(' costs ')[1].matchAll(/[Tt]he ([A-Z]\w+(?: [A-Z]\w+)*) (?:takes )?(\d+)/g)].map(([, name, n]) => [name, Number(n)]);
+    assert.deepEqual(told.pop(), ['Siberian Tiger', Math.ceil(priceOf('Siberian Tiger') / hour)], 'with the hour of play alone');
     assert.deepEqual(told.map(([name]) => name), ['Red Fox', 'Cougar', 'Bald Eagle', 'African Lion', 'Polar Bear', 'Asian Elephant']);
     for (const [name, n] of told) assert.equal(n, days(name), name);
     // The animal people ask about most comes first.

@@ -12,6 +12,7 @@ const cardUnder = require('./on-roblox-card');
 const plan = require('../data/mystery-fighters.json');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { SHAPE_AFTER, TRIES, hiddenOn, hide, homeOf, numberOf, payFor, pointsFor, runOf } = require('../astro/src/lib/mystery.mjs');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin, animals;
@@ -49,7 +50,7 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', m
     page.wrong = [];
     page.asked = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();

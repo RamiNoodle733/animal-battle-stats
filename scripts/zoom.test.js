@@ -12,6 +12,7 @@ const cardUnder = require('./on-roblox-card');
 const photos = require('../data/zoom.json');
 const { unhide } = require('../astro/src/lib/again.mjs');
 const { FIRST, LOOKS, PHOTOS, WORTH, fileOf, roundFrom, roundOf } = require('../astro/src/lib/zoom.mjs');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin, animals;
@@ -55,7 +56,7 @@ async function open(t, { size = PHONE, address = HOME, motion = 'reduce', contex
     const page = await context.newPage();
     page.wrong = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed|ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     await page.goto(`${origin}${address}`);
     await page.waitForFunction(() => ['ask', 'end'].includes(document.querySelector('[data-zoom]').dataset.phase));
     return page;

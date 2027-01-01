@@ -12,6 +12,7 @@ const { roundOf } = require('../astro/src/lib/rare-day.mjs');
 const { ASKS, SECONDS, verdict } = require('../astro/src/lib/rare-daily.mjs');
 const { destination, onward, milesOf, stepOf } = require('../astro/src/lib/rare-road.mjs');
 const ladders = require('../data/rare/ladders.json');
+const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
 const site = 'https://animalbattlestats.com';
@@ -51,7 +52,7 @@ async function open(t, reduced = false) {
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
     const errors = [], calls = [];
-    page.on('pageerror', (error) => { if (!/ResizeObserver loop completed/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) errors.push(error.message); });
     // Exercise real hostname checks without sending any traffic there. A local or automated
     // visit would otherwise look uncounted even if the preview forgot to switch tracking off.
     await context.route('**/*', async (route) => {

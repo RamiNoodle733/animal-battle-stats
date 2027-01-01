@@ -158,7 +158,7 @@ body.public-road:lang(ja) { --dock-h: 0px; }
     text-transform: none; letter-spacing: normal; line-height: 1.2;
 }
 .public-road .rs:lang(ja) .rr-start p { line-height: 1.42; text-wrap: pretty; }
-.public-road .rs:lang(ja) .rr-start h1 { font-size: clamp(2rem, min(11.7vw, 8vh), 4.5rem); }
+.public-road .rs:lang(ja) .rr-start h1 { font-size: min(10.8vw, 8vh, 72px); white-space: nowrap; }
 .public-road .rs:lang(ja) .rs-ask h2 { font-size: clamp(1.4rem, 7vw, 2.5rem); }
 .public-road .rs:lang(ja) .rs-box :is(input, button) { font: 750 clamp(1rem, 5vw, 1.4rem)/1.25 system-ui, sans-serif; }
 .public-road .rs:lang(ja) .rs-top { font-size: 1rem; }

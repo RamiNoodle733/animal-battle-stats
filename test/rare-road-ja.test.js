@@ -138,7 +138,7 @@ test('X gets only distance, seven squares and the verdict, with room to quote ou
             assert.ok(weight + (quote ? 48 : 24) < 280);
         }
     }
-    assert.equal(new URL(intentFor('daily', '結果')).searchParams.get('url'), 'https://animalbattlestats.com/ja/extreme-diff');
+    assert.equal(new URL(intentFor('daily', '結果', '')).searchParams.get('url'), 'https://animalbattlestats.com/ja/extreme-diff');
 });
 
 test('the Japanese road is linked for players only, with a wordless social image', { skip: !built }, async () => {

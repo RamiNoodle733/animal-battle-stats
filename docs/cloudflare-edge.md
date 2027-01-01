@@ -222,7 +222,7 @@ So a page's calls around the same moment go out together as `POST /api/together`
 | File | What it does |
 |---|---|
 | `astro/src/lib/together.mjs` | Which calls may go along, and whether somebody waits for their answer. `TOGETHER = false` and every page asks for each thing by itself again, as before |
-| `astro/src/scripts/together.js` | In the head of every page, before all other scripts. Who somebody is goes out after 40 ms, other questions after 150 ms, counts after 90 seconds at most, or with the next question, or when somebody leaves. The first request of somebody new in Extreme Diff waits 400 ms, so that the game's own question goes along. A whole visit with one round is three requests, four when it takes longer than a minute and a half |
+| `astro/src/scripts/together.js` | In the head of every page, before all other scripts. Who somebody is goes out after 40 ms, other questions after 150 ms, counts after 90 seconds at most, or with the next question, or when somebody leaves. Somebody's very first page here waits 400 ms if it's Extreme Diff, so that the game's own question goes along. A whole visit with one round is three requests, four when it takes longer than a minute and a half |
 | `edge/together.mjs` | Takes it apart. Every call goes the way it would have gone alone: same visitor, same cookie, same limits. The answers come back one line each, as soon as each is there |
 
 Saving a round, signing up, logging in and out and everything that isn't named there goes out alone. If the Worker doesn't know the address,

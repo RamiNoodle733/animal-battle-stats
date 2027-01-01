@@ -6,13 +6,14 @@ import { MOST, TOGETHER, toldOnly, WHERE } from '../lib/together.mjs';
 
 // A sign that somebody is still here counts for two minutes (api/community.js) and comes every 90 seconds, so it waits for 25 at most.
 const FIRST = 40, SOON = 150, SIGN = 25000, LATER = 90000;
-// The daily game's start screen doesn't wait for who somebody is. Whoever never signed in here starts there with one request: its script
-// gets this long to put its own question along with the page's.
+// Somebody's very first page here. In the daily game nothing on it waits for who they are, so its script gets this long to put its own
+// question along with the page's.
 const NEW_HERE = 400;
 if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const ask = window.fetch.bind(window), beacon = navigator.sendBeacon?.bind(navigator);
     let on = true, calls = [], names = [], due = Infinity, timer, opening = false;
-    try { opening = !location.hash && !localStorage.getItem('abs:in') && !localStorage.getItem('abs:been'); } catch { /* storage is blocked */ }
+    // A page in another language notes that language first (pages/[tongue]/extreme-diff.astro).
+    try { opening = !location.hash && Object.keys(localStorage).every((key) => key === 'abs:tongue'); } catch { /* storage is blocked */ }
 
     const within = (wait) => {
         const at = Date.now() + wait;

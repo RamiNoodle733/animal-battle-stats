@@ -8,13 +8,13 @@ const http = require('node:http');
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'fetch', 'localStorage'];
 let pages = 0;
 // The script in a page of its own: what it sends, and the page's own fetch and sendBeacon as it leaves them.
-async function open(t, answer, { hostname = 'animalbattlestats.com', webdriver = false, game = true, taken = false, hash = '', marks = { 'abs:been': '1' } } = {}) {
+async function open(t, answer, { hostname = 'animalbattlestats.com', webdriver = false, game = true, taken = false, hash = '', marks = { 'abs:seen': '1' } } = {}) {
     const saved = GLOBALS.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     t.after(() => { for (const [name, was] of saved) if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; });
     const sent = [], listeners = {};
     const real = async (to, { method = 'GET', body } = {}) => { sent.push({ to, method, body: to === '/api/together' ? JSON.parse(body) : body }); return answer(to, body); };
     const values = {
-        location: { hostname, hash }, window: { fetch: real }, localStorage: { getItem: (name) => marks[name] ?? null },
+        location: { hostname, hash }, window: { fetch: real }, localStorage: marks,
         navigator: { webdriver, sendBeacon: (to, body) => { sent.push({ to, method: 'beacon', body: to === '/api/together' ? JSON.parse(body) : body }); return true; } },
         document: { hidden: false, addEventListener: (name, run) => { listeners[name] = run; }, querySelector: () => game || null }
     };
@@ -110,9 +110,9 @@ test('the ways to sign in wait on the game, where only the last screen needs the
     }
 });
 
-test('somebody new in the game starts with one request, because it waits a moment for the game’s own question, and nobody else waits', async (t) => {
+test('somebody’s first page here, if it is the game, waits a moment for the game’s own question, and no other page does', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
-    for (const [who, wait] of [[{ marks: {} }, 400], [{}, 40], [{ marks: { 'abs:in': '1' } }, 40], [{ marks: {}, hash: '#more' }, 40], [{ marks: {}, game: false }, 40]]) {
+    for (const [who, wait] of [[{ marks: {} }, 400], [{ marks: { 'abs:tongue': 'ja' } }, 400], [{}, 40], [{ marks: { 'abs-extreme-diff-3': '{}' } }, 40], [{ marks: {}, hash: '#more' }, 40], [{ marks: {}, game: false }, 40]]) {
         const page = await open(t, works, who);
         const me = page.fetch('/api/auth?action=me');
         t.mock.timers.tick(wait - 1);

@@ -214,6 +214,18 @@ test('standalone server routes a built site', async (t) => {
     assert.ok(guest.body.includes('/score-card/305/7.jpg') && guest.body.endsWith('</head><h1>game</h1>'));
     const extra = await get(port, '/score/412?s=1234');
     assert.ok(extra.body.includes('/score/412?s=1234') && extra.body.includes('/score-card/412.jpg'));
+    const take = await get(port, '/take/gorilla');
+    assert.equal(take.status, 200);
+    assert.match(take.headers['x-robots-tag'], /noindex/);
+    assert.ok(take.body.includes('#take-gorilla.f') && take.body.includes('/take-card/gorilla.jpg') && take.body.endsWith('</head><h1>game</h1>'));
+    const gorilla = await get(port, '/take-card/gorilla.jpg');
+    assert.deepEqual([gorilla.status, gorilla.headers['content-type'], gorilla.headers['cache-control']], [200, 'image/jpeg', 'public, max-age=604800']);
+    assert.ok(gorilla.body.length > 1000);
+    for (const nobody of ['orca', 'dragon', '']) {
+        const reply = await get(port, '/take/' + nobody);
+        assert.deepEqual([reply.status, reply.headers.location], [302, '/extreme-diff'], nobody);
+        assert.equal((await get(port, '/take-card/' + nobody + '.jpg')).status, 404, nobody);
+    }
     const card412 = await get(port, '/score-card/412.jpg');
     assert.equal(card412.status, 200);
     assert.equal(card412.headers['content-type'], 'image/jpeg');

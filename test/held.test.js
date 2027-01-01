@@ -197,6 +197,9 @@ test('the real engine finds every possible plate, excluding every NEVER_OURS ani
         assert.equal(holdable().has(s), possible && !NEVER_OURS.includes(s), s);
     }
     assert.ok(impossible > 0 && holdable().has('ostrich'));
+    // The links that whoever holds an animal sends know them by this list.
+    assert.deepEqual(require('../data/holdable.json'), Object.fromEntries(roster.filter(({ s }) => holdable().has(s)).map(({ s, n }) => [s, n])),
+        'an animal or its numbers changed: node scripts/build-holdable.mjs');
 });
 
 test('HELD off skips reads, writes and bell delivery', () => {

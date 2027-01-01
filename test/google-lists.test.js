@@ -70,8 +70,9 @@ const left = pathname => fs.readFileSync([pathname === '/' ? 'index.html' : path
     .map(name => path.join(dist, name)).find(name => fs.existsSync(name)), 'utf8').includes(TAG);
 
 test('Google leaves out these pages and nothing else, and they have a sitemap of their own', { skip: !built && 'dist/ not built' }, async () => {
+    const { CODES, pathIn } = await import('../astro/src/lib/daily-abroad.mjs');
     const { LISTS_ON_GOOGLE, fightOnGoogle } = await import('../astro/src/lib/google.mjs');
-    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...newcomers, '/embed']);
+    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...newcomers, ...CODES.map(pathIn), '/embed']);
     const main = locs('sitemap.xml');
     assert.deepEqual(main.filter(left), [], 'the main sitemap only names pages for Google');
     assert.equal(fs.existsSync(path.join(dist, 'sitemap-lists.xml')), all.size > 0);

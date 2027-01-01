@@ -11,7 +11,7 @@ function source(line) {
         if (!part) return '';
         if (/^\{\w+\}$/.test(part)) return '(\\d+)';
         if (/^\s+$/.test(part)) return '\\s+';
-        if (/^<\w+>$/.test(part)) return `(${part.slice(0, -1)}(?:\\s[^<>]*)?>)`;
+        if (/^<\w+>$/.test(part)) return `(${part.slice(0, -1)}(?:\\s[^<>]*)?>)${part === '<br>' ? '\\s*' : ''}`;
         return escaped[part] || plain(part);
     }).join('');
 }

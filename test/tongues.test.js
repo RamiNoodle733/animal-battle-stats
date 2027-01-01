@@ -114,7 +114,7 @@ test('the seven fights of the day: every line in every language, and jokes for e
     }
     for (const line of ['Name an animal that wins the fight,<br>but only barely.', 'Say you’re fighting a <b>gray wolf</b>', 'How Extreme Diff works']) wanted.add(line);
     for (const line of ['You fight this next.<br>What is it?', 'Type your guess', 'Lock it in', 'The hidden animal is out', 'Look']) wanted.add(line);
-    const page = read('astro', 'src', 'pages', 'extreme-diff.astro');
+    const page = read('astro', 'src', 'lib', 'extreme-questions.js') + read('astro', 'src', 'components', 'ExtremeAbout.astro');
     for (const [line] of page.matchAll(/^ {4}\{ q: .*$/gm)) if (!line.includes('onlyHere')) for (const [, , said] of line.matchAll(/\b(q|a|text): '([^']+)'/g)) wanted.add(said);
     wanted.add('By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s 60, and with 90 left it’s 10. Losing or drawing scores nothing. A perfect day is 700.');
     assert.ok(wanted.size > 170, `only ${wanted.size} lines found in the code`);

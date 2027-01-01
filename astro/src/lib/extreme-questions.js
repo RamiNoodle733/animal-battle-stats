@@ -1,4 +1,4 @@
-import { ROUNDS, MAX_SCORE, pointsFor } from './extreme-diff.mjs';
+import { MAX_SCORE, pointsFor } from './extreme-diff.mjs';
 import { TITLE } from './heard.mjs';
 
 // The rules in words, under the opening screen. What it says about Krillion is on krillion.io's front page (read

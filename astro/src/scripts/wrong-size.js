@@ -1,6 +1,7 @@
 import { say as t, speak } from '../lib/tongue.mjs';
 import { unitPair } from '../lib/unit-text.mjs';
 import { gameLink } from './game-link.js';
+import { inPhrases } from './ja-phrases.js';
 import { FIRST, again, friend, ratio, result, roundOf, spoken, verdict } from '../lib/wrong-size.mjs';
 import { feet, metres, personOf } from '../lib/line-up.mjs';
 import { picture } from '../lib/size-html.mjs';
@@ -36,7 +37,9 @@ function ask() {
     factor = start;
     get('count').textContent = t('{n} of 5', { n: index + 1 });
     get('total').textContent = ja ? t('{sum} points', { sum }) : `${sum} points`;
-    get('title').textContent = t('This {animal} is the wrong size. Fix it.', { animal: ja ? one.name : spoken(one.name) });
+    const line = t('This {animal} is the wrong size. Fix it.', { animal: ja ? one.name : spoken(one.name) });
+    if (ja) inPhrases(get('title'), line);
+    else get('title').textContent = line;
     get('hint').textContent = t('drag up or down');
     get('dare').hidden = !dare || index !== 0;
     if (dare) get('dare').textContent = t('A friend got {points} of 500. Beat that.', dare);

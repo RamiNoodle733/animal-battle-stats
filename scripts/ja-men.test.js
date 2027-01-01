@@ -11,9 +11,12 @@ const { LEFT } = require('./page-errors');
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin;
 before(async () => {
-    server = http.createServer(require('./pages-only'));
-    await new Promise(ready => server.listen(0, '127.0.0.1', ready));
-    origin = 'http://127.0.0.1:' + server.address().port;
+    origin = process.env.ORIGIN; // the local preview
+    if (!origin) {
+        server = http.createServer(require('./pages-only'));
+        await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
     browser = await playwright[safari ? 'webkit' : 'chromium'].launch(safari ? {} : { channel: process.env.CHROME_CHANNEL });
 });
 after(async () => { await browser?.close(); server?.close(); });
@@ -68,6 +71,14 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
     assert.equal(await find('[data-pick]').count(), 6);
     await input.fill('０あ');
     assert.ok(await find(go).isDisabled());
+    // As many people stand there as were typed.
+    const people = () => find('[data-side="you"] img').getAttribute('src');
+    const alone = await people();
+    await input.fill('64');
+    await page.waitForFunction(src => document.querySelector('[data-side="you"] img').getAttribute('src') !== src, alone);
+    assert.equal(decodeURIComponent(await people()).split('<use ').length - 1, 64);
+    await input.fill('');
+    await page.waitForFunction(src => document.querySelector('[data-side="you"] img').getAttribute('src') === new URL(src, location.href).href || document.querySelector('[data-side="you"] img').getAttribute('src') === src, alone);
     const sound = find('[data-sound-toggle]');
     const pressed = await sound.getAttribute('aria-pressed');
     await sound.tap();

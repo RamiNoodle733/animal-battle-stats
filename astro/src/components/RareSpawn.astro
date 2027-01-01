@@ -58,7 +58,7 @@ const japanese = tongue === 'ja';
         <div class="rr-start" data-view="start">
             <div>
                 <h1>{roadName}{drive && endless && <small>{' '}{roadSay('Unlimited')}</small>}</h1>
-                <p>{roadSay('Name an animal. The fewer people know it, the farther you get.')}</p>
+                <p style={japanese ? 'word-break: auto-phrase; text-wrap: balance' : undefined}>{roadSay('Name an animal. The fewer people know it, the farther you get.')}</p>
                 {preview && <p data-dare hidden></p>}{drive && english && <p data-renamed hidden>{roadSay('Rare Spawn has a new name.')}</p>}
             </div>
             <div>

@@ -1,7 +1,8 @@
 body.ja-small { --dock-h: 0px; --font-display: system-ui, sans-serif; --font-body: system-ui, sans-serif; }
 .ja-small .screen { background: var(--tex-bg) center / var(--tex-bg-size); }
-/* A Japanese line breaks after 、 and 。, never inside a word like サイズ. */
-.ja-small :is(.ws-words h2, .ws-words p, .zm-found h2, .zm-line, .answer label, [data-tell]) { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+/* A Japanese line breaks after 、 and 。 (scripts/ja-phrases.js), and where the browser knows words, between them. */
+.ja-small :is(.ws-words h2, .ws-words p, .zm-found h2, .zm-line, .answer label, [data-tell]) { word-break: auto-phrase; text-wrap: balance; }
+.ja-small .phrase { display: inline-block; }
 .ja-credits { display: block; text-align: center; padding-bottom: 24px; }
 .ja-small .ws h1 { font-size: clamp(1rem, 5vw, 1.45rem); }
 .ja-small .ws header { gap: 6px; }

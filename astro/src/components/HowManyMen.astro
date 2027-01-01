@@ -8,11 +8,9 @@ import { HUMAN_FIGHTER } from '../lib/human.js';
 import { menPool } from '../lib/ja-men-pool.js';
 import { FIRST, number } from '../lib/ja-men.mjs';
 import daily from '../../../data/tongues/daily/ja.json';
-import human from '../../../images/human/human.svg?raw';
 import '../styles/ja-men.css';
 
 const pool = menPool();
-const shape = human.match(/<g id="man"[\s\S]*?<\/g>/)[0].replace(/\s+/g, ' '); // scripts/ja-men.js draws as many as were typed
 const first = pool.find(a => a.s === FIRST[0]);
 const crowd = ['start', 'hit', 'end'].map(beat => daily.jokes['crowd.' + beat]);
 ---
@@ -29,7 +27,7 @@ const crowd = ['start', 'hit', 'end'].map(beat => daily.jokes['crowd.' + beat]);
                         <img class="men-land" src={stamped('/images/games/extreme-diff/land.webp')} alt="" fetchpriority="high" />
                     </picture>
                     <div class="xd-side" data-side="you"><div class="xd-body">
-                        <img data-art data-shape={shape} src={HUMAN_FIGHTER.img.src} alt="" />
+                        <img data-art src={HUMAN_FIGHTER.img.src} alt="" />
                     </div></div>
                     <div class="xd-side" data-side="them"><div class:list={['xd-body', { mirror: first.mirror }]}>
                         <img data-art src={first.m} alt="" fetchpriority="high" />

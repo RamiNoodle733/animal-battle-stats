@@ -22,6 +22,7 @@ const end = $('.men-end');
 const share = $('[data-share]');
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 const people = $('[data-side="you"] img');
+const alone = people.getAttribute('src');
 let there = 1;
 let opponents, results, animal, skip;
 
@@ -33,8 +34,14 @@ function gather(n) {
     const now = standing(n);
     if (now === there) return;
     there = now;
-    people.src = 'data:image/svg+xml,' + encodeURIComponent(crowdOf(people.dataset.shape, n));
-    if (!still && n > 1) people.parentElement.animate([{ transform: 'translateX(-28%) scale(.94)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.25,.4,1)' });
+    const next = new Image();
+    next.src = now === 1 ? alone : 'data:image/svg+xml,' + encodeURIComponent(crowdOf(n));
+    const come = () => { if (there === now) arrive(next.src, now > 1); };
+    next.decode().then(come, come); // drawn before they walk in
+}
+function arrive(picture, run) {
+    people.src = picture;
+    if (!still && run) people.parentElement.animate([{ transform: 'translateX(-28%) scale(.94)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.25,.4,1)' });
 }
 function type() {
     const value = digits(input.value);

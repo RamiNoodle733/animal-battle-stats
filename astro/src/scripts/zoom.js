@@ -4,6 +4,7 @@
 import { NEVER_OURS } from '../lib/extreme-diff.mjs';
 import { named, say as t, speak } from '../lib/tongue.mjs';
 import { gameLink } from './game-link.js';
+import { inPhrases } from './ja-phrases.js';
 import photos from '../../../data/zoom.json';
 import { CODE, unhide } from '../lib/again.mjs';
 import { FULL, LOOKS, PHOTOS, WORTH, closeGuess, verdict, fileOf, keep, kept, newRound, roundFrom, roundOf } from '../lib/zoom.mjs';
@@ -93,7 +94,8 @@ function draw() {
     $('tries').hidden = !wrong.length;
 }
 function tell(words, near = false) {
-    $('tell').textContent = words;
+    if (ja) inPhrases($('tell'), words);
+    else $('tell').textContent = words;
     $('tell').classList.toggle('near', near);
 }
 function ask() {

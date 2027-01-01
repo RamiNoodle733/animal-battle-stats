@@ -144,9 +144,9 @@ test('outside entries count once per day, and the server takes only the named co
 
 test('as many people stand there as were typed, nobody outside the picture, and a huge number is a denser crowd', async () => {
     const { crowd, standing } = await import('../astro/src/lib/ja-men-crowd.mjs');
-    const shape = read('images/human/human.svg').match(/<g id="man"[\s\S]*?<\/g>/)[0];
-    for (const [n, men] of [[1, 1], [2, 2], [6, 6], [12, 12], [64, 64], [100, 100], [125, 150], [1709, 220], [999999, 220]]) {
-        const svg = crowd(shape, n);
+    assert.equal(standing(1), 1);
+    for (const [n, men] of [[2, 2], [6, 6], [12, 12], [64, 64], [100, 100], [125, 150], [1709, 220], [999999, 220]]) {
+        const svg = crowd(n);
         assert.equal(standing(n), men);
         assert.equal(svg.split('<use ').length - 1, men, String(n));
         const [width, height] = svg.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number);

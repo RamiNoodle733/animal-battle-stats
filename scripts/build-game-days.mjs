@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { gameRanking } from '../astro/src/lib/game-fight.mjs';
 import { answersFor } from '../astro/src/lib/game-day.mjs';
 import { shuffled } from '../astro/src/lib/extreme-diff.mjs';
-import { latestDay } from '../lib/game-day.mjs';
+import { latestDay, utcDay } from '../lib/game-day.mjs';
 import games from '../data/roblox-animal-games.json' with { type: 'json' };
 import numbers from '../data/game-numbers.json' with { type: 'json' };
 
@@ -28,7 +28,7 @@ const RULES = {
         first: 9, limits: [30, 20], groups: [1, 3, 6], opens: { 10: { 0: 'african-lion' } }, later: ['currency', 'price', 'checked', 'table', 'older'],
         shown: {
             'cape-buffalo': [[7, 9]], 'nile-crocodile': [[9, 11]], hippopotamus: [[9, 11]], cheetah: [[10, 12], [20, 22]], hyena: [[10, 13], [16, 18]],
-            porcupine: [[11, 13]], 'african-wild-dog': [[12, 14]], baboon: [[13, 15]], vulture: [[13, 15]], meerkat: [[10, 12]]
+            porcupine: [[11, 13]], 'african-wild-dog': [[12, 14]], baboon: [[13, 15]], vulture: [[13, 15]], meerkat: [[10, 12]], '3*meerkat': [[13, 15]]
         }
     },
     pixel: {
@@ -42,8 +42,14 @@ const RULES = {
 };
 
 export function catalog(code, source = { games: games.games, numbers }) {
-    const { first, limits, groups, opens = {}, shown = {}, later = [] } = RULES[code] || { ...RULES.feral, opens: {} };
+    const { first, limits, groups, opens = {}, shown: clips = {}, later = [] } = RULES[code] || { ...RULES.feral, opens: {} };
     const roster = source.games.find(game => game.code === code).animals;
+    // A newcomer gets its clip the day it comes (`since` on its card). Until that is two days old nobody is asked about it.
+    const shown = { ...clips };
+    for (const slug of roster) {
+        const day = utcDay(Date.parse(source.numbers[code].animals[slug]?.since));
+        if (day >= 0) shown[slug] = [...(shown[slug] ?? []), [day, day + 2]];
+    }
     const ranked = gameRanking(roster.map(slug => ({ slug })), source.numbers[code]);
     // Without a photo an animal is in the 1v1 only.
     const animals = new Map(ranked.filter(a => a.photo !== false).map(a => [a.slug, a]));
@@ -95,14 +101,20 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
     const days = previous?.days.slice(0, Math.max(0, keep - first + 1)) ?? [];
     if (keep && (!previous || keep < first || days.length !== keep - first + 1)) throw new Error('Unknown day to keep');
     const remaining = [[], []];
-    // Consume a kept prefix in the same two cycles, even across a mid-day refill.
-    for (const row of days) row.forEach((key, i) => {
-        const kind = positions[i];
-        if (!remaining[kind].length) remaining[kind] = [...pools[kind]];
-        const at = remaining[kind].indexOf(key);
-        if (at >= 0) remaining[kind].splice(at, 1);
-    });
+    // Consume a kept prefix in the same two cycles, even across a mid-day refill. Who was left of a cycle goes first: they can
+    // stand in any place of their day.
+    for (const row of days) {
+        const kinds = new Map(row.map((key, i) => [key, positions[i]]));
+        const waited = key => remaining[kinds.get(key)].includes(key);
+        for (const key of row.toSorted((a, b) => waited(b) - waited(a))) {
+            const kind = kinds.get(key);
+            if (!remaining[kind].length) remaining[kind] = [...pools[kind]];
+            const at = remaining[kind].indexOf(key);
+            if (at >= 0) remaining[kind].splice(at, 1);
+        }
+    }
     let attempts = 0;
+    let stuck = false;
     function deal(left) {
         if (days.length === size) return true;
         if (++attempts > 10000) throw new Error('Cannot fill a day from these pools');
@@ -112,17 +124,19 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
         // day if no arrangement works. First place must respect cycle order too.
         // Rather nobody who was asked about yesterday or the day before.
         const lately = new Set(days.slice(-2).flat());
-        for (let trial = 0; trial < 80; trial++) {
+        for (let trial = 0; trial < (stuck ? 160 : 80); trial++) {
+            const swap = trial >= 80 && !opens[day];
             const next = left.map(list => list.slice());
             const row = [];
             const used = new Set();
             for (const [i, kind] of positions.entries()) {
-                // A cycle is over, too, when a clip has just shown all who are left. They come in the next one, like a newcomer.
-                if (!next[kind].some(key => freeOn(shown, key, day))) next[kind] = [...pools[kind]];
+                // A cycle is over, too, when a clip has just shown all who are left, or they are all one animal that is in
+                // this day already (2, 3 and 4 of it). They come in the next one, like a newcomer.
+                if (!next[kind].some(key => freeOn(shown, key, day) && !used.has(slugOf(key)))) next[kind] = [...pools[kind]];
                 const forced = opens[day]?.[i];
                 const fits = shuffled(next[kind], seed + '/' + trial + '/' + i).filter(key =>
                     (!forced || forced === key) && !used.has(slugOf(key)) && freeOn(shown, key, day) &&
-                    (kind || !i || priority(key) > priority(row[0])));
+                    (swap || kind || !i || priority(key) > priority(row[0])));
                 const key = fits.find(key => !lately.has(key)) ?? fits[0];
                 if (!key) break;
                 next[kind].splice(next[kind].indexOf(key), 1);
@@ -130,13 +144,22 @@ export function buildDays(code, size = 60, previous = null, keep = 0, book = cat
                 used.add(slugOf(key));
             }
             if (row.length !== positions.length) continue;
+            if (swap) {
+                const best = row.reduce((at, key, i) => !positions[i] && priority(key) < priority(row[at]) ? i : at, 0);
+                [row[0], row[best]] = [row[best], row[0]];
+            }
             days.push(row);
             if (deal(next)) return true;
             days.pop();
         }
         return false;
     }
-    if (!deal(remaining)) throw new Error('No schedule for ' + code);
+    // Who waited for a clip may be the last of a cycle and has to come first then, but the best known opens a day.
+    // On such a day the two change places.
+    if (!deal(remaining)) {
+        stuck = true;
+        if (!deal(remaining)) throw new Error('No schedule for ' + code);
+    }
     return { first, days, best: days.map(row => bestTotal(row, answers)) };
 }
 

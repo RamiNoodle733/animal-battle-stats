@@ -55,6 +55,7 @@ test('three different safe fights, both close results, and the tiger if the lion
     const game = roster(writes, 'feral'), cards = JSON.parse(writes.numbers).feral;
     assert.equal(cards.read, numbers.feral.read);
     assert.equal(cards.animals[newCard.slug].read, time.read);
+    assert.equal(cards.animals[newCard.slug].since, time.read);
     assert.equal(cards.updated, time.updated);
     assert.equal(game.listed, Object.keys(cards.animals).length);
     assert.deepEqual(game.profiles[0], ['cape-buffalo', 'cape buffalo']);

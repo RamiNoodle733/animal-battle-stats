@@ -349,6 +349,7 @@ export function prepare(code, input, files, now = Date.now()) {
         delete card.slug;
         const regular = photo(slug, game, catalog);
         if (!all) card.read = day;
+        card.since = day; // stays when its card is read again: the daily fights leave it out until its clip is two days old
         if (regular) {
             game.animals.push(slug);
             game.animals.sort();

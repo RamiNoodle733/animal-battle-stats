@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { codesBuy, fight, packFight } = require('../astro/src/lib/game-fight.mjs');
 const { dayAt, opponent, play, scoreFight } = require('../astro/src/lib/game-day.mjs');
 const { buildDays, bestTotal, catalog, freeOn } = require('../scripts/build-game-days.mjs');
-const { dayStart, latestDay } = require('../lib/game-day.mjs');
+const { dateKey, dayStart, latestDay } = require('../lib/game-day.mjs');
 const { replay, checkDays, addDays } = require('../lib/game-day.js');
 const { dailyPay, cardGames, history } = require('../lib/daily-run.mjs');
 const { economySummary, normalizeEconomy, dayIndex } = require('../lib/economy');
@@ -95,10 +95,14 @@ function checkPlan(plan, book, size, out = 0) {
     for (const [i, row] of plan.days.entries()) {
         assert.equal(row.length, 7);
         assert.equal(new Set(row.map(key => key.split('*').at(-1))).size, 7);
-        row.forEach((key, j) => {
-            const kind = book.positions[j];
-            const day = plan.first + i; // who a clip has just shown waits for the next cycle
-            if (!left[kind].size || day > out && ![...left[kind]].some(key => freeOn(book.shown, key, day))) left[kind] = new Set(book.pools[kind]);
+        const day = plan.first + i; // who a clip has just shown waits for the next cycle, and so does a second pack of the same animal
+        const slugOf = key => key.split('*').at(-1), today = new Set(row.map(slugOf));
+        const kinds = new Map(row.map((key, j) => [key, book.positions[j]]));
+        // Who is left of a cycle comes that day, in any of its places.
+        row.toSorted((a, b) => left[kinds.get(b)].has(b) - left[kinds.get(a)].has(a)).forEach(key => {
+            const kind = kinds.get(key);
+            const can = left[kind].has(key) || [...left[kind]].some(other => freeOn(book.shown, other, day) && !today.has(slugOf(other)));
+            if (!left[kind].size || day > out && !can) left[kind] = new Set(book.pools[kind]);
             assert.ok(left[kind].delete(key) || plan.first + i <= out, key);
             if (!kind && day > out) assert.ok(book.priority(row[0]) <= book.priority(key));
             const wins = book.answers.get(key);
@@ -169,10 +173,26 @@ test('keep includes the given date and continues both cycles deterministically',
     for (let i = 4; i < 60; i++) for (const key of next.days[i]) assert.ok(!next.days.slice(i - 2, i).flat().includes(key), key + ' on day ' + (next.first + i));
 });
 
+// A new animal goes in within the hour, in the middle of a cycle, while this week's clips still keep others out.
+test('with a newcomer the days can be dealt again from any day on, and it rests until its clip is two days old', () => {
+    const { games } = require('../data/roblox-animal-games.json'), numbers = require('../data/game-numbers.json');
+    for (const [code, card] of Object.entries({
+        feral: { health: 100, damage: 10, bites: .6, class: 'Prey' }, savannah: { health: 200, damage: 25, grow: 20 }, pixel: { health: 1000, damage: 60, plates: 0, grow: 20, stamina: 80 }
+    })) for (const out of [11, 14, 17]) {
+        const book = catalog(code, {
+            games: games.map(game => game.code === code ? { ...game, animals: [...game.animals, 'newcomer'] } : game),
+            numbers: { ...numbers, [code]: { ...numbers[code], animals: { ...numbers[code].animals, newcomer: { name: 'Newcomer', speed: 30, price: 0, ...card, since: dateKey(out - 1) } } } }
+        });
+        const plan = buildDays(code, 60, plans[code], out, book);
+        checkPlan(plan, book, 60, out);
+        const asked = plan.days.findIndex(row => row.includes('newcomer'));
+        assert.ok(asked < 0 ? !book.pools[0].includes('newcomer') : asked > out + 1 - plan.first, code + ' after day ' + out);
+    }
+});
+
 test('Savannah can deal ten days and finish one with its own cards', () => {
-    // Without the first week’s own exceptions: they leave too few animals once another one is in.
-    const plan = buildDays('savannah', 10, null, 0, { ...savannah, opens: {}, shown: {} });
-    checkPlan(plan, { ...savannah, shown: {} }, 10);
+    const plan = buildDays('savannah', 10, null, 0, savannah);
+    checkPlan(plan, savannah, 10);
     const sent = [];
     for (const key of plan.days[0]) sent.push(savannah.answers.get(key).find(a => !sent.includes(a.slug))?.slug ?? null);
     const row = play(plan.days[0], sent, savannah.animals);

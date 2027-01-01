@@ -253,8 +253,9 @@ const PERKS = [
         .auth-body { overflow-y: visible; }
     }
     @media (max-width: 900px) and (min-height: 740px) {
-        .auth:is([data-mode="signup"], [data-mode="login"]) { grid-template-rows: 116px minmax(0, 1fr); gap: 0; }
-        .auth:is([data-mode="signup"], [data-mode="login"]) .auth-hero { display: block; isolation: isolate; }
+        /* Once the password form is open, its button needs this room. */
+        .auth:is([data-mode="signup"]:has(> .auth-panel form[hidden]), [data-mode="login"]) { grid-template-rows: 116px minmax(0, 1fr); gap: 0; }
+        .auth:is([data-mode="signup"]:has(> .auth-panel form[hidden]), [data-mode="login"]) .auth-hero { display: block; isolation: isolate; }
         .perks { display: none; }
         .hero-cards :global(.card) { flex: none; width: 98px; }
         .hero-cards :global(.card:first-child) { transform: translate(10px, 6px) rotate(-12deg); }

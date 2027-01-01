@@ -1,6 +1,6 @@
 {
   "name": "animal-battle-stats",
-  "version": "4.207.1",
+  "version": "4.208.0",
   "description": "Animal Battle Stats - a versioned wildlife comparison and animal powerscaling website",
   "main": "api/index.js",
   "scripts": {

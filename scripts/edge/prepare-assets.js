@@ -18,7 +18,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { isStreamed, onMediaHost, MEDIA_ROOT } = require('../../edge/media.cjs');
-const { MOVED } = require('../../server/routes');
+const { MOVED, OUTSIDE_EMBEDS } = require('../../server/routes');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -32,6 +32,8 @@ const MAX_HEADER_RULES = 100;
 // vercel.json header sources use `(.*)` and `:name*` for "the rest of the path";
 // Cloudflare's _headers file uses one `*` at the end.
 function headerPattern(source) {
+    // Cloudflare expresses the exception as a removal under /embed/*.
+    if (source === OUTSIDE_EMBEDS) return '/*';
     const pattern = String(source).replace(/\(\.\*\)|:\w+\*/g, '*');
     const stars = (pattern.match(/\*/g) || []).length;
     if (!pattern.startsWith('/') || stars > 1 || (stars === 1 && !pattern.endsWith('*')) || /[^A-Za-z0-9/_.*~-]/.test(pattern)) {
@@ -58,6 +60,9 @@ function headerRules(vercelConfig, pictures = false) {
     };
     for (const rule of vercelConfig.headers || []) {
         for (const header of rule.headers || []) add(headerPattern(rule.source), header.key, header.value);
+        if (rule.source === OUTSIDE_EMBEDS) {
+            for (const { key } of rule.headers) add('/embed/*', '! ' + key, null);
+        }
     }
     // What server/standalone.js adds without a vercel.json rule.
     add('/_astro/*', 'Cache-Control', 'public, max-age=31536000, immutable');
@@ -90,7 +95,7 @@ function headersFile(vercelConfig, pictures = false) {
     ];
     for (const [pattern, headers] of headerRules(vercelConfig, pictures)) {
         lines.push('', pattern);
-        for (const { key, value } of headers.values()) lines.push(`  ${key}: ${value}`);
+        for (const { key, value } of headers.values()) lines.push(value === null ? `  ${key}` : `  ${key}: ${value}`);
     }
     return `${lines.join('\n')}\n`;
 }

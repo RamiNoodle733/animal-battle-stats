@@ -1,0 +1,120 @@
+---
+import '@fontsource/big-shoulders-display/latin-900';
+import { embeds } from '../../lib/embeds.js';
+import { SITE } from '../../lib/site.js';
+import { guests, guestImage } from '../../lib/catalog.js';
+import { longDay } from '../../lib/game-codes.mjs';
+import { fighterData } from '../../lib/game-animal.mjs';
+import { firstPair, gameRanking, startHealth } from '../../lib/game-fight.mjs';
+import numbers from '../../../../data/game-numbers.json';
+import facing from '../../../../data/art-facing.json';
+
+export function getStaticPaths() {
+    return embeds.map(props => ({ params: { slug: props.slug }, props }));
+}
+const { game, height, title } = Astro.props;
+const stats = numbers[game.code];
+const day = longDay([stats.read, stats.updated?.slice(0, 10)].filter(Boolean).sort().at(-1));
+const looksLeft = ({ slug }) => facing.left.includes(slug) || Boolean(guests[slug]?.left);
+const ranked = gameRanking(game.animals, stats).map(animal => {
+    const photo = animal.img || guestImage(animal.slug);
+    return { ...JSON.parse(fighterData(animal, game, looksLeft)), src: photo?.variants[0]?.src || photo?.src };
+});
+const pair = firstPair(ranked, game.added, game.first);
+const choices = [...ranked].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const href = `/tier-list/${game.key}?utm_source=embed&utm_medium=widget&utm_campaign=${game.code}&utm_content=unknown`;
+---
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>{title}</title>
+    </head>
+    <body>
+        <main style={`height:${height}px`} data-code={game.code} data-short={game.short} data-close={game.close}
+            data-then={JSON.stringify(game.then || [])} data-ranked={JSON.stringify(ranked)}>
+            <h1>Who wins a 1v1 in {game.short}?</h1>
+            <div class="pair">
+                {pair.map((animal, i) => (<>
+                    {i === 1 && <strong aria-hidden="true">VS</strong>}
+                    <div class="card">
+                        <div class="art"><img src={animal.src} alt="" class:list={[animal.left !== Boolean(i) && 'flip']} /></div>
+                        <b><span>{animal.name}</span><small aria-hidden="true">▼</small></b>
+                        <div class="health"><i></i><span>{startHealth(animal)}</span></div>
+                        <select autocomplete="off" aria-label={i ? 'Second animal' : 'First animal'}>
+                            {choices.map(({ slug, name }) => <option value={slug} selected={slug === animal.slug}>{name}</option>)}
+                        </select>
+                    </div>
+                </>))}
+            </div>
+            <div role="status"><span>Tap an animal to change it</span></div>
+            <div class="actions">
+                <button data-fight>Fight</button>
+                <button data-next hidden>Next fight</button>
+                <button data-pack hidden></button>
+            </div>
+            <a class="daily" href={href} target="_blank" rel="noopener">
+                Play today's 7 fights
+                <small>Who barely wins? Free, no sign-up</small>
+            </a>
+            <footer>
+                <span>Numbers from the game's own cards, read {day}</span>
+                <a href={href} target="_blank" rel="noopener"><img src={SITE.logoHeader} width="19" height="19" alt="" />Animal Battle Stats</a>
+            </footer>
+        </main>
+        <script src="../../scripts/embed.js"></script>
+    </body>
+</html>
+<style is:global>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 700 13px system-ui, sans-serif; color: #f3f4f6; }
+    main {
+        --display: 'Big Shoulders Display', Impact, 'Arial Narrow Bold', sans-serif;
+        --gold: #ffd34d;
+        display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 32px 186px 42px 46px 55px 44px;
+        gap: 5px; padding: 10px; text-align: center; border-radius: 16px; background: #131417;
+        max-width: 640px; margin: auto;
+    }
+    h1 { margin: 0; font: 900 clamp(20px, 6.5vw, 28px)/32px var(--display); }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; }
+    strong { color: var(--gold); font: 900 20px var(--display); }
+    .card { position: relative; padding: 6px; border-radius: 12px; background: #24262c; }
+    .card:focus-within, :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; appearance: none; -webkit-appearance: none; overflow: hidden; cursor: pointer; font-size: 16px; }
+    .art { position: relative; height: 110px; }
+    .art img { display: block; height: 100%; width: 100%; object-fit: contain; }
+    .flip { transform: scaleX(-1); }
+    .art::after { content: attr(data-many); position: absolute; top: 0; left: 0; color: var(--gold); text-shadow: 0 2px 3px #000; font: 900 28px/1 var(--display); }
+    .card:last-child .art::after { left: auto; right: 0; }
+    .lost .art { filter: grayscale(1); opacity: .65; }
+    @media (prefers-reduced-motion: no-preference) {
+        .lost .art { transform: rotate(-60deg) scale(.6); transition: transform .24s ease-in; }
+        .card:last-child.lost .art { transform: rotate(60deg) scale(.6); }
+    }
+    b { display: flex; align-items: center; justify-content: center; gap: 3px; height: 42px; font: 900 clamp(16px, 4.6vw, 21px)/1 var(--display); }
+    @media (max-width: 339px) { b { font-size: 14px; } }
+    b span { overflow-wrap: anywhere; }
+    b small { font-size: 10px; color: var(--gold); }
+    .health { position: relative; overflow: hidden; border-radius: 6px; background: #111; font: 800 clamp(12px, 3.7vw, 14px)/22px system-ui, sans-serif; color: white; }
+    .health i { position: absolute; inset: 0; transform-origin: left; background: #187544; }
+    .health span { position: relative; }
+    [role=status] { display: grid; place-items: center; color: var(--gold); font: 900 clamp(17px, 5vw, 21px)/1 var(--display); text-wrap: balance; }
+    [role=status] span { font: 600 13px system-ui, sans-serif; color: #c5c9d1; }
+    .actions { display: flex; gap: 6px; justify-content: center; }
+    button, a { color: inherit; text-decoration: none; touch-action: manipulation; }
+    button, .daily { width: 100%; max-width: 380px; border-radius: 10px; border: 0; padding: 0 6px; background: #f6b400; color: #1d1400; font: 900 22px/1 var(--display); cursor: pointer; box-shadow: inset 0 -3px #a36f00; }
+    button:active, .daily:active { box-shadow: none; }
+    [data-fight] { text-transform: uppercase; letter-spacing: .05em; }
+    [data-next], [data-pack] { font-size: clamp(16px, 4.6vw, 20px); max-width: 240px; }
+    [data-next]:has(+ :not([hidden])) { width: 42%; }
+    [data-next], [data-pack] { background: #34373e; color: #f3f4f6; box-shadow: inset 0 -3px #24262c; }
+    [data-pack] { color: var(--gold); }
+    .daily { display: grid; place-content: center; gap: 3px; justify-self: center; }
+    /* One gold button at a time: the fight first, then the day's round. */
+    .actions:has([data-fight]:not([hidden])) + .daily { background: #34373e; color: #f3f4f6; box-shadow: inset 0 -3px #24262c; }
+    .daily small { font: 700 12px/1 system-ui, sans-serif; }
+    footer { display: grid; place-content: center; gap: 2px; color: #c5c9d1; font: 500 11px/11px system-ui, sans-serif; text-wrap: balance; }
+    footer a { display: flex; align-items: center; justify-self: center; gap: 5px; color: #f3f4f6; font: 900 16px/19px var(--display); }
+</style>

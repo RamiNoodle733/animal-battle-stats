@@ -3,11 +3,11 @@
 .name-feedback [role=status].free { color: #79e5a2; }
 .name-feedback > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .name-feedback button {
-    background: #292a2e; color: var(--text); border: 1px solid var(--line-2);
-    border-radius: 100px; padding: 7px 11px; font: 700 .88rem var(--font-body);
+    min-height: 44px; background: none; color: var(--text); border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px;
+    border-radius: 8px; padding: 7px 11px; font: 700 .88rem var(--font-body);
     max-width: 100%; overflow-wrap: anywhere; cursor: pointer;
 }
-.name-feedback button:is(:hover, :focus-visible) { border-color: var(--gold); }
+.name-feedback button:is(:hover, :focus-visible) { border-image-source: var(--plate-gold); color: #1d1400; }
 .name-dialog {
     width: min(440px, calc(100vw - 24px)); max-height: calc(var(--view-height, 100dvh) - 20px);
     margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain;

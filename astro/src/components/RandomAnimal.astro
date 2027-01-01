@@ -129,8 +129,8 @@ const under = grounds[cover.at === 'water' ? 'water' : 'land'];
     .ra-oops { margin: 0; font-weight: 700; color: #ff8f7a; }
     .ra-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
     .ra-count { display: flex; gap: 6px; }
-    .ra-count button { width: 48px; min-height: 44px; font: 900 1.3rem/1 var(--font-display); color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; }
-    .ra-count [aria-pressed="true"] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+    .ra-count button { width: 48px; min-height: 44px; font: 900 1.3rem/1 var(--font-display); color: #fff; background: none; border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 10px; border-radius: 10px; cursor: pointer; }
+    .ra-count [aria-pressed="true"] { color: #1a1200; border-image-source: var(--plate-gold); }
     .ra-hide { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 700; cursor: pointer; }
     .ra-hide input { width: 22px; height: 22px; margin: 0; accent-color: var(--gold); }
     .ra-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }

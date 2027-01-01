@@ -5,6 +5,7 @@ import { SETS, compared, extremes, fightsIn, fill, kinOf, lineFor, pathOf, sizeP
 import { article } from '../lib/catalog.js';
 import { boxFor, lineUp } from '../lib/line-up.mjs';
 import { figureHtml, rowHtml } from '../lib/size-html.mjs';
+import '../styles/size-ground.css';
 
 const { set } = Astro.props;
 const line = lineFor(set);
@@ -28,7 +29,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
         <p class="screen-sub">{fill(set.lead)}</p>
     </header>
 
-    <div class="sz-stage" data-stage data-sea={inSea ? '' : undefined}>
+    <div class="sz-stage size-scene" data-stage data-sea={inSea ? '' : undefined}>
         <ul data-line set:html={line.map((one, i) => figureHtml(one, places(i), { first: i === biggest })).join('')} />
         <div class="sz-bar" data-bar hidden><span><b data-bar-name></b><span data-bar-size></span></span><a data-bar-page href="/stats">All its stats</a><button type="button" data-bar-out>Take out</button></div>
     </div>
@@ -42,10 +43,10 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
             <input id="sz-find" type="search" placeholder="Add an animal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-find />
             <button class="btn btn-gold" type="button" data-random data-early>Random animal</button>
         </div>
-        <div class="sz-found" data-found hidden></div>
+        <div class="sz-found plate-set" data-found hidden></div>
         <p class="sz-oops" role="alert" data-oops hidden></p>
         <div class="sz-more">
-            <div class="sz-unit" role="group" aria-label="Units"><button type="button" data-unit-btn="ft">Feet</button><button type="button" data-unit-btn="m">Meters</button></div>
+            <div class="sz-unit plate-set" role="group" aria-label="Units"><button type="button" data-unit-btn="ft">Feet</button><button type="button" data-unit-btn="m">Meters</button></div>
             <button class="sz-text" type="button" data-clear data-early>Start empty</button>
             <button class="sz-text" type="button" data-share data-early>Share this picture</button>
         </div>
@@ -53,7 +54,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
         <label class="sz-you"><span>Your height: <b data-you-says><span class="u-m">1.75 m</span><span class="u-f">5 ft 9 in</span></b></span><input type="range" min="80" max="210" step="1" value="175" data-you aria-label="Your height" /></label>
     </div>
 
-    <nav class="sz-sets" aria-label="More size comparisons">{SETS.map((item) => <a href={pathOf(item.key)} aria-current={item.key === set.key ? 'page' : undefined}>{item.label}</a>)}</nav>
+    <nav class="sz-sets plate-set" aria-label="More size comparisons">{SETS.map((item) => <a href={pathOf(item.key)} aria-current={item.key === set.key ? 'page' : undefined}>{item.label}</a>)}</nav>
 
     <section class="sz-table">
         <h2>{set.key ? `${set.label}: heights, lengths and weights` : 'How big they are'}</h2>
@@ -100,8 +101,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
     .sz-head .screen-sub { margin: 5px 0 0; font-size: clamp(.92rem, 2.4vw, 1.05rem); line-height: 1.35; }
 
     /* A photo studio's backdrop: light enough for a black panther, dark enough for a polar bear. */
-    .sz-stage { position: relative; container-type: inline-size; aspect-ratio: 390 / var(--tall-s); overflow: hidden; border-radius: 12px; background: radial-gradient(120% 90% at 50% 40%, #8d8475 0%, #6a6154 45%, #3a342c 100%); }
-    .sz-stage[data-sea] { background: radial-gradient(120% 95% at 50% 20%, #5b93a5 0%, #2f6376 45%, #123240 100%); }
+    .sz-stage { container-type: inline-size; aspect-ratio: 390 / var(--tall-s); }
     .sz-stage ul { margin: 0; padding: 0; list-style: none; }
     .sz.is-coming .sz-stage ul { visibility: hidden; }
 
@@ -126,7 +126,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
     .sz-stage[data-on] .sz-one:not(.is-on) .sz-pic, .sz-stage[data-on] .sz-one:not(.is-on) .sz-tag { opacity: .38; }
     .sz-pic:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 3px; border-radius: 6px; }
     /* About the animal somebody tapped: on top, or at the bottom when the animal itself stands on top. */
-    .sz-bar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 0 6px; min-height: 50px; padding: 2px 6px 2px 14px; background: rgba(12, 11, 10, .95); }
+    .sz-bar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 0 6px; min-height: 50px; padding: 2px 6px 2px 14px; background: var(--hex) 0 0 / var(--hex-size) #14161a; border-image: var(--panel-frame); }
     .sz-bar[data-low] { inset: auto 0 var(--under, 0px); }
     .sz-bar b { display: block; font: 900 1.2rem/1.05 var(--font-display); color: #fff; }
     .sz-bar > span { flex: 1; font-size: .85rem; line-height: 1.2; color: var(--text-2); }
@@ -141,15 +141,15 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
     .sz-add .btn { min-height: 54px; font-size: 1.3rem; }
     .sz-found { display: flex; gap: 8px; margin-inline: calc(-1 * var(--gutter, 0px)); padding-inline: var(--gutter, 0px); overflow-x: auto; scrollbar-width: none; }
     .sz-found::-webkit-scrollbar { display: none; }
-    .sz-found button { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 4px 14px 4px 8px; font: 700 .98rem/1.1 var(--font-body); color: #fff; background: #1b1d22; border: 1px solid var(--line-2); border-radius: 12px; cursor: pointer; }
+    .sz-found button { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 4px 14px 4px 8px; font: 700 .98rem/1.1 var(--font-body); cursor: pointer; }
     .sz-found img { width: 44px; height: 42px; object-fit: contain; }
     .sz-oops { margin: 0; font-weight: 700; color: #ff8f7a; }
     .sz-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
     .sz-unit { display: flex; }
-    .sz-unit button { min-height: 44px; padding: 0 14px; font: 800 1.1rem/1 var(--font-display); letter-spacing: .02em; color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); cursor: pointer; }
+    .sz-unit button { min-height: 44px; padding: 0 14px; font: 800 1.1rem/1 var(--font-display); letter-spacing: .02em; cursor: pointer; }
     .sz-unit button:first-child { border-radius: 10px 0 0 10px; }
     .sz-unit button:last-child { border-left: 0; border-radius: 0 10px 10px 0; }
-    .sz[data-unit="ft"] [data-unit-btn="ft"], .sz[data-unit="m"] [data-unit-btn="m"] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+    .sz[data-unit="ft"] [data-unit-btn="ft"], .sz[data-unit="m"] [data-unit-btn="m"] { color: #17110a; background: #e2a520 padding-box; border-image-source: var(--plate-gold); }
     .sz-text { min-height: 44px; padding: 0; font: 700 1rem/1 var(--font-body); color: var(--gold-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .sz-fight { min-height: 54px; font-size: 1.35rem; }
     .sz-you { display: grid; gap: 2px; font-weight: 700; color: var(--text-2); }
@@ -157,9 +157,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
     .sz-you input { width: 100%; height: 34px; margin: 0; accent-color: var(--gold); cursor: pointer; }
 
     .sz-sets { display: flex; flex-wrap: wrap; gap: 6px; }
-    .sz-sets a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; font: 800 1.12rem/1 var(--font-display); letter-spacing: .03em; color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); border-radius: 10px; text-decoration: none; }
-    .sz-sets a:hover { color: #fff; }
-    .sz-sets a[aria-current] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+    .sz-sets a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; font: 800 1.12rem/1 var(--font-display); letter-spacing: .03em; text-decoration: none; }
 
     .sz section { max-width: 68ch; margin-top: 12px; }
     .sz section h2 { margin: 0 0 5px; font: 900 clamp(1.45rem, 4vw, 1.9rem)/1.05 var(--font-display); letter-spacing: .02em; }

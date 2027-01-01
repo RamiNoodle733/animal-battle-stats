@@ -7,7 +7,7 @@
 .xd-limit.wall h3 { margin: 0; font: 900 2.05rem/1 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; }
 .wall h3 bdi { display: inline-block; max-width: calc(100% - .35em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .xd-limit.wall h3 + p { margin: 6px 0 16px; font: 500 16px/1.35 var(--font-body); color: var(--text-2); }
-.wall .btn { width: 100%; }
+.wall .btn { width: 100%; min-height: 44px; }
 
 .doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .wall .door { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px; min-height: 238px; padding: 16px 10px 10px; border-radius: 16px; background: #1d1f25; color: #fff; text-decoration: none; }
@@ -18,7 +18,7 @@
 .wall .door.now { background: linear-gradient(#ffdb63, #eda400); color: #1a1204; }
 .wall .door.now p { color: #3d2b04; font-weight: 600; }
 .door.now img { width: 92px; height: 60px; object-fit: contain; margin: -4px 0 -6px; filter: drop-shadow(0 2px 1px #7a4e0088); }
-.wall .door.now .btn { --fg: #ffd34d; background: #17120a; border-image: none; border: 0; border-radius: 11px; color: #ffd34d; text-shadow: none; box-shadow: none; }
+.wall .door.now .btn { --fg: #ffd34d; --plate: var(--plate-steel); background: none; color: #ffd34d; text-shadow: none; box-shadow: none; }
 .wall .price { height: .86em; }
 .wall [data-continue] { margin-top: 16px; }
 .wall .door [data-remind] { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
@@ -33,7 +33,7 @@
 .wall [data-dare-row] img { width: 100%; height: 68px; object-fit: contain; }
 .wall [data-dare-row] strong { display: block; font: 900 1.13rem/1.02 var(--font-display); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
 .wall [data-dare-row] small { display: block; margin-top: 5px; color: var(--text-2); font: 500 .86rem/1.2 var(--font-body); opacity: 1; }
-.wall [data-dare-row] .btn { padding: 6px 10px; margin: 0; max-width: 92px; background: #393d45; color: var(--gold-2); font-size: 1rem; line-height: 1.1; text-shadow: none; }
+.wall [data-dare-row] .btn { padding: 6px 10px; margin: 0; max-width: 92px; --plate: var(--plate-steel); background: none; color: var(--gold-2); font-size: 1rem; line-height: 1.1; text-shadow: none; }
 .wall [data-dare-row] input { grid-column: 1/-1; width: 100%; font-size: 16px; }
 .xd-actions:has([data-dare-row]:not([hidden])) [data-share] { display: none; }
 @media (max-height: 700px) {

@@ -56,7 +56,7 @@ const jsonLd = [
             <div class="vt-round" data-round>
                 <h2 class="vt-q" data-q>Who would win?</h2>
 
-                <div class="vt-pair" data-pair>
+                <div class="vt-pair arena-floor" data-pair>
                     {['a', 'b'].map((side) => (
                         <button type="button" class={`vt-pick side-${side}`} data-side={side} aria-label={`Pick fighter ${side === 'a' ? 1 : 2}`}>
                             <span class="vt-art"><img alt="" data-art width="512" height="384" decoding="async" /></span>
@@ -165,9 +165,13 @@ const jsonLd = [
     .vt-pick {
         position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 3px; min-width: 0; padding: 10px 10px 12px;
         font: inherit; color: inherit; text-align: center; cursor: pointer;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(9, 10, 12, 0.55)); border: 2px solid var(--line-2); border-radius: 14px;
+        background: none; border: 2px solid transparent; border-radius: 14px;
     }
-    .vt-pick:hover { border-color: var(--frame-2); transform: translateY(-2px); }
+    .vt-pick:hover .vt-art { filter: brightness(1.1); }
+    .vt-pick .vt-name { padding: 6px 9px; background: var(--plate-steel) center / 100% 100% #262a32; border-radius: 8px; }
+    .vt-pick.is-picked .vt-name { background: var(--plate-gold) center / 100% 100% #e2a520; color: #17110a; }
+    .vt-pick .vt-meta, .vt-pick .vt-pct { color: white; text-shadow: 0 1px 3px #000; }
+    .vt-modes button, .vt-controls .btn { min-height: 44px; }
     /* The photo always fits its 4:3 box, whatever its shape. */
     .vt-art { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; }
     .vt-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 12px 12px rgba(0, 0, 0, 0.6)); }
@@ -199,7 +203,7 @@ const jsonLd = [
     .vt-rb.down { color: #ff9aa2; }
     .vt-rb:hover { border-color: currentColor; }
     .vt-rb .vt-pct { grid-column: 1 / -1; }
-    .vote .is-picked { border-color: var(--gold); background-color: #352b16; z-index: 1; }
+    .vote .vt-rb.is-picked { border-color: var(--gold); background-color: #352b16; z-index: 1; }
     .vote:not([data-state="pick"]) :is(.vt-pick, .vt-rb):not(.is-picked) { opacity: .77; }
     .vt-result { margin: 0 8px; font-size: .94rem; text-align: center; font-weight: 700; }
     .vt-result:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
@@ -269,17 +273,17 @@ const jsonLd = [
         .vt-pair { grid-template-columns: minmax(0, 1fr); padding: 4px 10px; gap: 10px; }
         .vt-vs { top: 50%; width: 62px; }
         .vt-pick {
-            grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr;
             height: clamp(140px, calc(50vh - 165px), 280px); height: clamp(140px, calc(50svh - 165px), 280px);
             padding: 6px; gap: 5px;
         }
-        .side-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); }
+        .side-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
         .vt-pick .vt-art { grid-column: 1; grid-row: 1 / -1; height: 100%; aspect-ratio: auto; }
         .vt-pick .vt-art img { object-position: center; }
         .vt-pick.side-b .vt-art { grid-column: 2; }
         .side-b .tier-badge { left: auto; right: 8px; }
         .side-b .vt-check { left: 8px; right: auto; }
-        .vt-pick .vt-name { grid-row: 2; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+        .vt-pick .vt-name { grid-row: 2; padding-inline: 7px; font-size: 1.02rem; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
         .vt-meta { grid-row: 3; font-size: .68rem; }
         .vt-pick .vt-pct { width: 86%; grid-row: 3; }
         .vote[data-state="result"] .vt-pick .vt-meta { display: none; }
@@ -301,6 +305,6 @@ const jsonLd = [
         .vt-modes button { gap: 3px; padding: 0 5px; font-size: .76rem; }
         .vt-controls { gap: 5px; }
         .vt-row { font-size: .8rem; }
-        .vt-pick .vt-name { font-size: 1.02rem; }
+        .vt-pick .vt-name { font-size: .92rem; }
     }
 </style>

@@ -28,8 +28,9 @@
 .sw-progress { display: grid; gap: 6px; }
 .sw-progress-row { display: flex; justify-content: space-between; gap: 10px; font-size: 0.8rem; font-weight: 750; color: var(--text-2); }
 .sw-progress-row b { color: #fff; }
-.sw-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.sw-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--show); transition: width 0.6s var(--ease); }
+.sw-bar { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
+.sw-bar::after { content: ""; position: absolute; inset: -2px; border-image: url("/images/ui/made/hp-steel.webp") 30 fill / 6px; }
+.sw-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--shine) var(--show); transition: width 0.6s var(--ease); }
 
 /* tabs inside a panel: the pane fills the rest and scrolls inside */
 [data-tabset] { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
@@ -229,7 +230,7 @@
     .sw-screen { height: auto; min-height: 100%; grid-template-rows: auto !important; gap: 10px; }
     [data-tabset] { overflow: visible; }
     .sw-screen .scroll { overflow: visible; }
-    .sw-screen .tabs { position: sticky; top: calc(-1 * clamp(8px, 1.4vw, 18px)); z-index: 4; background: #16171b; border-radius: var(--r) var(--r) 0 0; }
+    .sw-screen .tabs { position: sticky; top: calc(-1 * clamp(8px, 1.4vw, 18px)); z-index: 4; background: var(--hex-strong) center / var(--hex-card-size); border-radius: var(--r) var(--r) 0 0; }
 
     .hub-head { padding: 12px 12px 0; }
     .hub-sub { font-size: 0.8rem; }

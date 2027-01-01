@@ -2,3 +2,8 @@
 .price { display: inline-flex; align-items: flex-start; font: 900 3.1rem/.86 var(--font-display); letter-spacing: -.01em; font-variant-numeric: lining-nums; white-space: nowrap; }
 .price i { font-style: normal; font-size: .46em; line-height: 1; margin: .08em .08em 0 0; }
 .price i:last-child { margin: .08em 0 0 .08em; }
+.plan .price {
+    padding: 8px 10px; color: #fff; font-size: clamp(1.9rem, 9vw, 2.55rem);
+    background: #101115 var(--hex-strong) center / var(--hex-card-size);
+    border-radius: 6px; box-shadow: inset 0 2px 4px #000, 0 1px 0 #fff5; text-shadow: 0 -1px 1px #000;
+}

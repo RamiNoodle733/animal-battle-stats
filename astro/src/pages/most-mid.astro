@@ -1,4 +1,5 @@
 ---
+import '../styles/answer.css';
 // /most-mid: the award for the animal in the exact middle of the table, its certificate, and how mid
 // every other animal is. The results are a dated record (data/most-mid.json, scripts/awards/most-mid.mjs).
 import Base from '../layouts/Base.astro';
@@ -56,7 +57,7 @@ const jsonLd = [{
 
             <form class="mm-ask" data-mm-ask autocomplete="off">
                 <label for="mm-animal">How mid is your animal?</label>
-                <div class="mm-field"><UiIcon name="search" /><input id="mm-animal" type="text" placeholder="Type any animal" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="mm-found" aria-autocomplete="list" /></div>
+                <div class="mm-field answer"><UiIcon name="search" /><input id="mm-animal" type="text" placeholder="Type any animal" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="mm-found" aria-autocomplete="list" /></div>
                 <ul class="mm-found" id="mm-found" role="listbox" aria-label="Animals"></ul>
                 <p class="mm-quick" data-mm-quick>{quick.map(({ row, animal }) => <button type="button" data-slug={row[0]}>{animal.name}</button>)}</p>
             </form>
@@ -73,7 +74,7 @@ const jsonLd = [{
                 <p data-mm-ask-why>Then it should have this. Type its name, print it and put it up where the alpaca can’t eat it.</p>
                 <form class="mm-name" data-mm-form autocomplete="off">
                     <label for="mm-name">The alpaca’s name</label>
-                    <input id="mm-name" type="text" maxlength={NAME_MAX} placeholder="Leave empty to write it by hand" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+                    <div class="answer"><input id="mm-name" type="text" maxlength={NAME_MAX} placeholder="Leave empty to write it by hand" autocomplete="off" spellcheck="false" enterkeyhint="done" /></div>
                     <div class="btn-row">
                         <button class="btn btn-gold" type="button" data-mm-print>Print it</button>
                         <button class="btn" type="button" data-mm-save>Save as a picture</button>
@@ -157,10 +158,7 @@ const jsonLd = [{
     .mm-ask { position: relative; scroll-margin: 12px 0 calc(var(--dock-h) + 12px); display: grid; justify-items: center; gap: 10px; margin-top: clamp(16px, 2.4vw, 26px); }
     .mm-ask label { font: 900 clamp(1.5rem, 2.6vw, 2rem)/1 var(--font-display); letter-spacing: 0.02em; }
     .mm-field { position: relative; width: min(100%, 440px); }
-    .mm-field :global(svg) { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; translate: 0 -50%; color: #5c6068; }
-    .mm-field input, .mm-name input { width: 100%; height: 50px; padding: 0 14px; font: 700 1.1rem/1 var(--font-body); color: #111; background: #fff; border: 0; border-radius: 10px; }
-    .mm-field input { padding-left: 44px; }
-    .mm-field input::placeholder, .mm-name input::placeholder { color: #6d717a; font-weight: 600; }
+    .mm-name input { font: 600 1rem var(--font-body); }
     .mm-found { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; width: min(100%, 640px); margin: 0; padding: 0; list-style: none; }
     .mm-found:empty { display: none; }
     .mm-found :global(li) { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 10px 4px 6px; font-weight: 700; line-height: 1.15; cursor: pointer; background: #22252b; border-radius: 8px; }

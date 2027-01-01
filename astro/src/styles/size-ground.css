@@ -1,0 +1,11 @@
+.size-scene { position: relative; overflow: hidden; border-radius: 12px; background: #292a27; }
+.size-scene[data-sea] { background: radial-gradient(120% 95% at 50% 20%, #5b93a5 0%, #2f6376 45%, #123240 100%); }
+/* Crop from the sky, leaving the foreground under the feet even on a short stage. */
+.size-scene:not([data-sea])::before {
+    content: "";
+    position: absolute;
+    inset: -48% -20px -20px;
+    background: var(--ground, none) center bottom / cover no-repeat;
+    filter: blur(8px) brightness(.42);
+    pointer-events: none;
+}

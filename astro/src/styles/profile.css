@@ -45,8 +45,9 @@
 .pf-level { flex: none; display: grid; place-items: center; width: 60px; height: 60px; font: 900 1.75rem/1 var(--font-display); text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .6); background: var(--level-large) center / contain no-repeat; }
 .pf-level.is-long { font-size: 1.4rem; }
 .pf-xp { display: flex; align-items: center; gap: 12px; width: min(100% - 2 * var(--pad), 420px); font-size: .86rem; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.pf-bar { flex: 1; height: 14px; overflow: hidden; background: #2a1413; border: 2px solid #f4ecdc; border-radius: 3px; }
-.pf-bar i { display: block; height: 100%; background: linear-gradient(180deg, #ffe49a, var(--extreme) 45%, #c7930f); transform: scaleX(var(--full, 0)); transform-origin: 0 50%; transition: transform .8s var(--ease); }
+.pf-bar { flex: 1; position: relative; height: 14px; padding: 2px; background: var(--hex-strong) center / var(--hex-card-size); border-radius: 4px; }
+.pf-bar::after { content: ""; position: absolute; inset: 0; border-image: url("/images/ui/made/hp-steel.webp") 30 fill / 6px; }
+.pf-bar i { display: block; height: 100%; background: var(--shine) var(--extreme); transform: scaleX(var(--full, 0)); transform-origin: 0 50%; transition: transform .8s var(--ease); }
 .pf-meta { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; padding: 0 var(--pad) !important; font-size: .9rem; color: var(--text-2); }
 .pf-rbx { display: inline-flex; align-items: center; gap: 5px; color: #fff; }
 .pf-now { display: grid; justify-items: center; gap: 9px; width: min(100% - 2 * var(--pad), 420px); margin-top: 4px; }
@@ -66,8 +67,8 @@
 /* Extreme Diff lifetime stats */
 #record { display: grid; gap: 18px; min-width: 0; scroll-margin-top: var(--hud-h); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 #record > h2 { margin: 0; }
-.pr-gold, .pr-tiles > div, .pr-pair > div, .pr-keep { padding: 14px; border-radius: 12px; background: #211d1a; }
-.pr-gold { display: flex; gap: 14px; align-items: center; color: #1d1400; background: var(--extreme); font: 900 2rem/1 var(--font-display); }
+.pr-gold, .pr-tiles > div, .pr-pair > div, .pr-keep { padding: 14px; border-radius: 12px; background: var(--hex-strong) center / var(--hex-card-size); }
+.pr-gold { display: flex; gap: 14px; align-items: center; color: #1d1400; background: none; border-image: var(--plate-gold) 24 fill / 14px; font: 900 2rem/1 var(--font-display); }
 .pr-gold b { font: 900 4.5rem/.95 var(--font-display); max-width: 52%; }
 .pr-gold p { margin-top: 5px; font: 700 .9rem/1.25 var(--font-body); text-wrap: balance; }
 .pr-keep { display: grid; gap: 10px; }
@@ -78,7 +79,8 @@
 .pr-tiles b, .pr-pair p b { display: block; font: 900 2.25rem/1 var(--font-display); color: #fff; }
 .pr-bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 7px 10px; }
 .pr-bars li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; font-weight: 600; }
-.pr-bars i { height: 15px; border-radius: 3px; background: var(--g); transform: scaleX(var(--progress, 1)); transform-origin: left; }
+.pr-bars i, .pf-bars i { background: var(--shine) var(--g); border-image: url("/images/ui/made/hp-slant.webp") 30 48 fill / 4px 8px; }
+.pr-bars i { height: 15px; border-radius: 3px; transform: scaleX(var(--progress, 1)); transform-origin: left; }
 .pr-bars b { text-align: right; font: 900 1.25rem/1 var(--font-display); }
 .pr-fight { display: grid; grid-template-columns: 25% minmax(0, 1fr) 25%; align-items: center; gap: 6px; text-align: center; font: 800 clamp(1.08rem, 4.5vw, 1.6rem)/1.12 var(--font-display); }
 .pr-fight strong { color: var(--extreme); white-space: nowrap; }
@@ -115,7 +117,7 @@
 .pf-day small { font: 700 clamp(.66rem, 3.2vw, .76rem)/1 var(--font-body); }
 .pf-day img { width: 20px; height: 20px; }
 .pf-bars { display: flex; align-items: flex-end; gap: 1.5px; width: 100%; height: clamp(24px, 7.4vw, 34px); }
-.pf-bars i { flex: 1; height: calc(var(--tall) * 100%); background: var(--g); border-radius: 1px 1px 0 0; }
+.pf-bars i { flex: 1; height: calc(var(--tall) * 100%); border-image-width: 3px 4px; border-radius: 1px 1px 0 0; }
 /* The streak: one gold line under every day in it. */
 .pf-day.is-run::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 3px; background: var(--extreme); }
 .pf-day.is-link:not(:last-child)::after { right: calc(-1 * var(--gap)); }
@@ -194,7 +196,7 @@ button.pf-plate:hover { background: linear-gradient(100deg, #54400f, #2a2117 70%
     scroll-snap-align: center; background: #221f1a center / cover; color: white;
     font: 900 18px/1.1 var(--font-display); text-shadow: 0 1px 3px black;
 }
-[data-places] button:disabled { background-color: #0008; background-blend-mode: normal, multiply; opacity: 1; }
+[data-places] button:disabled { box-shadow: inset 0 0 0 60px #0009; border-image: url("/images/ui/made/hp-steel.webp") 30 / 6px; filter: saturate(.35); opacity: 1; }
 [data-places] small { display: block; font: 600 14px/1.5 var(--font-body); }
 [data-places] [aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--gold); color: var(--gold); }
 [data-places] button:focus-visible { outline: 2px solid white; }

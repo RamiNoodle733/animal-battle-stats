@@ -215,7 +215,7 @@ const jsonLd = [
     .rbx-stage-panel { min-height: 0; }
     .pane { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: clamp(10px, 1.8vh, 18px) clamp(10px, 1.4vw, 18px); }
     .pane[hidden] { display: none; }
-    .plate { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; font-size: 0.86rem; color: var(--text-2); background: rgba(9, 10, 12, 0.55); border: 1px solid var(--line); border-radius: 10px; }
+    .plate { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; font-size: 0.86rem; color: var(--text-2); background: var(--hex-strong) center / var(--hex-card-size); border: 1px solid var(--line); border-radius: 10px; }
     .plate :global(img) { flex: none; }
     .plate b { color: var(--text); }
 
@@ -239,7 +239,7 @@ const jsonLd = [
     .clip figcaption b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
     .clip.is-big figcaption { padding: 40px 20px 18px; }
     .clip.is-big figcaption b { font-size: clamp(1.4rem, 2.4vw, 2rem); }
-    .pending-chip { flex: none; padding: 3px 9px; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: var(--gold-2); background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 215, 0, 0.45); border-radius: 999px; }
+    .pending-chip { flex: none; padding: 3px 9px; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: var(--gold-2); border-image: var(--plate-steel) 24 fill / 6px; }
 
     /* codes */
     .pane-codes { justify-content: center; gap: 16px; }

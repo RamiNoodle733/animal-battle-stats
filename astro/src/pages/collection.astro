@@ -224,9 +224,11 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
     .col-rbx p :global(b) { color: #fff; }
     .col-rbx .btn[hidden] { display: none; }
     .col-gamepick { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 800; }
-    .col-gamepick[aria-pressed="true"] { color: #fff; background: #1c1d20; border-color: #fff; }
+    .col-filters .seg button { min-height: 44px; }
+    .col-filters .seg button[aria-pressed="false"] { border-image: var(--plate-steel) 24 fill / 10px; color: #fff; }
+    .col-filters .chip { min-height: 44px; background: none; border-image: var(--plate-steel) 24 fill / 10px; }
     .slot-meta small { display: flex; align-items: center; gap: 6px; }
-    .slot-rbx { display: inline-flex; align-items: center; gap: 3px; padding: 0 4px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.02em; color: #fff; background: rgba(5, 6, 8, 0.6); border: 1px solid var(--rar); border-radius: 4px; }
+    .slot-rbx { display: inline-flex; align-items: center; gap: 3px; padding: 0 4px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.02em; color: #fff; background: var(--hex-strong) center / var(--hex-card-size); border: 1px solid var(--rar); border-radius: 4px; }
     .slot-rbx span:empty { display: none; }
     .slot-rbx span { font-family: var(--font-display); white-space: nowrap; }
     .slot:not(.owned) .slot-rbx { opacity: 0.55; }
@@ -310,9 +312,9 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
     .col-starters :global(.starter img) { width: 100%; height: auto; border-radius: 8px; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5)); transition: transform 0.2s var(--ease); }
     .col-starters :global(.starter:hover img) { transform: translateY(-4px) rotate(-1deg); }
     .col-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .col-tierpick { display: flex; gap: 4px; }
+    .col-tierpick { display: flex; flex-wrap: wrap; gap: 4px; }
     .col-tierpick .chip { min-width: 34px; justify-content: center; cursor: pointer; font-family: var(--font-display); font-weight: 900; }
-    .col-tierpick .chip[aria-pressed="true"] { color: #1d1400; background: var(--gold); border-color: var(--gold); }
+    .col-filters .chip:is([aria-pressed="true"], [aria-expanded="true"]) { color: #1d1400; border-image-source: var(--plate-gold); }
     .col-group { width: auto; min-height: 36px; }
     .col-search { flex: 1 1 160px; min-height: 36px; }
 

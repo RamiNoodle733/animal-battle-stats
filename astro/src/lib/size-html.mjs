@@ -25,7 +25,8 @@ function photoOf(one, places, { first = false } = {}) {
 export function figureHtml(one, places, options) {
     const inside = `<span class="sz-in"${one.person || one.left ? '' : ' data-turned'}>${photoOf(one, places, options)}</span>`;
     const pic = one.person ? `<span class="sz-pic">${inside}</span>` : `<button class="sz-pic" type="button" data-pick="${one.s}" aria-label="${safe(one.name)}, ${safe(one.sizes[0])}">${inside}</button>`;
-    return `<li class="sz-one" data-one="${one.s || 'person'}" data-at="${one.at || 'land'}" style="${placeStyle(places)}">${one.line ? '<i class="sz-line"></i>' : ''}${pic}<span class="sz-tag"><b>${safe(one.name)}</b><small>${units(one.sizes)}</small></span></li>`;
+    const ground = one.ground ? ` data-ground="${safe(one.ground)}"` : '';
+    return `<li class="sz-one" data-one="${one.s || 'person'}" data-at="${one.at || 'land'}"${ground} style="${placeStyle(places)}">${one.line ? '<i class="sz-line"></i>' : ''}${pic}<span class="sz-tag"><b>${safe(one.name)}</b><small>${units(one.sizes)}</small></span></li>`;
 }
 
 const cell = (value) => (value ? `${units(value)}${value[2] ? `<small>${safe(value[2])}</small>` : ''}` : '');

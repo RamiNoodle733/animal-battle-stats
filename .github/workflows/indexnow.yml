@@ -88,6 +88,7 @@ jobs:
           PREVIOUS: ${{ steps.base.outputs.commit }}
           ASTRO_TELEMETRY_DISABLED: '1'
           PUBLIC_ABS_VIP: 'on'
+          PUBLIC_ABS_DISCORD: ${{ vars.ABS_DISCORD }}
         run: |
           git worktree add --detach "$RUNNER_TEMP/before" "$PREVIOUS"
           for tree in "$RUNNER_TEMP/before" "$GITHUB_WORKSPACE"; do

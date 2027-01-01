@@ -1,6 +1,8 @@
 ---
 import AnimalImage from './AnimalImage.astro';
 import GoogleMark from './GoogleMark.astro';
+import PlatformIcon from './PlatformIcon.astro';
+import { FIGHTS } from '../../../discord/src/setup.mjs';
 import RobloxMark from './RobloxMark.astro';
 import plans from '../../../data/game-days.json';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
@@ -8,6 +10,8 @@ import { firstPair, startHealth, rules, reachRule } from '../lib/game-fight.mjs'
 import { guideStats } from '../lib/field-guide.mjs';
 
 const { game, ranked, looksLeft, letters, opponent } = Astro.props;
+const command = import.meta.env.PUBLIC_ABS_DISCORD === 'on' && game.daily && !opponent
+    && Object.keys(FIGHTS).find(name => FIGHTS[name].code === game.code);
 const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en'));
 const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, game.first);
 ---
@@ -47,7 +51,13 @@ const pair = opponent ? [opponent, opponent] : firstPair(ranked, game.added, gam
     </div>
     {game.daily && <button class="btn btn-gold gd-start" data-day-start data-plan={JSON.stringify(plans[game.code])}>
         <b>Play today’s 7 fights</b><small>Who barely wins? 30 seconds each</small>
-    </button>}
+    </button>}{command && (
+        <a class="btn" data-discord href="https://play.animalbattlestats.com/add" target="_blank" rel="noopener nofollow"
+            aria-label={`Add our Discord app, then type /${command}`}
+            style="display: flex; margin: 7px auto 0; padding: 0 6px; text-decoration: none; text-transform: none; letter-spacing: normal; font-size: 1rem">
+            <PlatformIcon name="discord" /> Type /{command} in Discord
+        </a>
+    )}
     <p class="gf-rules">{game.rule || rules} In a pack all attack at once, and the other animal takes them one by one. {reachRule(ranked)}</p>
 </section>
 {game.daily && (<>

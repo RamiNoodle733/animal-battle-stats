@@ -86,10 +86,12 @@ export default {
         if (pathname === '/add') return Response.redirect(installUrl(env.DISCORD_APP_ID), 302);
         // For whoever puts it live (deploy.mjs): which build answers, and which settings it has. Never what they are.
         if (pathname === '/health') {
-            let counts = null;
+            let counts = null, installs = null;
             try { counts = await store(env).counts(utcDay(Date.now())); }
             catch { /* Unavailable counts are different from a day with no commands. */ }
-            return json({ build: env.BUILD || null, has: SECRETS.filter((name) => env[name]), counts });
+            try { installs = await store(env).installs(); }
+            catch { /* The install totals can be unavailable independently of command counts. */ }
+            return json({ build: env.BUILD || null, has: SECRETS.filter((name) => env[name]), counts, installs });
         }
         if (request.method !== 'POST') return new Response('Not found', { status: 404 });
         // Nothing Discord or the page sends comes near this.

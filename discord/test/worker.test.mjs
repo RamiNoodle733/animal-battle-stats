@@ -98,6 +98,32 @@ test('the bot’s token sets everything up: the command, the address, the words 
     assert.ok(health.includes('DISCORD_BOT_TOKEN') && !health.includes(TOKEN) && !health.includes(discord.publicKey));
 });
 
+test('health shares a ten-minute cache, even on failure, and returns only install counts', async () => {
+    const health = async () => (await (await fetch(HOST + '/health')).json()).installs;
+    const calls = () => discord.calls.filter(c => c.method === 'GET' && c.route === '/applications/@me').length;
+    const start = discord.shift;
+    discord.rules.push(
+        { method: 'GET', match: /^\/applications\/@me$/, times: 1, delay: 50, status: 200,
+            body: { approximate_user_install_count: 0, approximate_guild_count: 4, approximate_user_authorization_count: 9, extra: 'private' } },
+        { method: 'GET', match: /^\/applications\/@me$/, times: 1, status: 429, body: { retry_after: 0 } },
+        { method: 'GET', match: /^\/applications\/@me$/, times: 1, status: 200,
+            body: { approximate_user_install_count: 7, approximate_guild_count: 'unknown' } }
+    );
+    const expected = { people: 0, servers: 4 };
+    assert.deepEqual(await Promise.all([health(), health()]), [expected, expected]);
+    await worker.travel(start + 9 * MINUTE);
+    assert.deepEqual(await health(), expected);
+    assert.equal(calls(), 1);
+    await worker.travel(start + 10 * MINUTE);
+    assert.equal(await health(), null);
+    await worker.travel(start + 19 * MINUTE);
+    assert.equal(await health(), null);
+    assert.equal(calls(), 2);
+    await worker.travel(start + 20 * MINUTE);
+    assert.deepEqual(await health(), { people: 7, servers: null });
+    assert.equal(calls(), 3);
+});
+
 test('pressing or sending without end is cut off, for that player only', async () => {
     await command(alex);
     const answers = [];

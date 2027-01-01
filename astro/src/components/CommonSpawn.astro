@@ -1,4 +1,5 @@
 ---
+import '../styles/answer.css';
 import DailyThree from './DailyThree.astro';
 import UiIcon from './UiIcon.astro';
 import boards from '../../../data/boards.json';
@@ -28,7 +29,7 @@ const board = boards[first];
                 <figcaption>What’s number one?</figcaption>
             </figure>
         </div>
-        <form autocomplete="off">
+        <form class="answer" autocomplete="off">
             <input type="text" aria-label="Type an animal" placeholder="Type an animal" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" />
             <button class="btn btn-gold" type="submit">Go</button>
         </form>
@@ -73,24 +74,21 @@ const board = boards[first];
     .cs-head i.miss { color: #ff6b4a; opacity: 1; }
     .cs-stage { display: grid; gap: 16px; grid-template-columns: 1.1fr 1fr; margin: 9px 0; }
     .cs ol { display: grid; gap: 3px; list-style: none; min-width: 0; grid-template-columns: minmax(0, 1fr); }
-    .cs li { display: flex; align-items: center; gap: 8px; height: clamp(34px, 4.7vh, 48px); overflow: hidden; background: #262a32; border-radius: 8px; text-align: left; padding: 0 8px; }
-    .cs li b { flex: none; width: 1.1em; text-align: center; color: var(--text-2); font: 900 1.2rem/1 var(--font-display); }
+    .cs li { display: flex; align-items: center; gap: 8px; height: clamp(34px, 4.7vh, 48px); overflow: hidden; background: #262a32 padding-box; border: 1px solid transparent; border-image: var(--plate-steel) 24 fill / 8px; border-radius: 8px; text-align: left; padding: 0 8px; }
+    .cs li b { flex: none; width: 1.1em; text-align: center; color: var(--gold-2); font: 900 1.2rem/1 var(--font-display); }
     .cs li img { flex: none; width: 46px; height: 100%; object-fit: cover; }
     /* no transition: with reduced motion every change would take a moment, and the size is measured right after it */
     .cs li span { flex: 1; min-width: 0; font: 800 1.5rem/1 var(--font-display); white-space: nowrap; transition-property: none; }
     .cs li span.two { font-size: 1rem; line-height: .95; white-space: normal; }
     .cs li[data-hint]::after { content: attr(data-hint); flex: 1; text-align: center; color: var(--text-2); font: 800 1.55rem/1 var(--font-display); }
-    .cs li.found { background: var(--gold); color: #101114; }
+    .cs li.found { background: var(--gold) padding-box; border-image-source: var(--plate-gold); color: #101114; }
     .cs li.found b { color: inherit; }
-    .cs li.left { color: var(--text-2); background: #1b1e24; }
+    .cs li.left { color: #fff; background: linear-gradient(#0008, #0008), var(--plate-steel) center / 100% 100% #15171a; border-image: none; }
     .cs li.left img { opacity: .65; }
     .cs figure { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: #1b1e24; }
     .cs figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .cs figcaption { position: relative; width: 100%; padding: 8px; font: 900 2rem/1 var(--font-display); }
     .cs img:not([hidden]) + figcaption { align-self: end; background: #101114; }
-    .cs form { display: grid; grid-template-columns: minmax(0, 1fr) auto; overflow: hidden; border-radius: 12px; background: #1d2026; border: 2px solid #fff; }
-    .cs input { min-width: 0; height: 46px; padding: 0 12px; border: 0; background: none; color: #fff; font: 800 1.45rem/1 var(--font-display); }
-    .cs input::placeholder { color: #b9bdc7; }
     .cs form .btn { min-width: 74px; padding: 0 12px; font-size: 1.25rem; }
     .cs [data-says] { min-height: 2.35em; margin: 5px 0 0; font-weight: 700; line-height: 1.15; }
     .cs details, .cs [data-best] { display: block; margin-top: 6px; color: var(--text-2); font-size: .82rem; }
@@ -119,7 +117,7 @@ const board = boards[first];
         .cs.cs-tight h2 { font-size: 1.38rem; }
         .cs.cs-tight .cs-stage { margin: 5px 0; }
         .cs.cs-tight li { height: 38px; }
-        .cs.cs-tight input, .cs.cs-tight form button { height: 39px; }
+        .cs.cs-tight input, .cs.cs-tight form button { height: 44px; }
         .cs.cs-tight [data-says] { font-size: .88rem; }
     }
     @media (max-width: 350px) { .cs li img { width: 28px; } }

@@ -5,11 +5,13 @@ import { besideFor, THINGS } from '../lib/line-up.mjs';
 import { photoPlace, picture } from '../lib/size-html.mjs';
 import { fit } from '../lib/wrong-size-fit.mjs';
 import { heft, still, thud } from './animal-arrives.js';
+import { sizeGround } from './size-ground.js';
 
 export function makeStage(box) {
     const get = (name) => box.querySelector(`[data-${name}]`);
     const floor = get('floor'), ref = get('reference'), animal = get('animal'), ghost = get('ghost');
     const leftTag = get('ref-tag'), rightTag = get('animal-tag');
+    const ground = sizeGround(box);
     let width = floor.clientWidth, height = floor.clientHeight;
     let one, beside, factor, target, guess = 0, frame = 0, last = 0, landing;
     const observer = new ResizeObserver(([entry]) => {
@@ -81,6 +83,9 @@ export function makeStage(box) {
         animal.toggleAttribute('data-land', one.at === 'land');
         prepare(ref, beside, THINGS[beside.thing] || '/images/human/human.svg');
         prepare(animal, one, picture(one, one.widths.at(-1)));
+        if (one.ground) animal.dataset.ground = one.ground;
+        else delete animal.dataset.ground;
+        ground();
         get('ref-name').textContent = beside.name;
         const [metric, imperial] = beside.row[0] || beside.row[1];
         get('units').innerHTML = unitPair({ metric, imperial }, 'slash');

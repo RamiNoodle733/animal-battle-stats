@@ -5,6 +5,7 @@ import RoundReminder from '../components/RoundReminder.astro';
 import MoreToDo from '../components/MoreToDo.astro';
 import { absoluteUrl } from '../lib/site.js';
 import '../styles/one-ton.css';
+import '../styles/answer.css';
 
 const here = '/one-ton';
 const title = 'One Ton: how far do your animals get?';
@@ -36,7 +37,7 @@ const jsonLd = [
                 <div><b data-left></b><small>left of your ton</small></div>
                 <span data-lives role="img">{[1, 2, 3].map(() => <img src="/images/ui/icons/shield.svg" width="25" height="30" alt="" />)}</span>
             </div>
-            <div class="ton-arena">
+            <div class="ton-arena arena-floor">
                 <div data-mine hidden><img alt="" /></div>
                 <div data-foe><img alt="" /></div>
             </div>
@@ -44,7 +45,7 @@ const jsonLd = [
             <p data-verdict role="status"></p>
             <form data-pick autocomplete="off">
                 <label for="ton-input">What beats it?</label>
-                <div class="ton-field">
+                <div class="ton-field answer">
                     <input id="ton-input" type="text" role="combobox" data-input aria-controls="ton-list" aria-expanded="false" aria-autocomplete="list" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go" />
                     <button class="btn btn-gold" type="submit">Send</button>
                 </div>

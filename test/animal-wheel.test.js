@@ -88,6 +88,7 @@ test('Google and the rest of the site know the page', { skip: !fs.existsSync(pat
     // The pages people already come to lead to every tool, by the words people look for.
     for (const name of ['index.html', 'games.html', 'compare.html', 'tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare/orca-vs-great-white-shark.html', 'compare/human-vs-gorilla.html', 'random-animal-generator.html']) assert.ok(html(name).includes('href="/animal-wheel"'), name);
     for (const [href, words] of [['/animal-of-the-day', 'Animal of the day'], ['/random-animal-generator', 'Random animal generator'], ['/mystery-fighter', 'Guess the animal'], ['/tier-list', 'Animal tier list'], ['/animal-size-comparison', 'Animal size comparison']]) {
-        for (const name of ['stats/snow-leopard.html', 'compare/orca-vs-great-white-shark.html']) assert.match(html(name), new RegExp(`href="${href}"[^>]*>(<img[^>]*>)?<b[^>]*>${words}</b>`), `${name}: ${words}`);
+        const tile = new RegExp(`href="${href}"[^>]*>\\s*<i class="mm-picture"[^>]*>\\s*<img class="mm-scene"[^>]*>(?:\\s*<img[^>]*>)+\\s*</i>\\s*<b[^>]*>${words}</b>`);
+        for (const name of ['stats/snow-leopard.html', 'compare/orca-vs-great-white-shark.html']) assert.match(html(name), tile, `${name}: ${words}`);
     }
 });

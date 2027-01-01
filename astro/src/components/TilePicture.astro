@@ -1,0 +1,32 @@
+---
+import { mirrorArt } from '../../../lib/challenge.mjs';
+import { getAnimal } from '../lib/catalog.js';
+
+const { scene, pair, tier, cards, namePhotos = false, photo = false } = Astro.props;
+---
+<i class:list={['mm-picture', pair?.length === 2 && 'duel', photo && 'photo']} aria-hidden={namePhotos ? undefined : 'true'}>
+    <img class="mm-scene" src={scene} width="260" height="60" alt="" loading="lazy" decoding="async" />
+    {pair?.map((slug, i) => {
+        const animal = getAnimal(slug);
+        const mirror = mirrorArt(slug, i === 0 && pair.length === 2 ? 'a' : 'b');
+        return <img class:list={['mm-cutout', mirror && 'mirror']} src={animal.img.thumb} width="80" height="56" alt={namePhotos ? animal.name : ''} loading="lazy" decoding="async" />;
+    })}
+    {tier && <img class="mm-tier" src={`/images/ui/tier-${tier.toLowerCase()}.svg`} width="30" height="36" alt="" loading="lazy" />}
+    {cards?.map(slug => <img class="mm-card" src={`/images/cards/${slug}-thumb.webp`} width="40" height="56" alt="" loading="lazy" decoding="async" />)}
+</i>
+
+<style>
+    .mm-picture { position: absolute; inset: 0; z-index: -1; display: flex; justify-content: flex-end; align-items: center; padding-right: 3px; }
+    .mm-picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #090807ef, #090807c9 calc(100% - var(--art) + 6px), transparent calc(100% - var(--art) * .55)); }
+    .mm-picture .mm-scene { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+    :global(.mm.ton) .mm-scene { object-fit: contain; object-position: right; }
+    :global(.mm.close-up) .mm-scene { left: auto; width: 65%; object-position: 50% 38%; }
+    .mm-picture.photo .mm-scene { left: auto; width: calc(var(--art) * 1.25); }
+    .mm-picture .mm-cutout { width: var(--art); height: 100%; object-fit: contain; filter: drop-shadow(0 2px 2px #000b); }
+    .mm-picture .mm-cutout.mirror { transform: scaleX(-1); }
+    .mm-picture.duel .mm-cutout { width: calc(var(--art) * .59); }
+    .mm-picture.duel::after { background: linear-gradient(90deg, #090807ef, #090807c9 calc(100% - var(--art) * 1.36), transparent calc(100% - var(--art) * .98)); }
+    .mm-picture .mm-tier { position: absolute; right: 2px; top: 2px; width: auto; height: 50%; }
+    .mm-picture .mm-card { height: 88%; width: auto; max-width: calc(var(--art) * .53); object-fit: contain; transform: rotate(-10deg); }
+    .mm-card + .mm-card { margin: 0 4px 0 -7px; transform: rotate(8deg); }
+</style>

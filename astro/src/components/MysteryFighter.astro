@@ -2,9 +2,9 @@
 import Icon from './Icon.astro';
 import WeekPlace from './WeekPlace.astro';
 // Mystery Fighter (/mystery-fighter): an animal hides in the arena, you send others at it, and every fight tells something about it.
-// scripts/mystery-fighter.js runs it and lib/mystery.mjs has the rules. The arena and the box to type in are the daily fights': same
-// class names, and their styles come along with this import.
+// scripts/mystery-fighter.js runs it and lib/mystery.mjs has the rules.
 import './ExtremeDiff.astro';
+import '../styles/answer.css';
 import DailyThree from './DailyThree.astro';
 import ExtremeArena from './ExtremeArena.astro';
 import ExtremePick from './ExtremePick.astro';
@@ -17,7 +17,7 @@ import { TRIES } from '../lib/mystery.mjs';
 // endless: /mystery-fighter/unlimited, one after the other until one gets away
 const { endless = false } = Astro.props;
 ---
-<section class="xd mf" data-mystery data-phase="wait" data-arena="land" data-endless={endless ? '' : undefined} aria-label={endless ? 'Guess the animal' : 'Mystery Fighter'}>
+<section class="xd mf hex-stage" data-mystery data-phase="wait" data-arena="land" data-endless={endless ? '' : undefined} aria-label={endless ? 'Guess the animal' : 'Mystery Fighter'}>
     <header class="mf-head">
         <h1>{endless ? <>Guess the animal<span class="visually-hidden"> unlimited</span></> : 'Mystery Fighter'}</h1>
         <div><p data-which></p>{!endless && <p data-day-run hidden></p>}</div>
@@ -29,7 +29,7 @@ const { endless = false } = Astro.props;
     <div class="mf-side">
         <p class="mf-ask" id="mf-ask" data-ask>Guess the hidden animal. Send others to fight it, and every fight tells you more.</p>
         <ul class="mf-facts" data-facts aria-label="What you know so far" hidden></ul>
-        <ExtremePick id="mf" label="mf-ask" panic="Random" />
+        <ExtremePick id="mf" label="mf-ask" panic="Random" field="answer" />
         <div class="mf-end" data-end hidden>
             <h2 data-end-title tabindex="-1"></h2>
             <p class="mf-line" data-end-line></p>

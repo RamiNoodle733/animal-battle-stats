@@ -1,8 +1,8 @@
 ---
 // Way Too Close (/guess-the-animal): a photo of an animal from much too close, and every wrong guess takes the camera one step back.
-// scripts/zoom.js runs it and lib/zoom.mjs has the rules. The box to type in is the daily fights': same class names, and their styles come
-// along with this import. photo: the one the page starts with ({ id }), code: its round.
+// scripts/zoom.js runs it and lib/zoom.mjs has the rules. photo: the one the page starts with ({ id }), code: its round.
 import './ExtremeDiff.astro';
+import '../styles/answer.css';
 import DailyThree from './DailyThree.astro';
 import KeepScore from './KeepScore.astro';
 import OnRoblox from './OnRoblox.astro';
@@ -11,7 +11,7 @@ import { FULL, LOOKS, PHOTOS, WORTH } from '../lib/zoom.mjs';
 
 const { photo, code } = Astro.props;
 ---
-<section class="xd zm" data-zoom data-phase="load" data-first={code} aria-label="Way Too Close">
+<section class="xd zm hex-stage" data-zoom data-phase="load" data-first={code} aria-label="Way Too Close">
     <header class="zm-head">
         <h1>Way Too Close<span class="visually-hidden">: guess the animal from a zoomed in picture</span></h1>
         <p data-count>Photo 1 of {PHOTOS}</p>
@@ -27,7 +27,7 @@ const { photo, code } = Astro.props;
         <p class="zm-dare" data-dare hidden></p>
         <form class="xd-pick zm-pick" data-pick autocomplete="off">
             <label for="zm-input" data-tell>What animal is this?</label>
-            <div class="xd-field">
+            <div class="answer">
                 <UiIcon name="search" />
                 <input id="zm-input" type="text" inputmode="text" enterkeyhint="go" placeholder="Type any animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="zm-list" data-input />
                 <button class="btn btn-sm" type="button" data-panic>Zoom out</button>
@@ -136,7 +136,6 @@ const { photo, code } = Astro.props;
         .zm.typing .zm-side { padding-top: 8px; }
         .zm.typing .zm-pick { gap: 7px; }
         .zm.typing .zm-pick label { font-size: 1.12rem; }
-        .zm.typing .xd-field input { height: 46px; }
         .zm.typing .zm-tries { display: none; }
         .zm.typing .zm-worth { font-size: 2.3rem; }
     }

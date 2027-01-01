@@ -70,5 +70,6 @@ test('the tier list says that somebody can make their own, and the pages lead th
     assert.ok(page.includes('href="#make"') && page.includes('Can I make my own animal tier list?'));
     assert.equal(page.match(/data-ask="/g).length, ASKS.length);
     for (const name of ['tier-list/birds.html']) assert.ok(html(name).includes('href="/tier-list#make"') && !html(name).includes('data-maker'), name);
-    for (const name of ['index.html', 'compare.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare/orca-vs-great-white-shark.html', 'animal-wheel.html']) assert.match(html(name), /href="\/tier-list#make"[^>]*>(<img[^>]*>)?<b[^>]*>Animal tier list maker<\/b>/, name);
+    const tile = /href="\/tier-list#make"[^>]*>\s*<i class="mm-picture"[^>]*>\s*<img class="mm-scene"[^>]*>\s*<img class="mm-cutout[^"]*"[^>]*>\s*<\/i>\s*<b[^>]*>Animal tier list maker<\/b>/;
+    for (const name of ['index.html', 'compare.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare/orca-vs-great-white-shark.html', 'animal-wheel.html']) assert.match(html(name), tile, name);
 });

@@ -3,6 +3,7 @@
 import { besideFor, bySize, BOXES, feet, lineUp, metres } from '../lib/line-up.mjs';
 import { figureHtml, picture, placeStyle, rowHtml } from '../lib/size-html.mjs';
 import { heft, still, thud } from './animal-arrives.js';
+import { sizeGround } from './size-ground.js';
 import { answerFirst } from './answer-first.js';
 import { answerEarly } from './early-tap.js';
 import { measure } from './analytics.js';
@@ -14,6 +15,7 @@ const MOST = 13; // more than that, and nobody can be read any more
 const root = document.querySelector('[data-sizes]');
 const $ = (selector) => root.querySelector(selector);
 const stage = $('[data-stage]'), line = $('[data-line]'), rows = $('[data-rows]'), find = $('[data-find]'), found = $('[data-found]');
+const ground = sizeGround(stage);
 const boxes = Object.fromEntries(root.dataset.tall.split(' ').map((one) => [one[0], { ...BOXES[one[0]], h: Number(one.slice(1)) }]));
 const wide = matchMedia('(min-width: 941px)'), middle = matchMedia('(min-width: 561px)');
 const key = () => (wide.matches ? 'l' : middle.matches ? 'm' : 's');
@@ -119,6 +121,7 @@ function draw(map, { fresh = '', calm = false } = {}) {
     $('[data-clear]').hidden = !shown.length;
     $('[data-note]').hidden = !list.some((one) => one.line);
     stage.toggleAttribute('data-sea', animals.length > 0 && animals.every((one) => one.at === 'water'));
+    ground();
 }
 
 let added = 0;
@@ -266,8 +269,9 @@ async function fromLink() {
 }
 addEventListener('hashchange', () => fromLink().catch(() => {}));
 if (location.hash.length > 1) {
-    fromLink().catch(() => {}).finally(() => root.classList.remove('is-coming'));
+    fromLink().catch(() => {}).finally(() => { root.classList.remove('is-coming'); ground(); });
 } else {
+    ground();
     const idle = window.requestIdleCallback || ((work) => setTimeout(work, 1200));
     addEventListener('load', () => idle(() => load().catch(() => {})), { once: true });
 }

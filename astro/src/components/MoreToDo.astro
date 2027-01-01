@@ -4,6 +4,7 @@
 import { getAnimal } from '../lib/catalog.js';
 import { ALL, called, headingOf, listsOf, pathOf, rarePhotos } from '../lib/letters.js';
 import { NAME, OPEN, SMALL } from '../lib/heard.mjs';
+import TilePicture from './TilePicture.astro';
 
 const { here, class: className, name, namePhotos = false, shown } = Astro.props;
 const letter = name?.[0].toLowerCase();
@@ -34,23 +35,31 @@ const THINGS = [
 {like.length > 0 && (
     <nav class:list={['todo', className]} aria-labelledby="like-title">
         <h2 id="like-title">More like the {name}</h2>
-        <ul>{like.map(([href, words, photo]) => <li><a href={href} data-sfx><img src={photo} width="58" height="44" alt="" loading="lazy" class="is-photo" /><b>{words}</b></a></li>)}</ul>
+        <ul>{like.map(([href, words, photo]) => <li><a href={href} data-sfx><TilePicture scene={photo} photo /><b>{words}</b></a></li>)}</ul>
     </nav>
 )}
 {THINGS.length > 0 && <nav class:list={['todo', className]} aria-labelledby="todo-title">
     <h2 id="todo-title">More to do with animals</h2>
-    <ul>{THINGS.map(([href, words, slug]) => <li><a href={href} data-sfx>{OPEN && href === '/rare-spawn' ? <img src={SMALL} alt="" width="58" height="52" class="is-photo" loading="lazy" /> : <img src={getAnimal(slug).img.thumb} width="58" height="52" alt={namePhotos ? getAnimal(slug).name : ''} loading="lazy" />}<b>{words}</b></a></li>)}</ul>
+    <ul>{THINGS.map(([href, words, slug]) => {
+        const animal = getAnimal(slug);
+        const scene = animal.biome === 'arena' ? '/images/ui/stage.webp' : `/images/ui/card-biome-${animal.biome}.webp`;
+        return <li><a href={href} data-sfx>
+            {OPEN && href === '/rare-spawn' ? <TilePicture scene={SMALL} photo /> :
+                <TilePicture scene={scene} pair={[slug]} tier={href === '/tier-list' && animal.tier} namePhotos={namePhotos} />}
+            <b>{words}</b>
+        </a></li>;
+    })}</ul>
 </nav>}
 
 <style>
     .todo { max-width: 1560px; margin: 18px auto 0; }
     .todo h2 { margin: 0 0 8px; font: 900 1.45rem/1.05 var(--font-display); letter-spacing: .02em; }
     .todo ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-    .todo a { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 9px; height: 100%; min-height: 68px; padding: 6px 8px; color: #fff; background: #16181d; border-radius: 10px; text-decoration: none; }
-    .todo a:hover { background: #22262e; }
-    .todo img { width: 58px; height: 52px; object-fit: contain; }
-    .todo .is-photo { height: 44px; object-fit: cover; border-radius: 6px; }
-    .todo b { font: 800 1.16rem/1.06 var(--font-display); letter-spacing: .015em; }
+    .todo li { container-type: inline-size; }
+    .todo a { --art: 54px; display: flex; position: relative; isolation: isolate; overflow: hidden; align-items: center; height: 100%; min-height: 68px; padding: 8px var(--art) 8px 10px; color: #fff; background: #15161a; border: 1px solid #906c29; border-radius: 10px; text-shadow: 0 1px 3px #000; text-decoration: none; }
+    @supports (width: 1cqw) { .todo a { --art: clamp(46px, 35cqw, 112px); } }
+    .todo a:is(:hover, :focus-visible) { border-color: var(--gold-2); }
+    .todo b { font: 900 clamp(1.04rem, 4.6vw, 1.2rem)/1.06 var(--font-display); letter-spacing: .01em; overflow-wrap: anywhere; text-wrap: balance; }
     @media (max-width: 759px) {
         .todo li:last-child:nth-child(odd) { grid-column: 1 / -1; }
     }

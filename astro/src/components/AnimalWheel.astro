@@ -1,4 +1,5 @@
 ---
+import '../styles/answer.css';
 // /animal-wheel: a wheel that picks an animal (scripts/animal-wheel.js). It is a tool like the random animal generator and takes its animals
 // from the same list (lib/random-animals.js): nothing to win, nothing is counted. What comes after it is a question somebody can be good at.
 // The wheel is there before the script is, with twelve animals everybody knows.
@@ -18,7 +19,7 @@ const grounds = { land: ground('land'), water: ground('water') };
         <h1 class="screen-title">Animal wheel</h1>
         <p class="screen-sub">Spin it and get a random animal: a photo and three true facts.</p>
     </header>
-    <div class="aw-kinds" role="group" aria-label="Which animals">
+    <div class="aw-kinds plate-set" role="group" aria-label="Which animals">
         {[KINDS[0], { key: 'own', label: 'Your own' }, ...KINDS.slice(1)].map((kind) => <button type="button" data-kind={kind.key} aria-pressed={String(!kind.key)}>{kind.label}</button>)}
     </div>
 
@@ -57,7 +58,7 @@ const grounds = { land: ground('land'), water: ground('water') };
 
     <section class="aw-had" data-had hidden>
         <h2>Picked so far</h2>
-        <ul data-had-list></ul>
+        <ul class="plate-set" data-had-list></ul>
         <button class="aw-text" type="button" data-back>Put them back on the wheel</button>
     </section>
     <section class="aw-own" data-own>
@@ -65,10 +66,10 @@ const grounds = { land: ground('land'), water: ground('water') };
         <p>Type the animals you want on it, 2 to {OWN_MOST}.</p>
         <div class="aw-add">
             <label class="visually-hidden" for="aw-find">Add an animal</label>
-            <input id="aw-find" type="search" placeholder="Add an animal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-find />
-            <div class="aw-found" data-found hidden></div>
+            <div class="answer"><input id="aw-find" type="search" placeholder="Add an animal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-find /></div>
+            <div class="aw-found plate-set" data-found hidden></div>
         </div>
-        <ul class="aw-list" data-own-list></ul>
+        <ul class="aw-list plate-set" data-own-list></ul>
         <p class="aw-line" data-own-tools hidden><button class="aw-text" type="button" data-share>Copy the link to it</button><button class="aw-text" type="button" data-clear>Start over</button></p>
         <label class="aw-off"><input type="checkbox" data-off checked autocomplete="off" /><span>Take an animal off once it’s picked</span></label>
     </section>
@@ -92,8 +93,7 @@ const grounds = { land: ground('land'), water: ground('water') };
 
     .aw-kinds { grid-area: kinds; display: flex; gap: 6px; margin-inline: calc(-1 * var(--gutter, 0px)); padding-inline: var(--gutter, 0px); overflow-x: auto; scrollbar-width: none; }
     .aw-kinds::-webkit-scrollbar { display: none; }
-    .aw-kinds button { flex: none; min-height: 44px; padding: 0 13px; font: 800 1.12rem/1 var(--font-display); letter-spacing: .03em; color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; }
-    .aw-kinds [aria-pressed="true"] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+    .aw-kinds button { flex: none; padding: 0 13px; font: 800 1.12rem/1 var(--font-display); letter-spacing: .03em; cursor: pointer; }
 
     .aw-stage, .aw-got { grid-area: stage; position: relative; height: clamp(196px, calc(100svh - 302px), 470px); overflow: hidden; border-radius: 16px; background: #17100b; isolation: isolate; }
     .aw-stage { container-type: size; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -141,15 +141,14 @@ const grounds = { land: ground('land'), water: ground('water') };
     .aw section h2 { margin: 0 0 5px; font: 900 clamp(1.45rem, 4vw, 1.9rem)/1.05 var(--font-display); letter-spacing: .02em; }
     .aw section p { margin: 0; line-height: 1.55; color: var(--text-2); }
     .aw-had ul, .aw-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-    .aw-had li a, .aw-list button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 3px 11px 3px 6px; font: 700 .95rem/1.1 Inter, system-ui, sans-serif; color: #fff; background: #191c21; border: 0; border-radius: 9px; }
+    .aw-had li a, .aw-list button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 3px 11px 3px 6px; font: 700 .95rem/1.1 Inter, system-ui, sans-serif; overflow-wrap: anywhere; }
     .aw-list button { cursor: pointer; }
     .aw-list button::after { content: "×"; font-size: 1.3rem; font-weight: 400; color: var(--text-2); }
     .aw-had img, .aw-list img, .aw-found img { width: 42px; height: 32px; object-fit: contain; }
     .aw-add { position: relative; max-width: 460px; margin-top: 10px; }
-    .aw-add input { width: 100%; min-height: 52px; padding: 0 14px; font: 600 1.1rem Inter, system-ui, sans-serif; color: #17110a; background: #fff; border: 0; border-radius: 10px; }
     .aw-found { display: grid; gap: 2px; margin-top: 4px; padding: 4px; background: #191c21; border-radius: 10px; }
-    .aw-found button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 8px; font: 700 1rem Inter, system-ui, sans-serif; text-align: left; color: #fff; background: none; border: 0; border-radius: 7px; cursor: pointer; }
-    .aw-found button:hover, .aw-found button:first-child { background: #262a31; }
+    .aw-found button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 8px; font: 700 1rem Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
+    .aw-found button:first-child { filter: brightness(1.15); }
     .aw-found p { padding: 8px; }
     .aw-line { display: flex; flex-wrap: wrap; gap: 0 22px; }
     .aw-off { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 6px; font-weight: 700; cursor: pointer; }

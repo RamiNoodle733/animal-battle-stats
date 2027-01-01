@@ -9,6 +9,7 @@ import { extraRounds } from './extra-rounds.js';
 import { makeReminder } from './extreme-diff-remind.js';
 import { newCode } from '../lib/again.mjs';
 import { canFight, dayNumber, untilNext } from '../lib/extreme-diff.mjs';
+import { COUNTED } from '../lib/counted.mjs';
 import { EXTRA, addRecord, allowedName, called, challenge, cost, ending, isCode, payFor, pounds, rules, wasteOf } from '../lib/one-ton.mjs';
 import { measure } from './analytics.js';
 import { makePicker } from './extreme-diff-picker.js';
@@ -19,6 +20,7 @@ import { rankedName } from './player-link.js';
 import { authApi, escapeHtml as esc, joinedHere, loadAnimalIndex, showReward, visitor } from './site.js';
 import { sfx } from './sfx.js';
 
+for (const step of ['start', 'finish', 'more', 'extra_start', 'extra_finish', 'friend_start', 'join']) COUNTED.add('ton_' + step);
 const root = document.querySelector('[data-ton]');
 const $ = selector => root.querySelector(selector);
 const still = matchMedia('(prefers-reduced-motion: reduce)');

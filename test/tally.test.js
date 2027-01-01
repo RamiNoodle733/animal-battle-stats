@@ -523,10 +523,10 @@ test('home screen views and launches count once per page, next-day attribution s
     for (const name of ['puzzle_return', 'puzzle_return_reminder', 'puzzle_return_home']) assert.equal(countedAs(name), '');
 });
 
-test('only the Japanese games carry their names in the browser, and each one registers its own', () => {
+test('only the Japanese games and One Ton carry their names in the browser, and each one registers its own', () => {
     // What a built page carries of the list: nothing of the parts that are there without import.meta.env only.
     const everywhere = read('astro/src/lib/counted.mjs').replace(/\.\.\.\(!import\.meta\.env \? \[[\s\S]*?\] : \[\]\),/g, '');
-    assert.doesNotMatch(everywhere, /ja_(?:beat|men|shelf|rare)|(?:start|finish)_ja/);
+    assert.doesNotMatch(everywhere, /ja_(?:beat|men|shelf|rare)|(?:start|finish)_ja|ton_/);
     for (const [file, names] of Object.entries({
         'scripts/ja-men.js': ['ja_men_start', 'ja_men_finish'], 'scripts/wrong-size.js': ['size_start_ja', 'size_finish_ja'],
         'scripts/zoom.js': ['zoom_start_ja', 'zoom_finish_ja'], 'components/JapaneseShelf.astro': ['ja_shelf']

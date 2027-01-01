@@ -46,7 +46,7 @@ export const COUNTED = new Set([
     ] : []),
     ...(!import.meta.env ? ['week_home_tap', 'home_row_feral', 'home_row_savannah', 'home_row_pixel'] : []),
     'warmup_play', 'signup_quick',
-    'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',
+    ...(!import.meta.env ? ['ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join'] : []),
     ...(!import.meta.env ? ZOOS.flatMap((slug) => ['open', 'guess', 'done', 'send', 'on'].map((step) => `zoo_${step}_${slug}`)) : []),
     'week_more', 'week_take', 'week_join', 'week_play', 'record_keep', 'today_thing',
     'table_take', 'table_join', 'table_play',

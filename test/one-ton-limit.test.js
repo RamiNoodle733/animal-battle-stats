@@ -30,7 +30,7 @@ async function page(hash, flag, account = null, authApi = assert.fail) {
         latestDay: require('../lib/game-day.mjs').latestDay,
         ...device, ...allowance, ...ton, ...require('../astro/src/scripts/one-ton-save.js'),
         ...require('../astro/src/lib/guest-level.mjs'), count: String, say, flag, Date, document: node('document'), location: { hash }, history: { replaceState: noop },
-        matchMedia: () => ({ matches: true }), addEventListener: noop, measure: name => events.push(name), makeReminder: () => noop,
+        matchMedia: () => ({ matches: true }), addEventListener: noop, measure: name => events.push(name), COUNTED: new Set(), makeReminder: () => noop,
         loadAnimalIndex: async () => roster, canFight: () => true, toModel: a => land.get(a.s),
         makePicker: () => ({ open: noop, toTop: noop, close: noop, load: noop, touch: () => true }),
         facing: { left: [] }, esc: String, newCode: () => hash === '#more' && !account ? 'fghjk' : 'bcdfg', clearInterval: noop, setInterval: noop,

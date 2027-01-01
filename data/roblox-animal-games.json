@@ -61,20 +61,24 @@
       "group": {"read": "2027-01-01", "name": "NOYO", "gives": 500, "more": "10%"},
       "daily": true,
       "asked": [
-        ["Savannah Life codes: where do I enter them?","New ones are in the game’s own update log, and it says which ones have expired."]
+        ["Savannah Life codes: where do I enter them?","New ones are in the game’s own update log, and it says which ones have expired."],
+        ["How do I get the meerkat in Savannah Life?","It came on January 1, 2027 and is free."]
       ],
       "round": "mvd99zh",
       "name": "Savannah Life",
       "short": "Savannah Life",
       "maker": "NOYO Productions",
       "universeId": 6174994284,
-      "read": "2026-12-25",
-      "listed": 22,
+      "read": "2027-01-01",
+      "listed": 23,
       "except": "the warthog",
-      "first": ["rhinoceros", "hippopotamus"],
-      "omitted": "How fast an animal attacks: the game doesn’t show it, so here both hit equally often. Special attacks, shields, poison and running away aren’t in it either. And a newborn starts with less: these are the numbers of grown animals.",
-      "rule": "Worked out from health and damage. The game doesn’t show how fast an animal attacks, so here both hit equally often. Special attacks, the porcupine’s shield, the cobra’s poison and running away aren’t in it. Since December 29 an animal’s build changes its stats a little. These are the numbers on the cards.",
+      "added": ["meerkat"],
+      "first": ["meerkat", "black-necked-spitting-cobra"],
+      "then": [["meerkat", "african-wild-dog"], ["rhinoceros", "hippopotamus"], ["meerkat", "impala"], ["african-lion", "hyena"]],
+      "omitted": "How fast an animal attacks: the game doesn’t show it, so here both hit equally often. Special attacks, shields, poison and running away aren’t in it either, and neither is the meerkat’s defense. And a newborn starts with less: these are the numbers of grown animals.",
+      "rule": "Worked out from health and damage. The game doesn’t show how fast an animal attacks, so here both hit equally often. Special attacks, the porcupine’s shield, the meerkat’s defense, the cobra’s poison and running away aren’t in it. Since December 29 an animal’s build changes its stats a little. These are the numbers on the cards.",
       "matchups": [
+        ["meerkat", "black-necked-spitting-cobra", "Meerkat or cobra: who wins"],
         ["rhinoceros", "hippopotamus", "Rhino or hippo: who wins"],
         ["african-elephant", "rhinoceros", "Elephant or rhino: who wins"],
         ["giraffe", "african-lion", "Giraffe or lion: who wins"],
@@ -85,9 +89,9 @@
         ["african-lion", "cape-buffalo", "Lion or buffalo: who wins"],
         ["black-necked-spitting-cobra", "african-lion", "Cobra or lion: who wins"]
       ],
-      "profiles": [["african-lion", "lion"], ["hippopotamus", "hippo"], ["nile-crocodile", "crocodile"], ["cheetah", "cheetah"], ["black-necked-spitting-cobra", "cobra"], ["leopard", "leopard"]],
+      "profiles": [["meerkat", "meerkat"], ["african-lion", "lion"], ["hippopotamus", "hippo"], ["nile-crocodile", "crocodile"], ["cheetah", "cheetah"], ["black-necked-spitting-cobra", "cobra"], ["leopard", "leopard"]],
       "packs": [["hyena", "african-lion"], ["african-lion", "african-elephant"], ["african-wild-dog", "cape-buffalo"]],
-      "animals": ["african-elephant", "african-lion", "african-wild-dog", "baboon", "black-necked-spitting-cobra", "cape-buffalo", "cheetah", "flamingo", "giraffe", "hippopotamus", "hyena", "impala", "leopard", "nile-crocodile", "ostrich", "porcupine", "rhinoceros", "southern-ground-hornbill", "vulture", "wildebeest", "zebra"],
+      "animals": ["african-elephant", "african-lion", "african-wild-dog", "baboon", "black-necked-spitting-cobra", "cape-buffalo", "cheetah", "flamingo", "giraffe", "hippopotamus", "hyena", "impala", "leopard", "meerkat", "nile-crocodile", "ostrich", "porcupine", "rhinoceros", "southern-ground-hornbill", "vulture", "wildebeest", "zebra"],
       "fights": ["african-elephant-vs-hippopotamus", "hyena-vs-african-lion", "leopard-vs-hyena", "african-elephant-vs-rhinoceros", "hippopotamus-vs-rhinoceros", "leopard-vs-cheetah", "cape-buffalo-vs-african-lion", "hyena-vs-african-wild-dog", "zebra-vs-wildebeest", "cape-buffalo-vs-giraffe", "baboon-vs-cheetah", "african-wild-dog-vs-baboon"]
     },
     {
@@ -127,6 +131,7 @@
         ["grizzly-bear", "gorilla", "Grizzly bear or gorilla: who wins"],
         ["african-lion", "cape-buffalo", "Lion or buffalo: who wins"],
         ["liger", "siberian-tiger", "Liger or tiger: who wins"],
+        ["hippopotamus", "rhinoceros", "Hippo or rhino: who wins"],
         ["hippopotamus", "nile-crocodile", "Hippo or crocodile: who wins"],
         ["african-elephant", "rhinoceros", "Elephant or rhino: who wins"],
         ["snow-leopard", "jaguar", "Snow leopard or jaguar: who wins"],

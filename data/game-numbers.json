@@ -54,7 +54,7 @@
   },
   "savannah": {
     "read": "2026-12-28",
-    "updated": "2026-12-25T15:50:45.698Z",
+    "updated": "2027-01-01T16:00:00.000Z",
     "checked": "2026-12-31",
     "table": "https://noyoproductions.com/animals/",
     "currency": "coins",
@@ -80,7 +80,8 @@
       "southern-ground-hornbill": {"name":"Yellow Hornbill","health":100,"damage":8,"special":12,"grow":10,"speed":14.58,"swim":4.86,"fly":34.03,"diet":"Herbivore","price":0,"photoOf":"a southern ground hornbill"},
       "flamingo": {"name":"Flamingo","health":200,"damage":13,"special":30,"grow":18,"speed":19.44,"swim":11.67,"fly":38.89,"diet":"Herbivore","price":3000},
       "vulture": {"name":"Vulture","health":250,"damage":15,"special":18,"grow":18,"speed":17.5,"swim":4.86,"fly":43.75,"diet":"Carnivore","price":8000},
-      "ostrich": {"name":"Ostrich","health":280,"damage":15,"special":45,"grow":25,"speed":58.33,"swim":5.83,"diet":"Herbivore","price":10000}
+      "ostrich": {"name":"Ostrich","health":280,"damage":15,"special":45,"grow":25,"speed":58.33,"swim":5.83,"diet":"Herbivore","price":10000},
+      "meerkat": {"name":"Meerkat","health":140,"damage":12,"special":12,"grow":12,"speed":31.11,"swim":5.83,"diet":"Omnivore","price":0,"extra":"It has a defense shield of 35% and sends 10% of the damage back.","read":"2027-01-01"}
     }
   },
   "pixel": {

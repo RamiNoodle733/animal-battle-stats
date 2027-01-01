@@ -181,7 +181,9 @@ test('the top ten, all Amber upgrades, and the pool of close fights', () => {
 
 test('FERAL facts and questions use the same numbers, class rules and names as the table', () => {
     const questions = gameQuestions({ ...feral, animals: roster }, ranked, 'December 28, 2026', cards);
-    assert.equal(questions.length, 30);
+    assert.equal(questions.length, 37);
+    // The rhino has less health and less damage than the hippo and still wins, so the answer says why.
+    assert.match(questions.find(({ q }) => q.startsWith('Rhino or hippo')).a, /^The White Rhino, with 29 health left\. .* But the White Rhino bites more often: 0\.7 times a second against 0\.6\.$/);
     // How long the tiger takes: from the prices, and from what an hour pays by the answer above it.
     const long = questions.findIndex(({ q }) => q === 'How long does it take to get the tiger in FERAL?');
     const hour = [...questions[long - 1].a.matchAll(/(\d+)(?: Amber)? after \d+/g)].reduce((sum, [, amber]) => sum + Number(amber), 0);
@@ -279,7 +281,7 @@ test('Savannah Life top ten, growth upgrades and the closest 30 different decisi
 test('Savannah Life profiles and answers use its own names and grown stats', () => {
     const faq = gameQuestions({ ...savannah, animals: [{ name: 'Real leader' }] }, grown, 'December 28, 2026', numbers.savannah);
     const answer = prefix => faq.find(({ q }) => q.startsWith(prefix)).a;
-    assert.equal(faq.length, 29 + savannah.asked.length);
+    assert.equal(faq.length, 31 + savannah.asked.length);
     // Its makers’ group and the codes, and the animal that buys, if there is one. Never that somebody should buy Premium.
     const coins = codes => gameQuestions({ ...savannah, codes, animals: [{ name: 'Real leader' }] }, grown, 'December 28, 2026', numbers.savannah).filter(({ q }) => q.includes('coins fast'));
     assert.deepEqual(coins(four), [{ q: 'How do you get coins fast in Savannah Life?', a: 'Join its makers’ Roblox group, NOYO: that gives 500 coins and 10% more coins, says the game’s own page. And the four codes on this page give 1,375. That’s 1,875 in all. We read that on January 1, 2027.' }]);

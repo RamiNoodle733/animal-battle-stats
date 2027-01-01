@@ -25,6 +25,20 @@
       "first": ["siberian-tiger", "polar-bear"],
       "animals": ["african-lion", "alligator", "alligator-snapping-turtle", "asian-elephant", "bald-eagle", "bison", "cheetah", "cougar", "elephant-seal", "elk", "gorilla", "gray-wolf", "grizzly-bear", "harpy-eagle", "hellbender", "hippopotamus", "honey-badger", "kangaroo", "king-cobra", "komodo-dragon", "orangutan", "otter", "peregrine-falcon", "polar-bear", "porcupine", "red-deer", "red-fox", "red-panda", "reticulated-python", "rhinoceros", "saltwater-crocodile", "siberian-tiger", "vulture"],
       "added": ["cheetah", "harpy-eagle", "kangaroo", "porcupine", "hellbender", "elephant-seal"],
+      "matchups": [
+        ["african-lion", "siberian-tiger", "Lion or tiger: who is better"],
+        ["siberian-tiger", "polar-bear", "Tiger or polar bear: which one is stronger"],
+        ["siberian-tiger", "grizzly-bear", "Tiger or grizzly bear: who wins"],
+        ["grizzly-bear", "gorilla", "Bear or gorilla: who wins"],
+        ["polar-bear", "grizzly-bear", "Polar bear or grizzly: who wins"],
+        ["saltwater-crocodile", "alligator", "Crocodile or alligator: who wins"],
+        ["reticulated-python", "king-cobra", "Python or king cobra: who wins"],
+        ["orangutan", "gorilla", "Orangutan or gorilla: who wins"],
+        ["rhinoceros", "hippopotamus", "Rhino or hippo: who wins"],
+        ["polar-bear", "elephant-seal", "Polar bear or elephant seal: who wins"],
+        ["saltwater-crocodile", "polar-bear", "Crocodile or polar bear: who wins"],
+        ["gray-wolf", "cougar", "Wolf or cougar: who wins"]
+      ],
       "packs": [["gray-wolf", "grizzly-bear"], ["african-lion", "asian-elephant"], ["honey-badger", "siberian-tiger"]],
       "fights": ["polar-bear-vs-elephant-seal", "asian-elephant-vs-polar-bear", "cougar-vs-cheetah", "polar-bear-vs-saltwater-crocodile", "polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "siberian-tiger-vs-gorilla", "gray-wolf-vs-african-lion", "reticulated-python-vs-komodo-dragon"]
     },
@@ -50,6 +64,8 @@
       "rule": "Worked out from health and damage. The game doesn’t show how fast an animal attacks, so here both hit equally often. Special attacks, the porcupine’s shield, the cobra’s poison and running away aren’t in it. Since December 29 an animal’s build changes its stats a little. These are the numbers on the cards.",
       "matchups": [
         ["rhinoceros", "hippopotamus", "Rhino or hippo: who wins"],
+        ["african-elephant", "rhinoceros", "Elephant or rhino: who wins"],
+        ["giraffe", "african-lion", "Giraffe or lion: who wins"],
         ["african-lion", "hyena", "Lion or hyena: who wins"],
         ["african-lion", "leopard", "Lion or leopard: who wins"],
         ["hippopotamus", "nile-crocodile", "Hippo or crocodile: who wins"],
@@ -86,7 +102,7 @@
       "asked": [
         ["What does Elder V do in Pixel Savannah?", "Elder V has 20% more health, damage and stamina, say the game’s update notes. A Tiger goes from 980 health to 1,176. It’s the same for every animal, so between two at Elder V the same one wins."],
         ["What does armor do in Pixel Savannah?", "It makes every hit weaker: the Lion’s 15 armor takes 13% off, the Rhino’s 80 takes 44% off. The game doesn’t say so, we worked it out from hits in players’ videos. An Elephant’s 90 damage did 60 to another Elephant, and a Lion’s 62 did 46 to a Buffalo."],
-        ["Is a male or a female better in Pixel Savannah?", "A male is stronger, a female is faster. The male Tiger has 980 health, 70 damage and speed 52. The female has 882, 63 and 56."],
+        ["Is a male or a female better in Pixel Savannah?", "Mostly the male is stronger and the female faster. The male Tiger has 980 health, 70 damage and speed 52. The female has 882, 63 and 56. Hyena, Eagle, Capybara and Anaconda are the other way around: there the female has more health and damage."],
         ["How do I get the tiger in Pixel Savannah?", "On January 1, 2027 it was in early access, for Robux only. After that it costs 35,000 bones."],
         ["How do I get the liger in Pixel Savannah?", "On January 1, 2027 you couldn’t: only creators had it. Its card shows 1,200 health and 72 damage."],
         ["How do I get the grizzly bear in Pixel Savannah?", "On January 1, 2027 it wasn’t on sale. The gorilla wasn’t either."],

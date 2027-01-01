@@ -393,8 +393,10 @@ export function gameQuestions(game, ranked, date, cards) {
         const winner = result.winner?.animal;
         const loser = winner === a ? b : a;
         const tight = winner && game.close && kept(result.winner) < CLOSE;
+        // Less health and damage on the card, and still the winner: then it’s the speed of its bites.
+        const quicker = winner && winner.bites > loser.bites && winner.health * winner.damage < loser.health * loser.damage;
         add(`${question} in ${short}?`, winner
-            ? `The ${winner.name}, ${tight ? 'but it’s close: ' : 'with '}${shown(result.winner.left)} health left. It has ${card(winner, units)}. The ${loser.name} has ${card(loser)}.${tight ? ' ' + game.close : ''}`
+            ? `The ${winner.name}, ${tight ? 'but it’s close: ' : 'with '}${format(shown(result.winner.left))} health left. It has ${card(winner, units)}. The ${loser.name} has ${card(loser)}.${quicker ? ` But the ${winner.name} bites more often: ${winner.bites} times a second against ${loser.bites}.` : ''}${tight ? ' ' + game.close : ''}`
             : growth ? `It’s a draw. ${resultWords(result, short).detail}` : 'It’s a draw. Both reach 0 health at the same time.');
     }
     for (const [many, single] of game.packs || []) {

@@ -6,30 +6,36 @@
 //     /extreme-diff x2
 //     /rare-spawn | [data-play] | 900 | type:okapi | 1500
 //     /embed desktop
+//     https://animalbattlestats.com/vip x3
 // "x2" is two screens down and "desktop" a wide screen. The steps after it: a selector is tapped, a number waits that many milliseconds,
-// "type:" fills the first box and presses Enter, "at:" scrolls there, and "shot" takes a picture in between.
+// "type:" fills the first box and presses Enter, "at:" scrolls there, and "shot" takes a picture in between. A whole address shows the
+// live site, for what needs the server, like prices. Nothing is counted or sent there.
 
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
 const out = process.env.SHOTS || path.join(__dirname, '..', '.tmp', 'look');
-const pages = (process.env.LOOK || process.argv.slice(2).join('\n')).split('\n').map(line => line.trim()).filter(line => line.startsWith('/'));
+const pages = (process.env.LOOK || process.argv.slice(2).join('\n')).split('\n').map(line => line.trim()).filter(line => /^(\/|https:\/\/animalbattlestats\.com\/)/.test(line));
 
 async function photograph(browser, engine, site, line, number) {
     const [first, ...steps] = line.split('|').map(part => part.trim());
-    const [address, ...words] = first.split(/\s+/);
+    const [named, ...words] = first.split(/\s+/), live = named.startsWith('https:'), address = live ? named : site + named, home = new URL(address).origin;
     const desktop = words.includes('desktop');
     const screens = Number(words.find(word => /^x\d+$/.test(word))?.slice(1)) || 1;
     const size = desktop ? { width: 1280, height: 800 } : { width: 390, height: 844 };
     const context = await browser.newContext(desktop ? { viewport: size } : { viewport: size, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-    await context.route('**/*', route => new URL(route.request().url()).origin === site ? route.continue() : route.abort());
+    await context.route('**/*', route => {
+        const { origin, pathname } = new URL(route.request().url());
+        const quiet = !live || (route.request().method() === 'GET' && pathname !== '/api/tally');
+        return origin === home && quiet ? route.continue() : route.abort();
+    });
     const page = await context.newPage();
     let count = 0;
     const shot = () => page.screenshot({ path: path.join(out, `${String(number).padStart(2, '0')}-${engine}-${++count}.jpg`), type: 'jpeg', quality: 82 });
     page.on('pageerror', error => console.log(`${line}: ${engine} says ${error.message}`));
     try {
-        await page.goto(site + address, { waitUntil: 'load', timeout: 30000 });
+        await page.goto(address, { waitUntil: 'load', timeout: 30000 });
         await page.waitForTimeout(900);
         for (const step of steps) {
             if (step === 'shot') await shot();

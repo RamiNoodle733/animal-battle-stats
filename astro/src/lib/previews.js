@@ -39,9 +39,8 @@ export const SECTIONS = Object.freeze({
     })),
     // Somebody else's Roblox game whose own numbers we have: its five best.
     ...Object.fromEntries(ANIMAL_GAMES.map((game) => [game, gameRanking(game.animals, numbers[game.code])]).filter(([, ranked]) => ranked)
-        .map(([{ key, short, look }, ranked]) => {
+        .map(([{ key, short, look, first: cards }, ranked]) => {
             if (look === 'field-guide') {
-                const cards = ['elephant-seal', 'polar-bear'];
                 const badges = cards.map(slug => {
                     const animal = ranked.find(a => a.slug === slug);
                     return [animal.region, animal.class];

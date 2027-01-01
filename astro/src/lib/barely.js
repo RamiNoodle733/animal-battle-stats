@@ -37,6 +37,14 @@ export const built = dayNumber(Date.now());
 export const midnight = dayStart(built);
 const secrets = Array.from({ length: AHEAD + 2 }, (none, index) => secretOn(built + index - 1, pools));
 
+// The same animals for the home page (scripts/home-take.js). "honey-badger.13.14": on days 13 and 14 every opponent it beats
+// with 15 HP or less is a secret, so nobody can win it then.
+export const offers = () => famous().map(({ s: slug }) => {
+    const close = Object.entries(models).flatMap(([arena, roster]) => (roster.has(slug) ? pools[arena] : []).filter(foe =>
+        foe !== slug && roster.has(foe) && fight(model, roster.get(slug), roster.get(foe), arena).grade === 'extreme'));
+    return [slug, ...secrets.flatMap((secret, index) => (close.every(foe => secret.has(foe)) ? [built + index - 1] : []))].join('.');
+}).join(' ');
+
 const hiddenDays = (slug) => secrets.flatMap((secret, index) => (secret.has(slug) ? [index - 1] : []));
 
 export function matchupBand(a, b) {

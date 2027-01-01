@@ -12,6 +12,7 @@
 "{name} holds your {animal} now.":"Twoje zwierzę {animal} ma teraz {name}.",
 "Take it back":"Odbierz je",
 "Take the {animal} from {name}.":"{animal}: odbierz to zwierzę graczowi {name}.",
+"Nobody holds the {animal} yet.":"{animal}: to zwierzę jest jeszcze niczyje.",
 "One of these 7 is its fight. Find it, win with {n} HP or less, and it carries your name.":"Jedna z tych 7 walk jest dla niego. Znajdź ją, wygraj z maks. {n} HP, a będzie nosić twoją nazwę.",
 "One of these 7 is its fight. Find it, win with {n} HP or less, and it can carry your name.":"Jedna z tych 7 walk jest dla niego. Znajdź ją, wygraj z maks. {n} HP, a będzie mogło nosić twoją nazwę.",
 "Dare a friend to take it":"Kto mi je odbierze?",

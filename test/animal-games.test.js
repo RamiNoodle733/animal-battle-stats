@@ -62,7 +62,7 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
                 const { currency, videos, stage, checked, table } = numbers[game.code];
                 const parts = plain((html.match(/<section class="g[fn][\s\S]*?<\/section>/g) || []).join(' '));
                 assert.ok(parts.length > 2000);
-                if (!videos) assert.doesNotMatch(parts.replace('in 6 seconds', ''), /bite|second|amber|stamina/i);
+                if (!videos) assert.doesNotMatch(parts.replace('in 6 seconds', '').replace('30 seconds each', ''), /bite|second|amber|stamina/i);
                 const count = ranked.length < game.listed ? `${ranked.length} of the ${game.listed}` : `All ${ranked.length}`;
                 assert.ok(text.includes(`${count} animals by ${game.short}’s own numbers, ${videos ? 'read off the game’s own animal cards in players’ videos' : 'read in the game'} on `));
                 assert.ok(text.includes('Best animal for your time') && text.includes(`Best animal for your ${currency}`));

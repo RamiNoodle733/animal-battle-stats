@@ -5,10 +5,12 @@ import { firstExtra, NEVER_OURS } from '../lib/extreme-diff.mjs';
 import { earned } from '../lib/kept-fights.mjs';
 import { roundFor } from '../lib/take-it.mjs';
 import { say } from '../lib/tongue.mjs';
-import { countHeld, held } from './held.js';
+import { aimWords, countHeld, held, takeFrom } from './held.js';
 import { sfx } from './sfx.js';
 
 const FRESH = 60000; // somebody else can win closer while the start screen stands open
+const PROMISE = 'abs:take-now';
+const KEPT = 30 * 60000; // long enough to make an account
 
 // page: what extreme-diff.js lends its later parts.
 export function makeTake(page) {
@@ -66,9 +68,7 @@ export function makeTake(page) {
             const text = document.createElement('p');
             const title = words('b', from ? '' : open ? say(`One of these 7 is the {animal}'s fight.`, { animal: animal.n }) : say('You already hold the {animal}.', { animal: animal.n }));
             if (from) {
-                // The name is a piece of its own, so a long one is cut short instead of pushing Play away.
-                const [before, after] = say('Take the {animal} from {name}.', { animal: animal.n, name: '\n' }).split('\n');
-                title.append(before, words('bdi', from), after);
+                title.append(...takeFrom(animal.n, from));
                 box.className += ' held';
             }
             text.append(title);
@@ -116,10 +116,13 @@ export function makeTake(page) {
         if (!take.open) return;
         $('[data-kind]').replaceChildren(words('b', say('Its fight was number {n}, the {animal}.', { n: take.at + 1, animal: animals.get(take.foe).n })));
         countHeld('take_missed');
-        find(take.slug).then(next => {
+        // Without a round left the limit under the score waits for this and names the animal.
+        $('[data-limit]').wanted = find(take.slug).then(next => {
             if (!next.open) return;
+            if (page.extras.blocked()) promise(next);
             game.again = next;
             redraw();
+            return next;
         }).catch(() => { /* the ordinary button stays */ });
     }
 
@@ -143,7 +146,31 @@ export function makeTake(page) {
         $('[data-share]').before(box);
     }
 
+    // "Play now" at the limit promises this round. Once they have one left, it starts by itself, unless the number has changed.
+    function promise({ slug, most }) {
+        try { sessionStorage.setItem(PROMISE, JSON.stringify({ slug, most, at: Date.now() })); } catch { /* the start screen then */ }
+    }
+    function promised(take) {
+        if (!take.open || page.extras.blocked()) return false;
+        try {
+            const { slug, most, at } = JSON.parse(sessionStorage.getItem(PROMISE));
+            sessionStorage.removeItem(PROMISE);
+            return slug === take.slug && most === take.most && Date.now() - at < KEPT;
+        } catch { return false; }
+    }
+    function stopped(take) {
+        promise(take);
+        $('[data-limit]').wanted = take;
+        page.blockedRound(take.seed);
+        $('[data-limit-title]').replaceChildren(...aimWords(take));
+    }
+
     function show(take) {
+        const soon = promised(take);
+        // A dialog can still ask a new account for its name. The clock doesn't run behind it.
+        const asking = soon && document.querySelector('dialog[open]');
+        if (soon && !asking) return go(take);
+        if (asking) document.addEventListener('abs:ready', () => { if (page.game.take === take && root.dataset.phase === 'intro') go(take); }, { once: true });
         // Not today's game: no daily picks or running clock here.
         page.open({ practice: true, sent: true, picks: [], take });
         intro(take, page.finishedOn(today));
@@ -166,7 +193,7 @@ export function makeTake(page) {
             if (root.dataset.phase !== phase) return;
             if (now !== take) return show(now);
         }
-        if (take.open && page.extras.blocked()) return page.blockedRound(take.seed);
+        if (take.open && page.extras.blocked()) return stopped(take);
         history.replaceState(null, '', location.pathname + location.search);
         if (!take.open) return take.mine && !page.finishedOn(today) ? page.goOn() : page.extra();
         sfx.go();

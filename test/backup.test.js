@@ -10,7 +10,7 @@ const { once } = require('node:events');
 const { DatabaseSync } = require('node:sqlite');
 const { BSON, Decimal128, ObjectId, Double, Long } = require('mongodb');
 const { backupRoute, writeBackup, copyMongo, rawCursor, record, END, MAGIC } = require('../lib/backup');
-const { inOrder, withCopy, restore, restoreInto } = require('../scripts/backup/restore.cjs');
+const { inOrder, withCopy, restore, restoreInto, only } = require('../scripts/backup/restore.cjs');
 const { generate } = require('../scripts/backup/make-keys.cjs');
 const { signature, fetchCopy, request } = require('../scripts/backup/get.cjs');
 const worker = import('../edge/backup.mjs');
@@ -132,7 +132,7 @@ test('concurrent streams are refused and failures never send driver messages', a
     const headers = { 'x-abs-backup': auth() };
     const get = await serve(t, {
         async limit(policy) {
-            assert.equal(policy.max, 4);
+            assert.equal(policy.max, 8);
             assert.equal(policy.windowMs, 3600000);
             return { allowed: true };
         },
@@ -259,6 +259,57 @@ test('every application cursor uses the same pinned snapshot and the drill rerea
     await assert.rejects(compare(db, verified), /check/);
 });
 
+test('the visit log comes last and outside the snapshot', async t => {
+    const read = [];
+    const session = { endSession: async () => {} };
+    const db = {
+        client: { startSession: () => session },
+        listCollections: () => ({ toArray: async () => ['siteactivity', 'users', 'votes'].map(name => ({ name, type: 'collection' })) }),
+        collection: name => ({
+            collectionName: name,
+            findOne: async () => { session.snapshotTime = new Date(); },
+            listIndexes: () => ({ toArray: async () => [] }),
+            find: (_, options) => { read.push([name, options.session === session]); return { sort: () => [] }; }
+        })
+    };
+    await copyMongo(db, { publicKeys, write() {} });
+    assert.deepEqual(read, [['users', true], ['votes', true], ['siteactivity', false]]);
+    read.length = 0;
+    const light = [];
+    await copyMongo(db, { publicKeys, write: b => light.push(b) }, false, true);
+    assert.deepEqual(read, [['users', true], ['votes', true]], 'a light copy leaves it out');
+    const file = fileFor(t);
+    fs.writeFileSync(file, Buffer.concat(light));
+    const { manifest, catalog } = await withCopy(file, privateKeys);
+    assert.deepEqual(manifest.without, ['siteactivity']);
+    assert.deepEqual([...catalog.keys()], ['users', 'votes']);
+});
+
+test('the stream leaves the visit log out only when it is asked to', async t => {
+    const asked = [];
+    const get = await serve(t, { copy: async (_, output, fallback, light) => { asked.push([fallback, light]); await output.write(Buffer.from('x')); } });
+    for (const more of [{}, { 'x-abs-light': '1' }, { 'x-abs-light': '1', 'x-abs-restart': '1' }]) await (await get({ 'x-abs-backup': auth(), ...more })).text();
+    assert.deepEqual(asked, [[false, false], [false, true], [true, true]]);
+});
+
+test('what a light copy left out comes from the whole one', async t => {
+    const log = { name: 'siteactivity', indexes: [], options: {}, documents: [BSON.serialize({ _id: 1, page: '/' })] };
+    const file = fileFor(t), made = [];
+    fs.writeFileSync(file, (await encoded([...collections, log])).bytes);
+    const note = word => async one => { made.push(word + ' ' + (one.name ?? one._id)); };
+    await withCopy(file, privateKeys, (_, second) => second(only(['siteactivity'], { begin: note('begin'), document: note('row'), finish: note('end') })));
+    assert.deepEqual(made, ['begin siteactivity', 'row 1', 'end siteactivity']);
+});
+
+test('a snapshot that got too old asks for a new start', async t => {
+    const get = await serve(t, { copy: async (_, output) => {
+        await output.write(Buffer.from(MAGIC));
+        // MongoDB's own words. They don't say "snapshot".
+        throw Object.assign(new Error('Read timestamp Timestamp(1798768684, 1) is older than the oldest available timestamp.'), { code: 239 });
+    } });
+    assert.equal(await (await get({ 'x-abs-backup': auth() })).text(), MAGIC + '\nABSRETRY1');
+});
+
 test('owner signature binds method, exact query and time. Disabled worker cannot wake the server', async () => {
     const { default: service, owner } = await worker;
     const route = '/api/backup/get?copy=one';
@@ -314,7 +365,7 @@ test('SQLite hides incomplete rows, serves exact pieces and exposes only small p
     const db = new DatabaseSync(':memory:');
     t.after(() => db.close());
     const sql = { exec(query, ...values) { return { toArray: () => db.prepare(query).all(...values) }; } };
-    const copies = new Copies({ storage: { sql } }, { BUILD: 'test' });
+    const copies = new Copies({ storage: { sql, get: async () => undefined } }, { BUILD: 'test' });
     const ask = route => copies.fetch(new Request('https://copies' + route));
     copies.sql('INSERT INTO copies(id,made,whole,bytes) VALUES(?,?,?,?)', 'old', 1, 1, 3);
     copies.sql('INSERT INTO copies(id,made) VALUES(?,?)', 'partial', Date.now());
@@ -322,8 +373,14 @@ test('SQLite hides incomplete rows, serves exact pieces and exposes only small p
     copies.sql('INSERT INTO pieces VALUES(?,?,?)', 'old', 1, Buffer.from('3'));
     copies.sql('INSERT INTO pieces VALUES(?,?,?)', 'partial', 0, Buffer.from('4'));
     assert.equal((await ask('/get?copy=partial')).status, 404);
+    for (let n = 0; n < 7; n++) copies.sql('INSERT INTO copies(id,made,whole,bytes) VALUES(?,?,?,?)', 'light' + n, Date.now() - n * 1000, 2, 1);
+    copies.sql('INSERT INTO pieces VALUES(?,?,?)', 'light0', 0, Buffer.from('5'));
     copies.prune();
-    assert.equal(copies.sql('SELECT * FROM pieces').length, 2);
+    assert.deepEqual(copies.list(2).map(c => c.id), ['light0', 'light1', 'light2', 'light3', 'light4'], 'five light copies stay, next to the whole ones');
+    assert.equal(await (await ask('/get?copy=light0')).text(), '5');
+    const listed = await (await ask('/list')).json();
+    assert.deepEqual([listed.copies.length, listed.light.length], [1, 5]);
+    assert.equal(copies.sql('SELECT * FROM pieces').length, 3);
     const status = await ask('/status');
     assert.match(status.headers.get('Cache-Control'), /no-store/);
     assert.deepEqual(await status.json(), { build: 'test', last: '1970-01-01', whole: true, copies: 1, overdue: true });
@@ -348,6 +405,7 @@ test('a failed transfer arms the alarm, a late snapshot restarts, then signed do
     });
     const kv = new Map();
     let alarm = 0, requests = 0, restarts = 0;
+    const taken = [];
     const storage = {
         sql: { exec(query, ...values) {
             const args = values.map(value => value instanceof ArrayBuffer ? Buffer.from(value) : value);
@@ -368,6 +426,7 @@ test('a failed transfer arms the alarm, a late snapshot restarts, then signed do
         if (requests === 1) return new Response(bytes.subarray(0, -1));
         if (init.headers['x-abs-restart'] !== '1') return new Response('partial\nABSRETRY1');
         restarts++;
+        taken.push(init.headers['x-abs-light'] === '1' ? 'light' : 'whole');
         return new Response(bytes);
     });
     const start = Date.now();
@@ -377,9 +436,10 @@ test('a failed transfer arms the alarm, a late snapshot restarts, then signed do
     assert.ok(alarm >= start + 20 * 60000 && alarm <= Date.now() + 20 * 60000);
     await copies.alarm();
     assert.equal(alarm, 0);
-    assert.equal(restarts, 1);
-    assert.equal(copies.list().length, 1);
-    assert.equal(copies.sql('SELECT * FROM copies').length, 1);
+    assert.equal(restarts, 2);
+    assert.deepEqual(taken, ['light', 'whole'], 'the night makes the small one first');
+    assert.deepEqual([copies.list().length, copies.list(2).length], [1, 1]);
+    assert.equal(copies.sql('SELECT * FROM copies').length, 2);
     const folder = path.dirname(fileFor(t));
     const newest = await fetchCopy(privateKeys.sign, folder);
     assert.ok(fs.readFileSync(newest.file).equals(bytes));
@@ -394,6 +454,17 @@ test('a failed transfer arms the alarm, a late snapshot restarts, then signed do
     assert.equal(alarm, 0);
     assert.equal(copies.list().length, 1);
     assert.notEqual(copies.list()[0].id, newest.id);
+    assert.deepEqual(await (await request(privateKeys.sign, '/api/backup/start?light=1', 'POST')).json(), { started: true });
+    await copies.alarm();
+    assert.deepEqual(taken, ['light', 'whole', 'whole', 'light']);
+    assert.deepEqual([copies.list().length, copies.list(2).length], [1, 2]);
+    const small = await fetchCopy(privateKeys.sign, folder, 1, true);
+    assert.equal(small.id, copies.list(2)[0].id);
+    fs.rmSync(small.file);
+    await assert.rejects(request(privateKeys.sign, '/api/backup/start?light=2', 'POST'), /download/);
+    // A night that has its light copy already goes straight on to the whole one.
+    await service.scheduled({}, env);
+    assert.deepEqual(taken.slice(4), ['whole']);
     copies.sql('UPDATE copies SET sha256=?', 'bad');
     await assert.rejects(fetchCopy(privateKeys.sign, folder), /checksum/);
     assert.equal(fs.readdirSync(folder).length, 1);

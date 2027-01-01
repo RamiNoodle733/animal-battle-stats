@@ -19,14 +19,14 @@ async function request(sign, route, method = 'GET') {
     return response;
 }
 
-async function download(keyFile, folder, rank = 1) {
+async function download(keyFile, folder, rank = 1, light = false) {
     const { sign } = JSON.parse(fs.readFileSync(keyFile, 'utf8'));
-    return fetchCopy(sign, folder, rank);
+    return fetchCopy(sign, folder, rank, light);
 }
 
-async function fetchCopy(sign, folder, rank = 1) {
-    const { copies } = await (await request(sign, '/api/backup/list')).json();
-    const copy = copies.filter(c => c.whole === 1).sort((a, b) => b.made - a.made)[rank - 1];
+async function fetchCopy(sign, folder, rank = 1, light = false) {
+    const all = await (await request(sign, '/api/backup/list')).json();
+    const copy = (light ? all.light : all.copies).filter(c => c.whole === (light ? 2 : 1)).sort((a, b) => b.made - a.made)[rank - 1];
     if (!copy || !/^[a-f0-9-]{36}$/.test(copy.id) || !Number.isSafeInteger(copy.bytes) ||
         copy.bytes < 1 || copy.bytes > 400000000 || !Number.isSafeInteger(copy.made)) throw new Error('list');
     fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
@@ -54,7 +54,8 @@ async function fetchCopy(sign, folder, rank = 1) {
 }
 
 if (require.main === module) {
-    download(process.argv[2], process.argv[3], Number(process.argv[4] || 1)).then(copy => {
+    const more = process.argv.slice(4);
+    download(process.argv[2], process.argv[3], Number(more.find(Number) || 1), more.includes('light')).then(copy => {
         console.log(path.basename(copy.file), copy.bytes, new Date(copy.made).toISOString());
     }).catch(() => {
         console.error('No verified copy downloaded.');

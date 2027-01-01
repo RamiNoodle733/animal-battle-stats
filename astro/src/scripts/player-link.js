@@ -17,19 +17,15 @@ export function rankedName(row, html) {
     return html;
 }
 
-export async function weekPlace(xp, signal, home = false) {
+export async function weekPlace(xp, signal) {
     const headers = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
     if (window.ABS_TOKEN) headers.Authorization = `Bearer ${window.ABS_TOKEN}`;
-    const response = await fetch('/api/community?action=week' + (home ? '&home=1' : '') + (xp ? `&xp=${xp}` : ''), { headers, signal, cache: 'no-store' });
+    const response = await fetch('/api/community?action=week' + (xp ? `&xp=${xp}` : ''), { headers, signal, cache: 'no-store' });
     if (!response.ok) return null;
     const body = await response.json();
     const place = body.success && body.data;
     if (!place?.week?.began || !Array.isArray(place.rows)) return null;
     if (place.rows.length > 3 || !place.rows.every((row) => Number.isSafeInteger(row?.rank) && Number.isFinite(row.rankedXp))) return null;
-    if (home && place.place === null && place.xp === 0) {
-        return place.rows.length === Math.min(3, place.players) && place.rows.every((row, i) =>
-            row.rank === i + 1 && row.rankedXp > 0 && typeof row.username === 'string') ? place : null;
-    }
     if (!Number.isSafeInteger(place.place) || place.place < 1) return null;
     return place.rows.some((row) => row.you && row.rank === place.place) ? place : null;
 }

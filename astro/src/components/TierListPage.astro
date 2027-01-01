@@ -152,8 +152,8 @@ const jsonLd = [
                         </div>
                         <GameFight game={game} ranked={ranked} looksLeft={looksLeft} letters={cards.letters} />
                     </div>}
-                    <p class="tl-game">{order.length < game.listed ? `${order.length} of the ${game.listed}` : `All ${order.length}`} animals by {game.short}’s own numbers, {how}{checked && <> and checked against <a href={cards.table} target="_blank" rel="noopener">its makers’ table</a> on {checked}</>}. {cards.stage && cards.stage + ' '}We’re not connected with its makers, {game.maker}.</p>
                     {!guide && <GameFight game={game} ranked={ranked} looksLeft={looksLeft} />}
+                    <p class="tl-game">{order.length < game.listed ? `${order.length} of the ${game.listed}` : `All ${order.length}`} animals by {game.short}’s own numbers, {how}{checked && <> and checked against <a href={cards.table} target="_blank" rel="noopener">its makers’ table</a> on {checked}</>}. {cards.stage && cards.stage + ' '}We’re not connected with its makers, {game.maker}.</p>
                 </>) : game && (<>
                     <p class="tl-game">{game.of ? `${list.length} of ${game.short}’s ${game.of} animals` : game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
                     <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>

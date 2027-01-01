@@ -30,13 +30,17 @@ Run this weekly on the owner computer. A pass prints age in minutes, file bytes,
 Take one before a release that changes saved data, and keep it on the owner computer until the release has proven itself: the newest copy of a UTC day replaces the older ones of that day.
 
 ```powershell
-node scripts/backup/now.cjs $key
-node scripts/backup/get.cjs $key (Join-Path $HOME ('abs-before-' + (Get-Date -Format 'MMdd-HHmm')))
+node scripts/backup/now.cjs $key light
+node scripts/backup/get.cjs $key (Join-Path $HOME ('abs-before-' + (Get-Date -Format 'MMdd-HHmm'))) light
 ```
 
 The first command asks with the owner's signature, waits up to 15 minutes and prints the new copy's size and time.
 
+`light` leaves out the visit log (`siteactivity`), which only World Stats reads and which is most of a copy. Accounts, records, votes and everything else are in. The database may move only so many bytes a week, so take light copies before releases and leave the whole ones to the night. Without the word both commands make and fetch a whole copy. Light copies stand in their own list, the newest five stay, and they never replace a whole one. The public status speaks of whole copies only. The drill checks the newest light copy with `light` as its third word.
+
 ## If the database is gone
+
+The newest light copy is usually younger than the newest whole one. Download both (`light` as the last word, then without it) and give the whole one to the restore command with `--with $whole`: everything comes from the light copy and the visit log from the whole one.
 
 1. Stop site writes and scheduled jobs. Keep the old database isolated. Record the old connection setting privately for rollback. Create an empty replacement database with matching MongoDB features and a new connection string that explicitly names it. Do not point the site there yet.
 2. On the owner's computer, from this checkout, download the most recent whole file into a fresh private directory. The command prints the local filename, byte count and UTC timestamp after checking the length and SHA-256. If a recent copy already contains damage, append a rank to the download command, for example `2` for the previous whole file. Always use a fresh directory.
@@ -71,7 +75,7 @@ The server can read the live database while it runs. Compromising it could expos
 
 ## What runs
 
-At 09:17 UTC the private Worker gives the health endpoint 90 seconds to wake, then requests the origin stream with a five-minute HMAC. The site blocks that route. Only one stream runs at once, with four starts per hourly rate-limit bucket. A failed run gets up to four further attempts at 20-minute intervals. A timed-out snapshot discards the partial transfer and starts a new one without snapshot reads. Unsupported snapshots also fall back. The manifest records this as `snapshot: false`, so writes made during that copy could span different moments. Catalog and index listings are separate from the snapshot. Avoid schema changes during the copy.
+At 09:17 UTC the private Worker gives the health endpoint 90 seconds to wake, then requests the origin stream with a five-minute HMAC. The site blocks that route. Only one stream runs at once, with eight starts per hourly rate-limit bucket. The night makes a light copy first and then the whole one, so a slow database still leaves a fresh copy of everything but the visit log. A failed run gets up to four further attempts at 20-minute intervals. The visit log (`siteactivity`) is most of a copy. It comes last and outside the snapshot, because MongoDB keeps the history a snapshot needs for five minutes only. A timed-out snapshot (error 239 after those five minutes) discards the partial transfer and starts a new one without snapshot reads. The connection asks for zlib, which would make a copy about seven times smaller on its way out of the database. Our plan's server declines it (the start line `[mongo] compression:` in the server's log tells). Unsupported snapshots also fall back. The manifest records this as `snapshot: false`, so writes made during that copy could span different moments. Catalog and index listings are separate from the snapshot. Avoid schema changes during the copy.
 
 All application collections, including `ownrounds` (the seven opponents and their table), except `presence`, `rate_limit_buckets` and `deleted_accounts` are included, and activity rows with an end date stay out: 30 days after someone deletes an account, no copy holds it any more. Internal MongoDB system collections are managed by MongoDB. Views carry definitions. The writer orders rows by _id, or natural order for capped collections. Within the encrypted body, a negative little-endian length introduces BSON metadata or the final manifest. Positive lengths belong to raw BSON rows. Gzip level 6 precedes AES-256-GCM with a fresh key and IV. The public header includes the RSA-OAEP-SHA256 wrapped key and is authenticated as additional data. The tag and an end marker finish the stream.
 

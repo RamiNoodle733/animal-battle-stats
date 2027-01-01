@@ -21,6 +21,16 @@ export async function held(params, signal) {
     return body.success ? body.data : null;
 }
 
+// "Take the Ostrich from rhino_szn." The name is a piece of its own, so a long one is cut short instead of pushing things away.
+export function takeFrom(animal, name) {
+    const [before, after] = say('Take the {animal} from {name}.', { animal, name: '\n' }).split('\n');
+    const who = document.createElement('bdi');
+    who.textContent = name;
+    return [before, who, after];
+}
+// What stands over the limit when somebody came to take an animal (take-it.js, round-wall.js).
+export const aimWords = ({ animal, from }) => from ? takeFrom(animal.n, from) : [say('Nobody holds the {animal} yet.', { animal: animal.n })];
+
 export function monthName(month) {
     return new Date(month + '-01T00:00:00Z').toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
 }

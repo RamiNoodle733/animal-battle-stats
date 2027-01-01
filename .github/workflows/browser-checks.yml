@@ -83,6 +83,8 @@ jobs:
           node scripts/game-day.proof.cjs 'mongodb://127.0.0.1:27017/game-day-test?replicaSet=rs'
           node scripts/extreme-world.proof.cjs 'mongodb://127.0.0.1:27017/abs-world-test?replicaSet=rs'
           node scripts/held.proof.cjs 'mongodb://127.0.0.1:27017/held-test?replicaSet=rs'
+          node scripts/globe.proof.cjs 'mongodb://127.0.0.1:27017/globe-test?replicaSet=rs'
+          node scripts/backup.proof.cjs 'mongodb://127.0.0.1:27017/abs-proof-test'
       - name: Serve the site with its rooms
         if: matrix.part.rooms
         run: |

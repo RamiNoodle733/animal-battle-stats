@@ -102,7 +102,7 @@ const seen = (page, selector) => page.evaluate(selector => {
 // Which round it is only shows on the page through its opponents.
 async function playOn(state, { ostrich = false } = {}) {
     const { page } = state;
-    const foes = [], verdicts = [];
+    const foes = [], verdicts = [], used = new Set();
     for (let fight = 0; fight < 7; fight++) {
         await phase(page, 'pick');
         const foe = await page.locator('[data-side="them"] [data-art]').getAttribute('data-slug');
@@ -111,7 +111,8 @@ async function playOn(state, { ostrich = false } = {}) {
         foes.push({ slug: foe, mine });
         assert.equal(await page.locator('[data-take-chip]').isVisible(), true);
         assert.doesNotMatch(await page.locator('[data-screen="game"]').innerText(), /'s fight/, 'no hint');
-        const wanted = ostrich && mine ? 'ostrich' : [...models[arena].keys()].filter(slug => slug !== foe && slug !== 'ostrich')[20 + fight];
+        const wanted = ostrich && mine ? 'ostrich' : [...models[arena].keys()].slice(20).find(slug => slug !== foe && slug !== 'ostrich' && !used.has(slug));
+        used.add(wanted); // an animal fights once a round
         await page.locator('[data-input]').fill(roster.find(({ s }) => s === wanted).n);
         await page.locator('[data-list] li[data-slug="' + wanted + '"]').click();
         await phase(page, 'verdict');

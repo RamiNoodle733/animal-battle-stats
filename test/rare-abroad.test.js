@@ -97,6 +97,17 @@ test('a word that shares its stem with a better known animal is its own animal, 
     assert.equal(ask('b', 'bois').is, 'yes');
 });
 
+test('Italian owl and desman names give the right animal, photo and score', async () => {
+    const { ask } = await speak('it');
+    for (const [id, typed, name, looks, photo, points] of [
+        ['owl', ['civetta nana', 'Civetta nana', 'Glaucidium passerinum'], 'Civetta nana', 273, 'Q191155', 68],
+        ['owl', ['glaucidium'], 'Glaucidium', 51, 'Q831376', 100],
+        ['mammal', ['desman dei Pirenei', 'desmano dei Pirenei', 'Desman pirenaico', 'Galemys pyrenaicus'], 'Desman pirenaico', 111, 'Q754036', 89]
+    ]) {
+        for (const word of typed) assert.deepEqual(ask(id, word), { is: 'yes', name, looks, photo, points }, word);
+    }
+});
+
 test('it refuses what is no answer', async () => {
     const taken = [];
     for (const code of CODES) {

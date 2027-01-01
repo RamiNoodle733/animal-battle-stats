@@ -21,6 +21,7 @@ import { afterPicture, answerFirst } from './answer-first.js';
 import { overPage } from './over-page.js';
 import { mountComments } from './comments.js';
 import { measure } from './analytics.js';
+import { COUNTED } from '../lib/counted.mjs';
 import { trackFight } from './track.js';
 import { HUMAN } from './human.js';
 import { toModel, mathHtml } from './fighter.js';
@@ -66,6 +67,7 @@ const friendNext = root.querySelector('[data-friend-next]');
 const foot = root.querySelector('[data-foot]');
 const keepBox = root.querySelector('[data-keep]');
 const band = root.querySelector('[data-vs-band]');
+const men = root.querySelector('[data-men]');
 let bandPair = [root.dataset.a, root.dataset.b];
 const CALL_NOTE = 'Pick who wins, then watch the fight.';
 
@@ -283,6 +285,7 @@ function glide(bar, value) {
 // once the fighters stand there. Never leave a stale link in place.
 function paintBand(a, b) {
     if (bandPair[0] === a.s && bandPair[1] === b.s) return;
+    men?.remove();
     bandPair = [a.s, b.s];
     const question = band.querySelector('b');
     band.href = '/extreme-diff';
@@ -443,6 +446,26 @@ function setCount(side, value) {
     prepareRematch();
     paintCrowd(side, state.index.get(state[side]));
     paintMatchup();
+}
+
+if (men) {
+    const countVisit = (name) => {
+        COUNTED.add(name);
+        const key = 'abs:' + name;
+        try {
+            if (sessionStorage.getItem(key)) return;
+            sessionStorage.setItem(key, '1');
+        } catch { /* Once on this page when storage is blocked. */ }
+        measure(name);
+    };
+    countVisit('men_seen');
+    men.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button || state.fighting || callBox.dataset.state === 'busy') return;
+        countVisit('men_pick');
+        setCount('a', button.value);
+        fight();
+    });
 }
 
 for (const side of ['a', 'b']) {
@@ -930,6 +953,7 @@ async function fight(forced = null) {
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
     if (!a || !b) return;
+    men?.remove();
     clearResultBanner();
     setFighting(true);
     nextUp();
@@ -1313,12 +1337,12 @@ function missing() {
 
 // From the home page's "who wins?": the pick came along with the link (/compare/coyote-vs-bobcat#coyote), so the fight starts
 // right away. Only once: the address forgets it.
-function startPicked() {
-    if (opening && location.hash === '#watch-fight' && !challengeKey) {
+function startPicked(hash) {
+    if (hash === '#watch-fight' && !challengeKey) {
         history.replaceState(history.state, '', location.pathname + location.search);
         return fight();
     }
-    const side = ['a', 'b'].find((each) => location.hash === `#${state[each]}`);
+    const side = ['a', 'b'].find((each) => hash === `#${state[each]}`);
     if (!side || challengeKey) return;
     history.replaceState(history.state, '', location.pathname + location.search);
     if (callBox.dataset.state === 'open') root.querySelector(`[data-vote-side=${side}]`).click();
@@ -1359,12 +1383,14 @@ const start = () => loadAnimalIndex().then((list) => {
         }
     }
     if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); started(); return answerEarly(root); }
+    // Painting a group replaces the page address, including the one-shot pick.
+    const hash = location.hash;
     paintFighter('a', state.index.get(state.a));
     paintFighter('b', state.index.get(state.b));
     paintMatchup();
     started();
     answerEarly(root);
-    startPicked();
+    startPicked(hash);
 }).catch(error => {
     startupError(false);
     console.error('Could not start matchup', error);

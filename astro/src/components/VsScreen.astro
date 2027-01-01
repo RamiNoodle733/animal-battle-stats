@@ -30,7 +30,7 @@ import economy from '../../../lib/economy.js';
 const { coins } = economy.ACTIONS.matchup_call;
 
 // followed: the page puts a section of its own under the fight screen (the list of all matchups on /compare).
-const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null, followed = false } = Astro.props;
+const { a, b, pageLevel = 'h1', analysis = true, firstFaq, extraFaq = [], men = [], cardImage = null, followed = false } = Astro.props;
 const band = matchupBand(a, b);
 // Behind the way into Extreme Diff, like the card on the home page.
 const arena = `--arena:url(${stamped('/images/games/extreme-diff/land-800.webp')})`;
@@ -52,6 +52,7 @@ const ratio = (x, y) => {
 const facts = matchupFacts(a, b);
 // `more`: the ranking that answers the next question somebody has ("and who is the strongest of all?").
 const faq = [
+    ...(firstFaq ? [firstFaq] : []),
     { q: `Who would win, ${a.name} or ${b.name}?`, a: `${result.draw ? 'Neither: it is a draw.' : `${result.winner.name}.`} ${result.paragraphs[0]}`, more: ['strongest', 'The strongest animals in the world'] },
     ...extraFaq,
     { q: `Which is bigger, the ${a.name} or the ${b.name}?`, a: (() => {
@@ -272,6 +273,13 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         </div>
     </section>
     <div class="vs-band">
+        {men.length > 0 && (
+            <div class="men" data-men role="group" aria-labelledby="men-label" hidden>
+                <b id="men-label">How many <span>men?</span></b>
+                {men.map(count => <button type="button" class="btn btn-gold" value={count} data-early>{count.toLocaleString('en-US')}</button>)}
+                <script is:inline>document.currentScript.parentElement.hidden = false;</script>
+            </div>
+        )}
         <a class="btn band-play" href={band.href} data-vs-band>
             <UiIcon name="attack" size={22} />
             <span><b>{band.ask}</b><small>Play Extreme Diff</small></span>
@@ -376,10 +384,15 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .band-play span { display: grid; min-width: 0; text-align: left; gap: 1px; }
     .band-play b { font-size: clamp(.9rem, 4vw, .975rem); font-weight: 900; line-height: 1; text-wrap: balance; }
     .band-play small { font: 700 .7rem/1 var(--font-body); text-transform: none; color: var(--gold-2); }
-    .band-play, .vs-band :global(.is-button) { min-height: 50px; }
+    .men { display: grid; width: 100%; grid-template-columns: 23% repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .men b { align-self: center; font: 900 .86rem/1.1 var(--font-display); text-align: center; }
+    .men span { display: block; }
+    .men button { min-width: 0; min-height: 44px; padding: 0; letter-spacing: 0; font-size: clamp(.82rem, 4vw, 1.06rem); }
+    .men:not([hidden]) + .band-play, :global(.is-live-now) .men { display: none; }
+    .men, .band-play, .vs-band :global(.is-button) { min-height: 50px; }
     :global(.is-live-now) .band-play, :global(html:not(.is-live-now)) .vs.has-fought .vs-band { display: none; }
     @media (min-width: 901px) {
-        .band-play, .vs-band :global(.is-button) { min-height: 46px; }
+        .men, .band-play, .vs-band :global(.is-button) { min-height: 46px; }
         :global(html:not(.is-live-now)) .vs.has-fought { grid-template-rows: minmax(0, 1fr); }
         .vs .tape { gap: clamp(4px, 0.8vh, 10px); }
         .vs .c-pane[data-cpane="tape"] { justify-content: safe center; }
@@ -742,7 +755,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .vs-head { padding: 8px 14px 0; }
         .c-pane { padding: 6px 12px 4px; }
         .vs .tape { gap: 2px; }
-        .band-play, .vs-band :global(.is-button) { min-height: 44px; }
+        .men, .band-play, .vs-band :global(.is-button) { min-height: 44px; }
         .band-play b { font-size: .9rem; }
         .t-row b { font-size: 1.1rem; }
         .t-row.fact { font-size: 0.8rem; }

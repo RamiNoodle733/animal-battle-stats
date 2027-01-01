@@ -275,7 +275,6 @@ test('two animals in one sentence, every number whole, and the verdict says how 
     await page.goto(`${origin}/compare/human-vs-gorilla`);
     await page.waitForFunction(() => window.ABS_AUTH === 'guest');
     const men = (await answer('How many humans would it take to beat a gorilla?')).match(/^([\d,]+)\. /)[1];
-    assert.match(await answer('Would 100 men beat a gorilla?'), /^(No|Probably not|More often than not, yes|Yes)\. .+ To watch 100 men vs 1 gorilla, put 100 next to the Human and press Fight\./);
     await page.locator('[data-fight]').tap();
     await over(page);
     assert.equal(await page.textContent('.side-a [data-more]'), `Bring ${men}`);

@@ -55,7 +55,13 @@ test('every built page has the line of its half, short enough for Google, and th
         assert.match(page, /data-in-short[^>]*>[^<]{20,}<\/p>/, file);
     }
     assert.ok(count.asks > 700 && count.tells > 700 && count.draws > 3 && count.own < 60, JSON.stringify(count));
-    for (const file of fs.readdirSync(folder).filter((name) => name.startsWith('human-vs-'))) assert.match(read(path.join(folder, file)).line, /^Could an unarmed man beat an? .+ Watch the fight, then /, file);
+    for (const file of fs.readdirSync(folder).filter((name) => name.startsWith('human-vs-'))) {
+        const { page, line } = read(path.join(folder, file));
+        if (file === 'human-vs-gorilla.html') {
+            assert.ok(page.includes('<title>100 Men vs 1 Gorilla: Who Wins? Pick Any Number</title>'));
+            assert.equal(line, 'Would 100 unarmed men beat one gorilla, and how few would do? Pick a number, then watch the fight. Free, no sign-up.');
+        } else assert.match(line, /^Could an unarmed man beat an? .+ Watch the fight, then /, file);
+    }
     const animals = path.join(folder, '..', 'stats');
     for (const file of fs.readdirSync(animals).filter((name) => name.endsWith('.html'))) assert.equal(/^How strong is an? .+\? Put it up against any of \d+ animals and watch the fight\. See .*what beats it\.$/.test(read(path.join(animals, file)).line), asksHowStrong(file.slice(0, -5)), file);
 });

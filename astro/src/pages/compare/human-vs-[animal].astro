@@ -6,7 +6,7 @@ import Base from '../../layouts/Base.astro';
 import VsScreen from '../../components/VsScreen.astro';
 import { verdict } from '../../lib/matchups.js';
 import { fmtWeight } from '../../lib/catalog.js';
-import { HUMAN_FIGHTER, HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humanPercent, menToWin, animalsToWin } from '../../lib/human.js';
+import { HUMAN_FIGHTER, HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humanPercent, menToWin, menChoices, animalsToWin } from '../../lib/human.js';
 import { fightOnGoogle } from '../../lib/google.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { matchupPreview } from '../../lib/card.js';
@@ -33,6 +33,13 @@ const an = /^(?!eu)[aeiou]/i.test(aName) ? 'an' : 'a';
 const path = `/compare/${humanPairSlug(animal)}`;
 const weight = fmtWeight(animal.weight_kg);
 
+const hundred = humanPercent(animal, 100);
+const answer = hundred >= 90 ? 'Nearly always.' : hundred >= 51 ? 'Usually.' : hundred === 50 ? 'It is a coin flip.' : hundred >= 10 ? 'Not usually.' : 'Almost never.';
+const wins = hundred < 1 ? 'fewer than 1' : hundred > 99 ? 'more than 99' : hundred;
+const firstFaq = humanWins ? null : {
+    q: `Would 100 men beat ${an} ${lower}?`,
+    a: `${answer} 100 average men, unarmed and fighting together, win ${wins} of 100 fights against one ${lower} in the Animal Battle Stats model.${enough ? ` ${num(enough)} men are the fewest that are favoured.` : ''}`
+};
 const canWin = humanWins
     ? `${humanOdds === 100 ? 'Yes' : 'Usually, yes'}. An average unarmed man beats ${an} ${lower} ${humanOdds === 100 ? 'more than 99' : `about ${humanOdds}`}% of the time in the Animal Battle Stats model: he is ${weight ? `far heavier (80 kg against ${weight.metric}) and ` : ''}smarter, and outlasts it.`
     : `${humanOdds === 0 ? 'No' : 'Rarely'}. An unarmed, untrained man beats ${an} ${lower} ${humanOdds === 0 ? 'in fewer than 1 of 100 fights' : `only about ${humanOdds}% of the time`} in the Animal Battle Stats model. The ${lower} wins on ${result.wins.map((stat) => stat.label.toLowerCase()).slice(0, 3).join(', ') || 'the numbers that matter'}${weight ? `, and weighs ${weight.metric} against a man's 80 kg` : ''}.`;
@@ -41,22 +48,16 @@ const howMany = humanWins
     : enough
         ? `${num(enough)}. That is the smallest number of average men, unarmed and fighting together, that beats one ${lower} in the Animal Battle Stats model.${sure ? ` About ${num(sure)} would win 9 times out of 10.` : ''}`
         : `Even a million unarmed men would not be favoured in this model; the ${lower} lives where people cannot fight it.`;
-// What people type is "100 men vs 1 gorilla". The same numbers as in the fight itself.
-const hundred = humanPercent(animal, 100);
-const crowd = (hundred === 0
-    ? `No. One ${lower} beats 100 unarmed men in more than 99 of 100 fights in the Animal Battle Stats model.`
-    : `${hundred < 50 ? 'Probably not' : hundred < 75 ? 'More often than not, yes' : 'Yes'}. 100 average men, unarmed and fighting together, beat one ${lower} about ${hundred}% of the time in the Animal Battle Stats model.`)
-    + ` To watch 100 men vs 1 ${lower}, put 100 next to the Human and press Fight.`;
 const extraFaq = [
     { q: `Can a human beat ${an} ${lower}?`, a: canWin },
     { q: `How many humans would it take to beat ${an} ${lower}?`, a: howMany },
-    ...(humanWins ? [] : [{ q: `Would 100 men beat ${an} ${lower}?`, a: crowd }]),
     { q: 'Who is the Human in these matchups?', a: `An average adult man, about 80 kg and 1.75 m, unarmed and untrained, rated on the same 0 to 100 scale as the animals: attack ${human.attack}, defense ${human.defense}, agility ${human.agility}, stamina ${human.stamina}, intelligence ${human.intelligence}, special ${human.special}. Humans are not ranked or listed with the animals.` }
 ];
 // Short enough to show whole in search results. The line under the title asks what the page answers: with the number in it, 151 people
 // saw it in second or third place for "how many men would it take to beat a polar bear" and one of them came (December 2026).
-const title = fitTitle(`Human vs ${aName}: Who Would Win${humanWins ? '? Can a Man Win?' : ' & How Many Men It Takes'}`);
-const description = fitDescription(humanWins
+const gorilla = animal.slug === 'gorilla';
+const title = gorilla ? '100 Men vs 1 Gorilla: Who Wins? Pick Any Number' : fitTitle(`Human vs ${aName}: Who Would Win${humanWins ? '? Can a Man Win?' : ' & How Many Men It Takes'}`);
+const description = gorilla ? 'Would 100 unarmed men beat one gorilla, and how few would do? Pick a number, then watch the fight. Free, no sign-up.' : fitDescription(humanWins
     ? [`Could an unarmed man beat ${an} ${lower}?`, `Watch the fight, then see how many ${lowers} it takes to beat him.`, 'Free, no sign-up.']
     : [`Could an unarmed man beat ${an} ${lower}, and how many would it take?`, 'Watch the fight, then bring in more men until they win.', 'Free, no sign-up.']);
 const jsonLd = [
@@ -71,7 +72,7 @@ const jsonLd = [
             { '@type': 'Taxon', name: aName, scientificName: animal.scientific_name, url: absoluteUrl(`/stats/${animal.slug}`) }
         ]
     },
-    { '@type': 'FAQPage', mainEntity: extraFaq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
+    { '@type': 'FAQPage', mainEntity: [firstFaq, ...extraFaq].filter(Boolean).map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
     {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -83,7 +84,7 @@ const jsonLd = [
 ];
 ---
 <Base title={title} description={description} path={path} image={matchupPreview(`vs/${humanPairSlug(animal)}`, human, animal)} imageAlt={`Human vs ${aName} battle cards: who would win?`} jsonLd={jsonLd} active="compare" biome={animal.biome} google={fightOnGoogle(path)}>
-    <VsScreen a={human} b={animal} extraFaq={extraFaq} cardImage={{ src: matchupPreview(`vs/${humanPairSlug(animal)}`, human, animal), alt: `Human vs ${aName} battle cards: who would win?` }} />
+    <VsScreen a={human} b={animal} firstFaq={firstFaq} extraFaq={extraFaq} men={menChoices(animal, enough)} cardImage={{ src: matchupPreview(`vs/${humanPairSlug(animal)}`, human, animal), alt: `Human vs ${aName} battle cards: who would win?` }} />
 </Base>
 <script>
     import '../../scripts/short-address.js';

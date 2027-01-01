@@ -812,9 +812,11 @@ test('the Extreme Diff band fits, follows the fighter and keeps both secret days
     const secret = days.slice(1).find(day => deal(day, pools).some(({ slug }) => slug === 'siberian-tiger'));
     assert.ok(Number.isInteger(open) && Number.isInteger(secret));
     const noon = day => dayStart(day) + 43200000;
-    const check = async (page, text, href) => {
+    const check = async (page, text, href, numbers = false) => {
         const band = page.locator('[data-vs-band]');
-        await band.locator('b').filter({ hasText: text }).waitFor();
+        if (numbers) await page.locator('[data-men]').waitFor();
+        await band.locator('b').filter({ hasText: text }).waitFor({ state: numbers ? 'attached' : 'visible' });
+        assert.equal(await band.isVisible(), !numbers);
         assert.equal(await band.locator('b').textContent(), text);
         assert.equal(await band.locator('small').textContent(), 'Play Extreme Diff');
         assert.equal(await band.getAttribute('href'), href);
@@ -860,9 +862,9 @@ test('the Extreme Diff band fits, follows the fighter and keeps both secret days
             await page.locator('[data-pk-slug=electric-eel]').click();
             await check(page, 'Who barely beats an Electric Eel underwater?', '/extreme-diff#electric-eel');
             await page.goto(base + '/compare/human-vs-gorilla');
-            await check(page, 'Who barely beats a Gorilla?', '/extreme-diff#gorilla');
+            await check(page, 'Who barely beats a Gorilla?', '/extreme-diff#gorilla', true);
             await page.goto(base + '/compare/human-vs-african-elephant');
-            await check(page, 'Name an animal that barely wins', '/extreme-diff');
+            await check(page, 'Name an animal that barely wins', '/extreme-diff', true);
             for (const day of [secret - 1, secret]) {
                 await page.clock.setFixedTime(noon(day));
                 await page.goto(base + route);

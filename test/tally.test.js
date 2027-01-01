@@ -462,7 +462,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
     names.push('home_seen', 'home_open', 'remind_seen');
     names.unshift('bears_seen', 'animal_kept', 'bear_first', 'bear_second', 'bear_all', 'near_miss_seen', 'chase_seen', 'chase_start', 'chase_won');
     names.unshift('held_seen', 'held_free_seen', 'held_tap', 'held_took', 'held_guest', 'held_bell', 'held_list',
-        'take_open', 'take_start', 'take_found', 'take_missed', 'take_again', 'take_back');
+        'take_open', 'take_start', 'take_found', 'take_missed', 'take_again', 'take_back', 'take_dare', 'take_dare_open');
     assert.deepEqual([...ONCE], [...names, 'remind_new_seen', 'many_fight', 'many_enough', 'trial_seen']);
     names.push('many_fight', 'many_enough', 'trial_seen');
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');

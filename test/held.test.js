@@ -279,7 +279,7 @@ test('the top ten, a personal row below, five cut-outs and one refresh after six
 test('the finish waits for a saved extra, skips a repeat and ignores a late reply after leaving', live, async () => {
     const source = require('node:fs').readFileSync(require.resolve('../astro/src/scripts/extreme-diff-finish.js'), 'utf8');
     const events = new EventTarget();
-    const labels = [], counts = [];
+    const labels = [], counts = [], dares = [];
     const game = { practice: true, day: 8, picks: ['ostrich', 'leopard'], results: [{ hp: 2 }, { hp: 3 }] };
     const animals = new Map([['ostrich', { n: 'Ostrich' }], ['leopard', { n: 'Leopard' }]]);
     const line = { isConnected: true, textContent: '', closest: () => true, before: node => labels.push(node),
@@ -290,7 +290,7 @@ test('the finish waits for a saved extra, skips a repeat and ignores a late repl
         source.indexOf('export function showKeeps(')) + '\nshowHeld', {
         window: { ABS_USER: one }, document: events, dayNumber: () => 3, pendingKeys: () => pending,
         say: require('../astro/src/lib/tongue.mjs').say, held: async () => answer, matchMedia: () => ({ matches: false }),
-        countHeld: name => counts.push(name)
+        countHeld: name => counts.push(name), offerTaking: (_, game, won) => { dares.push(won.slug + ' ' + won.animal + ' ' + won.hp); }
     });
     const draw = () => show(null, game, animals, ['silver', 'silver'], 3, line, new AbortController().signal);
     answer = { taken: [{ slug: 'ostrich', from: 'rhino_szn' }] };
@@ -316,4 +316,99 @@ test('the finish waits for a saved extra, skips a repeat and ignores a late repl
     await done;
     assert.equal(labels.length, 0);
     assert.deepEqual(counts, ['held_took', 'held_took', 'held_took']);
+    assert.deepEqual(dares, Array(3).fill('ostrich Ostrich 2'), 'the closest win is the dare');
+});
+
+// The moment the name lands for everybody who comes through a friend's link.
+test('a guest wins a name and makes the account on the spot: the line and the button follow without a reload', live, async () => {
+    const source = require('node:fs').readFileSync(require.resolve('../astro/src/scripts/extreme-diff-finish.js'), 'utf8');
+    const node = () => ({ style: {}, dataset: {}, kids: [], text: '', removeAttribute() {}, setAttribute() {}, append(...kids) { this.kids.push(...kids); },
+        set textContent(said) { this.text = said; this.kids = []; }, get textContent() { return this.text + this.kids.map(kid => kid.textContent ?? kid).join(''); }, remove() { this.gone = true; } });
+    for (const practice of [true, false]) for (const won of [true, false]) {
+        const events = Object.assign(new EventTarget(), { createElement: node });
+        const window = {}, shown = [], counts = [], dares = [], asked = [];
+        const game = { practice, day: 8, picks: ['leopard', 'ostrich'], results: [{ hp: 9 }, { hp: 2 }] };
+        const animals = new Map([['ostrich', { n: 'Ostrich' }], ['leopard', { n: 'Leopard' }]]);
+        const line = { isConnected: true, textContent: '', closest: () => true, cloneNode: node, before: one => shown.push(one) };
+        const pending = new Set([practice ? 'E3-8' : 'D8']);
+        let answer = { targets: { ostrich: 2, leopard: 1 } };
+        const stop = new AbortController();
+        const show = require('node:vm').runInNewContext(source.slice(source.indexOf('async function showHeld('), source.indexOf('export function showKeeps(')) + '\nshowHeld', {
+            window, document: events, location: { pathname: '/extreme-diff' }, dayNumber: () => 3, pendingKeys: () => pending, scoreVisitor: Promise.resolve(null),
+            say: require('../astro/src/lib/tongue.mjs').say, held: async params => { asked.push(Object.keys(params).join()); return answer; }, matchMedia: () => ({ matches: false }),
+            countHeld: name => counts.push(name), offerTaking: (_, game, one) => dares.push(one.slug)
+        });
+        const settle = () => new Promise(resolve => setImmediate(resolve));
+        const save = keys => events.dispatchEvent(new CustomEvent('abs:record', { detail: keys }));
+        await show(() => null, game, animals, ['silver', 'silver'], 3, line, stop.signal);
+        assert.equal(shown[0].textContent, 'The Ostrich can carry your name. Make a free account');
+        window.ABS_USER = one;
+        answer = practice ? { taken: won ? [{ slug: 'ostrich' }] : [] } : { targets: won ? { ostrich: 2 } : { ostrich: 1, leopard: 1 } };
+        save(['E3-9']);
+        await settle();
+        assert.match(shown[0].textContent, /Make a free account/, 'another round was saved');
+        pending.clear();
+        save([practice ? 'E3-8' : 'D8']);
+        await settle();
+        assert.equal(shown.length, 1, 'the same line');
+        if (won) assert.equal(shown[0].textContent, practice ? 'The Ostrich carries your name now.' : 'If nobody else gets this close today, the Ostrich carries your name tomorrow.');
+        else assert.equal(shown[0].gone, true, 'somebody was closer meanwhile');
+        assert.deepEqual(dares, practice && won ? ['ostrich'] : []);
+        assert.deepEqual(counts, practice && won ? ['held_guest', 'held_took'] : ['held_guest']);
+        assert.deepEqual(asked, practice ? ['targets', 'extra,day'] : ['targets', 'targets']);
+        stop.abort();
+    }
+});
+
+test('a dare goes out without any name of a player and only counts once it is out', live, async () => {
+    const source = require('node:fs').readFileSync(require.resolve('../astro/src/scripts/held.js'), 'utf8').replaceAll('import.meta.env.PUBLIC_ABS_VIP', "''")
+        .replace(/^import .*$/gm, '').replace(/^export /gm, '');
+    const words = 'i hold the Ostrich on animal battle stats with 2 HP left. take it from me', url = 'https://animalbattlestats.com/take/ostrich';
+    async function send({ touch = true, share, copy }) {
+        const counts = [];
+        const dare = require('node:vm').runInNewContext(source + '\ncountHeld = name => counts.push(name); dare', { counts, measure() {}, matchMedia: () => ({ matches: touch }),
+            window: { ABS_USER: { username: 'noodle' } }, say: require('../astro/src/lib/tongue.mjs').say, navigator: { share, clipboard: { writeText: copy } } });
+        const out = await dare({ slug: 'ostrich', animal: 'Ostrich', hp: 2 });
+        assert.equal(out.words, words + '\n' + url);
+        return [out.how, ...counts];
+    }
+    const sent = [], fail = name => async () => { throw Object.assign(new Error(name), { name }); };
+    const keep = async what => { sent.push(what); };
+    assert.deepEqual(await send({ share: keep, copy: keep }), ['native', 'take_dare']);
+    assert.equal(JSON.stringify(sent.pop()), JSON.stringify({ text: words, url }));
+    assert.deepEqual(await send({ share: fail('AbortError'), copy: keep }), ['stopped']);
+    assert.equal(sent.length, 0);
+    assert.deepEqual(await send({ share: fail('NotAllowedError'), copy: keep }), ['copy', 'take_dare']);
+    assert.deepEqual(await send({ touch: false, share: keep, copy: keep }), ['copy', 'take_dare']);
+    assert.deepEqual(sent, [words + '\n' + url, words + '\n' + url]);
+    assert.deepEqual(await send({ touch: false, copy: fail('NotAllowedError') }), [undefined]);
+});
+
+test('the score screen: the dare on the button, the same seven fights below it, and back again', live, async () => {
+    const source = require('node:fs').readFileSync(require.resolve('../astro/src/scripts/extreme-diff-finish.js'), 'utf8').replace(/\r/g, '');
+    const part = (from, to) => source.slice(source.indexOf(from), source.indexOf(to));
+    const label = {}, own = {}, status = {}, field = { select() {} }, copied = [];
+    let same = null, out = { how: 'copy', words: 'dare' };
+    const button = { lastElementChild: label, after: one => { same = one; one.remove = () => { same = null; }; } };
+    const $ = name => ({ '[data-share]': button, '.xd-own': own, '[data-same]': same, '[data-status]': status, '[data-copy]': field })[name];
+    const { offerTaking, share } = require('node:vm').runInNewContext(part('function offerTaking(', 'let heldRequest;') + source.slice(source.indexOf('export async function share(')).replace('export ', '')
+        + '\n({ offerTaking, share })', { TAKE: true, document: { createElement: () => ({ dataset: {} }) }, say: require('../astro/src/lib/tongue.mjs').say, matchMedia: () => ({ matches: false }),
+        navigator: { clipboard: { writeText: async words => { copied.push(words); } } }, measure() {}, shareText: () => ({ words: 'score', url: 'link' }), dare: async one => { copied.push(one.slug); return out; } });
+    const game = {};
+    offerTaking($, game, { slug: 'ostrich', animal: 'Ostrich', hp: 2 });
+    assert.deepEqual([label.textContent, own.hidden, same.textContent], ['Dare a friend to take it', true, 'Or send them the same 7 fights']);
+    await share(game, null, null, { matches: false }, $);
+    assert.equal(status.textContent, 'Copied. Paste it to a friend.');
+    await same.onclick();
+    assert.equal(status.textContent, 'Copied. Paste it to a friend. Your picks stay secret.');
+    assert.deepEqual(copied, ['ostrich', 'score\nlink']);
+    status.textContent = '';
+    out = { how: 'stopped', words: 'dare' };
+    await share(game, null, null, { matches: false }, $);
+    assert.equal(status.textContent, '');
+    out = { words: 'dare' };
+    await share(game, null, null, { matches: false }, $);
+    assert.deepEqual([status.textContent, field.value, field.hidden], ['Copy it below.', 'dare', false]);
+    offerTaking($, game, null);
+    assert.deepEqual([label.textContent, own.hidden, same, game.dare], ['Challenge a friend', false, null, null]);
 });

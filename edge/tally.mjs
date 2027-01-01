@@ -12,7 +12,7 @@ import data from '../data/roblox-animal-games.json' with { type: 'json' };
 const rosters = new Map(data.games.map(({ code, animals }) => [code, new Set(animals)]));
 const letters = 'sabcdf';
 function known(name) {
-    if (name === 'came_ja_rare') return COUNTED.has(name);
+    if (name === 'came_ja_rare' || name === 'came_ja_men') return COUNTED.has(name);
     if (/^came_(?:clicks|100men(?:_play)?)$/.test(name)) return true;
     if (/^(sent|got)_/.test(name)) return countedAs(name) === name;
     if (/^(came|fight|day|codes)_/.test(name)) return rosters.has(name.split('_')[1]) && countedAs(name) === name;

@@ -38,6 +38,7 @@ const SCREENS = [
     ['community', 'community.html'],
     ['player', 'profile.html'],
     ['rewards', 'rewards.html'],
+    ['何人必要？', 'ja/how-many-men.html'],
     ['初耳アニマル', 'ja/rare-spawn.html'],
     ['初耳アニマル unlimited', 'ja/rare-spawn/unlimited.html'],
     ['extreme diff', 'extreme-diff.html'],

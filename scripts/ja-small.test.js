@@ -221,9 +221,13 @@ test('every Japanese game counts its visit, its own steps and a tap on the shelf
         await page.locator('#zm-input').fill('きりん');
         await page.locator('#zm-input').press('Enter');
     };
+    const men = async page => {
+        await page.locator('[data-pick]').first().click();
+        await page.locator('form .btn-gold').click();
+    };
     for (const [path, names, play] of [
         ['could-you-beat-it', ['came_ja_beat', 'ja_beat_finish', 'ja_beat_p0', 'ja_beat_start'], beat],
-        ['how-many-men', ['came_ja_men', 'ja_men_start'], page => page.locator('[data-pick]').first().click()],
+        ['how-many-men', ['came_ja_men', 'ja_men_start'], men],
         ['wrong-size', ['came_ja_size', 'size_start_ja'], size],
         ['guess-the-animal', ['came_ja_zoom', 'zoom_start_ja'], zoom],
         ['rare-spawn', ['came_ja_rare'], () => {}]

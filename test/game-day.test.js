@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { codesBuy, fight, packFight } = require('../astro/src/lib/game-fight.mjs');
 const { dayAt, opponent, play, scoreFight } = require('../astro/src/lib/game-day.mjs');
 const { buildDays, bestTotal, catalog } = require('../scripts/build-game-days.mjs');
-const { dayStart } = require('../lib/game-day.mjs');
+const { dayStart, latestDay } = require('../lib/game-day.mjs');
 const { replay, checkDays, addDays } = require('../lib/game-day.js');
 const { dailyPay, cardGames, history } = require('../lib/daily-run.mjs');
 const { economySummary, normalizeEconomy, dayIndex } = require('../lib/economy');
@@ -42,7 +42,7 @@ test('a pack bites together, including last bites, with first strikes once per a
 
 test('all qualifying packs have their card names in the plural', () => {
     for (const [book, names] of [
-        [feral, '2 Bald Eagles, 2 Cougars, 2 Gray Wolves, 2 Harpy Eagles, 2 Giant Salamanders, 2 Honey Badgers, 2 Red Kangaroos, 2 King Cobras, 2 Komodo Dragons, 2 River Otters, 2 Peregrine Falcons, 2 Porcupines, 2 White-Tailed Deer, 2 Reticulated Pythons, 3 Bald Eagles, 3 Harpy Eagles, 3 River Otters, 3 Peregrine Falcons, 3 White-Tailed Deer, 3 Red Foxes, 3 Red Pandas, 3 Griffon Vultures, 4 Peregrine Falcons'],
+        [feral, '2 Bald Eagles, 2 Cougars, 2 Gray Wolves, 2 Harpy Eagles, 2 Giant Salamanders, 2 Honey Badgers, 2 Red Kangaroos, 2 King Cobras, 2 Komodo Dragons, 2 River Otters, 2 Peregrine Falcons, 2 Porcupines, 2 Red Pandas, 2 White-Tailed Deer, 2 Reticulated Pythons, 3 Bald Eagles, 3 Harpy Eagles, 3 Red Foxes, 3 River Otters, 3 Peregrine Falcons, 3 White-Tailed Deer, 3 Griffon Vultures, 4 Peregrine Falcons'],
         [savannah, '2 Chacma Baboons, 2 Cheetahs, 2 Flamingos, 2 Impalas, 2 Lions, 2 Plains Zebras, 2 Spitting Cobras, 2 Spotted Hyenas, 2 Vultures, 2 Yellow Hornbills, 3 African Wild Dogs, 3 Chacma Baboons, 3 Flamingos, 3 Lions, 3 Plains Zebras, 3 Porcupines, 3 Yellow Hornbills, 4 Leopards, 4 Yellow Hornbills'],
         [pixel, '2 Anacondas, 2 Cheetahs, 2 Chimpanzees, 2 Eagles, 2 Kangaroos, 2 Lions, 2 Moose, 2 Pandas, 2 Rams, 2 Red Foxes, 2 Wolves, 3 Capybaras, 3 Cheetahs, 3 Eagles, 3 Hyenas, 3 Kangaroos, 4 Capybaras, 4 Cheetahs, 4 Kangaroos, 4 Rams, 4 Red Foxes']
     ]) {
@@ -75,7 +75,8 @@ function exact(row, book) {
     return best;
 }
 
-function checkPlan(plan, book, size) {
+// `out` is the last day that was open already. Days up to it were dealt from the animals of their time, before a newcomer joined the cycle.
+function checkPlan(plan, book, size, out = 0) {
     assert.equal(plan.days.length, size);
     assert.equal(plan.best.length, size);
     const left = [new Set(), new Set()];
@@ -85,7 +86,7 @@ function checkPlan(plan, book, size) {
         row.forEach((key, j) => {
             const kind = book.positions[j];
             if (!left[kind].size) left[kind] = new Set(book.pools[kind]);
-            assert.ok(left[kind].delete(key), key);
+            assert.ok(left[kind].delete(key) || plan.first + i <= out, key);
             if (!kind) assert.ok(book.priority(row[0]) <= book.priority(key));
             const wins = book.answers.get(key);
             assert.ok(wins.length >= 3 && wins[0].hp <= book.limits[kind]);
@@ -100,9 +101,9 @@ test('the live schedules use current numbers, exact totals, and complete cycles'
     for (const code of cardGames) {
         const book = code === 'feral' ? feral : catalog(code);
         assert.equal(codes[code], book.fingerprint, 'rebuild game days for ' + code);
-        checkPlan(plans[code], book, 60);
+        checkPlan(plans[code], book, 60, latestDay(Date.now()));
     }
-    assert.deepEqual(feral.pools.map(list => list.length), [28, 23]);
+    assert.deepEqual(feral.pools.map(list => list.length), [29, 23]);
     assert.equal(plans.feral.first, 6);
     assert.equal(plans.feral.days[0][0], 'polar-bear');
     assert.equal(plans.feral.days[0][3], '2*gray-wolf');

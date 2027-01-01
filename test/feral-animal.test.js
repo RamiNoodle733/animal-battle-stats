@@ -26,11 +26,11 @@ test('a record says it in words, also when an animal beats all or none', () => {
     assert.equal(record({ wins: 12, losses: 19, draws: 1 }, 32), 'Beats 12 of the other 32, loses to 19 and draws with 1.');
 });
 
-test('all 33 records and both views of each close fight agree with the 1v1', () => {
-    assert.equal(ranked.length, 33);
+test('all records and both views of each close fight agree with the 1v1', () => {
+    assert.equal(ranked.length, game.listed);
     for (const a of ranked) {
         const all = rows.get(a.slug);
-        assert.equal(a.wins + a.losses + a.draws, 32);
+        assert.equal(a.wins + a.losses + a.draws, game.listed - 1);
         assert.deepEqual(new Set(all.map(row => row.other.slug)), new Set(game.animals.filter(slug => slug !== a.slug)));
         for (const [result, count] of [['win', a.wins], ['loss', a.losses], ['draw', a.draws]]) {
             assert.equal(all.filter(row => row.result === result).length, count);

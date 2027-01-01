@@ -97,7 +97,7 @@ test('results, animal facts and questions come from the same fights and cards', 
 
 const cards = numbers.feral;
 
-test('only FERAL uses the field guide and both grades match all 33 cards read December 28, 2026', () => {
+test('only FERAL uses the field guide and both grades match all 34 cards read January 1, 2027', () => {
     const { grade } = require('../astro/src/lib/field-guide.mjs');
     assert.deepEqual(games.filter(game => game.look === 'field-guide').map(game => game.code), ['feral']);
     const expected = {
@@ -106,9 +106,9 @@ test('only FERAL uses the field guide and both grades match all 33 cards read De
         'Komodo Dragon': 'BC', 'Hippopotamus': 'SC', 'African Lion': 'BB', 'White Rhino': 'AC',
         'Siberian Tiger': 'BB', 'Grizzly Bear': 'BB', 'Saltwater Crocodile': 'SD', 'Polar Bear': 'AC',
         'Elephant Seal': 'SC', 'Asian Elephant': 'SC', 'Peregrine Falcon': 'DS', 'Giant Salamander': 'CC',
-        'Red Kangaroo': 'CB', 'Alligator Snapping Turtle': 'AD', 'Honey Badger': 'CB', 'Elk': 'CB',
+        'Red Kangaroo': 'CB', 'Alligator Snapping Turtle': 'BD', 'Giraffe': 'SC', 'Honey Badger': 'CB', 'Elk': 'CB',
         'Gray Wolf': 'CA', 'Red Fox': 'DS', 'River Otter': 'DS', 'Porcupine': 'DA', 'Red Panda': 'DS',
-        'White-Tailed Deer': 'DB', 'Reticulated Python': 'CC', 'American Bison': 'BC', 'Harpy Eagle': 'CA'
+        'White-Tailed Deer': 'DB', 'Reticulated Python': 'CC', 'American Bison': 'BC', 'Harpy Eagle': 'CB'
     };
     const actual = Object.values(cards.animals).map(a => [a.name,
         grade(cards.letters.damage, a.damage) + grade(cards.letters.bites, a.bites)]);
@@ -151,7 +151,7 @@ test('all FERAL fights are symmetric, including simultaneous last hits', () => {
         assert.equal(winner.animal.slug, a);
         assert.equal(shown(winner.left), left);
     }
-    for (const [a, b] of [['vulture', 'harpy-eagle'], ['grizzly-bear', 'saltwater-crocodile']]) {
+    for (const [a, b] of [['giraffe', 'hippopotamus'], ['grizzly-bear', 'saltwater-crocodile']]) {
         const { winner, sides, time } = fight(animal(a), animal(b));
         assert.equal(winner, null);
         for (const side of sides) assert.deepEqual(side.hits.at(-1), { at: time, left: 0 });
@@ -160,13 +160,13 @@ test('all FERAL fights are symmetric, including simultaneous last hits', () => {
 
 test('the top ten, all Amber upgrades, and the pool of close fights', () => {
     assert.deepEqual(ranked.slice(0, 10).map(a => [a.name, a.wins]), [
-        ['Asian Elephant', 32], ['Elephant Seal', 31], ['White Rhino', 30], ['Hippopotamus', 29], ['Polar Bear', 28],
-        ['Saltwater Crocodile', 26], ['Grizzly Bear', 26], ['Siberian Tiger', 25], ['African Lion', 24], ['American Bison', 23]
+        ['Asian Elephant', 33], ['Elephant Seal', 32], ['White Rhino', 31], ['Giraffe', 29], ['Hippopotamus', 29], ['Polar Bear', 28],
+        ['Saltwater Crocodile', 26], ['Grizzly Bear', 26], ['Siberian Tiger', 25], ['African Lion', 24]
     ]);
     assert.deepEqual(bestBuys(ranked).map(a => [a.price, a.name, a.wins]), [
-        [0, 'Gray Wolf', 13], [3000, 'Cougar', 17], [4000, 'Alligator Snapping Turtle', 20],
+        [0, 'Gray Wolf', 13], [3000, 'Cougar', 17], [4000, 'Alligator Snapping Turtle', 19],
         [7000, 'Orangutan', 21], [8000, 'American Bison', 23], [14000, 'Hippopotamus', 29],
-        [15000, 'White Rhino', 30], [21000, 'Elephant Seal', 31], [25000, 'Asian Elephant', 32]
+        [15000, 'White Rhino', 31], [21000, 'Elephant Seal', 32], [25000, 'Asian Elephant', 33]
     ]);
     const pairs = closePairs(ranked);
     assert.ok(pairs.length > 1);
@@ -181,7 +181,7 @@ test('the top ten, all Amber upgrades, and the pool of close fights', () => {
 
 test('FERAL facts and questions use the same numbers, class rules and names as the table', () => {
     const questions = gameQuestions({ ...feral, animals: roster }, ranked, 'December 28, 2026', cards);
-    assert.equal(questions.length, 32 + feral.asked.length);
+    assert.equal(questions.length, 36 + feral.asked.length);
     // The rhino has less health and less damage than the hippo and still wins, so the answer says why.
     assert.match(questions.find(({ q }) => q.startsWith('Rhino or hippo')).a, /^The White Rhino, with 29 health left\. .* But the White Rhino bites more often: 0\.7 times a second against 0\.6\.$/);
     // How long the tiger takes: from the prices, and from what a day pays by the answer above it.
@@ -200,23 +200,28 @@ test('FERAL facts and questions use the same numbers, class rules and names as t
     assert.deepEqual(told.pop(), ['Siberian Tiger', Math.ceil(priceOf('Siberian Tiger') / hour)], 'with the hour of play alone');
     assert.deepEqual(told.map(([name]) => name), ['Red Fox', 'Cougar', 'Bald Eagle', 'African Lion', 'Polar Bear', 'Asian Elephant']);
     for (const [name, n] of told) assert.equal(n, days(name), name);
-    // The animal people ask about most comes first.
+    // The newest animal comes first, with the closest fight it wins.
     const opening = fight(...firstPair(ranked, feral.added, feral.first));
-    assert.deepEqual(opening.sides.map(side => side.animal.name), ['Siberian Tiger', 'Polar Bear']);
-    assert.equal(resultWords(opening, feral.short).title, 'Polar Bear wins with 61 health left');
+    assert.deepEqual(opening.sides.map(side => side.animal.name), ['Giraffe', 'Polar Bear']);
+    assert.equal(resultWords(opening, feral.short).title, 'Giraffe wins with 24 health left');
+    assert.equal(questions.find(({ q }) => q.startsWith('Giraffe or hippo')).a, 'It’s a draw. Both reach 0 health at the same time.');
+    // Written by hand beside the giraffe: as strong for less.
+    const [tall, wide] = [animal('giraffe'), animal('hippopotamus')];
+    assert.deepEqual([fullHealth(tall), tall.damage, tall.bites], [fullHealth(wide), wide.damage, wide.bites]);
+    assert.ok(wide.armor && feral.asked.some(([, a]) => a.includes?.(`the Hippopotamus is just as strong for ${wide.price.toLocaleString('en-US')}: with its armor`) && a.includes(`It costs ${tall.price.toLocaleString('en-US')} Amber.`)));
     for (const { q, a } of questions) {
         assert.match(a, /\d/, q);
         assert.doesNotMatch(q + ' ' + a, /\b(odds|bets?|betting|luck|lucky|prizes?|chances?|undefined|NaN)\b|[—–]/i);
     }
     const answer = prefix => questions.find(({ q }) => q.startsWith(prefix)).a;
-    assert.match(answer('What is the best'), /Asian Elephant.*all 32.*980 health, 34 damage and 0.6 bites a second.*31 wins.*30/);
+    assert.match(answer('What is the best'), /Asian Elephant.*all 33.*980 health, 34 damage and 0.6 bites a second.*32 wins.*31/);
     assert.match(answer('What should'), /Gray Wolf.*13 wins.*Cougar.*3,000.*17 wins.*American Bison.*8,000.*23 wins.*Hippopotamus.*14,000.*29 wins/);
     assert.doesNotMatch(answer('What should'), /Orangutan|Rhino|Elephant/);
     assert.match(answer('Tiger or'), /Polar Bear, with 61 health left.*440 health and 27.*Siberian Tiger.*350 and 23/);
-    assert.match(answer('Is the polar'), /number 5 of 33.*28 animals.*Hippopotamus.*21,000 Amber/);
+    assert.match(answer('Is the polar'), /number 6 of 34.*28 animals.*Giraffe.*Hippopotamus.*21,000 Amber/);
     assert.equal(answer('What is the fastest'), 'The Cheetah and the Peregrine Falcon share first place at speed 60.');
     assert.match(answer('What does the C'), /600.*390.*200.*90/);
-    assert.match(answer('What do the classes'), /50%.*10%.*20%.*20%.*5 seconds.*twice as fast/);
+    assert.match(answer('What do the classes'), /50%.*10%.*20%.*20%.*7 seconds.*twice as fast/);
     assert.match(answer('Where do'), /Combat.*December 28, 2026.*460.*440.*Elasmonian Games/);
     assert.match(answer('What isn’t'), /46 health.*160/);
     assert.equal(answer('How many Gray Wolves does it take to beat the Grizzly Bear in FERAL?'), '3. All of them attack at once and it takes them one by one. With 2 the Grizzly Bear wins with 37 health left.');

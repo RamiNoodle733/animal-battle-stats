@@ -117,7 +117,7 @@ for (const width of [320, 375, 1366]) test(`ratings, reload and player board at 
     await fits(page, box);
     await box.locator('[data-real]').click();
     assert.ok(await real.isVisible());
-    assert.equal(await real.locator('.tchip').count(), 33);
+    assert.equal(await real.locator('.tchip').count(), 34);
     assert.equal(await real.locator('[href="/stats/rhinoceros"] .tl-name').textContent(), 'Rhinoceros');
     if (numbers) {
         await box.locator('[data-in-game]').click();
@@ -151,9 +151,9 @@ test('blocked storage and unavailable counts still allow instant rating and skip
     assert.notEqual(await name.textContent(), first);
     assert.equal(await box.locator('[data-result]').textContent(), '');
     await box.evaluate(root => {
-        for (let i = 0; i < 32; i++) root.querySelector('[data-skip]').click();
+        for (let i = 0; i < 33; i++) root.querySelector('[data-skip]').click();
     });
-    await box.getByText('That’s all 33. Thanks!').waitFor();
+    await box.getByText('That’s all 34. Thanks!').waitFor();
     const feral = require('../data/roblox-animal-games.json').games.find(game => game.code === 'feral');
     assert.equal(await box.locator('a').getAttribute('href'), '/round/' + feral.round + '#play');
     assert.equal(await page.locator('.tl-round [data-day-start]').count(), 1);

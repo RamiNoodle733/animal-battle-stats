@@ -76,7 +76,7 @@ for (const width of [375, 320]) test('two actions and a playable grid at ' + wid
     await page.waitForSelector(ready);
     assert.ok(chunks.length > early, 'the round comes with the tap');
     await page.waitForSelector(ready);
-    assert.equal(await page.locator('[data-pick]').count(), 33);
+    assert.equal(await page.locator('[data-pick]').count(), 34);
     assert.equal(await page.locator('[data-pick="polar-bear"]').isDisabled(), true);
     const tiles = await page.locator('[data-pick]').evaluateAll(list => list.map(el => {
         const { top, width, height } = el.getBoundingClientRect();
@@ -115,7 +115,7 @@ test('seven picks, reload, two wolves, exact score, invite and a finished day', 
         await page.locator('[data-advance]').press(i % 2 ? 'Enter' : 'Space');
     }
     assert.equal(await page.locator('.gd-total').textContent(), '602 / 700');
-    assert.match(await page.locator('.gd').innerText(), /Best possible today: 654/);
+    assert.match(await page.locator('.gd').innerText(), /Best possible today: 658/);
     assert.equal(await page.locator('.gd tr').count(), 8);
     assert.deepEqual(await page.locator('.gd-stats div').allInnerTexts().then(all => all.map(one => one.replace(/\s+/g, ' '))), ['1 day played', '602 your best', '602 average', '6 extreme diffs']);
     assert.equal(await page.locator('.gd details').count(), 0);
@@ -172,7 +172,7 @@ test('midnight keeps the original seven and then offers a new day', async t => {
     assert.equal(await page.locator('.gd details').getAttribute('open'), null);
     await page.locator('.gd summary').click();
     assert.equal(await page.locator('.gd details tr').count(), 7);
-    assert.match(await page.locator('.gd details tr').first().innerText(), /Polar Bear\s+Hippopotamus\s+4%/);
+    assert.match(await page.locator('.gd details tr').first().innerText(), /Polar Bear\s+Giraffe\s+4%/);
 });
 
 for (const [code, short] of [['savannah', 'Savannah Life'], ['pixel', 'Pixel Savannah']]) test(short + ' deals its own seven, with hits instead of bites', async t => {

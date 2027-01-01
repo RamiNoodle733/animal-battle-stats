@@ -102,7 +102,8 @@ test('every animal and matchup page shows its drawn battle cards', { skip: !buil
         const og = html.match(/<meta property="og:image" content="https:\/\/animalbattlestats\.com([^"]+)"/)?.[1];
         assert.match(og || '', versioned, `${file}: og:image`);
         assert.ok(exists(og), `${file}: ${og}`);
-        assert.match(html, /<meta property="og:image:alt" content="[^"]*battle card/, `${file}: og:image:alt`);
+        // The cards, or a hundred men where somebody can pick their number (test/crowd-picture.test.js).
+        assert.match(html, /<meta property="og:image:alt" content="(?:[^"]*battle card|A hundred men in an arena against one )/, `${file}: og:image:alt`);
         if (file.startsWith('stats/')) {
             const slug = path.basename(file, '.html');
             for (const side of [`${slug}.webp`, `${slug}-back.webp`]) {

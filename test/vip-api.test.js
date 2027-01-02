@@ -26,7 +26,6 @@ test('a parent can check a public player and buy any named offer, with no member
     const offer = (plan) => ({ link: 'https://buy.stripe.com/' + plan, price: plan, each: plan });
     const settings = { first: 0, offers: { month: offer('month'), forever: { later: offer('forever') }, friends: { later: offer('friends') } } };
     t.mock.method(vip, 'salesCount', async () => 100);
-    t.mock.method(vip, 'nextNumber', async () => 12);
     t.mock.method(User, 'findOne', async () => recipient);
     t.mock.method(User, 'findById', async () => recipient);
     const name = recipient.username;
@@ -40,15 +39,15 @@ test('a parent can check a public player and buy any named offer, with no member
         forever: { ...settings.offers.forever, first: offer('early') },
         friends: { ...settings.offers.friends, first: offer('group') } } };
     const preview = await request({ name }, null, null, initial);
-    assert.deepEqual(preview.data.offers[1], { plan: 'forever', price: 'early', left: 1, first: 101, later: 'forever' });
+    assert.deepEqual(preview.data.offers[1], { plan: 'forever', price: 'early', first: 101, later: 'forever' });
     assert.equal((await request({ name, plan: 'forever', first: '1' }, null, null, settings)).status, 409);
-    // A VIP's number stands on every list. That a player had one before, only that player hears.
+    // A VIP's number stands on every list. That a player had one before, only that player hears, and nobody hears the next one.
     assert.equal(data.number, 7);
     recipient.vipSerial = 7;
     recipient.vip.until = new Date(1);
-    assert.equal((await request({ name }, null, null, settings)).data.number, 12);
+    assert.ok(!('number' in (await request({ name }, null, null, settings)).data));
     assert.equal((await request({}, { id }, null, settings)).data.number, 7);
-    assert.equal((await request({}, null, null, settings)).data.number, 12);
+    assert.deepEqual(Object.keys((await request({}, null, null, settings)).data), ['offers']);
     for (const { plan } of data.offers) {
         const offer = await request({ name, plan }, null, null, settings);
         assert.equal(new URL(offer.data.link).searchParams.get('client_reference_id'), id);

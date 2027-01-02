@@ -43,9 +43,10 @@ export function playerName(label, row) {
     name.textContent = label || 'Player';
     const mark = setPicture(row);
     if (mark) name.insertAdjacentHTML('beforeend', ' ' + mark);
-    if (row && row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
+    if (row && row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on') {
         name.classList.add('prize-name');
-        name.append(' ', vipNumber(row.vipNumber));
+        // Somebody who is only looking at the shop has the gold name and no number yet.
+        if (Number.isInteger(row.vipNumber)) name.append(' ', vipNumber(row.vipNumber));
     }
     return name;
 }

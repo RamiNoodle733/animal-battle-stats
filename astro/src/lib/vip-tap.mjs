@@ -13,12 +13,12 @@ export function tapFor(path, tap, now = Date.now()) {
     const query = new URLSearchParams(path.slice(path.indexOf('?')));
     if (query.has('gift') || query.has('paid') || query.getAll('plan').length !== 1 ||
         !['month', 'forever', 'friends'].includes(tap.plan) || query.get('plan') !== tap.plan ||
-        typeof tap.price !== 'string' || !tap.price.trim() || !Number.isSafeInteger(tap.number) || tap.number < 1) return null;
+        typeof tap.price !== 'string' || !tap.price.trim()) return null;
     return tap;
 }
 
-export function rememberTap(path, { plan, price }, number) {
-    const tap = tapFor(path, { plan, price, number, time: Date.now(), language: shop.exec(path)?.[1] });
+export function rememberTap(path, { plan, price }) {
+    const tap = tapFor(path, { plan, price, time: Date.now(), language: shop.exec(path)?.[1] });
     try {
         if (tap) sessionStorage.setItem(key, JSON.stringify(tap));
         else sessionStorage.removeItem(key);

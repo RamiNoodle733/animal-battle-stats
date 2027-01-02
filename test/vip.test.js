@@ -132,7 +132,7 @@ test('configuration, signed raw bytes, timestamp, early sale 100 and regular sal
     assert.equal(vip.readEvent(Buffer.from('{}'), header, settings.secret, now), null);
     assert.equal(vip.readEvent(body, header, settings.secret, now + 301000), null);
     const early = vip.offersAt(settings, 99);
-    assert.deepEqual(early.map(o => o.left), [undefined, 1, 1]);
+    assert.deepEqual(early, vip.offersAt(settings, 0), 'the answer is the same, however many places are taken');
     assert.deepEqual(early.map(o => o.first), [undefined, 100, 100]);
     assert.deepEqual(early.map(o => o.later), [undefined, 'later', 'groupLater']);
     assert.ok(vip.offersAt(settings, 100).every(o => !('left' in o || 'first' in o || 'later' in o)));

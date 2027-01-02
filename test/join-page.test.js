@@ -17,12 +17,12 @@ test('signup and login preview only the fresh personal offer, never a link on it
     const { tapFor, canResume, readTap } = await import('../astro/src/lib/vip-tap.mjs');
     const now = Date.now();
     const path = '/vip?back=career&plan=forever';
-    const tap = { plan: 'forever', price: '5 €', number: 2, time: now - 1799999 };
+    const tap = { plan: 'forever', price: '5 €', time: now - 1799999 };
     assert.equal(readTap(path), null);
     assert.equal(tapFor(path, tap, now), tap);
     assert.equal(tapFor(path, tap, now + 1), null);
     for (const bad of [null, false, {}, { ...tap, time: now + 1 }, { ...tap, time: String(now) },
-        { ...tap, price: 5 }, { ...tap, price: ' ' }, { ...tap, number: 0 }, { ...tap, number: 1.2 }]) {
+        { ...tap, price: 5 }, { ...tap, price: ' ' }]) {
         assert.equal(tapFor(path, bad, now), null);
     }
     for (const other of ['/', '/vip', '/vip?plan=month', '/vip/for/Other?plan=forever', path + '&gift=Other',

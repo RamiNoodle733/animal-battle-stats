@@ -165,8 +165,8 @@ async function phone(t, width, path, options = {}) {
                     await options.payment;
                     return ok({ link: state.base + '/checkout-test' });
                 }
-                return ok({ offers: [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', left: 51, first: 100, later: '$9.99' },
-                    { plan: 'friends', price: '$14.99', each: '$3.75' }], number: 1, forever: Boolean(state.user?.vip),
+                return ok({ offers: [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', first: 100, later: '$9.99' },
+                    { plan: 'friends', price: '$14.99', each: '$3.75' }], forever: Boolean(state.user?.vip),
                     player: q.get('name') || state.user ? { username: q.get('name') || state.user.username } : undefined });
             default: return send({ success: false }, 400);
         }
@@ -342,7 +342,7 @@ for (const width of [320, 390]) {
         await page.click('[data-checkout]');
         await page.waitForFunction(name => document.querySelector('[data-quick] [data-join-email]')?.textContent === 'Continue as ' + name, suggestion);
         assert.equal(await page.textContent('#auth-title'), 'Your VIP name');
-        assert.equal(await page.textContent('.auth-offer .prize-name'), suggestion + ' VIP #1');
+        assert.equal(await page.textContent('.auth-offer .prize-name'), suggestion, 'gold, and no number before buying');
         assert.equal(await page.textContent('.auth-offer [data-plan]'), 'Forever, $4.99. You pay once.');
         assert.equal(await page.locator('.auth-benefits').isVisible(), false);
         assert.equal(await page.textContent('[data-quick] .join-free'), 'Next: payment. This also makes your free account, no password needed.');
@@ -389,7 +389,7 @@ for (const width of [320, 390]) {
         await page.click('[data-checkout]');
         await page.click('[data-quick] .join-other');
         await page.fill('[data-quick] [name=username]', 'MyHeron');
-        assert.equal(await page.textContent('.auth-offer .prize-name'), 'MyHeron VIP #1');
+        assert.equal(await page.textContent('.auth-offer .prize-name'), 'MyHeron');
         assert.equal(await page.textContent('.auth-offer [data-plan]'), 'You and 3 friends, $14.99. Forever.');
         assert.equal(await page.textContent('[data-quick] [type=submit]'), 'Continue as MyHeron');
         await page.goto(origin + '/signup');

@@ -54,7 +54,7 @@ async function page({ url = '/vip', guest, quick, checkout, response = success, 
                 calls.push(action);
                 return checkout ? checkout(action, events) : response;
             }
-            return { ok: true, body: { data: { number: 2, offers: plans.map(plan => ({ plan, price })) } } };
+            return { ok: true, body: { data: { offers: plans.map(plan => ({ plan, price })) } } };
         }
     });
     await ready;
@@ -146,7 +146,7 @@ for (const plan of plans) test(plan + ' continues one guest tap once, with no se
     await guest.click();
     const url = new URL(guest.destinations[0], 'https://example.test').searchParams.get('returnTo');
     const tap = JSON.parse(sessionStorage.getItem('abs:vip-tap'));
-    assert.deepEqual(tap, { plan, price: 'test', number: 2, time: tap.time });
+    assert.deepEqual(tap, { plan, price: 'test', time: tap.time });
     assert.ok(Number.isSafeInteger(tap.time));
     const member = await page({ url, sessionStorage, checkout() {
         assert.equal(sessionStorage.getItem('abs:vip-tap'), null);
@@ -165,7 +165,7 @@ test('a changed offer, another recipient, invalid data or a guest consumes the t
     const url = '/vip?plan=forever';
     for (const options of [{ price: 'new' }, { url: '/vip?plan=month' }, { guest: true }, { vip: true },
         { url: url + '&gift=Friend' }, { url: '/vip/for/Friend?plan=forever' }, { url: '/vip#take-' + 'a'.repeat(48) },
-        { raw: '{' }, { raw: 'null' }, { raw: JSON.stringify({ plan: 'forever', time: 1, price: 'test', number: 1 }) }]) {
+        { raw: '{' }, { raw: 'null' }, { raw: JSON.stringify({ plan: 'forever', time: 1, price: 'test' }) }]) {
         const sessionStorage = tab();
         await (await page({ guest: true, url, sessionStorage })).click();
         if (options.raw) sessionStorage.setItem('abs:vip-tap', options.raw);

@@ -77,8 +77,8 @@ async function visit(t, url, width = 390, access = 'guest', previous = null, dai
         if (act === 'game-record') return ok({});
         if (act === 'extreme-review') return ok({ access, rows: [sample], next: null, freeKey: access === 'free' ? rowKey(sample) : null });
         if (act === 'vip' && u.searchParams.has('seats')) return ok({ seats: [] });
-        if (act === 'vip') return ok({ player: null, number: 1, forever: false,
-            offers: [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', left: 51, first: 100, later: '$9.99' },
+        if (act === 'vip') return ok({ player: null, forever: false,
+            offers: [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', first: 100, later: '$9.99' },
                 { plan: 'friends', price: '$14.99', each: '$3.75' }] });
         return route.fulfill({ status: 400, json: { success: false } });
     });

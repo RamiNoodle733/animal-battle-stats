@@ -15,7 +15,7 @@ const words = require('../data/vip/ja.json');
 const { askOf } = makeTongue('ja', game, game.count);
 const questions = new Map(Object.keys(best).map(id => [askOf(id)[0], id]));
 const safari = process.env.BROWSER === 'webkit';
-const offers = [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', first: 100, left: 31, later: '$9.99' },
+const offers = [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', first: 100, later: '$9.99' },
     { plan: 'friends', price: '$14.99', each: '$3.75' }];
 let origin, server, browser;
 before(async () => {
@@ -85,7 +85,7 @@ for (const [width, height] of [[320, 568], [390, 664]]) test('answers to Japanes
             if (closed) return reply({ closed: true, offers: [] });
             if (url.searchParams.has('paid')) return reply({ mine: true, number: 22 });
             if (plan) return reply({ link: '#mock-payment' });
-            return reply({ offers, number: 22 });
+            return reply({ offers });
         }
         return reply({});
     });

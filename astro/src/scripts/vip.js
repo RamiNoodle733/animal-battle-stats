@@ -48,7 +48,7 @@ function closed(result) {
 }
 
 // Keep the chosen plan and return address across signup.
-function join(offer, number) {
+function join(offer) {
     const plan = offer?.plan;
     if (plan) params.set('plan', plan);
     const query = params.toString();
@@ -58,22 +58,22 @@ function join(offer, number) {
         return import('./ja-join.js').then(({ joinHere }) => joinHere({
             hint: text('Make an account to get VIP. It stays on your account.'),
             back: path,
-            leave: () => rememberTap(path, offer, number),
+            leave: () => rememberTap(path, offer),
             async joined() {
                 busy(true);
                 try { me = await joinedHere(); } catch { me = null; } finally { busy(false); }
                 if (!me) return note(text('Could not open payment. Try again.'));
                 if (me.vip) return show('');
-                return pay(offer, '', number, true);
+                return pay(offer, '', true);
             }
         })).catch(() => note(text('Could not open payment. Try again.')));
     }
-    if (offer) rememberTap(path, offer, number);
+    if (offer) rememberTap(path, offer);
     location.assign('/signup?returnTo=' + encodeURIComponent(path));
     if (plan) record((me ? 'vip_reauth_' : 'vip_join_') + plan);
 }
 
-// The player as everybody will see them: their animal, their name in gold and their number.
+// The player as everybody will see them: their animal and their name in gold, with the number once they have one.
 async function face(card, name, slug, number, before = '') {
     card.querySelector('strong').replaceChildren(before, playerName(name, { vip: true, vipNumber: number }));
     const img = card.querySelector('img');
@@ -173,12 +173,12 @@ function busy(value) {
     if (buy) buy.textContent = value ? text('One moment...') : buy.dataset.checkout;
 }
 
-async function pay(offer, name, number, automatic = false) {
+async function pay(offer, name, automatic = false) {
     if (paying) return;
     if (!automatic) record('vip_tap_' + offer.plan);
-    if (!me && !name) return join(offer, number);
+    if (!me && !name) return join(offer);
     if (name && !mine(name)) record('vip_gift');
-    const query = new URLSearchParams({ plan: offer.plan, first: offer.left ? '1' : '0' });
+    const query = new URLSearchParams({ plan: offer.plan, first: offer.first ? '1' : '0' });
     if (name) query.set('name', name);
     const started = visit;
     busy(true);
@@ -187,7 +187,7 @@ async function pay(offer, name, number, automatic = false) {
     if (closed(result)) return record('vip_failed_' + offer.plan);
     if (!result.ok) {
         busy(false);
-        if (!automatic && !name && result.status === 401) return join(offer, number);
+        if (!automatic && !name && result.status === 401) return join(offer);
         record('vip_failed_' + offer.plan);
         if (await show(name) === false) return;
         return note(words ? text(result.status === 409 ? 'The offer has changed. Check it again.' : 'Could not open payment. Try again.')
@@ -210,7 +210,7 @@ async function pay(offer, name, number, automatic = false) {
     note(text('Could not open payment. Try again.'));
 }
 
-function choices(offers, name, number) {
+function choices(offers, name) {
     const plans = document.createElement('div');
     plans.className = 'plans';
     const buy = document.createElement('button');
@@ -223,7 +223,7 @@ function choices(offers, name, number) {
             radio.parentElement.classList.toggle('is-on', radio.checked);
         }
         buy.textContent = buy.dataset.checkout = words ? text('Get VIP for {price}', offer) : 'Get it for ' + offer.price;
-        buy.onclick = () => pay(offer, name, number);
+        buy.onclick = () => pay(offer, name);
     }
     for (const offer of offers) {
         const card = document.createElement('label');
@@ -245,8 +245,7 @@ function choices(offers, name, number) {
         if (sign) {
             const tag = document.createElement('span');
             tag.className = 'tag';
-            tag.textContent = words ? text(offer.left > offer.first / 2 ? 'First {n} people, then {later}' :
-                '{left} left at {price}, then {later}', { ...offer, n: offer.first }) : sign;
+            tag.textContent = words ? text('First {n} people, then {later}', { ...offer, n: offer.first }) : sign;
             card.append(tag);
         }
         plans.append(card);
@@ -281,7 +280,7 @@ async function show(name) {
     note(!forever ? '' : mine ? text('You have VIP forever.') : 'This player already has VIP forever.');
     $('[data-buy]').hidden = false;
     if (!words) showExtras(mine, forever, player, attempt);
-    const offer = !forever && offers.length && choices(offers, name, number);
+    const offer = !forever && offers.length && choices(offers, name);
     const picked = $('[data-offers] input:checked');
     if (picked && me && params.get('plan') === picked.value) {
         picked.parentElement.scrollIntoView({ block: 'center' });
@@ -289,7 +288,7 @@ async function show(name) {
     }
     if (attempt === 1 && mine && !name && canResume(pending, me, offer)) {
         pending = null;
-        return pay(offer, name, number, true);
+        return pay(offer, name, true);
     }
 }
 

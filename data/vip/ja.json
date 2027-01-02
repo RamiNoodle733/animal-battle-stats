@@ -21,7 +21,6 @@
   "Doesn’t renew.": "自動更新なし",
   "Forever. {each} each.": "期限なし。1人あたり約{each}",
   "First {n} people, then {later}": "先着{n}人まで。次の人からは{later}",
-  "{left} left at {price}, then {later}": "{price}は残り{left}人。次の人からは{later}",
   "The payment page shows the amount in yen.": "日本円の金額は支払い画面で確認できます。",
   "Money back within 14 days.": "購入から14日以内なら、ご連絡いただければ返金します。",
   "You pay on Stripe’s page when you buy. VIP works right after.": "お支払いは購入時にStripeの画面で行います。VIPはお支払い後すぐに使えます。",

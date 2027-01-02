@@ -28,8 +28,6 @@ export function offerLine(offer) {
     return planName(offer.plan) + ', ' + offer.price + '. ' + planDetail(offer, true);
 }
 
-export function priceSign({ plan, left, first, price, later }) {
-    if (plan !== 'forever' || !(left > 0 && first >= left && later)) return '';
-    const start = left > first / 2 ? 'First ' + first + (first === 1 ? ' person' : ' people') : left + ' left at ' + price;
-    return start + ', then ' + later;
+export function priceSign({ plan, first, later }) {
+    return plan === 'forever' && first > 0 && later ? 'First ' + first + (first === 1 ? ' person' : ' people') + ', then ' + later : '';
 }

@@ -98,13 +98,12 @@ test('only dollars with cents split visually, with the exact price still spoken'
     assert.equal(planDetail({ plan: 'month', price: '5 €' }), "Doesn't renew.");
 });
 
-test('only Forever shows the two stages of the introductory offer', () => {
+test('only Forever shows the introductory offer, and never how many places are taken', () => {
     const offer = { plan: 'forever', first: 100, price: '$4.99', later: '$9.99' };
-    for (const left of [100, 51]) assert.equal(priceSign({ ...offer, left }), 'First 100 people, then $9.99');
-    for (const left of [50, 1]) assert.equal(priceSign({ ...offer, left }), left + ' left at $4.99, then $9.99');
-    assert.equal(priceSign({ ...offer, left: 0 }), '');
-    assert.equal(priceSign({ ...offer, plan: 'friends', left: 1 }), '');
-    assert.equal(priceSign({ ...offer, first: 12, left: 7, later: '$8' }), 'First 12 people, then $8');
+    assert.equal(priceSign(offer), 'First 100 people, then $9.99');
+    assert.equal(priceSign({ plan: 'forever', price: '$9.99' }), '');
+    assert.equal(priceSign({ ...offer, plan: 'friends' }), '');
+    assert.equal(priceSign({ ...offer, first: 12, later: '$8' }), 'First 12 people, then $8');
 });
 
 test('the game requests Forever once, ignoring stale prices on failed responses', async () => {

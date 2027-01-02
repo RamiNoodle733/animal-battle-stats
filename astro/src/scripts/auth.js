@@ -47,7 +47,7 @@ function purchase() {
         words: ['Continue as {name}', 'Continue'],
         hint: 'Next: payment. This also makes your free account, no password needed.',
         preview(name) {
-            if (plate) plate.replaceChildren(playerName(name || 'Your name', { vip: true, vipNumber: tap.number }));
+            if (plate) plate.replaceChildren(playerName(name || 'Your name', { vip: true }));
         }
     };
 }

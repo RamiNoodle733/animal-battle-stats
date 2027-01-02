@@ -150,9 +150,9 @@ test('Japanese records and ranking use the gold name and number for visible memb
     assert.match(read('astro/src/styles/abs.css'), /\.prize-name \{[^}]*color: var\(--gold\)/);
 });
 
-const offers = [{ plan: 'month', price: '$2' }, { plan: 'forever', price: '$6', first: 10, left: 4, later: '$8' },
+const offers = [{ plan: 'month', price: '$2' }, { plan: 'forever', price: '$6', first: 10, later: '$8' },
     { plan: 'friends', price: '$16', each: '$4' }];
-const openShop = { offers, number: 22 }, closedShop = { closed: true, offers: [] };
+const openShop = { offers }, closedShop = { closed: true, offers: [] };
 async function shop(path, { first = openShop, checkout = closedShop, user = { username: 'River' }, tab = storage(), local = storage() } = {}) {
     const nodes = new Map(), calls = [], events = [], destinations = [];
     const node = () => ({

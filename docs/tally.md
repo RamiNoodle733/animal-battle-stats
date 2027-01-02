@@ -174,7 +174,8 @@ Each animal counts once per device per local day, up to 20 animals, or just on t
 
 `ja_km0` to `ja_km13` say how far a finished round of the Japanese road game got, in steps of 50 km, with the timer on. `node
 scripts/build-ja-km.mjs` adds them up into `data/ja-km.json`, and from a thousand rounds on the end of a round says "上位10%". `ja_missing` is a
-tap on "「…」がいない！", the reply under our film on X with the name of an animal we don't have.
+tap on "「…」がいない！", the reply under our film on X with the name of an animal we don't have. `ja_offer` is the nearest animal offered for a
+name we don't know, `ja_offer_take` the tap that takes it.
 
 `GET /api/tally?beat` has the eleven sums of `ja_beat_p0` to `ja_beat_p100` across all days, as `{"days":{"all":{…}}}`, and nothing else. The
 Japanese game comes with them in `data/ja-beat.json` (`node scripts/build-ja-beat-counts.mjs`), so no guest asks for them.

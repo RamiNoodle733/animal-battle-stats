@@ -181,6 +181,7 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     const starts = rules.filesFor(typed, id);
     const mine = round;
     if (!starts.length || judging) return;
+    tries += 1;
     let got = null;
     let book;
     judging = true; // what is sent before the time is up counts, also on a slow connection
@@ -199,10 +200,24 @@ box.querySelector('form').addEventListener('submit', async (event) => {
             if (compact && game.kind !== 'past') keepGap(game, code === 'ar' ? rules.clean(typed) : rules.writtenKana(typed), code);
         }
         no((english && rules.james(id, typed, book)) || not(got.is) || why(id, got.of) || rules.askOf(id)[1]);
+        if (got.is === 'unknown' && code === 'ja') offerNear(typed, id, book);
     }
     else if (game.picks.some(pick => (pick?.hiddenId || pick?.name) === (got.hiddenId || got.name))) no(say('You had that one already.'));
     else done(got, typed);
 });
+
+// The nearest animal we do know, in Japanese: one tap sends it like a typed name.
+let tries = 0;
+function offerNear(typed, id, book) {
+    const mine = round, now = ++tries;
+    const had = (one) => game.picks.some(pick => (pick?.hiddenId || pick?.name) === (one.hiddenId || one.name));
+    import('./ja-offer.js').then(({ offer }) => offer({
+        typed, id, rules, book, names, says: $('says'), used: had,
+        fresh: () => mine === round && now === tries && !judging && !left,
+        seen: () => measure('ja_offer'),
+        take(name) { measure('ja_offer_take'); text.value = name; box.querySelector('form').requestSubmit(); }
+    })).catch(() => { /* no connection: the line above says it already */ });
+}
 
 // got: { name, looks, photo, points }, or null on a skip or timeout
 function done(got, typed = null) {
@@ -380,7 +395,7 @@ function offerMissing() {
     link.href = `https://x.com/intent/tweet?in_reply_to=${place.dataset.missing}&text=${encodeURIComponent(code === 'ar' ? words : words + ' #初耳アニマル')}`;
 }
 if (compact) {
-    for (const name of [code + '_missing', ...Array.from({ length: STEPS }, (_, i) => code + '_km' + i)]) COUNTED.add(name);
+    for (const name of [code + '_missing', ...(code === 'ja' ? ['ja_offer', 'ja_offer_take'] : []), ...Array.from({ length: STEPS }, (_, i) => code + '_km' + i)]) COUNTED.add(name);
     $('missing')?.querySelector('a').addEventListener('click', () => measure(code + '_missing'));
 }
 function drawUntil() {

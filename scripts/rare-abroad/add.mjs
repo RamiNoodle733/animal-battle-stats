@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { eitherJa, fixOf, root } from './where.mjs';
+import { BAD } from './shown.mjs';
 
 const { fileLetter, makeTongue } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -73,6 +74,12 @@ for (const code of process.argv.slice(2)) {
         for (const animal of file.animals) if (fix.kinds?.[animal[0]] !== undefined && animal[3] !== fix.kinds[animal[0]]) { animal[3] = fix.kinds[animal[0]]; changed.add(letter); }
         const left = file.names.filter((line) => !fix.gone?.includes(file.animals[line.slice(line.lastIndexOf('|') + 1)][0]));
         if (left.length < file.names.length) { file.names = left; changed.add(letter); }
+    }
+    // An animal that only had a Latin or English name to show gets its first Japanese one (but none for a whole family, and none we don't show).
+    if (code === 'ja') {
+        const own = /[ぁ-んァ-ヺ一-龠]/, called = new Map();
+        for (const file of files.values()) for (const line of file.names) { const at = line.lastIndexOf('|'), [name] = file.animals[line.slice(at + 1)], text = line.slice(0, at); if (!own.test(name) && own.test(text) && !BAD.ja.test(text) && !called.has(name)) called.set(name, text); }
+        for (const [letter, file] of files) for (const animal of file.animals) if (called.has(animal[0])) { animal[0] = called.get(animal[0]); changed.add(letter); }
     }
     // Names that are better known than their animal's own number says (the page of タヌキ was opened 29,875 times, its animal's entry hangs on
     // another one with 934). seen: the page with exactly that name. like: a word for a whole kind is as known as the best-known animal in it.

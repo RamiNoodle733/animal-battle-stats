@@ -102,6 +102,10 @@ body.game.road-page {
 .road-page .rs-box { margin-top: 20px; text-shadow: none; }
 .road-page .rs-box input { font-size: 1.52rem; }
 .road-page .rs-ask .rs-says { margin-top: 6px; text-wrap: balance; font-weight: 750; line-height: 1.15; }
+/* the nearest animal we do know, one tap away */
+.road-page .rs .rs-offer { display: flex; width: fit-content; max-width: 100%; min-height: 46px; margin: 8px auto 0; padding-inline: 16px; font-size: clamp(.78rem, calc(min(86vw, 420px) / var(--long)), 1.16rem); letter-spacing: 0; white-space: nowrap; }
+:is([data-tight], [data-keyboard]) .rs-says:has(.rs-offer) span { display: none; }
+:is([data-tight], [data-keyboard]) .rs-ask .rs-offer { min-height: 40px; margin-top: 2px; }
 .rr-show { justify-content: flex-end; gap: 9px; padding-bottom: var(--floor); pointer-events: none; }
 .rr-show :is(button, a) { pointer-events: auto; }
 .rr-show small {

@@ -33,7 +33,13 @@ function createSpending({ now = Date.now, each = EACH, all = ALL, log = console 
             }
             return (by.get(address) || 0) >= each ? 429 : null;
         },
-        megabytes: () => Math.round(total / 1e6)
+        megabytes: () => Math.round(total / 1e6),
+        // How close one address comes, for the log: phones of one provider share theirs.
+        biggest() {
+            let most = 0;
+            for (const sum of by.values()) if (sum > most) most = sum;
+            return Math.round(most / 1e6);
+        }
     };
 }
 

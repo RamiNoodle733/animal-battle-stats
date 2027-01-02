@@ -45,9 +45,14 @@ const benefits = [
             </ul>
             <div class="recipient" data-recipient hidden><img alt="" hidden /><strong></strong></div>
             <div data-offers></div>
-            <p class="yen">{words['The payment page shows the amount in yen.']}</p>
+            <div class="pay">
+                <a href="#seller">{words['Who sells this']}</a>
+                <p>{words['You pay on Stripe’s page when you buy. VIP works right after.']}</p>
+                <p>{words['The payment page shows the amount in yen.']}</p>
+            </div>
             <p>{words['Doesn’t renew.']}</p>
-            <p>{words['Money back within 14 days.']}<br /><a href={'mailto:' + SITE.email}>{SITE.email}</a></p>
+            <p>{words['Money back within 14 days.']}</p>
+            <p id="seller">{words['Ask us, and we send the seller’s name, address and phone number.']}<br /><a href={'mailto:' + SITE.email}>{SITE.email}</a></p>
             <p>{words['Under 18? Ask a parent first.']}</p>
             <p>{words['VIP adds no points or prizes.']}<br /><a href="/terms#vip">{words.Terms}</a></p>
         </section>
@@ -59,7 +64,7 @@ const benefits = [
     /* The offers make the page taller than the screen. Where a scroll bar takes room, Safari's engine crashed when it appeared in that moment. */
     :global(html:has(body.local-shop)) { overflow-y: scroll; }
     .membership { width: min(100%, 520px); margin: auto; padding: 0 5px 20px; text-align: center; font: 600 1rem/1.4 system-ui, sans-serif; overflow-wrap: anywhere; }
-    .membership [hidden], [data-note]:empty, [data-offers]:empty + .yen { display: none; }
+    .membership [hidden], [data-note]:empty, [data-offers]:empty + .pay { display: none; }
     h1 { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0; color: var(--gold-2); font: 900 2.35rem/1 var(--font-display); }
     h1 img { width: 64px; height: 48px; }
     p { margin: 8px 0; font-size: .92rem; text-wrap: balance; word-break: auto-phrase; }

@@ -30,9 +30,10 @@ const other = { _id: id(), username: 'GreyOtter' };
 const guest = 'a'.repeat(36);
 const relay = createRelay({ post: async () => true });
 const source = file => fs.readFileSync(file, 'utf8');
-async function call(method = 'GET', query = { topic }, body, user, api = comments, session) {
+async function call(method = 'GET', query = { topic }, body, user, api = comments, session, phone) {
     const headers = user ? { authorization: 'Bearer ' + signToken({ userId: String(user._id), username: user.username }) } : {};
     if (session) headers.cookie = 'absReport=' + session;
+    if (phone) headers['user-agent'] = phone;
     const res = { setHeader() {}, getHeader() {}, status(n) { this.code = n; return this; }, json(data) { this.body = data; } };
     await api({ method, query, body, headers, countGamePost: relay.gamePost }, res);
     return res;
@@ -263,10 +264,13 @@ test('a successful guest report replaces a warm snapshot, including when the ser
     const reports = require('../lib/reports');
     const read = async session => (await call('GET', { topic }, null, null, comments, session)).body.data;
     assert.equal((await read(guest))[0].reported, false);
-    for (const session of [guest, 'b'.repeat(36), 'c'.repeat(36)]) {
+    // The second one is the first phone again, in a new tab without its cookie.
+    for (const [session, phone] of [[guest, 'one'], ['d'.repeat(36), 'one'], ['b'.repeat(36), 'two'], ['c'.repeat(36), 'three']]) {
         const answer = await call('POST', { action: 'report' }, { type: 'comment', id: String(row._id) }, null,
-            (req, res) => reports.handle(req, res, null), session);
+            (req, res) => reports.handle(req, res, null), session, phone);
         assert.equal(answer.code, 200);
+        assert.equal(row.reports.guests, { a: 1, d: 1, b: 2, c: 3 }[session[0]]);
+        if (session[0] === 'd') continue;
         const current = await read(session);
         if (session[0] === 'c') assert.equal(current.length, 0);
         else {

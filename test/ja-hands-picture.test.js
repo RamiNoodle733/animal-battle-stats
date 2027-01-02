@@ -77,7 +77,7 @@ test('both layouts keep the exact note, local photos and larger digits only for 
         assert.ok(html.includes(wide ? 'width: 1200px; height: 675px' : 'width: 1080px; height: 1350px'));
         assert.ok(html.includes(`<footer>${note}</footer>`));
         assert.ok(html.includes('素手で勝てる気がする？'));
-        assert.ok(html.includes('日本とアメリカ、同じ質問をしてみた。'));
+        assert.ok(html.includes('アメリカの調査と同じことを、日本でも聞いてみた。'));
         assert.doesNotMatch(html, /サンプル|https?:\/\//);
         const plates = html.split('<article>').slice(1);
         assert.equal(plates.length, 7);

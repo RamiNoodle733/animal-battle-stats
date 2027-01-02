@@ -123,7 +123,7 @@ ${wide ? `
     footer { font-size: 18px; line-height: 1.22 }
 ` : ''}
 </style>
-<header><h1>素手で勝てる気がする？</h1><div>日本とアメリカ、同じ質問をしてみた。</div></header>
+<header><h1>素手で勝てる気がする？</h1><div>アメリカの調査と同じことを、日本でも聞いてみた。</div></header>
 <section><span class="jp">日本</span><span>アメリカ</span></section>
 <main>${rows.map(plate).join('\n')}</main>
 <footer>${note.map(line => `<div>${line}</div>`).join('')}</footer>

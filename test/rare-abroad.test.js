@@ -561,3 +561,19 @@ test('no animal name that everybody in Japan knows is unknown there', async () =
     assert.equal(ask('food', 'スベスベマンジュウガニ').is, 'yes');
     for (const [id, name] of [['number', 'スベスベマンジュウガニ'], ['beast', 'サルパ'], ['beast', 'スカシカシパン']]) assert.equal(ask(id, name).is, 'no', `${id} ${name}`);
 });
+
+test('the Japanese game knows the animals on the long list, by every spelling, and none of them is a pig', async () => {
+    const { ask, rules } = await speak('ja');
+    const { animals, names } = require('../scripts/rare-abroad/more/ja.json');
+    assert.ok(animals.length > 3100 && Object.values(names).flat().length > 1200);
+    const unknown = [...animals.map(([, , , name]) => name), ...Object.values(names).flat()].filter((name) => rules.isPig(name) || ask('four', name).is === 'unknown');
+    assert.deepEqual(unknown, []);
+    // What players wrote under our film, and what phones in Japan turn a name into.
+    for (const name of ['フォーゲルコップカタカケフウチョウ', 'フライシュマンアマガエルモドキ', 'セーシェルガエル', 'フタバスズキリュウ', 'ミジンコ', '鈴虫', '栄螺', '翡翠', '青大将', '女郎蜘蛛']) assert.notEqual(ask('four', name).is, 'unknown', name);
+});
+
+test('a name with another animal in it: the cat in a cat shark and the cow in a sea slug count, the cat in a mountain cat doesn\'t', async () => {
+    const { ask } = await speak('ja');
+    for (const name of ['ネコザメ', 'ウシガエル', 'スズメバチ', 'カモシカ', 'アリクイ', 'クモザル', 'オオカミウオ', 'ヤブイヌ', 'ウミウシ', 'ウミネコ', 'アライグマ', 'カナヘビ']) assert.equal(ask('beast', name).is, 'yes', name);
+    for (const name of ['ヤマネコ', 'シマリス', 'アオサギ', 'クロヤマアリ', 'ライオン', 'オーストラリアワニ']) assert.notEqual(ask('beast', name).is, 'yes', name);
+});

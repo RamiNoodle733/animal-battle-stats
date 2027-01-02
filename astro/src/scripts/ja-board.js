@@ -1,4 +1,5 @@
 import { dayNumber } from '../../../lib/game-day.mjs';
+import { measure } from './analytics.js';
 import { authApi, toast } from './site.js';
 
 // Both windows and the result share one answer, including a failed lookup. A new payment never needs a GET.
@@ -25,9 +26,13 @@ export function watchRanking() {
     async function draw() {
         if (!plate) return;
         const day = Number(root.dataset.rankDay);
-        plate.hidden = !window.ABS_USER || day !== dayNumber();
-        plate.disabled = true;
-        if (plate.hidden || !gameToday()) return;
+        // A guest gets the way onto it. Nothing is asked: the place comes with the account.
+        const guest = window.ABS_AUTH === 'guest';
+        plate.hidden = !(window.ABS_USER || guest) || day !== dayNumber();
+        plate.disabled = !guest;
+        plate.querySelector('span').textContent = guest ? plate.dataset.guest : plate.dataset.title;
+        for (const part of ['strong', 'small']) plate.querySelector(part).textContent = '';
+        if (plate.hidden || guest || !gameToday()) return;
         const board = await todayBoard();
         if (day !== Number(root.dataset.rankDay)) return;
         if (!board) { plate.hidden = true; return; }
@@ -46,6 +51,10 @@ export function watchRanking() {
     new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-rank-day'] });
     document.addEventListener('abs:user', draw);
     document.addEventListener('abs:guest', draw);
-    plate.addEventListener('click', () => import('./ja-records.js').then(({ ranking }) => ranking()).catch(() => toast(root.dataset.failed)));
+    plate.addEventListener('click', () => {
+        if (window.ABS_USER) return import('./ja-records.js').then(({ ranking }) => ranking()).catch(() => toast(root.dataset.failed));
+        measure('ja_rank_join');
+        document.querySelector('[data-player-chip]').click(); // the sign-up over the game (JapaneseHeader.astro)
+    });
     draw();
 }

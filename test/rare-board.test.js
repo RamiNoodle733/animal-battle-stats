@@ -144,21 +144,27 @@ test('the plate and records share one reply, even when a payment has no board', 
     const rank = { day: 14, place: 12, of: 128, top: [] };
     const labels = require('../data/rare/abroad/road/ja.json');
     const root = { dataset: { rankDay: '14' } };
-    const fields = { strong: {}, small: {} };
+    const fields = { span: {}, strong: {}, small: {} };
     const plate = {
         closest: () => root, addEventListener() {}, querySelector: name => fields[name],
         // (the page writes the gap as a star, RareSpawn.astro)
-        dataset: Object.fromEntries([['placeLabel', 'Place {n}'], ['of', 'Out of {n}'], ['few', 'So far, place {n}']].map(([name, key]) => [name, labels[key].replace('{n}', '*')]))
+        dataset: Object.fromEntries([['placeLabel', 'Place {n}'], ['of', 'Out of {n}'], ['few', 'So far, place {n}'], ['title', 'Today’s ranking'], ['guest', 'Put my name on today’s ranking']].map(([name, key]) => [name, labels[key].replace('{n}', '*')]))
     };
     const window = {}, calls = [], events = {};
     const client = require('node:vm').runInNewContext(code + '\nwatchRanking(); todayBoard;', {
-        window, dayNumber: () => 14,
+        window, dayNumber: () => 14, measure() {},
         document: { querySelector: () => plate, addEventListener: (name, cb) => { events[name] = cb; } },
         MutationObserver: class { observe() {} },
         authApi: async action => { calls.push(action); return { ok: true, body: { data: rank } }; }
     });
     assert.ok(plate.hidden);
     assert.equal(client(), null);
+    window.ABS_AUTH = 'guest';
+    await events['abs:guest']();
+    assert.ok(!plate.hidden && !plate.disabled);
+    assert.equal(fields.span.textContent, '今日のランキングに名前を載せる');
+    assert.deepEqual(calls, []);
+    window.ABS_AUTH = 'user';
     window.ABS_USER = { economy: { rare: {} } };
     await events['abs:user']();
     assert.ok(plate.disabled && !plate.hidden);

@@ -38,8 +38,12 @@ async function checkPictures({ outDir, get = fetch, wait = pause, clock = Date.n
             }
             // No marker on this request: exercise the real miss path through both Workers.
             const missing = await get(`${SITE}/images/animals/no-such-picture-for-the-check.webp`, { signal, redirect: 'manual' });
+            const page = await missing.text();
+            // Once the day's free requests are used up, Cloudflare answers in place of every Worker (its error 1027). That says nothing about
+            // the pictures, which were all there, and a release that saves requests must still get out.
+            if (missing.status === 429 && /\b1027\b/.test(page)) return 'The day’s requests are used up, so the way to a missing picture could not be tried.';
             if (missing.status !== 404 || missing.headers.get('cache-control') !== 'public, max-age=0, must-revalidate'
-                || !/^text\/html/i.test(missing.headers.get('content-type')) || !/<html/i.test(await missing.text())) {
+                || !/^text\/html/i.test(missing.headers.get('content-type')) || !/<html/i.test(page)) {
                 throw new Error('Missing picture did not return the site’s revalidated 404 page');
             }
             return;
@@ -51,5 +55,5 @@ async function checkPictures({ outDir, get = fetch, wait = pause, clock = Date.n
 
 module.exports = { checkPictures };
 if (require.main === module) {
-    checkPictures({ outDir: 'dist-pictures' }).catch(error => { console.error(error.message); process.exitCode = 1; });
+    checkPictures({ outDir: 'dist-pictures' }).then(note => { if (note) console.log(note); }).catch(error => { console.error(error.message); process.exitCode = 1; });
 }

@@ -155,6 +155,10 @@ test('preparing a built site writes the settings files and leaves out files a re
     assert.deepEqual(result.ignored.sort(), ['/.gitkeep', '/battle.html', '/images/games/some-game/trailer.mp4', '/rare-spawn/road.html']);
     assert.deepEqual(result.streamed, ['/images/games/some-game/trailer.mp4']);
     assert.equal(fs.readFileSync(path.join(directory, '_headers'), 'utf8'), headersFile(vercelConfig));
+    // Cloudflare follows the short addresses itself, so a video's link works even when the day's requests are used up.
+    const short = fs.readFileSync(path.join(directory, '_redirects'), 'utf8').trim().split('\n').slice(1);
+    assert.deepEqual(short, vercelConfig.redirects.map(({ source, destination, permanent }) => `${source} ${destination} ${permanent ? 308 : 307}`));
+    assert.ok(short.length > 10 && short.every((line) => line.length < 1000 && /^\/\S+ \/\S* 30[78]$/.test(line)), short.join('\n'));
     const ignore = fs.readFileSync(path.join(directory, '.assetsignore'), 'utf8').split('\n');
     assert.ok(ignore.includes('/battle.html') && ignore.includes('.gitkeep'));
     // Cloudflare's static files cannot be read in pieces, so the video stays on the picture host.
@@ -163,7 +167,7 @@ test('preparing a built site writes the settings files and leaves out files a re
     assert.match(lines[0], /4 files of 20000 allowed/);
     assert.match(lines[0], /4 left out \(1 video or sound/);
 
-    // A second run counts the same: its own two files are settings, not pages.
+    // A second run counts the same: its own three files are settings, not pages.
     assert.equal(prepare({ distDir: directory, log: () => {} }).files, 4);
 });
 

@@ -49,7 +49,7 @@ is only still needed for the trailers.
 | `edge/wrangler.jsonc` | Site settings. No routes or permanent pictures binding. |
 | `edge/pictures.mjs`, `edge/pictures.wrangler.jsonc` | The pictures Route. A miss goes to the site with `x-abs-picture: miss` to prevent a loop. A failed fetch returns an uncached 503. |
 | `edge/routing.cjs`, `edge/media.cjs` | The `vercel.json` rules, and which files go to the picture host. |
-| `scripts/edge/prepare-assets.js` | Run after `npm run build`. Writes `dist/_headers` (the `vercel.json` header rules for files Cloudflare serves itself) and `dist/.assetsignore`, and stops if the site is over the free plan's limits (20,000 files, 25 MB a file). |
+| `scripts/edge/prepare-assets.js` | Run after `npm run build`. Writes `dist/_headers` (the `vercel.json` header rules for files Cloudflare serves itself), `dist/_redirects` (the short addresses of `vercel.json`, which Cloudflare follows itself, so they cost no request) and `dist/.assetsignore`, and stops if the site is over the free plan's limits (20,000 files, 25 MB a file). |
 | `scripts/render/server-part.js`, `scripts/render/select-server.js` | Fingerprint the packaged server and choose whether to publish it. |
 | `scripts/edge/wait-for-backend.js` | Checks the exact Render build selected for the pages. |
 | `scripts/edge/check-edge.js` | About 30 read-only checks of a running edge: `node scripts/edge/check-edge.js --url <address> [--commit <sha>]`. |

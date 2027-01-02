@@ -34,11 +34,11 @@ const lists = () => new Set(JSON.parse(execFileSync(process.execPath, ['--no-war
     ]));`], { cwd: root, encoding: 'utf8' })));
 
 const fights = () => JSON.parse(execFileSync(process.execPath, ['--no-warnings', '--import', './scripts/json-hook.mjs', '--input-type=module', '-e', `
-    const { PAIRS } = await import('./astro/src/lib/matchups.js');
+    const { MATCHUP_PAGES } = await import('./astro/src/lib/rank-places.js');
     const { HUMAN_OPPONENTS, humanPairSlug } = await import('./astro/src/lib/human.js');
     const { ABROAD, FIGHTS, pathOf } = await import('./astro/src/lib/fights-abroad.mjs');
     console.log(JSON.stringify([
-        ...[...PAIRS.map(pair => pair.slug), ...HUMAN_OPPONENTS.map(animal => humanPairSlug(animal))].map(slug => '/compare/' + slug),
+        ...[...MATCHUP_PAGES.map(pair => pair.slug), ...HUMAN_OPPONENTS.map(animal => humanPairSlug(animal))].map(slug => '/compare/' + slug),
         ...Object.keys(ABROAD).flatMap(tongue => FIGHTS.map(slugs => pathOf(tongue, slugs)))
     ]));`], { cwd: root, encoding: 'utf8' }));
 
@@ -72,7 +72,10 @@ const left = pathname => fs.readFileSync([pathname === '/' ? 'index.html' : path
 test('Google leaves out these pages and nothing else, and they have a sitemap of their own', { skip: !built && 'dist/ not built' }, async () => {
     const { CODES, pathIn } = await import('../astro/src/lib/daily-abroad.mjs');
     const { LISTS_ON_GOOGLE, fightOnGoogle } = await import('../astro/src/lib/google.mjs');
-    const all = new Set([...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...newcomers, ...CODES.map(pathIn), '/embed']);
+    const places = JSON.parse(execFileSync(process.execPath, ['--no-warnings', '--import', './scripts/json-hook.mjs', '--input-type=module', '-e', `
+        const { RANK_PLACES } = await import('./astro/src/lib/rank-places.js');
+        console.log(JSON.stringify(RANK_PLACES.map(one => one.path)));`], { cwd: root, encoding: 'utf8' }));
+    const all = new Set([...places, ...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...newcomers, ...CODES.map(pathIn), '/embed']);
     const main = locs('sitemap.xml');
     assert.deepEqual(main.filter(left), [], 'the main sitemap only names pages for Google');
     assert.equal(fs.existsSync(path.join(dist, 'sitemap-lists.xml')), all.size > 0);

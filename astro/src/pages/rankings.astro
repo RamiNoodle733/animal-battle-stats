@@ -5,6 +5,7 @@
 // page sits under it. This page names /stats as its canonical address, which also keeps
 // /rankings out of the sitemap (scripts/generate-sitemap.mjs lists canonical addresses).
 import Base from '../layouts/Base.astro';
+import PlaceLinks from '../components/PlaceLinks.astro';
 import AnimalDatabase from '../components/AnimalDatabase.astro';
 import { rankingPage } from '../lib/ranking-meta.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
@@ -12,5 +13,13 @@ import { sectionPreview, sectionAlt } from '../lib/previews.js';
 const page = rankingPage();
 ---
 <Base title={page.title} description={page.description} path={page.path} canonicalPath="/stats" image={sectionPreview('rankings')} imageAlt={sectionAlt('rankings')} jsonLd={page.jsonLd} active="animals">
-    <AnimalDatabase sort={page.sort} heading={page.heading} list={page.list} about={page.about} />
+    <AnimalDatabase sort={page.sort} heading={page.heading} list={page.list} about={page.about}>
+        <details slot="places" class="by-place">
+            <summary>Rankings by place</summary>
+            <PlaceLinks />
+        </details>
+    </AnimalDatabase>
 </Base>
+<style>
+    .by-place summary { padding: 12px 14px; cursor: pointer; color: var(--gold); background: var(--hex); font-weight: 800; }
+</style>

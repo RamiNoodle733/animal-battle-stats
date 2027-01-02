@@ -27,6 +27,8 @@ function play(user, again) {
     const code = tongue();
     const diff = '/extreme-diff' + (code !== 'en' && TONGUES[code] ? '?lang=' + code : '');
     const done = doneToday(dayNumber(Date.now()), user);
+    // The other two games want the animals' English names, so the Arabic page offers only its own.
+    if (code === 'ar') return done.includes('rare-spawn') ? null : { label: say('Play Rare Spawn'), href: '/ar/rare-spawn' };
     if (!again && !done.includes('extreme-diff')) {
         return { label: say('Play Extreme Diff'), pay: say('+{n} XP and more', { n: FINISH.xp }), href: diff };
     }

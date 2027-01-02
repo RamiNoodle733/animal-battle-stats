@@ -79,6 +79,7 @@ test('the ranking pages ask in Google what people type, and no whale lives on la
         const line = page.match(/<meta name="description" content="([^"]*)"/)[1];
         assert.ok(line.length <= 158, `${file}: ${line.length} letters`);
         if (rankingAnswers[path.basename(file, '.html')]?.answers) continue;
+        if (/-(?:in|on)-/.test(file)) { assert.match(line, /^What is the \w+ (?:native )?animal (?:in|on) .+\? (?:Compare|See) .+\.$/, file); continue; }
         assert.match(line, /^(?:What|Which) .+\? \d+ real animals ranked (?:by|from) .+ watch them fight\./, file);
     }
     const all = fs.readFileSync([path.join(dist, 'rankings.html'), path.join(folder, 'index.html')].find((file) => fs.existsSync(file)), 'utf8');

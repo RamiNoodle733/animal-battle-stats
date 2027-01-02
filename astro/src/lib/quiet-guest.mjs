@@ -1,19 +1,25 @@
-// On a page full of guests one guest in twenty is counted for all twenty (data/quiet-guests.mjs, scripts/quiet-guest.js), and says so: "rare_start_ja*20".
+// On a page full of players one in twenty is counted for all twenty (data/quiet-guests.mjs, scripts/quiet-guest.js), and says so: "rare_start_ja*20".
 // Only for the steps nearly everybody takes. Anything rarer, an account or a payment above all, everybody says for themselves, one by one.
 // The counter (edge/tally.mjs) reads the same lines.
-const USUAL = /^(?:came_ja_(?:rare|size|zoom|beat)|(?:rare|size|zoom)_(?:start|finish)_ja|ja_beat_(?:start|finish)|ja_km\d+|offer_seen)$/;
+const USUAL = /^(?:came_ja_(?:rare|size|zoom|beat|men)|(?:rare|size|zoom)_(?:start|finish)_ja|ja_men_(?:start|finish)|came_ar_beat|(?:ja|ar)_beat_(?:start|finish|p(?:0|[1-9]0|100))|(?:ja|ar)_hand_[0-9a-f]{3}|ja_km\d+|ja_shelf|offer_seen)$/;
 export const usual = (name) => USUAL.test(name);
 
 // Neither | nor ~ occurs in the Japanese book. Keep spaces inside a name off the tally's word boundaries.
 export const saidName = name => typeof name === 'string' && name.trim() === name && /^[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー・()（）「」a-zA-Z0-9 ]{0,30}$/u.test(name);
 export function saidWord(game, path) {
-    if (game.kind !== 'day' || game.untimed || path.replace(/\/$/, '') !== '/ja/rare-spawn') return '';
+    if (game.kind !== 'day' && game.kind !== 'more') return '';
+    const page = path.replace(/\/$/, '');
+    if (page !== '/ja/rare-spawn' && !(game.kind === 'more' && page === '/ja/rare-spawn/unlimited')) return '';
     try {
         const lot = globalThis.localStorage.getItem('abs:lot');
         if (!lot || !(+lot >= 0 && +lot < 0.1)) return '';
     } catch { return ''; }
-    const names = game.picks.map(pick => saidName(pick?.name) ? pick.name.replace(/ /g, '~') : '');
-    return `said_${game.day}_${names.join('|')}`;
+    const words = (game.gaps || []).map(word => 'gap_' + word);
+    if (game.kind === 'day' && !game.untimed) {
+        const names = game.picks.map(pick => saidName(pick?.name) ? pick.name.replace(/ /g, '~') : '');
+        words.unshift(`said_${game.day}_${names.join('|')}`);
+    }
+    return words.join(' ');
 }
 
 // "NemuiKapibara27". A name has 20 letters at most.

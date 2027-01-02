@@ -1,0 +1,1432 @@
+## 0 Dobermann (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1388251572
+weight [Characteristics] Dogs stand some 68–72 cm at the withers, with a weight usually in the range 40–45 kg; bitches are considerably smaller, with height and weight ranges of 63–68 cm and 32–35 kg respectively.
+age [Life expectancy] A 2024 Italian study found a life expectancy of 8 years for the breed compared to 10 years overall.
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q38358 [{"property":"P2067","measure":"mass","amount":"+40","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"statement":"Q38358$8ed9b125-49dd-e797-d57d-751982330481"},{"property":"P2067","measure":"mass","amount":"+45","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 1 Duck (Anas platyrhynchos) Bird, water
+https://en.wikipedia.org/w/index.php?oldid=1392523180
+weight [Lead] It is often slightly heavier than most other dabbling ducks, weighing 0.7–1.6 kg (1.5–3.5 lb).
+weight [Description] It is 50–65 cm (20–26 in) long, of which the body makes up around two-thirds, and has a wingspan of 81–98 cm (32–39 in); it weighs 0.7–1.6 kg (1.5–3.5 lb).
+length [Lead] The mallard is 50–65 cm (20–26 in) long, of which the body makes up around two-thirds the length.
+length [Lead] The wingspan is 81–98 cm (32–39 in) and the bill is 4.4 to 6.1 cm (1.7 to 2.4 in) long.
+age [Description] The adulthood age for mallards is fourteen months, and the average life expectancy is three years, but they can live to twenty.
+https://www.wikidata.org/wiki/Q25348 [{"property":"P2050","measure":"wingspan","amount":"+0.88","unit":"http://www.wikidata.org/entity/Q11573","unitLabel":"m","sex":[],"statement":"Q25348$d7002999-4c66-2d9e-f214-098b1e2e9bb5"}]
+
+## 2 Copperhead (Agkistrodon contortrix) Reptile, land
+https://en.wikipedia.org/w/index.php?oldid=1393347240
+weight [Description] Males do not typically exceed 74 to 76 cm (29 to 30 in) and weigh from 101.5 to 343 g (3+9⁄16 to 12+1⁄8 oz), with a mean of roughly 197.4 g (6+15⁄16 oz).
+weight [Description] Females do not typically exceed 60 to 66 cm (23+1⁄2 to 26 in), and have a mean body mass of 119.8 g (4+7⁄32 oz).
+length [Lead] Adults grow to a typical length (including tail) of 50–95 cm (20–37 in).
+
+## 3 Chicken (Gallus gallus domesticus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1393979645
+weight [Description] Newly hatched chicks of both modern and heritage varieties weigh the same, about 37 g (1.3 oz).
+weight [Description] Modern varieties however grow much faster; by day 35 a Ross 708 broiler may weigh 1.8 kg (4.0 lb) as against the 1.05 kg (2.3 lb) of a heritage chicken of the same age.
+age [Description] A chicken may live for 5–10 years, depending on the breed.
+
+## 4 Clam (Mercenaria mercenaria) Invertebrate, water
+
+## 5 Clownfish (Amphiprion ocellaris) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1371007271
+length [Lead] A. ocellaris are known to grow about 11 cm (4.3 inches) long.
+length [Description] The common clownfish is a small fish which grows up to 11 cm (4.3 inches).
+https://en.wikipedia.org/w/index.php?oldid=1393643855
+length [Characteristics] Clownfish vary in size; the maroon clownfish can reach 160 mm (6.3 in) long while the orange clownfish reaches only 80 mm (3.1 in).
+
+## 6 Clouded yellow butterfly (Colias croceus) Insect, land
+
+## 7 Dove (Zenaida macroura) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1393400406
+weight [Description] Mourning doves weigh 112–170 g (4.0–6.0 oz), usually closer to 128 g (4.5 oz).
+length [Description] The mourning dove is a medium-sized, slender dove approximately 31 cm (12 in) in length.
+length [Description] The mourning dove has a wingspan of 37–45 cm.
+speed [Lead] The bird is a strong flier, capable of speeds up to 88 km/h (55 mph).
+https://en.wikipedia.org/w/index.php?oldid=1393146202
+weight [Size] Pigeons and doves exhibit considerable variation in size, ranging in length from 15 to 75 centimetres (5.9 to 29.5 in), and in weight from 30 g (0.066 lb) to above 2,000 g (4.4 lb).
+weight [Size] The largest extant species are the crowned pigeons of New Guinea, which are nearly turkey-sized, with lengths of 66–79 cm (26–31 in) and weights ranging 1.8–4 kg (4.0–8.8 lb).
+weight [Size] The least massive columbids belong to species in the genus Columbina; the common ground dove (Columbina passerina) which is only slightly larger than a house sparrow, weighing as little as 22 g (0.78 oz).
+length [Size] The dwarf fruit dove, which may measure as little as 13 cm (5.1 in) long, has a marginally smaller total length than any other species from this family.
+
+## 8 Blue tit (Cyanistes caeruleus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1393563282
+weight [Description] The Eurasian blue tit is usually 10.5–12 cm (4.1–4.7 in) long with a wingspan of 17.5–20 cm (6.9–7.9 in) for both sexes, and weighs about 11 g (0.39 oz).
+https://www.wikidata.org/wiki/Q25404 [{"property":"P2067","measure":"mass","amount":"+1.14","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q25404$0811e46c-b5f6-4f96-9890-b3e7d91cecb3"},{"property":"P2067","measure":"mass","amount":"+11.8","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"stateme
+
+## 9 Fer-de-lance (Bothrops asper) Reptile, land
+https://en.wikipedia.org/w/index.php?oldid=1385847640
+weight [Lead] With a mass of up to 6 kilograms (13 lb), and a maximal length of 2.5 metres (8.2 ft), the terciopelo is among the largest vipers.
+weight [Description] Specimens of this species may weigh up to 6 kilograms (13 lb) and are often 1.2 to 1.8 meters (3.9 to 5.9 ft) in length.
+weight [Venom] Venom yield (dry weight) averages 458 mg, with a maximum of 1530 mg (Bolaños, 1984) and an LD50 in mice of 2.844 mg/kg IP.
+
+## 10 Golden Retriever (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393805278
+weight [Appearance] Healthy adult examples typically weigh between 25 and 34 kilograms (55 and 75 lb).
+height [Appearance] The Golden Retriever is a powerfully built, medium-sized breed of dog; according to the Kennel Club breed standard, dogs stand from 56 to 61 centimetres (22 to 24 in) and bitches from 51 to 56 centimetres (20 to 22 in).
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q38686 [{"property":"P2048","measure":"height","amount":"+56","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":["male"],"statement":"Q38686$a398f0fa-44d8-f310-686b-895a561341a7"},{"property":"P2048","measure":"height","amount":"+61","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 11 Groove-billed ani (Crotophaga sulcirostris) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1329367332
+weight [Description] The groove-billed ani is about 34 cm (13 in) long, and weighs 70–90 g (2.5–3.2 oz).
+length [Description] Wingspan ranges 41–46 cm (16–18 in).
+https://www.wikidata.org/wiki/Q791145 [{"property":"P2067","measure":"mass","amount":"+10.3","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q791145$211a935d-4620-4d9a-8da0-2db189defec7"},{"property":"P2067","measure":"mass","amount":"+79","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":["male"],"st
+
+## 12 Harlequin shrimp (Hymenocera picta) Crustacean, water
+
+## 13 Kingfisher (Alcedo atthis) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1386474299
+weight [Description] It is about 16 cm (6+1⁄2 in) long with a wingspan of 25 cm (10 in), and weighs 34–46 g (1+3⁄16–1+5⁄8 oz).
+https://en.wikipedia.org/w/index.php?oldid=1378290105
+weight [Description] The smallest species of kingfisher is the African dwarf kingfisher (Ispidina lecontei), which averages 10 cm (3.9 in) in length and between 9 and 12 g (0.32 and 0.42 oz) in weight.
+weight [Description] The largest kingfisher in Africa is the giant kingfisher (Megaceryle maxima), which is 42 to 46 cm (17 to 18 in) in length and 255–426 g (9.0–15.0 oz) in weight.
+weight [Description] The common Australian kingfisher, known as the laughing kookaburra (Dacelo novaeguineae), is the heaviest species, with females reaching nearly 500 g (18 oz) in weight.
+https://www.wikidata.org/wiki/Q79915 [{"property":"P2067","measure":"mass","amount":"+4.3","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q79915$dbc7c5b8-6b8b-4e02-ae18-39adeac3c83a"},{"property":"P2050","measure":"wingspan","amount":"+25","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"stat
+
+## 14 Megamouth shark (Megachasma pelagios) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1388855952
+weight [Description] Weights of up to 1,215 kg (2,679 lb) have been reported.
+length [Description] A 2024 study estimated that a male specimen caught off the coast of Ecuador in 2014 may have measured 8–9 metres (26–30 ft) in total length, based on eyewitness accounts and the dimensions of the caudal fin.
+length [Lead] Rarely seen by humans, it measures around 4–5.5 m (13–18 ft) long and is the smallest of the three extant filter-feeding sharks alongside the much larger whale shark and basking shark.
+length [Description] Megamouths are large sharks, able to grow to 5.49 metres (18 ft 0 in) in length.
+
+## 15 Mule (Equus asinus x Equus caballus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394304446
+weight [Characteristics] The median weight range is between about 370 and 460 kg (820 and 1000 lb).
+height [Characteristics] Depending upon the characteristics of the dam, mules can vary widely in size, from small miniature mules under 125 cm (50 in) to large and powerful draught mules standing up to 180 cm (70 in) at the withers.
+
+## 16 Newt (Lissotriton vulgaris) Amphibian, water
+https://en.wikipedia.org/w/index.php?oldid=1388896497
+weight [General characteristics] Adult body weight varies between 0.3–5.2 g (0.011–0.183 oz), decreasing during the breeding season.
+length [Lead] They reach an average length of 8–11 cm (3.1–4.3 in), with males being larger than females.
+age [Lifecycle and behaviour] The efts turn into mature adults at two to three years of age, and newts can live for 6–14 years in the wild.
+https://www.wikidata.org/wiki/Q215247 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+20","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q215247$3388d3b0-3669-49bc-a2a0-5abe690cae7a"}]
+
+## 17 Olinguito (Bassaricyon neblina) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1388509198
+weight [Description] Its average weight is 900 grams (2 lb), making it the smallest procyonid.
+
+## 18 Salmon (Salmo salar) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1392632834
+weight [Description] After two years at sea, the fish average 71 to 76 cm (28 to 30 in) in length and 3.6 to 5.4 kg (7.9 to 11.9 lb) in weight.
+weight [Description] An Atlantic salmon netted in 1960 in Scotland, in the estuary of the river Hope, weighed 49.44 kg (109.0 lb), the heaviest recorded in all available literature.
+length [Lead] It is the third largest of the Salmonidae, behind Siberian taimen and Pacific Chinook salmon, growing up to 1 m (3.3 ft) in length.
+https://en.wikipedia.org/w/index.php?oldid=1390659840
+weight [Distribution] It is the smallest of the Pacific species, with an average weight of 1.6 to 1.8 kg (3.5 to 4.0 lb).
+
+## 19 Sand tiger shark (Carcharias taurus) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1394410471
+weight [Description] Adult sand tigers range from 2 m (6.6 ft) to 3.2 m (10.5 ft) in length with most specimens reaching a length of around 2.2–2.5 m and 91 kg (201 lb) to 159 kg (351 lb) in weight.
+length [Lead] The sand tiger's length can reach 3.2 m (10.5 ft) but is normally 2.2–2.5 m in length.
+https://www.wikidata.org/wiki/Q625161 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+12","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q625161$240be9cc-f6d8-4976-8ab3-b6749046a9fb"}]
+
+## 20 Short-eared owl (Asio flammeus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1389745511
+weight [Description] The short-eared owl is a medium-sized owl measuring 34–43 cm (13–17 in) in length and weighing 206–475 g (7.3–16.8 oz).
+https://www.wikidata.org/wiki/Q25769 [{"property":"P2050","measure":"wingspan","amount":"+102","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"statement":"Q25769$5889434c-4aca-bb53-e56f-0ab0f8ad42f0"}]
+
+## 21 Stick insect (Carausius morosus) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1388287973
+length [Description] Females are elongated and about 80–100 mm (3–4 in) in length, ranging from a light green to a darkish brown in colour.
+https://en.wikipedia.org/w/index.php?oldid=1392657290
+weight [Description] The heaviest species of phasmid is likely to be Heteropteryx dilatata, the females of which may weigh as much as 65 g (2.3 oz).
+length [Description] Males of the smallest species, such as Timema cristinae, reach about 2 centimetres (0.8 in) long, while females of the longest, an undescribed species informally known as Phryganistria "chinensis", can be up to 64 centimetres (25 in) in total length, including outstretched legs.
+age [Life cycle] The lifespan of Phasmatodea varies by species, but ranges from a few months to up to three years.
+
+## 22 Toad (Bufo bufo) Amphibian, land
+https://en.wikipedia.org/w/index.php?oldid=1392462308
+length [Description] The common toad can grow to around 15 cm (6 in) in length.
+age [Description] In the wild, common toads are thought to live for about ten to twelve years.
+
+## 23 Woodpecker (Dendrocopos major) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1392533757
+weight [Description] An adult great spotted woodpecker is 20–24 cm (7.9–9.4 in) long, weighs 70–98 g (2.5–3.5 oz) and has a 34–39 cm (13–15 in) wingspan.
+https://www.wikidata.org/wiki/Q26209 [{"property":"P2067","measure":"mass","amount":"+5.7","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q26209$bbd45fca-2ea9-4287-a385-ce15507697b6"},{"property":"P2067","measure":"mass","amount":"+89","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement"
+
+## 24 Yellow-bellied sea snake (Hydrophis platurus) Reptile, water
+https://en.wikipedia.org/w/index.php?oldid=1388262598
+length [Morphology] Total length for males is up to 720 mm (28 in), for females up to 880 mm (35 in); tail length for males is up to 80 mm (3.1 in), females up to 90 mm (3.5 in).
+
+## 25 Dog (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394272904
+weight [Characteristics] The AKC standard includes an ideal weight for dogs of 25–36 kg (55–80 lb) and for bitches as 25–32 kg (55–70 lb).
+height [Characteristics] The guidelines for height vary between the AKC, which gives 55 to 62 centimetres (21.5 to 24.5 in) for dogs and 55 to 60 centimetres (21.5 to 23.5 in) for bitches, The Kennel Club which advises that dogs should be 56 to 57 centimetres (22 to 22.5 in) with bitches between 55 and 56 centimetres (21.5 and 22 in), and the FCI which quotes a range of 56 to 57 centimetres (22 to 22.5 in) for dogs with bitches ideal at 54 t
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q38726 [{"property":"P2048","measure":"height","amount":"+56","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":["male"],"statement":"Q38726$ba181001-45fa-d30c-b48d-7bea4659c4d0"},{"property":"P2048","measure":"height","amount":"+57","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 26 Squirrel (Sciurus carolinensis) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393392094
+weight [Characteristics] The head and body length is from 23 to 30 cm (9.1 to 11.8 in), the tail from 19 to 25 cm (7.5 to 9.8 in), and the adult weight varies between 400 and 600 g (14 and 21 oz).
+length [Characteristics] The bounding stride can be 60 to 90 cm (2 to 3 ft) long.
+https://en.wikipedia.org/w/index.php?oldid=1393397563
+weight [Characteristics] Squirrels are generally small animals, ranging in size from the African pygmy squirrel and least pygmy squirrel at 10–14 cm (3.9–5.5 in) in total length and just 12–26 g (0.42–0.92 oz) in weight, to the Bhutan giant flying squirrel at up to 1.27 m (4 ft 2 in) in total length, while several marmot species can weigh 8 kg (18 lb) or more.
+age [Lifetime] Adult squirrels can have a lifespan of 5 to 10 years in the wild.
+https://www.wikidata.org/wiki/Q468500 [{"property":"P2067","measure":"mass","amount":"+15.5","unit":"http://www.wikidata.org/entity/Q41803","upperBound":"+18","lowerBound":"+13","unitLabel":"g","sex":[],"statement":"Q468500$620f3419-23dd-4d26-8abe-dd06cc5edb1b"},{"property":"P4214","measure":"maximumLifeSpan","amount":"+23.6","unit":"http://www.wikidata.or
+
+## 27 Horse (Equus caballus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1387623215
+weight [Size and measurement] Light-riding horses usually range in height from 14 to 16 hands (56 to 64 inches, 142 to 163 cm) and can weigh from 380 to 550 kilograms (840 to 1,210 lb).
+weight [Size and measurement] Larger-riding horses usually start at about 15.2 hands (62 inches, 157 cm) and often are as tall as 17 hands (68 inches, 173 cm), weighing from 500 to 600 kilograms (1,100 to 1,320 lb).
+weight [Size and measurement] They can weigh from about 700 to 1,000 kilograms (1,540 to 2,200 lb).
+age [Lead] They reach full adult development by age five, and have an average lifespan of between 25 and 30 years.
+
+## 28 Cow (Bos taurus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1392768247
+weight [Description] British Hereford cows, for example, weigh 600–800 kg (1,300–1,800 lb), while the bulls weigh 1,000–1,200 kg (2,200–2,600 lb).
+weight [Description] Cattle breeds vary widely in size; the tallest and heaviest is the Chianina, where a mature bull may be up to 1.8 m (5 ft 11 in) at the shoulder, and may reach 1,280 kg (2,820 lb) in weight.
+https://www.wikidata.org/wiki/Q830 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+48","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q830$b9b2e059-4735-05d5-bad0-11ad7e5c3ff9"}]
+
+## 29 Deer (Odocoileus virginianus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1391761590
+weight [Size and weight] Including all races, the average summer weight of adult males is 68 kg (150 lb) and is 45 kg (100 lb) in adult females.
+weight [Size and weight] North American male deer (bucks) usually weigh 68 to 136 kg (150 to 300 lb), but mature bucks over 180 kg (400 lb) have been recorded in the northernmost reaches of their native range, namely Minnesota, Ontario, and Manitoba.
+weight [Size and weight] The female (doe) in North America usually weighs from 40 to 90 kg (88 to 198 lb).
+length [Size and weight] Length ranges from 95 to 220 cm (37 to 87 in), including a tail of 10 to 37 cm (4 to 15 in), and the shoulder height is 53 to 120 cm (21 to 47 in).
+https://en.wikipedia.org/w/index.php?oldid=1392652552
+weight [Description] The elk stands 1.4–2 metres (4 ft 7 in – 6 ft 7 in) at the shoulder and weighs 240–450 kilograms (530–990 lb).
+weight [Description] The northern pudu is the smallest deer in the world; it reaches merely 32–35 centimetres (12+1⁄2–14 in) at the shoulder and weighs 3.3–6 kilograms (7+1⁄4–13+1⁄4 lb).
+weight [Description] The largest extant deer is the moose, which is nearly 2.6 metres (8 ft 6 in) tall and weighs up to 800 kilograms (1,800 lb).
+https://www.wikidata.org/wiki/Q215887 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+23","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q215887$93333fda-6005-45c4-be23-0b796783d465"}]
+
+## 30 Goat (Capra hircus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1387275493
+weight [Description] Each breed of goat has specific weight ranges, which vary from more than 140 kg (310 lb) for bucks of larger breeds such as the Boer, to 20 to 27 kg (44 to 60 lb) for smaller does.
+height [Description] At the bottom of the size range are miniature breeds such as the African Pygmy, which stand 41 to 58 cm (16 to 23 in) at the shoulder as adults.
+https://www.wikidata.org/wiki/Q2934 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+20.8","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q2934$0243b249-4199-88b7-8e73-7dce3f98dc2c"},{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","upperBound":"+1
+
+## 31 Sheep (Ovis aries) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1389294360
+weight [Characteristics] Mature weight varies with breed and nutrition; ewes range from 45–90 pounds (20–41 kg) in the Soay to 170–250 pounds (77–113 kg) in the Suffolk.
+https://www.wikidata.org/wiki/Q7368 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+22.8","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q7368$e5c2a9a2-4ad5-2cdf-f580-aa7e3ab0a2db"}]
+
+## 32 Frog (Rana temporaria) Amphibian, land
+https://en.wikipedia.org/w/index.php?oldid=1371074037
+weight [Description] The average mass is 22.7 g (0.80 oz); the female is usually slightly larger than the male.
+weight [Description] These smooth-skinned frogs can grow to an average weight of 22.7 grams and length of seven to ten centimetres (2.8-3.9 in) with colors varying from gray to green, brown, yellow, or red and may be covered in blotches.
+length [Description] The adult common frog has a body length of 6 to 9 centimetres (2.4 to 3.5 in).
+age [Life cycle] Sexual maturity occurs only after three years, and common frogs will typically live between six and eight years.
+https://en.wikipedia.org/w/index.php?oldid=1394303573
+weight [Morphology and physiology] Frogs range in size from a snout–vent length of 7.7 mm (0.30 in) (the Paedophryne amauensis of Papua New Guinea) to about 35 cm (14 in) (the goliath frog (Conraua goliath) of central Africa, which is about 3.3 kg (7.3 lb)).
+
+## 33 Turtle (Chrysemys picta) Reptile, water
+https://en.wikipedia.org/w/index.php?oldid=1393820666
+weight [Description] The female weighs around 500 g (18 oz) on average, against the males' average adult weight of roughly 300 g (11 oz).
+length [Description] Adult painted turtles can grow to 13–25 cm (5–10 in) long, with males being smaller.
+age [Lead] Adults in the wild can live for more than 55 years.
+https://en.wikipedia.org/w/index.php?oldid=1393928102
+weight [Size] The largest living species of turtle (and fourth-largest reptile) is the leatherback turtle (Dermochelys coriacea), which can reach over 2.7 m (8 ft 10 in) in length and weigh over 500 kg (1,100 lb).
+weight [Size] The smallest living turtle is the speckled tortoise (Chersobius signatus) of South Africa, measuring no more than 10 cm (3.9 in) in length and weighing 172 g (6.1 oz).
+weight [Size] The largest known turtle was Archelon ischyros, a Late Cretaceous sea turtle up to 4.5 m (15 ft) long, 5.25 m (17 ft) wide between the tips of the front flippers, and estimated to have weighed over 2,200 kg (4,900 lb).
+age [Lifespan] A Galápagos tortoise named Harriet was collected by Charles Darwin in 1835; it died in 2006, having lived for at least 176 years.
+
+## 34 Ant (Lasius niger) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1393798737
+age [Lead] Under laboratory conditions, workers can live at least four years.
+https://en.wikipedia.org/w/index.php?oldid=1393852500
+age [Life cycle] The queens can live for up to 30 years, and workers live from 1 to 3 years.
+https://www.wikidata.org/wiki/Q839823 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+28","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q839823$e2aac7ae-4f95-00a3-8677-8fb42bd3b839"}]
+
+## 35 Crab (Callinectes sapidus) Crustacean, water
+https://en.wikipedia.org/w/index.php?oldid=1392313338
+length [Description] Blue crabs may grow to a carapace width of 23 cm (9 in).
+https://en.wikipedia.org/w/index.php?oldid=1394269940
+weight [Size and shape] The coconut crab is the largest terrestrial arthropod, and indeed the largest extant terrestrial invertebrate, at up to 40 cm (16 in) long and weighing up to 4.1 kg (9 lb).
+length [Lead] Crabs vary in size from the pea crab, a few millimeters wide, to the Japanese spider crab, with a leg span up to 4 m (13 ft).
+
+## 36 Pigeon (Columba livia) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1393778875
+weight [Description] Weight for wild or feral rock doves ranges from 238–380 g (8.4–13.4 oz), though overfed domestic and semi-domestic individuals can exceed normal weights.
+length [Description] The adult of the nominate subspecies of the rock dove is 30 to 35 cm (12 to 14 in) long with a 62 to 68 cm (24 to 27 in) wingspan.
+age [Life cycle] A rock dove's lifespan ranges from 3–5 years in the wild to 15 years in captivity, though longer-lived specimens have been reported.
+https://en.wikipedia.org/w/index.php?oldid=1393146202
+weight [Size] Pigeons and doves exhibit considerable variation in size, ranging in length from 15 to 75 centimetres (5.9 to 29.5 in), and in weight from 30 g (0.066 lb) to above 2,000 g (4.4 lb).
+weight [Size] The largest extant species are the crowned pigeons of New Guinea, which are nearly turkey-sized, with lengths of 66–79 cm (26–31 in) and weights ranging 1.8–4 kg (4.0–8.8 lb).
+weight [Size] The least massive columbids belong to species in the genus Columbina; the common ground dove (Columbina passerina) which is only slightly larger than a house sparrow, weighing as little as 22 g (0.78 oz).
+length [Size] The dwarf fruit dove, which may measure as little as 13 cm (5.1 in) long, has a marginally smaller total length than any other species from this family.
+https://www.wikidata.org/wiki/Q42326 [{"property":"P2067","measure":"mass","amount":"+294","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":["male"],"statement":"Q42326$58756ba6-adab-4c02-85c9-75ffba5059bd"},{"property":"P2067","measure":"mass","amount":"+267","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":["femal
+
+## 37 Bee (Bombus terrestris) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1387506482
+weight [Description and identification] B. terrestris is unique compared to other bees in that their caste of workers exhibit a wide variation in worker size, with thorax sizes ranging from 2.3 to 6.9 mm in length and masses ranging from 68 to 754 mg.
+length [Description and identification] The queen is between 20 and 22 mm long, males range from 14 to 16 mm, and workers from 11 to 17 mm.
+
+## 38 Mouse (Mus musculus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1391536414
+weight [Characteristics] The weight is typically 11–30 g (3⁄8–1 oz).
+length [Characteristics] House mice have an adult body length (nose to base of tail) of 7.5–10 centimetres (3–4 in) and a tail length of 5–10 cm (2–4 in).
+length [Characteristics] The hind feet are short compared to Apodemus mice, only 15–19 mm (9⁄16–3⁄4 in) long; the normal gait is a run with a stride of about 4.5 cm (1+3⁄4 in), though they can jump vertically up to 45 cm (18 in).
+age [Life expectancy] House mice usually live less than one year in the wild, due to a high level of predation and exposure to harsh environments.
+https://www.wikidata.org/wiki/Q83310 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+4","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q83310$d138d937-67e1-45b1-b2d6-c6986b85c4a2"}]
+
+## 39 Moth (Biston betularia) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1390280389
+length [Description] The wingspan ranges from 45 to 62 mm (1.8 to 2.4 in) with a median of 55 mm (2.2 in).
+https://www.wikidata.org/wiki/Q865651 [{"property":"P2050","measure":"wingspan","amount":"+42.5","unit":"http://www.wikidata.org/entity/Q174789","unitLabel":"mm","sex":[],"statement":"Q865651$396b82e8-425b-4963-96cf-58b3a7b83573"}]
+
+## 40 Lamprey (Lampetra planeri) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1369815204
+length [Description] Adult brook lampreys measure from 12 to 14 cm (4.7 to 5.5 in).
+https://en.wikipedia.org/w/index.php?oldid=1391372882
+weight [Lifecycle] While the majority of (invertebrate) suspension feeders thrive in waters containing under 1 mg suspended organic solids per litre (<1 mg/l), ammocoetes demand minimum 4 mg/l, with concentrations in their habitats having been measured up to 40 mg/l.
+length [Lifecycle] Ammocoetes can grow from 3–4 inches (8–10 centimetres) to about 8 inches (20 cm).
+
+## 41 Cane Corso (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393521402
+weight [Characteristics] According to the international standard, dogs should stand some 62–70 cm at the withers and weigh 45–50 kg; bitches are about 4 cm smaller, and weigh some 5 kg less.
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q21082 [{"property":"P2067","measure":"mass","amount":"+45","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"statement":"Q21082$b0dd5307-4129-3c7b-2ce8-da51ed4e5903"},{"property":"P2067","measure":"mass","amount":"+50","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 42 Dachshund (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394328493
+weight [Size] A full-grown standard Dachshund typically weighs 7.5 to 14.5 kg (16 to 32 lb), while the miniature variety normally weighs less than 5.5 kg (12 lb).
+weight [Size] The kaninchen weighs 3.5 to 5 kg (8 to 11 lb).
+age [Life expectancy] A 2024 study in the UK found a life expectancy of 13.2 years for the breed compared to an average of 12.7 for purebreeds and 12 for crossbreeds with the Miniature Dachshund found to have a life expectancy of 14 years.
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q29099 [{"property":"P2048","measure":"height","amount":"+5","unit":"http://www.wikidata.org/entity/Q218593","unitLabel":"Q218593","sex":[],"statement":"Q29099$60249727-4fe6-093e-d08d-db7868196eb0"},{"property":"P2048","measure":"height","amount":"+9","unit":"http://www.wikidata.org/entity/Q218593","unitLabel":"Q218593","sex"
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 43 Tardigrade (Hypsibius exemplaris) Invertebrate, land
+https://www.wikidata.org/wiki/Q5194 [{"property":"P2043","measure":"length","amount":"+0.5","unit":"http://www.wikidata.org/entity/Q174789","unitLabel":"mm","sex":[],"statement":"Q5194$fadd57c2-4671-5a83-490b-bb2dfdea346b"}]
+
+## 44 Squid (Loligo vulgaris) Cephalopod, water
+https://en.wikipedia.org/w/index.php?oldid=1369871122
+length [Description] The European squid can grow up to 30–40 cm in the mantle length, but more usually they are 15–25 cm long.
+length [Biology] In the Atlantic, young squid hatched in June reach a mantle length of around 12 cm by December and grow to 13 or 14 cm by the following April.
+length [Lead] Its mantle is up to 40 cm (16 in) long.
+age [Biology] Life expectancy is 2 years in females and about 3 years in males.
+
+## 45 Snake (Thamnophis sirtalis) Reptile, land
+https://en.wikipedia.org/w/index.php?oldid=1392235610
+weight [Lead] The average body mass is 150 g (5.3 oz).
+length [Lead] Most common garter snakes have a pattern of yellow stripes on a black, brown or green background, and their average total length (including tail) is about 55 cm (22 in), with a maximum total length of about 137 cm (54 in).
+length [Anatomy and description] Few grow over about 4 ft (1.2 m) long, and most stay smaller.
+https://en.wikipedia.org/w/index.php?oldid=1393466520
+weight [Size] Green anacondas (Eunectes murinus) are considered the heaviest snakes at 97.5 kg (215 lb), and measure 5.21 m (17.1 ft) in length.
+length [Lead] They range in size from the tiny, 10.4 cm-long (4.1 in) Barbados threadsnake to the reticulated python up to 6.95 m (22.8 ft) in length.
+length [Size] Reticulated pythons (Malayopython reticulatus) are the largest living snakes, measuring about 6.95 m (22.8 ft) long.
+
+## 46 Penguin (Pygoscelis adeliae) Bird, water
+https://en.wikipedia.org/w/index.php?oldid=1393668115
+weight [Description] The Adélie penguin is a mid-sized bird, measuring 70–73 cm (28–29 in) in length and weighing 3.8 to 8.2 kg (8.4 to 18.1 lb).
+https://en.wikipedia.org/w/index.php?oldid=1388707675
+weight [Lead] The largest living species is the emperor penguin (Aptenodytes forsteri): on average, adults are about 1.1 m (3 ft 7 in) tall and weigh 35 kg (77 lb).
+weight [Lead] The smallest penguin species is the little blue penguin (Eudyptula minor), also known as the fairy penguin, which stands around 30–33 cm (12–13 in) tall and weighs 1.2–1.3 kg (2.6–2.9 lb).
+length [Anatomy and physiology] The afterfeathers are downy plumes that attach directly to the main feathers and were once thought to account for the bird's ability to conserve heat when under water; the plumules are small down feathers that attach directly to the skin, and are much more dense in penguins than other birds; lastly the filoplumes are small (less than 1 cm long) naked shafts that end in a splay of fibers— filoplumes were thought to gi
+https://www.wikidata.org/wiki/Q187958 [{"property":"P2067","measure":"mass","amount":"+124","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q187958$b3434afb-cf74-4c4e-a78d-704e4eb94764"},{"property":"P2067","measure":"mass","amount":"+5.35","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"
+
+## 47 Dugong (Dugong dugon) Mammal, water
+https://en.wikipedia.org/w/index.php?oldid=1393450284
+weight [Anatomy and morphology] Weight in adults is typically more than 250 kilograms (550 lb) and less than 900 kilograms (1,980 lb).
+weight [Anatomy and morphology] An individual this long is expected to weigh around 420 kilograms (930 lb).
+weight [Anatomy and morphology] A dugong's brain weighs a maximum of 300 g (11 oz), about 0.1% of the animal's body weight.
+length [Anatomy and morphology] An adult's length rarely exceeds 3 metres (10 ft).
+length [Anatomy and morphology] The largest individual recorded was 4.06 metres (13 ft 4 in) long and weighed 1,016 kilograms (2,240 lb), and was found off the Saurashtra coast of west India.
+https://www.wikidata.org/wiki/Q129544 [{"property":"P2067","measure":"mass","amount":"+200","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":[],"statement":"Q129544$5f4ed0ea-9e46-4ce5-8276-00cbfecbe06a"},{"property":"P4214","measure":"maximumLifeSpan","amount":"+73","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":
+
+## 48 Tuatara (Sphenodon punctatus) Reptile, land
+https://en.wikipedia.org/w/index.php?oldid=1393563991
+weight [Lead] Tuatara are greenish brown and grey, and measure up to 80 cm (31 in) from head to tail-tip and weigh up to 1.3 kg (2.9 lb) with a spiny crest along the back, especially pronounced in males.
+weight [Description] Males weigh up to 1 kg (2.2 lb), and females up to 0.5 kg (1.1 lb).
+weight [Description] Brothers Island tuatara are slightly smaller, weighing up to 660 g (1.3 lb).
+length [Description] Adult S. punctatus males measure 61 cm (24 in) in length and females 45 cm (18 in).
+length [Description] The San Diego Zoo even cites a length of up to 80 cm (31 in).
+
+## 49 Chihuahua (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1389975314
+weight [Characteristics] The American breed standard sets a maximum weight of 2.7 kg (5.9 lb) for showing.
+weight [Characteristics] In the British standard a weight of 1.8–2.7 kg (4–6 lb) is preferred – the clause "if two dogs are equally good in type, the more diminutive one is preferred" was removed in 2009.
+weight [Characteristics] Pet Chihuahuas, those bred or purchased primarily as companions rather than show dogs, often weigh more than the breed standard, sometimes exceeding 4.5 kg (9.9 lb), particularly if they have heavier bone structures or are allowed to become overweight.
+length [Characteristics] Generally, the height ranges between 15 and 23 cm (6 and 9 in); some dogs grow to 30 to 38 cm (12 to 15 in).
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q653 [{"property":"P2067","measure":"mass","amount":"+1.5","unit":"http://www.wikidata.org/entity/Q11570","upperBound":"+2.0","lowerBound":"+1.0","unitLabel":"kg","sex":[],"statement":"Q653$77803f4b-4301-32d2-3d89-5ffea3644d1c"},{"property":"P2067","measure":"mass","amount":"+2.5","unit":"http://www.wikidata.org/entity/Q115
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 50 Bat (Myotis lucifugus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394025908
+weight [Diet and foraging] With an average body mass of 9.0 g (0.32 oz), that means that pregnant females consume 61% of their body weight nightly.
+weight [Diet and foraging] Because lactating females have an average mass of 7.9 g (0.28 oz), this means that they consume nearly 85% of their body weight nightly.
+https://en.wikipedia.org/w/index.php?oldid=1392830640
+weight [Lead] The smallest bat, and one of the smallest extant mammals, is Kitti's hog-nosed bat, which is 29–33 mm (1.1–1.3 in) in length, 150 mm (5.9 in) across the forearm and 2 g (0.071 oz) in mass.
+weight [Lead] The largest bats are the flying foxes, with the giant golden-crowned flying fox (Acerodon jubatus) reaching a weight of 1.5 kg (3.3 lb) and having a wingspan of 1.6 m (5 ft 3 in).
+weight [Size] The smallest bat, and one of the smallest mammals, is Kitti's hog-nosed bat (Craseonycteris thonglongyai), which is 29–33 mm (1+1⁄8–1+1⁄4 in) long with a 150-millimetre (5.9 in) forearm and weighs 2 g (0.071 oz).
+age [Life expectancy] The maximum lifespan of bats is three-and-a-half times that of other mammals of similar size; a Siberian bat (Myotis sibiricus) was recaptured in the wild after 41 years, making it the oldest known bat.
+https://www.wikidata.org/wiki/Q746127 [{"property":"P2050","measure":"wingspan","amount":"+0.233","unit":"http://www.wikidata.org/entity/Q11573","unitLabel":"m","sex":[],"statement":"Q746127$3b9d79a8-46af-f36d-4067-6f62aadf1d11"},{"property":"P4214","measure":"maximumLifeSpan","amount":"+34","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+https://www.wikidata.org/wiki/Q28425 [{"property":"P2048","measure":"height","amount":"+1","unit":"http://www.wikidata.org/entity/Q218593","unitLabel":"Q218593","sex":[],"statement":"Q28425$b6f4cb48-4f1b-fbc1-e605-96587322fc85"},{"property":"P2048","measure":"height","amount":"+1","unit":"http://www.wikidata.org/entity/Q3710","unitLabel":"Q3710","sex":[],
+
+## 51 Coelacanth (Latimeria chalumnae) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1393595924
+weight [Anatomy and physiology] Latimeria chalumnae grows up to 1.68 metres (5 ft 6 in) long for males and 2 metres (6 ft 7 in) total length for females, with a maximum known weight of 95 kilograms (209 lb), but averages around 45 kg (99 lb) and 1.5 metres (4 ft 11 in) long.
+
+## 52 Rat (Rattus rattus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393830362
+weight [Description] A typical adult black rat is 12.75 to 18.25 cm (5.02 to 7.19 in) long, not including a 15 to 22 cm (5.9 to 8.7 in) tail, and weighs 75 to 230 g (2.6 to 8.1 oz), depending on the subspecies.
+https://www.wikidata.org/wiki/Q106133 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+4.2","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q106133$5baa2f91-50e7-4102-b086-9958b1ee27d1"}]
+
+## 53 Silverfish (Lepisma saccharinum) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1392512852
+age [Description] Silverfish typically live for up to three years.
+https://www.wikidata.org/wiki/Q26842 [{"property":"P2250","measure":"lifeExpectancy","amount":"+2","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q26842$b80cc104-4ad2-e59a-e218-63c5561a16a8"}]
+
+## 54 Horseshoe crab (Limulus polyphemus) Arthropod, water
+https://en.wikipedia.org/w/index.php?oldid=1391402379
+weight [Anatomy and physiology] Females can grow up to 60 cm (24 in) in length, including tail, and 4.8 kg (11 lb) in weight.
+age [Life cycle and behavior] Longevity is difficult to assess, but the average lifespan is thought to be 20–40 years.
+
+## 55 Shih Tzu (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1389924573
+weight [Description] A Shih Tzu should stand no more than 26.7 cm (101⁄2") at the withers and with an ideal weight of 4.0 to 7.5kg (9 to 17 lbs).
+age [Life expectancy] A 2022 study in the United Kingdom found the life expectancy of the Shih Tzu to be 11 years, a few months below the average life expectancy of all dogs.
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q39357 [{"property":"P2067","measure":"mass","amount":"+4.5","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":[],"statement":"Q39357$59328019-4b9f-6995-abe6-3ae920d7d6b8"},{"property":"P2067","measure":"mass","amount":"+8","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":[],"statement
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 56 Jellyfish (Aurelia aurita) Cnidarian, water
+
+## 57 Echidna (Tachyglossus aculeatus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1391464196
+weight [Description] Short-beaked echidnas are typically 30 to 45 cm (12 to 18 in) in length, with 75 mm (3 in) of snout, and weigh between 2 and 7 kg (4.4 and 15.4 lb).
+weight [Description] Most of this is replenished by its substantial eating of termites—one laboratory study reported ingestion of around 147 g (5.2 oz) a day, most of which was water.
+weight [Description] It can eat quickly; a specimen of around 3 kg (6.6 lb) can ingest 200 g (7.1 oz) of termites in 10 minutes.
+length [Description] Digestion occurs in the small intestine, which is around 3.4 m (11 ft) in length.
+length [Description] The spines, which may be up to 50 mm (2 in) long, are modified hairs, mostly made of keratin.
+https://en.wikipedia.org/w/index.php?oldid=1388634253
+weight [Anatomy] Fully grown females can weigh about 4.5 kilograms (9.9 lb), the males 33% larger, at about 6 kilograms (13 lb).
+age [Anatomy] The average lifespan of an echidna in the wild is estimated at 14–16 years.
+https://www.wikidata.org/wiki/Q193182 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+49.5","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q193182$ca84aee0-58a6-4889-9970-a55b197192b5"}]
+
+## 58 Ragdoll (Felis catus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394286023
+weight [Physical characteristics] Fully-grown females weigh from 8 to 15 pounds (3.6 to 6.8 kg).
+weight [Physical characteristics] Males are substantially larger, ranging from 12 to 20 pounds (5.4 to 9.1 kg) or more.
+https://en.wikipedia.org/w/index.php?oldid=1393410614
+weight [Size] Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).
+length [Size] It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails.
+age [Lifespan and health] Neutering increases life expectancy; one 2024 study found neutered cats to live one year longer than entire cats.
+https://www.wikidata.org/wiki/Q146 [{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146$c48871cd-42e3-9f38-1770-37836d327832"}]
+
+## 59 Owl (Strix aluco) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1390230137
+weight [Description] Weight can range from 385 to 800 g (0.849 to 1.764 lb).
+length [Description] The tawny owl is a robust bird, 37–46 cm (15–18 in) in length, with an 81–105 cm (32–41 in) wingspan.
+speed [Description] The flight of the tawny owl is rather heavy and slow, particularly at takeoff, though the bird can attain a top flight speed of around 50 mph.
+https://en.wikipedia.org/w/index.php?oldid=1392094336
+weight [Anatomy] The smallest owl—weighing as little as 31 g (1+3⁄32 oz) and measuring some 13.5 cm (5+1⁄4 in)—is the elf owl (Micrathene whitneyi).
+weight [Anatomy] The largest females of these species are 71 cm (28 in) long, have a 190 cm (75 in) wing span, and weigh 4.2 kg (9+1⁄4 lb).
+https://www.wikidata.org/wiki/Q25756 [{"property":"P2067","measure":"mass","amount":"+426","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":["male"],"statement":"Q25756$7f312c3a-999d-4802-9ae6-22c4a966c3c9"},{"property":"P2067","measure":"mass","amount":"+524","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":["femal
+
+## 60 Monkey (Macaca mulatta) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393887490
+weight [Description] Adult males measure about 53 cm (21 in) on average and weigh about 7.7 kg (17 lb).
+weight [Lead] Generally brown or grey in colour, it is 47–53 cm (19–21 in) in length with a 20.7–22.9 cm (8.1–9.0 in) tail and weighs 5.3–7.7 kg (12–17 lb).
+weight [Description] Females are smaller, averaging 47 cm (19 in) in length and 5.3 kg (12 lb) in weight.
+https://en.wikipedia.org/w/index.php?oldid=1381262351
+weight [Description] Monkeys range in size from the pygmy marmoset, which can be as small as 117 mm (4+5⁄8 in) with a 172 mm (6+3⁄4 in) tail and just over 100 g (3+1⁄2 oz) in weight, to the male mandrill, almost 1 m (3 ft 3 in) long and weighing up to 36 kg (79 lb).
+https://www.wikidata.org/wiki/Q156606 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+40","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q156606$947d8922-6c59-4bb4-9342-6dcbe771c56a"}]
+
+## 61 Pupfish (Cyprinodon variegatus) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1386048135
+length [Description] The length of the fish averages 30 mm (1.2 in); it ranges to a maximum of 75 mm (3 in).
+
+## 62 Bernese Mountain Dog (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1390478636
+weight [Height and weight ranges] Weights are approximately in the range 35–55 kg for dogs and 35–45 kg for bitches.
+age [Life expectancy] A 2013 Dutch study found a life expectancy of 8 years.
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q37608 [{"property":"P2048","measure":"height","amount":"+66","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":["male"],"statement":"Q37608$bb5f6186-4407-c526-2faa-03c42814818d"},{"property":"P2048","measure":"height","amount":"+68","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 63 Shiba Inu (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q39315 [{"property":"P2048","measure":"height","amount":"+39.5","unit":"http://www.wikidata.org/entity/Q174728","upperBound":"+41.0","lowerBound":"+38.0","unitLabel":"cm","sex":["male"],"statement":"Q39315$e1aeb93f-428f-f2c3-31d2-7cae1ec5d935"},{"property":"P2048","measure":"height","amount":"+36.5","unit":"http://www.wikidat
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 64 Barnacle (Semibalanus balanoides) Crustacean, water
+
+## 65 Raccoon dog (Nyctereutes procyonoides) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394288894
+weight [Description] Weights fluctuate according to season; in March, they weigh 3 kg (6.6 lb), while in August to early September, males average 6.5–7.0 kg (14.3–15.4 lb), with some individuals attaining a maximal weight of 9–10 kg (20–22 lb).
+length [Description] The winter fur is long and thick with dense underfur and coarse guard hairs measuring 120 mm (4.7 in) in length.
+https://www.wikidata.org/wiki/Q133189 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+16.6","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q133189$4827724a-efcc-46e7-b197-fa84de93127f"}]
+
+## 66 Spider (Araneus diadematus) Arachnid, land
+https://en.wikipedia.org/w/index.php?oldid=1389897693
+age [Lead] Although most spiders live for at most two years, tarantulas and other mygalomorph spiders can live for over 20 years.
+
+## 67 Hyrax (Procavia capensis) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1390536165
+weight [Characteristics] Rock hyraxes are squat and heavily built, with adults reaching a length of 50 cm (20 in) and weighing around 4 kg (8.8 lb), with a slight sexual dimorphism, males being about 10% heavier than females.
+weight [Lead] Rock hyraxes weigh 4–5 kg (8.8–11.0 lb) and have short ears.
+https://en.wikipedia.org/w/index.php?oldid=1387327336
+weight [Lead] Modern hyraxes are typically between 30 and 70 cm (12 and 28 in) in length and weigh between 2 and 5 kg (4 and 11 lb).
+weight [Lead] The largest known extinct hyracoid, Titanohyrax ultimus, has been estimated to weigh 600–1,300 kilograms (1,300–2,900 lb), comparable to a water buffalo.
+age [Lead] Hyraxes have a life span of 9 to 14 years.
+https://www.wikidata.org/wiki/Q323847 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+14.8","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q323847$ad9d29a7-6ded-4e85-a7c9-af15318af963"}]
+
+## 68 Andean condor (Vultur gryphus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1392333232
+weight [Description] The mean weight is 11.3 kg (25 lb), with the males averaging about a kilogram more at 12.5 kg (28 lb), the females two kilograms less at 10.1 kg (22 lb).
+weight [Description] However, other sources claim a mean species body mass of 10.3 kg (23 lb) for the Andean condor.
+weight [Lead] With a maximum wingspan of 3.3 m (10 ft 10 in) and weight of 15 kg (33 lb), the Andean condor is one of the largest flying birds in the world, and is generally considered to be the largest bird of prey in the world.
+length [Description] The overall length of the Andean condor can range from 100–130 cm (3 ft 3 in – 4 ft 3 in).
+length [Description] The mean wingspan is around 283 cm (9 ft 3 in) and the wings have the largest surface area of any extant bird.
+age [Longevity] In 1983, the Guinness Book of World Records considered the longest-lived bird of any species with a confirmed lifespan was a male Andean condor named Kuzya that died after living 72 years in captivity, having been captured from the wild as a juvenile of undetermined age.
+https://www.wikidata.org/wiki/Q170598 [{"property":"P2050","measure":"wingspan","amount":"+3.048","unit":"http://www.wikidata.org/entity/Q11573","unitLabel":"m","sex":[],"statement":"Q170598$9644adfa-4b3f-4bf8-b5b5-fa03b8163bf4"}]
+
+## 69 Nutria (Myocastor coypus) Mammal, water
+https://en.wikipedia.org/w/index.php?oldid=1393881723
+weight [Appearance] Adults are typically 4–9 kg (9–20 lb) in weight, and 40–60 cm (16–24 in) in body length, with a 30 to 45 cm (12 to 18 in) tail.
+weight [Appearance] It is possible for nutrias to weigh up to 16 to 17 kg (35 to 37 lb), although adults usually average 4.5 to 7 kg (10 to 15 lb).
+weight [Habitat and feeding] Being one of the world's larger extant rodents, a mature, healthy nutria averages 5.4 kg (11 lb 14 oz) in weight, but they can reach as much as 10 kg (22 lb).
+age [Life history] Nutrias can live up to six years in captivity, but individuals rarely live past three years old in the wild.
+https://www.wikidata.org/wiki/Q187704 [{"property":"P2067","measure":"mass","amount":"+225","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q187704$ca4ddfcc-3446-40fd-b843-15385e445e91"},{"property":"P2067","measure":"mass","amount":"+6.7","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"s
+
+## 70 Toothfish (Dissostichus eleginoides) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1390658566
+weight [Lead] The average weight of a commercially caught Patagonian toothfish is 7–10 kg (15–22 lb), depending on the fishery, with large adults occasionally exceeding 100 kg (220 lb).
+weight [Description] This species attains a maximum total length of 215 cm (85 in) although 70 cm (28 in) is more typical, and a maximum published weight of 200 kg (440 lb).
+age [Lead] They are thought to live up to 50 years and to reach a length up to 2.3 m (7.5 ft).
+https://en.wikipedia.org/w/index.php?oldid=1389358649
+weight [Life history] The Patagonian toothfish grows at an average rate of 2 cm and 1 kg per year.
+weight [Description] Toothfishes are large in size, with both species reaching maximum sizes exceeding 100 kg.
+age [Life history] The Patagonian toothfish can live up to at least 50 years of age and the Antarctic toothfish can live to at least 35 years of age.
+
+## 71 Tarantula (Grammostola rosea) Arachnid, land
+https://en.wikipedia.org/w/index.php?oldid=1393532229
+age [Lead] Females have been known to live as long as 20 years, but due to the limited time they have been available on the market (and hence for extensive study), they may live considerably longer than 20 years.
+https://en.wikipedia.org/w/index.php?oldid=1386785244
+weight [Overview] Some of the largest species of tarantula may weigh over 85 g (3 oz); the largest of all, the goliath birdeater (Theraphosa blondi) from Venezuela and Brazil, has been reported to attain a weight of 170 g (6 oz) and a leg-span up to 30 cm (12 in), males being longer and females greater in girth.
+age [Life cycle] Females can live for 30 to 40 years.
+
+## 72 Australian Cattle Dog (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1386408010
+length [Size] The female Australian Cattle Dog measures approximately 43–48 centimetres (17–19 in) at the withers, and the male measures about 46–51 centimetres (18–20 in) at the withers.
+age [Lifespan] In a 2024 UK study of 50 dogs the breed had an average life expectancy of 14 years compared to an average of 12.7 for purebreeds and 12 for crossbreeds.
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q37595 [{"property":"P2048","measure":"height","amount":"+46","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":["male"],"statement":"Q37595$e3e8f3c6-494f-b441-58fe-484c8bbf1941"},{"property":"P2048","measure":"height","amount":"+51","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 73 Bengal cat (Felis catus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393410614
+weight [Size] Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).
+length [Size] It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails.
+age [Lifespan and health] Neutering increases life expectancy; one 2024 study found neutered cats to live one year longer than entire cats.
+https://www.wikidata.org/wiki/Q42583 [{"property":"P2067","measure":"mass","amount":"+8","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"statement":"Q42583$67e1e802-4890-84c6-139a-7ca8d5204b41"},{"property":"P2067","measure":"mass","amount":"+9","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],
+https://www.wikidata.org/wiki/Q146 [{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146$c48871cd-42e3-9f38-1770-37836d327832"}]
+
+## 74 Border Collie (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1391099011
+height [Description] The males' height from withers comes from 48 to 56 centimetres (19 to 22 in), females from 46 to 53 centimetres (18 to 21 in).
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q37710 [{"property":"P2048","measure":"height","amount":"+53","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"statement":"Q37710$8e89ba78-4113-7fe4-eee4-21eac2b1b991"}]
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 75 Beagle (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393874365
+weight [Appearance] They are generally between 33 and 40 centimetres (13 and 16 in) high at the withers and weigh between 18 and 35 lb (8.2 and 15.9 kg), with females being slightly smaller than males on average.
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q21102 [{"property":"P2067","measure":"mass","amount":"+9","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":[],"statement":"Q21102$265571d9-47be-584f-0874-b37ac65c5d89"},{"property":"P2048","measure":"height","amount":"+33","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"stateme
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 76 Scorpion (Heterometrus spinifer) Arachnid, land
+https://en.wikipedia.org/w/index.php?oldid=1390483113
+length [Description] H. spinifer can reach a length around 10 to 12 cm (3.9 to 4.7 in).
+
+## 77 Lizard (Zootoca vivipara) Reptile, land
+https://en.wikipedia.org/w/index.php?oldid=1378459902
+weight [Description] Zootoca vivipara is a small lizard, with an average length between 50 and 77 mm (2–3 in) and an average mass of 2 to 5 g (0.1–0.2 oz).
+age [Life span] Z. vivipara typically lives for 5 to 6 years.
+https://www.wikidata.org/wiki/Q204061 [{"property":"P2067","measure":"mass","amount":"+5.61","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q204061$00CF1E7F-5B9F-4B75-B902-545DCDC65A45"},{"property":"P2043","measure":"length","amount":"+62","unit":"http://www.wikidata.org/entity/Q174789","unitLabel":"mm","sex":[],"stat
+
+## 78 Kākāpō (Strigops habroptilus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1389474433
+weight [Description] Males are significantly heavier than females with an average weight of 2 kg (4.4 lb) compared with just 1.5 kg (3.3 lb) for females.
+weight [Lead] Adult males weigh around 1.5–3 kilograms (3.3–6.6 lb); the equivalent figure for females is 0.950–1.6 kilograms (2.09–3.53 lb).
+weight [Description] Kākāpō are the heaviest living species of parrot and on average weigh about 400 g (14 oz) more than the largest flying parrot, the hyacinth macaw.
+length [Description] Adults can measure from 58 to 64 cm (23 to 25 in) in length with a wingspan of 82 cm (32 in).
+length [Lead] Kākāpō can be up to 64 cm (25 in) long.
+age [Lead] It is also possibly one of the world's longest-living birds, with a reported lifespan of up to 100 years.
+https://www.wikidata.org/wiki/Q179959 [{"property":"P2250","measure":"lifeExpectancy","amount":"+59","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q179959$037d4c13-45c8-99a0-69ac-79be07ef2378"}]
+
+## 79 Akita (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393782290
+weight [Appearance] Mature American-type males measure typically 26-28 in (66–71 cm) at the withers and weigh between 100 and 130 lb (45–59 kg).
+weight [Appearance] Mature females typically measure 24-26 in (61–66 cm) and weigh between 70 and 100 lb (32–45 kg).
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q29164 [{"property":"P2048","measure":"height","amount":"+61","unit":"http://www.wikidata.org/entity/Q174728","upperBound":"+64","lowerBound":"+58","unitLabel":"cm","sex":["female"],"statement":"Q29164$2f5b9c58-40a1-5b04-e6b3-3bb2db912944"},{"property":"P2048","measure":"height","amount":"+67","unit":"http://www.wikidata.org/
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 80 Great Dane (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394111226
+weight [Description] Both the UK and the New Zealand Kennel Clubs specify the minimum weight for a Great Dane over 18 months of age, as 54 kg (120 lb) for males, 45 kg (100 lb) for females.
+height [Description] Previous record holders include Gibson, Titan, and Giant George; however, the current record holder is a black Great Dane named Zeus that stood 111.8 cm (44 in) at the shoulder before his death in September 2014.
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q5414 [{"property":"P2067","measure":"mass","amount":"+60","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"statement":"Q5414$adf18a62-4c10-4a78-11d3-9abdca11f920"},{"property":"P2067","measure":"mass","amount":"+90","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"]
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 81 Poodle (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1392009629
+weight [Appearance] A healthy adult Standard Poodle typically weighs between 20 and 32 kilograms (44 and 71 lb), a Medium Poodle between 15 and 19 kilograms (33 and 42 lb), a Miniature Poodle between 12 and 14 kilograms (26 and 31 lb) and a Toy Poodle between 6.5 and 7.5 kilograms (14 and 17 lb).
+height [Appearance] The FCI's breed standard states the Standard Poodle stands between 45 and 62 centimetres (18 and 24 in), the Medium Poodle between 35 and 45 centimetres (14 and 18 in), the Miniature Poodle between 28 and 35 centimetres (11 and 14 in) and the Toy Poodle 24 and 28 centimetres (9.4 and 11.0 in).
+age [Lead] Poodles tend to live 10–18 years, with smaller varieties tending to live longer than larger ones.
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q38904 [{"property":"P2048","measure":"height","amount":"+60","unit":"http://www.wikidata.org/entity/Q174728","upperBound":"+62","lowerBound":"+58","unitLabel":"cm","sex":[],"statement":"Q38904$d93c05fc-4532-881e-60b3-0ec60e321f16"},{"property":"P2048","measure":"height","amount":"+24","unit":"http://www.wikidata.org/entity/Q
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 82 Ortolan bunting (Emberiza hortulana) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1391251009
+length [Description] The ortolan bunting is 16–17 centimetres (6+1⁄4–6+3⁄4 inches) in length and has a wing-span of 23–29 cm (9–11+1⁄2 in).
+https://www.wikidata.org/wiki/Q206630 [{"property":"P2067","measure":"mass","amount":"+2.48","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q206630$82f99b3c-2ede-4f46-9286-8c13ef528bd7"},{"property":"P2050","measure":"wingspan","amount":"+26","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"st
+
+## 83 Weasel (Mustela nivalis) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394277022
+weight [Description] Males weigh 36 to 250 g (1.3 to 8.8 oz), while females weigh 29 to 117 g (1.0 to 4.1 oz).
+length [Description] Average body length in males is 130 to 260 mm (5.1 to 10.2 in), while females average 114 to 204 mm (4.5 to 8.0 in).
+length [Description] The tail measures 12 to 87 mm (0.47 to 3.43 in) in males and 17 to 60 mm (0.67 to 2.36 in) in females.
+length [Description] The least weasel has muscular anal glands under the tail, which measure 7 by 5 mm (0.28 by 0.20 in), and contain sulphurous volatiles, including thietanes and dithiacyclopentanes.
+https://en.wikipedia.org/w/index.php?oldid=1387278296
+length [Lead] Least weasels vary in length from 173 to 217 mm (6+3⁄4 to 8+1⁄2 in), females being smaller than the males, and usually have red or brown upper coats and white bellies; some populations of some species moult to a wholly white coat in winter.
+length [Lead] Their tails may be from 34 to 52 mm (1+1⁄4 to 2 in) long.
+https://www.wikidata.org/wiki/Q25311 [{"property":"P2067","measure":"mass","amount":"+1.4","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q25311$44b7db5d-7b7e-42fb-984f-9360dbcb8151"},{"property":"P4214","measure":"maximumLifeSpan","amount":"+9.1","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[
+
+## 84 Wolf spider (Hogna carolinensis) Arachnid, land
+https://en.wikipedia.org/w/index.php?oldid=1394473812
+length [Description] Among the Hogna species in the U.S., the nearly solid dark brown H. carolinensis (Carolina wolf spider) is the largest, with a body that can be more than 2.5 cm (1 in) long.
+
+## 85 Siamese cat (Felis catus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393410614
+weight [Size] Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).
+length [Size] It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails.
+age [Lifespan and health] Neutering increases life expectancy; one 2024 study found neutered cats to live one year longer than entire cats.
+https://www.wikidata.org/wiki/Q42604 [{"property":"P2067","measure":"mass","amount":"+5","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"statement":"Q42604$dff0e7a9-45f6-882a-ba1f-e7c18f0aa122"},{"property":"P2048","measure":"height","amount":"+8","unit":"http://www.wikidata.org/entity/Q218593","unitLabel":"Q218593","sex":[
+https://www.wikidata.org/wiki/Q146 [{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146$c48871cd-42e3-9f38-1770-37836d327832"}]
+
+## 86 Mahi-mahi (Coryphaena hippurus) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1392111054
+weight [Biology] Catches typically are 7 to 13 kg (15 to 29 lb) and a meter (3 ft) in length.
+weight [Biology] They rarely exceed 15 kg (33 lb), and mahi-mahi over 18 kg (40 lb) are exceptional.
+age [Biology] Mahi-mahi can live for up to five years, although they seldom exceed four.
+
+## 87 Butterfly (Pieris rapae) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1390719489
+length [Description] The wingspan of adults is roughly 32–47 mm (1.3–1.9 in).
+
+## 88 Sphynx cat (Felis catus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393410614
+weight [Size] Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).
+length [Size] It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails.
+age [Lifespan and health] Neutering increases life expectancy; one 2024 study found neutered cats to live one year longer than entire cats.
+https://www.wikidata.org/wiki/Q146 [{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146$c48871cd-42e3-9f38-1770-37836d327832"}]
+
+## 89 Sponge (Spongia officinalis) Invertebrate, water
+
+## 90 Cockroach (Periplaneta americana) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1388485433
+length [Characteristics] It has an average length around 4 cm (1.6 in) and is about 7 mm (0.28 in) tall.
+speed [Characteristics] In an experiment, a P. americana registered a record speed of 5.4 km/h (3.4 mph), about 50 body lengths per second, which would be comparable to a human running at 330 km/h (210 mph).
+age [Life cycle] Adult cockroaches can live up to an additional year, during which females produce an average of 150 young.
+https://en.wikipedia.org/w/index.php?oldid=1390760623
+weight [Description] The world's heaviest cockroach is the Australian giant burrowing cockroach Macropanesthia rhinoceros, which can reach 8 centimetres (3 in) in length and weigh up to 35 grams (1.2 oz).
+length [Description] The longest cockroach species is Megaloblatta longipennis, which can reach 97 mm (3+7⁄8 in) in length and 45 mm (1+3⁄4 in) across.
+length [Description] At the other end of the size scale, Attaphila cockroaches that live with leaf-cutter ants include some of the world's smallest species, growing to about 3.5 mm in length.
+length [Description] A Central and South American species, Megaloblatta blaberoides, has the largest wingspan of up to 185 mm (7+1⁄4 in).
+
+## 91 Wrasse (Cheilinus undulatus) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1384895058
+weight [Description] Males, typically larger than females, are capable of reaching up to 229 centimetres (90 in) and weighing up to 191 kilograms (421 lb), but the average length tends to be around 60 centimetres (24 in).
+
+## 92 Sea urchin (Strongylocentrotus purpuratus) Invertebrate, water
+https://en.wikipedia.org/w/index.php?oldid=1390222329
+length [Description] It normally grows to a diameter of about 10 centimetres (3.9 in), consisting of a form of exoskeleton called a test.
+age [Description] They may live as long as 70 years.
+https://en.wikipedia.org/w/index.php?oldid=1390660275
+age [Longevity] Red sea urchins were originally thought to live 7 to 10 years but recent studies have shown that they can live for more than 100 years.
+
+## 93 Hare (Lepus europaeus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394275760
+weight [Description] It is the largest of the hares native to Europe, being 55 to 65 cm (22 to 26 in) long from head to body with 7.5–14 cm (3.0–5.5 in) tail and weighing 3.5–5 kg (7.7–11.0 lb).
+length [Description] It also has long hind feet that have a length of between 14 and 16 cm (5.5 and 6.3 in).
+https://en.wikipedia.org/w/index.php?oldid=1393047981
+speed [Biology] Hares are swift animals and can run up to 80 km/h (50 mph) over short distances.
+https://www.wikidata.org/wiki/Q26838 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+10.7","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q26838$40d95306-1d42-409f-ae70-15b7e3632f2f"}]
+
+## 94 Scallop (Pecten maximus) Invertebrate, water
+https://en.wikipedia.org/w/index.php?oldid=1387326153
+length [Description] Larger specimens have a nearly circular outline and the largest may measure 21 cm in length.
+length [Biology] In waters around the United Kingdom Pecten maximus become sexually mature at around 2–3 years old and when they reach 80 to 90 mm in shell length.
+https://en.wikipedia.org/w/index.php?oldid=1394320515
+height [Lifecycle and growth] Rapid growth occurs within the first several years, with an increase of 50–80 % in shell height and quadrupled size in meat weight, and reaches a commercial size at about four to five years of age.
+age [Lifecycle and growth] Some scallops, such as the Atlantic bay scallop Argopecten irradians, are short-lived, while others can live 20 years or more.
+
+## 95 Persian cat (Felis catus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393293806
+age [Life span] Pet insurance data from Sweden puts the median lifespan of cats from the Persian group (Persians, Chinchilla, Himalayan and Exotic) at just above 12.5 years, while most cats live until they are about 15 years old.
+https://en.wikipedia.org/w/index.php?oldid=1393410614
+weight [Size] Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).
+length [Size] It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails.
+age [Lifespan and health] Neutering increases life expectancy; one 2024 study found neutered cats to live one year longer than entire cats.
+https://www.wikidata.org/wiki/Q42610 [{"property":"P2067","measure":"mass","amount":"+3.5","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":[],"statement":"Q42610$c20331a3-4b4f-404f-e0a8-12d43d6513ab"},{"property":"P2067","measure":"mass","amount":"+7","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":[],"statement
+https://www.wikidata.org/wiki/Q146 [{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146$c48871cd-42e3-9f38-1770-37836d327832"}]
+
+## 96 Parrot (Psittacula krameri) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1394444242
+weight [Description] Weight ranges from 51–93 g in African birds, and 104–143 g (rarely to 174 g) in Asian birds.
+length [Description] Rose-ringed parakeets are 37–43 cm (15–17 in) in length, including the tail feathers, a large portion of their total length.
+length [Description] The folded wing length (outer wing joint to wing tip) is 14 to 16 cm (5.5 to 6.3 in) in African birds, and 15 to 19 cm (5.9 to 7.5 in) in Asian birds, and the tail length is 17 to 27 cm (6.7 to 10.6 in) in African birds, and 16 to 29 cm (6.3 to 11.4 in) in Asian birds; within Asian birds, P. k.
+https://en.wikipedia.org/w/index.php?oldid=1389638272
+weight [Morphology] Living species range in size from the buff-faced pygmy parrot, at under 10 g (0.4 oz) in weight and 8 cm (3.1 in) in length, to the hyacinth macaw, at 1 m (3.3 ft) in length, and the kākāpō, at 4.0 kg (8.8 lb) in weight.
+weight [Morphology] A large macaw, for example, has a bite force of 35 kg/cm2 (500 lb/sq in), close to that of a large dog.
+https://www.wikidata.org/wiki/Q208060 [{"property":"P2050","measure":"wingspan","amount":"+45","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"statement":"Q208060$70b19b90-457f-ffa1-abc5-80889ed3611b"}]
+
+## 97 Catfish (Ictalurus punctatus) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1390058413
+weight [Length and weight] An average adult channel catfish measures at least 12 inches (30 centimeters) long, and weighs between 2 and 4 pounds (0.91 and 1.81 kg).
+weight [Length and weight] Invariably, b is close to 3.0 for all species, L1 is the length of a typical fish weighing 1 kg.
+https://en.wikipedia.org/w/index.php?oldid=1393562612
+weight [Size] However, they are known to exceed 2.5 m (8.2 ft) in length and 100 kg (220 lb) in weight.
+weight [Size] In July 2009, a catfish weighing 88 kilograms (194 lb) was caught in the River Ebro, Spain, by an 11-year-old British schoolgirl.
+weight [Size] In North America, the largest Ictalurus furcatus (blue catfish) caught in the Missouri River on 20 July 2010 weighed 59 kg (130 lb).
+length [Size] Many catfish have a maximum length of under 12 cm (4.7 in).
+
+## 98 Oarfish (Regalecus glesne) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1388007687
+weight [Description] This species is the world's longest bony fish, reaching a record length of about 7–8 metres (23–26 ft), possibly up to 11 metres (36 ft), and a maximum record weight of 272 kilograms (600 lb).
+length [Description] The caudal fin is usually under 2 m (6.6 ft) in length, with most well under 1 m (3.3 ft) and has four rays.
+length [Description] Older, much longer estimates, such as a believed to be 17 metres (56 ft) long, are now considered "very likely inaccurate."
+length [Description] It is commonly measured to 3 m (9.8 ft) in total length.
+height [Description] The larvae specimen was measured to be 103.4 millimetres (4.07 in) with a body height of around 7 millimetres (0.28 in).
+https://en.wikipedia.org/w/index.php?oldid=1392205544
+length [Description] All captured R. russellii over 1.5 metres (4.9 ft) long have autotomized tails; it is thought that they may autotomize their tails repeatedly.
+length [Lead] The giant oarfish is the longest bony fish alive, growing up to about 8 m (26 ft) in length.
+length [Description] The giant oarfish is by far the largest member of the family, at a length of 8 m (26 ft) The streamer fish reaches 3 m (10 ft) in length, while the largest recorded specimen of Regalecus russelii was 5.4 m (18 ft).
+
+## 99 Beetle (Carabus auratus) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1387266358
+age [Description] The beetles' life expectancy is around two years; they overwinter under the shelter of stones or moss.
+https://en.wikipedia.org/w/index.php?oldid=1394457462
+weight [Distribution and diversity] Among the heaviest beetles, whose larval stage can attain a mass of at least 115 g (4.1 oz) and a length of 11.5 cm (4.5 in), is the goliath beetle, Goliathus goliatus; in its adult stage it can weigh 70–100 g (2.5–3.5 oz) and reach up to 11 cm (4.3 in) in length.
+
+## 100 Pug (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q38698 [{"property":"P2067","measure":"mass","amount":"+6.3","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":[],"statement":"Q38698$3450aa4f-4f99-971e-f477-9aa8e90003ad"},{"property":"P2067","measure":"mass","amount":"+8.1","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":[],"stateme
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 101 Cicada (Neotibicen linnei) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1393301873
+length [Description] The adult insect, known as an imago, is 2 to 5 cm (1 to 2 in) in total length in most species.
+length [Description] The largest, the empress cicada (Megapomponia imperatoria), has a head-body length around 7 cm (2.8 in), and its wingspan is 18–20 cm (7–8 in).
+age [Life cycle] Although they have mouthparts and are able to consume some plant liquids for nutrition, the amount eaten is very small and the insects have a natural adult lifespan of less than two months.
+
+## 102 Sable (Martes zibellina) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1392386103
+weight [Description] Males measure 38–56 cm (15–22 in) in body length, with a tail measuring 9–12 cm (3.5–4.7 in), and weigh 880–1,800 grams (31–63 oz).
+length [Description] Females have a body length of 35–51 cm (14–20 in), with a tail length of 7.2–11.5 cm (2.8–4.5 in).
+https://www.wikidata.org/wiki/Q26423 [{"property":"P2067","measure":"mass","amount":"+27.5","unit":"http://www.wikidata.org/entity/Q41803","upperBound":"+30","lowerBound":"+25","unitLabel":"g","sex":[],"statement":"Q26423$ef3904ca-ebd4-4671-9c30-1269f78a6b17"},{"property":"P4214","measure":"maximumLifeSpan","amount":"+18.4","unit":"http://www.wikidata.org
+
+## 103 Seahorse (Hippocampus hippocampus) Fish, water
+
+## 104 Lemur (Varecia variegata) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1376908520
+weight [Lead] Together with the red ruffed lemur, they are the largest extant members of the family Lemuridae, ranging in length from 100 to 120 cm (39 to 47 in) and weighing between 3.1 and 4.1 kg (6.8 and 9.0 lb).
+weight [Description] Together with the red ruffed lemur, the species is the largest extant member of the family Lemuridae, ranging in length from 100 to 120 cm (3.3 to 3.9 ft) and weighing between 3.1 and 4.1 kg (6.8 and 9.0 lb).
+age [Lead] In captivity, they can live up to 36 years.
+https://en.wikipedia.org/w/index.php?oldid=1391130811
+weight [Lead] Living lemurs range in weight from the 30-gram (1.1 oz) mouse lemur to the 9-kilogram (20 lb) indri.
+weight [Anatomy and physiology] Lemurs vary greatly in size, currently ranging from the smallest primates in the world at about 30 g (1.1 oz) for Madame Berthe's mouse lemur (Microcebus berthae) up to 7–9 kg (15–20 lb) for the indri (Indri indri) and diademed sifaka (Propithecus diadema).
+https://www.wikidata.org/wiki/Q998074 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+39.4","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q998074$641a6ba7-4da4-4db7-a404-947a95dcf2cb"}]
+
+## 105 British Shorthair (Felis catus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394220852
+weight [Appearance] Unusually among domestic cats, they are a noticeably sexually dimorphic breed, with males averaging 4–8 kg (9–17 lb) and females 3–5 kg (7–12 lb).
+https://en.wikipedia.org/w/index.php?oldid=1393410614
+weight [Size] Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).
+length [Size] It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails.
+age [Lifespan and health] Neutering increases life expectancy; one 2024 study found neutered cats to live one year longer than entire cats.
+https://www.wikidata.org/wiki/Q29273 [{"property":"P2067","measure":"mass","amount":"+4","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["female"],"statement":"Q29273$ed54fa5c-416b-166b-1384-8443fb82e81e"},{"property":"P2067","measure":"mass","amount":"+7","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"
+https://www.wikidata.org/wiki/Q146 [{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146$c48871cd-42e3-9f38-1770-37836d327832"}]
+
+## 106 Siberian cat (Felis catus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1387507103
+weight [Body] Full-grown adults weigh on average between 4,5–9kg.
+https://en.wikipedia.org/w/index.php?oldid=1393410614
+weight [Size] Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).
+length [Size] It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails.
+age [Lifespan and health] Neutering increases life expectancy; one 2024 study found neutered cats to live one year longer than entire cats.
+https://www.wikidata.org/wiki/Q146 [{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146$c48871cd-42e3-9f38-1770-37836d327832"}]
+
+## 107 Marmot (Marmota marmota) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393345967
+weight [Description] The body mass ranges from 1.9 to 8 kg (4.2–17.6 lb), with the animals being significantly lighter in the spring (just after hibernation) than in the autumn (just before hibernation).
+length [Description] An adult alpine marmot is between 43 and 73 cm (17–29 in) in head-and-body length and the tail measures from 13 to 20 cm (5–8 in).
+age [Lifestyle] If kept in captivity, alpine marmots can live up to 15–18 years.
+https://en.wikipedia.org/w/index.php?oldid=1394093636
+weight [Description] Total length varies typically from about 42 to 72 cm (17 to 28 in) and body mass averages about 2 kg (4+1⁄2 lb) in spring in the smaller species and 8 kg (18 lb) in autumn, at times exceeding 11 kg (24 lb), in the larger species.
+https://www.wikidata.org/wiki/Q285884 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+17.4","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q285884$f331cbb5-03c7-4080-b463-5d3cb457f53a"}]
+
+## 108 Blue jay (Cyanocitta cristata) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1390228373
+weight [Description] Consistent with Bergmann's rule, jays from Connecticut averaged 92.4 g (3.26 oz) in weight, while jays from warmer southern Florida averaged 73.7 g (2.60 oz).
+weight [Description] The blue jay measures 22–30 cm (9–12 in) from bill to tail and weighs 70–100 g (2.5–3.5 oz), with a wingspan of 34–43 cm (13–17 in).
+
+## 109 Jay (Garrulus glandarius) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1386476233
+length [Description] The Eurasian jay is a relatively small corvid, similar in size to a western jackdaw (Coloeus monedula) with a length of 34–35 cm (13–14 in) and a wingspan of 52–58 cm (20–23 in).
+https://www.wikidata.org/wiki/Q25354 [{"property":"P2067","measure":"mass","amount":"+8.5","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q25354$4cd6b536-6777-4f00-82ad-a33dc63b1971"},{"property":"P2050","measure":"wingspan","amount":"+0.54","unit":"http://www.wikidata.org/entity/Q11573","unitLabel":"m","sex":[],"stat
+
+## 110 Sturgeon (Acipenser oxyrinchus) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1390409064
+weight [Lead] The fish can reach 60 years of age, 15 ft (4.6 m) in length and over 800 lb (360 kg) in weight.
+weight [Physical appearance] Specimens weighing over 800 lb and nearly 15 ft in length have been recorded, but they typically grow to be 6–8 ft (1.8–2.4 m) and no more than 300 lb (140 kg).
+length [Life cycle] They may be 3–5 ft (0.91–1.52 m) long at this stage.
+https://en.wikipedia.org/w/index.php?oldid=1391191202
+weight [Physical characteristics] Sturgeons are among the largest fish: some beluga (Huso huso) in the Caspian Sea reportedly attain over 5.5 metres (18 ft) and 2,000 kilograms (4,400 lb) while for kaluga (H. dauricus) in the Amur River, similar lengths and over 1,000 kg (2,200 lb) weights have been reported.
+weight [Lead] The largest sturgeon on record was a beluga female captured in the Volga Delta in 1827, measuring 7.2 m (23 ft 7 in) long and weighing 1,571 kg (3,463 lb).
+length [Lead] Several species can grow quite large, typically ranging 2–3.5 m (7–12 ft) in length.
+length [Life cycle] During their first year of growth, they reach 18 to 20 cm (7 to 8 in) in length and migrate back into the swift-flowing currents in the main stem river.
+age [Life cycle] Their average lifespan is 50 to 60 years, and their first spawn does not occur until they are around 15 to 20 years old.
+
+## 111 Auk (Alca torda) Bird, water
+https://en.wikipedia.org/w/index.php?oldid=1387344066
+weight [Description] It is a large and thick-set bird for an alcid, and its mean weight ranges from 505 to 890 g (17+3⁄4 to 31+1⁄2 oz).
+length [Description] It is 37–39 cm in body length, the wing length of adult males ranges from 201–216 mm (7+15⁄16–8+1⁄2 in) while that of females ranges from 201 to 213 mm (7+15⁄16 to 8+3⁄8 in).
+age [Description] Though the razorbill's average lifespan is roughly 13 years, a bird ringed in the UK in 1967 survived for at least 41 years, a record for the species.
+https://en.wikipedia.org/w/index.php?oldid=1393616738
+weight [Description] Extant auks range in size from the least auklet, at 85 g (3 oz) and 15 cm (5.9 in), to the thick-billed murre, at 1 kg (2.2 lb) and 45 cm (18 in).
+https://www.wikidata.org/wiki/Q27102 [{"property":"P2050","measure":"wingspan","amount":"+0.661","unit":"http://www.wikidata.org/entity/Q11573","unitLabel":"m","sex":[],"statement":"Q27102$2018e3ca-4320-07cc-f3a3-bb13ff149bd1"}]
+
+## 112 Cockchafer (Melolontha melolontha) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1387345444
+length [Life cycle] The grub develops underground for three to four years, or up to five years in colder climates, growing to a length of approximately 4–5 cm (1.6–2.0 in).
+age [Life cycle] The adult cockchafer appears between late April and early June and lives for about five to seven weeks.
+
+## 113 Whip scorpion (Mastigoproctus giganteus) Arachnid, land
+https://en.wikipedia.org/w/index.php?oldid=1392890422
+age [Life cycle and reproduction] Mastigoproctus giganteus typically lives 4 to 7 years, but the female reproduces only once, producing about 40 offspring which she protects and feeds in their early lives.
+https://en.wikipedia.org/w/index.php?oldid=1392114920
+weight [Description] Because of their legs, claws, and "whip", though, they can appear much larger, and the heaviest specimen weighed was 12.4 grams (0.44 oz).
+length [Description] Whip scorpions range from 25 to 85 mm (1.0 to 3.3 in) in length, with most species having a body no longer than 30 mm (1.2 in); the largest species, of the genus Mastigoproctus, can reach 85 mm (3.3 in).
+
+## 114 Eel (Anguilla anguilla) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1392671638
+length [Description] Adults in the yellow phase are typically around 45–65 centimetres (18–26 in) and rarely reach more than 1.0 metre (3 ft 3 in), but they can reach a length of up to 1.33 metres (4 ft 4 in) in exceptional cases.
+age [Description] They tend to live approximately 15–20 years in the wild, although some captive specimens have lived for over 80 years.
+https://en.wikipedia.org/w/index.php?oldid=1389604659
+weight [Description] Adults range in weight from 30 g (1 oz) to well over 25 kg (55 lb).
+weight [Description] The maximum size of this species has been reported as reaching a length of 3 m (10 ft) and a weight of 110 kg (240 lb).
+length [Description] Eels are elongated fish, ranging in length from 5 cm (2 in) in the one-jawed eel (Monognathus ahlstromi) to 4 m (13 ft) in the slender giant moray.
+
+## 115 Cuckoo (Cuculus canorus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1393663740
+weight [Description] Males weigh around 130 grams (4.6 oz) and females 110 grams (3.9 oz).
+length [Description] The common cuckoo is 32–34 centimetres (13–13 in) long from bill to tail, with a tail of 13–15 centimetres (5.1–5.9 in) and a wingspan of 55–60 centimetres (22–24 in).
+age [Lifespan and demography] The longest recorded lifespan of a common cuckoo in the United Kingdom is 6 years, 11 months and 2 days.
+https://en.wikipedia.org/w/index.php?oldid=1392356712
+weight [Description] Cuckoos are medium-sized birds that range in size from the little bronze cuckoo, at 17 g (0.6 oz) and 15 cm (6 in), to moderately large birds, ranging from 60–80 cm (24–31 in) in length, such as the giant coua of Madagascar, the coral-billed ground cuckoo of Indochina, and various large Indo-Pacific coucals such as the goliath coucal of Halmahera, Timor coucal, buff-headed coucal, ivory-billed coucal, violaceous couc
+weight [Description] The channel-billed cuckoo, at 630 g (1 lb 6 oz) and 63 cm (25 in) is the largest parasitic cuckoo.
+https://www.wikidata.org/wiki/Q18845 [{"property":"P2067","measure":"mass","amount":"+3.22","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q18845$78f8292a-26e1-4f9c-b4bb-cb08a42ccf5b"},{"property":"P2067","measure":"mass","amount":"+117","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":["male"],"st
+
+## 116 Jumping spider (Phidippus audax) Arachnid, land
+https://en.wikipedia.org/w/index.php?oldid=1390591440
+length [Description] The body length of jumping spiders generally ranges from 1 to 25 mm (0.04–0.98 in).
+
+## 117 Bluntnose sixgill shark (Hexanchus griseus) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1390641101
+weight [Description] The average weight of an adult bluntnose sixgill shark is 500 kilograms (1,100 pounds).
+weight [Description] Large specimens may reach 6 m (20 ft) in length and 1,000 kg (2,200 lb) in weight.
+length [Biology and ecology] Females reach sexual maturity at 4.5 m (15 ft) in length and 18–35 years in age, while males reach sexual maturity much earlier at 3.15 m (10.3 ft) in size and 11–14 years in age.
+length [Lead] The bluntnose sixgill shark (Hexanchus griseus), often simply called the cow shark, is the largest hexanchiform shark, growing to 18 ft (5.5 m) in length.
+length [Description] This specimen was originally reported in an 1846 work and said to be only 0.68 m (2.2 ft) long.
+
+## 118 Roadrunner (Geococcyx californianus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1390936300
+weight [Description] The greater roadrunner is about 52–62 cm (20–24 in) long, has a 43–61 cm (17–24 in) wingspan, and weighs 221–538 g (7.8–19.0 oz).
+weight [Description] Females are slightly smaller, on average 2 cm (3⁄4 in) shorter and 30 g (1.1 oz) lighter than males.
+height [Description] It stands around 25–30 cm (9+3⁄4–11+3⁄4 in) tall and is the largest cuckoo of the Americas.
+speed [Description] Cases where roadrunners have run as fast as 26 mph (42 km/h) have been reported.
+https://en.wikipedia.org/w/index.php?oldid=1393880023
+weight [Morphology] The average weight is about 230–430 g (8–15 oz).
+speed [Lead] On the ground, some have been measured at 32 km/h (20 mph).
+
+## 119 Starfish (Asterias rubens) Invertebrate, water
+https://en.wikipedia.org/w/index.php?oldid=1379223320
+length [Lead] Belonging to the family Asteriidae, it has five arms and usually grows to between 10–30 cm across, although larger specimens (up to 52 cm across) are known.
+length [Description] It grows to a maximum diameter of about 52 centimetres (20 in) but a more normal size is 10 to 30 cm (4 to 12 in).
+https://en.wikipedia.org/w/index.php?oldid=1394319934
+weight [Lifespan] For example, Leptasterias hexactis reaches sexual maturity at 20 g (0.7 oz) in two years and lives for about ten years.
+weight [Lifespan] Pisaster ochraceus matures at 70–90 g (2.5–3.2 oz) in five years and has a maximum recorded lifespan of 34 years.
+
+## 120 Coral (Acropora cervicornis) Cnidarian, water
+https://en.wikipedia.org/w/index.php?oldid=1390922806
+length [Lead] It is characterized by thick, upright branches which can grow in excess of 2 meters (6.5 ft) in height and resemble the antlers of a stag, hence the name, Staghorn.
+
+## 121 Canada goose (Branta canadensis) Bird, water
+https://en.wikipedia.org/w/index.php?oldid=1393699796
+weight [Description] The male Canada goose usually weighs 2.6–6.5 kg (5+3⁄4–14+1⁄4 lb), averaging amongst all subspecies 3.9 kg (8+1⁄2 lb).
+weight [Description] maxima, which rarely exceed 8 kg (18 lb), weighed 10.9 kg (24 lb) and had a wingspan of 2.24 m (7 ft 4 in).
+weight [Description] The female looks virtually identical but is slightly lighter at 2.4–5.5 kg (5+1⁄4–12+1⁄4 lb), averaging amongst all subspecies 3.6 kg (8 lb), and generally 10% smaller in linear dimensions than the male counterparts.
+length [Description] Canada geese range from 75 to 110 cm (30 to 43 in) in length and have a 127–185 cm (50–73 in) wingspan.
+https://www.wikidata.org/wiki/Q26733 [{"property":"P2067","measure":"mass","amount":"+3.814","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"statement":"Q26733$4cc555fd-2815-4138-9c0a-c293a8bb5db4"},{"property":"P2067","measure":"mass","amount":"+3.314","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":[
+
+## 122 Sparrow (Passer domesticus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1388096376
+weight [Lead] It is a small bird that has a typical length of 16 cm (6.3 in) and a mass of 24–39.5 g (0.85–1.39 oz).
+weight [Measurements and shape] In mass, the house sparrow ranges from 24 to 39.5 g (0.85 to 1.39 oz).
+weight [Eggs and young] Subelliptical in shape, they range from 20 to 22 mm (0.79 to 0.87 in) in length and 14 to 16 mm (0.55 to 0.63 in) in width, have an average mass of 2.9 g (0.10 oz), and an average surface area of 9.18 cm2 (1.423 in2).
+https://www.wikidata.org/wiki/Q14683 [{"property":"P2067","measure":"mass","amount":"+30.5","unit":"http://www.wikidata.org/entity/Q41803","upperBound":"+36.0","lowerBound":"+25.0","unitLabel":"g","sex":[],"statement":"Q14683$9e9dae48-45cb-d022-8bc1-513e9fed0f6b"},{"property":"P2050","measure":"wingspan","amount":"+239","unit":"http://www.wikidata.org/ent
+
+## 123 American crocodile (Crocodylus acutus) Reptile, water
+https://en.wikipedia.org/w/index.php?oldid=1393633533
+weight [Lead] On average, mature males are 2.9 to 4.1 m (9 ft 6 in to 13 ft 5 in) in length and weigh roughly 400 kg (880 lb).
+weight [Size] Common weights of adult American crocodiles in Florida may range from 50 to 250 kg (110 to 550 lb) with corresponding lengths of 2.5 to 3.85 m (8 ft 2 in to 12 ft 8 in).
+weight [Lead] However, large males can reach lengths exceeding 7 m (23 ft 0 in) and weighing over 1,000 kilograms (2,200 lb).
+length [Size] The average adult in the continental rivers can range from 2.9 to 4 m (9 ft 6 in to 13 ft 1 in) long and weigh up to 382 kg (842 lb) in males, while females can range from 2.5 to 3 m (8 ft 2 in to 9 ft 10 in) and weigh up to 173 kg (381 lb), the lower total length representing their average size at sexual maturity, the upper representing the expected upper size limit for the respective sex in most known populations.
+length [Size] A large male specimen from Costa Rica measuring 4.83 m (15 ft 10 in) in total length weighed about 538 kg (1,186 lb).
+speed [Biology and behavior] They can swim as fast as 32 km/h (20 mph) by moving their bodies and tails in a sinuous fashion, but they cannot sustain this speed.
+bite [Description] A 3.2-metre (10 ft 6 in), 164-kilogram (362 lb) specimen had a bite force of 4,355 N (979 lbf).
+
+## 124 Cardinal (Cardinalis cardinalis) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1392372491
+weight [Description] The adult weighs from 33.6–65 g (1.19–2.29 oz), with an average 44.8 g (1.58 oz).
+weight [Nestlings] Newly hatched cardinals weigh an average of 3–3.5 grams, are naked, blind, and immobile, and do not have feathers until they are 4–5 days old.
+length [Lead] The northern cardinal is a mid-sized perching songbird with a body length of 21–23 cm (8.3–9.1 in) and a crest on the top of its head.
+length [Description] The northern cardinal is a mid-sized songbird with a body length of 21–23.5 cm (8.3–9.3 in) and a wingspan of 25–31 cm (9.8–12.2 in).
+age [Description] The oldest wild cardinal banded by researchers lived at least 15 years and 9 months, although 28.5 years was achieved by a captive bird.
+https://www.wikidata.org/wiki/Q726389 [{"property":"P2043","measure":"length","amount":"+8.5","unit":"http://www.wikidata.org/entity/Q218593","unitLabel":"Q218593","sex":[],"statement":"Q726389$743adb35-4443-572e-09dc-4b3e24b4127d"}]
+
+## 125 Crane (Grus grus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1393532075
+weight [Description] The body weight can range from 3 to 6.1 kg (6.6 to 13.4 lb), with the nominate subspecies averaging around 5.4 kg (12 lb) and the eastern subspecies (G. g.
+weight [Description] lilfordi) averaging 4.6 kg (10 lb).
+length [Description] It is 100–130 cm (39–51 in) long with a 180–240 cm (71–94 in) wingspan.
+age [Longevity] Successful breeders, the best subjects in the population, are calculated to live on average 12 years.
+https://www.wikidata.org/wiki/Q4764 [{"property":"P2050","measure":"wingspan","amount":"+2.22","unit":"http://www.wikidata.org/entity/Q11573","unitLabel":"m","sex":[],"statement":"Q4764$3c4648ec-44ec-5a5c-7e41-38cd5d4ece56"}]
+
+## 126 Sandhill crane (Antigone canadensis) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1393271955
+weight [Description] The average weight of the larger males is 4.57 kg (10.1 lb), while the average weight of females is 4.02 kg (8.9 lb), with a range of 2.7 to 6.7 kg (6.0 to 14.8 lb) across the subspecies.
+weight [Subspecies and evolution] canadensis averages 3.46 kg (7.6 lb) in weight, 94 cm (37 in) in length, and 1.6 m (5 ft 3 in) in wingspan.
+length [Description] Wingspan is 200 cm (78.7 in).
+height [Description] Sizes vary among the different subspecies; the typical height of these birds is around 80 to 136 cm (2 ft 7 in to 4 ft 6 in).
+https://www.wikidata.org/wiki/Q503804 [{"property":"P2050","measure":"wingspan","amount":"+2.1","unit":"http://www.wikidata.org/entity/Q11573","unitLabel":"m","sex":[],"statement":"Q503804$a5519bd0-4129-197d-08fc-cd6a498191c4"}]
+
+## 127 Earwig (Forficula auricularia) Insect, land
+
+## 128 Siberian Husky (Canis familiaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1384192405
+weight [Size] The breed standard indicates that the males of the breed are ideally between 20 and 24 inches (51 and 61 cm) tall at the withers and weighing between 45 and 60 pounds (20 and 27 kg).
+weight [Size] Females are smaller, growing to between 19 and 23 inches (48 and 58 cm) tall at the withers and weighing between 35 and 50 pounds (16 and 23 kg).
+weight [Size] The people of Nome referred to Siberian Huskies as "Siberian Rats" due to their size of 40–50 lb (18–23 kg), versus the Alaskan Malamute's size of 75–85 lb (34–39 kg).
+https://en.wikipedia.org/w/index.php?oldid=1394286115
+weight [Size and skeleton] Dogs are extremely variable in size, ranging from one of the largest breeds, the Great Dane, at 50–79 kg (110–174 lb) and 71–81 cm (28–32 in), to one of the smallest, the Chihuahua, at 0.5–3 kg (1.1–6.6 lb) and 13–20 cm (5.1–7.9 in).
+https://www.wikidata.org/wiki/Q39295 [{"property":"P2067","measure":"mass","amount":"+20.5","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"statement":"Q39295$8fdde214-41df-163b-6569-ef98da95ee8d"},{"property":"P2067","measure":"mass","amount":"+28","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["mal
+https://www.wikidata.org/wiki/Q144 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+30","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q144$06c5ce62-4b94-57e8-2d4e-adf58f44d40d"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","
+
+## 129 Nilgai (Boselaphus tragocamelus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1392363305
+weight [Lead] It stands 100–150 cm (39–59 in) at the shoulder; males weigh 109–288 kg (240–635 lb), and the lighter females 100–213 kg (220–470 lb).
+weight [Description] Males weigh 109–288 kg (240–635 lb); the maximum weight recorded is 308 kg (679 lb).
+weight [Description] Females are lighter, weighing 100–213 kg (220–470 lb).
+length [Description] The horns are 15–24 centimetres (5.9–9.4 in) long but generally shorter than 30 cm (12 in).
+length [Description] It stands 1.0–1.5 m (3 ft 3 in – 4 ft 11 in) at the shoulder; the head-and-body length is typically 1.7–2.1 m (5 ft 7 in – 6 ft 11 in).
+length [Description] The maximum recorded length of the skull is 376 mm (14.8 in).
+age [Lead] The lifespan of the nilgai is around 10 years.
+https://www.wikidata.org/wiki/Q200444 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+21.7","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q200444$0bc5f48b-97b5-4b6d-855d-a1b9b65395ec"}]
+
+## 130 Prairie dog (Cynomys ludovicianus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1391470601
+weight [Description] Adults can weigh from 1.5 to 3.0 lb (0.68 to 1.36 kg), males are typically heavier than females.
+length [Description] Body length is normally from 14 to 17 in (36 to 43 cm), with a 3-to-4-inch (7.6 to 10.2 cm) tail.
+https://en.wikipedia.org/w/index.php?oldid=1393350533
+weight [Description] Prairie dogs are stout-bodied rodents that, on average, are 30 to 40 cm (12 to 16 in) long, including the short tail, and weigh between 0.5 and 1.5 kilograms (1 and 3 lb).
+length [Description] Despite their name, a prairie dog skull has a condylobasal length of between 5.2 and 6.4 cm shorter than the skull of a canine or actual dog which is between 11.39 and 17.96 cm in length.
+age [Description] The average lifespan of a prairie dog in the wild is 8 to 10 years.
+https://www.wikidata.org/wiki/Q247142 [{"property":"P2067","measure":"mass","amount":"+15","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q247142$4b873bf1-f629-4408-a3b8-6959d418ac3a"},{"property":"P4214","measure":"maximumLifeSpan","amount":"+11","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[]
+
+## 131 African wildcat (Felis lybica) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393056917
+weight [Characteristics] Both females and males range in weight from 3.2–4.5 kg (7.1–9.9 lb).
+length [Characteristics] Male wildcats from Yemen measure 46–57 cm (18–22 in) in head-to-body length with a 25–32 cm (9.8–12.6 in) long tail; females were slightly smaller measuring 50–51 cm (20–20 in) in head-to-body length with a 25–28 cm (9.8–11.0 in) long tail.
+
+## 132 Wildcat (Felis silvestris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394399970
+weight [Characteristics] Males average a weight of 5 kg (11 lb) up to 8 kg (18 lb), and females 3.5 kg (7.7 lb).
+weight [Characteristics] Large males in Spain reach 65 cm (26 in) in length, with a 34.5 cm (13.6 in) long tail, and weigh up to 7.5 kg (17 lb).
+weight [Lead] Its head-to-body length reaches up to 65 cm (26 in) with a 34.5 cm (13.6 in) long tail, and it weighs up to 7.5 kg (17 lb).
+length [Characteristics] Guard hairs measure 7 cm (2.8 in), the tip hairs 5.5–6 cm (2.2–2.4 in), and the underfur 11–14 cm (4.5–5.5 in).
+https://en.wikipedia.org/w/index.php?oldid=1383336282
+weight [Characteristics] Males measure 43–91 cm (17–36 in) in head to body length, 23–40 cm (9.1–15.7 in) in tail length, and normally weigh 5–8 kg (11–18 lb).
+weight [Characteristics] Females are slightly smaller, measuring 40–77 cm (16–30 in) in body length and 18–35 cm (7.1–13.8 in) in tail length, and weighing 3–5 kg (6.6–11.0 lb).
+length [Characteristics] Whiskers are also present on the inner surface of the paw and measure 3–4 cm (1.2–1.6 in).
+https://www.wikidata.org/wiki/Q43576 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+19","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q43576$00c12890-3999-4743-994d-23942a125a4d"}]
+
+## 133 Red squirrel (Sciurus vulgaris) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1389833817
+weight [Description] The red squirrel has a typical head-and-body length of 19 to 23 cm (7.5 to 9.1 in), a tail length of 15 to 20 cm (5.9 to 7.9 in), and a mass of 250 to 340 g (8.8 to 12.0 oz).
+age [Life expectancy] Red squirrels that survive their first winter have a life expectancy of 3 years.
+https://www.wikidata.org/wiki/Q4388 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+14.8","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q4388$2f2c2153-9cd8-4859-bdd8-309d632d7c00"}]
+
+## 134 Mole (Talpa europaea) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1388232753
+weight [Description] The European mole has a cylindrical body and is 11 to 16 cm (4.3 to 6.3 in) long, weighing 70 to 130 g (2.5 to 4.6 oz).
+
+## 135 Galago (Galago senegalensis) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1382941504
+weight [Lead] They are small primates (130 mm and 95–300 grams) with woolly thick fur that ranges from silvery grey to dark brown.
+https://en.wikipedia.org/w/index.php?oldid=1385486129
+weight [Characteristics] Each newborn weighs less than one-half ounce (14 g).
+https://www.wikidata.org/wiki/Q77332 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+17.1","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q77332$ecc59941-2a95-4821-86de-fa816926a61b"}]
+
+## 136 Sea cucumber (Holothuria edulis) Invertebrate, water
+https://en.wikipedia.org/w/index.php?oldid=1379539242
+length [Description] Holothuria edulis is a medium-sized sea cucumber reaching a length of about 30 centimetres (12 in).
+https://en.wikipedia.org/w/index.php?oldid=1390427749
+length [Anatomy] Sea cucumbers are typically 10 to 30 cm (4 to 12 in) in length, although the smallest known species are just 3 mm (0.12 in) long, and the largest can reach 3 meters (10 ft).
+
+## 137 Nightjar (Caprimulgus europaeus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1392659347
+weight [Description] The male weighs 51–101 g (1.8–3.6 oz) and the female 67–95 g (2.4–3.4 oz).
+length [Description] The European nightjar is 24.5–28 cm (9.6–11.0 in) long, with a 52–59 cm (20–23 in) wingspan.
+https://www.wikidata.org/wiki/Q26717 [{"property":"P2050","measure":"wingspan","amount":"+60","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"statement":"Q26717$efb58c8f-4ae2-1aec-6d47-49de6ff2a093"}]
+
+## 138 Cod (Gadus morhua) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1394128409
+weight [Lead] Atlantic cod can live for up to 25 years and typically grow up to 100–140 cm (40–55 in), but individuals in excess of 180 cm (70 in) and 50 kg (110 lb) have been caught.
+https://en.wikipedia.org/w/index.php?oldid=1394268509
+weight [Characteristics] Its average weight is 5–12 kilograms (11–26 pounds), but specimens weighing up to 100 kg (220 lb) have been recorded.
+https://www.wikidata.org/wiki/Q199788 [{"property":"P2043","measure":"length","amount":"+0.90","unit":"http://www.wikidata.org/entity/Q11573","upperBound":"+1.20","lowerBound":"+0.60","unitLabel":"m","sex":[],"statement":"Q199788$c1f2a7ba-4373-7ba5-6aea-5dba2d39f637"},{"property":"P2250","measure":"lifeExpectancy","amount":"+25","unit":"http://www.wikidata
+
+## 139 Tilapia (Oreochromis niloticus) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1388041646
+weight [Description] The Nile tilapia reaches up to 60 cm (24 in) in length, and can exceed 5 kg (11 lb).
+age [Description] Nile tilapia can live for more than 10 years.
+https://en.wikipedia.org/w/index.php?oldid=1389608979
+length [Characteristics] Some Nile tilapia can grow as long as 60 centimetres (2 ft).
+
+## 140 Cane toad (Rhinella marina) Amphibian, land
+https://en.wikipedia.org/w/index.php?oldid=1388522515
+length [Description] Considered the largest species in the Bufonidae, the cane toad is very large; the females are significantly longer than males, reaching a typical length of 10–15 cm (4–6 in), with a maximum of 24 cm (9.4 in).
+length [Lead] Adults average 10–15 cm (4–6 in) in length; the largest recorded specimen had a snout–vent length of 24 cm (9.4 in).
+age [Description] They have a life expectancy of 10 to 15 years in the wild, and can live considerably longer in captivity, with one specimen reportedly surviving for 35 years.
+
+## 141 Brown recluse spider (Loxosceles reclusa) Arachnid, land
+https://en.wikipedia.org/w/index.php?oldid=1392213955
+age [Life cycle] Adult brown recluse spiders often live about one to two years.
+
+## 142 Quail (Coturnix coturnix) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1386474608
+weight [Description] The weight is 70 to 140 g (2+1⁄2 to 5 oz).
+weight [Breeding] Their average dimensions are 30 mm × 23 mm (1+1⁄8 in × 7⁄8 in) with a weight of 8 g (1⁄4 oz).
+length [Description] The common quail is a small compact gallinaceous bird 16–18 cm (6+1⁄2–7 in) in length with a wingspan of 32–35 cm (12+1⁄2–14 in).
+https://www.wikidata.org/wiki/Q28358 [{"property":"P2067","measure":"mass","amount":"+8.2","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q28358$195d7627-9c80-46e6-9373-d91b4c63c7ef"},{"property":"P2050","measure":"wingspan","amount":"+34","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"stat
+
+## 143 Harvestman (Phalangium opilio) Arachnid, land
+https://en.wikipedia.org/w/index.php?oldid=1393262269
+length [Description] Typical body length does not exceed 7 mm (0.28 in), and some species are smaller than 1 mm, although the largest known species, Trogulus torosus (Trogulidae), grows as long as 22 mm (0.87 in).
+length [Description] The leg span of many species is much greater than the body length and sometimes exceeds 160 mm (6.3 in) and to 340 mm (13 in) in Southeast Asia.
+
+## 144 Shrew (Sorex araneus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1387266148
+weight [Lead] It is 55 to 82 millimetres (2.2 to 3.2 in) long and weighs 5 to 12 grams (0.2 to 0.4 oz), and has velvety dark brown fur with a pale underside.
+https://en.wikipedia.org/w/index.php?oldid=1393074685
+weight [Characteristics] The largest species is the Asian house shrew (Suncus murinus) of tropical Asia, which is about 15 cm (6 in) long and weighs around 100 g (3+1⁄2 oz) The Etruscan shrew (Suncus etruscus), at about 3.5 cm (1+3⁄8 in) and 1.8 grams (28 grains), is the smallest known living terrestrial mammal.
+age [Characteristics] Shrews live 12 to 30 months.
+https://www.wikidata.org/wiki/Q591450 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+3.2","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q591450$d3855f6e-9b4d-4981-9c92-e3157ee3454c"}]
+
+## 145 Norwegian Forest cat (Felis catus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1390395706
+weight [Appearance] Adult females weigh 3.6–8 kg (7.9–17.6 lb); males, 4.5–9 kg (9.9–19.8 lb).
+https://en.wikipedia.org/w/index.php?oldid=1393410614
+weight [Size] Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).
+length [Size] It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails.
+age [Lifespan and health] Neutering increases life expectancy; one 2024 study found neutered cats to live one year longer than entire cats.
+https://www.wikidata.org/wiki/Q146 [{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146$c48871cd-42e3-9f38-1770-37836d327832"}]
+
+## 146 Burmese python (Python bivittatus) Reptile, land
+https://en.wikipedia.org/w/index.php?oldid=1389072977
+weight [Description] In comparison, length-weight comparisons for males found: a specimen of 2.8 m (9 ft 2 in) weighed 12 kg (26 lb), 2.97 m (9 ft 9 in) weighed 14.5 kg (32 lb), a specimen of 3 m (9.8 ft) weighed 7 kg (15 lb), and a specimen of 3.05 m (10.0 ft) weighed 18.5 kg (41 lb).
+weight [Description] For example, length-weight comparisons in captive Burmese pythons for individual females have shown: at 3.47 m (11.4 ft) length, a specimen weighed 29 kg (64 lb), a specimen of just over 4 m (13 ft) weighed 36 kg (79 lb), a specimen of 4.5 m (15 ft) weighed 40 kg (88 lb), and a specimen of 5 m (16 ft) weighed 75 kg (165 lb).
+weight [Description] At her death, a Burmese named "Baby" was the heaviest snake recorded in the world at the time at 182.8 kg (403 lb), much heavier than any wild snake ever measured.
+length [Description] In the wild, Burmese pythons typically grow to 5 m (16 ft), while specimens of more than 7 m (23 ft) are unconfirmed.
+length [Description] Dwarf forms occur in Java, Bali, and Sulawesi, with an average length of 2 m (6 ft 7 in) in Bali, and a maximum of 2.5 m (8 ft 2 in) on Sulawesi.
+length [Description] Wild individuals average 3.7 m (12 ft) long, but have been known to reach 5.79 m (19.0 ft).
+
+## 147 Civet (Civettictis civetta) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1382821757
+weight [Characteristics] The average weight is 11 to 15 kg (24 to 33 lb) within a range of 7 to 20 kg (15 to 44 lb).
+length [Characteristics] Its head-and-body length is 67–84 cm (26–33 in), with a 34–47 cm (13–19 in) long tail.
+height [Characteristics] Its shoulder height averages 40 cm (16 in).
+https://en.wikipedia.org/w/index.php?oldid=1394417528
+weight [Physical characteristics] They range in length (excluding the tail) from around 43 to 71 cm (17 to 28 in) and in weight from around 1.4 to 4.5 kg (3 to 10 lb).
+https://www.wikidata.org/wiki/Q241256 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+28","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q241256$0a7d2bcd-5456-48f9-bca9-f428268d78d1"}]
+
+## 148 Locust (Schistocerca gregaria) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1390133650
+length [Description] Solitary females are 6–9 cm long, while solitary males are 4.5–6 cm.
+length [Description] Gregarious females are 5–6 cm long, whereas gregarious males are 4.5–5 cm.
+https://en.wikipedia.org/w/index.php?oldid=1393751460
+weight [Usage and nutrition] The protein content in fresh weight is between 13 and 28 g / 100 g for adult locust, 14–18 g / 100 g for larvae, as compared to 19–26 g / 100 g for beef.
+
+## 149 Antelope (Antilope cervicapra) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394255903
+weight [Lead] Males weigh 20–57 kg (44–126 lb), with an average of 38 kg (84 lb).
+weight [Characteristics] In the population introduced to Texas, males weigh 20–57 kg (44–126 lb), an average of 38 kg (84 lb).
+weight [Lead] Females are lighter, weighing 20–33 kg (44–73 lb) or 27 kg (60 lb) on average.
+length [Lead] Males have 35–75 cm (14–30 in) long corkscrew horns, and females occasionally develop horns, as well.
+length [Characteristics] The blackbuck stands up to 74–84 cm (29–33 in) high at the shoulder; its head-to-body length is nearly 120 cm (47 in).
+length [Characteristics] They measure 35–75 cm (14–30 in), though the maximum horn length recorded in Texas has not exceeded 58 cm (23 in).
+height [Lead] It stands up to 74–84 cm (29–33 in) high at the shoulder.
+age [Lead] The lifespan is typically 10 to 15 years.
+https://en.wikipedia.org/w/index.php?oldid=1393884631
+weight [Body and covering] For example, a male common eland can measure 178 cm (5 ft 10 in) at the shoulder and weigh almost 950 kg (2,100 lb), whereas an adult royal antelope may stand only 24 cm (9+1⁄2 in) at the shoulder and weigh a mere 1.5 kg (3+1⁄4 lb).
+age [Lifespan] In captivity, wildebeest have lived beyond 20 years old, and impalas have reached their late teens.
+https://www.wikidata.org/wiki/Q183339 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+23.9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q183339$bc162468-e865-4b6a-b91c-5105719709bb"}]
+
+## 150 Barred owl (Strix varia) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1391534320
+weight [Description] varia), average weights for males have been reported as 621.9 g (1.371 lb) (sample size (n) = 12), 632 g (1.393 lb) (n = 20) and 681 g (1.501 lb) (sample size unknown) in three samples.
+weight [Description] The weight range for adult males is known to vary from 468 to 812 g (1.032 to 1.790 lb).
+weight [Description] Altogether, fully grown female barred owls may weigh from 610 to 1,150 g (1.34 to 2.54 lb).
+length [Description] The adult measures from 40 to 63 cm (16 to 25 in) in length, while the wingspan may range from 96 to 125 cm (38 to 49 in).
+length [Description] Among standard measurements, the wing chord of grown males varies from 303 to 340 mm (11.9 to 13.4 in), with an average from three sources of 326.2 mm (12.84 in), the tail may measure from 182 to 250 mm (7.2 to 9.8 in), with an average of 219.6 mm (8.65 in) and the culmen from the cere may measure from 22 to 27 mm (0.87 to 1.06 in), with an average of 24.3 mm (0.96 in).
+https://www.wikidata.org/wiki/Q630457 [{"property":"P2050","measure":"wingspan","amount":"+109","unit":"http://www.wikidata.org/entity/Q174728","upperBound":"+111","lowerBound":"+107","unitLabel":"cm","sex":[],"statement":"Q630457$b9cc3939-456d-dde1-c2d5-becc9e3e01c6"}]
+
+## 151 Kestrel (Falco tinnunculus) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1392743766
+weight [Description] The female is noticeably larger, with the adult male weighing 136–252 g (4+3⁄4–8+7⁄8 oz), around 155 g (5+1⁄2 oz) on average; the adult female weighs 154–314 g (5+3⁄8–11+1⁄8 oz), around 184 g (6+1⁄2 oz) on average.
+length [Description] The common kestrel measures 32–39 cm (12+1⁄2–15+1⁄2 in) from head to tail, with a wingspan of 65–82 cm (25+1⁄2–32+1⁄2 in).
+https://www.wikidata.org/wiki/Q26490 [{"property":"P2067","measure":"mass","amount":"+21","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q26490$9ad5421f-eafc-4666-9354-3f49f8beeddb"},{"property":"P2067","measure":"mass","amount":"+167","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":["male"],"stat
+
+## 152 Slow loris (Nycticebus coucang) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1386919692
+weight [Lead] It measures 27 to 38 cm (11 to 15 in) from head to tail and weighs between 599 and 685 g (21.1 and 24.2 oz).
+weight [Anatomy and physiology] It measures between 27 and 38 centimetres (11 and 15 in) and weighs 599 and 685 grams (21.1 and 24.2 oz).
+https://en.wikipedia.org/w/index.php?oldid=1390668237
+weight [Anatomy and physiology] Slow lorises range in weight from the Bornean slow loris at 265 grams (9.3 oz) to as much as 2,100 grams (74 oz) for the Bengal slow loris.
+https://www.wikidata.org/wiki/Q688601 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+25.8","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q688601$33f42637-f159-4823-b9cc-158dba4c49d1"}]
+
+## 153 Jerboa (Jaculus jaculus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1392785314
+speed [Lead] When chased, jerboas can run at up to 24 km/h (15 mph).
+age [Lead] The typical lifespan of a jerboa is around 2–3 years.
+https://www.wikidata.org/wiki/Q920382 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+7.3","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q920382$7895fb91-4e01-43c4-9b59-2e5d71d89eca"}]
+
+## 154 Abalone (Haliotis rufescens) Invertebrate, water
+https://en.wikipedia.org/w/index.php?oldid=1394099081
+length [Lead] Though some species are small, the largest abalone can attain a length of 12 inches (300 mm).
+
+## 155 Hawk (Astur cooperii) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1394484394
+weight [Mammals] Unidentified woodrats, at a mean estimated mass of 256.6 g (9.05 oz) were significant to the biomass of Cooper's hawks in northwestern Oregon.
+weight [Mammals] On average, in Missouri, the body mass of eastern cottontails caught was 600 g (1.3 lb), indicating juvenile eastern cottontails are usually caught.
+length [Size] Total length of full-grown birds can vary from 35 to 46 cm (14 to 18 in) in males and 42 to 50 cm (17 to 20 in) in females.
+length [Size] Wingspan may range from 62 to 99 cm (24 to 39 in), with an average around 84 cm (33 in).
+https://www.wikidata.org/wiki/Q862896 [{"property":"P2050","measure":"wingspan","amount":"+75.5","unit":"http://www.wikidata.org/entity/Q174728","upperBound":"+87.0","lowerBound":"+64.0","unitLabel":"cm","sex":[],"statement":"Q862896$eea35fea-4a8b-5949-051f-a050710ef3ed"}]
+
+## 156 Cormorant (Phalacrocorax carbo) Bird, water
+https://en.wikipedia.org/w/index.php?oldid=1386477465
+weight [Description] Weight is reported to vary from 1.5 kg (3 lb 5 oz) to 5.3 kg (11 lb 11 oz).
+weight [Description] sinensis), where 36 males averaged 2.28 kg (5 lb 1⁄2 oz) and 17 females averaged 1.94 kg (4 lb 4+1⁄2 oz).
+weight [Description] carbo), where 11 males averaged 3.68 kg (8 lb 2 oz) and 11 females averaged 2.94 kg (6 lb 7+1⁄2 oz).
+length [Description] Length can vary from 70 to 102 cm (27+1⁄2 to 40 in) and wingspan from 121 to 160 cm (47+1⁄2 to 63 in).
+https://en.wikipedia.org/w/index.php?oldid=1392231438
+weight [Lead] Cormorants and shags are medium-to-large birds, with body weight in the range of 0.35–5 kilograms (0.77–11.02 lb) and wing span of 60–100 centimetres (24–39 in).
+weight [Description] They range in size from the pygmy cormorant (Microcarbo pygmaeus), at as little as 45 cm (18 in) and 340 g (12 oz), to the flightless cormorant (Nannopterum harrisi), at a maximum size 100 cm (39 in) and 5 kg (11 lb).
+https://www.wikidata.org/wiki/Q25440 [{"property":"P2067","measure":"mass","amount":"+2.4","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"statement":"Q25440$6d870613-0155-4ca0-abea-6854b131eecf"},{"property":"P2067","measure":"mass","amount":"+2","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["femal
+
+## 157 Millipede (Archispirostreptus gigas) Arthropod, land
+https://en.wikipedia.org/w/index.php?oldid=1393660565
+age [Lead] In general, giant African millipedes have a highly varied life expectancy of 5–10 years, with some captive individuals capible of living over a decade.
+https://en.wikipedia.org/w/index.php?oldid=1390079882
+length [Characteristics] Millipedes come in a variety of body shapes and sizes, ranging from 2 mm (1⁄16 in) to around 35 cm (14 in) in length, and can have as few as eleven to over three hundred segments.
+
+## 158 Barramundi (Lates calcarifer) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1383022113
+weight [Description] The maximum weight is about 60 kg (130 lb).
+length [Description] Their bodies can reach up to 1.8 m (5.9 ft) long, though evidence of them being caught at this size is scarce.
+
+## 159 Crayfish (Procambarus clarkii) Crustacean, water
+
+## 160 Lemming (Lemmus lemmus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1387276874
+weight [Description] It weighs up to 130 g (4.6 oz).
+length [Description] The species grows to a size of 155 mm (6.1 in).
+https://en.wikipedia.org/w/index.php?oldid=1367691609
+weight [Description and habitat] Lemmings measure around 13–18 cm (5–7 in) in length and weigh around 23–34 g (0.8–1.2 oz).
+age [Description and habitat] Lemmings can live for up to twenty-four months although life expectancy is usually stated to be a year as a result of predation control.
+https://www.wikidata.org/wiki/Q819985 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+3.3","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q819985$bf8b34da-9cab-47fa-915d-3aa0955ce29e"}]
+
+## 161 Heron (Ardea herodias) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1394128084
+weight [Description] In Nova Scotia and New England, adult herons of both sexes averaged 2.23 kg (4.9 lb), while in Oregon, both sexes averaged 2.09 kg (4.6 lb) Thus, great blue herons are roughly twice as heavy as great egrets (Ardea alba), although only slightly taller than them, but they weigh only about half as much as a large goliath heron.
+weight [Description] It has a head-to-tail length of 91–137 cm (36–54 in), a wingspan of 167–201 cm (66–79 in), a height of 115–138 cm (45–54 in), and a weight of 1.82–3.6 kg (4.0–7.9 lb).
+weight [Description] In British Columbia, adult males averaged 2.48 kg (5.5 lb) and adult females 2.11 kg (4.7 lb).
+https://en.wikipedia.org/w/index.php?oldid=1386612202
+length [Description] The smallest species is usually considered the dwarf bittern, which measures 25–30 cm (10–12 in) in length, although all the species in the genus Ixobrychus are small and many broadly overlap in size.
+height [Description] The largest species of heron is the goliath heron, which stands up to 152 cm (60 in) tall.
+https://www.wikidata.org/wiki/Q333796 [{"property":"P2067","measure":"mass","amount":"+2.48","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["male"],"statement":"Q333796$b5419267-e6e6-4186-9d05-601bcc97dd6b"},{"property":"P2067","measure":"mass","amount":"+2.11","unit":"http://www.wikidata.org/entity/Q11570","unitLabel":"kg","sex":["
+
+## 162 Common krait (Bungarus caeruleus) Reptile, land
+https://en.wikipedia.org/w/index.php?oldid=1365324293
+weight [Venom] The average venom yield is 10 mg (0.15 gr) dry weight.
+
+## 163 Wasp (Vespula vulgaris) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1387515168
+weight [Description and identification] Adult workers of V. vulgaris measure about 12–17 mm (0.5–0.7 in) from head to tip of abdomen, and weigh 84.1 ± 19.0 mg, whereas the queen is about 20 mm (0.8 in) long.
+
+## 164 Groundhog (Marmota monax) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1392638849
+weight [Description] Weights of adult groundhogs typically fall between 2 and 6.3 kg (4 lb 7 oz and 13 lb 14 oz).
+weight [Description] Adult males average year-around weight 3.83 kg (8 lb 7 oz), with spring to fall average weights of 3.1 to 5.07 kg (6 lb 13 oz to 11 lb 3 oz) while females average 3.53 kg (7 lb 13 oz), with spring to fall averages of 3.08 to 4.8 kg (6 lb 13 oz to 10 lb 9 oz).
+length [Description] Adults may measure from 41.8 to 68.5 cm (16+7⁄16 to 26+15⁄16 in) in total length, including a tail of 9.5 to 18.7 cm (3+3⁄4 to 7+3⁄8 in).
+https://www.wikidata.org/wiki/Q221612 [{"property":"P2067","measure":"mass","amount":"+27","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q221612$20f25c57-5a6b-4818-9cca-11cc63ae06b2"},{"property":"P4214","measure":"maximumLifeSpan","amount":"+14","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[]
+
+## 165 European bison (Bison bonasus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1393625138
+weight [Description] In the free-ranging population of the Białowieża Forest of Belarus and Poland, body masses among adults (aged 6 and over) are 634 kg (1,398 lb) on average in the cases of males, and 424 kg (935 lb) among females.
+weight [Description] Similar to their American cousins, European bison were potentially larger historically than remnant descendants; modern animals are about 2.8 to 3.3 m (9.2 to 10.8 ft) in length, not counting a tail of 30 to 92 cm (12 to 36 in), 1.8 to 2.1 m (5.9 to 6.9 ft) in height, and 615 to 920 kg (1,356 to 2,028 lb) in weight for males, and about 2.4 to 2.9 m (7.9 to 9.5 ft) in body length without tails, 1.69 to 1.97 m (5.5 to 
+weight [Description] An occasional big bull European bison can weigh up to 1,000 kg (2,200 lb) or more with old bull records of 1,900 kg (4,200 lb) for lowland wisent and 1,000 kg (2,200 lb) for Caucasian wisent.
+https://www.wikidata.org/wiki/Q81091 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+26.4","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q81091$587cab41-6939-4ebf-85b2-11df25fbccc6"}]
+
+## 166 Hoopoe (Upupa epops) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1386681009
+weight [Description] It weighs 46–89 g (1.6–3.1 oz).
+length [Description] The common hoopoe is a medium-sized bird, 25–32 cm (10–13 in) long, with a 44–48 cm (17–19 in) wingspan.
+https://www.wikidata.org/wiki/Q25247 [{"property":"P2050","measure":"wingspan","amount":"+44","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"statement":"Q25247$41b1c882-404b-990e-9ed2-e262817e8345"}]
+
+## 167 Sea anemone (Actinia equina) Cnidarian, water
+https://en.wikipedia.org/w/index.php?oldid=1393701955
+length [Anatomy] Some are very large; Urticina columbiana and Stichodactyla mertensii can both exceed 1 metre (3.3 ft) in diameter and Metridium farcimen a metre in length.
+age [Life cycle] In Metridium dianthus, fragmentation rates were higher in individuals living among live mussels than among dead shells, and all the new individuals had tentacles within three weeks.
+
+## 168 Krill (Euphausia superba) Crustacean, water
+https://en.wikipedia.org/w/index.php?oldid=1391953903
+weight [Lead] They grow to a length of 6 centimetres (2.4 in), weigh up to 2 grams (0.071 oz), and can live for up to six years.
+https://en.wikipedia.org/w/index.php?oldid=1392401941
+length [Anatomy and morphology] A few species grow to sizes on the order of 6–15 centimetres (2.4–5.9 in).
+age [Lifespan] Subtropical or tropical species' longevity is still shorter, e.g., Nyctiphanes simplex, which usually lives for only six to eight months.
+
+## 169 Vaquita (Phocoena sinus) Mammal, water
+https://en.wikipedia.org/w/index.php?oldid=1390761197
+weight [Description] They are also known to weigh around 27 kg (60 lb) to 68 kg (150 lb).
+length [Lead] Reaching a maximum body length of 150 cm (4.9 ft) (females) or 140 cm (4.6 ft) (males), it is the smallest of all living cetaceans.
+
+## 170 Arctic char (Salvelinus alpinus) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1394377899
+weight [Description] Dwarf Arctic char weigh between 0.2 and 2.3 kg (7 oz and 5 lb 1 oz) and average a length of 8 cm (3 in), while giant Arctic char weigh between 2.3 and 4.5 kg (5 lb 1 oz and 9 lb 15 oz) and average 40 cm (16 in) in length.
+weight [Description] Generally, whole market-sized fish are between 1 and 2.5 kg (2 lb 3 oz and 5 lb 8 oz).
+weight [Description] Individual fish can weigh 9 kg (20 lb) or more with record-sized fish having been taken by anglers in Northern Canada, where it is known as iqaluk or tariungmiutaq in Inuktitut.
+
+## 171 Fly (Musca domestica) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1388382407
+length [Description] Adult houseflies are usually 6 to 7 mm (1⁄4 to 9⁄32 in) long with a wingspan of 13 to 15 mm (1⁄2 to 19⁄32 in).
+length [Life cycle] They are pale-whitish, 3 to 9 mm (1⁄8 to 11⁄32 in) long, thinner at the mouth end, and legless.
+length [Life cycle] The pupal case is cylindrical with rounded ends, about 8 mm (5⁄16 in) long, and formed from the last shed larval skin.
+age [Lead] Adult flies normally live for two to four weeks, but can hibernate during the winter.
+
+## 172 Termite (Reticulitermes flavipes) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1394211827
+length [Description] The largest of all extant termites are the queens of the species Macrotermes bellicosus, measuring up to over 4.7 inches (12 cm) in length.
+
+## 173 Pika (Ochotona princeps) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1389932614
+weight [Description] They usually weigh between 121 and 176 g (4.3–6.2 oz), though body size varies among populations and regions.
+https://en.wikipedia.org/w/index.php?oldid=1386844382
+weight [Characteristics] They are about 15 to 23 cm (5.9 to 9.1 in) in body length and weigh between 120 and 350 g (4.2 and 12.3 oz), depending on species.
+age [Lifespan] The average lifespan of pikas in the wild is roughly seven years.
+https://www.wikidata.org/wiki/Q469908 [{"property":"P2067","measure":"mass","amount":"+148.5","unit":"http://www.wikidata.org/entity/Q41803","upperBound":"+176.0","lowerBound":"+121.0","unitLabel":"g","sex":[],"statement":"Q469908$d248c991-906e-4b38-94a9-fc497deebcdf"},{"property":"P4214","measure":"maximumLifeSpan","amount":"+7","unit":"http://www.wikidat
+
+## 174 Aye-aye (Daubentonia madagascariensis) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1391508826
+weight [Anatomy and morphology] The species has an average head and body length of 36–43 cm (14–17 in) plus a tail of 56–61 cm (22–24 in), and weighs around 2 kilograms (4 pounds).
+https://www.wikidata.org/wiki/Q186778 [{"property":"P2067","measure":"mass","amount":"+115","unit":"http://www.wikidata.org/entity/Q41803","upperBound":"+140","lowerBound":"+90","unitLabel":"g","sex":[],"statement":"Q186778$0867a630-c3f4-472f-b493-16f6ad7ff25a"},{"property":"P2067","measure":"mass","amount":"+2.5","unit":"http://www.wikidata.org/entity/Q11
+
+## 175 Fire ant (Solenopsis invicta) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1393786716
+age [Lifecycle and reproduction] Minor workers are expected to live for about 30 to 60 days, whereas the larger workers live much longer.
+
+## 176 Mink (Neogale vison) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1390577297
+weight [Build] In winter, males weigh 1–3 lb (500–1,580 g) and females 1–2 lb (400–780 g).
+https://en.wikipedia.org/w/index.php?oldid=1383727125
+weight [Description] A wild male mink weighs about 1 kg (2 lb 3 oz) and is about 60 cm (23+1⁄2 in) in length.
+weight [Description] The female weighs about 600 g (1 lb 5 oz) and reaches a length of about 50 cm (19+1⁄2 in).
+weight [Description] Farm-bred males can reach 3.2 kg (7 lb 1 oz).
+age [Description] The maximum lifespan of a mink is usually around ten years, but rarely exceeds three years in the wild.
+https://www.wikidata.org/wiki/Q27179 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+11.4","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q27179$1b123f6d-183d-413f-9617-aea95b9bd1a5"}]
+
+## 177 Tortoise (Testudo graeca) Reptile, land
+https://en.wikipedia.org/w/index.php?oldid=1388320840
+age [Lead] T. graeca is recognized for its longevity, with verified lifespans exceeding 100 years and anecdotal reports suggesting ages over 125 years.
+https://en.wikipedia.org/w/index.php?oldid=1394246832
+weight [Lead] Several lineages of tortoises have independently evolved very large body sizes in excess of 100 kilograms (220 lb), including the Galapagos giant tortoise and the Aldabra giant tortoise.
+length [Lead] Some, such as the Galápagos giant tortoise, grow to more than 1.2 metres (3.9 ft) in length, whereas others like the speckled Cape tortoise have shells only 6.8 centimetres (2.7 in) long.
+age [Lead] Galápagos tortoises are noted to live over 150 years, but an Aldabra giant tortoise named Adwaita may have lived an estimated 255 years.
+
+## 178 Kinkajou (Potos flavus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1392745384
+weight [Physical characteristics] Its mature weight ranges from 1.4 to 4.6 kg (3.1 to 10.1 lb).
+length [Physical characteristics] The total head-and-body length (including the tail) is between 82 and 133 cm (32 and 52 in), and the tail measures 39 to 57 cm (15 to 22 in).
+age [Lead] They may live up to 40 years in captivity.
+https://www.wikidata.org/wiki/Q254630 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+38.4","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q254630$eb192695-ea00-4ffb-a75f-511b7ff15d11"}]
+
+## 179 Shrimp (Crangon crangon) Crustacean, water
+https://en.wikipedia.org/w/index.php?oldid=1392547498
+length [Description] Adults are typically 30–50 mm (1.2–2.0 in) long, although individuals up to 90 mm (3.5 in) have been recorded.
+length [Lifecycle] Females reach sexual maturity at a length around 22–43 mm (0.87–1.69 in), while males are mature at 30–45 mm (1.2–1.8 in).
+https://en.wikipedia.org/w/index.php?oldid=1393756091
+age [Lead] They usually live from one to seven years.
+
+## 180 Oyster (Magallana gigas) Invertebrate, water
+https://en.wikipedia.org/w/index.php?oldid=1390658442
+length [Description] Mature specimens can vary from 80 to 400 mm long.
+
+## 181 Robin (Erithacus rubecula) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1391952717
+weight [Description] The adult European robin is 12.5–14.0 cm (4.9–5.5 in) long and weighs 16–22 g (0.56–0.78 oz), with a wingspan of 20–22 cm (8–8.5 in).
+https://www.wikidata.org/wiki/Q25334 [{"property":"P2067","measure":"mass","amount":"+2.4","unit":"http://www.wikidata.org/entity/Q41803","unitLabel":"g","sex":[],"statement":"Q25334$7f02ab6b-8669-4db0-9168-9c518014c6d7"},{"property":"P2050","measure":"wingspan","amount":"+21","unit":"http://www.wikidata.org/entity/Q174728","unitLabel":"cm","sex":[],"stat
+
+## 182 Pilot whale (Globicephala melas) Mammal, water
+https://en.wikipedia.org/w/index.php?oldid=1392706767
+weight [Size] Males are significantly larger at up to 7.6 m (25 ft) in length, and weigh up to 4,500 kg (9,900 lb).
+weight [Size] Females grow to a maximum length of up to 6 m (20 ft), and a maximum weight of up to 2,500 kg (5,500 lb).
+https://en.wikipedia.org/w/index.php?oldid=1390221835
+weight [Description] Their body mass reaches up to 1,300 kg in females and up to 2,300 kg in males.
+weight [Description] For short-finned pilot whales, adult females reach a body length of about 5.5 m, while males reach 7.2 m and may weigh up to 3,200 kg.
+
+## 183 Asian palm civet (Paradoxurus hermaphroditus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1387478917
+weight [Characteristics] It weighs 2 to 5 kg (4.4 to 11.0 lb).
+length [Characteristics] Its head-to-body length is about 53 cm (21 in) with a 48 cm (19 in) long unringed tail.
+
+## 184 Porpoise (Phocoena phocoena) Mammal, water
+https://en.wikipedia.org/w/index.php?oldid=1394249004
+weight [Description] The females are heavier, with a maximum weight of around 76 kg (168 lb) compared with the males' 61 kg (134 lb).
+weight [Description] The harbour porpoise is a little smaller than the other porpoises, at about 67–85 cm (26+1⁄2–33+1⁄2 in) long at birth, weighing 6.4–10 kg (14–22 lb).
+https://en.wikipedia.org/w/index.php?oldid=1390658932
+weight [Lead] Porpoises range in size from the vaquita, at 1.4 metres (4 feet 7 inches) in length and 54 kilograms (119 pounds) in weight, to the Dall's porpoise, at 2.3 m (7 ft 7 in) and 220 kg (490 lb).
+weight [Anatomy] Porpoises range in size from the 1.4 m (4 ft 7 in) and 54 kg (119 lb) vaquita to the 2.3 m (7 ft 7 in) and 220 kg (490 lb) Dall's porpoise.
+https://www.wikidata.org/wiki/Q27027 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+20.4","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q27027$65f43bdb-9a75-484a-8e25-aadb912a60f2"},{"property":"P2250","measure":"lifeExpectancy","amount":"+9","unit":"http://www.wikidata.org/entity/Q577","upperBound":"+1
+
+## 185 Seagull (Larus argentatus) Bird, water
+https://en.wikipedia.org/w/index.php?oldid=1380665053
+weight [Description] The male European herring gull is 60–67 cm (24–26 in) long and weighs 1,050–1,525 g (2.315–3.362 lb), while the female is 55–62 cm (22–24 in) and weighs 710–1,100 g (1.57–2.43 lb).
+length [Description] The wingspan can range from 125 to 155 cm (49 to 61 in).
+length [Lead] The European herring gull or simply herring gull (Larus argentatus) is a large gull, up to 66 cm (26 in) long.
+https://en.wikipedia.org/w/index.php?oldid=1393639891
+weight [Description and morphology] Gulls range in size from the little gull, at 120 grams (4+1⁄4 ounces) and 29 centimetres (11+1⁄2 inches), to the great black-backed gull, at 1.75 kg (3 lb 14 oz) and 76 cm (30 in).
+age [Lead] Large white-headed gulls are usually long-lived birds, with a maximum age of 49 years recorded for the European herring gull.
+https://www.wikidata.org/wiki/Q28236 [{"property":"P2050","measure":"wingspan","amount":"+1.34","unit":"http://www.wikidata.org/entity/Q11573","unitLabel":"m","sex":[],"statement":"Q28236$1a2290fb-411e-8d81-0aa9-a8bc40aec7a4"}]
+
+## 186 Grasshopper (Locusta migratoria) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1394365455
+age [Life cycle] The migratory grasshopper, Melanoplus sanguinipes, spends about 25 to 30 days as a nymph, depending on sex and temperature, and lives for about 51 days as an adult.
+
+## 187 Snail (Cornu aspersum) Invertebrate, land
+https://en.wikipedia.org/w/index.php?oldid=1388856172
+length [Description] The adult bears a hard, thin calcareous shell 25–40 millimetres (1–1+5⁄8 in) in diameter and 25–35 millimetres (1–1+3⁄8 in) high, with four or five whorls.
+age [Life cycle] The lifespan of snails in the wild is typically 2–3 years.
+
+## 188 Canada lynx (Lynx canadensis) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394386721
+weight [Characteristics] The lynx is between 73 and 107 cm (29 and 42 in) in total length and stands 48–56 cm (19–22 in) tall at the shoulder; females range in weight from 5–12 kg (11–26 lb) and males from 6–17 kg (13–37 lb), though an exceptional male in Pennsylvania weighed 20 kg (44 lb).
+weight [Lead] The Canada lynx stands 48–56 cm (19–22 in) tall at the shoulder and weighs between 5 and 17 kg (11 and 37 lb).
+length [Characteristics] The large, broad paws are covered in long, thick fur and can spread as wide as 10 cm (3.9 in) to move quickly and easily on soft snow.
+length [Characteristics] In dirt the tracks of the lynx are 76–95 mm (3–3.75 in) long and 89–114 mm (3.5–4.5 in) wide, whereas in snow they are bigger (110 mm (4.5 in) long and 130 mm (5 in) wide).
+https://www.wikidata.org/wiki/Q146457 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+26.9","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146457$50d8303a-fae1-4feb-b1ac-60fbe45242c0"}]
+
+## 189 Ray (Raja clavata) Fish, water
+https://en.wikipedia.org/w/index.php?oldid=1394276082
+weight [Description] This ray can weigh from 4.5 to 8.75 lb (2 to 4 kg).
+length [Description] Adult fish can grow to 1 metre (3.3 ft) in length, although most are less than 85 centimetres (33 in).
+length [Life cycle] Capsules are 5.0–9.0 cm long without the horns and 3.4–6.8 cm wide.
+
+## 190 Golden jackal (Canis aureus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1392656712
+weight [Description] Males weigh 6–14 kg (13–31 lb) and females weigh 7–11 kg (15–24 lb).
+weight [Description] In comparison, the smallest grey wolf subspecies is the Arabian wolf (Canis lupus arabs), which weighs on average 20 kg (44 lb).
+length [Description] Males measure 71–85 cm (28–33 in) in body length and females 69–73 cm (27–29 in).
+length [Description] It was once thought that golden jackals could develop a horny growth on the skull referred to as a "jackal's horn" which usually measured approximately 13 mm (1⁄2 in) in length and was concealed by fur.
+height [Description] The shoulder height is 45–50 cm (18–20 in) for both.
+https://www.wikidata.org/wiki/Q128098 [{"property":"P4214","measure":"maximumLifeSpan","amount":"+18.8","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q128098$8cc3c2aa-7608-44b9-951c-b1c27ae16ac3"}]
+
+## 191 Asian giant hornet (Vespa mandarinia) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1393527138
+length [Lead] It has a body length of 45 mm (1+3⁄4 in), a wingspan around 75 mm (3 in), and a stinger 6 mm (1⁄4 in) long, which injects a large amount of potent venom.
+
+## 192 Cottonmouth (Agkistrodon piscivorus) Reptile, land
+https://en.wikipedia.org/w/index.php?oldid=1394190634
+weight [Anatomy and description] Average body mass has been found to be 292.5 to 579.6 g (10.32 to 20.44 oz) in males and 201.1 to 254.1 g (7.09 to 8.96 oz) in females.
+weight [Anatomy and description] Large specimens can be extremely bulky, with the mass of a specimen of about 180 cm (71 in) in total length known to weigh 4.6 kg (10 lb).
+length [Anatomy and description] Adults commonly exceed 80 cm (31 in) in total length (including tail); females are typically smaller than males.
+length [Anatomy and description] Total length, per one study of adults, was 65 to 90 cm (26 to 35 in).
+length [Anatomy and description] Occasionally, individuals may exceed 180 cm (71 in) in total length, especially in the eastern part of the range, with a record specimen of 189.2 cm (74.5 in).
+
+## 193 Silkworm (Bombyx mori) Insect, land
+
+## 194 Starling (Sturnus vulgaris) Bird, land
+https://en.wikipedia.org/w/index.php?oldid=1394485297
+weight [Description] The common starling is 19–23 cm (7.5–9.1 in) long, with a wingspan of 31–44 cm (12–17 in) and a weight of 58–101 g (2.0–3.6 oz).
+length [Lead] It is about 20 cm (8 in) long and has glossy black plumage with a metallic sheen, which is speckled with white at some times of the year.
+speed [Description] Common starling on migration can fly at 60–80 km/h (37–50 mph) and cover up to 1,000–1,500 km (620–930 mi).
+https://en.wikipedia.org/w/index.php?oldid=1394169281
+weight [Description] The shortest-bodied species is Kenrick's starling (Poeoptera kenricki), at 15 cm (6 in), but the lightest-weight species is Abbott's starling (Poeoptera femoralis), which is 34 g (1+1⁄4 oz).
+weight [Description] This species can measure up to 36 cm (14 in), and in domestication they can weigh up to 400 g (14 oz).
+length [Description] The longest species in the family is the white-necked myna (Streptocitta albicollis), which can measure up to 50 cm (19+1⁄2 in), although around 60% in this magpie-like species is comprised by its very long tail.
+https://www.wikidata.org/wiki/Q25469 [{"property":"P2050","measure":"wingspan","amount":"+0.38","unit":"http://www.wikidata.org/entity/Q11573","unitLabel":"m","sex":[],"statement":"Q25469$15b86318-44e7-e6c1-06e6-e158bcc61771"}]
+
+## 195 Firefly (Photinus pyralis) Insect, land
+https://en.wikipedia.org/w/index.php?oldid=1392637162
+age [Life cycle] After this, the firefly lives for approximately another three weeks to two months, during which time it uses its light to attract a mate.
+https://en.wikipedia.org/w/index.php?oldid=1390962123
+length [Biology] Adults differ in size depending on the species, with the largest up to 25 mm (1 in) long.
+
+## 196 Pine marten (Martes martes) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1387266386
+weight [Description] It weighs around 1.5–1.7 kg (3.3–3.7 lb); males are slightly larger than females.
+weight [Lifespan] Young European pine martens weigh around 30 g (1.1 oz) at birth.
+length [Description] Its body is up to 53 cm (21 in) long, with a bushy tail of about 25 cm (9.8 in).
+age [Lifespan] The European pine marten has lived to 18 years in captivity, but the maximum age recorded in the wild is only 11 years, with 3–4 years being more typical.
+
+## 197 Russian Blue (Felis catus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1392208919
+weight [Appearance] Russian Blues can be small to moderate-sized, with an average weight of 3.6 to 6.8 kg (8 to 15 lb) when fully grown.
+https://en.wikipedia.org/w/index.php?oldid=1393410614
+weight [Size] Adult domestic cats typically weigh 4–5 kg (8.8–11.0 lb).
+length [Size] It averages about 46 cm (18 in) in head-to-body length and 23–25 cm (9.1–9.8 in) in height, with about 30 cm (12 in) long tails.
+age [Lifespan and health] Neutering increases life expectancy; one 2024 study found neutered cats to live one year longer than entire cats.
+https://www.wikidata.org/wiki/Q146 [{"property":"P2250","measure":"lifeExpectancy","amount":"+15","unit":"http://www.wikidata.org/entity/Q577","unitLabel":"year","sex":[],"statement":"Q146$c48871cd-42e3-9f38-1770-37836d327832"}]
+
+## 198 Roe deer (Capreolus capreolus) Mammal, land
+https://en.wikipedia.org/w/index.php?oldid=1394189573
+weight [Description] Under other conditions, males can be similar in size to females, or slightly smaller, with weights ranging from 15–35 kg (35–75 lb).
+weight [Description] The roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb).
+weight [Reproduction] Females are monoestrous and after delayed implantation usually give birth the following June, after a 10-month gestation period, typically to two spotted fawns of opposite sexes, weighing 0.8–2.5 kg (1.8–5.5 lb).
+length [Description] Bucks in good conditions develop antlers up to 20–25 cm (8–10 in) long with two or three, rarely even four, points.
+https://www.wikidata.org/wiki/Q122069 [{"property":"P2067","measure":"mass","amount":"+1.35","unit":"http://www.wikidata.org/entity/Q11570","upperBound":"+1.70","lowerBound":"+1.00","unitLabel":"kg","sex":[],"statement":"Q122069$26f40f9a-22a3-495e-85de-a82a105ad490"},{"property":"P4214","measure":"maximumLifeSpan","amount":"+17.5","unit":"http://www.wikida
+
+## 199 Geoduck (Panopea generosa) Invertebrate, water
+https://en.wikipedia.org/w/index.php?oldid=1384394418
+weight [Biology] Native to the west coast of Canada and the northwest coast of the United States (primarily Washington and British Columbia), these marine bivalve mollusks are the largest burrowing clams in the world, weighing in at an average of 0.7 kilograms (1+1⁄2 lb) at maturity.
+weight [Biology] The largest ever weighed and verified by Washington Department of Fish and Wildlife biologists was an 8.16 pounds (3.70 kg) specimen dug near Adelma Beach in Discovery Bay.
+length [Lead] The shell of the clam ranges from 15 centimeters (6 in) to over 20 centimeters (8 in) in length, but the extremely long siphons make the clam itself much longer than this: the "shaft" or siphons alone can be 1 meter (3 ft 3 in) in length.
+age [Lead] It is also one of the longest-living animals of any type, with a typical lifespan of 140 years; the oldest has been recorded at 179 years old.

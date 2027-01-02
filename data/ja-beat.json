@@ -1,0 +1,17 @@
+{
+  "days": {
+    "all": {
+      "ja_beat_p0": 1087,
+      "ja_beat_p10": 334,
+      "ja_beat_p20": 86,
+      "ja_beat_p30": 64,
+      "ja_beat_p40": 39,
+      "ja_beat_p50": 51,
+      "ja_beat_p60": 10,
+      "ja_beat_p70": 14,
+      "ja_beat_p80": 21,
+      "ja_beat_p90": 0,
+      "ja_beat_p100": 286
+    }
+  }
+}

@@ -78,9 +78,9 @@ for (const file of htmlFiles(dist)) {
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
     if (!canonical || !canonical.startsWith(SITE)) continue;
     const pathname = new URL(canonical).pathname;
-    // This chart and the Japanese games stay out of both maps, including the one Google uses to revisit old lists. All but the one that
+    // This chart and the small games stay out of both maps, including the one Google uses to revisit old lists. All but the one that
     // thousands play since January 1, 2027: whoever hears its name has to find it.
-    if (pathname === '/clicks' || /^\/ja\/(?:rare-spawn\/unlimited|wrong-size|guess-the-animal|how-many-men|could-you-beat-it)$/.test(pathname)) continue;
+    if (pathname === '/clicks' || pathname === '/ar/could-you-beat-it' || /^\/ja\/(?:rare-spawn\/unlimited|wrong-size|guess-the-animal|how-many-men|could-you-beat-it)$/.test(pathname)) continue;
     const images = [];
     const og = html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1];
     if (/^\/(stats|compare)\//.test(pathname)) {

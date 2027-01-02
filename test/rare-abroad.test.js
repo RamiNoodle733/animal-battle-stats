@@ -306,6 +306,23 @@ test('the points follow the look-ups, and every question has examples the game i
     }
 });
 
+// On January 1, 2027, twelve thousand people played before one of them wrote that a bee pays the full 100 km. An animal's own entry in
+// Wikidata can hang on another page than the one with exactly its name, and then the number is a stranger's.
+test('a Japanese name everybody knows never pays like one nobody knows', async () => {
+    const { ask, game } = await speak('ja');
+    const pays = (name) => [...new Set(game.plan.days.flatMap((line) => line.split(' ')))].map((id) => ask(id, name)).filter(({ is }) => is === 'yes').map(({ points }) => points);
+    const most = (name) => { const all = pays(name); assert.ok(all.length, name + ' counts nowhere'); return Math.max(...all); };
+    for (const name of ['アブラゼミ', 'ミンミンゼミ', 'ツクツクボウシ', 'ヒグラシ', 'オオクワガタ', 'ノコギリクワガタ', 'カナブン', 'タガメ', 'サワガニ', 'アイガモ', 'リュウグウノツカイ', 'アマガエル', 'トノサマガエル', 'セミ', 'ハエ', 'アメンボ', 'サザエ', 'アサリ', 'メダカ', 'カモメ', '白鳥', '鰻', '蛍', 'ゲンゴロウ', 'マムシ', 'ハブ', 'コブラ', 'イモリ']) assert.ok(most(name) <= 80, name + ' pays ' + most(name) + ' km');
+    for (const [name, km] of [['タヌキ', 50], ['狸', 50], ['カワセミ', 68], ['オニヤンマ', 70], ['ウナギ', 73], ['ハクチョウ', 79], ['カモシカ', 35], ['パンダ', 53]]) assert.ok(most(name) <= km, name + ' pays ' + most(name) + ' km');
+    assert.ok(ask('mammal', 'テン').points <= 71, 'テン, the marten');
+    // a word for a whole kind is as known as the best-known animal in it
+    for (const [name, other] of [['ハチ', 'スズメバチ'], ['クモ', 'ジョロウグモ'], ['ヤモリ', 'ニホンヤモリ'], ['インコ', 'ワカケホンセイインコ'], ['トカゲ', 'コモドオオトカゲ'], ['サメ', 'ホホジロザメ']]) assert.equal(most(name), Math.min(...pays(other)), name);
+    // and the little-known ones go as far as before
+    for (const name of ['サビネコ', 'ニホンアカガエル', 'クリイロナマコ', 'オオセイボウ', 'クレナイオオイカリナマコ']) if (pays(name).length) assert.ok(most(name) >= 90, name + ' pays ' + most(name) + ' km');
+    assert.ok(Object.values(game.count.seen).every((looks) => looks > 3000 || looks < 250000), 'numbers');
+    assert.equal(ask(game.plan.days[0].split(' ')[0], 'カエンタケ').is === 'yes', false);
+});
+
 // The days are out: what friends compare never changes, and a round from a link stays the round it was.
 const OUT = {
     de: [5, 'dog i spider place owl b six', 'wolf body crab s whale e b'],

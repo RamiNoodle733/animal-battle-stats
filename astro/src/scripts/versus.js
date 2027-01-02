@@ -1140,7 +1140,7 @@ function paintChallenge(a, b) {
 }
 
 function challengeUrl(pick) {
-    return `${location.origin}/compare?${matchupParams(state, { challenge: true, pick })}`;
+    return `${location.origin}/vs?${matchupParams(state, { challenge: true, pick })}`; // (edge/worker.mjs: both animals show in the chat it's sent to)
 }
 
 async function sendChallenge(pick, streak = 0) {
@@ -1246,7 +1246,7 @@ shareButton?.addEventListener('click', async () => {
     // A guest can share their pick, never the answer. Keep result cards for ordinary Compare.
     const revealed = !challengeKey && !root.classList.contains('is-sealed');
     const result = revealed ? state.result : null;
-    const url = challengeKey ? challengeUrl(replyPick || friendPick) : `${location.origin}/compare?${matchupParams(state)}`;
+    const url = challengeKey ? challengeUrl(replyPick || friendPick) : `${location.origin}/vs?${matchupParams(state)}`;
     // The preview asks friends to pick a winner. Only a challenge lets a guest
     // do that: on an ordinary fight the same tap asks them to log in.
     const playUrl = challengeKey ? url : challengeUrl();

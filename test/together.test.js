@@ -12,7 +12,11 @@ async function open(t, answer, { hostname = 'animalbattlestats.com', webdriver =
     const saved = GLOBALS.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     t.after(() => { for (const [name, was] of saved) if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; });
     const sent = [], listeners = {};
-    const real = async (to, { method = 'GET', body } = {}) => { sent.push({ to, method, body: to === '/api/together' ? JSON.parse(body) : body }); return answer(to, body); };
+    const real = async (to, options = {}) => {
+        const { method = 'GET', body } = options;
+        sent.push({ to, method, body: to === '/api/together' ? JSON.parse(body) : body });
+        return answer(to, body, options);
+    };
     const values = {
         location: { hostname, hash }, window: { fetch: real }, localStorage: marks,
         navigator: { webdriver, sendBeacon: (to, body) => { sent.push({ to, method: 'beacon', body: to === '/api/together' ? JSON.parse(body) : body }); return true; } },
@@ -141,7 +145,7 @@ test('a sign that somebody is still here waits 25 seconds at most and takes the 
 test('a Worker that does not know it yet gets every call by itself, now and from then on', async (t) => {
     const page = await open(t, async (to) => (to === '/api/together' ? new Response('{}', { status: 404 }) : Response.json({ asked: to })));
     page.beacon('/api/tally', 'home_seen');
-    const finish = 'rare_finish_ja*10 said_11_コアラ||||||';
+    const finish = 'rare_finish_ja*10 said_11_コアラ|||||| gap_アオイルカ gap_アオイロサメ';
     page.beacon('/api/tally', finish);
     const me = await page.fetch('/api/auth?action=me', { headers: { 'X-Clock': '0' } });
     assert.deepEqual(await me.json(), { asked: '/api/auth?action=me' });
@@ -151,10 +155,72 @@ test('a Worker that does not know it yet gets every call by itself, now and from
         ['/api/tally', 'beacon', 'home_seen'], ['/api/tally', 'beacon', finish], ['/api/live', 'GET', undefined], ['/api/tally', 'beacon', 'home_open']]);
 });
 
-test('a day whose share is used up is not asked twice, a Worker that stumbles over it gets each call alone, and a lost connection fails like any other', async (t) => {
-    const full = await open(t, async () => new Response(null, { status: 429 }));
+const BACKEND = 'https://animal-battle-stats.onrender.com';
+// Cloudflare's own page once the day's 100,000 requests are gone.
+const spent = () => new Response('<!doctype html><title>Error 1027</title>', { status: 429, headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
+const storage = (marks) => Object.defineProperties({ ...marks }, {
+    getItem: { value(name) { return this[name] ?? null; } },
+    setItem: { value(name, value) { this[name] = String(value); } },
+    removeItem: { value(name) { delete this[name]; } }
+});
+
+test('with the day’s share used up a guest still gets an account, plays on with a key, and trades it for the cookie once the Worker is back', async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 2, 12) });
+    let over = true, asked = [];
+    const answer = async (to, body, { headers, credentials }) => {
+        asked.push([to, headers?.Authorization, credentials]);
+        if (!to.startsWith(BACKEND)) return over ? spent() : Response.json({ success: true, data: { user: { username: 'lion_fan_7' } } });
+        return Response.json({ success: true, data: { user: { username: 'lion_fan_7' }, token: 'k1' } }, { status: to.endsWith('=signup') ? 201 : 200 });
+    };
+    const marks = storage({ 'abs:tongue': 'ja' });
+    const page = await open(t, answer, { marks });
+    const made = await page.fetch('/api/auth?action=signup', { method: 'POST', credentials: 'same-origin', headers: { 'X-Clock': '-540' }, body: '{"username":"lion_fan_7"}' });
+    assert.deepEqual([made.status, (await made.json()).data.user.username, marks.getItem('abs:key')], [201, 'lion_fan_7', 'k1']);
+    marks.setItem('abs:in', '1'); // keepAsking in scripts/site.js
+    assert.equal((await page.fetch('/api/auth?action=rare', { method: 'POST', credentials: 'same-origin', body: '{}' })).status, 200);
+    assert.deepEqual(asked, [['/api/auth?action=signup', undefined, 'same-origin'], [BACKEND + '/api/auth?action=signup', undefined, 'omit'], [BACKEND + '/api/auth?action=rare', 'Bearer k1', 'omit']]);
+
+    asked = [];
+    const later = await open(t, answer, { marks });
+    assert.equal((await (await later.fetch('/api/auth?action=me', { credentials: 'same-origin' })).json()).data.user.username, 'lion_fan_7');
+    assert.deepEqual(asked, [['/api/auth?action=me', 'Bearer k1', 'same-origin'], [BACKEND + '/api/auth?action=me', 'Bearer k1', 'omit']]);
+
+    // The same page is still open when the new day begins.
+    [over, asked] = [false, []];
+    t.mock.timers.setTime(Date.UTC(2027, 0, 3, 0, 0, 1));
+    await later.fetch('/api/auth?action=rare', { method: 'POST', body: '{}' });
+    assert.equal(marks.getItem('abs:key'), 'k1', 'only the answer to who somebody is brings the cookie');
+    const next = await open(t, answer, { marks });
+    await next.fetch('/api/auth?action=me', { credentials: 'same-origin' });
+    assert.deepEqual(asked, [['/api/auth?action=rare', 'Bearer k1', undefined], ['/api/auth?action=me', 'Bearer k1', 'same-origin']]);
+    assert.equal(marks.getItem('abs:key'), null);
+    await (await open(t, works, { marks })).fetch('/api/auth?action=me');
+});
+
+test('past the Worker goes only who has nothing to lose there: no account from before, no limit of our own, nothing the Worker answers itself', async (t) => {
+    const before = await open(t, async () => spent(), { marks: storage({ 'abs:in': '1' }) });
+    for (const action of ['me', 'rare']) assert.equal((await before.fetch('/api/auth?action=' + action, action === 'me' ? {} : { method: 'POST', body: '{}' })).status, 429);
+    assert.ok(before.sent.every(({ to }) => to.startsWith('/')), JSON.stringify(before.sent));
+    await before.fetch('/api/auth?action=login', { method: 'POST', body: '{}' });
+    assert.equal(before.sent.at(-1).to, BACKEND + '/api/auth?action=login', 'somebody who logs in gets in');
+
+    const limited = await open(t, async () => Response.json({ success: false, error: 'Too many accounts from here today.' }, { status: 429 }), { marks: storage() });
+    assert.equal((await (await limited.fetch('/api/auth?action=signup', { method: 'POST', body: '{}' })).json()).error, 'Too many accounts from here today.');
+    assert.equal(limited.sent.length, 1);
+
+    const marks = storage({ 'abs:in': '1', 'abs:key': 'k1' });
+    const out = await open(t, async (to) => (to.startsWith(BACKEND) ? Response.json({ success: true }) : spent()), { marks });
+    for (const to of ['/api/live', '/api/remind', '/api/room', '/api/next/12']) assert.equal((await out.fetch(to)).status, 429, to);
+    assert.ok(out.sent.every(({ to }) => !to.startsWith(BACKEND)));
+    await out.fetch('/api/auth?action=logout', { method: 'POST' });
+    assert.equal(marks.getItem('abs:key'), null);
+});
+
+test('a day whose share is used up is asked once more past the Worker, a Worker that stumbles over it gets each call alone, and a lost connection fails like any other', async (t) => {
+    const full = await open(t, async () => spent());
+    full.beacon('/api/tally', 'home_seen');
     assert.equal((await full.fetch('/api/auth?action=me')).status, 429);
-    assert.equal(full.sent.length, 1);
+    assert.deepEqual(full.sent.map(({ to }) => to), ['/api/together', BACKEND + '/api/auth?action=me']);
     const broken = await open(t, async (to) => (to === '/api/together' ? new Response(null, { status: 503 }) : Response.json({ to })));
     for (const turn of [1, 2]) assert.deepEqual([await (await broken.fetch('/api/auth?action=me')).json(), broken.sent.length], [{ to: '/api/auth?action=me' }, turn + 1]);
     const page = await open(t, async () => { throw new TypeError('Failed to fetch'); });
@@ -250,6 +316,7 @@ test('the Worker answers them all at once, as the same visitor, and does not wai
 });
 
 test('who somebody is comes first and alone, everything else when it is ready', async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() }); // two answers a second apart would carry two times
     const { together } = await import('../edge/together.mjs');
     const open = {};
     // Six calls at once may wait for their answer there, so a count that stands first still goes last.

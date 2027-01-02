@@ -1,0 +1,302 @@
+[
+  {
+    "name": "European mink",
+    "foe": "Chinchilla",
+    "expected": "win"
+  },
+  {
+    "name": "Culpeo",
+    "foe": "Aardwolf",
+    "expected": "win"
+  },
+  {
+    "name": "Kodkod",
+    "foe": "Rabbit",
+    "expected": "win"
+  },
+  {
+    "name": "Wolf eel",
+    "foe": "Puffin",
+    "expected": "win"
+  },
+  {
+    "name": "Drill",
+    "foe": "Wallaby",
+    "expected": "win"
+  },
+  {
+    "name": "King mackerel",
+    "foe": "Anglerfish",
+    "expected": "win"
+  },
+  {
+    "name": "Blacktip shark",
+    "foe": "Wels Catfish",
+    "expected": "win"
+  },
+  {
+    "name": "North Pacific right whale",
+    "foe": "Basking Shark",
+    "expected": "win"
+  },
+  {
+    "name": "Electric ray",
+    "foe": "Piranha",
+    "expected": "win"
+  },
+  {
+    "name": "Freshwater crocodile",
+    "foe": "Emperor Penguin",
+    "expected": "win"
+  },
+  {
+    "name": "Dusky shark",
+    "foe": "Tuna",
+    "expected": "win"
+  },
+  {
+    "name": "Spotted eagle ray",
+    "foe": "Pufferfish",
+    "expected": "win"
+  },
+  {
+    "name": "Indian crested porcupine",
+    "foe": "Sloth",
+    "expected": "win"
+  },
+  {
+    "name": "Monocled cobra",
+    "foe": "Fancy Rat",
+    "expected": "win"
+  },
+  {
+    "name": "Hartebeest",
+    "foe": "Alpaca",
+    "expected": "win"
+  },
+  {
+    "name": "Baird's tapir",
+    "foe": "Capybara",
+    "expected": "win"
+  },
+  {
+    "name": "Grey reef shark",
+    "foe": "King Crab",
+    "expected": "win"
+  },
+  {
+    "name": "Dwarf crocodile",
+    "foe": "Piranha",
+    "expected": "win"
+  },
+  {
+    "name": "Yellow-throated marten",
+    "foe": "Quokka",
+    "expected": "win"
+  },
+  {
+    "name": "Sidewinder",
+    "foe": "Syrian Hamster",
+    "expected": "win"
+  },
+  {
+    "name": "Scalloped hammerhead",
+    "foe": "Wels Catfish",
+    "expected": "win"
+  },
+  {
+    "name": "Copper shark",
+    "foe": "Arapaima",
+    "expected": "win"
+  },
+  {
+    "name": "Baird's beaked whale",
+    "foe": "Beluga Whale",
+    "expected": "win"
+  },
+  {
+    "name": "Indigo snake",
+    "foe": "Fancy Rat",
+    "expected": "win"
+  },
+  {
+    "name": "Eastern green mamba",
+    "foe": "Chinchilla",
+    "expected": "win"
+  },
+  {
+    "name": "Smooth-coated otter",
+    "foe": "Puffin",
+    "expected": "win"
+  },
+  {
+    "name": "Broadnose sevengill shark",
+    "foe": "Emperor Penguin",
+    "expected": "win"
+  },
+  {
+    "name": "Longfin mako shark",
+    "foe": "Tuna",
+    "expected": "win"
+  },
+  {
+    "name": "Electric catfish",
+    "foe": "Goldfish",
+    "expected": "win"
+  },
+  {
+    "name": "Smooth hammerhead",
+    "foe": "Goliath Grouper",
+    "expected": "win"
+  },
+  {
+    "name": "Degu",
+    "foe": "Stoat",
+    "expected": "loss"
+  },
+  {
+    "name": "Arowana",
+    "foe": "Moray Eel",
+    "expected": "loss"
+  },
+  {
+    "name": "Chinstrap penguin",
+    "foe": "Leopard Seal",
+    "expected": "loss"
+  },
+  {
+    "name": "African manatee",
+    "foe": "Tiger Shark",
+    "expected": "loss"
+  },
+  {
+    "name": "Golden lion tamarin",
+    "foe": "Barn Owl",
+    "expected": "loss"
+  },
+  {
+    "name": "Common eider",
+    "foe": "Bald Eagle",
+    "expected": "loss"
+  },
+  {
+    "name": "Chum salmon",
+    "foe": "Otter",
+    "expected": "loss"
+  },
+  {
+    "name": "Amazonian manatee",
+    "foe": "Bull Shark",
+    "expected": "loss"
+  },
+  {
+    "name": "Golden langur",
+    "foe": "Clouded Leopard",
+    "expected": "loss"
+  },
+  {
+    "name": "Wood frog",
+    "foe": "Giant Centipede",
+    "expected": "loss"
+  },
+  {
+    "name": "Cacomistle",
+    "foe": "Red-tailed Hawk",
+    "expected": "loss"
+  },
+  {
+    "name": "Addax",
+    "foe": "Jaguar",
+    "expected": "loss"
+  },
+  {
+    "name": "Neon tetra",
+    "foe": "Betta Fish",
+    "expected": "loss"
+  },
+  {
+    "name": "Duiker",
+    "foe": "Lynx",
+    "expected": "loss"
+  },
+  {
+    "name": "Red-necked wallaby",
+    "foe": "Dingo",
+    "expected": "loss"
+  },
+  {
+    "name": "Deer mouse",
+    "foe": "Leopard Gecko",
+    "expected": "loss"
+  },
+  {
+    "name": "Himalayan tahr",
+    "foe": "Snow Leopard",
+    "expected": "loss"
+  },
+  {
+    "name": "Mexican free-tailed bat",
+    "foe": "Barn Owl",
+    "expected": "loss"
+  },
+  {
+    "name": "Indri",
+    "foe": "Fossa",
+    "expected": "loss"
+  },
+  {
+    "name": "Goliath frog",
+    "foe": "Monitor Lizard",
+    "expected": "loss"
+  },
+  {
+    "name": "Honduran white bat",
+    "foe": "Chameleon",
+    "expected": "loss"
+  },
+  {
+    "name": "Roborovski hamster",
+    "foe": "Stoat",
+    "expected": "loss"
+  },
+  {
+    "name": "Australian green tree frog",
+    "foe": "Corn Snake",
+    "expected": "loss"
+  },
+  {
+    "name": "Swift fox",
+    "foe": "Golden Eagle",
+    "expected": "loss"
+  },
+  {
+    "name": "Klipspringer",
+    "foe": "Caracal",
+    "expected": "loss"
+  },
+  {
+    "name": "Angelfish",
+    "foe": "Piranha",
+    "expected": "loss"
+  },
+  {
+    "name": "Pacu",
+    "foe": "Giant Otter",
+    "expected": "loss"
+  },
+  {
+    "name": "Silver carp",
+    "foe": "Barracuda",
+    "expected": "loss"
+  },
+  {
+    "name": "Galápagos sea lion",
+    "foe": "Tiger Shark",
+    "expected": "loss"
+  },
+  {
+    "name": "Reef manta ray",
+    "foe": "Great White Shark",
+    "expected": "loss"
+  }
+]

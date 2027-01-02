@@ -32,7 +32,7 @@ test('the post uses the daily questions, accepted answers and sample size, inclu
     const first = result.questions[0];
     assert.deepEqual([first.answered, first.different], [100, 10]);
     assert.deepEqual(first.top.map(a => [a.name, a.percent]), [['コアラ', 31], ['コモドオオトカゲ', 25], ['コウモリ', 20]]);
-    assert.deepEqual(first.once, ['コイ', 'コンドル', 'コオロギ', 'コツメカワウソ', 'コゲラ']);
+    assert.deepEqual(first.once, ['コイ', 'コンドル', 'コオロギ', 'コガネムシ', 'コツメカワウソ']);
     assert.ok(result.text.includes(result.post));
     assert.match(result.post, /^昨日の7問、みんなの答え.*108ラウンド）\nコで始まる動物：コアラ 31%/);
     assert.equal(result.post.split('\n').length, 8);

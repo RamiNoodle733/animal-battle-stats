@@ -177,13 +177,18 @@ scripts/build-ja-km.mjs` adds them up into `data/ja-km.json`, and from a thousan
 tap on "「…」がいない！", the reply under our film on X with the name of an animal we don't have.
 
 `GET /api/tally?beat` has the eleven sums of `ja_beat_p0` to `ja_beat_p100` across all days, as `{"days":{"all":{…}}}`, and nothing else. The
-Japanese game asks for them once a visit, and a phone may keep the answer for five minutes.
+Japanese game comes with them in `data/ja-beat.json` (`node scripts/build-ja-beat-counts.mjs`), so no guest asks for them.
+
+The same aggregate answers `GET /api/tally?beat=ar` for `ar_beat_p0` through `ar_beat_p100` without another storage row. Run `node scripts/build-ja-beat-counts.mjs ar` to write `data/ar-beat.json` after 1,000 counted rounds. Until then the Arabic page names Japan as the comparison group and omits the comparison from shared posts.
 
 On `/ja/rare-spawn` browsers with `abs:lot < 0.1`, including accounts, append `said_<day>_<name|…|name>` to a fresh timed daily finish.
 Seven book names only, blanks for skips or unsupported names, `~` for spaces. No multiplier, typed text or Google event. The separate
 `said` row is saved every ten rounds or on the first answer after 15 seconds. Today and yesterday may add rounds in Japan, but only
 finished days can be read at `GET /api/tally?said=<day>` (day 0 is December 22, 2026). Run `node scripts/ja-said.mjs 11 [--from file.json]`
 to judge them again and save `.cache/ja-said-11.json`. Shares use each question's accepted answers. A post needs 100 sampled rounds.
+
+The same browsers add up to three distinct unknown names to each Japanese daily or extra finish, newest first as `gap_<word>`, only in katakana with an animal ending, counted once per round in a separate row of up to 2,000 names per day in Japan.
+Only the stream key opens `GET /api/tally?gaps=<day>` including today, and `node scripts/ja-gaps.mjs [day]` uses `ABS_STREAM_KEY` to list the most missed names still outside the book first.
 
 **What a reading costs.** Cloudflare counts every row that is looked at, 5 million a day for everything we have there, and above that no room
 starts until midnight UTC ([limits](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The table grows by about 650 rows a
@@ -263,12 +268,31 @@ takes up to twenty requests with it, so the real number is a little higher. The 
 
 ## Quiet guests
 
-On the Japanese pages a guest asks our server nothing: `astro/src/scripts/quiet-guest.js` answers `me`, `providers` and the suggested
+On the Japanese pages and `/ar/could-you-beat-it` a guest asks our server nothing: `astro/src/scripts/quiet-guest.js` answers `me`, `providers` and the suggested
 name in the browser. Cloudflare's free plan has 100,000 requests a day for everything we have, and one film can bring sixty guests a minute.
 
-On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in twenty is counted (one in ten on the smaller games), drawn once for each browser. That guest sends
-`came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` and the counter adds twenty. Their visit, their signs of still being
+On the Arabic page one guest in ten reports `came_ar_beat`, `ar_beat_start`, `ar_beat_finish` and a score bucket such as `ar_beat_p40`, each weighted by ten. Both share buttons send `share` with `tongue=ar` and `content_type=ar_beat` individually.
+
+On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one player in twenty is counted (one in ten on the smaller games and on the list of them, `/ja`), with an account or without, drawn once for each browser. That player sends
+`came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` (`ja_beat_start*10`, `ja_beat_p40*10` and so on in 勝てる気がする。) and the counter adds twenty or ten. Their visit, their signs of still being
 here and their leaving go to the events list as one visitor, so that list and "online now" show a twentieth of those guests. Other steps
-such as `share`, `ja_shelf` and `sign_up` are sent individually. The busy-hour rule above still applies at the counter. Only the separate `said` sample,
-one browser in ten, includes accounts in its draw. A guest drawn for that one alone makes a single request, at the end of the round. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
+such as `share` and `sign_up` are sent individually. The busy-hour rule above still applies at the counter. The separate `said` sample is
+one browser in ten. A guest drawn for that one alone makes a single request, at the end of the round. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
 `/api/auth?action=providers` says.
+
+An account costs about four requests a visit there, however many rounds it plays: who it is, the day's round at once (the ranking needs it),
+and everything else together. Its rounds for the record wait three minutes or until the page is left (`syncLater` in `game-record.mjs`), and what
+nobody waits for goes out with the next question or on leaving (`together.js`). Whatever doesn't make it stays on the device and goes up with
+the next page.
+
+## When the day's requests are used up
+
+Cloudflare then answers everything that needs the Worker with 429 until midnight UTC, and the pages stay up. A round plays to its end and waits
+on the device, a player who was signed in here last time reads "Profile" and not "Log in" (`perhaps` in `site.js`), and signing up says until
+when it's paused (`join-form.js`). `scripts/quiet-guest.test.js` plays all of that. Short addresses and /compare are answered by Cloudflare itself
+(`docs/cloudflare-edge.md`), so a link in a video never fails for this reason.
+
+A release gets out in that state too: the check of the pictures and the check of the Worker know the answer and say what they couldn't look at.
+
+January 1, 2027, 11:31 PM was the first time. Our own count (`asked_<UTC date>`) had begun at 10:12 PM and stood at 17,383, so about 82,600
+requests had gone by before it: 330 a minute from 6 PM on, and 220 a minute after most guests were quiet. For a whole day 69 a minute fit.

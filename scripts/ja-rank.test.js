@@ -133,7 +133,8 @@ for (const [width, height] of [[390, 664], [320, 568], [360, 560]]) {
         await page.waitForFunction(() => document.querySelector('.rr-rank:disabled')?.offsetHeight > 0);
         const before = await share.boundingBox();
         release();
-        await plate.waitFor();
+        const placed = plate.locator('strong', { hasText: '位' }); // the button stands there before the place does
+        await placed.waitFor();
         const rect = await plate.boundingBox();
         assert.ok(rect.y >= 0 && rect.y + rect.height <= height, JSON.stringify(rect));
         assert.equal((await share.boundingBox()).y, before.y);
@@ -157,7 +158,7 @@ for (const [width, height] of [[390, 664], [320, 568], [360, 560]]) {
         const ranks = () => calls.filter(action => action === 'rare' || action === 'rare-board');
         assert.deepEqual(ranks(), ['rare']);
         await page.reload();
-        await plate.waitFor();
+        await placed.waitFor();
         await chip.tap();
         await mine.waitFor();
         await close(box);

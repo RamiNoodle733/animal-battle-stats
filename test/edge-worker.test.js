@@ -184,7 +184,7 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     assert.deepEqual(seen.map((record) => record.url), ['/player-card/some_user.jpg?d=37', '/player-card/some_user/37.jpg']);
 });
 
-test('Compare transforms full HTML at the edge, leaving clean URLs and static assets alone', async (t) => {
+test('a fight somebody sends brings both animals and their picture, and goes on under /compare', async (t) => {
     const { handle } = await edge();
     const page = '<head><title>Compare</title><meta name="robots" content="index"><meta property="og:title" content="Compare"><meta name="twitter:image" content="default"></head>';
     const assets = builtSite({
@@ -193,7 +193,7 @@ test('Compare transforms full HTML at the edge, leaving clean URLs and static as
     });
     const backend = await fakeBackend(t);
     const env = { ASSETS: assets, ABS_ORIGIN: backend.origin };
-    const url = '/compare?a=grizzly-bear&b=gorilla&nb=';
+    const url = '/vs?a=grizzly-bear&b=gorilla&nb=';
     for (const n of [2, 3, 2]) {
         const response = await handle(visit(url + n, { headers: { 'If-None-Match': '"page"' } }), env);
         assert.equal(response.status, 200);
@@ -202,13 +202,13 @@ test('Compare transforms full HTML at the edge, leaving clean URLs and static as
         assert.match(response.headers.get('x-robots-tag'), /noindex/);
         const html = await response.text();
         assert.ok(html.includes(`content="Grizzly Bear vs ${n} Gorillas"`));
+        assert.match(html, /^<head><script>history\.replaceState\(history\.state,'','\/compare'\+location\.search\+location\.hash\)<\/script>/);
         assert.ok(html.includes(`content="${SITE}/matchup-card/v5/grizzly-bear/1/gorilla/${n}/neutral.jpg"`));
     }
     assert.equal(backend.seen.length, 0);
-    for (const path of ['/compare', '/compare?random=1', '/compare?a=gorilla']) {
-        const plain = await handle(visit(path), env);
-        assert.equal(await plain.text(), page);
-        assert.equal(plain.headers.get('x-robots-tag'), null);
+    for (const rest of ['', '?random=1', '?a=gorilla']) {
+        const plain = await handle(visit('/vs' + rest), env);
+        assert.deepEqual([plain.status, plain.headers.get('location')], [307, '/compare' + rest]);
     }
     const copied = await handle(visit(url.replaceAll('&', '&amp;') + '2'), env);
     assert.equal(copied.headers.get('location'), url + '2');

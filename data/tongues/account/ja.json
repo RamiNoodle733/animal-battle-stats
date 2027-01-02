@@ -43,6 +43,7 @@
   "{name} sign-in failed. Please try again.": "{name}でのログインに失敗したよ。もう一度試してね。",
   "Email verified. You can log in now.": "メールアドレスを確認したよ。もうログインできるよ。",
   "This reset link is incomplete. Request a new one from the forgot password page.": "このリンクは途中で切れてるよ。「パスワードを忘れた？」から新しいリンクをもらってね。",
+  "So many people are here today that signing up is paused until {time}. What you’ve played stays on this device.": "今日は人が多すぎて、登録は{time}までお休み中。遊んだ記録はこの端末に残るよ。",
   "Too many attempts. Wait a few minutes and try again.": "試した回数が多すぎるよ。数分待ってからもう一度試してね。",
   "Something went wrong. Please try again.": "うまくいかなかったよ。もう一度試してね。",
   "You appear to be offline.": "オフラインみたいだよ。",

@@ -209,7 +209,8 @@ test('sign-up imports the guest result with its place, without a second request 
     release();
     await page.locator('[data-player-chip]').tap();
     await page.locator('.ja-join[open] [type=submit]').tap();
-    await page.locator('.rr-rank').waitFor();
+    // (a guest sees the button too: what counts is the place on it)
+    await page.locator('.rr-rank strong', { hasText: '位' }).waitFor();
     assert.equal(await text(page.locator('.rr-rank strong')), '12位');
     assert.deepEqual(calls.filter(action => ['rare', 'rare-board', 'daily-games'].includes(action)), ['daily-games']);
     assert.deepEqual(wrong, []);

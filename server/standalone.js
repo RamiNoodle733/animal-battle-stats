@@ -652,6 +652,8 @@ async function runApi(req, res, match, query) {
         if (req.headers['x-clock'] !== undefined && req.query.action === 'me') {
             res.setHeader('X-Game-Day', String(dayNumber()));
         }
+        // Count a successful insert once, even if the phone closes before receiving the response.
+        if (path.basename(match.route.file) === 'comments.js' && req.method === 'POST') req.countGamePost = relay.gamePost;
         await handler(req, res);
     } catch (error) {
         console.error(`[api] ${req.method} ${req.url}`, error);

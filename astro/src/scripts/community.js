@@ -200,6 +200,23 @@ function loadComments() {
     });
 }
 
+// Leave both the normal feed and its cursor intact. Only a tap asks for the Japanese list and count.
+const japan = hub.querySelector('[data-from-japan]');
+japan.addEventListener('click', async () => {
+    const pane = hub.querySelector('#japan-comments');
+    const open = pane.hidden;
+    japan.setAttribute('aria-pressed', String(open));
+    japan.classList.toggle('btn-gold', open);
+    pane.hidden = !open;
+    hub.querySelector('[data-english-comments]').hidden = open;
+    hub.querySelector('[data-reload-comments]').hidden = open;
+    if (!open) return;
+    try {
+        const { japanFeed } = await import('./japan-feed.js');
+        japanFeed(pane, japan, getJson);
+    } catch { toast('Could not load comments. Try again.'); }
+});
+
 // A real URL makes threads shareable and usable without selecting feed tabs.
 const threadDialog = document.createElement('dialog');
 threadDialog.className = 'thread-dialog';

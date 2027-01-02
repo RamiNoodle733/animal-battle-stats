@@ -105,6 +105,11 @@ if (skip) {
     });
 }
 
+const talk = document.getElementById('ja-talk');
+if (talk) new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !talk.hidden) import('./ja-talk.js').then(m => m.openTalk(talk, today)).catch(() => toast(box.dataset.failed));
+}, { rootMargin: '180px' }).observe(talk);
+
 function view(name) {
     box.dataset.phase = name;
     for (const one of views) one.hidden = one.dataset.view !== name;
@@ -113,6 +118,11 @@ function view(name) {
     road?.view(name, total(), ladders[game.questions[game.typed.length]], miles(), game.untimed);
     window.scrollTo(0, 0);
     document.querySelector('.screen')?.scrollTo(0, 0);
+    if (talk) {
+        talk.hidden = name !== 'end' || game.kind !== 'day' || today !== dayNumber();
+        if (talk.dataset.day && +talk.dataset.day !== today) talk.replaceChildren();
+        try { if (!talk.hidden && sessionStorage.getItem('abs:talk:' + today)) talk.scrollIntoView(); } catch { /* no draft */ }
+    }
 }
 
 const tile = (pick) => `<li class="rs-${kindOf(pick?.points || 0).id}">${pick?.photo ? `<img src="${small(pick.photo)}" width="60" height="46" alt="" />` : ''}</li>`;

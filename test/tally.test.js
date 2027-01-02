@@ -518,7 +518,7 @@ test('Japanese confidence buckets count every round, even in a crowded hour', as
     const one = new Tally(storage());
     const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    const events = ['ja_key', 'ja_back', 'came_ja_mid', 'ja_mid_start', 'ja_mid_more', 'came_ja_ton', 'ja_ton_start', 'ja_ton_finish', 'came_ja_beat', 'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)];
+    const events = ['ja_key', 'ja_back', 'ja_talk_seen', 'ja_talk_tap', 'ja_talk_post', 'came_ja_mid', 'ja_mid_start', 'ja_mid_more', 'came_ja_ton', 'ja_ton_start', 'ja_ton_finish', 'came_ja_beat', 'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)];
     const now = Date.now();
     one.add('share', 600, now);
     for (const name of events) {
@@ -528,6 +528,8 @@ test('Japanese confidence buckets count every round, even in a crowded hour', as
         assert.equal(Object.values(one.read(now).days)[0][name], 2);
     }
     assert.equal((await send('ja_key*10 ja_back*10 rare_start_ja*10')).status, 204);
+    assert.equal((await send('ja_talk_seen*20 ja_talk_tap*20')).status, 204);
+    assert.equal((await send('ja_talk_post*20')).status, 400);
     for (const name of ['ja_keys', 'ja_back_more', 'came_ja_mid_play', 'ja_mid_finish', 'came_ja_ton_play', 'ja_ton_play', 'came_ja_beat_play', 'ja_beat_p01', 'ja_beat_p5', 'ja_beat_p110', 'ja_beat_p00']) assert.equal((await send(name)).status, 400);
 });
 

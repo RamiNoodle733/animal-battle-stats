@@ -26,7 +26,7 @@ async function build() {
     return box;
 }
 
-export async function joinHere() {
+export async function joinHere(message) {
     dialog ||= build().catch((error) => { dialog = null; throw error; });
     const box = await dialog;
     if (box.open) return;
@@ -34,7 +34,7 @@ export async function joinHere() {
     const sum = document.querySelector('[data-rare][data-phase="end"]')?.dataset.sum;
     const title = box.querySelector('h2');
     title.dataset.plain ||= title.textContent;
-    title.textContent = sum > 0 ? box.dataset.keep.replace('*', sum) : title.dataset.plain;
+    title.textContent = message || (sum > 0 ? box.dataset.keep.replace('*', sum) : title.dataset.plain);
     box.querySelector('[data-join-rank]').hidden = !document.querySelector('[data-rare][data-phase="end"][data-rank-day]');
     box.showModal();
     measure(document.documentElement.lang + '_join', { after: sum > 0 ? 'round' : 'start' });

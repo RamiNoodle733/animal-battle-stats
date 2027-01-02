@@ -1133,7 +1133,7 @@ async function handleStats(req, res) {
     ] = await Promise.all([
         User.countDocuments({}),
         Vote.countDocuments({}),
-        Comment.countDocuments({ isHidden: false }),
+        Comment.countDocuments({ isHidden: false, targetType: { $ne: 'game' } }),
         ChatMessage.countDocuments({ isDeleted: { $ne: true } }),
         // Sum up all tournament battles (matches)
         BattleStats.aggregate([

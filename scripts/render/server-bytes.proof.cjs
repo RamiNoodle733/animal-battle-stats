@@ -148,7 +148,7 @@ async function start(uri, port) {
         process.stdout.write(label + ' commands=' + JSON.stringify(commands) + ' dbBytes=' + dbBytes
             + ' answers=' + answers + ' answerBytes=' + answerBytes + '\n');
     }
-    return { send, scene, server, mongoose };
+    return { send, scene, server, mongoose, visitor: () => client(server.address().port, edge) };
 }
 
 function client(port, edge) {
@@ -174,7 +174,7 @@ function client(port, edge) {
             req.end(body);
         });
     }
-    return async function send(u, { method = 'GET', headers = {}, body } = {}) {
+    return async function send(u, { method = 'GET', headers = {}, body, expected } = {}) {
         if (method === 'HEAD') return new Response(null, { headers: { Date: new Date().toUTCString() } }); // static page at the edge
         const direct = u.startsWith(directHost + '/');
         const url = direct ? u.slice(directHost.length) : u;
@@ -191,7 +191,7 @@ function client(port, edge) {
             preflight.add(key);
         }
         const answer = await request(url, method, { ...common, ...headers }, body);
-        if (!answer.ok) {
+        if (expected ? answer.status !== expected : !answer.ok) {
             step += ' ' + method + ' ' + url.split('&')[0] + ' HTTP ' + answer.status;
             throw new Error('request failed');
         }
@@ -386,4 +386,4 @@ if (require.main === module) {
     const fail = () => { process.stderr.write('Proof failed during ' + step + '.\n'); process.exit(1); };
     setTimeout(fail, 58000).unref();
     main(process.argv[2] || '').then(() => process.exit(0), fail);
-} else module.exports = { games, offline, page, play, target };
+} else module.exports = { games, offline, page, play, start, target };

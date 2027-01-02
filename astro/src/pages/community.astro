@@ -112,8 +112,15 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                 </div>
                 <div class="mid-pane scroll" data-side="comments">
                     <div class="thread-head"><h2 class="sub-h">Newest comments</h2><button type="button" aria-label="Refresh comments" data-reload-comments><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 9 0 1 0-2 7M21 4v7h-7"/></svg></button></div>
-                    <div class="feed" data-comment-feed><p class="muted small">Loading comments…</p></div>
-                    <button class="btn btn-sm more-btn" type="button" data-comments-more hidden>Load more</button>
+                    <button class="btn btn-sm" type="button" data-from-japan aria-controls="japan-comments" aria-pressed="false">From Japan</button>
+                    <div data-english-comments>
+                        <div class="feed" data-comment-feed><p class="muted small">Loading comments…</p></div>
+                        <button class="btn btn-sm more-btn" type="button" data-comments-more hidden>Load more</button>
+                    </div>
+                    <div id="japan-comments" hidden>
+                        <div class="cm-list" aria-live="polite"></div>
+                        <button class="btn btn-sm more-btn" type="button" hidden>Load more</button>
+                    </div>
                 </div>
                 <div class="side" data-side="roblox" data-col="roblox" hidden>
                 <section class="panel hot rbx-panel">
@@ -426,6 +433,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     @media (min-width:761px) { [data-talk-feed] :global(.cm-list) { flex:1; min-height:0; overflow-y:auto; } }
     @media (max-width:760px) { [data-talk-feed] { flex:auto; } }
     [data-reload-comments] { width:44px; height:44px; border:0; background:none; color:var(--muted); cursor:pointer; }
+    [data-from-japan] { width:100%; min-height:44px; height:auto; white-space:normal; margin-bottom:8px; }
     .table-place { --rows: 200px; margin-bottom: 6px; min-height: calc(36px + var(--rows)); }
     .table-place.quick { --rows: 254px; }
     .table-place.empty { min-height: 76px; }

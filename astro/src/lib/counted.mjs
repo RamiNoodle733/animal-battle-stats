@@ -70,7 +70,7 @@ export const COUNTED = new Set([
 ]);
 
 // The browser registers these only on Rare Spawn. Keep them out of both dev and production startup bundles.
-if (!import.meta.env?.PROD && !import.meta.env?.DEV) COUNTED.add('ja_key').add('ja_back');
+if (!import.meta.env?.PROD && !import.meta.env?.DEV) COUNTED.add('ja_key').add('ja_back').add('ja_talk_seen').add('ja_talk_tap').add('ja_talk_post');
 
 // Links people send each other, under the page's own name at both ends: sent_rare-spawn where one goes out, got_rare-spawn where a visit
 // begins with one, got_rare-spawn_play when that visit starts a game.

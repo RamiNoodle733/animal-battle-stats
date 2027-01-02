@@ -178,6 +178,10 @@ tap on "「…」がいない！", the reply under our film on X with the name o
 name we don't know, `ja_offer_take` the tap that takes it. `ja_key` counts opening an earlier day's answers and `ja_back` starting today's
 round after finishing one of the previous seven on this device. Each counts once per device per game day, with the same sampling as `ja_offer`.
 
+On the Japanese daily result, `ja_talk_seen` counts the first time the comments enter the screen and `ja_talk_tap` the first focus in
+the field, once per panel. Both use the game's usual sample. The server sends `ja_talk_post` once per successful insert, without sampling,
+even if the player closes the page. No comment text or account details go to the counter. The public Community count excludes hidden and deleted posts.
+
 `GET /api/tally?beat` has the eleven sums of `ja_beat_p0` to `ja_beat_p100` across all days, as `{"days":{"all":{…}}}`, and nothing else. The
 Japanese game comes with them in `data/ja-beat.json` (`node scripts/build-ja-beat-counts.mjs`), so no guest asks for them.
 

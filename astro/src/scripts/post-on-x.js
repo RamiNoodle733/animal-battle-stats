@@ -64,8 +64,8 @@ function offer(share, which, words, hidden, content, challenge, tongue = 'ja', l
         link = Object.assign(document.createElement('a'), { className: `btn${GOLD.has(which) ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
         link.querySelector('span').textContent = label || (GOLD.has(which) ? '結果をポスト' : 'ポスト');
         link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue }) }));
-        // (an animal we don't have stands under the two buttons, not between them)
-        (share.parentNode.querySelector('[data-missing]') || share).before(link);
+        // (an animal we don't have and the day's ranking stand under the two buttons, not between them)
+        (share.parentNode.querySelector('[data-missing], .rr-rank') || share).before(link);
     }
     link.dataset.content = content;
     link.hidden = share.hidden || hidden;

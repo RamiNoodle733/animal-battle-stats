@@ -273,10 +273,30 @@ test('the requests our own Worker took stand under the UTC day, as they are, and
     t.mock.timers.enable({ apis: ['Date'], now });
     t.mock.method(Math, 'random', () => 0.99);
     one.add('share', 600, now); // a crowded hour
-    for (const taken of ['25', '40', '0', '-3', '2.5', 'many', '100001', undefined]) assert.equal((await send('share', taken)).status, 204, taken);
+    for (const taken of ['me=12&together=8', 'me=3&page=-3&rare-board=2&tally=2.5&api=100001&X=5']) assert.equal((await send(undefined, taken)).status, 204, taken);
+    for (const taken of ['', '7', 'many', 'me=0']) assert.equal((await send(undefined, taken || '=')).status, 400, taken);
     assert.equal((await send('asked_2026-12-27')).status, 400);
-    assert.equal((await send('asked_2026-12-27', '7')).status, 400); // the word is nothing, the number is ours
-    assert.equal(one.read(now).days['2026-12-26']['asked_2026-12-27'], 72);
+    const { share, ...asked } = one.read(now).days['2026-12-26'];
+    assert.equal(share, 600);
+    assert.deepEqual(asked, { 'asked_2026-12-27': 25, 'asked_2026-12-27_me': 15, 'asked_2026-12-27_together': 8, 'asked_2026-12-27_rare-board': 2 });
+});
+
+test('neither our own requests nor those who speak for twenty make an hour a crowded one, also after the counter starts anew', async t => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const ctx = storage(), now = at('2026-12-27T17:00:00Z');
+    let one = new Tally(ctx);
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = (body, taken) => tally(new Request('https://game.test/api/tally', { method: 'POST', body, headers: taken ? { 'X-Taken': taken } : {} }), env);
+    t.mock.timers.enable({ apis: ['Date'], now });
+    t.mock.method(Math, 'random', () => 0.99); // in a crowded hour this one wouldn't be written
+    assert.equal((await send(undefined, 'me=4000&together=3000')).status, 204);
+    for (let i = 0; i < 40; i += 1) assert.equal((await send('rare_start_ja*20 rare_finish_ja*20')).status, 204);
+    for (const restart of [false, true, true]) {
+        if (restart) one = new Tally(ctx);
+        assert.equal((await send('share')).status, 204);
+    }
+    const { share, rare_start_ja: started } = one.read(now).days['2026-12-27'];
+    assert.deepEqual([share, started], [3, 800]);
 });
 
 // Cloudflare stops every room we have once 5 million rows a day were looked at, and a reading used to look at all of them.

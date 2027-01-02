@@ -105,6 +105,8 @@ for (const [width, height] of sizes) test('Arabic road ' + width + '×' + height
         const post = page.locator('.rr-end .xd-x.btn-gold');
         await post.waitFor();
         await fits(page, '.rr-end .xd-x, [data-more]', true);
+        const [next, pass] = await Promise.all([page.locator('.rr-end [data-more]'), post].map(one => one.boundingBox()));
+        assert.ok(Math.abs(next.y - pass.y) < 2 && pass.x + pass.width <= next.x, 'X stands left of the next round, in one row: ' + JSON.stringify([next, pass]));
         await fits(page, '[data-share], [data-stops] b, [data-follow]');
         assert.equal(await button('total').textContent(), String(sum));
         assert.equal(await button('unit').textContent(), lines.miles);

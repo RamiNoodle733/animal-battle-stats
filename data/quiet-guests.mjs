@@ -1,15 +1,15 @@
 // Guests on small game pages ask our server nothing (astro/src/scripts/quiet-guest.js). docs/tally.md
 import { BEAT_PATHS } from '../astro/src/lib/beat-editions.mjs';
 
+// Our own server, where a request costs nothing of Cloudflare's 100,000 a day. It can't see this site's cookie there.
+export const SERVER = 'https://animal-battle-stats.onrender.com';
+
 // On these pages one player in so many is counted, for all of them, with an account or without. 1 or no line: everybody is. Never more than a hundred.
 export const SPEAKS_FOR = {
     ...Object.fromEntries(BEAT_PATHS.map(path => [path, 10])),
     '/ja/rare-spawn': 20, '/ja/rare-spawn/unlimited': 20, '/ja/wrong-size': 10, '/ja/guess-the-animal': 10,
-    '/ja/how-many-men': 10, '/ja': 10, '/ar/rare-spawn': 20, '/ar/rare-spawn/unlimited': 20
+    '/ja/how-many-men': 10, '/ja/extreme-diff': 10, '/ja': 10, '/ar/rare-spawn': 20, '/ar/rare-spawn/unlimited': 20
 };
-
-// What GET /api/auth?action=providers says.
-export const WAYS = { google: true, roblox: true, github: true, email: true };
 
 // A name to start with, which somebody in Japan can read: "NemuiKapibara27" is a sleepy capybara. Every mix of them passes the server's own
 // rules for names (test/quiet-guest.test.js), and there are so many that a busy evening doesn't use them up.

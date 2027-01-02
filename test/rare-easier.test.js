@@ -10,7 +10,7 @@ const { questionsOn } = require('../astro/src/lib/rare-day.mjs');
 const { dateKey } = require('../lib/game-day.mjs');
 const { replay, bookFor } = require('../lib/rare');
 const { FROM } = require('../astro/src/lib/heard.mjs');
-const { CHANGE, edition, banks, taken } = require('../scripts/rare-calendar.mjs');
+const { CHANGE, edition, banks, playful, taken } = require('../scripts/rare-calendar.mjs');
 const samples = require('./fixtures/rare-traits.json');
 const plans = { en: require('../data/rare-days.json') };
 for (const code of ABROAD) plans[code] = require('../data/rare/abroad/' + code + '/game.json').plan;
@@ -46,7 +46,8 @@ for (const [code, plan] of Object.entries(plans)) test(code + ' daily questions,
         assert.equal(row.length, 7, label);
         assert.ok(row.slice(0, 2).some(id => easy.includes(id)) && row.slice(0, 2).some(letter), label);
         assert.ok(row.slice(2, 6).every(id => animals.includes(id) || spelling.includes(id) || letter(id)), label);
-        assert.ok(fun.includes(row[6]), label);
+        // (a longer word list can push one of the playful questions out of the thirteen best, and the days that are dealt stay)
+        assert.ok(fun.includes(row[6]) || (available.has(row[6]) && playful.includes(row[6])), label);
         assert.ok(!row.slice(0, 6).some(id => finalWords.has(id)), label);
         // Ten written kana, including small kana and ー, are a regular Japanese spelling question.
         assert.ok(!row.flatMap(id => id.split('+')).some(id => retired.has(id) && !(smallRoad(code) && id === 'long')), label);

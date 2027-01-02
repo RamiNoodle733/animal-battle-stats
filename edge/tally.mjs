@@ -4,13 +4,15 @@
 //
 //   POST /api/tally   what happened, as plain text, or several things with a space between them. "rare_start_ja*10" is one guest who speaks
 //                     for ten (astro/src/lib/quiet-guest.mjs)
+//                     From our own server, a minute of the Japanese pages at a time: { hour, rows: [["rare_start_ja*20 share", 3]] } -> { rows, refused }
+//                     (server/tally-relay.js). From our own Worker, what it took: X-Taken: me=12&together=8 (worker.mjs)
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
 //   GET  /api/tally?tiers=feral, ?missed, ?beat and ?hands   sums over all days
 // Paid plans (vip_paid_*) are only in the answer to whoever sends the stream's key: Authorization: Bearer <key>.
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { BEAT_LANGS, beatHand, beatLang } from '../astro/src/lib/beat-editions.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
-import { saidName, spoken } from '../astro/src/lib/quiet-guest.mjs';
+import { saidName, spoken, usual } from '../astro/src/lib/quiet-guest.mjs';
 import { gapName } from '../astro/src/lib/ja-gaps.mjs';
 import { dateAt } from '../lib/game-day.mjs';
 import { bookOf, filesForKey, keyOf } from '../astro/src/lib/rare.mjs';
@@ -127,12 +129,14 @@ export class Tally {
             return new Response(null, { status: name ? 204 : 400 });
         }
         let status = 204;
+        // Without a time it's now. What had to wait on our own server keeps its hour.
+        const at = Number(url.searchParams.get('at')) || undefined;
         for (const [what, n, drawn] of await request.json()) {
             if (what.startsWith('said_')) {
-                if (!this.addSaid(what)) status = 400;
+                if (!this.addSaid(what, at)) status = 400;
             } else if (what === 'gaps') {
-                if (!this.addGaps(n)) status = 400;
-            } else this.add(what, n, undefined, undefined, drawn);
+                if (!this.addGaps(n, at)) status = 400;
+            } else this.add(what, n, at, undefined, drawn);
         }
         return new Response(null, { status });
     }
@@ -211,7 +215,8 @@ export class Tally {
         const rows = this.sql.exec('SELECT what, n FROM counts WHERE hour = ?', hour).toArray();
         const [kept] = this.sql.exec('SELECT hour FROM finished').toArray();
         this.now = Object.fromEntries(rows.map(({ what, n }) => [what, n]));
-        this.sum = rows.reduce((sum, { n }) => sum + n, 0);
+        // Our own requests, and whoever speaks for twenty, are written as they are (add), so they don't make it a crowded one here either.
+        this.sum = rows.reduce((sum, { what, n }) => (what.startsWith('asked_') || usual(what) ? sum : sum + n), 0);
         this.late = Boolean(kept && hour < kept.hour);
         this.hour = hour;
     }
@@ -295,7 +300,65 @@ export class Tally {
 
 const theOne = (env) => env.TALLY.get(env.TALLY.idFromName('all'));
 // For our own Workers: count([["lion_party", 1], ["lion_people", 4]])
-export const count = (env, list) => theOne(env).fetch('https://tally/', { method: 'POST', body: JSON.stringify(list) });
+export const count = (env, list, at) => theOne(env).fetch('https://tally/' + (at ? '?at=' + at : ''), { method: 'POST', body: JSON.stringify(list) });
+
+// What a page said, as lines for the table. null is too much at once.
+function heard(what, visible) {
+    const words = what.split(' ');
+    const answers = words.filter(word => word.startsWith('said_'));
+    const all = words.filter(word => !word.startsWith('said_') && !word.startsWith('gap_'));
+    if (all.length > 24) return null;
+    const good = all.map(spoken).filter(([name]) => name && name.length <= 60 && visible(name) && known(name))
+        .map(([name, n]) => (n > 1 ? [name, n, true] : [name, n]));
+    let refused = answers.length > 1 || answers[0]?.length > 450;
+    if (answers.length && !refused) good.push([answers[0], 1]);
+    // Together can join several finishes. Each gets three distinct words and one tick of the write counter.
+    let gaps = [];
+    for (const word of words) {
+        if (/^rare_finish_(?:ja|ar)(?:\*|$)/.test(word)) gaps = [];
+        if (!word.startsWith('gap_')) continue;
+        const ar = word.startsWith('gap_ar_');
+        const name = ar ? word.slice(7).replace(/~/g, ' ') : word.slice(4);
+        if (!gapName(name, ar ? 'ar' : 'ja') || gaps.length >= 3 || gaps.includes(name)) { refused = true; continue; }
+        if (!gaps.length) good.push(['gaps', gaps]);
+        gaps.push(name);
+    }
+    return { good, refused };
+}
+
+const digest = async (words) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(words)));
+async function fromOurServer(request, env) {
+    const sent = request.headers.get('X-ABS-Edge-Secret'), secret = String(env.ABS_EDGE_SECRET || '').trim();
+    if (!sent || secret.length < 32) return false;
+    const [a, b] = await Promise.all([digest(sent), digest(secret)]);
+    return a.every((byte, i) => byte === b[i]);
+}
+// A minute of everybody on the Japanese pages. Each name is one line in the table, however many said it, so it's written as it is.
+async function sentOn(request, env, visible, headers) {
+    const { hour, rows } = await request.json().catch(() => ({}));
+    const now = Date.now(), present = Math.floor(now / HOUR);
+    if (!Number.isInteger(hour) || hour > present + 1 || hour < present - DAYS * 24 || !Array.isArray(rows) || rows.length > 1000) return new Response(null, { status: 400, headers });
+    const sums = new Map(), others = [];
+    let refused = 0;
+    for (const [what, times] of rows) {
+        const told = typeof what === 'string' && Number.isInteger(times) && times > 0 && times <= 1000000 ? heard(what, visible) : null;
+        if (!told?.good.length || told.refused) refused += 1;
+        for (const [name, n] of told?.good || []) {
+            if (name === 'gaps' || name.startsWith('said_')) for (let i = 0; i < Math.min(times, 50); i += 1) others.push([name, n]);
+            else sums.set(name, (sums.get(name) || 0) + n * times);
+        }
+    }
+    const list = [...[...sums].map(([name, n]) => [name, n, true]), ...others];
+    if (list.length && !(await count(env, list, hour < present ? (hour + 1) * HOUR - 1 : now)).status) return new Response(null, { status: 503, headers });
+    return Response.json({ rows: rows.length, refused }, { headers });
+}
+// Under Cloudflare's day, which begins at midnight UTC.
+function askedBy(told) {
+    const kinds = [...new URLSearchParams(told || '')].map(([kind, n]) => [kind, Number(n)])
+        .filter(([kind, n]) => /^[a-z][a-z-]{1,15}$/.test(kind) && Number.isInteger(n) && n > 0 && n <= 100000).slice(0, 40);
+    const day = 'asked_' + new Date().toISOString().slice(0, 10);
+    return kinds.length ? [[day, kinds.reduce((sum, [, n]) => sum + n, 0), true], ...kinds.map(([kind, n]) => [`${day}_${kind}`, n, true])] : [];
+}
 
 // The repository only has the key's sha256, the same one the live round goes by (lib/own-round.js).
 async function ours(request) {
@@ -311,10 +374,15 @@ export async function tally(request, env) {
     const no = (status) => new Response(null, { status, headers });
     const from = request.headers.get('Origin');
     if (from && from !== url.origin) return no(403);
+    const visible = name => (HELD || !name.startsWith('held_')) && (TAKE || !name.startsWith('take_')) &&
+        (env.PUBLIC_ABS_VIP === 'on' || !(/^(vip|trial|review|career|extra_slot|dare)_/.test(name) || name === 'account_limit'));
+    if (request.method === 'POST' && request.headers.has('X-Taken')) {
+        const asked = askedBy(request.headers.get('X-Taken'));
+        return no(asked.length ? (await count(env, asked)).status : 400);
+    }
+    if (request.method === 'POST' && await fromOurServer(request, env)) return sentOn(request, env, visible, headers);
     if (env.COUNTS && !(await env.COUNTS.limit({ key: request.headers.get('cf-connecting-ip') || 'nobody' })).success) return no(429);
     try {
-        const visible = name => (HELD || !name.startsWith('held_')) && (TAKE || !name.startsWith('take_')) &&
-            (env.PUBLIC_ABS_VIP === 'on' || !(/^(vip|trial|review|career|extra_slot|dare)_/.test(name) || name === 'account_limit'));
         if (request.method === 'GET') {
             if (url.searchParams.has('gaps')) {
                 if (!await ours(request)) return no(404);
@@ -353,31 +421,10 @@ export async function tally(request, env) {
             if (!/^miss_[a-z0-9]{2,50}$/.test(what)) return no(400);
             return no((await theOne(env).fetch('https://tally/miss', { method: 'POST', body: what.slice(5) })).status);
         }
-        const words = what.split(' ');
-        const answers = words.filter(word => word.startsWith('said_'));
-        const all = words.filter(word => !word.startsWith('said_') && !word.startsWith('gap_'));
-        if (all.length > 24) return no(400);
-        const good = all.map(spoken).filter(([name]) => name && name.length <= 60 && visible(name) && known(name))
-            .map(([name, n]) => (n > 1 ? [name, n, true] : [name, n]));
-        let refused = answers.length > 1 || answers[0]?.length > 450;
-        if (answers.length && !refused) good.push([answers[0], 1]);
-        // Together can join several finishes. Each gets three distinct words and one tick of the write counter.
-        let gaps = [];
-        for (const word of words) {
-            if (/^rare_finish_(?:ja|ar)(?:\*|$)/.test(word)) gaps = [];
-            if (!word.startsWith('gap_')) continue;
-            const ar = word.startsWith('gap_ar_');
-            const name = ar ? word.slice(7).replace(/~/g, ' ') : word.slice(4);
-            if (!gapName(name, ar ? 'ar' : 'ja') || gaps.length >= 3 || gaps.includes(name)) { refused = true; continue; }
-            if (!gaps.length) good.push(['gaps', gaps]);
-            gaps.push(name);
-        }
-        // What our own Worker took since it last said so, under Cloudflare's day, which begins at midnight UTC. It counts whatever else was sent.
-        const taken = Number(request.headers.get('X-Taken'));
-        const asked = Number.isInteger(taken) && taken > 0 && taken <= 100000 ? [['asked_' + new Date().toISOString().slice(0, 10), taken, true]] : [];
-        if (!good.length && !asked.length) return no(400);
-        const response = await count(env, [...good, ...asked]);
-        return no(refused || !good.length ? 400 : response.ok ? 204 : response.status);
+        const told = heard(what, visible);
+        if (!told?.good.length) return no(400);
+        const response = await count(env, told.good);
+        return no(told.refused ? 400 : response.ok ? 204 : response.status);
     } catch (error) {
         // A number that is missing is no reason to disturb anybody.
         console.error('[tally]', error?.stack || error);

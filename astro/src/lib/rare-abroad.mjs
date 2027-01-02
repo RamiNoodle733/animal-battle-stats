@@ -150,10 +150,11 @@ export function makeTongue(code, said, count) {
         };
     }
     if (ja) {
-        // A cat in ネコザメ names another animal. The cat at the end of ヤマネコ doesn't.
+        // Whatever animal stands in the letters counts, like the cow in ウシガエル. At the very end of a name it's what the animal is,
+        // like the cat in ヤマネコ, unless that's really another kind: カワセミ is no cicada (beast_end).
         inName.beast = name => {
             const text = kana(name).replace(/(?:亜科|亜目|科|属|目|綱|類|族)$/, '');
-            return !alone.has(japanese(text)) && words.beast.some(word => text.includes(word) && !text.endsWith(word));
+            return words.beast.some(word => { const at = text.indexOf(word); return at >= 0 && at < text.length - word.length; }) || words.beast_end.some(word => text.endsWith(word));
         };
     }
     if (ja) for (const [id, list] of Object.entries(words.no_words || {})) {

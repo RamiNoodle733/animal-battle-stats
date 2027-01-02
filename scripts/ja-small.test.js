@@ -65,7 +65,7 @@ async function shelf(page, here) {
     const nav = page.locator('[data-ja-shelf]');
     await nav.scrollIntoViewIfNeeded();
     const links = await nav.locator('a').evaluateAll(nodes => nodes.map(a => a.pathname));
-    const expected = ['/ja/extreme-diff', '/ja/could-you-beat-it', '/ja/how-many-men', '/ja/wrong-size', '/ja/rare-spawn', '/ja/guess-the-animal'];
+    const expected = ['/ja/extreme-diff', '/ja/most-mid', '/ja/could-you-beat-it', '/ja/how-many-men', '/ja/wrong-size', '/ja/rare-spawn', '/ja/guess-the-animal'];
     assert.deepEqual(links, expected.filter(path => path !== here));
     assert.equal(await nav.locator('h2').textContent(), 'ほかのゲーム');
     await nav.locator('img').evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())));
@@ -227,6 +227,12 @@ test('every Japanese game counts its visit, its own steps and a tap on the shelf
     };
     for (const [path, names, play] of [
         ['could-you-beat-it', ['came_ja_beat', 'ja_beat_finish ja_hand_000', 'ja_beat_p0', 'ja_beat_start'], beat], // (twelve times no)
+        ['most-mid', ['came_ja_mid', 'ja_mid_start', 'ja_mid_more'], async page => {
+            for (const slug of ['capybara', 'koala']) {
+                await page.locator('[data-quick] [data-pick="' + slug + '"]').click();
+                await page.locator('article[data-animal="' + slug + '"]').waitFor();
+            }
+        }],
         ['how-many-men', ['came_ja_men', 'ja_men_start'], men],
         ['wrong-size', ['came_ja_size', 'size_start_ja'], size],
         ['guess-the-animal', ['came_ja_zoom', 'zoom_start_ja'], zoom],

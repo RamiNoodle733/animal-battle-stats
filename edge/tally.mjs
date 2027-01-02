@@ -227,7 +227,7 @@ export class Tally {
         const hour = Math.floor(now / HOUR);
         this.open(hour);
         const step = drawn || this.sum < BUSY || what === 'sign_up' || what === 'quick_made' ||
-            beatEvent.test(what) || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got)_/.test(what) ? 1 : 10;
+            beatEvent.test(what) || /^(ja_mid|vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
         if (!drawn) this.sum += n * step;

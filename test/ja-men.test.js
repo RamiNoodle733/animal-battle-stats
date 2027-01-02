@@ -171,6 +171,7 @@ test('the built page speaks only Japanese and stays out of both IndexNow sitemap
     assert.ok(fs.existsSync('dist/images/men/preview-ja.jpg'));
     assert.doesNotMatch(html, /hreflang=/);
     const body = html.split('<body')[1].replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '').replace(/^[^>]*>|<[^>]*>/g, '');
+    assert.match(html, /href="\/ja\/most-mid"/);
     assert.match(body, /ゴリラに勝つには、人間が何人必要？/);
     assert.doesNotMatch(body.replace(/HP|kg|Animal Battle Stats|(?:EXTREME|HIGH|MID|LOW|NO) DIFF|COOKED/g, ''), /[a-z]/i);
 });

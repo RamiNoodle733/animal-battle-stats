@@ -1,0 +1,53 @@
+body.game.jm-page { height: 100svh; min-height: 0; overflow: hidden; grid-template-rows: var(--hud-h) minmax(0, 1fr); }
+.jm-page .screen { padding: 0; overflow: hidden auto; }
+.jm { max-width: 680px; margin: auto; text-align: center; background: var(--hex) center / var(--hex-size); line-height: 1.4; word-break: auto-phrase; }
+.jm :is(h1, h2, h3, p) { margin: 0; font-family: inherit; letter-spacing: normal; line-height: 1.3; }
+.jm .btn { min-width: 0; padding-inline: 5px; font-family: inherit; letter-spacing: normal; touch-action: manipulation; }
+.jm h1 { white-space: nowrap; padding: 10px 0; color: var(--gold-2); font-size: clamp(19px, 6.1vw, 36px); }
+.jm h1 small { display: block; color: white; font-size: .7em; margin-bottom: 3px; }
+.jm-stage { height: min(66vw, 39svh, 360px); position: relative; isolation: isolate; display: flex; align-items: center; container-type: inline-size; }
+.jm-land { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; filter: brightness(.76); }
+.jm-winner { width: 42%; height: 94%; object-fit: contain; filter: drop-shadow(0 5px 3px #0008); }
+.jm-stage div { width: 57%; display: grid; justify-items: center; gap: 8px; }
+.jm-stage strong { font: 950 8cqw/1.3 system-ui, sans-serif; white-space: nowrap; text-shadow: 1px 2px 3px #000, 0 0 8px #000; }
+.jm-stage small { font-size: .48em; }
+.jm-stage b { border-image: var(--plate-gold) 24 fill / 10px; padding: 6px 14px; color: #301904; font-size: clamp(14px, 4cqw, 21px); }
+.jm-ask, .jm-table, .jm [data-result] { display: grid; gap: 9px; width: min(100%, 480px); margin: auto; padding: 12px 10px; }
+.jm-ask label { font-size: clamp(17px, 5.2vw, 24px); font-weight: 900; }
+.jm .answer input { font-size: 17px; }
+.jm [data-quick] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.jm [data-quick] .btn { font-size: clamp(13px, 3.7vw, 17px); gap: 3px; padding: 4px 1px; min-height: 46px; }
+.jm .btn img { object-fit: contain; margin: 0; }
+.jm [data-quick] img { width: min(7vw, 34px); height: 34px; }
+.jm :is([data-status], [data-sent], #jm-list):empty { display: none; }
+.jm #jm-list, .jm-table section { display: grid; gap: 4px; }
+.jm :is(#jm-list, .jm-table) .btn { justify-content: start; padding-inline: 14px; font-size: clamp(14px, 4vw, 17px); min-height: 48px; }
+.jm :is(#jm-list, .jm-table) img { width: 42px; height: 40px; }
+.jm #jm-list .btn { font-size: min(3.5vw, 17px); }
+.jm-table { padding-block: 32px; }
+.jm-table h2 { margin: 12px 0 6px; font-size: 1.2rem; }
+.jm-table b { margin-left: auto; color: var(--gold-2); }
+.jm-table p { font-size: .9rem; }
+.jm [data-result] { padding-top: 6px; justify-items: center; }
+.jm [data-again], .jm textarea { width: 100%; }
+.jm textarea { background: var(--hex-strong) center / var(--hex-card-size); color: white; }
+.jm article {
+    width: min(100%, 390px, (100svh - var(--hud-h) - 14px) * .75);
+    aspect-ratio: 3 / 4;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    container-type: inline-size; padding: 0; background-size: 100% 100%; color: #40230f;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.jm article h2 { margin-top: 10%; font-size: 7cqw; letter-spacing: .11em; }
+.jm-portrait { width: 80%; height: 28%; position: relative; }
+.jm [data-photo] { width: 61%; height: 100%; margin-left: 8%; object-fit: contain; }
+.jm [data-stamp] { position: absolute; right: 3%; bottom: 7%; width: 26%; aspect-ratio: 1; display: grid; place-items: center; background-size: contain; color: #b51f11; font-size: 4.4cqw; font-weight: 900; transform: rotate(-13deg); }
+.jm article h3 { font-size: min(6cqw, var(--fit)); white-space: nowrap; }
+.jm article strong { display: flex; align-items: center; gap: 3cqw; font-size: 6.5cqw; line-height: 1.06; }
+.jm article strong > span { font-size: 16cqw; }
+.jm [data-record] { font-size: 5.5cqw; line-height: 1.15; }
+.jm [data-rank] { font-size: 4.2cqw; }
+.jm [data-later] { font-size: 3.6cqw; }
+.jm [data-line] { max-width: 81%; font-size: 4.25cqw; text-wrap: balance; }
+.jm article footer { margin-bottom: 9%; font-size: 3.8cqw; letter-spacing: .04em; }

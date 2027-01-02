@@ -146,7 +146,7 @@ export function makeTongue(roster, { names, general = {}, kinds = {}, never: ins
     const type = (text) => (japanese ? kana(folded(text)).replaceAll(' ', '') : folded(text));
     const nicknames = Object.entries(NICKNAMES);
     const ledger = sorted.map((animal) => ({ animal, ways: [...new Set([names[animal.s]?.name || '', ...(names[animal.s]?.also || []), animal.en || animal.n, ...(animal.o || []), ...nicknames.filter(([, slug]) => slug === animal.s).map(([name]) => name)].flatMap((name) => (japanese ? ways(name) : [type(name), ...ways(name)])))].filter(Boolean) }));
-    const lookUp = (query) => {
+    const lookUp = (query, requireMatch = false) => {
         const typed = type(query);
         if (!typed) return { found: [], word: '', sure: null };
         const said = words.get(typed) || words.get(joined(typed)) || (theirs.has(typed) ? english(typed) : null);
@@ -154,7 +154,11 @@ export function makeTongue(roster, { names, general = {}, kinds = {}, never: ins
         const fits = ({ animal, ways: all }) => {
             if (meant.includes(animal.s)) return 200 - meant.indexOf(animal.s);
             // The name on the screen comes before another word for the same animal.
-            return Math.max(...all.map((way, at) => (at ? 0 : 5) + (way === typed ? 100 : way.startsWith(typed) ? 80 : way.split(' ').some((word) => word.startsWith(typed)) ? 60 : typed.length > 1 && way.includes(typed) ? 40 : 0)));
+            return Math.max(...all.map((way, at) => {
+                const fit = way === typed ? 100 : way.startsWith(typed) ? 80 : way.split(' ').some((word) => word.startsWith(typed)) ? 60 : typed.length > 1 && way.includes(typed) ? 40 : 0;
+                // A lookup without a default choice must not award a name bonus to a non-match.
+                return fit + (at || (requireMatch && !fit) ? 0 : 5);
+            }));
         };
         let found = ledger.map((entry) => ({ animal: entry.animal, fit: fits(entry) })).filter(({ fit }) => fit).sort((a, b) => b.fit - a.fit || a.animal.r - b.animal.r).map(({ animal }) => animal);
         if (!found.length && typed.length > 3) {

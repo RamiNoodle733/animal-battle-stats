@@ -128,7 +128,7 @@ test('the counter hides past membership activity and rejects new membership even
     const env = { TALLY: { idFromName: () => 0, get: () => ({ fetch }) } };
     const ask = body => tally(new Request('https://example.test/api/tally', body ? { method: 'POST', body } : {}), env);
     for (const name of ['vip_open', 'trial_seen', 'trial_tap']) assert.equal((await ask(name)).status, 400);
-    for (const event of ['guest_limit', 'limit_typed', 'limit_join']) assert.equal((await ask(event)).status, 204);
+    for (const event of ['guest_limit', 'limit_typed', 'limit_join', 'came_ja_mid*20', 'ja_mid_start*20', 'ja_mid_more*20']) assert.equal((await ask(event)).status, 204);
     const data = await (await ask()).json();
     assert.deepEqual(data.days.today, { guest_limit: 1 });
     assert.deepEqual(data.hours.hour, {});

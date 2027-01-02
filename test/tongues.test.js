@@ -15,6 +15,15 @@ const load = (...folder) => Object.fromEntries(fs.readdirSync(path.join(root, 'd
 const FILES = load();
 const DAILY = load('daily');
 for (const [code, { lines }] of Object.entries(load('vip'))) Object.assign(DAILY[code].lines, lines); // the seven fights of the day: their lines, and the jokes under a fight
+test('the Japanese certificate uses the local names and contains no English copy', () => {
+    const mid = JSON.parse(read('data', 'tongues', 'small', 'ja-mid.json'));
+    const more = JSON.parse(read('data', 'tongues', 'more', 'ja.json'));
+    for (const slug of Object.keys(mid.remarks)) assert.ok((FILES.ja.names[slug] || more[slug]).name, slug);
+    for (const line of [...Object.values(mid).filter(s => typeof s === 'string'), ...mid.notes, ...mid.levels.flat(), ...Object.values(mid.remarks)]) {
+        assert.doesNotMatch(line.replace(/\{\w+\}/g, ''), /[a-z]/i);
+    }
+});
+
 const CHAT = JSON.parse(read('test', 'fixtures', 'tongues-chat.json'));
 const speaking = import('../astro/src/lib/tongue.mjs');
 const finding = import('../astro/src/lib/tongue-finder.mjs');

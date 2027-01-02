@@ -141,12 +141,14 @@ test('a sign that somebody is still here waits 25 seconds at most and takes the 
 test('a Worker that does not know it yet gets every call by itself, now and from then on', async (t) => {
     const page = await open(t, async (to) => (to === '/api/together' ? new Response('{}', { status: 404 }) : Response.json({ asked: to })));
     page.beacon('/api/tally', 'home_seen');
+    const finish = 'rare_finish_ja*10 said_11_コアラ||||||';
+    page.beacon('/api/tally', finish);
     const me = await page.fetch('/api/auth?action=me', { headers: { 'X-Clock': '0' } });
     assert.deepEqual(await me.json(), { asked: '/api/auth?action=me' });
     await page.fetch('/api/live');
     page.beacon('/api/tally', 'home_open');
     assert.deepEqual(page.sent.map(({ to, method, body }) => [to, method, typeof body === 'string' ? body : undefined]), [['/api/together', 'POST', undefined], ['/api/auth?action=me', 'GET', undefined],
-        ['/api/tally', 'beacon', 'home_seen'], ['/api/live', 'GET', undefined], ['/api/tally', 'beacon', 'home_open']]);
+        ['/api/tally', 'beacon', 'home_seen'], ['/api/tally', 'beacon', finish], ['/api/live', 'GET', undefined], ['/api/tally', 'beacon', 'home_open']]);
 });
 
 test('a day whose share is used up is not asked twice, a Worker that stumbles over it gets each call alone, and a lost connection fails like any other', async (t) => {

@@ -28,6 +28,99 @@ function storage() {
 }
 const at = (words) => Date.parse(words);
 
+test('only finished Japanese days give answers, and a bad answer word never costs another step', async t => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const ctx = storage(), one = new Tally(ctx);
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const ask = (query, init) => tally(new Request('https://game.test/api/tally' + query, init), env);
+    const send = async body => (await ask('', { method: 'POST', body })).status;
+    const midnight = at('2027-01-02T15:00:00Z'); // January 3, game day 12
+    let now = midnight - 1;
+    t.mock.method(Date, 'now', () => now);
+    const good = 'said_11_コアラ||蛙|ア・イ（小）|A~B2|ねこ|';
+    assert.equal(await send('rare_finish_ja*10 ' + good + ' ja_km3*10'), 204);
+    for (const word of ['said_11_|||||', 'said_11_|||||||', 'said_11_||||||カ<', 'said_11_' + 'ア'.repeat(31) + '||||||',
+        'said_12_||||||', 'said_4_||||||', 'said_11_||||||!', good + '*10', 'said_11_||||||' + 'a'.repeat(500)]) {
+        assert.equal(await send(word + ' share'), 400, word);
+    }
+    assert.equal((await ask('?said=11')).status, 404);
+    assert.equal((await ask('?said=12')).status, 404);
+    assert.equal((await ask('?said=')).status, 404);
+    now = midnight;
+    assert.equal(await send(good), 204);
+    assert.equal(await send('said_12_||||||'), 204);
+    assert.equal(await send('said_10_||||||'), 400);
+    const answer = await ask('?said=11');
+    assert.equal(answer.headers.get('Cache-Control'), 'public, max-age=3600');
+    assert.deepEqual(await answer.json(), { day: 11, rounds: 2, said: [{ コアラ: 2 }, {}, { 蛙: 2 }, { 'ア・イ（小）': 2 }, { 'A B2': 2 }, { ねこ: 2 }, {}] });
+    assert.equal((await ask('?said=12')).status, 404);
+    const { days, hours } = await (await ask('')).json();
+    assert.deepEqual(Object.values(days), [{ rare_finish_ja: 10, ja_km3: 10, share: 9 }]);
+    assert.deepEqual(Object.values(hours), Object.values(days));
+    assert.deepEqual(one.always(''), []);
+});
+
+test('a thousand Japanese rounds in an hour use a hundred writes in bursts and survive a restart', async t => {
+    const { Tally } = await import('../edge/tally.mjs');
+    const ctx = storage(), { sql } = ctx.storage;
+    let one = new Tally(ctx);
+    const start = at('2027-01-02T12:00:00Z'), word = 'said_11_コアラ||||||';
+    for (let i = 0; i < 1000; i++) {
+        if (i === 500) {
+            one = new Tally(ctx);
+            // The first round of the last burst triggered the timer. Nine were still in memory.
+            assert.equal(one.readSaid(11).rounds, 491);
+        }
+        assert.ok(one.addSaid(word, start + Math.floor(i / 10) * 36000));
+    }
+    assert.equal(sql.written, 100);
+    assert.equal(sql.looked, 2); // one restart, one explicit check
+    const last = start + 99 * 36000;
+    assert.ok(one.addSaid(word, last)); // the tenth since the timed write
+    assert.equal(sql.written, 101);
+    assert.ok(one.addSaid(word, last + 14999));
+    assert.equal(sql.written, 101);
+    assert.ok(one.addSaid(word, last + 15000));
+    assert.equal(sql.written, 102);
+    one = new Tally(ctx);
+    t.mock.method(Date, 'now', () => at('2027-01-02T15:01:00Z'));
+    const before = sql.looked;
+    const answer = await (await one.fetch(new Request('https://tally/said?day=11'))).json();
+    assert.equal(sql.looked - before, 1);
+    assert.equal(answer.rounds, 994);
+    assert.equal(answer.said[0].コアラ, 994);
+    assert.ok([...sql.plans].every(plan => !/SCAN said/.test(plan)));
+
+    // Five evenly spaced rounds already span 18 seconds since the previous save.
+    const steady = storage(), even = new Tally(steady);
+    for (let i = 0; i < 1000; i++) assert.ok(even.addSaid(word, start + i * 3600));
+    assert.equal(steady.storage.sql.written, 199);
+});
+
+test('Japanese day and question caps are atomic and even the largest possible row fits', async () => {
+    const { Tally } = await import('../edge/tally.mjs');
+    const ctx = storage(), now = at('2027-01-02T12:00:00Z');
+    let one = new Tally(ctx);
+    // 30 four-byte kanji per key, all seven questions full.
+    const name = i => '𠮷'.repeat(29) + String.fromCodePoint(0x20000 + i);
+    const word = i => 'said_11_' + Array(7).fill(name(i)).join('|');
+    for (let i = 0; i < 1500; i++) assert.ok(one.addSaid(word(i), now));
+    one = new Tally(ctx);
+    assert.equal(one.addSaid('said_11_' + name(1) + '||||||コアラ', now), false);
+    for (let i = 1500; i < 6000; i++) assert.ok(one.addSaid(word(i % 1500), now));
+    assert.equal(one.addSaid(word(0), now), false);
+    const [row] = ctx.storage.sql.exec('SELECT sums FROM said WHERE day = ?', 11).toArray();
+    assert.ok(Buffer.byteLength(row.sums) < 1500000);
+    const sums = JSON.parse(row.sums);
+    assert.equal(sums.rounds, 6000);
+    for (const counts of sums.said) {
+        assert.equal(Object.keys(counts).length, 1500);
+        assert.ok(Object.values(counts).every(n => n === 4));
+    }
+    assert.ok(one.addSaid('said_10_constructor||||||toString', now));
+    assert.equal(one.answers.get(10).sums.said[0].constructor, 1);
+});
+
 test('numbers go up hour by hour, and a day is a day in Chicago', async () => {
     const { Tally, placeOf } = await import('../edge/tally.mjs');
     assert.deepEqual(placeOf(at('2026-12-26T05:59:00Z')), ['2026-12-25', '23']);

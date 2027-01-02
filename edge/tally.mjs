@@ -9,7 +9,8 @@
 // Paid plans (vip_paid_*) are only in the answer to whoever sends the stream's key: Authorization: Bearer <key>.
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
-import { spoken } from '../astro/src/lib/quiet-guest.mjs';
+import { saidName, spoken } from '../astro/src/lib/quiet-guest.mjs';
+import { dateAt } from '../lib/game-day.mjs';
 import { bookOf, filesForKey, keyOf } from '../astro/src/lib/rare.mjs';
 import own from '../data/own-rounds.json' with { type: 'json' };
 import data from '../data/roblox-animal-games.json' with { type: 'json' };
@@ -45,6 +46,8 @@ async function missedName(env, key) {
 const HOUR = 3600000;
 const DAYS = 15; // how far back it tells
 const BUSY = 500; // in one hour
+const japan = now => dateAt(now, -540);
+const dayOf = text => /^(0|[1-9]\d{0,8})$/.test(text) ? Number(text) : NaN;
 
 const clock = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
 // [day, hour] in Chicago: ["2026-12-26", "9"]
@@ -68,10 +71,18 @@ export class Tally {
         this.env = env;
         this.sql.exec('CREATE TABLE IF NOT EXISTS counts (hour INTEGER, what TEXT, n INTEGER, PRIMARY KEY (hour, what)) WITHOUT ROWID');
         this.sql.exec('CREATE TABLE IF NOT EXISTS finished (one INTEGER PRIMARY KEY, hour INTEGER, sums TEXT)');
+        this.sql.exec('CREATE TABLE IF NOT EXISTS said (day INTEGER PRIMARY KEY, sums TEXT)');
+        this.answers = new Map();
     }
 
     async fetch(request) {
         const url = new URL(request.url);
+        if (request.method === 'GET' && url.pathname === '/said') {
+            const day = dayOf(url.searchParams.get('day'));
+            if (!(day < japan(Date.now()))) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+            const sums = this.answers.get(day)?.sums || this.readSaid(day);
+            return Response.json({ day, ...sums }, { headers: { 'Cache-Control': 'public, max-age=3600' } });
+        }
         if (request.method === 'GET' && url.pathname === '/missed') {
             const rows = this.always('miss_').sort(([a, n], [b, m]) => m - n || (a < b ? -1 : 1)).slice(0, 200);
             return Response.json(Object.fromEntries(rows.map(([what, n]) => [what.slice(5), n])));
@@ -97,8 +108,55 @@ export class Tally {
             if (name) this.add('miss_' + name);
             return new Response(null, { status: name ? 204 : 400 });
         }
-        for (const [what, n, drawn] of await request.json()) this.add(what, n, undefined, undefined, drawn);
-        return new Response(null, { status: 204 });
+        let status = 204;
+        for (const [what, n, drawn] of await request.json()) {
+            if (what.startsWith('said_')) {
+                if (!this.addSaid(what)) status = 400;
+            } else this.add(what, n, undefined, undefined, drawn);
+        }
+        return new Response(null, { status });
+    }
+
+    readSaid(day) {
+        const [row] = this.sql.exec('SELECT sums FROM said WHERE day = ?', day).toArray();
+        return row ? JSON.parse(row.sums) : { rounds: 0, said: Array.from({ length: 7 }, () => ({})) };
+    }
+
+    saveSaid(day, entry, now) {
+        this.sql.exec('INSERT INTO said (day, sums) VALUES (?, ?) ON CONFLICT (day) DO UPDATE SET sums = excluded.sums', day, JSON.stringify(entry.sums));
+        entry.pending = 0;
+        entry.last = now;
+    }
+
+    addSaid(word, now = Date.now()) {
+        const today = japan(now);
+        const [, date, text] = /^said_(\d+)_(.*)$/.exec(word) || [];
+        const day = dayOf(date);
+        if (day !== today && day !== today - 1) return false;
+        const names = text.replace(/~/g, ' ').split('|');
+        if (names.length !== 7 || !names.every(saidName)) return false;
+        for (const [old, entry] of this.answers) if (old < today - 1) {
+            if (entry.pending) this.saveSaid(old, entry, now);
+            this.answers.delete(old);
+        }
+        if (!this.answers.has(day)) {
+            const sums = this.readSaid(day);
+            this.answers.set(day, { sums, sizes: sums.said.map(row => Object.keys(row).length), pending: 0, last: now });
+        }
+        const entry = this.answers.get(day);
+        const { sums, sizes } = entry;
+        // No JSON escapes in the alphabet. Even 7 * 1500 entries of (30 * 4 UTF-8 bytes + 8 for quotes, colon, count and comma)
+        // plus the wrapper fit in 1.5 MB. Check every slot before touching any count, including after a restart.
+        if (sums.rounds >= 6000 || names.some((name, i) => name && sizes[i] >= 1500 && !Object.hasOwn(sums.said[i], name))) return false;
+        sums.rounds++;
+        names.forEach((name, i) => {
+            if (!name) return;
+            const row = sums.said[i];
+            if (!Object.hasOwn(row, name)) { sizes[i]++; row[name] = 0; }
+            row[name]++;
+        });
+        if (++entry.pending >= 10 || now - entry.last >= 15000) this.saveSaid(day, entry, now);
+        return true;
     }
 
     // The running hour. It's read from the table once, then it stays here.
@@ -211,6 +269,7 @@ export async function tally(request, env) {
         const visible = name => (HELD || !name.startsWith('held_')) && (TAKE || !name.startsWith('take_')) &&
             (env.PUBLIC_ABS_VIP === 'on' || !(/^(vip|trial|review|career|extra_slot|dare)_/.test(name) || name === 'account_limit'));
         if (request.method === 'GET') {
+            if (url.searchParams.has('said')) return await theOne(env).fetch('https://tally/said?day=' + dayOf(url.searchParams.get('said')));
             if (url.searchParams.has('missed')) return Response.json(await (await theOne(env).fetch('https://tally/missed')).json(), { headers });
             if (url.searchParams.has('tiers')) {
                 const code = url.searchParams.get('tiers');
@@ -237,16 +296,21 @@ export async function tally(request, env) {
             if (!/^miss_[a-z0-9]{2,50}$/.test(what)) return no(400);
             return no((await theOne(env).fetch('https://tally/miss', { method: 'POST', body: what.slice(5) })).status);
         }
-        const all = what.split(' ');
+        const words = what.split(' ');
+        const answers = words.filter(word => word.startsWith('said_'));
+        const all = words.filter(word => !word.startsWith('said_'));
         if (all.length > 24) return no(400);
-        const good = all.map(spoken).filter(([name]) => name && name.length <= 60 && visible(name) && known(name));
+        const good = all.map(spoken).filter(([name]) => name && name.length <= 60 && visible(name) && known(name))
+            .map(([name, n]) => (n > 1 ? [name, n, true] : [name, n]));
+        const refused = answers.length > 1 || answers[0]?.length > 450;
+        if (answers.length && !refused) good.push([answers[0], 1]);
         if (!good.length) return no(400);
-        await count(env, good.map(([name, n]) => (n > 1 ? [name, n, true] : [name, n])));
-        return no(204);
+        const response = await count(env, good);
+        return no(refused ? 400 : response.status);
     } catch (error) {
         // A number that is missing is no reason to disturb anybody.
         console.error('[tally]', error?.stack || error);
-        if (['tiers', 'missed', 'beat'].some(part => url.searchParams.has(part))) return no(503);
+        if (['tiers', 'missed', 'beat', 'said'].some(part => url.searchParams.has(part))) return no(503);
         return request.method === 'GET' ? Response.json({ build: env.BUILD || '', days: {}, hours: {}, error: true }, { headers }) : no(503);
     }
 }

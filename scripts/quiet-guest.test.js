@@ -96,6 +96,7 @@ async function round(page) {
         await page.locator('[data-next]:visible').tap();
     }
     await page.locator('.rr-end .xd-x').waitFor();
+    return [...used];
 }
 // As a browser does it when somebody goes to another site.
 const leave = async (page) => {
@@ -108,11 +109,11 @@ const leave = async (page) => {
 };
 
 test('twenty guests and two players: eighteen guests cost nothing, and everybody is counted', async (t) => {
-    const sums = {}, left = Array.from({ length: 22 }, (_, i) => ({ member: i > 19, lot: [0.0312, 0.0777][i] ?? 0.1 + i * 0.04, sums })), done = [];
+    const sums = {}, left = Array.from({ length: 22 }, (_, i) => ({ member: i > 19, lot: i === 20 ? 0.04 : [0.0312, 0.0777][i] ?? 0.1 + i * 0.04, sums })), done = [];
     const play = async () => {
         for (let who; (who = left.shift());) {
             const page = await visitor(t, who);
-            await round(page);
+            const answers = await round(page);
             await page.waitForTimeout(1500);
             // Ten minutes on the page: who is here was said once, and nobody asks again.
             const before = page.asked.length;
@@ -120,6 +121,15 @@ test('twenty guests and two players: eighteen guests cost nothing, and everybody
             assert.equal(page.asked.length, before);
             await leave(page);
             assert.deepEqual(page.wrong, []);
+            assert.ok(!page.asked.includes('POST /api/tally'), 'no separate tally request');
+            const withAnswers = page.asked.filter(line => line.includes('said_'));
+            assert.equal(withAnswers.length, who.lot < 0.1 ? 1 : 0);
+            if (withAnswers.length) {
+                const [line] = withAnswers;
+                const finish = 'rare_finish_ja' + (who.member ? '' : '*10');
+                assert.ok(line.includes(finish + ' said_'), line);
+                assert.deepEqual(line.match(/said_\d+_([^, ]+)/)?.[1].split('|').map(name => name.replace(/~/g, ' ')), answers);
+            }
             done.push({ ...who, asked: page.asked });
             await page.context().close();
         }

@@ -44,7 +44,7 @@ export function visitStep(step) {
     } catch { /* Storage is blocked. */ }
 }
 
-export function measure(name, parameters = {}) {
+export function measure(name, parameters = {}, said = '') {
     if (preview) return;
     // Every way to an account comes past here. Its first score asks for the daily reminder (firstReminder in lib/reminder.mjs).
     if (name === 'sign_up') try { localStorage.setItem('abs:new', Date.now()); } catch { /* storage is blocked */ }
@@ -61,8 +61,8 @@ export function measure(name, parameters = {}) {
     if ((name.endsWith('_start') && name !== 'ton_friend_start') || name === 'own_play' || name === 'matchup_play') visitStep('play');
     if (ONCE.has(name) || ['offer_view', 'offer_click', 'offer_close', 'sign_up'].includes(name)) sent.add(once);
     window.gtag?.('event', name, parameters);
-    // Our own counter gets the name alone, so today's games can be counted today (edge/tally.mjs).
-    if (own) navigator.sendBeacon?.('/api/tally', own);
+    // The sampled answers travel with the finish, outside Google's parameters.
+    if (own) navigator.sendBeacon?.('/api/tally', own === 'rare_finish_ja' && said ? own + ' ' + said : own);
     const out = name === 'share' && linked(location.pathname, parameters.content_type);
     if (out) navigator.sendBeacon?.('/api/tally', 'sent_' + out);
 }

@@ -57,6 +57,7 @@ const names = start => start.startsWith('@') ? traits(start.slice(1)) : words(st
 let rules;
 const ROADS = import.meta.glob('../../../data/rare/abroad/road/*.json');
 const GAMES = import.meta.glob('../../../data/rare/abroad/??/game.json');
+const NEAR = import.meta.glob('../../../data/rare/abroad/??/near.json');
 playIn(code);
 let ladders = {}; // the examples of every question
 let credits; // who took the photos: a long list, so it comes after everything on the first screen, or with the first question
@@ -157,6 +158,9 @@ function no(words) {
     sfx.error();
     text.select();
 }
+// The best-known animals a question turns down, and why: "サカタザメはエイの仲間。" Otherwise people think we don't know them.
+let near = {};
+const why = (id, names = []) => id.split('+').flatMap((part) => names.map((name) => near[part]?.[name])).find(Boolean);
 const not = (is) => (is === 'pig' ? say('No pigs in this one. Try another.') : is === 'human' ? say('nice try.') : is === 'unknown' ? say('We don’t know that one. Try another.') : '');
 // (in the other languages a file holds a whole letter: it's read while somebody still types)
 const whenIdle = window.requestIdleCallback || ((work) => setTimeout(work, 200));
@@ -187,7 +191,7 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     else if (got.is === 'clue') no(roadSay('Try the name of an animal.'));
     else if (got.is !== 'yes') {
         if (got.is === 'unknown') unknown.push(typed);
-        no((english && rules.james(id, typed, book)) || not(got.is) || rules.askOf(id)[1]);
+        no((english && rules.james(id, typed, book)) || not(got.is) || why(id, got.of) || rules.askOf(id)[1]);
     }
     else if (game.picks.some((pick) => pick?.name === got.name)) no(say('You had that one already.'));
     else done(got, typed);
@@ -505,6 +509,7 @@ if (!english) {
         ready = true;
         open();
         if (early && box.dataset.phase === 'start') ask();
+        NEAR[`../../../data/rare/abroad/${code}/near.json`]?.().then((file) => { near = file.default; }).catch(() => {});
     }).catch(() => { if (!left && box.isConnected) toast(box.dataset.failed); });
     if (code === 'ru') import('./tongue-ru.js').catch(() => {});
     if (code === 'pl' || code === 'tr') import('./tongue-pl.js').catch(() => {}); // letters the site's fonts don't bring along

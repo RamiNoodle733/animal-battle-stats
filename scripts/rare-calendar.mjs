@@ -9,6 +9,7 @@ import * as original from '../astro/src/lib/rare.mjs';
 import { example } from '../astro/src/lib/rare-lists.mjs';
 import { utcDay } from '../lib/game-day.mjs';
 import { SHY, NEVER } from './rare-names/exclude.mjs';
+import { eitherJa } from './rare-abroad/where.mjs';
 
 import { FROM } from '../astro/src/lib/heard.mjs';
 export const CHANGE = utcDay(Date.UTC(2027, 0, 6));
@@ -114,7 +115,7 @@ function addPair(e, id) {
     const prompt = code === 'ja' ? (group ? lines.join('か、') : '「' + lines.join('」か「') + '」で始まる動物')
         : group ? join.format(lines) : game.asks.starts[0].replace('{letter}', join.format(lines));
     if (prompt.length > 48) return false;
-    game.asks[id] = [prompt, game.lines['Try again']];
+    game.asks[id] = [prompt, code === 'ja' ? eitherJa(id) : game.lines['Try again']];
     return true;
 }
 

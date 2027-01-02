@@ -253,11 +253,13 @@ export function makeTongue(code, said, count) {
         if (isPig(text) && (ja || pigs.includes(text) || !book.get(key))) return { is: 'pig' };
         const rule = askOf(id)[2];
         const yes = (found) => ({ is: 'yes', ...found });
+        // (which animals it could have been, so the page can say why not: data/rare/abroad/ja/near.json)
+        const refused = (rows) => ({ is: 'no', of: [...new Set(rows.map(({ animal }) => animal[0]))] });
         if (ja) {
             const exact = book.get(key);
             if (exact) {
                 const first = best(rule, exact, key, text);
-                return first ? yes(first) : { is: 'no' };
+                return first ? yes(first) : refused(exact);
             }
             if (nothing.has(key)) return { is: 'unknown' };
             // Only a compound may voice its second word. A sturgeon (チョウザメ)
@@ -267,7 +269,7 @@ export function makeTongue(code, said, count) {
                 const rows = book.get(key.slice(0, -end.length) + pair[1 - pair.indexOf(end)]);
                 if (rows) {
                     const got = best(rule, rows);
-                    return got ? yes(got) : { is: 'no' };
+                    return got ? yes(got) : refused(rows);
                 }
             }
             if (!/^[ァ-ヺ]+$/.test(key) || writtenKana(typed).length < 5) return { is: 'unknown' };

@@ -56,6 +56,8 @@ const benefits = [
 <script>import '../scripts/vip.js';</script>
 <style>
     :global(body.local-shop) { --dock-h: 0px; }
+    /* The offers make the page taller than the screen. Where a scroll bar takes room, Safari's engine crashed when it appeared in that moment. */
+    :global(html:has(body.local-shop)) { overflow-y: scroll; }
     .membership { width: min(100%, 520px); margin: auto; padding: 0 5px 20px; text-align: center; font: 600 1rem/1.4 system-ui, sans-serif; overflow-wrap: anywhere; }
     .membership [hidden], [data-note]:empty, [data-offers]:empty + .yen { display: none; }
     h1 { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0; color: var(--gold-2); font: 900 2.35rem/1 var(--font-display); }

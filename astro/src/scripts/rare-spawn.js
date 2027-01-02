@@ -292,6 +292,7 @@ function end(fresh = false) {
         const { best, before } = keepBest(sum);
         $('best').textContent = sum > before && before ? say('Your best round so far.') : say('Your best: {best}', { best });
     }
+    $('best').toggleAttribute('data-note', Boolean(game.untimed && drive));
     if (game.untimed && drive) {
         $('best').hidden = false;
         $('best').textContent = roadSay('No timer. This round doesn’t count for your best.');

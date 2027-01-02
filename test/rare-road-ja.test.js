@@ -129,7 +129,7 @@ test('X gets only distance, seven squares and the verdict, with room to quote ou
     const url = 'https://animalbattlestats.com/ja/rare-spawn';
     for (const no of [9999, null]) for (const verdict of game?.verdicts || ['ここまで来た。']) {
         const words = rarePostFor({ no, sum: 515, max: 700, signs, verdict, typed: ['キリン'], picks: [{ name: 'カメ' }] });
-        assert.equal(words, '初耳アニマル' + (no ? ' 9999日目' : '') + '：車が515km走った（最長700km）\n' + signs + '\n' + verdict);
+        assert.equal(words, '#初耳アニマル' + (no ? ' 9999日目' : '') + '：車が515km走った（最長700km）\n' + signs + '\n' + verdict);
         assert.doesNotMatch(words, /キリン|カメ/);
         for (const quote of ['', 'https://x.com/example/status/123']) {
             const params = new URL(intentFor('rare', words, quote)).searchParams;

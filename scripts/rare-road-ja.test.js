@@ -125,12 +125,15 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
         assert.equal(await button('unit').textContent(), 'km');
         assert.equal(await page.locator('[data-stops] li').count(), 7);
         const post = page.locator('.rr-end .xd-x');
-        assert.equal(await post.textContent(), 'ポスト');
+        assert.equal(await post.textContent(), '結果をポスト');
+        // A result is passed on only when the button is seen: it stands beside the next round, not under it.
+        const [next, pass] = await Promise.all([button('more').boundingBox(), post.boundingBox()]);
+        assert.ok(Math.abs(next.y - pass.y) < 2 && pass.x > next.x);
         assert.equal(await post.locator('svg').count(), 1);
         const intent = new URL(await post.getAttribute('href'));
         assert.equal(intent.origin + intent.pathname, 'https://x.com/intent/tweet');
         const words = intent.searchParams.get('text');
-        assert.ok(words.startsWith(more ? '初耳アニマル：' : '初耳アニマル 1日目：'));
+        assert.ok(words.startsWith(more ? '#初耳アニマル：' : '#初耳アニマル 1日目：'));
         assert.ok(words.includes(sum + 'km走った（最長700km）\n' + signs + '\n' + verdicts[Math.min(4, Math.floor(sum / 140))]));
         assert.ok(intent.searchParams.get('url').endsWith('/ja/rare-spawn') || words.trimEnd().endsWith('animalbattlestats.com/ja/rare-spawn'));
         await button('share').click();

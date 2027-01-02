@@ -14,7 +14,7 @@ const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'htt
 
 // Only the score, its seven squares and a fixed verdict. No names or typed answers.
 export function rarePostFor({ no, sum, max, signs, verdict }) {
-    const title = say('Never Heard Of It');
+    const title = '#' + say('Never Heard Of It');
     const label = no == null ? title : say('{title} No. {no}', { title, no });
     return [say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') }), signs, verdict].join('\n');
 }
@@ -37,8 +37,8 @@ export const intentFor = (which, words, ours = OURS[which]) => linkFor(words, ou
 function offer(share, which, words, hidden, content) {
     let link = share.parentNode.querySelector('.xd-x');
     if (!link) {
-        link = Object.assign(document.createElement('a'), { className: 'btn btn-lg xd-x', target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
-        link.querySelector('span').textContent = which === 'rare' ? say('Post') : 'ポスト';
+        link = Object.assign(document.createElement('a'), { className: `btn${which === 'rare' ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
+        link.querySelector('span').textContent = which === 'rare' ? '結果をポスト' : 'ポスト';
         link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue: 'ja' }) }));
         share.before(link);
     }

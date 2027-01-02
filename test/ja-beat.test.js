@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { registerHooks } = require('node:module');
 const { FIRST, rounds, score, bucket, comparison, post, greeting, tooBrave } = require('../astro/src/lib/ja-beat.mjs');
-const { LISTS, POLL } = require('../astro/src/lib/beat.mjs');
+const { LISTS } = require('../astro/src/lib/beat.mjs');
 const { NEVER_OURS } = require('../astro/src/lib/extreme-diff.mjs');
 const { names } = require('../data/tongues/ja.json');
 const { animals: credits } = require('../data/image-credits.json');
@@ -49,7 +49,6 @@ test('Japanese animals use the English numbers, dimensions, poll and credited ph
         assert.equal(a.wins, winsAgainst(s));
         assert.deepEqual([a.w, a.h, a.left], [original.w, original.h, original.left]);
         assert.equal(a.kg, getAnimal(s).weight_kg);
-        assert.equal(a.poll?.percent, POLL.said.find(p => p.slug === s)?.percent);
         const img = getAnimal(s).img;
         assert.ok(credits[s] && fs.existsSync('.' + img.master), s);
         assert.equal(a.i, img.thumb);
@@ -112,6 +111,17 @@ test('count only higher tens across days from round 50 on, never starts or finis
     assert.throws(() => comparison({ a: { ja_beat_p0: -1 } }, 0));
 });
 
+test('the page has everybody’s rounds with it and asks our server for nothing', () => {
+    const { days } = require('../data/ja-beat.json');
+    const counts = Array.from({ length: 11 }, (_, i) => days.all['ja_beat_p' + i * 10]);
+    assert.ok(counts.every(n => Number.isSafeInteger(n) && n >= 0) && Object.keys(days.all).length === 11);
+    assert.ok(counts.reduce((a, b) => a + b) >= 1000);
+    const above = Array.from({ length: 101 }, (_, percent) => comparison(days, percent));
+    assert.ok(above.every((n, i) => n >= 0 && n < 100 && (!i || n <= above[i - 1])));
+    assert.equal(above[100], 0);
+    assert.doesNotMatch(read('astro/src/scripts/ja-beat.js'), /fetch\(|\/api\//);
+});
+
 test('X totals belong only to the named picks and fit with the three longest names and two links', async t => {
     global.document = { addEventListener() {} };
     global.location = new URL('http://localhost' + path);
@@ -120,8 +130,14 @@ test('X totals belong only to the named picks and fit with the three longest nam
     assert.match(post(answers(() => false)), /過信度0%\n全員に「無理」と答えました。$/);
     assert.match(post(answers(a => a.s === 'goose')), /過信度0%\n素手で勝てる気がした動物：ガチョウだけ。\n100回ずつ戦った結果：97勝3敗$/);
     const longest = [...pool].sort((a, b) => b.n.length - a.n.length).slice(0, 3);
+    const two = answers(a => a.s === 'goose');
+    assert.equal(post(two, 46), post(two).replace('過信度0%\n', '過信度0%\n自分より過信している人は、100人中46人。\n'));
+    for (const nobody of [0, null, undefined]) assert.equal(post(two, nobody), post(two));
     for (const picks of [longest, first, first.slice(0, 8), ...pool.map(a => [a])]) {
-        const words = post(picks.map(animal => ({ animal, yes: true })));
+        const played = picks.map(animal => ({ animal, yes: true }));
+        const words = post(played);
+        const long = [...post(played, 99)].reduce((sum, c) => sum + (c.codePointAt(0) < 0x1100 ? 1 : 2), 0);
+        assert.ok(long + 48 < 280);
         const top = [...picks].sort((a, b) => a.wins - b.wins || b.kg - a.kg).slice(0, 3);
         const wins = top.reduce((sum, a) => sum + winsAgainst(a.s), 0);
         assert.equal(words.split('\n')[1], '素手で勝てる気がした動物：' + top.map(a => a.n).join('、') + (top.length === 1 ? 'だけ。' : ''));
@@ -142,8 +158,9 @@ test('both artwork sizes, the Google hold and the sitemap exclusion are in sourc
         assert.deepEqual([width, height], [w, h]);
     }
     const source = read('astro/src/components/CouldYouBeatIt.astro');
-    assert.match(source, /lang="ja" google=\{false\}/);
-    assert.match(source, /data-arrival="ja_beat"/);
+    assert.match(source, /lang = 'ja'/);
+    assert.match(source, /lang=\{lang\} google=\{false\}/);
+    assert.match(source, /data-arrival=\{lang \+ '_beat'\}/);
     assert.match(read('scripts/generate-sitemap.mjs'), /could-you-beat-it.*continue;/);
     assert.ok(!read('data/page-updates.json').includes(path));
 });
@@ -151,13 +168,15 @@ test('both artwork sizes, the Google hold and the sitemap exclusion are in sourc
 test('built Japanese page, no English controls or alternate search links', { skip: !process.env.JA_BEAT_DIST && !fs.existsSync('dist/sitemap.xml') }, () => {
     const html = read(out + path + '.html');
     assert.match(html, /<html lang="ja"/);
+    assert.deepEqual(html.match(/data-arrival="[^"]*"/g), ['data-arrival="ja_beat"']);
     assert.match(html, /<title>勝てる気がする。<\/title>/);
     assert.match(html, /<meta name="googlebot" content="noindex, follow"/);
     assert.match(html, /<meta property="og:image" content="[^"]+\/ja-beat\/preview-ja.jpg/);
     assert.doesNotMatch(html, /hreflang=/);
     const body = html.split(/<body[^>]*>/)[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '');
+    assert.match(body, /新しいゲームはXでお知らせ/);
     for (const text of [body.replace(/<[^>]*>/g, ''), ...Array.from(body.matchAll(/(?:aria-label|alt|placeholder)="([^"]*)"/g), m => m[1])]) {
-        assert.doesNotMatch(text.replace(/EXTREME DIFF|HP|kg|Animal Battle Stats/g, ''), /[a-z]/i);
+        assert.doesNotMatch(text.replace(/EXTREME DIFF|HP|kg|Animal Battle Stats|X(?=でお知らせ)/g, ''), /[a-z]/i);
     }
     assert.match(body, /素手で、勝てる？/);
     assert.match(body, /ガチョウ/);
@@ -165,4 +184,19 @@ test('built Japanese page, no English controls or alternate search links', { ski
         for (const file of [...fs.readdirSync(out).filter(name => /^sitemap.*\.xml$/.test(name)), 'llms.txt']) assert.ok(!read(out + '/' + file).includes(path));
         for (const file of ['preview-ja.jpg', 'tile.webp']) assert.ok(fs.existsSync(out + '/images/ja-beat/' + file));
     }
+});
+
+test('the first hand counts as twelve bits, the goose first, and every other hand not at all', async () => {
+    const { FIRST, handOf, trustIn } = await import('../astro/src/lib/ja-beat.mjs');
+    const hand = (...yes) => FIRST.map((s) => ({ animal: { s }, yes: yes.includes(s) }));
+    assert.equal(handOf(hand()), '000');
+    assert.equal(handOf(hand('goose')), '800');
+    assert.equal(handOf(hand('african-elephant')), '001');
+    assert.equal(handOf(hand(...FIRST)), 'fff');
+    assert.equal(handOf(hand('goose').slice(1)), '');
+    assert.equal(handOf([...hand()].reverse()), '');
+    for (const s of FIRST) assert.deepEqual(Object.entries(trustIn({ [handOf(hand(s))]: 7 }).yes).filter(([, n]) => n), [[s, 100]]);
+    assert.deepEqual(trustIn({ '800': 30, '001': 10, '000': 60 }).people, 100);
+    assert.equal(trustIn({ '800': 30, '001': 10, '000': 60 }).yes.goose, 30);
+    for (const broken of [{ b7: 1 }, { b7c: -1 }, { b7c: 1.5 }, { xyz: 1 }]) assert.throws(() => trustIn(broken));
 });

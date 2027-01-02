@@ -2459,9 +2459,9 @@ async function handleMe(req, res) {
     }
 
     // The seven days start over with each day's visit, so someone who plays every day is never signed out
-    // in the middle of a streak.
+    // in the middle of a streak. Somebody who signed up past the Worker comes with a key and has no cookie yet (scripts/together.js).
     let session = token;
-    if (sessionAge(token) > TOKEN_RENEW_AFTER_MS) {
+    if (sessionAge(token) > TOKEN_RENEW_AFTER_MS || !parseCookies(req)[AUTH_COOKIE_NAME]) {
         session = signSessionToken(user);
         setAuthCookie(res, session, user);
     }

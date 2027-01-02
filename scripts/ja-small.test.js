@@ -226,7 +226,7 @@ test('every Japanese game counts its visit, its own steps and a tap on the shelf
         await page.locator('form .btn-gold').click();
     };
     for (const [path, names, play] of [
-        ['could-you-beat-it', ['came_ja_beat', 'ja_beat_finish', 'ja_beat_p0', 'ja_beat_start'], beat],
+        ['could-you-beat-it', ['came_ja_beat', 'ja_beat_finish ja_hand_000', 'ja_beat_p0', 'ja_beat_start'], beat], // (twelve times no)
         ['how-many-men', ['came_ja_men', 'ja_men_start'], men],
         ['wrong-size', ['came_ja_size', 'size_start_ja'], size],
         ['guess-the-animal', ['came_ja_zoom', 'zoom_start_ja'], zoom],

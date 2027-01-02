@@ -149,7 +149,7 @@ test('the public check retries stale files, verifies ten distinct types of pictu
         const name = address.slice((SITE + '/images/').length);
         if (name === 'pictures.json') return previous(list)(address, init);
         visited.add(name);
-        if (!files[name]) return wrong === '404' ? new Response(null, { status: 404 }) : missing();
+        if (!files[name]) return wrong === '404' ? new Response(null, { status: 404 }) : wrong === 'used up' ? new Response('<html>Error 1027</html>', { status: 429, headers: { 'Content-Type': 'text/html' } }) : missing();
         assert.equal(init.headers['x-abs-picture'], 'miss');
         return new Response(wrong === 'bytes' ? 'changed' : files[name], { status: wrong === 'status' ? 206 : 200, headers: {
             ...wrong === 'marker' ? {} : marker, 'Content-Type': wrong === 'mime' ? 'image/png' : 'image/webp',
@@ -160,6 +160,11 @@ test('the public check retries stale files, verifies ten distinct types of pictu
     await run(async ms => { now += ms; wrong = ''; });
     assert.equal(now, 5000);
     assert.equal(visited.size, 11);
+    // The day's free requests are used up: Cloudflare answers in place of the Workers, and the pictures are there all the same.
+    wrong = 'used up';
+    now = 0;
+    assert.match(await run(async ms => { now += ms; }), /used up/);
+    assert.equal(now, 0);
     for (wrong of ['mime', 'marker', 'cache', 'status', '404']) {
         now = 0;
         await assert.rejects(run(async ms => { now += ms; }), /failed|Missing/);

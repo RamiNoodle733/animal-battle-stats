@@ -122,8 +122,33 @@ export function deviceGames() {
     return addGames(games.flatMap(game => pending(game)), { best: bestFor(), economy: { ton: readTon().stats, call, lifetime } });
 }
 
+// On the Japanese pages, where a film brings a crowd, every request counts: an account's rounds go up together, every three minutes and when the
+// page is left. What doesn't make it stays on this device and goes up with the next page (uploadRecords in site.js).
+const EVERY = 3 * 60 * 1000;
+// The last request of a page outlives it. Nobody is there for the answer.
+const leaving = (action, { method, body }) => globalThis.fetch('/api/auth?action=' + action, {
+    method, credentials: 'same-origin', keepalive: true, body: JSON.stringify(body),
+    headers: {
+        'Content-Type': 'application/json', 'X-Clock': String(new Date().getTimezoneOffset()), 'X-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone,
+        ...(globalThis.ABS_TOKEN && { Authorization: 'Bearer ' + globalThis.ABS_TOKEN })
+    }
+}).then(async (response) => ({ ok: response.ok, body: await response.json() }));
+let waiting = 0, left = false;
+export function syncLater(user, ask, loadAnimals) {
+    const go = (how) => {
+        if (!waiting) return;
+        globalThis.clearTimeout(waiting);
+        waiting = 0;
+        send(user, how, loadAnimals);
+    };
+    waiting ||= globalThis.setTimeout(go, EVERY, ask);
+    if (!left) globalThis.addEventListener('pagehide', () => go(leaving));
+    left = true;
+}
+export const syncGames = (...all) => (globalThis.location?.pathname.startsWith('/ja/') ? syncLater : send)(...all);
+
 let sending = Promise.resolve();
-export function syncGames(user, ask, loadAnimals) {
+function send(user, ask, loadAnimals) {
     sending = sending.then(async () => {
         await prepareGames(loadAnimals);
         const owner = user.id;

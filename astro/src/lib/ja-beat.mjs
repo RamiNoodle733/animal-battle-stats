@@ -1,26 +1,14 @@
 import { shuffled } from './extreme-diff.mjs';
+import japanese from '../../../data/tongues/small/ja-beat.json' with { type: 'json' };
 
-const greetings = {
-    goose: '目、そらした？', raccoon: '手、洗った？', koala: '寝ていい？', capybara: '座っていい？',
-    'red-panda': '両手、上げる？', kangaroo: '足はあり？', chimpanzee: '手加減する？', 'gray-wolf': 'ひとりで来たの？',
-    'giant-panda': 'クマだよ。', gorilla: 'ゆっくり考えて。', 'grizzly-bear': '本当に素手？', 'african-elephant': 'もう少し下？'
-};
-export const FIRST = Object.keys(greetings);
-const others = ['こっち見て。', 'どうする？', '準備、いい？', '距離、これでいい？', '先にどうぞ。', '決めた？'];
-const replies = [
-    ['気がするだけ。', 'その自信。', '本気？', 'もう一度言って。', 'ちょっと待って。', '強気だね。'],
-    ['…まあね。', 'ですよね。', '認めます。', 'うん。', '異議なし。', 'よく見てる。'],
-    ['賢い。', '同感です。', '握手で。', '平和が一番。', '話が早い。', 'それでいこう。'],
-    ['え、いいの？', '私に？', '意外。', '遠慮した？', '優しいね。', 'もう少し考える？']
-];
+export const FIRST = ['goose', 'raccoon', 'koala', 'capybara', 'red-panda', 'kangaroo', 'chimpanzee', 'gray-wolf', 'giant-panda', 'gorilla', 'grizzly-bear', 'african-elephant'];
 const pick = list => list[Math.floor(Math.random() * list.length)];
-export const greeting = s => greetings[s] || pick(others);
-export const reply = ({ animal, yes }) => pick(replies[(yes ? 0 : 2) + Number(animal.wins > 50)]);
+export const fill = (line, values) => line.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
-// The 84 eligible animals make seven whole hands. Spread the easy ones and the
-// zeroes separately, saving the previous hand for later in the next shuffle.
+// Spread the easy ones and the zeroes separately, saving the previous hand for later in the next shuffle.
 export function* rounds(pool) {
     let last = FIRST.map(s => pool.find(a => a.s === s));
+    if (last.includes(undefined) || pool.length % FIRST.length) throw new Error('Incomplete hands');
     yield last;
     let bag = pool.filter(a => !last.includes(a));
     for (;;) {
@@ -39,47 +27,72 @@ export function* rounds(pool) {
     }
 }
 
-const levels = [
-    [0, '慎重派', 'その距離でお願いします。'],
-    [20, '控えめ', '少しだけ前のめり。'],
-    [35, '強気', '一歩、前へ？'],
-    [55, '要注意', '車から降りないでください。'],
-    [75, '大胆', 'まずは深呼吸。'],
-    [99, '自信満々', '気がしただけ。'],
-    [100, '全開', 'もう一度、全員見て。']
-];
+// The first hand is the same twelve for everybody, so what people answer there can stand beside the American poll's numbers.
+// Twelve bits, the goose first, the elephant last: "b7c". '' for every other hand.
+export const handOf = results => (results.length === FIRST.length && results.every(({ animal }, i) => animal.s === FIRST[i])
+    ? results.reduce((bits, { yes }) => bits * 2 + Number(yes), 0).toString(16).padStart(3, '0') : '');
+export function trustIn(hands) {
+    const yes = FIRST.map(() => 0);
+    let people = 0;
+    for (const [bits, n] of Object.entries(hands)) {
+        if (!/^[0-9a-f]{3}$/.test(bits) || !Number.isSafeInteger(n) || n < 0) throw new Error('Invalid hands');
+        people += n;
+        FIRST.forEach((_, i) => { if (parseInt(bits, 16) & (1 << (FIRST.length - 1 - i))) yes[i] += n; });
+    }
+    return { people, yes: Object.fromEntries(FIRST.map((s, i) => [s, people ? Math.round(100 * yes[i] / people) : 0])) };
+}
 export const tooBrave = ({ animal, yes }) => yes && animal.wins < 50;
 export const bucket = percent => Math.floor(percent / 10) * 10;
-export function score(results) {
-    const hard = results.filter(r => r.animal.wins < 50).length;
-    const over = results.filter(tooBrave).length;
-    const percent = hard ? Math.round(100 * over / hard) : 0;
-    const [, stamp, line] = levels.find(([max]) => percent <= max);
-    return { hard, over, percent, stamp, line };
-}
-
 // Lower human odds first. At equal odds put the heavier animal first.
 export const bravest = results => results.filter(r => r.yes).map(r => r.animal).sort((a, b) => a.wins - b.wins || b.kg - a.kg);
-export function post(results) {
-    const { percent } = score(results);
-    const names = bravest(results).slice(0, 3);
-    const title = '勝てる気がする。 過信度' + percent + '%';
-    if (!names.length) return title + '\n全員に「無理」と答えました。';
-    const wins = names.reduce((sum, a) => sum + a.wins, 0);
-    return [title, '素手で勝てる気がした動物：' + names.map(a => a.n).join('、') + (names.length === 1 ? 'だけ。' : ''),
-        '100回ずつ戦った結果：' + wins + '勝' + (100 * names.length - wins) + '敗'].join('\n');
+
+export function beatGame(copy) {
+    const greeting = s => copy.greetings[s] || pick(copy.others);
+    const reply = ({ animal, yes }) => pick(copy.replies[(yes ? 'yes_' : 'no_') + (animal.wins > 50 ? 'favored' : 'unlikely')]);
+    function score(results) {
+        const hard = results.filter(r => r.animal.wins < 50).length;
+        const over = results.filter(tooBrave).length;
+        const percent = hard ? Math.round(100 * over / hard) : 0;
+        const [, stamp, line] = copy.levels.find(([max]) => percent <= max);
+        return { hard, over, percent, stamp, line };
+    }
+    function post(results, above) {
+        const { share } = copy;
+        const lines = [fill(share.title, score(results))];
+        if (above && share.compare) lines.push(fill(share.compare, { n: above }));
+        const picks = bravest(results).slice(0, 3);
+        if (!picks.length) return [...lines, share.none].join('\n');
+        const wins = picks.reduce((sum, a) => sum + a.wins, 0);
+        lines.push(picks.length === 1 ? fill(share.only, { name: picks[0].n }) : fill(share.picks, { names: picks.map(a => a.n).join(share.separator) }));
+        lines.push(fill(share.result, { wins, losses: 100 * picks.length - wins }));
+        return lines.join('\n');
+    }
+    return { greeting, reply, score, post };
 }
 
-// Only completed rounds, never the duplicate hourly counts. null requests the poll.
-export function comparison(days, percent) {
+const ja = /* @__PURE__ */ beatGame(japanese);
+// Consumers of the original Japanese API use these defaults. The page passes only its own words.
+export const greeting = slug => ja.greeting(slug);
+export const reply = answer => ja.reply(answer);
+export const score = results => ja.score(results);
+export const post = (results, above) => ja.post(results, above);
+
+// Only completed rounds, never the duplicate hourly counts. null: too few to say anything.
+export function comparison(days, percent, lang = 'ja', minimum = 50) {
     let total = 0, above = 0;
     for (const counts of Object.values(days)) {
         for (let p = 0; p <= 100; p += 10) {
-            const n = counts['ja_beat_p' + p] ?? 0;
+            const n = counts[lang + '_beat_p' + p] ?? 0;
             if (!Number.isSafeInteger(n) || n < 0) throw new Error('Invalid tally');
             total += n;
             if (p > bucket(percent)) above += n;
         }
     }
-    return total < 50 ? null : Math.round(100 * above / total);
+    return total < minimum ? null : Math.round(100 * above / total);
+}
+
+// Decide once at build time. No request from the phone and no hourly duplicates.
+export function comparisonSource(lang, local, japan) {
+    if (lang !== 'ja' && local && comparison(local.days, 0, lang, 1000) !== null) return { lang, days: local.days };
+    return { lang: 'ja', days: japan.days };
 }

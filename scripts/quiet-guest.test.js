@@ -37,7 +37,7 @@ const USER = {
 };
 // One visitor with a browser of their own. `sums` is what the real counter would have added up.
 async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, path = PAGE } = {}) {
-    const asked = [];
+    const asked = [], share = { used };
     let signedIn = member;
     const env = { PUBLIC_ABS_VIP: 'on', TALLY: { idFromName: (name) => name, get: () => ({ fetch: async (_, { body }) => { for (const [what, n] of JSON.parse(body)) sums[what] = (sums[what] || 0) + n; return new Response(null, { status: 204 }); } }) } };
     const api = async (request) => {
@@ -45,6 +45,7 @@ async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, 
         if (pathname === '/api/tally') return tally(request, env);
         if (action === 'signup') signedIn = true;
         const user = signedIn ? USER : null;
+        if (action === 'game-record' && request.method === 'POST') return Response.json({ success: true, data: { kept: (await request.json()).rounds.map((_, i) => i), refused: [] } });
         const body = { me: { success: true, data: { user } }, signup: { success: true, data: { user: USER } }, providers: { success: true, data: { google: true, roblox: true, github: true, email: true } },
             name: { free: false, ideas: ['TinyOtter', 'SoloOtter'] }, league: { success: true, data: { leagues: [] } }, rare: { success: true, data: { action: 'rare_spawn', days: [], progression: { level: 3, xp: 5, xpToNext: 15 }, economy: USER.economy } } }[action] || { success: true };
         return Response.json(body);
@@ -69,7 +70,7 @@ async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, 
         else {
             const body = request.postData() || undefined, all = url.pathname === '/api/together';
             asked.push(all ? JSON.parse(body).map(({ m, u, b }) => `${m} ${u.replace(/^.*action=/, '')}${u === '/api/tally' ? ' ' + b : ''}`).join(', ') : `${request.method()} ${url.pathname}${url.search}`);
-            if (used) return route.fulfill({ status: 429, body: 'error code: 1027' }).catch(() => {});
+            if (share.used) return route.fulfill({ status: 429, body: 'error code: 1027' }).catch(() => {});
             const to = new Request(url, { method: request.method(), headers: request.headers(), body });
             answer = await (all ? together(to, env, undefined, api) : api(to));
         }
@@ -77,14 +78,15 @@ async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, 
         await route.fulfill({ status: answer.status, headers, body: Buffer.from(await answer.arrayBuffer()) }).catch(() => {}); // the page is gone
     });
     const page = await context.newPage();
-    Object.assign(page, { asked, wrong: [] });
+    Object.assign(page, { asked, share, wrong: [] });
     page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     await page.goto(SITE + path, { waitUntil: 'load' });
-    await page.waitForFunction((who) => window.ABS_AUTH === who, member ? 'user' : 'guest');
+    await page.waitForFunction((who) => window.ABS_AUTH === who, member && !used ? 'user' : 'guest');
     return page;
 }
-async function round(page) {
-    await page.locator('[data-play]:visible').first().tap();
+// `odd` is typed first: a name the game doesn't have.
+async function round(page, odd) {
+    await page.locator('[data-play]:visible, [data-more]:visible').first().tap();
     const used = new Set();
     for (let question = 0; question < 7; question += 1) {
         const input = page.locator('[data-text]');
@@ -93,6 +95,11 @@ async function round(page) {
         assert.ok(idOf.has(title), title);
         const [name] = ladders[idOf.get(title)].find(([one]) => !used.has(one));
         used.add(name);
+        if (odd && !question) {
+            await input.fill(odd);
+            await input.press('Enter');
+            await page.waitForFunction(() => document.querySelector('[data-says]').textContent);
+        }
         await input.fill(name);
         await input.press('Enter');
         await page.locator('[data-result]').waitFor({ state: 'visible' });
@@ -116,7 +123,7 @@ test('twenty guests and two players: seventeen guests cost nothing, one only say
     const play = async () => {
         for (let who; (who = left.shift());) {
             const page = await visitor(t, who);
-            const answers = await round(page);
+            const answers = await round(page, 'テストウミウシ');
             await page.waitForTimeout(1500);
             // Ten minutes on the page: who is here was said once, and nobody asks again.
             const before = page.asked.length;
@@ -130,9 +137,10 @@ test('twenty guests and two players: seventeen guests cost nothing, one only say
             if (withAnswers.length) {
                 const [line] = withAnswers;
                 // The guest who isn't drawn for the numbers sends only the seven answers.
-                const finish = who.member ? 'rare_finish_ja said_' : who.lot < 1 / TEN ? `rare_finish_ja*${TEN} said_` : 'POST /api/tally said_';
+                const finish = who.lot < 1 / TEN ? `rare_finish_ja*${TEN} said_` : 'POST /api/tally said_';
                 assert.ok(line.includes(finish), line);
                 assert.deepEqual(line.match(/said_\d+_([^, ]+)/)?.[1].split('|').map(name => name.replace(/~/g, ' ')), answers);
+                assert.ok(line.includes(' gap_テストウミウシ'), 'and the name the game doesn\'t know: ' + line);
             }
             done.push({ ...who, asked: page.asked });
             await page.context().close();
@@ -146,8 +154,10 @@ test('twenty guests and two players: seventeen guests cost nothing, one only say
     assert.deepEqual(quiet, Array(17).fill(0));
     assert.deepEqual(answers, [1]);
     assert.ok(drawn.length === 2 && drawn.every((n) => n > 0 && n <= 5), String(drawn));
-    assert.ok(members.length === 2 && members.every((n) => n > 0));
-    assert.deepEqual([sums.came_ja_rare, sums.rare_start_ja, sums.rare_finish_ja, sums.offer_seen], [2 * TEN + 2, 2 * TEN + 2, 2 * TEN + 2, 2 * TEN]);
+    // Who somebody is, the day's round, its place in the record, and that they left.
+    assert.ok(members.length === 2 && members.every((n) => n > 0 && n <= 4), String(members));
+    // (one of the two players was drawn as well)
+    assert.deepEqual([sums.came_ja_rare, sums.rare_start_ja, sums.rare_finish_ja, sums.offer_seen], [3 * TEN, 3 * TEN, 3 * TEN, 2 * TEN]);
 });
 
 test('a guest nobody counted makes an account with one tap, and from then on the server knows them', async (t) => {
@@ -214,6 +224,48 @@ test('after a round the button at the top keeps it', async (t) => {
     await page.locator('.rr-end .xd-x').waitFor();
     assert.equal(await page.locator('[data-rare]').getAttribute('data-sum'), sum);
     assert.ok(!(await chip.getAttribute('class')).includes('keep'));
+    assert.deepEqual(page.wrong, []);
+});
+
+test('an account plays three rounds, and they go into its record together', async (t) => {
+    const page = await visitor(t, { member: true });
+    for (let i = 0; i < 3; i += 1) await round(page);
+    // (a plain list, or one with the best round beside it: game-record.mjs)
+    const waiting = (n) => page.waitForFunction((count) => { const kept = JSON.parse(localStorage['abs-record-rare'] || '[]'); return (kept.rows || kept).length === count; }, n);
+    await waiting(3);
+    const of = (action) => page.asked.filter((one) => one.includes('action=' + action)).length;
+    assert.deepEqual([of('rare'), of('game-record')], [1, 0], page.asked.join(' | '));
+    await leave(page);
+    assert.equal(of('game-record'), 1, page.asked.join(' | '));
+    await waiting(0);
+    t.diagnostic('three rounds of an account: ' + page.asked.join(' | '));
+    assert.ok(page.asked.length <= 4, page.asked.join(' | '));
+    assert.deepEqual(page.wrong, []);
+});
+
+test('when the day\'s requests are used up, nobody looks logged out, and the round waits on the phone until the server answers again', async (t) => {
+    const page = await visitor(t, { member: true, used: true }), chip = page.locator('[data-player-chip]');
+    const day = () => page.evaluate(() => Object.entries(localStorage).filter(([key]) => /^abs-rare-ja-\d+$/.test(key)).map(([, value]) => JSON.parse(value))[0]);
+    assert.equal((await chip.locator('.who').innerText()).trim(), 'マイ記録');
+    assert.ok(await chip.evaluate((node) => node.scrollWidth <= node.clientWidth + 1 && node.getBoundingClientRect().right <= innerWidth));
+    await round(page);
+    await page.locator('[data-pay-part="say"]').getByText('サーバーの応答がないよ').waitFor();
+    assert.equal(await page.locator('.join-quick:visible, [data-pay-part="join"]:visible').count(), 0, 'no offer to sign up');
+    assert.ok(!(await day()).saved);
+    // The new day's share has begun: a tap on the name asks again, and the round goes up.
+    page.share.used = false;
+    await chip.tap();
+    await page.waitForFunction(() => window.ABS_AUTH === 'user');
+    await page.waitForFunction(() => Object.entries(localStorage).some(([key, value]) => /^abs-rare-ja-\d+$/.test(key) && JSON.parse(value).saved));
+    assert.ok(page.asked.some((one) => one.startsWith('POST') && /action=(rare|daily-games)/.test(one)), page.asked.join(' | '));
+    assert.deepEqual(page.wrong, []);
+});
+
+test('when the day\'s requests are used up, signing up says until when', async (t) => {
+    const page = await visitor(t, { used: true });
+    await page.locator('[data-player-chip]').tap();
+    await page.locator('.ja-join[open] [type=submit]').tap();
+    await page.locator('.ja-join').getByText('登録は9:00までお休み中').waitFor();
     assert.deepEqual(page.wrong, []);
 });
 

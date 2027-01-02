@@ -4,8 +4,8 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const playwright = require('playwright');
-const { FIRST, bravest, post } = require('../astro/src/lib/ja-beat.mjs');
-const { POLL } = require('../astro/src/lib/beat.mjs');
+const { FIRST, comparison, post } = require('../astro/src/lib/ja-beat.mjs');
+const { days } = require('../data/ja-beat.json');
 const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
@@ -21,17 +21,11 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-// The strongest picked animal YouGov asked about.
-const pollFor = played => {
-    const asked = bravest(played).find(a => a.poll)?.poll;
-    return asked ? `アメリカ人の${asked.percent}%が「素手で${asked.name}に勝てる」と回答。（YouGov、2021年）` : null;
-};
-
 async function fits(page, playing) {
     const issues = await page.evaluate(play => {
         const problems = [];
         if (document.documentElement.scrollWidth > innerWidth || document.querySelector('.screen').scrollWidth > innerWidth + 1) problems.push('page');
-        const selector = '.hud, .jb .btn, .jb h1, .jb-tags b, .jb [data-says], .jb p, .jb-note, .jb [data-poll], .jb li, .jb .phrase, .jb [data-stamp], .jb-verdict strong';
+        const selector = '.hud, .jb .btn, .jb h1, .jb-tags b, .jb [data-says], .jb p, .jb-note, .jb li, .jb .phrase, .jb [data-stamp], .jb-verdict strong';
         for (const node of document.querySelectorAll(selector)) {
             const r = node.getBoundingClientRect();
             if (!r.width) continue;
@@ -63,18 +57,11 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
     page.setDefaultTimeout(12000);
     const errors = [];
     page.on('pageerror', e => { if (!LEFT.test(e.message)) errors.push(e.message); });
-    let reads = 0;
-    const full = height === 664 || height === 568;
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
         if (!url.pathname.startsWith('/api/')) return route.continue();
-        if (url.pathname === '/api/tally' && route.request().method() === 'GET') {
-            reads++;
-            if (url.search !== '?beat') errors.push('asks for more than its own numbers: ' + url.search);
-            if (height === 844) return route.fulfill({ status: 503 });
-            return route.fulfill({ json: { days: full ? { a: { ja_beat_p40: 44, ja_beat_p50: 4 }, b: { ja_beat_p0: 4, ja_beat_p100: 8 } } : {} } });
-        }
+        if (url.pathname.startsWith('/api/tally') && route.request().method() === 'GET') errors.push('asks our server: ' + url.search);
         return route.fulfill({ json: { success: true, data: { user: null } } });
     });
     await page.addInitScript(() => {
@@ -110,7 +97,6 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
             assert.equal(await find('[data-ja-beat]').getAttribute('data-phase'), 'reply');
             assert.notEqual(await find('[data-says]').textContent(), before);
             if (!i) await button.evaluate(el => el.click()); // a second tap must not skip the next animal
-            if (i < 9) assert.equal(reads, lap); // asked at the tenth answer, once a visit
         }
         await find('[data-again]').waitFor();
         await find('[data-stamp]').waitFor();
@@ -128,54 +114,25 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
         assert.deepEqual(await rows.locator('strong').allTextContents(), sorted.map(r => '100回戦って' + r.animal.wins + '勝'));
         assert.deepEqual(await rows.locator('span').allTextContents(), sorted.map(r => r.yes ? '勝てる気がする' : '無理'));
         await rows.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
-        const line = pollFor(played);
-        if (full) {
-            await find('[data-compare]').waitFor();
-            assert.equal(await find('[data-compare]').textContent(), 'あなたより過信している人は、100人中' + (lap ? 0 : 20) + '人。');
-            assert.ok(await find('[data-poll]').isHidden());
-        } else if (line) {
-            await find('[data-poll]').waitFor();
-            assert.equal(await find('[data-poll]').textContent(), line);
-            if (!lap) assert.equal(line, 'アメリカ人の8%が「素手でゾウに勝てる」と回答。（YouGov、2021年）');
-            assert.equal(await find('[data-poll]').getAttribute('href'), POLL.link);
-            assert.ok(await find('[data-compare]').isHidden());
-        } else for (const part of ['[data-compare]', '[data-poll]']) assert.ok(await find(part).isHidden());
-        assert.equal(reads, 1);
+        const above = comparison(days, percent);
+        assert.equal(await find('[data-compare]').textContent(), 'あなたより過信している人は、100人中' + above + '人。');
         await fits(page, false);
         const link = find('.ja-share .xd-x');
-        assert.equal((await link.innerText()).trim(), 'ポスト'); // Safari's engine ends it with a new line
+        assert.equal((await link.innerText()).trim(), '結果をポスト'); // Safari's engine ends it with a new line
+        // Play again and the gold post button side by side, and both on the first screen.
+        const [again, gold] = await Promise.all([find('[data-again]').boundingBox(), link.boundingBox()]);
+        assert.ok(Math.abs(again.y - gold.y) < 2 && again.x + again.width <= gold.x && gold.y + gold.height <= height, JSON.stringify([again, gold]));
+        assert.match(await link.getAttribute('class'), /btn-gold/);
+        assert.equal(await find('.jb-follow').getAttribute('href'), 'https://x.com/intent/follow?screen_name=A2_OZOLL');
         assert.equal(await link.locator('svg').count(), 1);
         await link.tap();
         const intent = new URL(await page.evaluate(() => window.intent));
         assert.equal(intent.origin, 'https://x.com');
-        assert.ok(intent.searchParams.get('text').startsWith(post(played) + '\n'));
+        assert.ok(intent.searchParams.get('text').startsWith(post(played, above) + '\n'));
         assert.ok(intent.searchParams.get('url').endsWith('/ja/could-you-beat-it') || intent.searchParams.get('text').includes('/ja/could-you-beat-it'));
         await find('[data-share]').tap();
-        assert.deepEqual(await page.evaluate(() => window.sent), { text: post(played), url: page.url() });
+        assert.deepEqual(await page.evaluate(() => window.sent), { text: post(played, above), url: page.url() });
         if (!lap) await find('[data-again]').tap();
     }
     assert.deepEqual(errors, []);
-});
-
-test('勝てる気がする。: an answer that comes after the next round has begun says nothing there', async t => {
-    const context = await browser.newContext({
-        viewport: { width: 390, height: 664 }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', hasTouch: true, isMobile: !safari, reducedMotion: 'reduce', serviceWorkers: 'block'
-    });
-    t.after(() => context.close());
-    let answer;
-    await context.route('**/api/**', route => new URL(route.request().url()).search === '?beat'
-        ? new Promise(done => { answer = () => route.fulfill({ json: { days: {} } }).then(done, done); })
-        : route.fulfill({ json: { success: true, data: { user: null } } }));
-    const page = await context.newPage();
-    page.setDefaultTimeout(12000);
-    await page.goto(origin + '/ja/could-you-beat-it');
-    for (let i = 0; i < 12; i++) {
-        await page.locator('[data-ja-beat][data-phase="ask"]').waitFor();
-        await page.locator('[data-pick="yes"]').click();
-    }
-    await page.locator('[data-again]').click();
-    await page.locator('[data-ja-beat][data-phase="ask"]').waitFor();
-    await answer();
-    await page.waitForTimeout(300);
-    assert.deepEqual(await page.locator('[data-compare], [data-poll]').evaluateAll(lines => lines.map(line => line.hidden)), [true, true]);
 });

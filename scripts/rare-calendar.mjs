@@ -96,7 +96,7 @@ function examples(e, id, pool) {
         const row = matches.filter(a => !picked.includes(a)).sort((a, b) => diff(a) - diff(b) || a[0].length - b[0].length)
             .find(([name, looks]) => {
                 const got = e.ask(id, name);
-                return got.is === 'yes' && got.name === name && got.looks === looks && !got.slip;
+                return got.name === name && taken(e.code, got, looks);
             });
         if (row) picked.push(row);
     }
@@ -119,6 +119,9 @@ function addPair(e, id) {
     return true;
 }
 
+// Whether a typed name is taken as the animal with these look-ups. In Japanese a name everybody knows counts more of them (count.seen).
+export const taken = (code, got, looks) => got.is === 'yes' && !got.slip && (code === 'ja' ? got.looks >= looks : got.looks === looks);
+
 export function banks(e) {
     const { en, code, known, ladders, all, fits } = e;
     const letters = [...alphabet(code)].filter(l => !'qx'.includes(l) && (code !== 'ja' || ladders[l]));
@@ -140,7 +143,7 @@ export function banks(e) {
             for (const row of all) {
                 if (!fits(id, row)) continue;
                 const got = e.ask(id, row[0]);
-                if (got.is === 'yes' && !got.slip && got.looks === row[1]) accepted.add(got.as || got.name);
+                if (taken(code, got, row[1])) accepted.add(got.as || got.name);
                 if (accepted.size >= 60) break;
             }
             if (accepted.size < 60) continue;
@@ -150,7 +153,7 @@ export function banks(e) {
         const typed = new Set();
         for (const [name, views] of matches) {
             const got = e.ask(id, name);
-            if (got.is === 'yes' && !got.slip && got.looks === views) typed.add(got.as || got.name);
+            if (taken(code, got, views)) typed.add(got.as || got.name);
             if (typed.size >= 15) break;
         }
         if (typed.size < 15) continue;

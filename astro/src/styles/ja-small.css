@@ -25,7 +25,7 @@ body.ja-small { --dock-h: 0px; --font-display: system-ui, sans-serif; --font-bod
 .ja-small .zm-credit { overflow-wrap: anywhere; }
 .ja-small .zm-end h2, .ja-small .zm-line { font-size: clamp(1rem, 4.5vw, 1.4rem); line-height: 1.2; }
 .ja-small .zm-end h2 b { display: inline; font-size: clamp(2.25rem, 11vw, 4.8rem); }
-.ja-small .zm .answer input { font-size: 1rem; padding-right: 4px; }
+.ja-small .zm .answer input { font-size: 1rem; padding-inline-end: 4px; }
 .ja-small .answer .btn { font-size: .94rem; padding-inline: 8px; }
 .ja-small .zm .xd-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ja-small .zm .xd-list span { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
@@ -36,7 +36,7 @@ body.ja-small { --dock-h: 0px; --font-display: system-ui, sans-serif; --font-bod
 .ja-small .ws-share [data-send] { flex-grow: 1.4; }
 @media (max-width: 360px) {
     .ja-small .answer .ui-icon { display: none; }
-    .ja-small .zm .answer input { padding-left: 8px; }
+    .ja-small .zm .answer input { padding-inline-start: 8px; }
 }
 @media (max-height: 680px) {
     .ja-small .zm[data-phase="found"] .zm-pit { height: min(75vw, 37dvh); }
@@ -45,4 +45,32 @@ body.ja-small { --dock-h: 0px; --font-display: system-ui, sans-serif; --font-bod
     .ja-small .zm .zm-found .btn { min-height: 44px; }
     .ja-small .ws[data-phase="end"] .ws-stage { height: 17dvh; }
     .ja-small .ws-end ul { order: 1; margin-top: 10px; }
+}
+
+/* Both files contain only Arabic glyphs. Inter keeps the digits and X. */
+@font-face {
+    font-family: Changa;
+    src: url('/changa/changa-600.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF;
+}
+@font-face {
+    font-family: Changa;
+    src: url('/changa/changa-800.woff2') format('woff2');
+    font-weight: 800;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF;
+}
+body.ja-small:lang(ar) {
+    --font-body: Inter, Changa, system-ui, sans-serif;
+    --font-display: var(--font-body);
+    font-weight: 600;
+}
+.ja-small:lang(ar) .hud-right { margin-inline: 0; margin-inline-start: auto; }
+.ja-small:lang(ar) :is(.btn, h1, h2, [data-stamp]) {
+    font-weight: 800;
+    letter-spacing: normal;
+    text-transform: none;
+    line-height: 1.5;
 }

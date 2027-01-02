@@ -34,22 +34,42 @@ body.game.jb-page { height: 100svh; min-height: 0; overflow: hidden; grid-templa
 .jb-verdict { position: relative; width: 100%; padding: 12px 6px; background: linear-gradient(#100b08c9, #100b088c, #100b08e8), url('/images/games/extreme-diff/land-800.webp') center / cover; border-radius: 12px; font-weight: 700; text-shadow: 0 2px 4px #000; }
 .jb-verdict h2 { font-size: clamp(20px, 5.5vw, 27px); }
 .jb-verdict strong { display: block; font-size: clamp(64px, 20vw, 108px); color: var(--gold-2); font-weight: 900; line-height: 1.12; letter-spacing: -.06em; }
-.jb [data-stamp] { position: absolute; top: 12px; right: 4%; rotate: -10deg; padding: 5px 10px; border-image: var(--plate-gold) 24 fill / 8px; color: #231605; text-shadow: none; font-size: clamp(15px, 4vw, 21px); font-weight: 900; }
+.jb [data-stamp] { position: absolute; top: 12px; inset-inline-end: 4%; rotate: -10deg; padding: 5px 10px; border-image: var(--plate-gold) 24 fill / 8px; color: #231605; text-shadow: none; font-size: clamp(15px, 4vw, 21px); font-weight: 900; }
 .jb [data-count], .jb [data-compare] { font-size: clamp(15px, 4.2vw, 19px); }
+.jb [data-compare] { margin-top: 8px; }
 .jb [data-line] { margin-top: 6px; color: var(--gold-2); font-size: clamp(18px, 5.1vw, 24px); }
-/* Always two lines high: the line about the others comes a moment later and moves nothing. */
-.jb-others { display: grid; place-content: center; min-height: calc(2.85 * clamp(15px, 4.2vw, 19px)); margin-top: 6px; }
-.jb [data-poll] { font-size: clamp(12px, 3.6vw, 16px); }
-.jb [data-poll] .phrase { text-decoration: inherit; }
-.jb [data-again] { width: min(100%, 460px); font-size: 1.35rem; }
+/* Play again and post side by side, as on the road (rare-road.css). */
+.jb .ja-share { grid-template-columns: 1fr 1.15fr; }
+.jb .ja-share :is([data-again], .xd-x) { min-height: 56px; font-size: clamp(1rem, 4.6vw, 1.25rem); }
+.jb [data-share] { grid-column: 1 / -1; }
+.jb-follow {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; margin-top: -4px;
+    color: #fff; font-size: clamp(.84rem, 3.9vw, .96rem); font-weight: 750; text-decoration: underline; text-underline-offset: 4px;
+}
 .jb textarea { width: 100%; height: 9em; background: var(--hex-strong); color: white; }
 .jb [role="status"]:empty { display: none; }
 .jb [data-rows] { display: grid; gap: 5px; width: 100%; padding: 0; }
-.jb li { display: grid; grid-template-columns: 15% 1fr auto; gap: 2px 6px; align-items: center; padding: 7px 9px; background: var(--hex-strong) center / var(--hex-card-size); border-radius: 8px; text-align: left; font-size: clamp(12px, 3.65vw, 17px); white-space: nowrap; }
+.jb li { display: grid; grid-template-columns: 15% 1fr auto; gap: 2px 6px; align-items: center; padding: 7px 9px; background: var(--hex-strong) center / var(--hex-card-size); border-radius: 8px; text-align: start; font-size: clamp(12px, 3.65vw, 17px); white-space: nowrap; }
 .jb li img { grid-row: 1 / 3; width: 100%; height: 46px; object-fit: contain; }
 .jb li b { font-size: 1.08em; }
 .jb li span { grid-area: 2 / 2; color: var(--text-2); }
-.jb li strong { grid-area: 2 / 3; text-align: right; }
+.jb li strong { grid-area: 2 / 3; text-align: end; }
 .jb li small { grid-area: 1 / 3; justify-self: end; border-image: var(--plate-gold) 24 fill / 6px; color: #201303; padding: 2px 10px; font-weight: 900; }
 .jb-note { max-width: 550px; padding: 12px 10px; color: #cbc6bb; font-size: clamp(12px, 3.65vw, 14px); line-height: 1.65; }
 .jb-note :is(span, a) { display: inline-block; }
+
+/* Only the arena and the positions of its two name plates stay left to right. */
+.jb-stage { direction: ltr; }
+.jb:lang(ar) :is([data-says], .jb-tags b) { direction: rtl; }
+.jb:lang(ar), .jb:lang(ar) .jb-verdict { line-height: 1.55; word-break: normal; }
+.jb:lang(ar) :is(.jb-tags b, [data-says], .jb-verdict, .jb-follow, li b, li strong, li small) { font-weight: 600; }
+.jb:lang(ar) .jb-tags b { line-height: 1.4; font-size: clamp(14px, 4.25vw, 18px); }
+.jb:lang(ar) [data-stamp] { rotate: 10deg; font-weight: 800; padding-inline: 7px; }
+@media (max-width: 360px) {
+    .jb:lang(ar) [data-stamp] { font-size: 13px; inset-inline-end: 2%; }
+}
+.jb:lang(ar) :is([data-progress], .jb-verdict strong, [data-kg]) { unicode-bidi: isolate; letter-spacing: normal; }
+.jb:lang(ar) [data-count] .phrase, .jb-note:lang(ar) span { display: block; }
+.jb:lang(ar) li { grid-template-columns: 15% minmax(0, 1fr) auto; white-space: normal; }
+.jb:lang(ar) li strong { white-space: nowrap; }
+.jb:lang(ar) .btn .ui-icon { margin: 0; margin-inline-start: -2px; }

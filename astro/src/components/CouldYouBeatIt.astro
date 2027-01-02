@@ -1,25 +1,47 @@
 ---
+import japanese from '../../../data/tongues/small/ja-beat.json';
+import japan from '../../../data/ja-beat.json';
+import { SITE } from '../lib/site.js';
 import Base from '../layouts/Base.astro';
 import JapaneseHeader from './JapaneseHeader.astro';
 import JapaneseShelf from './JapaneseShelf.astro';
 import UiIcon from './UiIcon.astro';
 import { stamped } from '../lib/games.js';
-import { POLL } from '../lib/beat.mjs';
 import { beatPool } from '../lib/ja-beat-pool.js';
-import { FIRST, greeting } from '../lib/ja-beat.mjs';
+import { FIRST, beatGame, comparisonSource, fill } from '../lib/ja-beat.mjs';
 import '../styles/ja-small.css';
 import '../styles/ja-beat.css';
 
-const pool = beatPool();
+const { lang = 'ja', copy = japanese } = Astro.props;
+const ja = lang === 'ja';
+const pool = beatPool(copy);
+const { greeting } = beatGame(copy);
+const files = import.meta.glob('../../../data/*-beat.json', { eager: true, import: 'default' });
+const counts = comparisonSource(lang, files['../../../data/' + lang + '-beat.json'], japan);
+const { kg, greetings, others, replies, levels, row_yes, row_no, row_wins, row_mark, count, copied, post } = copy;
+// Whose numbers the page compares with: its own language's, or Japan's as long as too few have played in it.
+const own = ja || counts.lang !== lang ? 'compare' : 'compare_later';
+const share = { ...copy.share, compare: copy.share[own] };
+const words = { kg, greetings, others, replies, levels, row_yes, row_no, row_wins, row_mark, count, copied, share, post,
+    compare: copy[own] };
+const follow = 'https://x.com/intent/follow?screen_name=' + (ja ? 'A2_OZOLL' : 'AnimalBattStats');
 const first = pool.find(a => a.s === FIRST[0]);
 ---
-<Base title="勝てる気がする。" description="素手で、勝てる？12匹の動物から勝てる気がする相手を選ぶと、あなたの過信度がわかります。"
-    path="/ja/could-you-beat-it" lang="ja" google={false} bodyClass="ja-small jb-page" biome="arena"
-    image={stamped('/images/ja-beat/preview-ja.jpg')} imageAlt="勝てる気がする。人間とアフリカゾウ">
-    <JapaneseHeader slot="game-header" />
-    <section class="jb" data-ja-beat data-arrival="ja_beat" data-phase="ask" data-pool={JSON.stringify(pool)}>
+<Base title={copy.title} description={copy.description}
+    path={`/${lang}/could-you-beat-it`} lang={lang} google={false} bodyClass="ja-small jb-page" biome="arena"
+    image={stamped(`/images/${lang}-beat/preview-${lang}.jpg`)} imageAlt={copy.image_alt}>
+    <Fragment slot="game-header">
+        {ja ? <JapaneseHeader /> : <header class="hud">
+            <a class="brand" href="/" aria-label={SITE.name}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
+            <div class="hud-right">
+                <button class="hud-btn" type="button" data-sound-toggle data-sound-label="" aria-pressed="true"><UiIcon name="sound" /></button>
+            </div>
+        </header>}
+    </Fragment>
+    <section class="jb" data-ja-beat data-arrival={lang + '_beat'}
+        data-words={JSON.stringify(words)} data-counts={JSON.stringify(counts)} data-phase="ask" data-pool={JSON.stringify(pool)}>
         <div data-play>
-            <h1>素手で、勝てる？ <small data-progress>1/12</small></h1>
+            <h1>{copy.h1} <small data-progress dir="ltr">1/12</small></h1>
             <div class="jb-stage">
                 <picture>
                     <source media="(max-width: 760px)" srcset={stamped('/images/games/extreme-diff/land-800.webp')} />
@@ -33,43 +55,41 @@ const first = pool.find(a => a.s === FIRST[0]);
                     <p data-says>{greeting(first.s)}</p>
                 </div>
                 <div class="jb-tags" aria-live="polite">
-                    <b>あなた</b>
-                    <b><span data-name>{first.n}</span><small data-kg>{first.kg} kg</small></b>
+                    <b>{copy.you}</b>
+                    <b><span data-name>{first.n}</span><small data-kg>{fill(kg, { n: first.kg })}</small></b>
                 </div>
             </div>
             <div class="jb-choices">
-                <button type="button" class="btn btn-lg btn-gold" data-pick="yes">勝てる気がする</button>
-                <button type="button" class="btn btn-lg" data-pick="no">無理</button>
+                <button type="button" class="btn btn-lg btn-gold" data-pick="yes">{copy.yes}</button>
+                <button type="button" class="btn btn-lg" data-pick="no">{copy.no}</button>
             </div>
-            <p>武器なし。一対一。</p>
+            <p>{copy.rule}</p>
         </div>
         <div data-end hidden>
             <div class="jb-verdict">
-                <h2>過信度</h2>
-                <strong><span data-total>0</span>%</strong>
+                <h2>{copy.verdict}</h2>
+                <strong dir="ltr"><span data-total>0</span>%</strong>
                 <b data-stamp hidden></b>
                 <p data-count></p>
                 <p data-line></p>
-                <div class="jb-others">
-                    <p data-compare hidden></p>
-                    <a class="link" href={POLL.link} data-poll target="_blank" rel="noopener" hidden></a>
-                </div>
+                <p data-compare hidden></p>
             </div>
-            <button type="button" class="btn btn-lg btn-gold" data-again>もう一回</button>
             <div class="ja-share">
-                <button type="button" class="btn btn-lg" data-share><UiIcon name="share" />友だちに送る</button>
+                <button type="button" class="btn btn-lg" data-again>{copy.again}</button>
+                <button type="button" class="btn btn-lg" data-share><UiIcon name="share" />{copy.send}</button>
             </div>
+            <a class="jb-follow" href={follow} target="_blank" rel="noopener" data-follow><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg><span>{copy.news}</span></a>
             <p role="status"></p>
-            <textarea aria-label="結果をコピー" readonly hidden></textarea>
+            <textarea aria-label={copy.copy} readonly hidden></textarea>
             <ol data-rows></ol>
-            <p class="jb-note"><span>0勝は1勝未満、</span><span>100勝は99勝を超える場合です。</span></p>
+            <p class="jb-note">{copy.zero_note.map(line => <span>{line}</span>)}</p>
         </div>
     </section>
     <p class="jb-note">
-        <span>人間は武器なしの大人で</span><span>計算しています（約80kg）。</span><span>強さのデータから計算したもので、</span><span>誰も戦っていません。</span><span>野生の動物には近づかないのが一番です。</span>
-        <a class="link" href="/credits">写真の出典</a>
+        {copy.model_note.map(line => <span>{line}</span>)}
+        <a class="link" href="/credits">{copy.credits}</a>
     </p>
-    <JapaneseShelf here="could-you-beat-it" />
+    {ja && <JapaneseShelf here="could-you-beat-it" />}
 </Base>
 <script>
     import '../scripts/ja-beat.js';

@@ -1,6 +1,6 @@
 // One film can bring Japan's game sixty guests a minute, and all our pages together have 100,000 requests a day at Cloudflare. So on a
 // Japanese page a guest asks our server nothing until they want an account: what the page has to know stands in data/quiet-guests.mjs.
-// And where the crowd is, one guest in ten or twenty is counted for all of them. Nobody with an account is touched, and Google's report gets everybody.
+// And where the crowd is, one player in ten or twenty is counted for all of them, with an account or without. Google's report gets everybody.
 // It runs in the head, right after together.js and before anybody asks (layouts/Base.astro). docs/tally.md
 import * as names from '../../../data/quiet-guests.mjs';
 import { calendarDay } from '../../../lib/game-day.mjs';
@@ -49,8 +49,7 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
         return ask(...all);
     });
     if (beacon) put(navigator, 'sendBeacon', (u, data) => {
-        if (!quiet()) return beacon(u, data);
-        if (told(u)) return !speaks || beacon(u, data);
+        if (told(u)) return (quiet() && !speaks) || beacon(u, data);
         if (many === 1 || u !== '/api/tally' || typeof data !== 'string') return beacon(u, data);
         const words = data.split(' ').map((name) => (!usual(name) ? name : speaks ? `${name}*${many}` : '')).filter(Boolean);
         return !words.length || beacon(u, words.join(' '));

@@ -47,7 +47,7 @@ test('every Arabic line fills completely and uses Western digits, including the 
     assert.deepEqual(Object.keys(copy.greetings), FIRST);
     for (const s of FIRST) assert.equal(greeting(s), copy.greetings[s]);
     assert.equal(fill(copy.kg, values), '360 كيلو');
-    assert.equal(copy.compare, 'في اليابان {n}% من النتائج أعلى من نتيجتك.');
+    assert.equal(copy.compare, 'في اليابان {n}% من النتائج فيها ثقة زايدة أكثر منك.');
 });
 
 test('exactly six hands from the same model, art and exclusions, with no repeats across the shuffle', () => {

@@ -8,7 +8,7 @@ import labels from '../../../data/rare/abroad/road/ja.json';
     <a class="brand" href="/ja" aria-label={labels.Home}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
     <div class="hud-right">
         <button class="hud-btn" type="button" data-sound-toggle data-sound-label={labels.Sound} aria-label={labels.Sound} aria-pressed="true"><UiIcon name="sound" /></button>
-        <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-profile={labels['Your profile']} data-currency={labels.BattlePoints} data-welcome={labels['Signed up as {name}']}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
+        <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-profile={labels['Your profile']} data-currency={labels.BattlePoints} data-welcome={labels['Signed up as {name}'].replace('{name}', '*')}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
     </div>
 </header>
 <template data-join-here>
@@ -43,7 +43,7 @@ import labels from '../../../data/rare/abroad/road/ja.json';
         const name = sessionStorage.getItem('abs:welcome');
         if (chip && name) {
             sessionStorage.removeItem('abs:welcome');
-            toast(chip.dataset.welcome!.replace('{name}', name));
+            toast(chip.dataset.welcome!.replace('*', name));
         }
     } catch { /* storage is blocked */ }
 </script>

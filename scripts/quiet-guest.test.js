@@ -43,7 +43,7 @@ async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, 
         if (action === 'signup') signedIn = true;
         const user = signedIn ? USER : null;
         const body = { me: { success: true, data: { user } }, signup: { success: true, data: { user: USER } }, providers: { success: true, data: { google: true, roblox: true, github: true, email: true } },
-            name: { free: false, ideas: ['TinyOtter', 'SoloOtter'] }, rare: { success: true, data: { action: 'rare_spawn', days: [], progression: { level: 3, xp: 5, xpToNext: 15 }, economy: USER.economy } } }[action] || { success: true };
+            name: { free: false, ideas: ['TinyOtter', 'SoloOtter'] }, league: { success: true, data: { leagues: [] } }, rare: { success: true, data: { action: 'rare_spawn', days: [], progression: { level: 3, xp: 5, xpToNext: 15 }, economy: USER.economy } } }[action] || { success: true };
         return Response.json(body);
     };
     const context = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: !safari, hasTouch: true, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', reducedMotion: 'reduce', serviceWorkers: 'block',
@@ -185,7 +185,8 @@ test('while a question runs, the sign-up is out of the way', async (t) => {
     assert.equal(await shown(), 'visible');
     await page.locator('[data-play]:visible').first().tap();
     await page.locator('[data-text]').waitFor({ state: 'visible' });
-    assert.equal(await shown(), 'hidden');
+    // (with less motion switched on, a change of style is there one frame later)
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-player-chip]')).visibility === 'hidden');
 });
 
 test('when the day\'s requests are used up, a round plays to its end and can still be posted', async (t) => {

@@ -303,7 +303,7 @@ test('a guest waits for the displayed name, sends once and uses the same clock w
         const code = source('scripts/round-wall.js')
             .replace(/async function wallLanguage[\s\S]*?export async function/, 'async function')
             .replace("await import('./join-form.js')", "await Promise.resolve({ openLimit: mount })");
-        const join = source('scripts/join-form.js').replaceAll('export async function', 'async function')
+        const join = source('scripts/join-form.js').replaceAll('export async function', 'async function').replaceAll('export const', 'const')
             .replaceAll('import.meta.env.PUBLIC_ABS_VIP', "'on'");
         const say = require('../astro/src/lib/tongue.mjs').say;
         const show = runInNewContext(join + '\nconst mount = openLimit;\n' + code + '\nshowDoors', {

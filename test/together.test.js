@@ -250,6 +250,7 @@ test('the Worker answers them all at once, as the same visitor, and does not wai
 });
 
 test('who somebody is comes first and alone, everything else when it is ready', async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() }); // two answers a second apart would carry two times
     const { together } = await import('../edge/together.mjs');
     const open = {};
     // Six calls at once may wait for their answer there, so a count that stands first still goes last.

@@ -482,7 +482,7 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
             requestAnimationFrame(sample);
         });
         const requested = page.waitForRequest('**/data/animals-lite.json');
-        await page.goto(base + link, { waitUntil: 'domcontentloaded' });
+        await page.goto(base + sent(link), { waitUntil: 'domcontentloaded' });
         await requested;
         await page.waitForTimeout(1000);
         await shot(page, 'opening-' + width);

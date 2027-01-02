@@ -18,6 +18,7 @@ import { verdict, matchupHref, pairsFor } from '../../lib/matchups.js';
 import { animalSeo } from '../../lib/seo.js';
 import { guides } from '../../lib/game-pages.js';
 import { ranksOf } from '../../lib/categories.js';
+import { picks } from '../../lib/player-picks.js';
 import { HUMAN_OPPONENTS, humanPairSlug, humanPercent } from '../../lib/human.js';
 import { creditFor } from '../../lib/credits.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
@@ -34,6 +35,7 @@ export function getStaticPaths() {
 }
 
 const { animal } = Astro.props;
+const played = picks?.profiles.get(animal.slug);
 const hasPlate = holdable().has(animal.slug);
 const profile = animal.profile;
 const researched = animal.researched;
@@ -325,6 +327,13 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                     {ranksOf(animal).map((entry) => <li><a href={`/rankings/${entry.category.slug}`}>{entry.category.label}</a><small>#{entry.position} of {entry.of}</small></li>)}
                     {animal.slug === midAward.winner.slug && <li><a href="/most-mid">The most mid animal of {midAward.year}</a><small>{midAward.winner.won} won, {midAward.winner.lost} lost</small></li>}
                 </ul>
+                {played && (
+                    <section class="played panel" aria-labelledby="played-title">
+                        <h2 class="pane-h" id="played-title">What players do with it</h2>
+                        {played.sent && <p>{played.sent}</p>}
+                        {played.rivals.length > 0 && <p>{played.rivals.map(({ before, href, label }) => <>{before}<a href={href}>{label}</a></>)}.</p>}
+                    </section>
+                )}
             </div>
 
             <div class="pane scroll" id="pane-battle-card" role="tabpanel" aria-labelledby="tab-battle-card" hidden>
@@ -851,6 +860,11 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .vs-row.loss { box-shadow: inset 3px 0 0 var(--red); }
     .vs-row.draw { box-shadow: inset 3px 0 0 var(--muted); }
     .vs-more { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .played { padding: 12px; margin-top: 16px; }
+    .played .pane-h { margin: 0 0 6px; }
+    .played p { font-size: 15px; line-height: 1.5; margin: 0; color: var(--text-2); }
+    .played p + p { margin-top: 6px; line-height: 1.75; }
+    .played a { padding: 5px 0; overflow-wrap: anywhere; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
     .vs-more li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.03); }
     .vs-more a { font-weight: 700; color: var(--text); text-decoration: none; }
     .vs-more a:hover { color: var(--gold-2); }

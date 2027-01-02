@@ -53,8 +53,10 @@
 .ra-top small { --us-size: .82rem; display: block; color: var(--gold); font-size: var(--us-size); margin-bottom: 4px; }
 .ranking-answer .ra-top p { --us-size: .92rem; font-size: var(--us-size); line-height: 1.4; }
 .ra-questions { --us-size: 15px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 42px; }
+.ra-pick-note { display: block; margin-top: 8px; font-size: 14px; color: var(--text-2); line-height: 1.45; }
 .ra-pictures { display: flex; gap: 10px; overflow-x: auto; padding: 12px 2px 6px; }
 .ra-pictures > * { flex: 0 0 96px; text-align: center; font: 800 1.08rem/1.1 var(--font-display); }
+.ra-pick-note + .ra-pictures > a { flex: 0 1 96px; min-width: 0; overflow-wrap: anywhere; }
 .ra-pictures img { width: 100%; height: 72px; object-fit: contain; margin-bottom: 5px; }
 .ra-more { font-weight: 700; }
 .ra-sources { display: flex; align-items: center; flex-wrap: wrap; column-gap: 12px; color: var(--text-2); }

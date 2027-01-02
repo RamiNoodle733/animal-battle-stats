@@ -1,0 +1,25 @@
+---
+import { mirrorArt } from '../../../lib/challenge.mjs';
+import { rankingPhoto } from '../lib/ranking-meta.js';
+
+const { animals } = Astro.props;
+const water = animals.some(animal => animal.traits.land < 2);
+---
+<span class:list={['pick-art', { water }]} aria-hidden="true">
+    {animals.map((animal, i) => {
+        const photo = rankingPhoto(animal.slug);
+        const mirror = !photo && mirrorArt(animal.slug, i === 0 ? 'a' : 'b');
+        return <img class:list={{ mirror, photo }} src={photo ? `/images/rare/${photo}.webp` : animal.img.thumb}
+            width="128" height="88" loading="lazy" decoding="async" alt="" />;
+    })}
+</span>
+<style>
+    .pick-art {
+        display: flex; align-items: center; min-width: 0; height: 80px; border-radius: 6px; overflow: hidden;
+        background: url('/images/games/extreme-diff/land-800.webp') center 65% / cover;
+    }
+    .pick-art.water { background-image: url('/images/games/extreme-diff/water-800.webp'); }
+    .pick-art img { flex: 1; min-width: 0; height: 94%; object-fit: contain; filter: drop-shadow(0 3px 3px #000a); }
+    .pick-art .photo { height: 100%; object-fit: cover; }
+    .pick-art .mirror { transform: scaleX(-1); }
+</style>

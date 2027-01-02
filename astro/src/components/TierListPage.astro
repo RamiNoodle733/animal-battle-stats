@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import TierBoard from './TierBoard.astro';
+import TierPicks from './TierPicks.astro';
 import GameRate from './GameRate.astro';
 import GameFight from './GameFight.astro';
 import GameNumbers from './GameNumbers.astro';
@@ -149,6 +150,7 @@ const jsonLd = [
                 </script>
             )}
             <div class="board-scroll scroll">
+                {home && <TierPicks hook />}
                 {ranked ? (<>
                     {guide && <div class="fg-top">
                         <div class="fg-head">
@@ -177,6 +179,7 @@ const jsonLd = [
                         : <a href={`/round/${game.round}#play`} data-sfx><b>7 fights with the real animals</b></a>}</p>
                     <GameNumbers game={game} ranked={ranked} looksLeft={looksLeft} currency={cards.currency} faq={faq} />
                 </>) : <TierBoard list={list} full={!game} />}
+                {home && <TierPicks />}
                 {guide && <TierTabs game={game} group={group} />}
                 {game && (
                     <section class="tl-fights" aria-labelledby="tl-fights-title">

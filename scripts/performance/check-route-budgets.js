@@ -21,7 +21,7 @@ const BUDGET = Object.freeze({
 });
 
 const firstMatchup = fs.existsSync(path.join(dist, 'compare'))
-    ? fs.readdirSync(path.join(dist, 'compare')).find((file) => file.endsWith('.html'))
+    ? fs.readdirSync(path.join(dist, 'compare')).find((file) => file.endsWith('.html') && file.includes('-vs-'))
     : null;
 const SCREENS = [
     ['home', 'index.html'],
@@ -29,11 +29,13 @@ const SCREENS = [
     ['animals', 'stats.html'],
     ['profile', 'stats/snow-leopard.html'],
     ['versus', 'compare.html'],
+    ['matchup directory', 'compare/all.html'],
     ['matchup', firstMatchup && `compare/${firstMatchup}`],
     ['tier list', 'tier-list.html'],
     ['FERAL animal', 'tier-list/feral-animal-survival/king-cobra.html'],
     ...require('../../data/roblox-animal-games.json').games.map(game => [game.short, `tier-list/${game.key}.html`]),
     ['rankings', 'rankings.html'],
+    ['strongest', 'rankings/strongest.html'],
     ['roblox', 'roblox.html'],
     ['community', 'community.html'],
     ['player', 'profile.html'],

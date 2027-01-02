@@ -64,6 +64,7 @@ test('pages are named for people', () => {
     assert.equal(label('/compare/human-vs-cassowary'), 'Human vs Cassowary');
     assert.equal(label('/compare', '?a=human&b=cassowary&na=10'), 'Versus: 10 Humans vs Cassowary');
     assert.equal(label('/compare'), 'Versus');
+    assert.equal(label('/compare/all'), 'All animal matchups');
     assert.equal(label('/rankings/strongest'), 'Rankings: Strongest');
     assert.equal(label('/tier-list/birds'), 'Tier list: Birds');
     assert.equal(label('/profile/Bob'), "Bob's profile");

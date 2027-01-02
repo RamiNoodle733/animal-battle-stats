@@ -2,7 +2,7 @@
 
 // Matchup pages need text and links that are displayed without a tap (indexing audit,
 // 2026-12-10). How each animal fights and the links to its other matchups sit under the
-// fight screen, not inside the Verdict tab (hidden until opened), and /compare lists
+// fight screen, not inside the Verdict tab (hidden until opened), and /compare/all lists
 // every matchup page. Run `npm run build` first; the built-page tests skip without dist/.
 
 const test = require('node:test');
@@ -15,7 +15,7 @@ const dist = path.join(root, 'dist');
 const built = fs.existsSync(path.join(dist, 'compare.html')) && fs.existsSync(path.join(dist, 'compare'));
 const skip = !built && 'dist/ not built';
 const pages = built
-    ? fs.readdirSync(path.join(dist, 'compare')).filter((file) => file.endsWith('.html')).map((file) => file.slice(0, -5)).sort()
+    ? fs.readdirSync(path.join(dist, 'compare')).filter((file) => file.endsWith('.html') && file !== 'all.html').map((file) => file.slice(0, -5)).sort()
     : [];
 const read = (file) => fs.readFileSync(path.join(dist, file), 'utf8');
 
@@ -56,20 +56,21 @@ test('a matchup page shows how each animal fights and its other matchups under t
     }
 });
 
-test('the Versus page lists every matchup page, under both of its animals', { skip }, () => {
+test('the Versus directory lists every matchup page once, with plain links', { skip }, () => {
     const html = read('compare.html');
-    const index = section(html, 'data-matchup-index');
-    assert.ok(index, 'no matchup list on /compare');
+    const index = section(read('compare/all.html'), 'data-matchup-index');
+    assert.ok(index, 'no matchup list on /compare/all');
     assert.equal(isHidden(index.tag), false, 'the list is displayed on load');
     assert.doesNotMatch(index.body, /<details/, 'the list is not folded away');
     const links = [...index.body.matchAll(/href="\/compare\/([a-z0-9-]+)"/g)].map((match) => match[1]);
     const counts = new Map();
     for (const link of links) counts.set(link, (counts.get(link) || 0) + 1);
     assert.deepEqual([...counts.keys()].sort(), pages, 'the list holds every built matchup page and no other address');
-    for (const [slug, count] of counts) assert.equal(count, 2, `${slug} is listed ${count} times, once under each animal`);
-    assert.match(index.body, new RegExp(`All ${pages.length.toLocaleString('en-US')} matchups`), 'the heading counts the pages');
+    for (const [slug, count] of counts) assert.equal(count, 1, slug);
+    assert.match(index.body, new RegExp(`All ${pages.length.toLocaleString('en-US')} Animal Matchups, A to Z`), 'the heading counts the pages');
     // Outside the simulator: it scrolls under the fight, it is not one of its tabs.
-    assert.ok(index.at > html.indexOf('data-cpane="talk"'));
+    const after = html.includes('data-matchup-index') ? 'data-matchup-index' : 'href="/compare/all"';
+    assert.ok(html.indexOf(after) > html.indexOf('data-cpane="talk"'));
     assert.match(fightScreen(html), /\bhas-more\b/, 'the fight screen knows the list follows it');
 });
 

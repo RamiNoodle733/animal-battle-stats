@@ -1,0 +1,96 @@
+---
+import PickArt from './PickArt.astro';
+import { getAnimal } from '../lib/catalog.js';
+import { picks } from '../lib/player-picks.js';
+import { AHEAD, hiddenDays, midnight } from '../lib/barely.js';
+
+// The hook stands over the long board and leads down to the section under it.
+const { hook = false } = Astro.props;
+const tier = picks?.tier;
+const lead = tier?.trusted[0];
+const groups = tier && [
+    { title: 'Trusted, then beaten', rows: tier.trusted, verb: 'lost' },
+    { title: tier.best.every(a => a.won === a.sent) ? 'Never let anybody down' : 'Best win rates', rows: tier.best, verb: 'won' }
+];
+// Include only enough alternates to fill three places on each local day.
+const available = Array(AHEAD + 2).fill(0);
+const foes = [];
+for (const row of tier?.hardest || []) {
+    const hide = hiddenDays(row.slug);
+    foes.push({ ...row, hide });
+    for (let i = 0; i < available.length; i++) if (!hide.includes(i - 1)) available[i]++;
+    if (available.every(n => n >= 3)) break;
+}
+---
+{tier && hook && (
+    <a class="pick-hook panel" href="#pick-title" data-sfx>
+        <PickArt animals={[getAnimal(lead.slug)]} />
+        <span><b>The most overrated animal?</b>Players trust the {lead.name} most. It lost {lead.lost} of {lead.sent} fights.</span>
+    </a>
+)}
+{tier && !hook && (
+    <section class="tier-picks" aria-labelledby="pick-title">
+        <h2 id="pick-title">{tier.heading}</h2>
+        <p>{tier.intro}</p>
+        {groups.map(({ title, rows, verb }) => <>
+            <h3>{title}</h3>
+            <div class="five">
+                {rows.map(row => (
+                    <a class="panel" href={`/stats/${row.slug}`} data-sfx>
+                        <PickArt animals={[getAnimal(row.slug)]} />
+                        <b>{row.name}</b>
+                        <span class="metal">{verb} {row[verb]} of {row.sent}</span>
+                    </a>
+                ))}
+            </div>
+        </>)}
+        {foes.length > 0 && <>
+            <div class="hardest" hidden>
+                <h3>Hardest to beat</h3>
+                {foes.map(row => (
+                    <a href={`/stats/${row.slug}`} data-hide={row.hide.join(' ')} data-sfx>
+                        <PickArt animals={[getAnimal(row.slug)]} />
+                        <span><b>{row.name}.</b> {row.result}{row.most && <small>{row.most}</small>}</span>
+                    </a>
+                ))}
+            </div>
+            <script is:inline define:vars={{ midnight, AHEAD }}>
+                const box = document.currentScript.previousElementSibling;
+                const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000 - midnight) / 86400000);
+                let shown = 0;
+                for (const row of box.querySelectorAll('[data-hide]')) {
+                    if (day < -1 || day > AHEAD || row.dataset.hide.split(' ').includes(String(day)) || shown >= 3) row.remove();
+                    else shown++;
+                }
+                if (shown) box.hidden = false;
+            </script>
+        </>}
+        <small>{tier.note}</small>
+    </section>
+)}
+<style>
+    .tier-picks { margin: 24px 0 12px; container-type: inline-size; }
+    h2, h3, b { font-family: var(--font-display); font-weight: 900; text-wrap: balance; }
+    h2 { margin: 0; font-size: 1.85rem; line-height: 1.05; scroll-margin-top: calc(var(--hud-h) + 14px); }
+    .pick-hook { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 10px; margin-bottom: 10px; padding: 5px 10px 5px 5px; background: var(--hex-strong) 0 0 / var(--hex-card-size); font-size: 14px; line-height: 1.35; color: var(--text-2); text-decoration: none; }
+    .pick-hook b { display: block; margin-bottom: 2px; font-size: 1.22rem; color: var(--gold-2); }
+    .pick-hook :global(.pick-art) { height: 56px; }
+    p { margin: 8px 0; max-width: 68ch; line-height: 1.45; }
+    h3 { margin: 18px 0 7px; font-size: 1.34rem; color: var(--gold-2); }
+    .five { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .five a { padding: 5px; text-align: center; background: var(--hex-strong) 0 0 / var(--hex-card-size); }
+    b { font-size: 1.1rem; line-height: 1.08; overflow-wrap: anywhere; }
+    .five b { display: grid; place-items: center; flex: 1; padding: 6px 0; }
+    .metal { display: grid; place-items: center; font-size: 14px; font-weight: 800; color: var(--gold-2); }
+    a:hover { filter: brightness(1.14); }
+    a:active { transform: translateY(1px); }
+    .hardest a { display: grid; grid-template-columns: min(25%, 96px) minmax(0, 1fr); align-items: center; gap: 10px; margin-bottom: 6px; line-height: 1.4; }
+    .hardest :global(.pick-art) { height: 58px; }
+    small { display: block; color: var(--text-2); font-size: 14px; line-height: 1.4; }
+    .tier-picks > small { margin-top: 14px; }
+    @container (min-width: 560px) { .five { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    @container (max-width: 559px) {
+        .five a:nth-child(5) { grid-column: 1 / -1; display: grid; grid-template-columns: 42% 1fr; column-gap: 6px; }
+        .five a:nth-child(5) :global(.pick-art) { grid-row: span 2; }
+    }
+</style>

@@ -98,7 +98,7 @@ for (const [width, height] of sizes) test('Arabic road ' + width + '×' + height
             else await input.press('Enter');
             await button('result').waitFor();
             assert.equal(await button('name').textContent(), name);
-            assert.equal(await button('points').textContent(), '+' + distance + ' ' + lines.miles);
+            assert.equal(await button('points').textContent(), '\u200e+' + distance + ' ' + lines.miles);
             await fits(page, '[data-next], [data-result] b, [data-signs] li:not([hidden]) b', true);
             await button('next').click();
         }
@@ -108,6 +108,9 @@ for (const [width, height] of sizes) test('Arabic road ' + width + '×' + height
         await fits(page, '[data-share], [data-stops] b, [data-follow]');
         assert.equal(await button('total').textContent(), String(sum));
         assert.equal(await button('unit').textContent(), lines.miles);
+        // Read from the right: the number first, then its unit.
+        const [number, unit] = await Promise.all([button('total'), button('unit')].map(part => part.boundingBox()));
+        assert.ok(number.x >= unit.x + unit.width - 1, 'the unit stands before its number');
         assert.equal(await page.locator('[data-stops] li').count(), 7);
         assert.equal(await button('missing').isVisible(), false);
         assert.equal(await post.textContent(), lines.Post);

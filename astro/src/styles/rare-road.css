@@ -326,15 +326,14 @@ body.public-road:is(:lang(ja), :lang(ar)) { --dock-h: 0px; }
     .public-road [data-drive][data-split] .rr-start { gap: 6px; }
 }
 
-/* Arabic text flows from the right. The map, its banks, and each number
-   with its unit have the same physical order as on the other roads. */
+/* Arabic text flows from the right. Only the map and its banks keep their place. */
 .public-road:lang(ar) .rs { line-height: 1.5; }
 .public-road:lang(ar) :is(h1, h2, small, input, button, .btn, b, strong, .rr-better, .rs-says) {
     letter-spacing: normal; text-transform: none; line-height: 1.45;
 }
-.public-road:lang(ar) :is(.rr-stage, .rr-signs, .rr-trip, .rr-end h2, [data-points], [data-miles], [data-pay-xp], .signed-in .who) {
-    direction: ltr; unicode-bidi: isolate;
-}
+.public-road:lang(ar) :is(.rr-stage, .rr-signs, .rr-trip, [data-pay-xp], .signed-in .who) { direction: ltr; unicode-bidi: isolate; }
+/* A number is read before its unit, so it stands to the right of it. */
+.public-road:lang(ar) :is(.rr-count, .rr-trip strong, [data-points], [data-miles]) { direction: rtl; unicode-bidi: isolate; }
 .public-road:lang(ar) :is(.rr-trip b, .rr-signs b) { direction: rtl; line-height: 1.28; }
 .public-road:lang(ar) .rr-start h1 { font-size: min(9.2vw, 7vh, 64px); font-weight: 800; }
 .public-road:lang(ar) .rr-start h1 small { display: block; font-size: .6em; }
@@ -360,5 +359,5 @@ body.public-road:is(:lang(ja), :lang(ar)) { --dock-h: 0px; }
 .public-road:lang(ar) .ja-join h2 { font-family: var(--font-display); margin: 0 0 0 44px; }
 .public-road:lang(ar) .ja-join [data-close] { right: auto; left: 12px; }
 .public-road:lang(ar) .ja-join input { text-align: left; }
-.public-road:lang(ar) .ja-places bdi, .public-road:lang(ar) .ja-level bdi { direction: ltr; }
+.public-road:lang(ar) .ja-places li > bdi, .public-road:lang(ar) .ja-level bdi { direction: ltr; }
 .public-road:lang(ar) .ja-records dd, .public-road:lang(ar) .ja-bp b { margin-left: 0; margin-right: auto; }

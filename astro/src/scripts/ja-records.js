@@ -10,7 +10,7 @@ import { todayBoard } from './ja-board.js';
 const lang = document.documentElement.lang;
 const lines = lang === 'ar' ? arabic : japanese;
 const words = (key, values) => lines[key].replace(/\{(\w+)\}/g, (_, field) => values[field]);
-const km = n => lang === 'ar' ? '<bdi dir="ltr">' + n + ' ' + lines.miles + '</bdi>' : n + lines.miles;
+const km = n => lang === 'ar' ? '<bdi dir="rtl">' + n + ' ' + lines.miles + '</bdi>' : n + lines.miles;
 const nameOf = user => user.displayName || user.username;
 
 function open(title, content) {

@@ -112,14 +112,16 @@ test('the raised camera fits three better answers on a hairpin and on a short la
 });
 
 test('the overhead view separates consecutive timeouts and short hops on the same side', () => {
-    for (const round of [[0, 0, 0, 0, 0, 0, 0], [100, 0, 0, 10, 10, 100, 10], [100, 100, 100, 100, 100, 100, 100]]) {
+    for (const round of [[0, 0, 0, 0, 0, 0, 0], [100, 0, 0, 10, 10, 100, 10], [100, 100, 100, 100, 100, 100, 100], [29, 72, 96, 43, 63, 22, 95]]) {
         const { stops, tall, top } = itinerary(round.map((points) => points && { points }), 90, 220);
         assert.ok(Number.isFinite(tall) && Number.isFinite(top));
         assert.equal(stops.length, 7);
-        stops.forEach(({ y, target }, i) => {
+        stops.forEach(({ x, y, target }, i) => {
             assert.ok(y > 0 && y < 220);
             if (i) assert.ok(target <= stops[i - 1].target);
             if (i >= 2) assert.ok(stops[i - 2].y - y >= 45);
+            // The first, third, fifth stand right of the road. Beside each other, neither may reach across it.
+            if (i && stops[i - 1].y - y < 44) assert.ok(i % 2 ? x <= stops[i - 1].x : x >= stops[i - 1].x);
         });
     }
 });

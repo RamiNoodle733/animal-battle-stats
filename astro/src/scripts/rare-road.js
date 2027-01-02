@@ -9,6 +9,7 @@ import { NAME } from '../lib/heard.mjs';
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const bestKey = 'abs-road-farthest'; // deliberately outside the account's game records
 const move = (x, y) => `translate3d(${x}px,${y}px,0)`;
+const plus = document.documentElement.dir === 'rtl' ? '\u200e+' : '+'; // the mark keeps the sign in front of its number
 const mileage = (n) => say('{n} {unit}', { n, unit: say(n === 1 ? 'mile' : 'miles') });
 const ease = (part) => 1 - (1 - part) ** 2.2;
 const hits = [sfx.select, sfx.countdown, sfx.hit, sfx.crit, sfx.ko];
@@ -99,7 +100,7 @@ function stopLabel(pick, grade, format) {
     const miles = pick?.points || 0;
     li.className = `rs-${grade(miles).id}`;
     write(name, pick?.name ?? say('Nothing'));
-    value.textContent = `+${format(miles)}`;
+    value.textContent = plus + format(miles);
     label.append(name, value);
     if (pick?.photo) li.append(image(small(pick.photo)));
     li.append(label);
@@ -301,7 +302,7 @@ export function makeRoad(box, $, here, rules = {}) {
         pic.hidden = !got?.photo;
         if (got?.photo) pic.src = photo(got.photo); else pic.removeAttribute('src');
         write($('name'), got ? shown(got) : (skipped ? say('Skipped.') : say('{s} seconds, zero animals.', { s: SECONDS })));
-        $('points').textContent = got ? `+${format(points)}` : format(0);
+        $('points').textContent = got ? plus + format(points) : format(0);
         $('kind').textContent = got ? (rules.kindName?.(kind.id) || say(kind.name)) : '';
         $('line').textContent = got ? (got.line ?? (rules.lineFor || lineFor)(kind.id, got.name, turn)) : say('next one. type anything.');
         miles = origin = total - points;
@@ -375,7 +376,7 @@ export function makeRoad(box, $, here, rules = {}) {
             const shown = Math.floor(travelled);
             if (numberShown !== shown) {
                 numberShown = shown;
-                number.textContent = '+' + say('{n} {unit}', { n: shown, unit: say(score === milesOf ? 'mi' : 'pts') });
+                number.textContent = plus + say('{n} {unit}', { n: shown, unit: say(score === milesOf ? 'mi' : 'pts') });
                 while (stage + 1 < kinds.length && kinds[stage + 1].from <= shown) {
                     stage++;
                     count.className = `rr-count rs-${kinds[stage].id}`;

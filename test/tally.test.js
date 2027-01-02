@@ -60,6 +60,86 @@ test('only finished Japanese days give answers, and a bad answer word never cost
     assert.deepEqual(one.always(''), []);
 });
 
+test('only the owner can read Japanese gaps, including today, and the tool removes names the book knows', async t => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const { main } = await import('../scripts/ja-gaps.mjs');
+    const settings = require('../data/own-rounds.json'), real = settings.stream;
+    const { createHash, randomBytes } = require('node:crypto');
+    const key = randomBytes(24).toString('hex');
+    const previous = process.env.ABS_STREAM_KEY;
+    t.after(() => {
+        settings.stream = real;
+        if (previous === undefined) delete process.env.ABS_STREAM_KEY;
+        else process.env.ABS_STREAM_KEY = previous;
+    });
+    settings.stream = createHash('sha256').update('own:' + key).digest('hex');
+    process.env.ABS_STREAM_KEY = key;
+    const one = new Tally(storage());
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const ask = (query, init) => tally(new Request('https://game.test/api/tally' + query, init), env);
+    const send = async body => (await ask('', { method: 'POST', body })).status;
+    const owner = { headers: { Authorization: 'Bearer ' + key } };
+    let now = at('2027-01-02T14:59:59Z');
+    t.mock.method(Date, 'now', () => now);
+    const finish = 'rare_finish_ja*10 said_11_コアラ||||||';
+    assert.equal(await send(finish + ' gap_アオイロサメ gap_タナカヒロシ gap_コツメカワウソ ja_km3*10' + ' share'.repeat(22)), 400);
+    assert.equal(await send('rare_finish_ja gap_アオイロクジラ gap_アオイロサメ gap_コツメカワウソ gap_アオイロイヌ'), 400);
+    assert.equal(await send('rare_finish_ja gap_アオイロサメ rare_finish_ja gap_コツメカワウソ'), 204);
+    for (const bad of ['あおいろさめ', '青イロイルカ', 'アイルカ', 'ア'.repeat(19) + 'ザメ', 'アオイロサメ*10']) {
+        assert.equal(await send('gap_' + bad), 400);
+    }
+    for (const query of ['?gaps=11', '?gaps=11&said=10']) assert.equal((await ask(query)).status, 404);
+    assert.equal((await ask('?gaps=11', { headers: { Authorization: 'Bearer ' + randomBytes(24).toString('hex') } })).status, 404);
+    for (const day of ['', '-12', '12', 'abc']) assert.equal((await ask('?gaps=' + day, owner)).status, 404);
+    const counts = { アオイロサメ: 3, コツメカワウソ: 3, アオイロクジラ: 1 };
+    const answer = await ask('?gaps=11', owner);
+    assert.equal(answer.headers.get('Cache-Control'), 'no-store');
+    assert.deepEqual(await answer.json(), counts);
+    for (const init of [undefined, owner]) {
+        const report = await (await ask('', init)).json();
+        assert.deepEqual(Object.values(report.days), [{ rare_finish_ja: 13, ja_km3: 10, share: 22 }]);
+        assert.doesNotMatch(JSON.stringify(report), /gap|サメ|カワウソ/);
+    }
+    const lines = [];
+    t.mock.method(globalThis, 'fetch', (url, init) => tally(new Request(url, init), env));
+    await main([], line => lines.push(line));
+    assert.match(lines[0], /Day 11/);
+    assert.deepEqual(lines.slice(1), ['3\tアオイロサメ', '1\tアオイロクジラ']);
+    now += 1000;
+    assert.equal(await send('rare_finish_ja gap_アオイロイヌ'), 204);
+    assert.deepEqual(await (await ask('?gaps=12', owner)).json(), { アオイロイヌ: 1 });
+    assert.deepEqual(await (await ask('?gaps=11', owner)).json(), counts);
+    assert.equal((await ask('?said=-12')).status, 404);
+    const said = await (await ask('?said=11')).json();
+    assert.equal(said.rounds, 1);
+    assert.deepEqual(said.said[0], { コアラ: 1 });
+    assert.doesNotMatch(JSON.stringify(said), /gap|サメ|カワウソ/);
+});
+
+test('one gap row per Japanese day saves by round and time, and keeps counting known keys at the cap after restart', async () => {
+    const { Tally } = await import('../edge/tally.mjs');
+    const ctx = storage(), { sql } = ctx.storage;
+    let one = new Tally(ctx);
+    const now = at('2027-01-02T12:00:00Z');
+    const word = i => 'アオ' + String.fromCharCode(0x30a1 + Math.floor(i / 50), 0x30a1 + i % 50) + 'サメ';
+    for (let i = 0; i < 10; i++) assert.ok(one.addGaps([word(i), word(i + 10)], now));
+    assert.equal(sql.written, 1);
+    for (let i = 20; i < 2000; i++) assert.ok(one.addGaps([word(i)], now));
+    assert.equal(sql.written, 199);
+    one = new Tally(ctx);
+    assert.equal(one.addGaps([word(2000), word(12)], now), false);
+    assert.ok(one.addGaps([word(12)], now + 14999));
+    assert.equal(sql.written, 199);
+    assert.ok(one.addGaps([word(12)], now + 15000));
+    assert.equal(sql.written, 200);
+    const rows = sql.exec('SELECT sums FROM said').toArray();
+    assert.equal(rows.length, 1);
+    const sums = JSON.parse(rows[0].sums);
+    assert.equal(Object.keys(sums).length, 2000);
+    assert.equal(sums[word(12)], 4);
+    assert.equal(sums[word(2000)], undefined);
+});
+
 test('a thousand Japanese rounds in an hour use a hundred writes in bursts and survive a restart', async t => {
     const { Tally } = await import('../edge/tally.mjs');
     const ctx = storage(), { sql } = ctx.storage;

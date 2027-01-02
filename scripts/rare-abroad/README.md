@@ -40,7 +40,7 @@ Where to correct a language:
   Without an id the English name is the local key. Look-ups start at null.
   `more` `{ "the name shown there": ["another name"] }` adds names to an animal that is there already.
   `without` `{ "an English name": ["a name that isn't its name"] }`.
-- Only in `fix/ja.json`: `kinds` `{ "a name that is there": "groups" }` (what Wikidata doesn't say or has wrong), `gone` (names that are taken out again),
+- Only in `fix/ja.json`: `kinds` `{ "a name that is there": "groups" }` (what Wikidata doesn't say or has wrong), `gone` (names that are taken out again), `seen` `{ name: number }` (the page with exactly that name was opened more often than the animal's own entry says), `like` `{ "a word for a whole kind": "the best-known animal in it" }`, `everyone` (names every child knows: 80 km at most). `add.mjs` makes `count.seen` in `game.json` from these three and gives the examples in `ladders.json` the same numbers,
   `short` (what a question with two choices calls each of them: "サメか、恐竜でどうぞ。") and `quiet` (spellings that count and are never shown).
 - `more/ja.json` holds the long lists: animals people in Japan know and its Wikipedia has no page for. They count when somebody types them and are never
   suggested. Sources: the GBIF Backbone Taxonomy, iNaturalist's taxonomy and the family pages of the Japanese Wikipedia.

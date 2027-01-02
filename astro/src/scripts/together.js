@@ -49,7 +49,7 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
             if (!answer.ok) {
                 on = false;
                 for (const { m, u, h, b, done, fail } of list) {
-                    if (u === '/api/tally') b.split(/ (?!said_)/).forEach((name) => beacon?.(u, name));
+                    if (u === '/api/tally') b.split(/ (?!(?:said|gap)_)/).forEach((name) => beacon?.(u, name));
                     else ask(u, { method: m, headers: h, body: b, credentials: 'same-origin', keepalive: !done }).then(done, fail || (() => {}));
                 }
                 return;

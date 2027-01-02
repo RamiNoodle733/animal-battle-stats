@@ -185,6 +185,9 @@ Seven book names only, blanks for skips or unsupported names, `~` for spaces. No
 finished days can be read at `GET /api/tally?said=<day>` (day 0 is December 22, 2026). Run `node scripts/ja-said.mjs 11 [--from file.json]`
 to judge them again and save `.cache/ja-said-11.json`. Shares use each question's accepted answers. A post needs 100 sampled rounds.
 
+The same browsers add up to three distinct unknown names to each Japanese daily or extra finish, newest first as `gap_<word>`, only in katakana with an animal ending, counted once per round in a separate row of up to 2,000 names per day in Japan.
+Only the stream key opens `GET /api/tally?gaps=<day>` including today, and `node scripts/ja-gaps.mjs [day]` uses `ABS_STREAM_KEY` to list the most missed names still outside the book first.
+
 **What a reading costs.** Cloudflare counts every row that is looked at, 5 million a day for everything we have there, and above that no room
 starts until midnight UTC ([limits](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The table grows by about 650 rows a
 day, so the running hour stays in the object’s memory and every hour before it is added up once, in one row of its own (`finished`). `counts`

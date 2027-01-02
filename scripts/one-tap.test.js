@@ -688,13 +688,14 @@ for (const [game, path, again] of [['zoom', '/guess-the-animal', '[data-zoom] [d
         await button.waitFor();
         assert.equal(await page.textContent('[data-score-offer] [data-pay-why]'), 'Make a free account to keep it.');
         assert.equal(await page.evaluate(() => sessionStorage.getItem('tally:offer_seen')), '1');
-        assert.ok(await page.locator(again).evaluate(node => {
+        // The offer pushes the score screen about for a moment, so this asks until it stands still.
+        await page.waitForFunction(again => {
             const offer = document.querySelector('[data-score-offer] .join-quick').getBoundingClientRect();
-            const rect = node.getBoundingClientRect();
+            const rect = document.querySelector(again).getBoundingClientRect();
             const dock = document.querySelector('.dock')?.getBoundingClientRect();
             return offer.bottom <= rect.top && rect.bottom <= (dock?.height ? dock.top : innerHeight) + 1 &&
                 offer.left >= 0 && offer.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1;
-        }));
+        }, again, { timeout: 8000 });
         if (keep) {
             const sync = page.waitForRequest(req => req.method() === 'POST' && req.url().includes('action=game-record'));
             await button.click();

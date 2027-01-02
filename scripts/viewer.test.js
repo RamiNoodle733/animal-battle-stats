@@ -333,11 +333,11 @@ for (const [width, height] of [[375, 667], [320, 568], [1366, 768]]) test(`${wid
         assert.equal(await card.getByRole('link', { name: 'Open profile' }).getAttribute('href'), '/profile/Ciao');
         assert.deepEqual(await tooWide(page), []);
     };
-    const back = async () => {
+    const back = async (rows = 40) => {
         // Where it stands is checked above. A tap aimed at a card that's still moving missed it once on a slow machine.
         await card.getByRole('button', { name: 'Everybody' }).evaluate((button) => button.click());
         await page.locator('[data-ev-pane="stream"]:not([data-person])').waitFor();
-        await page.waitForFunction(() => location.hash === '#events' && document.querySelectorAll('[data-ev-list] > li').length === 40);
+        await page.waitForFunction(rows => location.hash === '#events' && document.querySelectorAll('[data-ev-list] > li').length === rows, rows);
     };
     const names = page.locator('[data-ev-list] summary').getByRole('link', { name: 'Ciao' });
     await names.nth(7).scrollIntoViewIfNeeded();
@@ -359,7 +359,7 @@ for (const [width, height] of [[375, 667], [320, 568], [1366, 768]]) test(`${wid
     await press(page.locator('[data-ev-mode="people"]'));
     await press(page.locator('.ev-group summary').getByRole('link', { name: 'Ciao' }));
     await inSight('by player');
-    await back();
+    await back(1); // the list comes back the way it was left, by player
     for (const list of ['[data-ev-online]', '[data-ev-players]']) {
         await press(page.locator('[data-ev-view="live"]'));
         await press(page.locator(list).getByRole('link', { name: 'Ciao' }));

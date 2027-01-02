@@ -33,7 +33,8 @@ export function joinLinks(panel, back) {
         words.dataset.short = by === 'google' ? 'Google' : 'Roblox'; // on a phone (abs.css)
         link.setAttribute('aria-label', words.textContent);
     }
-    // The panel may be detached, below the result or display: contents. Its login link has a real box.
+    // The panel may be detached, far below the result or display: contents. Its login link has a real box.
+    // It asks one screen ahead, also where the page scrolls inside a box: whoever gets there finds the buttons in their place.
     const choices = links.filter(link => !inside || link.dataset.joinWith !== 'google');
     if (!choices.length || watching.has(login)) return inside;
     const show = () => signIns().then(offered => {
@@ -47,7 +48,7 @@ export function joinLinks(panel, back) {
             observer.disconnect();
             watching.delete(login);
             show();
-        });
+        }, { rootMargin: '100%', scrollMargin: '100%' });
         observer.observe(login);
     }
     return inside;

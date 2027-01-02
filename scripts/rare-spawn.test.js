@@ -155,9 +155,9 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
     assert.equal(await text(page, 'pay-xp'), `${pays.xp} XP`);
     assert.match(await text(page, 'pay-lines'), new RegExp(`100\\s*Playing today\\s*${score}\\s*Your points`));
     assert.equal(await text(page, 'pay-why'), 'Make a free account to keep it.');
-    assert.equal(await page.locator('[data-join-with="google"]').isVisible(), true);
     await photo(page, 'end-again');
     await page.locator('[data-pay]').evaluate((panel) => panel.scrollIntoView({ block: 'center' }));
+    await page.locator('[data-join-with="google"]').waitFor();
     await photo(page, 'pay-guest');
 
     assert.equal(await text(page, 'three-count'), '1 of 3 done today');

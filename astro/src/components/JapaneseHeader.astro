@@ -8,14 +8,14 @@ import labels from '../../../data/rare/abroad/road/ja.json';
     <a class="brand" href="/ja" aria-label={labels.Home}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
     <div class="hud-right">
         <button class="hud-btn" type="button" data-sound-toggle data-sound-label={labels.Sound} aria-label={labels.Sound} aria-pressed="true"><UiIcon name="sound" /></button>
-        <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-keep={labels['Keep my score']} data-profile={labels['Your profile']} data-currency={labels.BattlePoints} data-welcome={labels['Signed up as {name}'].replace('{name}', '*')}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
+        <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-keep={labels['Keep my score']} data-profile={labels['My records']} data-currency={labels.BattlePoints} data-welcome={labels['Signed up as {name}'].replace('{name}', '*')}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
     </div>
 </header>
 <template data-join-here>
     <dialog class="ja-join" aria-labelledby="ja-join-title" data-make={labels['Sign up with this name']} data-making={labels['Signing up']} data-keep={labels['Keep {n} km'].replace('{n}', '*')}>
         <h2 id="ja-join-title">{labels['Sign up']}</h2>
         <button class="hud-btn" type="button" data-close aria-label={labels.Close}><UiIcon name="close" /></button>
-        <p>{labels['Only a name']}</p>
+        <p>{labels['Only a name']}<span data-join-rank hidden><br />{labels['Your name will also appear in today’s ranking.']}</span></p>
         <div data-form></div>
         <div class="ja-join-more">
             <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>{labels['Continue with Google']}</span></a>
@@ -35,11 +35,18 @@ import labels from '../../../data/rare/abroad/road/ja.json';
 <script>
     import { canQuick } from '../lib/one-tap.mjs';
     import { toast } from '../scripts/site.js';
+    import { watchRanking } from '../scripts/ja-board.js';
 
     // Somebody new signs up right here. Whoever had an account on this device goes to the log-in, as before.
     const chip = document.querySelector<HTMLAnchorElement>('[data-player-chip][data-register]');
     chip?.addEventListener('click', (event) => {
-        if ((window as any).ABS_USER || event.ctrlKey || event.metaKey || event.shiftKey || !canQuick() || !('showModal' in HTMLDialogElement.prototype)) return;
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.HTMLDialogElement?.prototype.showModal) return;
+        if (chip.classList.contains('signed-in') && (window as any).ABS_USER) {
+            event.preventDefault();
+            import('../scripts/ja-records.js').then(({ records }) => records()).catch(() => location.assign(chip.href));
+            return;
+        }
+        if ((window as any).ABS_USER || !canQuick()) return;
         event.preventDefault();
         import('../scripts/ja-join.js').then(({ joinHere }) => joinHere()).catch(() => location.assign(chip.href));
     });
@@ -53,6 +60,7 @@ import labels from '../../../data/rare/abroad/road/ja.json';
         chip.querySelector('.who')!.textContent = words;
         chip.setAttribute('aria-label', words);
     };
+    if (chip) watchRanking();
     if (chip && game) {
         new MutationObserver(label).observe(game, { attributes: true, attributeFilter: ['data-phase'] });
         document.addEventListener('abs:guest', label);

@@ -26,6 +26,7 @@
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }], rounds: [{ round, picks }] } and get paid for them
  * GET/POST /api/auth?action=extreme-review - Read own saved rounds or choose the one free review { key }
  * GET / POST /api/auth?action=record - Lifetime Extreme Diff stats (?username=) or record { rounds: [{ d, r, p }] }
+ * GET /api/auth?action=rare-board&day=N&tongue=ja - An account's place after finishing the day
  * POST /api/auth?action=rare - Save finished Rare Spawn games { games: [{ day, typed }] } and get paid for them
  * POST /api/auth?action=mystery - Save finished Mystery Fighter games { games: [{ day, tries }] } and get paid for them
  * POST /api/auth?action=next-guess - Lock in tomorrow’s guess { day, animal }
@@ -382,6 +383,21 @@ module.exports = async function handler(req, res) {
     }
 
     try {
+        if (action === 'rare-board') {
+            res.setHeader('Cache-Control', 'private, no-store');
+            if (req.method !== 'GET') return res.status(405).json({ success: false });
+            const user = getAuthenticatedUserFromRequest(req);
+            if (!user) return res.status(401).json({ success: false });
+            const { day, tongue } = req.query;
+            const board = require('../lib/rare-board');
+            const now = Date.now();
+            if (typeof day !== 'string' || !/^\d+$/.test(day) || !board.eligible(Number(day), tongue, now)) {
+                return res.status(400).json({ success: false });
+            }
+            await connectToDatabase();
+            const data = await board.read(user.id, Number(day), tongue, now);
+            return res.status(200).json({ success: true, data });
+        }
         if (action === 'owner-inbox') {
             if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
             const packet = openPacket(req);
@@ -1799,12 +1815,13 @@ async function handleRare(req, res) {
     if (!authUser) {
         return res.status(401).json({ success: false, error: 'Log in to save your game.' });
     }
-    const games = checkRares(Array.isArray(req.body?.games) ? req.body.games.slice(-7) : []);
+    const now = Date.now();
+    const games = checkRares(Array.isArray(req.body?.games) ? req.body.games.slice(-7) : [], now);
     if (!games.length) {
         return res.status(400).json({ success: false, error: 'Those answers don’t match the day’s questions.' });
     }
     try {
-        return res.status(200).json({ success: true, data: await claimRare(authUser.id, games) });
+        return res.status(200).json({ success: true, data: await claimRare(authUser.id, games, now) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });

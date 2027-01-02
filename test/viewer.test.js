@@ -100,7 +100,7 @@ test('deletion makes a complete copy first, retries reuse it, TTL is exact and t
     t.mock.method(model('HeldMonth'), 'findById', month => ({ lean: async () => ({ _id: month, holders: { ostrich: [String(id), 3, 5], emu: ['else', 1, 6] } }) }));
     for (const key of ['Comment', 'ChatMessage', 'User', 'Notice', 'OwnRound', 'WeekWinner', 'HeldMonth']) t.mock.method(model(key), 'updateMany', async () => ({}));
     for (const key of ['PlayerNumbers', 'SaveBackup']) t.mock.method(model(key), key === 'PlayerNumbers' ? 'updateOne' : 'deleteOne', async () => ({}));
-    for (const key of ['Notice', 'Vote', 'MatchupVoteBallot', 'XpClaim', 'RewardClaim', 'SundayMail', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'TonRun', 'LeagueMember', 'TournamentSubmission', 'Presence']) {
+    for (const key of ['Notice', 'Vote', 'MatchupVoteBallot', 'XpClaim', 'RewardClaim', 'SundayMail', 'ExtremeFinish', 'RareFinish', 'ExtremeRound', 'GameRound', 'TonRun', 'LeagueMember', 'TournamentSubmission', 'Presence']) {
         t.mock.method(model(key), 'deleteMany', async () => {
             assert.ok(state.copy && state.numbers);
             if (key === 'LeagueMember' && !state.failed) { state.failed = true; throw new Error('retry'); }

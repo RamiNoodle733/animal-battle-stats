@@ -163,7 +163,7 @@ body.public-road:lang(ja) { --dock-h: 0px; }
 .public-road .rs:lang(ja) .rs-box :is(input, button) { font: 750 clamp(1rem, 5vw, 1.4rem)/1.25 system-ui, sans-serif; }
 .public-road .rs:lang(ja) .rs-top { font-size: 1rem; }
 .public-road .rs:lang(ja) .rr-signs b { font-size: clamp(.62rem, calc(var(--sign-width) / var(--long)), .9rem); }
-.public-road .rs:lang(ja) .rr-result b { font-size: clamp(.96rem, calc(60vw / var(--long)), 1.48rem); }
+.public-road .rs:lang(ja) .rr-result b { font-size: clamp(.96rem, calc(60vw / var(--long)), 1.48rem); white-space: pre-line; }
 .public-road .rs:lang(ja) .rr-result span { font-size: .92rem; }
 .public-road .rs:lang(ja) .rr-trip li b { font-size: clamp(.65rem, calc(27vw / var(--long)), .94rem); }
 .public-road .rs:lang(ja) .rr-trip li { gap: 3px; font-size: .9rem; }

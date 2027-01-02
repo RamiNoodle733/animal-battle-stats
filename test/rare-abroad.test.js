@@ -426,6 +426,11 @@ test('Japanese readings, nicknames and voiced compounds reach the same files and
         assert.equal(ask(id, name).is, 'yes', name);
         for (const typed of others) assert.deepEqual(same(typed), same(name), typed);
     }
+    // Another of its own names is shown beside the animal's name, and a wrong spelling of a pterosaur isn't.
+    const frog = ask('frog', 'フクラガエル');
+    assert.deepEqual(ask('frog', 'アメフクラガエル'), { ...frog, said: 'アメフクラガエル' });
+    assert.equal(frog.said, undefined);
+    for (const id of ['reptile', 'ケ+コ']) for (const typed of ['ケツァルコアトル', 'ケツァコアトル', 'ケツアルコアトルス']) assert.deepEqual(ask(id, typed), ask(id, 'ケツァルコアトルス'), typed);
     for (const pair of ['サメ ザメ', 'カエル ガエル', 'クモ グモ', 'サル ザル', 'トリ ドリ', 'キツネ ギツネ', 'カメ ガメ', 'カニ ガニ', 'ハチ バチ', 'ハト バト', 'シカ ジカ', 'タヌキ ダヌキ']) {
         const [a, b] = pair.split(' ');
         assert.ok(game.count.heads[a] && game.count.heads[a] === game.count.heads[b], pair);

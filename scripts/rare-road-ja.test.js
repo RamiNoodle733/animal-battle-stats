@@ -105,7 +105,9 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
         const input = button('text');
         let best = 0;
         for (const [i, id] of ids.entries()) {
-            const [name, looks] = ladders[id].find(([word]) => !used.has(word));
+            // Another of its names: both are on the card, a row each.
+            const other = !more && id === 'frog';
+            const [name, looks] = other ? ['アメフクラガエル', 1117] : ladders[id].find(([word]) => !used.has(word));
             used.add(name);
             const distance = milesOf(looks);
             sum += distance;
@@ -132,7 +134,8 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
             if (i === 1) await page.locator('.rs-box button').click();
             else await input.press('Enter');
             await button('result').waitFor();
-            assert.equal(await button('name').textContent(), name);
+            assert.equal(await button('name').textContent(), name + (other ? '\n（フクラガエル）' : ''));
+            if (other) assert.equal(await button('name').evaluate(node => Math.round(node.offsetHeight / parseFloat(getComputedStyle(node).fontSize))), 2);
             assert.equal(await button('points').textContent(), '+' + distance + 'km');
             await fits(page, '[data-next], [data-result] b, [data-signs] li:not([hidden]) b', true);
             await button('next').click();

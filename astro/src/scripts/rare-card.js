@@ -22,13 +22,14 @@ export const namesIn = (folder) => (start) => {
 export const names = namesIn('names');
 export const photo = (id) => `/images/rare/${id}.webp`;
 export const small = (id) => `/images/rare/s/${id}.webp`;
-// What somebody sees of their answer: "アメフクラガエル（フクラガエル）" when they typed another of its names.
-export const shown = ({ name, said }) => (said ? `${said}（${name}）` : name);
+// What somebody sees of their answer: "アメフクラガエル" and under it "（フクラガエル）" when they typed another of its names.
+export const shown = ({ name, said }) => (said ? `${said}\n（${name}）` : name);
 // The name on the card. A long word makes itself smaller before it runs into its points: "Metriacanthosaurus".
 export const write = (node, name) => {
     node.textContent = name;
-    // Kana can wrap between characters. Allow two full-width rows on the narrow signs.
-    const long = /[ぁ-ヿ一-龯]/u.test(name) ? Math.ceil(name.length / 2) : Math.max(...name.split(/[ -]/).map(word => word.length));
+    // Kana can wrap between characters. Allow two full-width rows on the narrow signs. Two names keep a row each.
+    const rows = name.split('\n');
+    const long = rows[1] ? Math.max(...rows.map(row => row.length)) : /[ぁ-ヿ一-龯]/u.test(name) ? Math.ceil(name.length / 2) : Math.max(...name.split(/[ -]/).map(word => word.length));
     node.style.setProperty('--long', long);
 };
 export const again = (element, name) => { element.classList.remove(name); void element.offsetWidth; element.classList.add(name); };

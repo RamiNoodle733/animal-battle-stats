@@ -258,11 +258,14 @@ export function makeTongue(code, said, count) {
         // (which animals it could have been, so the page can say why not: data/rare/abroad/ja/near.json)
         const refused = (rows) => ({ is: 'no', of: [...new Set(rows.map(({ animal }) => animal[0]))] });
         if (ja) {
-            const exact = book.get(key);
+            const found = book.get(key);
+            // A spelling we don't show counts as if the animal's own name stood there.
+            const meant = found && quiet.has(key) ? found[0].animal[0] : '';
+            const exact = meant ? found.map((one) => ({ ...one, text: meant })) : found;
             if (exact) {
-                const first = best(rule, exact, key, text);
+                const first = meant ? best(rule, exact, keyOf(meant), clean(meant)) : best(rule, exact, key, text);
                 if (!first) return refused(exact);
-                const said = !quiet.has(key) && keyOf(first.name) !== key && exact.find(({ text: own, animal }) => nice(animal[0]) === first.name && writtenKana(own))?.text;
+                const said = !meant && keyOf(first.name) !== key && exact.find(({ text: own, animal }) => nice(animal[0]) === first.name && writtenKana(own))?.text;
                 return yes(said ? { ...first, said } : first);
             }
             if (nothing.has(key)) return { is: 'unknown' };

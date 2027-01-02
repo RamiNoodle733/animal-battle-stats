@@ -310,7 +310,7 @@ export async function tally(request, env) {
         const asked = Number.isInteger(taken) && taken > 0 && taken <= 100000 ? [['asked_' + new Date().toISOString().slice(0, 10), taken, true]] : [];
         if (!good.length && !asked.length) return no(400);
         const response = await count(env, [...good, ...asked]);
-        return no(refused || !good.length ? 400 : response.status);
+        return no(refused || !good.length ? 400 : response.ok ? 204 : response.status);
     } catch (error) {
         // A number that is missing is no reason to disturb anybody.
         console.error('[tally]', error?.stack || error);

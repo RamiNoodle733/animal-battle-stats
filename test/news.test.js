@@ -238,7 +238,10 @@ test('report updates reject duplicates, exclude guests and hide after three new 
                 target.reports.guests = (target.reports.guests || 0) + 1;
             }
             target.reports.pending = true;
-            const [difference, threshold] = pipeline[1].$set.isHidden.$gte;
+            const [sum, threshold] = pipeline[1].$set.isHidden.$gte;
+            const [difference, guests] = sum.$add;
+            // Guests only count toward hiding a comment under a game.
+            assert.deepEqual(guests.$cond, [{ $eq: ['$targetType', 'game'] }, { $ifNull: ['$reports.guests', 0] }, 0]);
             assert.deepEqual(difference.$subtract, [
                 { $size: { $ifNull: ['$reports.accounts', []] } }, { $ifNull: ['$reports.reviewed', 0] }
             ]);

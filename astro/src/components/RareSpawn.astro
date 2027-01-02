@@ -21,6 +21,8 @@ import roadStyles from '../styles/rare-road.css?inline';
 import map from '../../../images/road/road.json';
 import { SMALL, smallRoad } from '../lib/rare-editions.mjs';
 import arabicQuiz from '../../../data/tongues/small/ar-beat.json';
+import offers from '../../../data/vip/ja.json';
+import best from '../../../data/rare/abroad/ja/best.json';
 import { FILMS } from '../../../data/films-on-x.mjs';
 import '../styles/rivals.css';
 import '../styles/league.css';
@@ -47,6 +49,9 @@ const roadSay = say;
 const japanese = tongue === 'ja';
 const small = smallRoad(tongue);
 const key = japanese && !endless && { first: rareIn('ja').game.plan.first, epoch: FIRST_DAY };
+// Ship only the exceptions, never the answer book in the HTML.
+const answers = japanese && drive && import.meta.env.PUBLIC_ABS_VIP === 'on';
+const missing = answers && [...new Set(rareIn('ja').game.plan.days.join(' ').split(' '))].filter(id => !best[id]?.length);
 const film = japanese ? FILMS.rare : FILMS[tongue]?.rare;
 const follow = small && SMALL[tongue].account;
 ---
@@ -209,6 +214,10 @@ const follow = small && SMALL[tongue].account;
             <div>
                 <p data-onward></p>
                 <button class:list={['btn', !small && 'btn-gold', 'btn-lg']} type="button" data-more>{roadSay('Play {n} more', { n: SIZE })}</button>
+                {answers && <button class="btn rr-answers" type="button" data-answers={missing.join(' ')} hidden aria-haspopup="dialog"
+                    style="--answer-key: url('/images/ui/vip-sign-small.webp')">
+                    <span>{offers['See the answers that drove 100 km']}</span><small hidden>{offers['Once for free']}</small>
+                </button>}
                 {film && <div class="rr-missing" data-missing={film.split('/').at(-1)} hidden><a class="btn btn-lg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg><span></span></a>{japanese && <small>教えて。本物の動物なら追加するよ。</small>}</div>}
                 {small && !endless && <button class="btn rr-rank" type="button" data-rank hidden disabled aria-haspopup="dialog"
                     data-place-label={lines['Place {n}'].replace('{n}', '*')} data-few={lines['So far, place {n}'].replace('{n}', '*')} data-of={lines['Out of {n}'].replace('{n}', '*')}

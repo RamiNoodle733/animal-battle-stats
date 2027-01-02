@@ -356,6 +356,7 @@ function end(fresh = false) {
     drawUntil();
     drawThree();
     view('end');
+    if (answers) showAnswers();
     if (road) road.end(game.picks, sum);
     const top = code === 'ja' && !game.untimed ? topOf(sum, JA_KM) : 0;
     if ($('top')) { $('top').hidden = !top; $('top').textContent = `今のところ上位${top}%`; }
@@ -414,6 +415,32 @@ if (compact) {
     $('missing')?.querySelector('a').addEventListener('click', () => measure(code + '_missing'));
 }
 const key = $('key'), news = $('midnight'), original = news?.textContent;
+const answers = import.meta.env.PUBLIC_ABS_VIP === 'on' && $('answers');
+let seen;
+function showAnswers() {
+    const skip = answers.dataset.answers.split(' ');
+    answers.hidden = game.questions.filter(id => !skip.includes(id)).length < 4;
+    if (answers.hidden) return;
+    scoreVisitor.then(user => {
+        try { answers.lastElementChild.hidden = Boolean(user?.vip || localStorage.getItem('abs:answer-look')); } catch { /* no storage */ }
+    });
+    if (!seen && typeof IntersectionObserver !== 'undefined') {
+        COUNTED.add('ja_ans_seen');
+        seen = new IntersectionObserver(entries => {
+            if (entries.some(e => e.isIntersecting)) countOnce('ja_ans_seen', dayNumber(), measure);
+        });
+        seen.observe(answers);
+    }
+}
+async function checkAnswers(returning = false) {
+    const mine = round;
+    const here = () => returning ? location.hash === '#answers' && ['start', 'end'].includes(box.dataset.phase) : mine === round;
+    try {
+        const { showRound } = await import('./ja-round.js');
+        if (here()) await showRound(answers, rules, returning ? null : game, here);
+    } catch { toast(box.dataset.failed); }
+}
+if (answers) answers.addEventListener('click', () => checkAnswers());
 const previous = day => previousDrive(day, rules.plan.first, savedGame);
 // Recheck after both downloads, even if the date, URL or the device's save changed while they were loading.
 function review() {
@@ -588,6 +615,7 @@ if (!english) {
         else if (!endless) scoreVisitor.then(user => { if (user) loadPay(); });
         ready = true;
         open();
+        if (answers && location.hash === '#answers') checkAnswers(true);
         if (early && box.dataset.phase === 'start') ask();
         NEAR[`../../../data/rare/abroad/${code}/near.json`]?.().then((file) => { near = file.default; }).catch(() => {});
     }).catch(() => {

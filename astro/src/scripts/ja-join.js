@@ -5,14 +5,18 @@ import { measure } from './analytics.js';
 import { joinLinks, suggestedName } from './join.js';
 import { nameForm } from './join-form.js';
 
-let dialog;
+let dialog, order;
 async function build() {
     const box = document.querySelector('[data-join-here]').content.firstElementChild.cloneNode(true);
-    joinLinks(box, encodeURIComponent(location.pathname + location.search + location.hash));
     const idea = await suggestedName();
     document.body.append(box);
     // The game asks once who is playing, when its page opens. A round of the day goes on where it was.
     const form = await nameForm(box, () => {
+        if (order && box.open) {
+            const { joined } = order;
+            box.close();
+            return joined();
+        }
         try { sessionStorage.setItem('abs:welcome', box.querySelector('input').value); } catch { /* then without a word */ }
         location.reload();
     }, box.dataset.make, box.dataset.making, (idea.ok && idea.body.ideas?.[0]) || '');
@@ -20,16 +24,30 @@ async function build() {
     for (const way of box.querySelectorAll('[data-close]')) way.addEventListener('click', () => box.close());
     // A tap next to the window closes it, too.
     box.addEventListener('click', (event) => {
+        if (event.target.closest('[data-join-with], [data-join-login]')) order?.leave();
         const { left, right, top, bottom } = box.getBoundingClientRect();
         if (event.target === box && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)) box.close();
     });
     return box;
 }
 
-export async function joinHere() {
+export async function joinHere(checkout) {
     dialog ||= build().catch((error) => { dialog = null; throw error; });
     const box = await dialog;
     if (box.open) return;
+    order = checkout;
+    joinLinks(box, encodeURIComponent(order?.back || location.pathname + location.search + location.hash));
+    if (order) box.querySelector('[data-join-login]').href += '&lang=' + document.documentElement.lang;
+    let hint = box.querySelector('[data-order]');
+    if (order && !hint) {
+        hint = document.createElement('p');
+        hint.dataset.order = '';
+        box.querySelector('form').before(hint);
+    }
+    if (hint) {
+        hint.hidden = !order;
+        hint.textContent = order?.hint || '';
+    }
     // After a round: "436kmを残す". Anywhere else it is the plain sign-up.
     const sum = document.querySelector('[data-rare][data-phase="end"]')?.dataset.sum;
     const title = box.querySelector('h2');

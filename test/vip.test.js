@@ -383,7 +383,7 @@ test('the daily button stays free, the limit replaces the extra button and retur
         .replace(/^import .+$/gm, '').replace('export function', 'function').replaceAll('import.meta.env.PUBLIC_ABS_VIP', 'flag');
     const back = '/extreme-diff#continue-17-siege';
     const today = dayNumber(Date.now());
-    async function mount(flag, user, wentWell = false, hold) {
+    async function mount(flag, user, wentWell = false, hold, language = 'en') {
         let starts;
         const events = [];
         const loads = [];
@@ -391,7 +391,7 @@ test('the daily button stays free, the limit replaces the extra button and retur
         const get = selector => nodes[selector] ||= {
             prepend(node) { node.parentElement = this; this.child = node; },
             remove() { this.parentElement.child = null; },
-            insertBefore(node) { node.parentElement = this; },
+            after(node) { node.parentElement = this.parentElement; },
             append(node) { node.parentElement = this; },
             contains(node) { return node.parentElement === this; },
             hasAttribute: () => false,
@@ -401,7 +401,7 @@ test('the daily button stays free, the limit replaces the extra button and retur
         get('[data-again]').parentElement = get('actions');
         const root = { dataset: {}, querySelector: get };
         const context = {
-            flag, say, allowance, answer, dayNumber, dayStart, TRIAL_DAYS, performance,
+            flag, say, tongue: () => language, allowance, answer, dayNumber, dayStart, TRIAL_DAYS, performance,
             count: String, guestLevel: () => ({ coins: 305, xp: 111 }),
             async loadDoors() {
                 return { async showDoors(here, card) {
@@ -466,6 +466,12 @@ test('the daily button stays free, the limit replaces the extra button and retur
         assert.deepEqual(member.loads, []);
         assert.equal(member.get('[data-limit]').hidden, flag === 'off');
         assert.equal(member.get('[data-continue]').href, flag === 'on' ? '/vip?back=' + encodeURIComponent(back) : undefined);
+        const japanese = await mount(flag, { allowance: { left: 0 } }, false, null, 'ja');
+        japanese.card.draw(false, back);
+        assert.equal(japanese.get('[data-continue]').href, flag === 'on' ? '/ja/vip?back=' + encodeURIComponent(back) : undefined);
+        assert.equal(japanese.card.back(), flag === 'on' ? back : undefined);
+        japanese.card.draw(true, back);
+        assert.ok(!japanese.card.back());
         assert.equal(member.card.atDoors(), flag === 'on');
         assert.equal(member.get('[data-limit-guest]').hidden, flag === 'on' ? true : undefined);
         const recent = await mount(flag, { allowance: { left: 0, ends: now, now } });

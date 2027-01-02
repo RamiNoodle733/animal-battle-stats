@@ -1,7 +1,7 @@
 import { allowance, answer } from '../../../lib/allowance.mjs';
 import { dayNumber, dayStart, keptRounds, keepStarts } from '../lib/extreme-diff-day.mjs';
 import { authApi, scoreVisitor } from './site.js';
-import { count, say } from '../lib/tongue.mjs';
+import { count, say, tongue } from '../lib/tongue.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
 import { measure } from './analytics.js';
 
@@ -11,7 +11,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
     const home = bell.nextElementSibling;
     const card = $('[data-limit]');
     const again = $('[data-again]');
-    let player, remaining, last, waiting, wall, position = 0;
+    let player, remaining, last, wall, position = 0;
     let revision = 0;
     let notice, muted, received;
     const atDoors = () => Boolean(wall?.doors);
@@ -34,7 +34,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
     document.addEventListener('abs:waiting', points);
     const guest = () => {
         const save = keptRounds().starts;
-        return allowance(null, save?.day >= dayNumber(Date.now()) ? save.starts.length : 0);
+        return allowance(null, save?.day >= dayNumber() ? save.starts.length : 0);
     };
     const current = () => player ? remaining : guest();
     function arrived(user) {
@@ -70,17 +70,16 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
             }
             wall.closed = true;
             wall.close?.();
-            if (wall.panel) wall.panel.before($('.limit-space'));
+            wall.panel?.before($('.limit-space'));
             wall.panel?.remove();
             wall = null;
         }
         again.hidden = stopped;
         card.hidden = !stopped;
         if (stopped) {
-            waiting = back;
             root.dataset.resume = back;
             if (force) $('[data-screen="limit"]').append(card);
-            else if (card.parentElement !== again.parentElement) again.parentElement.insertBefore(card, again.nextSibling);
+            else if (card.parentElement !== again.parentElement) again.after(card);
             const link = $('[data-continue]');
             // Praise only a round that earned it.
             const praise = !force && wentWell() ? 'You were cooking.' : 'Don’t stop now.';
@@ -98,7 +97,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
             }
             if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
                 if (player) {
-                    link.href = '/vip?back=' + future;
+                    link.href = (tongue() === 'ja' ? '/ja/vip?back=' : '/vip?back=') + future;
                     link.textContent = say('Play now');
                     link.hidden = true;
                 }
@@ -120,7 +119,6 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
             if (last !== event) measure(event);
             last = event;
         } else {
-            waiting = null;
             delete root.dataset.resume;
             if (home && card.contains(bell)) {
                 home.before(bell);
@@ -165,7 +163,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
 
     async function start(id, first, animal) {
         await ready;
-        if (dayNumber(Date.now()) !== today) return { stale: true };
+        if (dayNumber() !== today) return { stale: true };
         if (player && remaining.left === null) {
             untold.set(id, { first, animal });
             told();
@@ -189,14 +187,14 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
     }
     async function refresh(onFailure) {
         await ready;
-        if (atDoors() && dayNumber(Date.now()) !== today) return;
+        if (atDoors() && dayNumber() !== today) return;
         if (player) {
             const before = ++revision;
             const result = await authApi('allowance');
             // A visibility refresh or a new start may already have replaced this reply.
             if (before !== revision) return;
             if (result.ok) {
-                if (atDoors() && dayNumber(Date.now()) !== today) return;
+                if (atDoors() && dayNumber() !== today) return;
                 if (wall?.force && result.body.data.left !== 0) {
                     history.replaceState(null, '', wall.back);
                     return location.reload();
@@ -211,5 +209,5 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined, chall
     const resumed = seed => Object.entries(remaining?.animals || {}).find(([id]) => id.startsWith('extra-' + seed + '-'));
     // The rounds the server was told about or still has to be, or nothing when no round can begin.
     const begun = () => player !== undefined && (current().left === null || current().left > 0) && [...known, ...untold.keys()];
-    return { draw, start, told, refresh, resumed, begun, ready, atDoors, position: () => position, unlimited: () => current().left === null, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
+    return { draw, start, told, refresh, resumed, begun, ready, atDoors, position: () => position, unlimited: () => current().left === null, blocked: () => player !== undefined && current().left === 0, back: () => wall?.back };
 }

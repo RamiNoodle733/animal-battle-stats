@@ -8,7 +8,7 @@
 //                     (server/tally-relay.js). From our own Worker, what it took: X-Taken: me=12&together=8 (worker.mjs)
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
 //   GET  /api/tally?tiers=feral, ?missed, ?beat and ?hands   sums over all days
-// Paid plans (vip_paid_*) are only in the answer to whoever sends the stream's key: Authorization: Bearer <key>.
+// VIP events (vip_*) are only in the answer to whoever sends the stream's key.
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { BEAT_LANGS, beatHand, beatLang } from '../astro/src/lib/beat-editions.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
@@ -227,7 +227,7 @@ export class Tally {
         const hour = Math.floor(now / HOUR);
         this.open(hour);
         const step = drawn || this.sum < BUSY || what === 'sign_up' || what === 'quick_made' ||
-            beatEvent.test(what) || /^ja_(?:key|back|ton_(?:start|finish)|mid_\w+)$/.test(what) || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got)_/.test(what) ? 1 : 10;
+            beatEvent.test(what) || /^ja_(?:key|back|ans_(?:seen|free|lock)|vip_(?:tap|open)|ton_(?:start|finish)|mid_\w+)$/.test(what) || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
         if (!drawn) this.sum += n * step;
@@ -410,7 +410,7 @@ export async function tally(request, env) {
             const paid = await ours(request);
             for (const group of [data.days, data.hours]) {
                 for (const counts of Object.values(group)) for (const name of Object.keys(counts)) {
-                    if (!visible(name) || (name.startsWith('vip_paid_') && !paid)) delete counts[name];
+                    if (!visible(name) || (name.startsWith('vip_') && !paid)) delete counts[name];
                 }
             }
             return Response.json({ build: env.BUILD || '', ...data }, { headers });

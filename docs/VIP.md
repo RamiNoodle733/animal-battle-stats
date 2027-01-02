@@ -1,5 +1,24 @@
 # VIP on animalbattlestats.com
 
+## Japanese answers and checkout
+
+`PUBLIC_ABS_VIP=on` adds the unlisted, noindex `/ja/vip` page and a button at the end of both Japanese Rare Spawn modes.
+The first immediate look is free on the device. Further looks show the first row and the player's own answers on the rest.
+VIP sees all available rows. Fewer than four eligible questions hides the button. The public answer book remains available,
+and the free previous-day window and daily rewards are unchanged. This is a display benefit, not access control on the public data.
+
+The button uses the fixed 30-day price from the shared sign-in choices. No sales or account lookup is needed to quote it.
+The page uses the same three offers and checkout as `/vip`, initially selecting Forever. Localized text lives in `data/vip/ja.json`.
+The Japanese sign-up dialog continues the chosen purchase. Before handoff the browser remembers the receipt language.
+The early script on `/vip?paid=…` forwards Japanese receipts before paint. A confirmed buyer coming from answers returns to
+the same seven questions and their own answers in this tab, without replaying the round. Japanese records and rankings use
+the same gold name and VIP number as the shop. Hidden names never expose a number.
+
+If Cloudflare stops passing requests, the direct server pauses both shops until midnight UTC (09:00 in Japan).
+A direct checkout probes again even within a good minute. Webhooks, receipts and existing benefits keep working.
+The public steps `ja_ans_seen`, `ja_ans_free`, `ja_ans_lock`, `ja_vip_tap` and `ja_vip_open` count once per device per game day.
+Regular `vip_*` counts remain private. See `docs/tally.md`.
+
 ## What changes
 
 With the switch off there is no membership page, sign, offer, purchase API or payment text. Guests have one extra per game day shared between Extreme Diff and One Ton. Signed-in players have unlimited rounds. Both daily games, a sent round, leagues and streamer games never spend an extra. Opening a round spends nothing. Its first answer counts, including a themed set.

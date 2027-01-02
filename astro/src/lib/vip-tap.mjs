@@ -6,8 +6,10 @@ function fresh({ time }, now) {
 }
 
 // The URL chooses a plan, but only a tap in this tab can continue to payment.
+const shop = /^\/(?:([a-z]{2})\/)?vip\/?\?[^#]+$/;
 export function tapFor(path, tap, now = Date.now()) {
-    if (!tap || !fresh(tap, now) || !/^\/vip\/?\?[^#]+$/.test(path)) return null;
+    const match = shop.exec(path);
+    if (!tap || !fresh(tap, now) || !match || tap.language !== match[1]) return null;
     const query = new URLSearchParams(path.slice(path.indexOf('?')));
     if (query.has('gift') || query.has('paid') || query.getAll('plan').length !== 1 ||
         !['month', 'forever', 'friends'].includes(tap.plan) || query.get('plan') !== tap.plan ||
@@ -16,7 +18,7 @@ export function tapFor(path, tap, now = Date.now()) {
 }
 
 export function rememberTap(path, { plan, price }, number) {
-    const tap = tapFor(path, { plan, price, number, time: Date.now() });
+    const tap = tapFor(path, { plan, price, number, time: Date.now(), language: shop.exec(path)?.[1] });
     try {
         if (tap) sessionStorage.setItem(key, JSON.stringify(tap));
         else sessionStorage.removeItem(key);

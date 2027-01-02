@@ -13,6 +13,17 @@ const trace = /\bVIP\b|vipNumber|\bvip_(?:open|gift|tap|paid)|\/vip\b|PUBLIC_ABS
 
 test('only an enabled build has the page, offers, calendar, gifts and payment terms', { skip: !built }, () => {
     assert.equal(fs.existsSync(path.join(root, 'vip.html')), enabled);
+    assert.equal(fs.existsSync(path.join(root, 'ja/vip.html')), enabled);
+    for (const path of ['ja/rare-spawn.html', 'ja/rare-spawn/unlimited.html']) {
+        assert.equal(/<button [^>]*\bdata-answers\b/.test(read(path)), enabled);
+    }
+    if (enabled) {
+        const localized = read('ja/vip.html');
+        assert.match(localized, /<html lang="ja"/);
+        assert.match(localized, /name="robots" content="noindex/);
+        assert.match(localized, /data-join-here/);
+        assert.doesNotMatch(localized, /data-review-example|data-share-tools|buy\.stripe\.com/);
+    }
     for (const page of ['terms', 'privacy', 'profile', 'rewards']) assert.equal(trace.test(read(page + '.html')), enabled, page);
     const profile = read('profile.html');
     assert.match(profile, /href="\/profile#settings" data-p-settings/);

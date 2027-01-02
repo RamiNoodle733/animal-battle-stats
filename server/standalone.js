@@ -761,7 +761,13 @@ async function respond(req, res) {
             const text = (await readBody(req)).toString('utf8');
             return res.writeHead(relay.take(text, req.headers['x-forwarded-for']), { 'Cache-Control': 'no-store' }).end();
         }
-        if (EDGE_SECRET_DIGEST && pathname === '/api/auth' && /(^|&)action=providers(&|$)/.test(search)) req.abs_closed = !(await relay.through());
+    }
+    // A request via the Worker just made it through. Direct requests need the same check as sign-in.
+    // Always probe again for checkout, even if the last minute's delivery succeeded.
+    if (!edge && EDGE_SECRET_DIGEST && pathname === '/api/auth' && req.method === 'GET') {
+        const query = new URLSearchParams(search);
+        const shop = query.get('action') === 'vip' && !query.get('paid') && !query.get('calendar') && !query.get('seats');
+        if (shop || query.get('action') === 'providers') req.abs_closed = !(await relay.through(shop && query.has('plan')));
     }
     if (!edge && pathname === '/api/tally' && req.method === 'PUT' && ours(req.headers.authorization)) {
         let part;

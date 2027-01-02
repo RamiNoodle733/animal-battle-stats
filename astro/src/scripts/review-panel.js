@@ -2,7 +2,7 @@
 import facing from '../../../data/art-facing.json';
 import { mirrorPhoto } from '../../../lib/extreme-roster.mjs';
 import { rowKey } from '../../../lib/extreme-record.mjs';
-import { say } from '../lib/tongue.mjs';
+import { say, tongue } from '../lib/tongue.mjs';
 import { authApi, visitor, escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
 import { honours, reason } from './fight-review.js';
@@ -53,7 +53,7 @@ export function fightLine(item, animals, index, showOptions = false) {
 
 // Session-only, aggregate numbers for the return from this result. No identities or answer keys in the URL.
 export function offerLink(link, event, preview) {
-    link.href = '/vip?back=career';
+    link.href = tongue() === 'ja' ? '/ja/vip?back=career' : '/vip?back=career';
     link.addEventListener('click', () => {
         measure(event);
         try {

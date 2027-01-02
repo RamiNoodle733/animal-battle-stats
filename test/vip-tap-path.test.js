@@ -273,6 +273,7 @@ test('the browser registers these steps only with VIP enabled', () => {
 
 test('the edge counter accepts only named steps and hides them with VIP off', async () => {
     const { tally } = await import('../edge/tally.mjs');
+    for (const name of ['ja_mid_start', 'ja_mid_more']) assert.equal(countedAs(name, { tongue: 'ja' }), name);
     const names = plans.flatMap(plan => ['tap', 'join', 'reauth', 'failed', 'handoff', 'paid'].map(step => 'vip_' + step + '_' + plan));
     const fetch = () => Response.json({ days: { today: Object.fromEntries(names.map(name => [name, 1])) }, hours: {} });
     const env = { TALLY: { idFromName: () => 0, get: () => ({ fetch }) } };
@@ -284,5 +285,6 @@ test('the edge counter accepts only named steps and hides them with VIP off', as
     assert.deepEqual((await (await ask()).json()).days.today, {});
     env.PUBLIC_ABS_VIP = 'on';
     for (const name of names) assert.equal((await ask(name)).status, 204);
+    for (const name of ['came_ja_ton', 'ja_ton_start', 'ja_ton_finish']) assert.equal((await ask(name + '*20')).status, 204);
     assert.equal((await ask('vip_handoff_month_extra')).status, 400);
 });

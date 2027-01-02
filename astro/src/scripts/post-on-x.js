@@ -11,6 +11,8 @@ import { measure } from './analytics.js';
 // With a film of ours every shared result quotes it, and the game's address stands in the words.
 const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn',
     size: 'https://animalbattlestats.com/ja/wrong-size', zoom: 'https://animalbattlestats.com/ja/guess-the-animal',
+    mid: 'https://animalbattlestats.com/ja/most-mid',
+    ton: 'https://animalbattlestats.com/ja/one-ton',
     men: 'https://animalbattlestats.com/ja/how-many-men', beat: 'https://animalbattlestats.com/ja/could-you-beat-it' };
 
 // How little known somebody's best answer is, from 90 km on, but never which animal it was: whoever reads that wonders, and nobody's round
@@ -47,7 +49,7 @@ export const postFor = ({ results, day, practice }) => [
 ].join('\n');
 
 export function linkFor(words, film = OURS.daily, which = 'daily', challenge = '', tongue = 'ja') {
-    const replay = which === 'rare' && /^(?:#beat-\d{1,3}-\d{1,4}|\/unlimited#beat-\d{1,3}-m?[a-z0-9]{5})$/.test(challenge);
+    const replay = which === 'mid' ? /^\?animal=[a-z0-9-]+$/.test(challenge) : which === 'rare' && /^(?:#beat-\d{1,3}-\d{1,4}|\/unlimited#beat-\d{1,3}-m?[a-z0-9]{5})$/.test(challenge);
     const game = GAME[which].replace('/ja/', '/' + tongue + '/') + (replay ? challenge : '');
     const text = film ? `${words}\n${replay ? game : game.slice('https://'.length)}` : words;
     return `https://x.com/intent/tweet?text=${encodeURIComponent(text + '\n')}&url=${encodeURIComponent(film || game)}`;
@@ -57,14 +59,14 @@ export const intentFor = (which, words, ours, challenge, tongue = 'ja') =>
     linkFor(words, ours ?? (tongue === 'ja' ? OURS[which] : OURS[tongue]?.[which] || ''), which, challenge, tongue);
 
 // Where a result is worth showing, this is the button that shines.
-const GOLD = new Set(['rare', 'beat']);
+const GOLD = new Set(['rare', 'beat', 'mid']);
 
 function offer(share, which, words, hidden, content, challenge, tongue = 'ja', label) {
     let link = share.parentNode.querySelector('.xd-x');
     if (!link) {
         link = Object.assign(document.createElement('a'), { className: `btn${GOLD.has(which) ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
         link.querySelector('span').textContent = label || (GOLD.has(which) ? '結果をポスト' : 'ポスト');
-        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue }) }));
+        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat', 'mid', 'ton'].includes(which) && { tongue }) }));
         // (an animal we don't have and the day's ranking stand under the two buttons, not between them)
         (share.parentNode.querySelector('[data-missing], .rr-rank') || share).before(link);
     }
@@ -89,6 +91,14 @@ export function offerPost(share, game) {
 
 export function offerBeatPost(share, words, tongue, label) {
     offer(share, 'beat', words, false, tongue + '_beat', undefined, tongue, label);
+}
+
+export function offerMidPost(share, words, slug, label) {
+    offer(share, 'mid', words, false, 'ja_mid', '?animal=' + slug, 'ja', label);
+}
+
+export function offerTonPost(share, words, label) {
+    offer(share, 'ton', words, false, 'ja_ton', undefined, 'ja', label);
 }
 
 export function offerMenPost(share, words) {

@@ -15,9 +15,26 @@ const load = (...folder) => Object.fromEntries(fs.readdirSync(path.join(root, 'd
 const FILES = load();
 const DAILY = load('daily');
 for (const [code, { lines }] of Object.entries(load('vip'))) Object.assign(DAILY[code].lines, lines); // the seven fights of the day: their lines, and the jokes under a fight
+test('the Japanese certificate uses the local names and contains no English copy', () => {
+    const mid = JSON.parse(read('data', 'tongues', 'small', 'ja-mid.json'));
+    const more = JSON.parse(read('data', 'tongues', 'more', 'ja.json'));
+    for (const slug of Object.keys(mid.remarks)) assert.ok((FILES.ja.names[slug] || more[slug]).name, slug);
+    for (const line of [...Object.values(mid).filter(s => typeof s === 'string'), ...mid.notes, ...mid.levels.flat(), ...Object.values(mid.remarks)]) {
+        assert.doesNotMatch(line.replace(/\{\w+\}/g, ''), /[a-z]/i);
+    }
+});
+
 const CHAT = JSON.parse(read('test', 'fixtures', 'tongues-chat.json'));
 const speaking = import('../astro/src/lib/tongue.mjs');
 const finding = import('../astro/src/lib/tongue-finder.mjs');
+
+test('Japanese One Ton keeps the gaps from every English gloss', () => {
+    const gaps = text => (text.match(/\{\w+\}/g) || []).sort();
+    for (const [key, line] of Object.entries(require('../data/tongues/small/ja-ton.json'))) {
+        assert.deepEqual(gaps(line), gaps(key), key);
+        assert.doesNotMatch(line.replace(/\{\w+\}|kg/g, ''), /[a-z]/i);
+    }
+});
 
 test('every language on the list has its file, and the other way round', async () => {
     const { TONGUES } = await speaking;

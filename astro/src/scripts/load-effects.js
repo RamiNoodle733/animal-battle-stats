@@ -1,3 +1,13 @@
+// The Extreme Diff strike, also used by the short One Ton fight.
+export function lungeAt(body, way, gap, width) {
+    body.animate([
+        { transform: 'none', easing: 'ease-out' },
+        { transform: `translateX(${-9 * way}%) rotate(${-5 * way}deg)`, offset: 0.3, easing: 'cubic-bezier(.7,0,1,.6)' },
+        { transform: `translate(${(gap / 2 + width * 0.24) * way}px, -5%) rotate(${9 * way}deg)`, offset: 0.58, easing: 'ease-out' },
+        { transform: 'none' }
+    ], { duration: 560 });
+}
+
 // The coins and medals are a separate download, asked for when the last fight begins.
 // A slow phone has that whole fight to get them. Whatever isn't here when a round ends is left out:
 // the finished screen stands at once, and nothing celebrates late.

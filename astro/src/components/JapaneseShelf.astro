@@ -1,18 +1,22 @@
 ---
 import { stamped } from '../lib/games.js';
+import mid from '../../../data/tongues/small/ja-mid.json';
+import ton from '../../../data/tongues/small/ja-ton.json';
 const { here } = Astro.props;
 const games = [
     ['extreme-diff', 'EXTREME DIFF', 'ギリギリで勝てる動物は？', 'games/extreme-diff/land-800.webp'],
+    ['most-mid', mid.shelf, mid.tile, 'ja-mid/tile.webp'],
+    ['one-ton', ton['One Ton of Animals'], ton['How many can you beat with one ton?'], 'ja-ton/tile.webp'],
     ['could-you-beat-it', '勝てる気がする。', '素手で、勝てる？', 'ja-beat/tile.webp'],
     ['how-many-men', '何人必要？', 'ゴリラに勝つには何人？', 'men/tile.webp'],
     ['wrong-size', 'サイズ感。', 'この大きさ、直せる？', 'games/wrong-size/tile.webp'],
     ['rare-spawn', '初耳アニマル', '誰も知らない動物ほど遠くへ', 'road/preview-ja.jpg'],
     ['guess-the-animal', '近すぎ。', '引く前に当てられる？', 'zoom/--b-ct/1.webp']
-];
+].filter(([slug]) => slug !== here);
 ---
 <nav data-ja-shelf aria-label="ほかのゲーム">
     <h2>ほかのゲーム</h2>
-    {games.filter(([slug]) => slug !== here).map(([slug, name, line, photo]) => (
+    {games.map(([slug, name, line, photo]) => (
         <a class={slug === 'extreme-diff' ? 'fq-door' : undefined} href={'/ja/' + slug}>
             <img src={stamped('/images/' + photo)} width="320" height="168" alt="" loading={here ? 'lazy' : 'eager'} />
             {slug === 'extreme-diff' ? <img class="logo" src="/images/games/extreme-diff/logo-400.webp" alt={name} width="400" height="265" /> : <b>{name}</b>}

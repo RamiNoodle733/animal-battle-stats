@@ -156,6 +156,7 @@ export function makeTongue(roster, { names, general = {}, kinds = {}, never: ins
             // The name on the screen comes before another word for the same animal.
             return Math.max(...all.map((way, at) => {
                 const fit = way === typed ? 100 : way.startsWith(typed) ? 80 : way.split(' ').some((word) => word.startsWith(typed)) ? 60 : typed.length > 1 && way.includes(typed) ? 40 : 0;
+                // (the bonus is for a name that fits: a word nobody knows finds nothing)
                 return fit && fit + (at ? 0 : 5);
             }));
         };

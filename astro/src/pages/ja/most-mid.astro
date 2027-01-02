@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import JapaneseHeader from '../../components/JapaneseHeader.astro';
+import JapaneseShelf from '../../components/JapaneseShelf.astro';
+import UiIcon from '../../components/UiIcon.astro';
+import { stamped } from '../../lib/games.js';
+import { GET } from '../data/animals-lite.json.js';
+import { chances } from '../../lib/ja-mid-count.mjs';
+import { closest, quick, standings } from '../../lib/ja-mid.mjs';
+import { midness } from '../../lib/most-mid.mjs';
+import award from '../../../../data/most-mid.json';
+import { names } from '../../../../data/tongues/ja.json';
+import copy from '../../../../data/tongues/small/ja-mid.json';
+import '../../styles/answer.css';
+import '../../styles/ja-small.css';
+import '../../styles/ja-mid.css';
+
+const roster = await GET().json();
+const photo = slug => roster.find(a => a.s === slug);
+const rows = standings(award.table);
+const groups = [[copy.top, closest(rows)], [copy.strong, [rows[0]]], [copy.weak, rows.slice(-1)]];
+const { winner } = award;
+const phrases = text => text.match(/[^、。？！]+[、。？！]*/g);
+---
+<Base title={copy.title} description={copy.description} path="/ja/most-mid" lang="ja" google={false}
+    bodyClass="ja-small jm-page" biome="arena" image={stamped('/images/ja-mid/preview-ja.jpg')} imageAlt={copy.description}>
+    <Fragment slot="game-header"><JapaneseHeader /></Fragment>
+    <section class="jm" data-arrival="ja_mid" data-chances={JSON.stringify(chances(award.table, roster))}>
+        <div data-intro>
+            <h1><small>{phrases(copy.intro).map(text => <span class="phrase">{text}</span>)}</small>{copy.headline.split(/(?<=は)/).map(text => <span class="phrase">{text}</span>)}</h1>
+            <div class="jm-stage">
+                <img class="jm-land" src={stamped('/images/games/extreme-diff/land-800.webp')} alt="" fetchpriority="high" />
+                <img class="jm-winner" src={photo(winner.slug).m} alt={names[winner.slug].name} fetchpriority="high" />
+                <div>
+                    <strong><span>{winner.won}<small>{copy.won}</small></span><span>−</span><span>{winner.lost}<small>{copy.lost}</small></span></strong>
+                    <b>{copy.middle}</b>
+                </div>
+            </div>
+        </div>
+        <div data-result hidden>
+            <article tabindex="-1" aria-labelledby="jm-name" style={`background-image:url("${stamped('/images/ui/made/award-paper.webp')}")`}>
+                <h2>{copy.award}</h2>
+                <div class="jm-portrait">
+                    <img data-photo alt="" />
+                    <b data-stamp hidden style={`background-image:url("${stamped('/images/ui/made/seal-red.webp')}")`}></b>
+                </div>
+                <h3 id="jm-name"></h3>
+                <strong>{copy.average}<span><span data-total></span>%</span></strong>
+                <b data-record></b>
+                <p data-rank></p>
+                <p data-later hidden>{phrases(copy.later).map(text => <span class="phrase">{text}</span>)}</p>
+                <p data-line></p>
+                <footer>animalbattlestats.com</footer>
+            </article>
+            <div class="ja-share"><button type="button" class="btn btn-lg" data-share><UiIcon name="share" />{copy.send}</button></div>
+            <button class="btn btn-lg" type="button" data-again>{copy.again}</button>
+            <p data-sent role="status"></p>
+            <textarea aria-label={copy.copy} readonly hidden></textarea>
+        </div>
+        <div class="jm-ask">
+            <label for="jm-query">{phrases(copy.question).map(text => <span class="phrase">{text}</span>)}</label>
+            <form class="answer" autocomplete="off">
+                <input id="jm-query" placeholder={copy.placeholder} maxlength="64" enterkeyhint="search" autocapitalize="off" spellcheck="false" aria-controls="jm-list" />
+                <button class="btn btn-gold" type="submit">{copy.submit}</button>
+            </form>
+            <p role="status" data-status></p>
+            <div id="jm-list"></div>
+            <div data-quick>
+                {quick.map(slug => <button class="btn" type="button" data-pick={slug} data-portrait={photo(slug).m} data-name={names[slug].name}><img src={photo(slug).i} alt="" />{names[slug].name}</button>)}
+            </div>
+        </div>
+        <div class="jm-table">
+            {groups.map(([title, group]) => <section>
+                <h2>{title}</h2>
+                {group.map(({slug, place, total}) => <button class="btn" type="button" data-pick={slug} data-portrait={photo(slug).m} data-name={names[slug].name}>
+                    <img src={photo(slug).i} alt="" loading="lazy" />
+                    {names[slug].name}
+                    <b>{midness(place, total)}%</b>
+                </button>)}
+            </section>)}
+            <h2>{copy.how}</h2>
+            {copy.notes.map(line => <p>{phrases(line).map(text => <span class="phrase">{text}</span>)}</p>)}
+            <a class="link" href="/credits">{copy.credits}</a>
+        </div>
+    </section>
+    <JapaneseShelf here="most-mid" />
+</Base>
+<script>
+    import '../../scripts/ja-mid.js';
+</script>

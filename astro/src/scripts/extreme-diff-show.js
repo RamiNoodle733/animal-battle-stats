@@ -1,6 +1,7 @@
 // The show in Extreme Diff: health bars, hits, finishers, the crowd and its live chat. It draws what it
 // is told to; scripts/extreme-diff.js decides who fights and lib/extreme-diff.mjs who wins.
 import { gradeFor } from '../lib/extreme-diff.mjs';
+import { lungeAt } from './load-effects.js';
 import { shake } from './sfx.js';
 
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -135,12 +136,7 @@ export function makeShow(root) {
         if (still) return;
         const way = ahead(side);
         const { gap, width } = apart();
-        bodies[side].animate([
-            { transform: 'none', easing: 'ease-out' },
-            { transform: `translateX(${-9 * way}%) rotate(${-5 * way}deg)`, offset: 0.3, easing: 'cubic-bezier(.7,0,1,.6)' },
-            { transform: `translate(${(gap / 2 + width * 0.24) * way}px, -5%) rotate(${9 * way}deg)`, offset: 0.58, easing: 'ease-out' },
-            { transform: 'none' }
-        ], { duration: 560 });
+        lungeAt(bodies[side], way, gap, width);
     }
     // A mismatch needs one attacker: straight through on a win, or a jump that lands on top.
     function charge(side, { jump = false } = {}) {

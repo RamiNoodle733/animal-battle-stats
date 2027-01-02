@@ -93,13 +93,13 @@ test('all eligible animals down to and including the full tie at 15 appear in ca
 
 test('all 22 searches, signature animals and filtered answers are present', () => {
     const searches = {
-        fastest: { ocean: 'sailfish', land: 'ostrich emu', 'north-america': 'cougar coyote' },
+        fastest: { ocean: 'sailfish', land: 'ostrich', 'north-america': 'cougar coyote' },
         strongest: { jungle: 'bengal-tiger jaguar', ocean: 'great-white-shark tiger-shark', savanna: 'african-lion leopard',
             land: 'polar-bear siberian-tiger bengal-tiger', 'amazon-rainforest': 'green-anaconda boa-constrictor' },
         smartest: { ocean: 'octopus cuttlefish', jungle: 'african-grey-parrot cockatoo', africa: 'leopard african-lion' },
-        biggest: { ocean: 'whale-shark basking-shark', land: 'polar-bear bengal-tiger', africa: 'ostrich vulture', australia: 'cassowary emu',
-            'north-america': 'polar-bear kodiak-bear', rainforest: 'bengal-tiger jaguar', 'amazon-rainforest': 'jaguar cougar', 'south-america': 'capybara chinchilla' },
-        tallest: { africa: 'ostrich flamingo', 'north-america': 'polar-bear kodiak-bear gray-wolf', land: 'african-elephant asian-elephant' }
+        biggest: { ocean: 'whale-shark basking-shark', land: 'polar-bear kodiak-bear', africa: 'ostrich', australia: 'cassowary emu',
+            'north-america': 'polar-bear kodiak-bear', rainforest: 'bengal-tiger jaguar', 'amazon-rainforest': 'jaguar cougar', 'south-america': 'capybara' },
+        tallest: { africa: 'ostrich', 'north-america': 'polar-bear kodiak-bear gray-wolf', land: 'african-elephant asian-elephant' }
     };
     assert.equal(pages.length, 22);
     assert.equal(new Set(pages.map((p) => p.path)).size, pages.length);
@@ -116,6 +116,8 @@ test('all 22 searches, signature animals and filtered answers are present', () =
         } else {
             for (const slug of names) assert.ok(first.a.includes(getAnimal(slug).name), p.path + ' ' + slug);
             assert.doesNotMatch(first.q, /who ranks/i);
+            // The rhea, the kori bustard, the paca and the wattled crane aren't ours: a runner-up from our list would be untrue.
+            if (names.length === 1) assert.doesNotMatch(first.a, /followed by/, p.path);
         }
         const top = p.rows.slice(0, 15).map((row) => row.animal.slug);
         if (p.place === 'land' && p.word === 'strongest') {

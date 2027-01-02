@@ -36,11 +36,12 @@ const constrictor = (a) => ['green-anaconda', 'boa-constrictor', 'reticulated-py
 const invertebrate = (a) => ['Invertebrate', 'Cephalopod', 'Crustacean', 'Cnidarian'].includes(a.type);
 const rodent = (a) => ['capybara', 'chinchilla'].includes(a.slug);
 
-// Comparison pair, scope, search question and its filter.
+// Comparison pair, scope, search question and its filter. `true` at the end: an animal we don't have comes second in the
+// world, so the answer names only the first.
 const comparisons = {
     fastest: {
         ocean: ['sea-lion', 'walrus', 'We rank swimming speeds, including estimates, and leave out hooked fish, dives and leaps.'],
-        land: ['ostrich', 'zebra', 'These are running speeds, including short sprints on solid ground.', 'What is the fastest bird on land?', bird],
+        land: ['ostrich', 'zebra', 'These are running speeds, including short sprints on solid ground.', 'What is the fastest bird on land?', bird, true],
         'north-america': ['coyote', 'gray-wolf', 'We compare North American runners at their top speed on foot.', 'What is the fastest predator in North America on land?', predator]
     },
     strongest: {
@@ -58,15 +59,15 @@ const comparisons = {
     biggest: {
         ocean: ['sperm-whale', 'whale-shark', 'Each weight describes the adult in our profile, so a record catch does not set the ranking.', 'What is the biggest fish in the ocean?', (a) => a.type === 'Fish'],
         land: ['bison', 'cape-buffalo', 'Only wild animals count here. Domestic camels and cattle sit this one out.', 'What is the biggest predator on land?', predator],
-        africa: ['hippopotamus', 'giraffe', 'African river animals count here alongside forest and savanna species.', 'What is the biggest bird in Africa?', bird],
+        africa: ['hippopotamus', 'giraffe', 'African river animals count here alongside forest and savanna species.', 'What is the biggest bird in Africa?', bird, true],
         australia: ['cassowary', 'emu', 'We count native animals on land and in rivers, leaving out introduced camels and buffalo.', 'What is the biggest bird in Australia by weight?', bird],
         'north-america': ['polar-bear', 'kodiak-bear', 'We include Alaska and the Arctic coast but leave out whales and seals.', 'What is the biggest bear in North America?', bear],
         'amazon-rainforest': ['arapaima', 'green-anaconda', 'The Amazon list includes the rivers and flooded forests of the basin.', 'What is the biggest cat in the Amazon rainforest?', cat],
         rainforest: ['gorilla', 'orangutan', 'We compare tropical rainforests in Asia, Africa, the Americas and Oceania.', 'What is the biggest cat in the rainforest?', cat],
-        'south-america': ['guanaco', 'spectacled-bear', 'We include South American land and freshwater animals and leave out sea mammals.', 'What is the biggest rodent in South America?', rodent]
+        'south-america': ['guanaco', 'spectacled-bear', 'We include South American land and freshwater animals and leave out sea mammals.', 'What is the biggest rodent in South America?', rodent, true]
     },
     tallest: {
-        africa: ['ostrich', 'rhinoceros', 'We measure the giraffe and ostrich to the top of the head and the elephant to the shoulder.', 'What is the tallest bird in Africa?', bird],
+        africa: ['ostrich', 'rhinoceros', 'We measure the giraffe and ostrich to the top of the head and the elephant to the shoulder.', 'What is the tallest bird in Africa?', bird, true],
         'north-america': ['elk', 'polar-bear', 'We measure mammals at the shoulder, without antlers or bears standing upright.', 'What is the tallest predator in North America at the shoulder?', predator],
         land: ['gaur', 'bison', 'Only wild animals count, so domestic camels and cattle sit this one out. We use standing height for birds and giraffes and shoulder height for four-legged mammals.', 'Which elephant is taller, the African or the Asian elephant?', elephant]
     }
@@ -150,15 +151,20 @@ function searchAnswer({ word, place }, all, show, by) {
         };
     }
     const [key] = measures[word];
-    const [, , , q, filter] = comparisons[word][place];
+    const [, , , q, filter, alone] = comparisons[word][place];
     // The small boa misses the table's 20 kg cutoff, but it also kills by constriction.
     // Compare the two nonvenomous Amazon snakes without ranking a venomous bushmaster.
     const group = (filter === constrictor ? ranked({ word, place }, true) : all).filter(filter);
     const [first, second] = group;
+    if (alone) return { q, a: `The ${first.name}, at ${show(first[key])}.` };
     const next = group.filter((a) => a[key] === second[key]);
     const names = next.map((a) => 'the ' + a.name).join(' and ');
     const value = show(second[key]);
     const top = `The ${first.name} leads${by} at ${show(first[key])}`;
+    if (word === 'biggest' && place === 'land') {
+        const close = all.find((a) => a.slug === 'kodiak-bear');
+        return { q, a: `${top}. The ${close.name} comes close at ${show(close[key])}, but it also eats plants.` };
+    }
     if (word === 'tallest' && place === 'north-america') {
         const tie = all.find((a) => bear(a) && a !== first && a[key] === first[key]);
         const match = tie ? `The ${first.name} and the ${tie.name} both stand ${show(first[key])} at the shoulder. The ${tie.name} is an omnivore.` : `${top}.`;

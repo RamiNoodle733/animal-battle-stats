@@ -22,6 +22,8 @@ function savedClock(headers) {
 // Without a clock (an old page, a sign-in callback) UTC may be a day ahead of the
 // player: such a request reads the furthest date and never moves it.
 async function accountDay(req, file) {
+    // A public game list only needs the signed viewer ID. Even an account can share the cached read.
+    if (file === 'comments.js' && req.method === 'GET' && (req.query.topic !== undefined || req.query.from === 'ja')) return;
     if (!['auth.js', 'votes.js', 'battles.js', 'chat.js', 'community.js', 'rankings.js', 'comments.js'].includes(file)
         || req.method === 'OPTIONS'
         || file === 'auth.js' && /^(providers|logout|unsubscribe|extreme-review|[a-z]+-start)$/.test(req.query.action)

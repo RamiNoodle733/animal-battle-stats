@@ -1,0 +1,78 @@
+/* Reuse the road's answer frame and the same plated buttons as its sign-up. */
+.jt, .jt-menu {
+    color: var(--text);
+    border: 2px solid transparent;
+    border-image: var(--panel-frame);
+    background: var(--hex) 0 0 / var(--hex-size) #16181d;
+    font: 600 1rem/1.55 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+.jt {
+    width: min(560px, 96%);
+    margin: 0 auto 20px;
+    padding: clamp(10px, 3.2vw, 20px);
+}
+.jt h2, .jt-menu h3 {
+    margin: 0 0 12px;
+    color: var(--gold-2);
+    font: 850 1.18rem/1.4 system-ui, sans-serif;
+    letter-spacing: normal;
+}
+.jt .answer { margin: 0; scroll-margin-block: 64px; }
+.jt textarea {
+    min-width: 0;
+    min-height: 52px;
+    width: 100%;
+    resize: vertical;
+    padding: 10px;
+    border: 0;
+    background: #090b1080;
+    box-shadow: var(--slot-shadow);
+    color: #fff;
+    font: 650 max(16px, 1rem)/1.45 system-ui, sans-serif;
+    outline: none;
+}
+.jt textarea::placeholder { color: #d6dae1; opacity: 1; }
+.jt button, .jt-menu button {
+    min-width: 44px;
+    min-height: 44px;
+    letter-spacing: normal;
+    font: 750 1rem/1.4 system-ui, sans-serif;
+    white-space: normal;
+    cursor: pointer;
+}
+.jt p, .jt small { margin: 0; }
+.jt [role]:not(:empty):is(p, small), .jt .jt-empty { display: block; color: var(--gold-2); padding-block: 8px; }
+.jt article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    padding-block: 9px;
+}
+.jt article + article { border-top: 1px solid #ffffff24; }
+.jt article header { display: flex; align-items: center; column-gap: 7px; flex-wrap: wrap; }
+.jt img { object-fit: cover; border-radius: 50%; box-shadow: var(--slot-shadow); }
+.jt bdi { color: var(--gold-2); font-weight: 800; }
+.jt time { font-size: .8rem; color: var(--muted); }
+.jt article p, .jt article small { grid-column: 1 / -1; white-space: pre-wrap; }
+.jt article button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--text);
+    background: none;
+    padding: 0 5px;
+    border: none;
+}
+.jt article .jt-dots { font-size: 1.5rem; }
+.jt-like svg { width: 21px; height: 21px; stroke: currentColor; stroke-width: 2; fill: none; }
+.jt .jt-like[aria-pressed="true"] { color: var(--gold-2); }
+.jt .jt-like[aria-pressed="true"] svg { fill: currentColor; }
+.jt .jt-more { width: 100%; margin-top: 12px; }
+.jt-menu { margin: auto; width: min(90%, 320px); padding: 18px; box-shadow: 0 18px 50px #000b; }
+.jt-menu::backdrop { background: #050609ac; }
+.jt-menu .btn { width: 100%; margin-block: 4px; }
+.jt-menu [data-act=Delete] { --plate: url("/images/ui/btn-red.png"); }
+.jt-menu [disabled] { opacity: .55; }

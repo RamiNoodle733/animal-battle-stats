@@ -136,7 +136,8 @@ function createRelay({ post, now = Date.now, log = console }) {
         return { rows: rows.filter(([text, times]) => keep(at, text, times)).length };
     }
 
-    return { take, waiting, answers, copy, putBack, through, flush: () => (going ||= pass().finally(() => { going = null; })) };
+    const gamePost = () => keep(Math.floor(now() / HOUR), 'ja_talk_post', 1);
+    return { take, gamePost, waiting, answers, copy, putBack, through, flush: () => (going ||= pass().finally(() => { going = null; })) };
 }
 
 // The counter says how many lines it took. Anything else, an old version of it or Cloudflare's own page for a day that is used up, is no.

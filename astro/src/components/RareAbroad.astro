@@ -53,6 +53,7 @@ const jsonLd = road ? [app] : [
     image={stamped(SMALL[code].image)} imageAlt={say('A jeep on a dirt road')} biome="arena">
     <JapaneseHeader slot="game-header" lang={code} labels={road.lines} />
     <RareSpawn tongue={code} look="road" roadName={say('Never Heard Of It')} signs={road.signs} lines={road.lines} endless={endless} />
+    {code === 'ja' && !endless && <div id="ja-talk" hidden></div>}
     {code === 'ja' && <JapaneseShelf here="rare-spawn" />}
     <div class="rs-more" lang={code}><RareTongues here={code} endless={endless} label={say('Language')} /></div>
 </Base>

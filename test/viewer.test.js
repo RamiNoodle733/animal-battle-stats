@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+process.env.JWT_SECRET ||= 'viewer-tests-only';
 const { Types } = require('mongoose');
 const sift = require('sift').default;
 const { accountIndex, joinOldEvents, historyHeading } = require('../lib/event-accounts');

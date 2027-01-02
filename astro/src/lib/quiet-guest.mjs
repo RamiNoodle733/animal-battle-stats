@@ -4,6 +4,18 @@
 const USUAL = /^(?:came_ja_(?:rare|size|zoom|beat)|(?:rare|size|zoom)_(?:start|finish)_ja|ja_beat_(?:start|finish)|ja_km\d+|offer_seen)$/;
 export const usual = (name) => USUAL.test(name);
 
+// Neither | nor ~ occurs in the Japanese book. Keep spaces inside a name off the tally's word boundaries.
+export const saidName = name => typeof name === 'string' && name.trim() === name && /^[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー・()（）「」a-zA-Z0-9 ]{0,30}$/u.test(name);
+export function saidWord(game, path) {
+    if (game.kind !== 'day' || game.untimed || path.replace(/\/$/, '') !== '/ja/rare-spawn') return '';
+    try {
+        const lot = globalThis.localStorage.getItem('abs:lot');
+        if (!lot || !(+lot >= 0 && +lot < 0.1)) return '';
+    } catch { return ''; }
+    const names = game.picks.map(pick => saidName(pick?.name) ? pick.name.replace(/ /g, '~') : '');
+    return `said_${game.day}_${names.join('|')}`;
+}
+
 // "NemuiKapibara27". A name has 20 letters at most.
 export function nameIdea({ STYLES, WORDS, NUMBERS }, random = Math.random) {
     const one = (list) => list[Math.floor(random() * list.length)];

@@ -179,6 +179,12 @@ tap on "「…」がいない！", the reply under our film on X with the name o
 `GET /api/tally?beat` has the eleven sums of `ja_beat_p0` to `ja_beat_p100` across all days, as `{"days":{"all":{…}}}`, and nothing else. The
 Japanese game asks for them once a visit, and a phone may keep the answer for five minutes.
 
+On `/ja/rare-spawn` browsers with `abs:lot < 0.1`, including accounts, append `said_<day>_<name|…|name>` to a fresh timed daily finish.
+Seven book names only, blanks for skips or unsupported names, `~` for spaces. No multiplier, typed text or Google event. The separate
+`said` row is saved every ten rounds or on the first answer after 15 seconds. Today and yesterday may add rounds in Japan, but only
+finished days can be read at `GET /api/tally?said=<day>` (day 0 is December 22, 2026). Run `node scripts/ja-said.mjs 11 [--from file.json]`
+to judge them again and save `.cache/ja-said-11.json`. Shares use each question's accepted answers. A post needs 100 sampled rounds.
+
 **What a reading costs.** Cloudflare counts every row that is looked at, 5 million a day for everything we have there, and above that no room
 starts until midnight UTC ([limits](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The table grows by about 650 rows a
 day, so the running hour stays in the object’s memory and every hour before it is added up once, in one row of its own (`finished`). `counts`
@@ -263,6 +269,6 @@ name in the browser. Cloudflare's free plan has 100,000 requests a day for every
 On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in twenty is counted (one in ten on the smaller games), drawn once for each browser. That guest sends
 `came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` and the counter adds twenty. Their visit, their signs of still being
 here and their leaving go to the events list as one visitor, so that list and "online now" show a twentieth of those guests. Other steps
-such as `share`, `ja_shelf` and `sign_up` are sent individually. The busy-hour rule above still applies at the counter. Nobody with an account is
-drawn. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
+such as `share`, `ja_shelf` and `sign_up` are sent individually. The busy-hour rule above still applies at the counter. Only the separate `said` sample,
+one browser in ten, includes accounts in its draw. A guest drawn for that one alone makes a single request, at the end of the round. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
 `/api/auth?action=providers` says.

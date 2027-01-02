@@ -17,9 +17,12 @@ const ladders = require('../data/rare/abroad/ja/ladders.json');
 const SITE = 'https://animalbattlestats.com', PAGE = '/ja/rare-spawn', TEN = SPEAKS_FOR[PAGE];
 const safari = process.env.BROWSER === 'webkit';
 let server, local, browser, together, tally;
+const idOf = new Map(); // every question by the words on the page, whatever today's are
 before(async () => {
     ({ together } = await import('../edge/together.mjs'));
     ({ tally } = await import('../edge/tally.mjs'));
+    const { askOf } = (await import('../astro/src/lib/rare-abroad.mjs')).makeTongue('ja', game, game.count);
+    for (const id of Object.keys(ladders)) idOf.set(askOf(id)[0].trim(), id);
     server = http.createServer(pages);
     await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
     local = `http://127.0.0.1:${server.address().port}`;
@@ -87,8 +90,8 @@ async function round(page) {
         const input = page.locator('[data-text]');
         await input.waitFor({ state: 'visible' });
         const title = (await page.locator('.rs-ask h2').textContent()).trim();
-        const [id] = Object.entries(game.asks).find(([, [words]]) => title.includes(words)) || [/「(.)」/.exec(title)?.[1]];
-        const [name] = ladders[id].find(([one]) => !used.has(one));
+        assert.ok(idOf.has(title), title);
+        const [name] = ladders[idOf.get(title)].find(([one]) => !used.has(one));
         used.add(name);
         await input.fill(name);
         await input.press('Enter');
@@ -96,6 +99,7 @@ async function round(page) {
         await page.locator('[data-next]:visible').tap();
     }
     await page.locator('.rr-end .xd-x').waitFor();
+    return [...used];
 }
 // As a browser does it when somebody goes to another site.
 const leave = async (page) => {
@@ -107,12 +111,12 @@ const leave = async (page) => {
     await page.waitForTimeout(700);
 };
 
-test('twenty guests and two players: eighteen guests cost nothing, and everybody is counted', async (t) => {
-    const sums = {}, left = Array.from({ length: 22 }, (_, i) => ({ member: i > 19, lot: [0.0312, 0.0444][i] ?? 0.1 + i * 0.04, sums })), done = [];
+test('twenty guests and two players: seventeen guests cost nothing, one only says what they answered, and everybody is counted', async (t) => {
+    const sums = {}, left = Array.from({ length: 22 }, (_, i) => ({ member: i > 19, lot: i === 20 ? 0.04 : [0.0312, 0.0444, 0.0777][i] ?? 0.1 + i * 0.04, sums })), done = [];
     const play = async () => {
         for (let who; (who = left.shift());) {
             const page = await visitor(t, who);
-            await round(page);
+            const answers = await round(page);
             await page.waitForTimeout(1500);
             // Ten minutes on the page: who is here was said once, and nobody asks again.
             const before = page.asked.length;
@@ -120,16 +124,27 @@ test('twenty guests and two players: eighteen guests cost nothing, and everybody
             assert.equal(page.asked.length, before);
             await leave(page);
             assert.deepEqual(page.wrong, []);
+            assert.ok(!page.asked.includes('POST /api/tally'), 'no separate tally request');
+            const withAnswers = page.asked.filter(line => line.includes('said_'));
+            assert.equal(withAnswers.length, who.lot < 0.1 ? 1 : 0);
+            if (withAnswers.length) {
+                const [line] = withAnswers;
+                // The guest who isn't drawn for the numbers sends only the seven answers.
+                const finish = who.member ? 'rare_finish_ja said_' : who.lot < 1 / TEN ? `rare_finish_ja*${TEN} said_` : 'POST /api/tally said_';
+                assert.ok(line.includes(finish), line);
+                assert.deepEqual(line.match(/said_\d+_([^, ]+)/)?.[1].split('|').map(name => name.replace(/~/g, ' ')), answers);
+            }
             done.push({ ...who, asked: page.asked });
             await page.context().close();
         }
     };
     await Promise.all([play(), play(), play(), play()]);
     const cost = (fits) => done.filter(fits).map(({ asked }) => asked.length);
-    const quiet = cost(({ member, lot }) => !member && lot >= 1 / TEN), drawn = cost(({ member, lot }) => !member && lot < 1 / TEN), members = cost(({ member }) => member);
-    t.diagnostic(`requests: 18 guests ${quiet.join(' ')} | 2 drawn ${drawn.join(' ')} | 2 with an account ${members.join(' ')} | counted ${JSON.stringify(sums)}`);
+    const quiet = cost(({ member, lot }) => !member && lot >= 0.1), answers = cost(({ member, lot }) => !member && lot >= 1 / TEN && lot < 0.1), drawn = cost(({ member, lot }) => !member && lot < 1 / TEN), members = cost(({ member }) => member);
+    t.diagnostic(`requests: 17 guests ${quiet.join(' ')} | 1 with answers ${answers.join(' ')} | 2 drawn ${drawn.join(' ')} | 2 with an account ${members.join(' ')} | counted ${JSON.stringify(sums)}`);
     for (const { member, lot, asked } of done) if (member || lot < 1 / TEN) t.diagnostic(`${member ? 'account' : 'drawn'}: ${asked.join(' | ')}`);
-    assert.deepEqual(quiet, Array(18).fill(0));
+    assert.deepEqual(quiet, Array(17).fill(0));
+    assert.deepEqual(answers, [1]);
     assert.ok(drawn.length === 2 && drawn.every((n) => n > 0 && n <= 5), String(drawn));
     assert.ok(members.length === 2 && members.every((n) => n > 0));
     assert.deepEqual([sums.came_ja_rare, sums.rare_start_ja, sums.rare_finish_ja, sums.offer_seen], [2 * TEN + 2, 2 * TEN + 2, 2 * TEN + 2, 2 * TEN]);

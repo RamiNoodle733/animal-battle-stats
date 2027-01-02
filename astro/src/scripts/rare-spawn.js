@@ -3,6 +3,7 @@
 // (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device. /de/rare-spawn is the same game in German: its questions,
 // its animals and its words come from data/rare/abroad/de (lib/rare-abroad.mjs), and what the game says goes through say().
 import { japaneseInput } from '../lib/japanese-input.mjs';
+import { saidWord } from '../lib/quiet-guest.mjs';
 import { gameLink } from './game-link.js';
 import { CODE } from '../lib/again.mjs';
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
@@ -341,7 +342,8 @@ function end(fresh = false) {
     }, game.picks, fresh);
     league.over(day);
     if (!fresh) return;
-    if (game.kind !== 'past') measure('rare_finish', { points: sum, game: game.kind, ...(!english && { tongue: code }) });
+    if (game.kind !== 'past') measure('rare_finish', { points: sum, game: game.kind, ...(!english && { tongue: code }) },
+        code === 'ja' && saidWord(game, location.pathname));
     if (code === 'ja' && game.kind !== 'past' && !game.untimed) measure('ja_km' + stepOfKm(sum));
     sfx.win();
     if (sum >= 420) sfx.roar();

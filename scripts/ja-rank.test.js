@@ -14,8 +14,12 @@ const ladders = require('../data/rare/abroad/ja/ladders.json');
 const SITE = 'https://animalbattlestats.com', PAGE = '/ja/rare-spawn';
 const safari = process.env.BROWSER === 'webkit';
 let browser, server, local, together;
+// Every question by the words on the page: an extra round may draw any of them, "bear or deer" too.
+const asked = new Map();
 before(async () => {
     ({ together } = await import('../edge/together.mjs'));
+    const { askOf } = (await import('../astro/src/lib/rare-abroad.mjs')).makeTongue('ja', game, game.count);
+    for (const id of Object.keys(ladders)) idOf.set(askOf(id)[0].trim(), id);
     server = http.createServer(pages);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     local = 'http://127.0.0.1:' + server.address().port;
@@ -98,8 +102,8 @@ async function round(page, more = false) {
         const input = page.locator('[data-text]');
         await input.waitFor();
         const title = (await page.locator('.rs-ask h2').textContent()).trim();
-        const [id] = Object.entries(game.asks).find(([, [words]]) => title.includes(words)) || [/「(.)」/.exec(title)?.[1]];
-        const [name] = ladders[id].find(([one]) => !used.has(one));
+        assert.ok(idOf.has(title), title);
+        const [name] = ladders[idOf.get(title)].find(([one]) => !used.has(one));
         used.add(name);
         await input.fill(name);
         await input.press('Enter');

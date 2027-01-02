@@ -3,13 +3,14 @@
 // Guests on the Japanese pages ask our server nothing, and one in twenty is counted for twenty (astro/src/scripts/quiet-guest.js, data/quiet-guests.mjs).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
 const { NUMBERS, SPEAKS_FOR, STYLES, WAYS, WORDS } = require('../data/quiet-guests.mjs');
 
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
 const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'], MANY = SPEAKS_FOR['/ja/rare-spawn'];
 let pages = 0;
 // The script in a page of its own, with what would have gone out.
-async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = {}, hostname = 'animalbattlestats.com', webdriver = false, daily = false, date = new Date().toUTCString() } = {}) {
+async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = {}, hostname = 'animalbattlestats.com', webdriver = false, daily = false, together = false, date = new Date().toUTCString() } = {}) {
     const saved = GLOBALS.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     t.after(() => { for (const [name, was] of saved) if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; });
     const sent = [], kept = { ...marks, ...(lot !== undefined && { 'abs:lot': String(lot) }) };
@@ -20,6 +21,11 @@ async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = 
         navigator: { webdriver, sendBeacon: (u, data) => { sent.push(`${u} ${typeof data === 'string' ? data : 'blob'}`); return true; } }
     };
     for (const [name, value] of Object.entries(values)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    if (together) {
+        document.hidden = true; // flush immediately, even when the last question timed out in the background
+        document.addEventListener = window.addEventListener = () => {};
+        await import(`../astro/src/scripts/together.js?${pages}`);
+    }
     await import(`../astro/src/scripts/quiet-guest.js?${pages += 1}`);
     const post = { method: 'POST', body: '{}' };
     return { sent, kept, get: (u, o) => globalThis.window.fetch(u, o), post: (u) => globalThis.window.fetch(u, post), beacon: (u, d) => globalThis.navigator.sendBeacon(u, d) };
@@ -50,6 +56,43 @@ test('nineteen guests in twenty cost nothing, and the last one is counted for al
     const small = await open(t, { pathname: '/ja/wrong-size', lot: 0.0999 });
     for (const name of ['came_ja_size', 'size_start_ja', 'size_finish_ja', 'share']) small.beacon('/api/tally', name);
     assert.deepEqual(small.sent, ['came_ja_size*10', 'size_start_ja*10', 'size_finish_ja*10', 'share'].map((name) => '/api/tally ' + name));
+});
+
+test('the sampled timed daily finish carries seven book names in its one beacon, never in Google', async t => {
+    const { saidWord } = await import('../astro/src/lib/quiet-guest.mjs');
+    const source = readFileSync(require.resolve('../astro/src/scripts/analytics.js'), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+    const game = { kind: 'day', day: 11, typed: ['private input'], picks: ['コアラ', null, '蛙', 'A B', 'ミニチュア・シュナウザー', 'イ（小）', null].map(name => name && { name }) };
+    const word = 'said_11_コアラ||蛙|A~B|ミニチュア・シュナウザー|イ（小）|';
+    for (const member of [false, true]) for (const lot of [0, 0.0499, 0.05, 0.0999, 0.1, 0.8]) {
+        const page = await open(t, { lot, marks: member ? { 'abs:in': '1' } : {} });
+        const google = [];
+        const measure = require('node:vm').runInNewContext(source + '\nmeasure', {
+            ...require('../astro/src/lib/counted.mjs'), URLSearchParams, location, navigator, localStorage,
+            window: { ABS_AUTH: 'guest', gtag: (...args) => google.push(args) },
+            document: { addEventListener() {} }
+        });
+        const params = { tongue: 'ja', game: 'day', points: 230 };
+        measure('rare_finish', params, saidWord(game, location.pathname));
+        assert.deepEqual(google, [['event', 'rare_finish', params]]);
+        // One in ten says the answers, one in twenty also counts for the others.
+        const finish = member ? ['rare_finish_ja'] : lot < 1 / MANY ? [`rare_finish_ja*${MANY}`] : [];
+        const all = [...finish, ...(lot < 0.1 ? [word] : [])];
+        assert.deepEqual(page.sent, all.length ? ['/api/tally ' + all.join(' ')] : []);
+        for (const other of [{ kind: 'past' }, { kind: 'more' }, { untimed: true }]) assert.equal(saidWord({ ...game, ...other }, location.pathname), '');
+        for (const path of ['/ja/rare-spawn/unlimited', '/de/rare-spawn', '/rare-spawn']) assert.equal(saidWord(game, path), '');
+    }
+});
+
+test('even an immediate flush costs a drawn guest the same with the seven names, and the one who only answers a single request', async t => {
+    const { saidWord } = await import('../astro/src/lib/quiet-guest.mjs');
+    const game = { kind: 'day', day: 11, picks: [{ name: 'コアラ' }, null, null, null, null, null, null] };
+    for (const lot of [0.04, 0.09, 0.1]) {
+        const page = await open(t, { lot, together: true });
+        const word = saidWord(game, location.pathname);
+        for (const suffix of ['', word && ' ' + word]) page.beacon('/api/tally', 'rare_finish_ja' + suffix);
+        const bodies = lot >= 0.1 ? [] : lot >= 1 / MANY ? ['said_11_コアラ||||||'] : [`rare_finish_ja*${MANY}`, `rare_finish_ja*${MANY} said_11_コアラ||||||`];
+        assert.deepEqual(page.sent, bodies.map(b => '/api/together ' + JSON.stringify([{ m: 'POST', u: '/api/tally', b }])));
+    }
 });
 
 test('what only a few do is counted from everybody, one by one', async (t) => {

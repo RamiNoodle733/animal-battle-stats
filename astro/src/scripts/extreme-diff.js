@@ -18,7 +18,7 @@ import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { extraRounds } from './extra-rounds.js';
 import { preparePrizes } from './load-effects.js';
 import { counts, startId } from '../../../lib/allowance.mjs';
-import { fightersOf, mirrorPhoto, withMore } from '../../../lib/extreme-roster.mjs';
+import { baseFighters, mirrorPhoto, withMore } from '../../../lib/extreme-base.mjs';
 import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
 import { blockedBy, fightPicker, refuse } from './fight-picker.js';
@@ -89,14 +89,17 @@ const list = $('[data-list]');
 let roster = [];
 let search = null; // another language's own search (lib/tongue-finder.mjs)
 let animals = new Map();
-let models, original, expanded, newcomers, readNames, loadingMore, pending;
+let models, original, expanded, readNames, loadingMore, pending;
 const hasCard = slug => !withMore(today) || (animals.has(slug) && !animals.get(slug).f);
 // The opener, the next opponent guessing game and the opponent decks always
 // use the original list. Only the answers change with the date of this round.
 function selectAnswers(d) {
-    const active = withMore(d) && expanded || original;
+    const active = answersFor(d);
     if (models !== active.models) reviews = null;
     ({ roster, search, models } = active);
+}
+function answersFor(d) {
+    return expanded?.(d) || original;
 }
 function moreAnswers(d) {
     if (!withMore(d) || expanded) return;
@@ -109,10 +112,9 @@ function moreAnswers(d) {
     });
     const load = import('./extreme-more.js').then(async more => {
         if (attempt.signal.aborted) return;
-        const result = await more.expand(original, animals, readNames, attempt.signal);
+        const result = await more.expand(original, animals, readNames, attempt.signal, today);
         if (!result || attempt.signal.aborted) return;
         expanded = result;
-        newcomers = more.newcomers;
         selectAnswers(game?.d ?? today);
     });
     loadingMore = Promise.race([load, limit]).catch(() => {}).finally(() => {
@@ -185,7 +187,7 @@ function pastScores() {
 /* ---------------------------------------------------------------- small helpers */
 
 const labelOf = (grade) => say(LABELS[grade]);
-const answersOn = d => (withMore(d) && expanded || original).models;
+const answersOn = d => answersFor(d).models;
 const resultFor = (slug, round, available = models) => (slug ? fight(engine, available[round.arena].get(slug), available[round.arena].get(round.slug), round.arena) : NOBODY);
 // (with a side, it looks at the one across from it)
 const thumb = (animal, width, height, side) => `<img src="${animal.i}" width="${width}" height="${height}" alt=""${side && turned(animal, side) ? ' class="turned"' : ''}>`;
@@ -383,7 +385,7 @@ function showMatches() {
         // With an incomplete list a fuzzy match could send the wrong animal.
         return picker.exact(roster);
     }
-    picker.suggest(roster, search, talk, game.picks.length ? (game.picks.length === 1 && withMore(game.d) && newcomers?.(game.d, root.dataset.arena === 'water', animals, expanded.added)) || say('Any animal you haven’t used today.')
+    picker.suggest(roster, search, talk, game.picks.length ? (game.picks.length === 1 && expanded?.(game.d)?.news(game.d, root.dataset.arena === 'water')) || say('Any animal you haven’t used today.')
         : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.'));
 }
 
@@ -1111,6 +1113,9 @@ const patience = setTimeout(retry, 15000);
 const learned = learn(import.meta.glob('../../../data/tongues/daily/??.json'),
     import.meta.env.PUBLIC_ABS_VIP === 'on' ? import.meta.glob('../../../data/tongues/vip/??.json') : {});
 const questions = document.querySelector('.about'); // under the start screen (pages/extreme-diff.astro)
+const rule = questions?.querySelector('[data-counts]');
+const count = rule?.dataset.counts.split(' ')[today];
+if (count) rule.textContent = rule.textContent.replace(/\d+/, count);
 function inWords() {
     translate(root);
     if (questions) translate(questions);
@@ -1161,7 +1166,7 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning ? prepar
     search = reader?.(roster).lookUp || null;
     if (reader) inWords(); // the animals of the example
     animals = new Map(roster.map((animal) => [animal.s, animal]));
-    models = fightersOf(roster);
+    models = baseFighters(roster);
     original = { roster, search, models };
     // Restoring a saved answer or opening a specific animal needs its row
     // before begin() validates the picks. A fresh game shows the question first.

@@ -67,7 +67,7 @@ export function compact(profile, names, picture) {
     // ground levels for the engine, including for birds that swim.
     const g = water !== 2 ? undefined : type === 'Bird' ? 'birds'
         : ['Insect', 'Arachnid', 'Arthropod', 'Invertebrate'].includes(type) ? 'bugs' : undefined;
-    return { ...names, ...picture, atk, def, agi, sta, int, spl, w, gr: land * 10 + water, tm: team ? 1 : undefined,
+    return { ...names, ...picture, since: profile.since, atk, def, agi, sta, int, spl, w, gr: land * 10 + water, tm: team ? 1 : undefined,
         kd, ed: edges?.map(({ vs, points, why }) => [vs, points, why]), cw, cm, g };
 }
 
@@ -92,14 +92,21 @@ async function images(file, s, f, out) {
     return { i, m, ar, k, f };
 }
 
-export async function buildSite(photos, out = root, profiles = read('animals.json'), faces = read('faces.json')) {
+export async function buildSite(photos, out = root, profiles = read('animals.json'), faces = read('faces.json'), append = false) {
     const manifest = JSON.parse(fs.readFileSync(path.join(photos, 'credits.json'), 'utf8'));
     const bySlug = new Map(manifest.credits.map(photo => [photo.slug, photo]));
-    const rows = [], credits = {};
+    // The Japan folder holds only this intake. Preserve the exact published
+    // rows, photo filenames and credits even if aliases in the drafts changed.
+    const published = append ? read('../../data/more-animals.json') : [];
+    const intake = new Set(profiles.map(a => slug(a.name)));
+    const rows = published.filter(a => !intake.has(a.s));
+    const existingCredits = append ? read('../../data/more-credits.json') : {};
+    const credits = Object.fromEntries(rows.map(({ s }) => [s, existingCredits[s]]));
     const data = path.join(out, 'data');
     const folder = path.join(out, prefix);
     fs.mkdirSync(folder, { recursive: true });
     fs.mkdirSync(data, { recursive: true });
+    const previous = append ? new Set(published.filter(a => intake.has(a.s)).flatMap(a => [a.i, a.m])) : null;
     for (const profile of profiles) {
         const names = allowedNames(profile);
         if (!names) continue;
@@ -121,6 +128,7 @@ export async function buildSite(photos, out = root, profiles = read('animals.jso
     // A repeat with a corrected photo must not grow the Cloudflare upload.
     const current = new Set(rows.flatMap(({ i, m }) => [i, m]));
     for (const name of fs.readdirSync(folder)) {
+        if (previous && !previous.has(prefix + name)) continue;
         if (/^[a-z0-9-]+-[a-f0-9]{10}-(128|512)\.webp$/.test(name) && !current.has(prefix + name)) fs.unlinkSync(path.join(folder, name));
     }
     console.log(rows.length + ' credited animals, ' + current.size + ' pictures, ' + gzipSync(json).length + ' bytes gzipped');
@@ -128,7 +136,16 @@ export async function buildSite(photos, out = root, profiles = read('animals.jso
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const { values } = parseArgs({ options: { photos: { type: 'string' }, out: { type: 'string' } } });
-    if (!values.photos) throw new Error('Use --photos FOLDER');
-    await buildSite(values.photos, values.out);
+    const { values } = parseArgs({ options: { japan: { type: 'boolean' }, photos: { type: 'string' }, out: { type: 'string' } } });
+    if (values.japan) {
+        const folder = path.join(root, '.cache/japan-pack');
+        const facing = path.join(folder, 'faces.json');
+        const faces = fs.existsSync(facing) ? JSON.parse(fs.readFileSync(facing, 'utf8')) : {};
+        const profiles = read('animals.json').filter(a => a.since === 12);
+        if (profiles.length !== 83) throw new Error('Assemble the Japan profiles first');
+        await buildSite(path.join(folder, 'photos'), root, profiles, faces, true);
+    } else {
+        if (!values.photos) throw new Error('Use --photos FOLDER or --japan');
+        await buildSite(values.photos, values.out);
+    }
 }

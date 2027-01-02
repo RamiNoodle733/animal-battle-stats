@@ -324,7 +324,7 @@
 "How is a fight scored?":"За что дают очки?",
 "By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s 60, and with 90 left it’s 10. Losing or drawing scores nothing. A perfect day is 700.":"За то, насколько близко всё было. Если животное победит с 1 HP, это 100 очков. С 40 HP это 60, а с 90 всего 10. За поражение и ничью ничего. Идеальный день: 700.",
 "Which animals can I send?":"Каких животных можно выбрать?",
-"Any of 931, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.":"Любое из 931, от муравья до синего кита. Каждое только раз в день, и оно должно подходить к арене: кит не может драться на суше.",
+"Any of {n}, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.":"Любое из {n}, от муравья до синего кита. Каждое только раз в день, и оно должно подходить к арене: кит не может драться на суше.",
 "When do the new fights come?":"Когда появятся новые бои?",
 "Everybody gets the same seven new ones, every day at midnight, your time.":"Каждый день в полночь по местному времени у всех семь одинаковых новых боёв.",
 "Is it free?":"Это бесплатно?",

@@ -324,7 +324,7 @@
 "How is a fight scored?":"¿Cómo se puntúa una pelea?",
 "By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s 60, and with 90 left it’s 10. Losing or drawing scores nothing. A perfect day is 700.":"Según lo ajustada que fue. Si tu animal gana con 1 HP, son 100 puntos. Con 40 HP son 60, y con 90 son solo 10. Perder o empatar no da nada. Un día perfecto son 700.",
 "Which animals can I send?":"¿Qué animales puedo usar?",
-"Any of 931, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.":"Cualquiera de los 931, desde la hormiga hasta la ballena azul. Cada uno solo una vez al día, y tiene que encajar en la arena: una ballena no puede pelear en tierra.",
+"Any of {n}, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.":"Cualquiera de los {n}, desde la hormiga hasta la ballena azul. Cada uno solo una vez al día, y tiene que encajar en la arena: una ballena no puede pelear en tierra.",
 "When do the new fights come?":"¿Cuándo llegan las peleas nuevas?",
 "Everybody gets the same seven new ones, every day at midnight, your time.":"Todos reciben los mismos siete combates a medianoche, hora local.",
 "Is it free?":"¿Es gratis?",

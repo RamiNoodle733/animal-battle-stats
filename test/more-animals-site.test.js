@@ -3,7 +3,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { registerHooks } = require('node:module');
-const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { gzipSync, brotliCompressSync } = require('node:zlib');
 const fs = require('node:fs');
@@ -56,21 +55,21 @@ test.before(async () => {
         credits.push({ slug: s, title: profile.name, author: 'Fixture', license: 'CC BY-SA 4.0',
             licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', pageUrl: 'https://example.org/' + s });
     };
-    const run = () => {
+    const run = async () => {
         fs.writeFileSync(path.join(directory, 'credits.json'), JSON.stringify({ credits, errors: [] }));
-        execFileSync(process.execPath, ['scripts/more-animals/build-site.mjs', '--photos', directory, '--out', onDisk('')], { cwd: root, stdio: 'pipe' });
+        await build.buildSite(directory, onDisk(''));
         return json('data/more-animals.json');
     };
     const first = profiles.slice(0, 40);
     for (const profile of first.slice(0, 3)) await add(profile);
-    assert.deepEqual(run().map(row => row.s), ['dobermann', 'duck', 'copperhead']);
+    assert.deepEqual((await run()).map(row => row.s), ['dobermann', 'duck', 'copperhead']);
     const before = snapshot();
-    run();
+    await run();
     assert.deepEqual(snapshot(), before);
     for (const profile of first.slice(3)) await add(profile);
-    rows = run();
+    rows = await run();
     await add(profiles.find(a => a.name === 'Rat'));
-    combined = old.concat(run().map(a => ({ ...a, r: 1000 })));
+    combined = old.concat((await run()).map(a => ({ ...a, r: 1000 })));
 });
 
 test.after(() => {
@@ -157,9 +156,9 @@ test('a slow list retries once, shares one request and sends only the current an
     const context = vm.createContext({
         input, root: { dataset: { phase: 'pick' } }, game: { d: MORE_SINCE, picks: [], startedAt: 1 },
         original: { roster: old, models: fightersOf(old) }, animals: new Map(), tongue: () => 'en',
-        fightersOf, forDay, withMore: require('../lib/extreme-roster.mjs').withMore,
+
         later: async () => ({ expand: context.expand, newcomers: () => '' }),
-        say: line => line, weighed: false, talk: null, AbortController, clearTimeout,
+        say: line => line, weighed: false, talk: null, AbortController, ...require('../lib/extreme-roster.mjs'), today: 11, clearTimeout,
         setTimeout: (resolve, delay) => delay === 1000 ? resolve() : setTimeout(resolve, delay),
         fetch: async url => {
             assert.equal(url, '/data/animals-more.json');
@@ -307,7 +306,7 @@ test('twelve common animals, plurals and typos are playable picks with decoded p
     const fighters = fightersOf(combined);
     const all = old.concat(profiles.map(a => combined.find(row => row.s === slug(a.name)) ||
         build.compact(a, build.allowedNames(a, () => {}), { f: 'front', r: 1000 })));
-    assert.equal(all.length, 997);
+    assert.equal(all.length, 1080);
     const input = { addEventListener() {}, setAttribute() {}, removeAttribute() {} };
     const list = { addEventListener() {}, set innerHTML(html) {
         this.children = [...html.matchAll(/id="(xd-option-\d+)"/g)].map(([, id]) => ({ id, setAttribute() {} }));
@@ -375,27 +374,103 @@ test('each language has its own names, missing names disappear from search and w
     }
 });
 
-test('650 rows with distinct photo hashes fit the wire budget in every language', t => {
-    const list = profiles.map((a, index) => {
+test('all 667 answers including pending photos fit the wire budget in every language', t => {
+    const live = require('../data/more-animals.json');
+    const prior = live.filter(a => !a.since);
+    assert.equal(prior.length, 584);
+    assert.equal(sha(JSON.stringify(prior)), 'd39860f8d37fb8c0669c0de277a218c98da6e352d47b2d874d1bb24a3bc5d552');
+    const supplied = live.filter(a => a.since);
+    const credits = require('../data/more-credits.json');
+    assert.deepEqual(Object.keys(credits), live.map(a => a.s));
+    for (const row of supplied) {
+        assert.equal(row.since, 12);
+        const profile = profiles.find(a => a.name === row.n);
+        assert.deepEqual(row, JSON.parse(JSON.stringify(build.compact(profile, build.allowedNames(profile),
+            { i: row.i, m: row.m, ar: row.ar, k: row.k, f: row.f }))));
+        if (fs.existsSync(path.join(root, '.cache/japan-pack/faces.json'))) {
+            assert.equal(row.f, require('../.cache/japan-pack/faces.json')[row.s], row.s);
+        }
+        for (const url of [row.i, row.m]) assert.ok(fs.existsSync(path.join(root, url)), row.s);
+    }
+    const list = prior.concat(profiles.filter(a => a.since).map((a, index) => {
+        const present = supplied.find(row => row.s === slug(a.name));
+        if (present) return present;
         const { i, m } = rows[index % rows.length];
         const file = url => url.replace(/\/[^/]+-(\d+).webp$/, '/' + slug(a.name) + '-' + sha(a.name).slice(0, 10) + '-$1.webp');
         const ar = (1000 + (index * 137) % 2341) / 1000;
         return build.compact(a, build.allowedNames(a, () => {}), { i: file(i), m: file(m), ar, k: +Math.sqrt(ar).toFixed(3), f: ['front', 'top', 'right', 'left'][index % 4] });
-    });
-    const sizes = { en: gzipSync(JSON.stringify(list)).length };
+    }));
+    assert.equal(list.length, 667);
+    const bytes = data => gzipSync(JSON.stringify(data)).length;
+    const sizes = { en: bytes(list) };
+    const growth = { en: sizes.en - bytes(prior) };
     for (const { params: { code } } of getStaticPaths()) {
-        sizes[code] = gzipSync(JSON.stringify(translated(list, require('../data/tongues/more/' + code + '.json'), code))).length;
+        const names = require('../data/tongues/more/' + code + '.json');
+        const local = translated(list, names, code);
+        assert.equal(local.length, list.length);
+        sizes[code] = bytes(local);
+        growth[code] = sizes[code] - bytes(translated(prior, names, code));
     }
-    t.diagnostic('650 simulated gzip bytes: ' + JSON.stringify(sizes));
+    t.diagnostic(JSON.stringify({ sizes, growth }));
+    assert.ok(Math.max(...Object.values(growth)) <= 12000);
     assert.ok(Math.max(...Object.values(sizes)) <= 60000);
 });
 
 test('the rules under the game say how many animals can be sent, in every language', () => {
     const more = require('../data/more-animals.json'), all = require('../animal_stats.json').length + more.length;
+    const hook = registerHooks({
+        resolve(name, context, next) {
+            const result = next(name, context);
+            return name.endsWith('.json') ? { ...result, importAttributes: { type: 'json' } } : result;
+        }
+    });
+    let rule;
+    try { rule = require('../astro/src/lib/extreme-questions.js').questions.find(q => q.counts); }
+    finally { hook.deregister(); }
+    assert.equal(rule.counts.split(' ')[10], '347');
+    assert.equal(rule.counts.split(' ')[11], '931');
     const answer = `Any of ${all}, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.`;
+    assert.equal(rule.a, answer);
     for (const { params: { code } } of getStaticPaths()) {
         const names = require('../data/tongues/more/' + code + '.json'), { lines } = require('../data/tongues/daily/' + code + '.json');
         assert.equal(more.filter(({ s }) => names[s]?.name).length, more.length, code);
-        assert.ok(lines['Which animals can I send?'] && lines[answer]?.includes(String(all)), code);
+        const { inTongue } = require('../astro/src/lib/in-tongue.mjs');
+        const html = inTongue('<span>' + answer + '</span>', lines);
+        assert.ok(lines['Which animals can I send?'] && html.includes(String(all)) && !html.includes('Any of'), code);
+        assert.ok(lines[answer.replace(String(all), '{n}')]?.includes('{n}'), code);
+    }
+});
+
+test('the Japan batch opens on day twelve in search, replay and saved reviews, independent of the extra seed', async () => {
+    const extras = require('../data/more-animals.json');
+    const full = fightersOf(old, extras);
+    const early = forDay(full, 11), late = forDay(full, 12);
+    const review = createReview(engine, full);
+    const fresh = new Set(require('../scripts/more-animals/profiles/J/list.json').map(a => a.slug));
+    for (const row of extras) {
+        assert.equal(row.since ?? 11, fresh.has(row.s) ? 12 : 11);
+        for (const arena of ['land', 'water']) {
+            assert.equal(early[arena].has(row.s), !fresh.has(row.s) && canFight(row, arena), row.s);
+            assert.equal(late[arena].has(row.s), canFight(row, arena), row.s);
+        }
+    }
+    const picks = choices(dealExtra(80243, pools), 'fish-owl');
+    const round = { r: 80243, p: picks };
+    assert.equal(replayRow({ ...round, d: 11 }, full), null);
+    const valid = replayRow({ ...round, d: 12 }, full);
+    assert.ok(valid && review.inspect(valid));
+    assert.equal(review.inspect({ ...valid, d: 11 }), null);
+    assert.ok(replayRow({ ...round, d: 11, p: choices(dealExtra(80243, pools)) }, full));
+    const source = fs.readFileSync(path.join(root, 'astro/src/scripts/extreme-more.js'), 'utf8');
+    const expand = vm.runInNewContext('(' + source.slice(source.indexOf('async function expand'), source.indexOf('// For a week')) + ')', {
+        ...require('../lib/extreme-roster.mjs'), tongue: () => 'en', loadMoreAnimals: async () => extras
+    });
+    const choose = await expand({ roster: old }, new Map(), undefined, undefined, 12);
+    assert.equal(choose(10), undefined);
+    for (const d of [12, 11, 13]) {
+        const selected = choose(d);
+        assert.equal(selected.roster.some(a => a.s === 'fish-owl'), d >= 12);
+        assert.equal(selected.models.land.has('fish-owl'), d >= 12);
+        assert.equal(selected.roster.length - old.length, d === 11 ? 584 : extras.length);
     }
 });

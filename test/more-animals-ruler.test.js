@@ -25,12 +25,12 @@ function compareRatings(a, b) {
     for (const k of keys) assert.equal(value(a, k), value(b, k), a.name + ' ' + k);
 }
 
-test('all four drafts reproduce the original fit and all 650 saved rows match a fresh batch in shortlist order', () => {
-    const list = read('list.json');
-    assert.equal(animals.length, 650);
+test('all five drafts reproduce the original fit and all 733 saved rows match a fresh batch in shortlist order', () => {
+    const list = read('list.json').concat(read('profiles/J/list.json'));
+    assert.equal(animals.length, 733);
     assert.equal(old.length, 347);
-    assert.equal(named.size, 997);
-    assert.equal(new Set([...named.values()].map(a => a._id)).size, 997);
+    assert.equal(named.size, 1080);
+    assert.equal(new Set([...named.values()].map(a => a._id)).size, 1080);
     for (const [i, a] of animals.entries()) {
         const draft = built.drafts[i];
         assert.deepEqual([a.name, a.scientific_name, a._id], [list[i].name, list[i].species, list[i].absId]);
@@ -47,7 +47,7 @@ test('all four drafts reproduce the original fit and all 650 saved rows match a 
 test('titles are reserved across blocks, existing words stay owned and an earlier alias beats a later one', () => {
     const owners = new Map();
     for (const a of named.values()) owners.set(slug(a.name), a.name);
-    assert.equal(owners.size, 997);
+    assert.equal(owners.size, 1080);
     for (const [title, words] of Object.entries(read('../../data/animal-other-names.json'))) {
         assert.ok(owners.has(title));
         for (const word of words) {
@@ -166,7 +166,7 @@ test('each class ceiling, bird and crustacean limits, insect and spider ranges a
         if (ordinaryBird(a)) assert.ok(a.intelligence <= 60, a.name);
         if (/\b(crab|lobster)$/i.test(a.name)) assert.ok(a.intelligence <= 25, a.name);
         if (a.type === 'Insect' || a.type === 'Arachnid') assert.ok(a.intelligence >= min(peers, 'intelligence'), a.name);
-        if (a.type === 'Bird' && /\b(duck|goose|eider|swan)$/i.test(a.name)) {
+        if (a.type === 'Bird' && /\b(duck|pintail|goose|eider|swan)$/i.test(a.name)) {
             assert.ok(Math.abs(a.stamina - named.get('Goose').stamina) <= 4, a.name);
         }
     }
@@ -218,8 +218,12 @@ test('all new relatives and breeds agree regardless of tool tags or input order'
 });
 
 test('prewritten predictions, original references, daily winners and both ends of all 18 rankings', () => {
-    const bets = read('bets-30.json');
-    assert.equal(new Set(bets.map(b => [b.name, b.foe].sort().join('|'))).size, 30);
+    const japan = read('profiles/J/bets.json');
+    const fresh = new Set(read('profiles/J/list.json').map(a => a.name));
+    assert.equal(japan.length, 40);
+    assert.ok(japan.every(({ name, foe }) => fresh.has(name) || fresh.has(foe)));
+    const bets = read('bets-30.json').concat(japan);
+    assert.equal(new Set(bets.map(b => [b.name, b.foe].sort().join('|'))).size, 70);
     for (const {name, foe} of bets) {
         const a = named.get(name), b = named.get(foe);
         assert.ok(a.plan || b.plan);
@@ -233,6 +237,7 @@ test('prewritten predictions, original references, daily winners and both ends o
     assert.deepEqual([...'ABCD'].map(b => result.groups[b]), [60, 58, 60, 59]);
     assert.equal(result.flips.filter(r => r.block !== 'E').length, 0);
     assert.ok(result.groups.E >= 28);
+    assert.ok(result.groups.J >= 38);
     assert.equal(result.close.length, 5);
     // Sheep vs Dall sheep was a close bet until farm animals got their own rule. The wild one wins now.
     assert.deepEqual(result.close.filter(r => Math.abs(r.percent - 50) > 15).map(r => [r.name, r.foe]), [['Sheep', 'Dall sheep']]);

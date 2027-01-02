@@ -1,24 +1,24 @@
-# One ruler for the 650 additions
+# One ruler for the 733 additions
 
 Rebuild offline with `node scripts/more-animals/assemble.mjs`. Run `node scripts/more-animals/check.mjs --verify` for the frozen part-one packet. The 347 reference profiles and battle engine are unchanged.
 
 ## What moved
 
-Against the four drafts, 390 animals changed at least one headline rating and 629 changed speed. Each rule counts animals changed at that step, including intermediate changes. The overall row uses final ratings. The examples give the ten largest moves per row, at most one per animal.
+Against the five drafts, 433 animals changed at least one headline rating and 712 changed speed. Each rule counts animals changed at that step, including intermediate changes. The overall row uses final ratings. The examples give the ten largest moves per row, at most one per animal.
 
 | Rule | Animals | Largest changes, before to after |
 |---|---:|---|
-| Overall | 647 | Dik-dik speed 92 → 41, Earthworm special 74.3 → 35, Slug special 71.6 → 35, Amazon river dolphin speed 19.6 → 55, Cockroach speed 56.2 → 22, Shrimp speed 1.7 → 35, Dusky shark speed 37.6 → 70, Tardigrade maneuverability 38.9 → 8, Japanese flying squid maneuverability 100 → 70, Reef manta ray speed 63.3 → 34 |
+| Overall | 730 | Dik-dik speed 92 → 41, Nudibranch special 83.9 → 35, Sea Hare special 82.7 → 35, Earthworm special 74.3 → 35, Slug special 71.6 → 35, Amazon river dolphin speed 19.6 → 55, Cockroach speed 56.2 → 22, Shrimp speed 1.7 → 35, Sea Angel maneuverability 41 → 8, Dusky shark speed 37.6 → 70 |
 | Reviewed inputs | 2 | Amazon river dolphin agility 45.9 → 70, Baird's beaked whale ferocity 61.8 → 44.6 |
-| Travel records | 32 | Dusky shark speed 37.6 → 62, Cod speed 25.3 → 47.3, Loon speed 81.7 → 62.6, Earthworm speed 0 → 18.4, Canada lynx speed 41.8 → 58.9, Starling speed 72.2 → 56.5, Loggerhead sea turtle speed 25 → 40.6, Northern gannet speed 80.9 → 66.6, Megamouth shark speed 9.6 → 23.3, Blue shark speed 45.1 → 58.3 |
-| Gait and turning | 111 | Earthworm agility 53.2 → 8, Tardigrade maneuverability 38.9 → 8, Japanese flying squid maneuverability 100 → 70, Longfin inshore squid maneuverability 95.6 → 70, Cone snail agility 31.8 → 8, Bigfin reef squid maneuverability 93 → 70, Caribbean reef squid maneuverability 92.3 → 70, Slug maneuverability 29.8 → 8, Elephant shrew agility 89.2 → 69.7, Firefly squid maneuverability 89.5 → 70 |
+| Travel records | 34 | Dusky shark speed 37.6 → 62, Cod speed 25.3 → 47.3, Loon speed 81.7 → 62.6, Earthworm speed 0 → 18.4, Canada lynx speed 41.8 → 58.9, Starling speed 72.2 → 56.5, Loggerhead sea turtle speed 25 → 40.6, Northern gannet speed 80.9 → 66.6, Megamouth shark speed 9.6 → 23.3, Blue shark speed 45.1 → 58.3 |
+| Gait and turning | 119 | Earthworm agility 53.2 → 8, Sea Hare maneuverability 48.1 → 8, Nudibranch maneuverability 47.1 → 8, Sea Angel maneuverability 41 → 8, Tardigrade maneuverability 38.9 → 8, Japanese flying squid maneuverability 100 → 70, Longfin inshore squid maneuverability 95.6 → 70, Cone snail agility 31.8 → 8, Bigfin reef squid maneuverability 93 → 70, Caribbean reef squid maneuverability 92.3 → 70 |
 | Measured speed | 17 | Dik-dik speed 92 → 41, Reef manta ray speed 63.3 → 34, Jungle cat speed 67.3 → 40, Irrawaddy dolphin speed 58.7 → 34, Cottontail speed 54.1 → 31, Sei whale speed 64.5 → 82.6, Onager speed 76.4 → 60, Hare speed 76.1 → 60, Chamois speed 69.8 → 55, Wahoo speed 77.9 → 92.6 |
-| Build and weight | 612 | Cockroach speed 56.2 → 22, Shrimp speed 1.7 → 35, Drill speed 21.5 → 49, Sambar deer speed 37.6 → 65, Patagonian mara speed 69 → 42, Lizard speed 9.7 → 36.5, Slow worm speed 7.4 → 34, Hawaiian bobtail squid speed 11.4 → 37.5, Tawny nurse shark speed 35.9 → 10, Aldabra giant tortoise speed 28.8 → 3 |
-| Equipment | 128 | Adder special 100 → 93, Puff adder special 100 → 93, Horned lizard special 100 → 93, Smooth stingray special 89 → 83, Spotted eagle ray special 93.9 → 87.9, Giant freshwater stingray special 89 → 83, Cownose ray special 93.8 → 87.8, Bluespotted ribbontail ray special 95 → 89, Ray special 97.4 → 91.9, Spiny dogfish special 100 → 94.5 |
-| Passive bodies | 18 | Earthworm senses 72.2 → 30, Slug special 71.6 → 35, Sponge special 52 → 35, Sea urchin special 52 → 35, Sea cucumber special 52 → 35, Starfish special 50.5 → 35, Clam special 48 → 35, Barnacle special 48 → 35, Scallop special 48 → 35, Abalone special 48 → 35 |
-| Minds and waterfowl | 96 | Spider crab tactics 51.4 → 25, Crab tactics 51.1 → 25, Bigfin reef squid intelligence 84.9 → 60, Spiny lobster intelligence 49 → 25, Australian magpie intelligence 82.4 → 60, Caribbean reef squid intelligence 79.5 → 60, Blue jay intelligence 79.1 → 60, Longfin inshore squid intelligence 77.5 → 60, Nightjar intelligence 77.4 → 60, Pigeon intelligence 76.8 → 60 |
-| Class ceilings | 14 | Chinese giant salamander attack 37.9 → 14, Giant clam defense 62.4 → 44, Japanese giant salamander attack 27 → 14, Japanese flying squid endurance 72 → 60, Goliath frog attack 19.6 → 14, Cone snail abilities 96 → 91, Sei whale endurance 99.4 → 96, Longfin inshore squid endurance 63.1 → 60, Baird's beaked whale senses 100 → 97, Electric catfish special 100 → 98 |
-| Relatives | 126 | Trout stamina 49.8 → 73.2, Puff adder agility 79 → 60, European polecat special 87.7 → 69, Asiatic black bear stamina 59.6 → 76, African forest elephant intelligence 67.2 → 83, Rook stamina 61.2 → 75, Amazonian manatee stamina 54.1 → 66, Tapanuli orangutan intelligence 80.9 → 91, African manatee intelligence 43.1 → 53, Black-footed ferret agility 68.4 → 78 |
+| Build and weight | 695 | Cockroach speed 56.2 → 22, Shrimp speed 1.7 → 35, Drill speed 21.5 → 49, Sambar deer speed 37.6 → 65, Patagonian mara speed 69 → 42, Lizard speed 9.7 → 36.5, Jumbo Dragonfly speed 62.8 → 36, Slow worm speed 7.4 → 34, Grass Lizard speed 10.2 → 36.5, Hawaiian bobtail squid speed 11.4 → 37.5 |
+| Equipment | 136 | Adder special 100 → 93, Puff adder special 100 → 93, Horned lizard special 100 → 93, Smooth stingray special 89 → 83, Spotted eagle ray special 93.9 → 87.9, Giant freshwater stingray special 89 → 83, Cownose ray special 93.8 → 87.8, Bluespotted ribbontail ray special 95 → 89, Ray special 97.4 → 91.9, Spiny dogfish special 100 → 94.5 |
+| Passive bodies | 20 | Nudibranch special 83.9 → 35, Sea Hare special 82.7 → 35, Earthworm senses 72.2 → 30, Slug special 71.6 → 35, Sponge special 52 → 35, Sea urchin special 52 → 35, Sea cucumber special 52 → 35, Starfish special 50.5 → 35, Clam special 48 → 35, Barnacle special 48 → 35 |
+| Minds and waterfowl | 120 | Spider crab tactics 51.4 → 25, Crab tactics 51.1 → 25, Bigfin reef squid intelligence 84.9 → 60, Spiny lobster intelligence 49 → 25, Australian magpie intelligence 82.4 → 60, Caribbean reef squid intelligence 79.5 → 60, Hill Myna intelligence 79.2 → 60, Blue jay intelligence 79.1 → 60, Longfin inshore squid intelligence 77.5 → 60, Nightjar intelligence 77.4 → 60 |
+| Class ceilings | 16 | Chinese giant salamander attack 37.9 → 14, Giant clam defense 62.4 → 44, Japanese giant salamander attack 27 → 14, Japanese flying squid endurance 72 → 60, Joro Spider endurance 52.2 → 42, Horned Frog tactics 42.3 → 36, Goliath frog attack 19.6 → 14, Cone snail abilities 96 → 91, Sei whale endurance 99.4 → 96, Longfin inshore squid endurance 63.1 → 60 |
+| Relatives | 129 | Trout stamina 49.8 → 73.2, Puff adder agility 79 → 60, European polecat special 87.7 → 69, Asiatic black bear stamina 59.6 → 76, African forest elephant intelligence 67.2 → 83, Rook stamina 61.2 → 75, Amazonian manatee stamina 54.1 → 66, Tapanuli orangutan intelligence 80.9 → 91, African manatee intelligence 43.1 → 53, Black-footed ferret agility 68.4 → 78 |
 | Farm animals | 3 | Cow attack 65.7 → 47.3, Sheep weaponry 52.6 → 37.9, Goat ferocity 49 → 35.3 |
 
 - **Reviewed inputs** The Amazon river dolphin record describes travel and explicitly notes tight turns. It uses ordinary swimming. Baird’s beaked whale draws in prey by suction. The profile documents scraping, so it no longer gets a gripping bite.
@@ -35,7 +35,7 @@ Against the four drafts, 390 animals changed at least one headline rating and 62
 
 ## Readings and uncertainty
 
-18 of 50 recorded speeds qualify. The rest retain their evidence but use the build median. 409 profiles flag at least one uncertain input. 261 masses are estimates.
+18 of 52 recorded speeds qualify. The rest retain their evidence but use the build median. 459 profiles flag at least one uncertain input. 311 masses are estimates.
 
 The old data store m/s. For each medium fit 100 × (1 − exp(−k × km/h)) using the median k implied by individual measurements. The fitted curve resists outliers. The separate faster-animal ceiling can flatten it. Nine old speed scores are zero, including Musk Ox with a recorded pace. Zero scores provide no usable rating anchor.
 
@@ -48,11 +48,19 @@ The old data store m/s. For each medium fit 100 × (1 − exp(−k × km/h)) usi
 
 The fixed dogs already range from 55 to 70 intelligence across breeds, and Goose has 67 against the new bird limit of 60. The new relatives must agree with one another. Slow worm is a lizard and Silkworm represents an adult moth. Neither uses the passive worm limits.
 
-The shortlist supplied the order. All 997 titles were reserved first. Existing aliases were retained, then new aliases were assigned in list order. 2268 new aliases remain. 0 claims dropped.
+The shortlist supplied the order. All 1080 titles were reserved first. Existing aliases were retained, then new aliases were assigned in list order. 2260 new aliases remain. 8 claims dropped.
+- pond turtle stays with Pond Turtle and was removed from Turtle.
+- Adélie penguin stays with Adelie Penguin and was removed from Penguin.
+- moon jellyfish stays with Moon Jellyfish and was removed from Jellyfish.
+- cabbage white stays with Cabbage White and was removed from Butterfly.
+- bushbaby stays with Bushbaby and was removed from Galago.
+- Pill bug stays with Pill Bug and was removed from Woodlouse.
+- Great hornbill stays with Great Hornbill and was removed from Hornbill.
+- Small-clawed otter stays with Small-clawed Otter and was removed from Asian small-clawed otter.
 
 ## Fight replay
 
-A through D matched 237/240 (A 60/60, B 58/60, C 60/60, D 59/60). The extra set matched 29/30. All bets were saved before play. The five close predictions below show the first animal’s win probability.
+A through D matched 237/240 (A 60/60, B 58/60, C 60/60, D 59/60). The extra set matched 29/30. Japan matched 40/40. All bets were saved before play. The five close predictions below show the first animal’s win probability.
 
 - Porbeagle vs Salmon shark 45%, expected loss, got loss.
 - Grey seal vs Crabeater seal 53%, expected win, got win.
@@ -80,10 +88,10 @@ The 240 earlier bets changed winner 0 times. Set E compares the 30 extra bets us
 
 | Set | Matchups | Old close wins | Combined | Gained answers | Lost answers |
 |---|---:|---:|---:|---:|---:|
-| all | 208 | 783 | 1746 | 191 | 0 |
-| land | 157 | 674 | 1426 | 144 | 0 |
-| water | 51 | 109 | 320 | 47 | 0 |
-| first200 | 200 | 762 | 1678 | 182 | 0 |
+| all | 208 | 783 | 1830 | 191 | 0 |
+| land | 157 | 674 | 1496 | 144 | 0 |
+| water | 51 | 109 | 334 | 47 | 0 |
+| first200 | 200 | 762 | 1759 | 182 | 0 |
 
 The 200 distinct opponents include two water practice rounds as in part one. Each original close winner was checked by name. Extra answers are an offline result. Returning players were not measured.
 
@@ -98,18 +106,18 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 | 1 | Megalodon 100 | + Zebrafish 0 |
 | 2 | Orca 94 | + Woodlouse 0 |
 | 3 | African Elephant 92 | + Tardigrade 0 |
-| 4 | Hippopotamus 90 | + Stick insect 0 |
-| 5 | Sperm Whale 90 | + Starfish 0 |
-| 6 | Asian Elephant 89 | + Sponge 0 |
-| 7 | Great White Shark 88 | + Snail 0 |
-| 8 | Rhinoceros 86 | + Slug 0 |
-| 9 | Indian Rhinoceros 84 | + Silverfish 0 |
-| 10 | + African forest elephant 83.2 | + Silkworm 0 |
-| 11 | Tiger Shark 83 | + Seahorse 0 |
-| 12 | + Javan rhinoceros 82.7 | + Sea urchin 0 |
-| 13 | Black Rhinoceros 82 | + Sea snail 0 |
-| 14 | Saltwater Crocodile 80 | + Sea cucumber 0 |
-| 15 | + Bluntnose sixgill shark 79.6 | + Sea anemone 0 |
+| 4 | Hippopotamus 90 | + Swallowtail 0 |
+| 5 | Sperm Whale 90 | + Stink Bug 0 |
+| 6 | Asian Elephant 89 | + Stick insect 0 |
+| 7 | Great White Shark 88 | + Starfish 0 |
+| 8 | Rhinoceros 86 | + Sponge 0 |
+| 9 | Indian Rhinoceros 84 | + Snail 0 |
+| 10 | + African forest elephant 83.2 | + Slug 0 |
+| 11 | Tiger Shark 83 | + Silverfish 0 |
+| 12 | + Javan rhinoceros 82.7 | + Silkworm 0 |
+| 13 | Black Rhinoceros 82 | + Seahorse 0 |
+| 14 | Saltwater Crocodile 80 | + Sea urchin 0 |
+| 15 | + Bluntnose sixgill shark 79.6 | + Sea snail 0 |
 
 ### defense
 
@@ -117,19 +125,19 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 |---:|---|---|
 | 1 | Megalodon 96 | + Zebrafish 0 |
 | 2 | African Elephant 94 | + Wolf spider 0 |
-| 3 | Blue Whale 91 | + Tardigrade 0 |
-| 4 | Bowhead Whale 90.5 | + Stick insect 0 |
-| 5 | Asian Elephant 90 | + Spider 0 |
-| 6 | Sperm Whale 90 | + Silverfish 0 |
-| 7 | + North Pacific right whale 86.9 | + Silkworm 0 |
-| 8 | + North Atlantic right whale 86.4 | + Olm 0 |
-| 9 | Humpback Whale 85 | + Neon tetra 0 |
-| 10 | Hippopotamus 84 | + Moth 0 |
-| 11 | + Southern right whale 83.4 | + Locust 0 |
-| 12 | Fin Whale 83 | + Leafcutter ant 0 |
-| 13 | Indian Rhinoceros 83 | + Jumping spider 0 |
-| 14 | Rhinoceros 82 | + Harvestman 0 |
-| 15 | Whale Shark 82 | + Guppy 0 |
+| 3 | Blue Whale 91 | + Water Strider 0 |
+| 4 | Bowhead Whale 90.5 | + Tardigrade 0 |
+| 5 | Asian Elephant 90 | + Swallowtail 0 |
+| 6 | Sperm Whale 90 | + Stick insect 0 |
+| 7 | + North Pacific right whale 86.9 | + Spider 0 |
+| 8 | + North Atlantic right whale 86.4 | + Silverfish 0 |
+| 9 | Humpback Whale 85 | + Silkworm 0 |
+| 10 | Hippopotamus 84 | + Sea Angel 0 |
+| 11 | + Southern right whale 83.4 | + Olm 0 |
+| 12 | Fin Whale 83 | + Neon tetra 0 |
+| 13 | Indian Rhinoceros 83 | + Moth 0 |
+| 14 | Rhinoceros 82 | + Medaka 0 |
+| 15 | Whale Shark 82 | + Locust 0 |
 
 ### agility
 
@@ -183,13 +191,13 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 | 6 | Raven 95 | + Slug 8 |
 | 7 | + Sumatran orangutan 95 | + Sea urchin 8 |
 | 8 | Bonobo 94 | + Sea snail 8 |
-| 9 | Bottlenose Dolphin 94 | + Sea cucumber 8 |
-| 10 | Cockatoo 94 | + Sea anemone 8 |
-| 11 | Octopus 94 | + Scallop 8 |
-| 12 | Capuchin Monkey 92 | + Sand dollar 8 |
-| 13 | Cuttlefish 92 | + Oyster 8 |
-| 14 | Kea 92 | + Mussel 8 |
-| 15 | Magpie 91 | + Giant clam 8 |
+| 9 | Bottlenose Dolphin 94 | + Sea Hare 8 |
+| 10 | Cockatoo 94 | + Sea cucumber 8 |
+| 11 | Octopus 94 | + Sea anemone 8 |
+| 12 | Capuchin Monkey 92 | + Scallop 8 |
+| 13 | Cuttlefish 92 | + Sand dollar 8 |
+| 14 | Kea 92 | + Oyster 8 |
+| 15 | Magpie 91 | + Nudibranch 8 |
 
 ### special
 
@@ -203,33 +211,33 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 | 6 | Gaboon Viper 97 | + Slug 35 |
 | 7 | Mantis Shrimp 97 | + Sea urchin 35 |
 | 8 | Pufferfish 97 | + Sea snail 35 |
-| 9 | + Eastern green mamba 96.3 | + Sea cucumber 35 |
-| 10 | Blue-Ringed Octopus 96 | + Scallop 35 |
-| 11 | Bullet Ant 96 | + Sand dollar 35 |
-| 12 | Deathstalker Scorpion 96 | + Oyster 35 |
-| 13 | Inland Taipan 96 | + Mussel 35 |
-| 14 | Naked Mole Rat 96 | + Giant clam 35 |
-| 15 | + Baird's beaked whale 95.8 | + Geoduck 35 |
+| 9 | + Eastern green mamba 96.3 | + Sea Hare 35 |
+| 10 | Blue-Ringed Octopus 96 | + Sea cucumber 35 |
+| 11 | Bullet Ant 96 | + Scallop 35 |
+| 12 | Deathstalker Scorpion 96 | + Sand dollar 35 |
+| 13 | Inland Taipan 96 | + Oyster 35 |
+| 14 | Naked Mole Rat 96 | + Nudibranch 35 |
+| 15 | + Baird's beaked whale 95.8 | + Mussel 35 |
 
 ### raw_power
 
 | Rank | Highest | Lowest |
 |---:|---|---|
 | 1 | Humpback Whale 100 | + Zebrafish 0 |
-| 2 | Megalodon 100 | + Yellow-bellied sea snake 0 |
-| 3 | African Elephant 96 | + Wren 0 |
-| 4 | Blue Whale 96 | + Wood frog 0 |
-| 5 | Bowhead Whale 95.5 | + Wolf spider 0 |
-| 6 | + North Pacific right whale 95.4 | + Whip scorpion 0 |
-| 7 | Fin Whale 95.3 | + Vole 0 |
-| 8 | + North Atlantic right whale 95.3 | + Termite 0 |
-| 9 | Sperm Whale 95 | + Tardigrade 0 |
-| 10 | + Southern right whale 94.8 | + Tarantula 0 |
-| 11 | + Gray whale 94.1 | + Swift 0 |
-| 12 | Orca 94 | + Swallow 0 |
-| 13 | + Sei whale 93.9 | + Stick insect 0 |
-| 14 | Asian Elephant 93 | + Spider 0 |
-| 15 | + Bryde's whale 92.9 | + Slug 0 |
+| 2 | Megalodon 100 | + Zebra Finch 0 |
+| 3 | African Elephant 96 | + Yellow-bellied sea snake 0 |
+| 4 | Blue Whale 96 | + Wren 0 |
+| 5 | Bowhead Whale 95.5 | + Wood frog 0 |
+| 6 | + North Pacific right whale 95.4 | + Wolf spider 0 |
+| 7 | Fin Whale 95.3 | + Whip scorpion 0 |
+| 8 | + North Atlantic right whale 95.3 | + Water Strider 0 |
+| 9 | Sperm Whale 95 | + Vole 0 |
+| 10 | + Southern right whale 94.8 | + Termite 0 |
+| 11 | + Gray whale 94.1 | + Tardigrade 0 |
+| 12 | Orca 94 | + Tarantula 0 |
+| 13 | + Sei whale 93.9 | + Swift 0 |
+| 14 | Asian Elephant 93 | + Swallow 0 |
+| 15 | + Bryde's whale 92.9 | + Stick insect 0 |
 
 ### maneuverability
 
@@ -286,10 +294,10 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 | 9 | Salamander 79 | Praying Mantis 8 |
 | 10 | Orca 78 | Bullet Ant 8 |
 | 11 | Donkey 74 | + Termite 8.2 |
-| 12 | Naked Mole Rat 74 | + Butterfly 8.7 |
-| 13 | + Antelope 73.8 | + Ant 8.9 |
-| 14 | + Toad 72.2 | Ladybug 9 |
-| 15 | Dhole 72 | + Silkworm 9.4 |
+| 12 | Naked Mole Rat 74 | + Stink Bug 8.4 |
+| 13 | + Antelope 73.8 | + Cabbage White 8.7 |
+| 14 | + Toad 72.2 | + Butterfly 8.7 |
+| 15 | Dhole 72 | + Ant 8.9 |
 
 ### tactics
 
@@ -303,13 +311,13 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 | 6 | Octopus 92 | + Slug 5 |
 | 7 | Orangutan 92 | + Sea urchin 5 |
 | 8 | + Sumatran orangutan 91.8 | + Sea snail 5 |
-| 9 | Capuchin Monkey 91 | + Sea cucumber 5 |
-| 10 | Cockatoo 91 | + Sea anemone 5 |
-| 11 | Cuttlefish 91 | + Scallop 5 |
-| 12 | Magpie 91 | + Sand dollar 5 |
-| 13 | + Rook 90.6 | + Oyster 5 |
-| 14 | African Grey Parrot 90 | + Mussel 5 |
-| 15 | Bonobo 90 | + Giant clam 5 |
+| 9 | Capuchin Monkey 91 | + Sea Hare 5 |
+| 10 | Cockatoo 91 | + Sea cucumber 5 |
+| 11 | Cuttlefish 91 | + Sea anemone 5 |
+| 12 | Magpie 91 | + Scallop 5 |
+| 13 | + Rook 90.6 | + Sand dollar 5 |
+| 14 | African Grey Parrot 90 | + Oyster 5 |
+| 15 | Bonobo 90 | + Nudibranch 5 |
 
 ### senses
 
@@ -327,29 +335,29 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 | 10 | Peregrine Falcon 95 | + Slug 30 |
 | 11 | Barn Owl 94 | + Sea urchin 30 |
 | 12 | False Killer Whale 94 | + Sea snail 30 |
-| 13 | Great Horned Owl 94 | + Sea cucumber 30 |
-| 14 | Hammerhead Shark 94 | + Sea anemone 30 |
-| 15 | Platypus 94 | + Scallop 30 |
+| 13 | Great Horned Owl 94 | + Sea Hare 30 |
+| 14 | Hammerhead Shark 94 | + Sea cucumber 30 |
+| 15 | Platypus 94 | + Sea anemone 30 |
 
 ### ferocity
 
 | Rank | Highest | Lowest |
 |---:|---|---|
-| 1 | Megalodon 91 | + Megamouth shark 0 |
-| 2 | Orca 91 | + Tardigrade 1 |
-| 3 | Sloth Bear 91 | + Starfish 1 |
-| 4 | Fighting Bull 90 | + Sponge 1 |
-| 5 | Hippopotamus 89 | + Snail 1 |
-| 6 | Honey Badger 84 | + Slug 1 |
-| 7 | African Lion 83 | + Sea urchin 1 |
-| 8 | Oceanic Whitetip Shark 82 | + Sea snail 1 |
-| 9 | Stoat 82 | + Sea cucumber 1 |
-| 10 | American Pit Bull Terrier 80 | + Sea anemone 1 |
-| 11 | Betta Fish 80 | + Scallop 1 |
-| 12 | False Killer Whale 80 | + Sand dollar 1 |
-| 13 | Humboldt Squid 80 | + Oyster 1 |
-| 14 | Indian Rhinoceros 80 | + Mussel 1 |
-| 15 | Tiger Shark 80 | + Giant clam 1 |
+| 1 | Megalodon 91 | + Sea Hare 0 |
+| 2 | Orca 91 | + Megamouth shark 0 |
+| 3 | Sloth Bear 91 | + Tardigrade 1 |
+| 4 | Fighting Bull 90 | + Starfish 1 |
+| 5 | Hippopotamus 89 | + Sponge 1 |
+| 6 | Honey Badger 84 | + Snail 1 |
+| 7 | African Lion 83 | + Slug 1 |
+| 8 | Oceanic Whitetip Shark 82 | + Sea urchin 1 |
+| 9 | Stoat 82 | + Sea snail 1 |
+| 10 | American Pit Bull Terrier 80 | + Sea cucumber 1 |
+| 11 | Betta Fish 80 | + Sea anemone 1 |
+| 12 | False Killer Whale 80 | + Scallop 1 |
+| 13 | Humboldt Squid 80 | + Sand dollar 1 |
+| 14 | Indian Rhinoceros 80 | + Oyster 1 |
+| 15 | Tiger Shark 80 | + Nudibranch 1 |
 
 ### weaponry
 
@@ -359,37 +367,37 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 | 2 | Gaboon Viper 96 | + Woodlouse 0 |
 | 3 | Box Jellyfish 93 | + Vole 0 |
 | 4 | Great White Shark 91 | + Tardigrade 0 |
-| 5 | Hippopotamus 91 | + Stick insect 0 |
-| 6 | Orca 89 | + Starfish 0 |
-| 7 | African Elephant 87 | + Sponge 0 |
-| 8 | Inland Taipan 86 | + Snail 0 |
-| 9 | Portuguese Man o' War 86 | + Slug 0 |
-| 10 | Tiger Shark 86 | + Slow worm 0 |
-| 11 | Rhinoceros 85 | + Silverfish 0 |
-| 12 | Black Mamba 84 | + Silver carp 0 |
-| 13 | Indian Rhinoceros 84 | + Silkworm 0 |
-| 14 | + Bluntnose sixgill shark 83.2 | + Shrew 0 |
-| 15 | + Javan rhinoceros 82.9 | + Seahorse 0 |
+| 5 | Hippopotamus 91 | + Swallowtail 0 |
+| 6 | Orca 89 | + Stick insect 0 |
+| 7 | African Elephant 87 | + Starfish 0 |
+| 8 | Inland Taipan 86 | + Sponge 0 |
+| 9 | Portuguese Man o' War 86 | + Snail 0 |
+| 10 | Tiger Shark 86 | + Slug 0 |
+| 11 | Rhinoceros 85 | + Slow worm 0 |
+| 12 | Black Mamba 84 | + Silverfish 0 |
+| 13 | Indian Rhinoceros 84 | + Silver carp 0 |
+| 14 | + Bluntnose sixgill shark 83.2 | + Silkworm 0 |
+| 15 | + Javan rhinoceros 82.9 | + Shrew 0 |
 
 ### protection
 
 | Rank | Highest | Lowest |
 |---:|---|---|
 | 1 | Bowhead Whale 88 | + Zebrafish 0 |
-| 2 | African Elephant 84 | + Wood frog 0 |
-| 3 | Whale Shark 84 | + Wolf spider 0 |
-| 4 | Blue Whale 82 | Vampire Squid 0 |
-| 5 | Galapagos Tortoise 82 | + Tarsier 0 |
-| 6 | Hippopotamus 82 | + Tardigrade 0 |
-| 7 | Asian Elephant 80 | + Tarantula 0 |
-| 8 | Sperm Whale 80 | + Swift 0 |
-| 9 | + North Pacific right whale 78.5 | + Swallow 0 |
-| 10 | + Aldabra giant tortoise 78.3 | + Stick insect 0 |
-| 11 | Megalodon 78 | + Spider 0 |
-| 12 | + North Atlantic right whale 77.9 | + Silverfish 0 |
-| 13 | Humpback Whale 76 | + Silkworm 0 |
-| 14 | Indian Rhinoceros 76 | + Shrew 0 |
-| 15 | + Southern right whale 74.2 | + Roborovski hamster 0 |
+| 2 | African Elephant 84 | + Zebra Finch 0 |
+| 3 | Whale Shark 84 | + Wood frog 0 |
+| 4 | Blue Whale 82 | + Wolf spider 0 |
+| 5 | Galapagos Tortoise 82 | + White-eye 0 |
+| 6 | Hippopotamus 82 | + Water Strider 0 |
+| 7 | Asian Elephant 80 | Vampire Squid 0 |
+| 8 | Sperm Whale 80 | + Tarsier 0 |
+| 9 | + North Pacific right whale 78.5 | + Tardigrade 0 |
+| 10 | + Aldabra giant tortoise 78.3 | + Tarantula 0 |
+| 11 | Megalodon 78 | + Swift 0 |
+| 12 | + North Atlantic right whale 77.9 | + Swallowtail 0 |
+| 13 | Humpback Whale 76 | + Swallow 0 |
+| 14 | Indian Rhinoceros 76 | + Stick insect 0 |
+| 15 | + Southern right whale 74.2 | + Spider 0 |
 
 ### toughness
 
@@ -399,17 +407,17 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 | 2 | African Elephant 95 | + Wolf spider 0 |
 | 3 | Bowhead Whale 94 | Vampire Squid 0 |
 | 4 | Blue Whale 93 | + Tardigrade 0 |
-| 5 | Asian Elephant 92 | Stag Beetle 0 |
-| 6 | Sperm Whale 92 | + Silverfish 0 |
-| 7 | + North Pacific right whale 89.3 | + Silkworm 0 |
-| 8 | + North Atlantic right whale 88.9 | Red-Eyed Tree Frog 0 |
-| 9 | Fin Whale 88 | Portuguese Man o' War 0 |
-| 10 | Hippopotamus 88 | Poison Dart Frog 0 |
-| 11 | Humpback Whale 88 | + Moth 0 |
-| 12 | Whale Shark 88 | Monarch Butterfly 0 |
-| 13 | + Southern right whale 86.2 | + Jumping spider 0 |
-| 14 | Indian Rhinoceros 85 | + Hawaiian bobtail squid 0 |
-| 15 | Orca 84 | + Harvestman 0 |
+| 5 | Asian Elephant 92 | + Swallowtail 0 |
+| 6 | Sperm Whale 92 | + Stink Bug 0 |
+| 7 | + North Pacific right whale 89.3 | Stag Beetle 0 |
+| 8 | + North Atlantic right whale 88.9 | + Silverfish 0 |
+| 9 | Fin Whale 88 | + Silkworm 0 |
+| 10 | Hippopotamus 88 | Red-Eyed Tree Frog 0 |
+| 11 | Humpback Whale 88 | Portuguese Man o' War 0 |
+| 12 | Whale Shark 88 | Poison Dart Frog 0 |
+| 13 | + Southern right whale 86.2 | + Moth 0 |
+| 14 | Indian Rhinoceros 85 | Monarch Butterfly 0 |
+| 15 | Orca 84 | + Jumping spider 0 |
 
 ### speed
 
@@ -443,10 +451,10 @@ A plus marks a new animal. Ties use alphabetical order from the top. Review caug
 | 6 | Pufferfish 97 | + Slug 35 |
 | 7 | Deathstalker Scorpion 96 | + Sea urchin 35 |
 | 8 | Gaboon Viper 96 | + Sea snail 35 |
-| 9 | + Banded sea krait 95.5 | + Sea cucumber 35 |
-| 10 | + Coral snake 95.3 | + Scallop 35 |
-| 11 | + Eastern green mamba 95.3 | + Sand dollar 35 |
-| 12 | + Baird's beaked whale 95 | + Oyster 35 |
-| 13 | Black-necked Spitting Cobra 95 | + Mussel 35 |
-| 14 | Blue-Ringed Octopus 95 | + Giant clam 35 |
-| 15 | Inland Taipan 95 | + Geoduck 35 |
+| 9 | + Banded sea krait 95.5 | + Sea Hare 35 |
+| 10 | + Coral snake 95.3 | + Sea cucumber 35 |
+| 11 | + Eastern green mamba 95.3 | + Scallop 35 |
+| 12 | + Baird's beaked whale 95 | + Sand dollar 35 |
+| 13 | Black-necked Spitting Cobra 95 | + Oyster 35 |
+| 14 | Blue-Ringed Octopus 95 | + Nudibranch 35 |
+| 15 | Inland Taipan 95 | + Mussel 35 |

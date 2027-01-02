@@ -9,10 +9,10 @@ const asked = questions.filter(({ onlyHere }) => code === 'en' || !onlyHere);
 <section class="about" aria-labelledby="about-title">
     <h2 id="about-title">How Extreme Diff works</h2>
     <div>
-        {asked.map(({ q, a, local, link, onlyHere }) => (
+        {asked.map(({ q, a, local, link, onlyHere, counts }) => (
             <article data-in-english={onlyHere}>
                 <h3>{q}</h3>
-                <p><span>{a}</span>{local && <> <span data-local-time></span></>}{link && <> <a href={link.href}>{link.text}</a></>}</p>
+                <p><span data-counts={counts}>{a}</span>{local && <> <span data-local-time></span></>}{link && <> <a href={link.href}>{link.text}</a></>}</p>
             </article>
         ))}
     </div>

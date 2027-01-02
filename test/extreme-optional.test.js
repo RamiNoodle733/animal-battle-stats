@@ -24,10 +24,10 @@ function run(stall) {
     const env = vm.createContext({
         lookUp: require('../astro/src/lib/animal-names.mjs').lookUp,
         searchAnimals: require('../astro/src/lib/animal-search.mjs').searchAnimals,
-        input, list, AbortController, game: { d: 11, picks: [], startedAt: 1 }, today: 11,
+        input, list, AbortController, ...require('../lib/extreme-roster.mjs'), today: 11, game: { d: 11, picks: [], startedAt: 1 },
         root: { dataset: { phase: 'pick' } }, original: { roster, models: {} }, animals: new Map(),
         say: line => line, tongue: () => 'en', esc: s => s, weighed: false, talk: null, NEVER_OURS: [],
-        choose: slug => sent.push(slug), refuse: noop, withMore: d => d >= 11, fightersOf: () => ({ more: {} }),
+        choose: slug => sent.push(slug), refuse: noop,
         setTimeout(fn, ms) { delays.set(fn, ms); return fn; }, clearTimeout: fn => delays.delete(fn),
         later: async () => {
             if (stall === 'module') await gate.promise;

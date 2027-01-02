@@ -21,9 +21,12 @@ export function reviewFocus(fights, say) {
 
 export function createReview(engine, models) {
     if (models.more) {
-        const before = createReview(engine, { land: models.land, water: models.water });
-        const after = createReview(engine, models.more);
-        const reviewer = row => forDay(models, row?.d) === models ? before : after;
+        const reviews = new Map();
+        const reviewer = row => {
+            const version = forDay(models, row?.d);
+            if (!reviews.has(version)) reviews.set(version, createReview(engine, { land: version.land, water: version.water }));
+            return reviews.get(version);
+        };
         return {
             inspect: row => reviewer(row).inspect(row),
             exchange: row => reviewer(row).exchange(row),

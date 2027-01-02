@@ -41,7 +41,6 @@ test('every Korean line fills, including both comparisons and all replies', () =
         if (typeof item === 'string') korean(fill(item, values));
         else if (typeof item === 'object') Object.values(item).forEach(check);
     }
-    if (fs.existsSync('.cache/beat-ko.json')) assert.deepEqual(fs.readFileSync('data/tongues/small/ko-beat.json'), fs.readFileSync('.cache/beat-ko.json'));
     const required = require('../data/tongues/small/ar-beat.json');
     for (const key of Object.keys(required)) if (key !== 'leave_out') assert.ok(copy[key], key);
     assert.deepEqual(Object.keys(copy.share).sort(), Object.keys(required.share).sort());

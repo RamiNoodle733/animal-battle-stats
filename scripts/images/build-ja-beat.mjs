@@ -26,7 +26,7 @@ async function label(words, color, width, left, top) {
 
 const labels = lang === 'ar'
     ? [...await label(copy.title, '#ffcf38', 455, 372, 18), ...await label(copy.subtitle, '#fff5de', 230, 232, 274)]
-    : [...await label(copy.title, '#ffcf38', 872, 177, 26), ...await label(copy.subtitle, '#fff5de', ...(lang === 'ko' ? [310, 205, 288] : [201, 260, 300]))];
+    : [...await label(copy.title, '#ffcf38', 872, 177, 26), ...await label(copy.subtitle, '#fff5de', ...(lang === 'ko' ? [272, 214, 292] : [201, 260, 300]))];
 const scene = await sharp('images/games/extreme-diff/land.webp').resize(1200, 630).modulate({ brightness: .72 })
     .composite([{ input: elephant, left: 492, top: 162 }, { input: human, left: 318, top: 378 }, ...labels])
     .png().toBuffer();

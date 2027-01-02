@@ -18,16 +18,16 @@ const told = 'abs:kept-told';
 // The animals that come with a guest who makes an account, the closest win first and the newest of equals. The server takes
 // the extra rounds of the last 60 days, and a day's seven fights only together with that day's score (verify in
 // lib/extreme-rounds.js). A day that is on an account already stays there, and so do its animals.
-export function comeAlong(today) {
+export function comeAlong(today, hasCard = () => true) {
     if (!WIN_KEEP) return [];
     const days = new Set(unsaved(null, today).map(({ day }) => day));
     const { kept } = addUp(stored().filter(({ d, r }) => r === null ? days.has(d) : d > today - KEPT_DAYS));
-    return Object.keys(kept).filter(slug => has(kept, slug)).reverse()
+    return Object.keys(kept).filter(slug => hasCard(slug) && has(kept, slug)).reverse()
         .sort((a, b) => kept[a][0] - kept[b][0] || kept[b][1] - kept[a][1])
         .map(slug => ({ slug, rim: rimOf(kept[slug][0]) }));
 }
 
-export function makeKeeps(root, today, redraw) {
+export function makeKeeps(root, today, redraw, hasCard) {
     const $ = selector => root.querySelector(selector);
     const link = $('[data-goal]');
     for (const name of ['bears_seen', 'animal_kept', 'bear_first', 'bear_second', 'bear_all', 'near_miss_seen', 'chase_seen', 'chase_start', 'chase_won']) {
@@ -41,7 +41,7 @@ export function makeKeeps(root, today, redraw) {
     function already() {
         try { if (localStorage.getItem(told)) return 0; } catch { return 0; }
         const kept = current();
-        const n = Object.keys(kept).filter(slug => has(kept, slug)).length;
+        const n = Object.keys(kept).filter(slug => hasCard(slug) && has(kept, slug)).length;
         if (n < 2) return 0;
         shown = true;
         return n;
@@ -127,11 +127,11 @@ export function makeKeeps(root, today, redraw) {
         game.arenaReady = arena.then(module => module?.goldArena($('[data-stage]'))).catch(() => { arena = null; });
     }
 
-    function award(game, i) {
+    function award(game, i, withoutCard) {
         const before = current();
         if (game.picks.length === 7) game.before = before;
         const slug = game.picks[i];
-        if (!earned(game, i) || has(before, slug)) return false;
+        if (withoutCard || !earned(game, i) || has(before, slug)) return false;
         measure('animal_kept');
         if (bears.animals.includes(slug)) {
             const n = wonOf(bears, before) + game.picks.filter((s, j) => bears.animals.includes(s) && !has(before, s) && earned(game, j)).length;
@@ -139,7 +139,7 @@ export function makeKeeps(root, today, redraw) {
         }
         if (!i && game.goal?.set.animals.includes(slug)) measure('chase_won');
         // A round only counts once it's over. Somebody's very first animal says so.
-        return Object.keys(before).length || game.picks.some((s, j) => j < i && earned(game, j)) ? true : 'first';
+        return Object.keys(before).some(hasCard) || game.picks.some((s, j) => j < i && hasCard(s) && earned(game, j)) ? true : 'first';
     }
 
     function before(game) {

@@ -34,7 +34,7 @@ const LEFT = 628;
 const WIDE = 524;
 
 // The arena, dark behind the words on the right, with an animal on the sand or in the water.
-function arena(ctx, scene, fighter, sea, slug) {
+function arena(ctx, scene, fighter, sea, slug, facing) {
     ctx.drawImage(scene, 0, 630 - 1200 * scene.height / scene.width, 1200, 1200 * scene.height / scene.width);
     const shade = ctx.createLinearGradient(380, 0, 700, 0);
     shade.addColorStop(0, 'rgba(15,12,10,0)');
@@ -61,7 +61,7 @@ function arena(ctx, scene, fighter, sea, slug) {
     ctx.shadowColor = 'rgba(0,0,0,.75)';
     ctx.shadowBlur = 26;
     ctx.shadowOffsetY = 14;
-    if (mirrorArt(slug, 'a')) {
+    if (facing ? facing === 'left' : mirrorArt(slug, 'a')) {
         ctx.translate(624, 0);
         ctx.scale(-1, 1);
     }
@@ -109,7 +109,7 @@ async function card(root, animal, slug) {
         ctx.fill();
     }
 
-    arena(ctx, scene, fighter, animal?.sea, slug);
+    arena(ctx, scene, fighter, animal?.sea, slug, animal?.facing);
 
     function heading(name, center, x = LEFT, room = WIDE, title) {
         font(100);

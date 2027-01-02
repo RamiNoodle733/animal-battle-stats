@@ -242,7 +242,7 @@ async function play() {
 
 async function start() {
     retry.hidden = true;
-    const [info, list] = await Promise.all([request('see'), roster()]);
+    const [info, list] = await Promise.all([request('see'), roster(true)]);
     ({ bySlug, models } = list);
     picker.load(list.animals);
     message.textContent = '';

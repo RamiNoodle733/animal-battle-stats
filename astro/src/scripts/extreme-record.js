@@ -2,6 +2,7 @@ import { addUp, rowKey } from '../../../lib/extreme-record.mjs';
 import { panicField } from '../../../lib/extreme-pay.mjs';
 import { dayNumber, finished, keptRounds, savedGame } from '../lib/extreme-diff-day.mjs';
 import { read, write } from './round-store.js';
+import { withMore } from '../../../lib/extreme-roster.mjs';
 
 export { remember } from './round-store.js';
 
@@ -53,7 +54,11 @@ export async function importOnce(loadAnimalIndex, today = dayNumber(Date.now()))
     } catch { return []; }
     const [animals, { fightersOf, replayRow }] = await Promise.all([loadAnimalIndex(), import('../../../lib/extreme-replay.mjs')]);
     if (!animals.length) return [];
-    const fighters = fightersOf(animals);
+    const known = new Set(animals.map(a => a.s));
+    const needMore = games.some(game => withMore(game.d) && game.p?.some(s => s && !known.has(s)));
+    const more = needMore ? await import('./site.js').then(site => site.loadMoreAnimals()) : [];
+    if (needMore && !more.length) return []; // keep the migration for a later retry
+    const fighters = fightersOf(animals, more);
     const imported = games.map(game => replayRow(game, fighters)).filter(Boolean);
     const current = read();
     const byKey = new Map([...imported, ...current].map(row => [rowKey(row), row]));

@@ -2,21 +2,22 @@
 import { dayNumber, savedGame, saveKey } from '../lib/extreme-diff-day.mjs';
 import { readGuess } from '../lib/next-guess.mjs';
 import * as talk from '../lib/extreme-diff-comments.mjs';
-import { named } from '../lib/tongue.mjs';
+import { named, tongue } from '../lib/tongue.mjs';
+import { withMore } from '../../../lib/extreme-roster.mjs';
 import { learn } from './tongue.js';
-import { loadAnimalIndex, freshPage } from './site.js';
+import { loadAnimalIndex, loadMoreAnimals, freshPage } from './site.js';
 import { blockedBy, fightPicker, refuse } from './fight-picker.js';
 
 export async function homeFirst(stage, form) {
     const [animals, reader] = await Promise.all([loadAnimalIndex(), learn(import.meta.glob('../../../data/tongues/daily/??.json'))]);
     if (!animals.length) throw new Error('No animals');
     if (reader) talk.speakAs(reader.jokes);
-    const roster = named(animals);
+    const day = Number(stage.dataset.day);
+    const roster = named(withMore(day) ? animals.concat(await loadMoreAnimals(tongue())) : animals);
     const search = reader?.(roster).lookUp;
     const input = form.querySelector('input');
     const list = form.querySelector('ul');
     const hint = form.querySelector('[role=status]');
-    const day = Number(stage.dataset.day);
     // The daily deal always opens on land. Check the opponent again against the actual deal on the game page.
     const round = { slug: stage.dataset.slug, arena: 'land' };
     const blocked = animal => blockedBy(animal, round);

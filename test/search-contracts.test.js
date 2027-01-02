@@ -135,6 +135,15 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
             assert.equal(canonicalFrom(page), link.href);
             return;
         }
+        if (link.pathname === '/credits/more') {
+            assert.equal(url, SITE_ORIGIN + '/credits');
+            assert.equal(link.href, SITE_ORIGIN + '/credits/more');
+            assert.ok(!sitemapPaths.has(link.pathname) && !leftOut.has(link.pathname));
+            const page = fs.readFileSync(fileFor(link.href), 'utf8');
+            assert.match(page, /<meta name="robots" content="noindex, follow"/);
+            assert.equal(canonicalFrom(page), link.href);
+            return;
+        }
         if (link.pathname === '/clicks') {
             assert.equal(url, SITE_ORIGIN + '/rare-animals');
             assert.equal(link.href, SITE_ORIGIN + '/clicks');

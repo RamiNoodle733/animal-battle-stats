@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../lib/site.js';
+import animals from '../../../../data/more-animals.json';
+import credits from '../../../../data/more-credits.json';
+const rows = animals.slice().sort((a, b) => a.n.localeCompare(b.n, 'en'));
+---
+<Base title={`Extreme Diff photo credits | ${SITE.name}`} description="The people who took the photos of more animals in Extreme Diff." path="/credits/more" noindex biome="forest">
+    <div class="credits screen-grid">
+        <aside class="panel">
+            <div class="panel-head"><Icon name="camera" size={30} /><h1 class="panel-title">Photo credits</h1></div>
+            <div class="panel-body prose">
+                <p>We removed the backgrounds and resized these photos. Each cutout keeps the license of the original photo.</p>
+                <a class="link" href="/credits">All other photo credits</a>
+            </div>
+        </aside>
+        <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">Extreme Diff</h2><span class="aside">{rows.length} photos</span></div>
+            <ul class="scroll">
+                {rows.map(({ n, s, i }) => {
+                    const photo = credits[s];
+                    return <li id={s}>
+                        <img data-photo={i} loading="lazy" decoding="async" width="56" height="40" alt="" />
+                        <b>{n}</b>
+                        <span><a class="link" href={photo.pageUrl}>{photo.title}</a> by {photo.author} · <a class="link" href={photo.licenseUrl}>{photo.license}</a></span>
+                    </li>;
+                })}
+            </ul>
+        </section>
+    </div>
+</Base>
+
+<script>
+    const show = image => { image.src = image.dataset.photo; };
+    const observer = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting) {
+            show(entry.target);
+            observer.unobserve(entry.target);
+        }
+    });
+    for (const img of document.querySelectorAll('[data-photo]')) {
+        if (observer) observer.observe(img);
+        else show(img);
+    }
+</script>
+
+<style>
+    .credits { grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); max-width: 1300px; margin: 0 auto; }
+    section { min-height: 0; }
+    ul { flex: 1; min-height: 0; margin: 0; padding: 10px 14px; list-style: none; display: grid; gap: 6px; align-content: start; }
+    li { display: grid; grid-template-columns: 56px 170px minmax(0, 1fr); align-items: center; gap: 10px; padding: 4px 8px; background: rgba(9, 10, 12, 0.4); border: 1px solid var(--line); border-radius: 8px; font-size: 0.84rem; }
+    img { width: 100%; object-fit: contain; }
+    li span { color: var(--text-2); overflow-wrap: anywhere; }
+    @media (max-width: 860px) {
+        .credits { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+        li { grid-template-columns: 44px minmax(0, 1fr); }
+        li span { grid-column: 2; }
+    }
+</style>

@@ -13,8 +13,11 @@ import styles from '../styles/round-wall.css?inline';
 async function wins(today) {
     try {
         const { comeAlong } = await import('./extreme-keeps.js');
-        const all = comeAlong(today);
-        const animal = all.length && named(await loadAnimalIndex()).find(({ s }) => s === all[0].slug);
+        const wins = comeAlong(today);
+        if (!wins.length) return null;
+        const cards = new Map(named(await loadAnimalIndex()).map(a => [a.s, a]));
+        const all = wins.filter(({ slug }) => cards.has(slug));
+        const animal = all.length && cards.get(all[0].slug);
         return animal ? { n: all.length, rim: all[0].rim, animal } : null;
     } catch { return null; }
 }

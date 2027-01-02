@@ -31,25 +31,28 @@ const live = () => {
 live();
 document.addEventListener('visibilitychange', live);
 
-let indexPromise = null;
-
-export function loadAnimalIndex() {
-    if (!indexPromise) {
-        // Asked for just like the <link rel="preload"> in the games' pages, so that the one it brought is used.
-        const get = () => fetch('/data/animals-lite.json').then((response) => {
-            if (!response.ok) throw new Error(`animals-lite ${response.status}`);
+const indexes = new Map();
+function loadIndex(url) {
+    if (!indexes.has(url)) {
+        const get = () => fetch(url).then(response => {
+            if (!response.ok) throw new Error(url + ' ' + response.status);
             return response.json();
         });
-        // A dropped request on a weak phone connection gets one more try a second later, and a
-        // failure isn't kept, so the next caller (search, Vote, Versus) asks again.
-        indexPromise = get()
-            .catch(() => new Promise((resolve) => setTimeout(resolve, 1000)).then(get))
-            .catch(() => {
-                indexPromise = null;
-                return [];
-            });
+        // Retry a dropped request once. A later caller can try again.
+        indexes.set(url, get().catch(() => new Promise(resolve => setTimeout(resolve, 1000)).then(get))
+            .catch(() => { indexes.delete(url); return []; }));
     }
-    return indexPromise;
+    return indexes.get(url);
+}
+
+export function loadAnimalIndex() {
+    return loadIndex('/data/animals-lite.json');
+}
+
+export function loadMoreAnimals(code = 'en') {
+    return loadIndex('/data/animals-more' + (code === 'en' ? '' : '-' + code) + '.json')
+        // Search needs a numeric tie breaker. These animals have no rating rank.
+        .then(rows => rows.map(animal => ({ ...animal, r: 1000 })));
 }
 
 // Equal-area sizing variables for an animal image (see .animal-art in abs.css).

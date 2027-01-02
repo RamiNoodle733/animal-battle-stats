@@ -112,7 +112,8 @@ async function showHeld(box, signal) {
     try {
         const [{ held, countHeld, monthName, pictures }, { stillFree }] = await Promise.all([import('./held.js'), import('./still-free.js')]);
         if (signal.aborted || !box.isConnected) return;
-        const [table, list] = await Promise.all([held({}, signal), loadAnimalIndex()]);
+        const { extremeAnimals } = await import('./extreme-animals.js');
+        const [table, list] = await Promise.all([held({}, signal), extremeAnimals()]);
         if (signal.aborted || !box.isConnected) return;
         const animals = new Map(list.map(a => [a.s, a]));
         const title = document.createElement('p');
@@ -141,7 +142,8 @@ async function showHeld(box, signal) {
         }
         note.textContent = 'Nobody holds an animal yet this month.';
         note.hidden = Boolean(table.count);
-        const free = stillFree(hub.querySelector('[data-still-free]'), table.taken, Number(box.dataset.total) - table.count);
+        const total = Number(box.dataset.total) + (list.some(a => a.f) ? Number(box.dataset.extra) : 0);
+        const free = stillFree(hub.querySelector('[data-still-free]'), table.taken, total - table.count);
         const play = document.createElement('a');
         play.href = '/extreme-diff';
         play.className = 'btn btn-gold';

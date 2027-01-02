@@ -2,13 +2,13 @@
 // viewer's phone (join-room.js). Who stands where, how big each one is, and a whole fight from the first hit to the
 // stamp. It follows scripts/extreme-diff.js, whose own copy also carries comments, days and rivals.
 import facing from '../../../data/art-facing.json';
+import { mirrorPhoto } from '../../../lib/extreme-roster.mjs';
 import { LABELS, blows } from '../lib/extreme-diff.mjs';
 import { heavy, say } from '../lib/tongue.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { artVars } from './site.js';
 import { sfx } from './sfx.js';
 
-const facesLeft = new Set(facing.left);
 const FACES = { hit: ['😱', '😬', '👀', '🔥'], hush: ['😨', '👀'], end: ['🔥', '🔥', '😱', '👏'], stomp: ['💀', '😭', '🥱'], none: ['🦗', '👀'] };
 
 export function makeArena(root) {
@@ -58,7 +58,7 @@ export function makeArena(root) {
                 }
             }
             img.style.cssText = artVars(animal);
-            node.querySelector('.xd-body').classList.toggle('mirror', facesLeft.has(animal.s) === (side === 'you'));
+            node.querySelector('.xd-body').classList.toggle('mirror', mirrorPhoto(animal, side === 'you', facing.left));
         }
         drawName($(`[data-tag="${side}"]`), animal, '', animal?.size ? () => animal.size : heavy);
     }

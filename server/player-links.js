@@ -12,6 +12,9 @@ const { withHead } = require('./page-head');
 const { guestDay, guestExtra, guestScore } = require('../astro/src/lib/extreme-diff.mjs');
 const { land } = require('../data/extreme-diff-fighters.json');
 const HOLDABLE = require('../data/holdable.json'); // scripts/build-holdable.mjs
+const MORE = require('../data/more-holdable.json');
+const { withMore } = require('../lib/extreme-roster.mjs');
+const { latestDay } = require('../lib/game-day.mjs');
 
 const SITE = 'https://animalbattlestats.com';
 const LINK = /^\/(profile|beat)\/([A-Za-z0-9_]{3,20})$/;
@@ -37,7 +40,7 @@ const WORDS = {
 // The animal such a link or its picture is about, or null for one that nobody can hold.
 function takeOf(pathname) {
     const slug = (TAKE.exec(pathname)?.[1].toLowerCase() || TAKE_PICTURE.exec(pathname)?.[1]);
-    return slug && Object.hasOwn(HOLDABLE, slug) ? slug : null;
+    return slug && (Object.hasOwn(HOLDABLE, slug) || withMore(latestDay(Date.now())) && Object.hasOwn(MORE, slug)) ? slug : null;
 }
 
 // The built page such a link opens, or null when it isn't one.
@@ -83,7 +86,7 @@ function linkPreview(html, pathname, params) {
     });
     const slug = TAKE.test(pathname) && takeOf(pathname);
     if (slug) {
-        const animal = HOLDABLE[slug];
+        const animal = HOLDABLE[slug] || MORE[slug];
         // The game reads which animal it is behind the "#". So the address changes before any script of the page looks at it,
         // and ".f" says that a friend sent it.
         const start = `<script>history.replaceState(null,"","/extreme-diff"+location.search+"#take-${slug}.f")</script>`;

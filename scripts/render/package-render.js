@@ -151,7 +151,9 @@ if (mediaOrigin) {
     const { previewRoster } = require('../../server/challenge-preview');
     const artwork = ['matchup-card', 'player-card'].flatMap((name) => require(`../../server/${name}`).artwork);
     const roster = previewRoster(JSON.parse(fs.readFileSync(path.join(distDir, 'data/animals-lite.json'), 'utf8')));
-    for (const asset of [...artwork, ...Array.from(roster.values(), animal => animal.image)]) {
+    // Extra picks have no Versus card. Their /take/ links still show a photo.
+    const more = require('../../data/more-animals.json').map(row => row.m);
+    for (const asset of [...artwork, ...more, ...Array.from(roster.values(), animal => animal.image)]) {
         if (!asset || !fs.existsSync(path.join(distDir, asset))) throw new Error(`Missing matchup artwork: ${asset}`);
         cardAssets.add(asset.slice(1));
     }

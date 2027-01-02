@@ -16,7 +16,7 @@ import { dare, held, countHeld } from './held.js';
 import { deviceReview, pendingKeys } from './extreme-record.js';
 import { SETS, complete, rimOf, wonOf } from '../lib/win-keep.mjs';
 import { firstGoal, lastChance, roundKeeps } from '../lib/kept-score.mjs';
-import { dayNumber, keptRounds, onThisDevice, savedGame } from '../lib/extreme-diff-day.mjs';
+import { keptRounds, onThisDevice, savedGame } from '../lib/extreme-diff-day.mjs';
 import { EXTRA } from '../../../lib/extreme-pay.mjs';
 import { escapeHtml as esc, scoreVisitor } from './site.js';
 import { say, tongue, until } from '../lib/tongue.mjs';
@@ -118,14 +118,15 @@ export function credit(label, { name, picked }) {
 }
 
 // Yesterday's seven, with the animal that came closest in each. Today's are never shown.
-export function yesterday({ $, today, engine, models, animals, pools, thumb, resultFor, labelOf }) {
+export function yesterday({ $, today, engine, answersOn, animals, pools, thumb, resultFor, labelOf }) {
     const was = ({ end, hp, grade }, animal) => (end === 'win' ? say('You: {animal}, {n} HP', { animal, n: hp }) : say('You: {animal}, {label}', { animal, label: tongue() === 'en' ? LABELS[grade].toLowerCase() : labelOf(grade) }));
     const day = today - 1;
+    const models = answersOn(day);
     const rounds = deal(day, pools);
     const picks = savedGame(day)?.picks || [];
     $('[data-answers]').innerHTML = answers(engine, models, rounds).map(({ opponent, arena, slug, hp }, index) => {
         const [them, best, mine] = [animals.get(opponent), animals.get(slug), animals.get(picks[index])];
-        const yours = mine && models[arena].has(mine.s) ? resultFor(mine.s, rounds[index]) : null;
+        const yours = mine && models[arena].has(mine.s) ? resultFor(mine.s, rounds[index], models) : null;
         return `<li>${thumb(best, 46, 38, 'you')}<span>${say('{animal} beats {them}', { animal: esc(best.n), them: esc(them.n) })}<small>${say('{n} HP left', { n: hp })}${yours ? `<i class="g-${yours.grade}">${was(yours, esc(mine.n))}</i>` : ''}</small></span>${thumb(them, 46, 38, 'them')}</li>`;
     }).join('');
     $('[data-answers-title]').textContent = say('Day {n} answers', { n: day + 1 });
@@ -143,13 +144,16 @@ export function showRecap($, game, score, animals, thumb, labelOf) {
     $('[data-unique-pick]')?.remove();
     $('[data-sum]').textContent = game.results.map(result => result.points).join(' + ') + ' = ' + score;
     const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
-    $('[data-rows]').innerHTML = game.rounds.map((round, index) => {
+    const rows = $('[data-rows]');
+    rows.previousElementSibling.hidden = game.picks.some(slug => animals.get(slug)?.f);
+    rows.innerHTML = game.rounds.map((round, index) => {
         const result = game.results[index];
         const mine = animals.get(game.picks[index]);
         const them = animals.get(round.slug);
         const link = mine ? `/compare?${new URLSearchParams({ a: mine.s, b: them.s, arena: round.arena })}` : `/stats/${them.s}`;
+        const href = mine?.f || them.f ? '' : ` href="${link}"`;
         const how = result.end === 'win' ? say('{label}, {n} HP left', { label: labelOf(result.grade), n: result.hp }) : labelOf(result.grade);
-        return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span><div class="xd-pair">${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></div></a></li>`;
+        return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a${href}>${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span><div class="xd-pair">${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></div></a></li>`;
     }).join('');
 }
 
@@ -196,7 +200,7 @@ async function showHeld($, game, animals, rims, today, line, signal, was) {
     const wins = game.picks.flatMap((slug, i) => rims[i] ? [{ slug, hp: game.results[i].hp }] : [])
         .sort((a, b) => came(b) - came(a) || a.hp - b.hp);
     const animal = slug => animals.get(slug).n;
-    const day = game.animal ? today : dayNumber(Date.now());
+    const day = game.d ?? today;
     const key = game.practice ? 'E' + day + '-' + game.day : 'D' + game.day;
     const again = shown => showHeld($, game, animals, rims, today, line, signal, shown).catch(() => {});
     const onceSaved = shown => {
@@ -277,15 +281,18 @@ export function showKeeps($, game, animals, keeps, today) {
     if (!eligible) return;
     const before = keeps.before(game);
     const result = roundKeeps(game, before, today);
-    const { rims, gold, after, miss, fresh, better } = result;
+    const { rims, gold, after } = result;
+    const fresh = result.fresh.filter(slug => !animals.get(slug)?.f);
+    const miss = !animals.get(result.miss?.slug)?.f && result.miss;
+    const better = !animals.get(result.better?.slug)?.f && result.better;
     tiles.innerHTML = game.results.map(({ grade, points }, i) => {
         const slug = game.picks[i];
         const animal = !NEVER_OURS.includes(slug) && animals.get(slug);
         const name = animal ? animal.n : say('Nobody');
-        const label = say(rims[i] ? '{animal}, {n} points, yours' : '{animal}, {n} points', { animal: name, n: points });
-        const body = animal ? `<a href="/stats/${slug}" aria-label="${esc(label)}"><span><img src="${animal.i}" alt=""></span>${points}</a>`
-            : `<div role="img" aria-label="${esc(label)}"><span></span>${points}</div>`;
-        return `<li class="g-${grade} ${rims[i] || 'gray'}">${body}</li>`;
+        const label = say(rims[i] && !animal?.f ? '{animal}, {n} points, yours' : '{animal}, {n} points', { animal: name, n: points });
+        const body = animal && !animal.f ? `<a href="/stats/${slug}" aria-label="${esc(label)}"><span><img src="${animal.i}" alt=""></span>${points}</a>`
+            : `<div role="img" aria-label="${esc(label)}"><span>${animal ? `<img src="${animal.i}" alt="">` : ''}</span>${points}</div>`;
+        return `<li class="g-${grade} ${!animal?.f && rims[i] || 'gray'}">${body}</li>`;
     }).join('');
     const name = slug => esc(animals.get(slug).n);
     const [bears] = SETS;

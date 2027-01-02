@@ -5,6 +5,7 @@ import { LABELS, MAX_SCORE, rankOf } from '../lib/extreme-diff.mjs';
 import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { dayNumber, onThisDevice, savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
 import { deviceRecord, prepareRecord, recordSaved } from './extreme-record.js';
+import { extremeAnimals } from './extreme-animals.js';
 import { grounds, goal, photo } from './ground.js';
 import { WIN_KEEP } from '../lib/win-keep.mjs';
 import { HELD } from '../lib/held.mjs';
@@ -273,7 +274,7 @@ $('[data-p-plates]').addEventListener('click', async (event) => {
 function paintMains() {
     const mains = player.mains.map((main) => ({ ...main, animal: animals.get(main.slug) })).filter((main) => main.animal);
     $('[data-p-mains]').hidden = !mains.length;
-    $('[data-p-mains-list]').innerHTML = mains.map(({ animal, count: won }) => `<li><a href="/stats/${animal.s}"${animal.g === 'sea' ? ' class="is-water"' : ''}><span class="pf-box"><img class="animal-art" src="${animal.m}" alt="" style="${artVars(animal)}" loading="lazy" decoding="async" /></span><b>${esc(animal.n)}</b><small>Won ${won}</small></a></li>`).join('');
+    $('[data-p-mains-list]').innerHTML = mains.map(({ animal, count: won }) => `<li><a${animal.f ? '' : ` href="/stats/${animal.s}"`}${animal.g === 'sea' ? ' class="is-water"' : ''}><span class="pf-box"><img class="animal-art" src="${animal.m}" alt="" style="${artVars(animal)}" loading="lazy" decoding="async" /></span><b>${esc(animal.n)}</b><small>Won ${won}</small></a></li>`).join('');
 }
 
 function paintCards() {
@@ -546,7 +547,8 @@ if (own) document.addEventListener('abs:reward', ({ detail }) => {
     if (player) loadOwn(); else paidMeanwhile = true;
 });
 
-loadAnimalIndex().then((list) => {
+extremeAnimals().then((list) => {
+    if (list.length) $('[data-p-record]').dataset.roster = list.length;
     animals = new Map(list.flatMap((animal) => [[animal.s, animal], [animal.n.toLowerCase(), animal]]));
     if (!own) return loadPublic();
     return visitor.then((user) => (user ? loadOwn() : guest()));

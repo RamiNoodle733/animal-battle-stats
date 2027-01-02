@@ -62,12 +62,13 @@ export async function drawCard({ title, line, footer, address, fights }, load) {
     write(line, 406, 200, 42, CREAM, { weight: 700, most: WIDTH - EDGE - 406 });
 
     // Draws an animal inside its box, standing or knocked onto its back.
-    const animal = (image, slug, x, y, side) => {
+    const animal = (image, { slug, facing }, x, y, side) => {
         const scale = Math.min(ART.width / image.width, ART.height / image.height);
         const [w, h] = [image.width * scale, image.height * scale];
         ctx.save();
         ctx.translate(x + ART.width / 2, y + ART.height / 2);
-        ctx.scale(mirrorArt(slug, side) ? -1 : 1, side === 'b' ? -1 : 1);
+        const flip = facing ? facing === (side === 'a' ? 'left' : 'right') : mirrorArt(slug, side);
+        ctx.scale(flip ? -1 : 1, side === 'b' ? -1 : 1);
         if (side === 'b') ctx.filter = 'grayscale(1) brightness(.78)';
         ctx.drawImage(image, -w / 2, -h / 2, w, h);
         ctx.restore();
@@ -81,8 +82,8 @@ export async function drawCard({ title, line, footer, address, fights }, load) {
         ctx.roundRect(EDGE - 14, y, WIDTH - 2 * EDGE + 28, ROW.height, 10);
         ctx.fill();
         const box = y + (ROW.height - ART.height) / 2;
-        animal(art[index * 2], winner.slug, EDGE, box, 'a');
-        animal(art[index * 2 + 1], loser.slug, WIDTH - EDGE - ART.width, box, 'b');
+        animal(art[index * 2], winner, EDGE, box, 'a');
+        animal(art[index * 2 + 1], loser, WIDTH - EDGE - ART.width, box, 'b');
 
         // "Ibex beats Gray Wolf", shrunk as one line when the names are long.
         const left = EDGE + ART.width + 24;

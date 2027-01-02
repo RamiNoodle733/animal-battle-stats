@@ -532,7 +532,11 @@ async function servePlayer(req, res, pathname) {
 async function serveTake(req, res, pathname) {
     res.setHeader('Cache-Control', 'no-store');
     const slug = takeOf(pathname);
-    const animal = slug && matchupRoster()?.get(slug);
+    let animal = slug && matchupRoster()?.get(slug);
+    if (slug && !animal) {
+        const row = require('../data/more-animals.json').find(a => a.s === slug);
+        if (row) animal = { name: row.n, image: row.m, sea: row.gr < 20, facing: row.f };
+    }
     if (!animal) return res.writeHead(404).end();
     return sendPicture(req, res, pathname, () => require('./take-card').drawTake(STATIC_DIR, slug, animal), { cacheControl: 'public, max-age=604800' });
 }

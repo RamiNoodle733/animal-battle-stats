@@ -1,5 +1,6 @@
 // Opened only after the player asks. Never re-enter the game, change the result or spend a play.
 import facing from '../../../data/art-facing.json';
+import { mirrorPhoto } from '../../../lib/extreme-roster.mjs';
 import { rowKey } from '../../../lib/extreme-record.mjs';
 import { say } from '../lib/tongue.mjs';
 import { authApi, visitor, escapeHtml as esc } from './site.js';
@@ -24,7 +25,7 @@ export function image(animals, slug, left, big = false) {
     if (NEVER_OURS.includes(slug)) return '';
     const animal = animals.get(slug);
     if (!animal) return '';
-    const turn = facing.left.includes(slug) === left;
+    const turn = mirrorPhoto(animal, left, facing.left);
     return `<img class="rv-photo${turn ? ' rv-turn' : ''}" alt="" src="${esc((big && animal.m) || animal.i)}" decoding="async">`;
 }
 const resultLabel = item => item.points ? item.hp + ' HP' : item.pick ? (item.grade === 'draw' ? say('Draw') : say('Lost')) : say('No pick');

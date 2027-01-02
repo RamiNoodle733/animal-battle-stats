@@ -13,6 +13,8 @@ const ONLY_HIRAGANA = /^[ぁ-ゖー]+$/;
 // English has too ("bear"); kinds, words for several animals that English has no word for; never, insults that are also an
 // animal. Nobody can send in an animal with one of those.
 export function makeTongue(roster, { names, general = {}, kinds = {}, never: insults = [] }, code) {
+    const additions = roster.filter(animal => animal.f && animal.en);
+    if (additions.length) names = { ...names, ...Object.fromEntries(additions.map(a => [a.s, { name: a.n, also: a.o }])) };
     const japanese = code === 'ja';
     const sorted = roster.slice().sort((a, b) => a.r - b.r);
     const english = makeFinder(roster.map((animal) => ({ ...animal, n: animal.en || animal.n })));

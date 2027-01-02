@@ -4,6 +4,7 @@ import { COUNTED } from '../lib/counted.mjs';
 import { authApi, escapeHtml, loadAnimalIndex } from './site.js';
 import { measure, visitStep } from './analytics.js';
 import { toModel } from './fighter.js';
+import { extremeAnimals } from './extreme-animals.js';
 import { shareGame } from './share-game.js';
 
 export const engine = engineModule || globalThis.ABSBattleEngine;
@@ -51,8 +52,8 @@ export function share(code, text = 'I picked 7 animals. Can you beat them, but o
     return shareGame(text, location.origin + '/round/' + code, 'own_round', node, 'Link copied.');
 }
 
-export async function roster() {
-    const animals = await loadAnimalIndex();
+export async function roster(playing = false) {
+    const animals = await (playing ? extremeAnimals() : loadAnimalIndex());
     if (!animals.length) throw new Error('Reload to get the animals.');
     const models = { land: new Map(), water: new Map() };
     for (const animal of animals) {

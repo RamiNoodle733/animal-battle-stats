@@ -39,6 +39,7 @@ export const speaks = (line) => Object.hasOwn(spoken.lines, line);
 export function named(roster) {
     if (spoken.code === 'en') return roster;
     const ours = roster.map((animal) => {
+        if (animal.f && animal.en) return animal;
         return { ...animal, en: animal.n, n: upper(spoken.names[animal.s]?.name || animal.n) };
     });
     // The room also calls somebody just "Wolf" (CALLED in lib/room.mjs).

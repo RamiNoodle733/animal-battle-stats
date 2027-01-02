@@ -13,6 +13,7 @@ import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { OPEN, NAME } from '../lib/heard.mjs';
 import { HELD, TAKE } from '../lib/held.mjs';
 import { famous, holdable } from '../lib/barely.js';
+import moreHeld from '../../../data/more-holdable.json';
 
 const title = `Community: Animal Debates, Votes & Leaderboards | ${SITE.name}`;
 const description = 'Join the Animal Battle Stats community: debate who would win, vote on the strongest animals, climb the player leaderboard and follow the Animal Battle Stats Roblox game.';
@@ -51,7 +52,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                     <button type="button" role="tab" aria-selected="false" data-mid-tab="trending"><Icon name="fire" size={20} />Trending</button>
                     <button type="button" role="tab" aria-selected="false" data-mid-tab="leaders"><Icon name="trophy" size={20} />Records</button>
                 </div>
-                {HELD && <div class="mid-pane scroll" data-mid="held" data-total={holdable().size} aria-live="polite" hidden></div>}
+                {HELD && <div class="mid-pane scroll" data-mid="held" data-total={holdable().size} data-extra={Object.keys(moreHeld).length} aria-live="polite" hidden></div>}
                 {/* scripts/still-free.js shows the first six that nobody holds. */}
                 {HELD && <template data-still-free>
                     <section class="still-free">

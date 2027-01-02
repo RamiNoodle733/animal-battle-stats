@@ -1,10 +1,9 @@
 import engineModule from '../../../js/battle-engine.js';
 import { authApi, escapeHtml as esc } from './site.js';
-import { canFight } from '../lib/extreme-diff.mjs';
+import { fightersOf } from '../../../lib/extreme-roster.mjs';
 import { createReview } from '../lib/fight-review.mjs';
 import { careerFrom } from '../lib/career-review.mjs';
 import { NEVER_OURS } from '../lib/extreme-diff.mjs';
-import { toModel } from './fighter.js';
 import { deviceReview } from './extreme-record.js';
 import { guestKey, image, fightLine, openReview, offerLink, previewFor } from './review-panel.js';
 import { rowKey } from '../../../lib/extreme-record.mjs';
@@ -30,11 +29,7 @@ const button = (node, text, fn) => {
     node.append(b);
 };
 export function forProfile(animals) {
-    const models = { land: new Map(), water: new Map() };
-    for (const [slug, animal] of animals) {
-        if (slug !== animal.s) continue; // The profile also indexes the names.
-        for (const arena of ['land', 'water']) if (canFight(animal, arena)) models[arena].set(slug, toModel(animal));
-    }
+    const models = fightersOf([...new Set(animals.values())]); // The profile also indexes names.
     return createReview(engineModule || globalThis.ABSBattleEngine, models);
 }
 

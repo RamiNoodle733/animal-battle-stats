@@ -25,7 +25,7 @@ export const bonusFor = streak => Math.min(STREAK.days, Math.max(0, streak - 1))
 // onNumber(number): their player number, or null, whenever a save answers.
 // friendName(): the player whose link this is, or null.
 // told(rounds): done once the server knows how these extra rounds began.
-export function makePay({ root, today, resume, told, scored, restart, onStreak, onNumber, friendName }) {
+export function makePay({ root, today, resume, told, scored, restart, onStreak, onNumber, friendName, hasCard }) {
     prepareRecord(loadAnimalIndex);
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
@@ -280,7 +280,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         clear('guest');
         numbers(lines, total('xp'), total('coins'));
         join.hidden = false;
-        const animals = comeAlong(today).length;
+        const animals = comeAlong(today, hasCard).length;
         const won = animals > 1 && say('Make a free account to keep it, and your {n} animals.', { n: animals });
         why = extra ? (rounds < EXTRA.most ? won || say('Make a free account to keep it.') : say('That’s the most that can wait here. Make a free account to keep it.'))
             : (streak > 1 ? (won ? say('Make a free account to keep it, your {n} animals and your {days}-day streak.', { n: animals, days: streak })

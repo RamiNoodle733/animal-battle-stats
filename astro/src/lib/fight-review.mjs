@@ -1,6 +1,7 @@
 // A review uses the same arena, roster and scoring as the fight. Saved results stay untouched.
 import pools from '../../../data/extreme-diff-fighters.json' with { type: 'json' };
 import { packGrades, reallyPlayed } from '../../../lib/extreme-pay.mjs';
+import { forDay } from '../../../lib/extreme-roster.mjs';
 import { EXTRAS, NEVER_OURS, NOBODY, ROUNDS, deal, dealExtra, fight, totalOf } from './extreme-diff.mjs';
 
 const seven = list => Array.isArray(list) && list.length === ROUNDS;
@@ -19,6 +20,16 @@ export function reviewFocus(fights, say) {
 }
 
 export function createReview(engine, models) {
+    if (models.more) {
+        const before = createReview(engine, { land: models.land, water: models.water });
+        const after = createReview(engine, models.more);
+        const reviewer = row => forDay(models, row?.d) === models ? before : after;
+        return {
+            inspect: row => reviewer(row).inspect(row),
+            exchange: row => reviewer(row).exchange(row),
+            inspectFight: (pick, foe, arena, used, d) => reviewer({ d }).inspectFight(pick, foe, arena, used)
+        };
+    }
     // Each matchup is fought at most once per roster. Earlier picks only subtract from these
     // totals and rule out the first few winners. All legal answers count, even ones we never name.
     const tables = { land: new Map(), water: new Map() };

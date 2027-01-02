@@ -1,6 +1,7 @@
 import { titles } from '../../../lib/game-record.mjs';
 import { weight } from '../lib/extreme-diff.mjs';
 import facing from '../../../data/art-facing.json';
+import { mirrorPhoto } from '../../../lib/extreme-roster.mjs';
 import { LADDER, LABELS } from '../lib/extreme-diff.mjs';
 import { artVars, escapeHtml as esc } from './site.js';
 import { canQuick } from '../lib/one-tap.mjs';
@@ -22,8 +23,9 @@ function weekLine(week) {
 }
 
 function photo(animal, left) {
-    const turn = left !== undefined && facing.left.includes(animal.s) === left;
-    return `<a class="pf-box" href="/stats/${esc(animal.s)}"><img class="animal-art" alt="${esc(animal.n)}" src="${esc(animal.m)}" style="${artVars(animal)}${turn ? ';transform:scaleX(-1)' : ''}" decoding="async"></a>`;
+    const turn = left !== undefined && mirrorPhoto(animal, left, facing.left);
+    const link = animal.f ? '' : ` href="/stats/${esc(animal.s)}"`;
+    return `<a class="pf-box"${link}><img class="animal-art" alt="${esc(animal.n)}" src="${esc(animal.m)}" style="${artVars(animal)}${turn ? ';transform:scaleX(-1)' : ''}" decoding="async"></a>`;
 }
 
 function otherHtml(game, s, animals, guest) {

@@ -14,8 +14,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { answers, canFight, dayNumber, deal } from '../../astro/src/lib/extreme-diff.mjs';
-import { toModel } from '../../astro/src/scripts/fighter.js';
+import { answers, dayNumber, deal } from '../../astro/src/lib/extreme-diff.mjs';
+import { fightersOf, forDay, withMore } from '../../lib/extreme-roster.mjs';
 import { drawCard } from './extreme-diff-card.mjs';
 import { discordCheck, toDiscord } from './send.mjs';
 
@@ -43,9 +43,8 @@ const OPENERS = [
 
 export function makePost(day, animals) {
     const bySlug = new Map(animals.map((animal) => [animal.s, animal]));
-    const models = Object.fromEntries(['land', 'water'].map((arena) => [arena,
-        new Map(animals.filter((animal) => canFight(animal, arena)).map((animal) => [animal.s, toModel(animal)]))]));
-    const who = (slug) => ({ slug, name: bySlug.get(slug).n, art: bySlug.get(slug).m });
+    const models = forDay(fightersOf(animals), day);
+    const who = (slug) => ({ slug, name: bySlug.get(slug).n, art: bySlug.get(slug).m, facing: bySlug.get(slug).f });
     // The day's biggest animals go first: that is the fight people have an opinion on.
     const fights = answers(engine, models, deal(day, pools)).reverse()
         .map(({ slug, opponent, arena, hp }) => ({ arena, hp, winner: who(slug), loser: who(opponent) }));
@@ -114,7 +113,9 @@ async function main() {
         if (!response.ok) throw new Error(`${file}: ${response.status}`);
         return Buffer.from(await response.arrayBuffer());
     };
-    const post = makePost(day, JSON.parse(await load('/data/animals-lite.json')));
+    const animals = JSON.parse(await load('/data/animals-lite.json'));
+    if (withMore(day)) animals.push(...JSON.parse(await load('/data/animals-more.json')));
+    const post = makePost(day, animals);
     const picture = await drawCard(post.card, load);
     await mkdir(values.out, { recursive: true });
     await Promise.all([

@@ -4,7 +4,7 @@ import { showLevel } from './levels.js';
 import { makeWeek } from './week-place.js';
 import { GAMES, KEPT_DAYS, paying, payFor } from '../../../lib/lion-pay.mjs';
 import { still } from './extreme-diff-show.js';
-import { offerJoin, signIns } from './join.js';
+import { offerJoin } from './join.js';
 import { kept } from './room-link.js';
 import { waitingLine } from './waiting-line.js';
 import { authApi, showReward, scoreVisitor } from './site.js';
@@ -110,7 +110,6 @@ export function makeLionPay(root) {
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) { week.wait(); draw(); } });
     scoreVisitor.then((user) => {
         player = user?.economy ? user : null;
-        if (!player) signIns();
         draw(); // somebody who just made an account is back for what was waiting
     });
     return {

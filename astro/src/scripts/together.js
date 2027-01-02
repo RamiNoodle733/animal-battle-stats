@@ -131,9 +131,10 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
         }
         return new Promise((done, fail) => {
             signal?.addEventListener('abort', () => fail(signal.reason), { once: true });
-            // The page is waiting for who somebody is. In the game only the last screen needs the ways to sign in.
+            // An open offer needs its buttons even when no name suggestion will flush the batch.
             const game = document.querySelector('[data-extreme]');
-            add({ m, u, h, b, done, fail }, game && u.endsWith('=providers') ? LATER : game && opening ? NEW_HERE : u.endsWith('=me') ? FIRST : SOON);
+            const early = game && u.endsWith('=providers') && !document.querySelector('[data-join-login]')?.href;
+            add({ m, u, h, b, done, fail }, early ? LATER : game && opening ? NEW_HERE : u.endsWith('=me') ? FIRST : SOON);
         });
     });
     put(navigator, 'sendBeacon', (u, data) => {

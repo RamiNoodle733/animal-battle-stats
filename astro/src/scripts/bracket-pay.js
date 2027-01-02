@@ -7,7 +7,7 @@ import { makeWeek } from './week-place.js';
 import { PAY as BRACKET_PAY } from '../lib/bracket.mjs';
 import { untilNext } from '../lib/extreme-diff-day.mjs';
 import { still } from './extreme-diff-show.js';
-import { offerJoin, signIns } from './join.js';
+import { offerJoin } from './join.js';
 import { waitingLine } from './waiting-line.js';
 import { authApi, escapeHtml as esc, showReward, scoreVisitor } from './site.js';
 import { sfx } from './sfx.js';
@@ -144,7 +144,6 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) { week.wait(); draw(); } });
     scoreVisitor.then((user) => {
         player = user?.economy ? user : null;
-        if (!player) signIns();
         // Somebody who just made an account comes back to a new bracket: the finished one is saved all the same.
         draw();
     });

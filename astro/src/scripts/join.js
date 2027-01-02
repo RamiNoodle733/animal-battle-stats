@@ -10,7 +10,8 @@ let ways = null;
 let suggestion;
 // The weekly place and the offer below it promise the same name.
 export const suggestedName = () => (suggestion ||= authApi('name&name='));
-// Which sign-ins are set up. A page that may ask soon calls it early, so the buttons are there at once.
+// All the offers on a page share the first lookup.
+const watching = new WeakSet();
 export const signIns = () => (ways ||= authApi('providers').then((result) => result.body?.data || {}));
 
 // Has this visit been asked already?
@@ -21,15 +22,33 @@ export function asked() {
 // Points the links in `panel` at the sign-ins that work here: [data-join-with="google|roblox"], [data-join-email], [data-join-login].
 // `back`: the page to come back to, ready for an address.
 export function joinLinks(panel, back) {
-    panel.querySelector('[data-join-login]').href = `/login?returnTo=${back}`;
+    const login = panel.querySelector('[data-join-login]');
+    login.href = `/login?returnTo=${back}`;
     const inside = insideApp(navigator.userAgent, navigator.standalone);
-    for (const link of panel.querySelectorAll('[data-join-with]')) {
+    const links = [...panel.querySelectorAll('[data-join-with]')];
+    for (const link of links) {
         const by = link.dataset.joinWith;
         link.href = `/api/auth?action=${by}-start&returnTo=${back}`;
         const words = link.querySelector('span');
         words.dataset.short = by === 'google' ? 'Google' : 'Roblox'; // on a phone (abs.css)
         link.setAttribute('aria-label', words.textContent);
-        signIns().then((offered) => { link.hidden = !offered[by] || (inside && by === 'google'); });
+    }
+    // The panel may be detached, below the result or display: contents. Its login link has a real box.
+    const choices = links.filter(link => !inside || link.dataset.joinWith !== 'google');
+    if (!choices.length || watching.has(login)) return inside;
+    const show = () => signIns().then(offered => {
+        for (const link of choices) link.hidden = !offered[link.dataset.joinWith];
+    });
+    if (ways || typeof IntersectionObserver === 'undefined') show();
+    else {
+        watching.add(login);
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.isIntersecting)) return;
+            observer.disconnect();
+            watching.delete(login);
+            show();
+        });
+        observer.observe(login);
     }
     return inside;
 }

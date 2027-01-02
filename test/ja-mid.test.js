@@ -10,7 +10,7 @@ const { toModel } = require('../astro/src/scripts/fighter.js');
 const { makeTongue } = require('../astro/src/lib/tongue-finder.mjs');
 const { NEVER_OURS } = require('../astro/src/lib/extreme-diff.mjs');
 const { midness } = require('../astro/src/lib/most-mid.mjs');
-const { allowed, certificate, closest, quick, standings } = require('../astro/src/lib/ja-mid.mjs');
+const { allowed, certificate, closest, quick, shareMessage, standings } = require('../astro/src/lib/ja-mid.mjs');
 const { chances, enter } = require('../astro/src/lib/ja-mid-count.mjs');
 const award = require('../data/most-mid.json');
 const book = require('../data/tongues/ja.json');
@@ -20,7 +20,7 @@ const out = process.env.JA_MID_DIST || 'dist';
 const path = '/ja/most-mid';
 const rows = standings(award.table);
 const cards = new Map();
-let animals, sums;
+let animals, sums, fitSize, remarkLines;
 
 before(async () => {
     const hooks = registerHooks({
@@ -34,6 +34,7 @@ before(async () => {
         }
     });
     try {
+        ({ fitSize, remarkLines } = await import('../astro/src/scripts/ja-mid-picture.js'));
         const first = await (await import('../astro/src/pages/data/animals-lite.json.js')).GET().json();
         const more = await (await import('../astro/src/pages/data/animals-more-[code].json.js')).GET({ params: { code: 'ja' } }).json();
         sums = chances(award.table, first);
@@ -144,6 +145,34 @@ test('numbers in the headline, instructions and individual lines are true', () =
     assert.equal(cards.get('shiba-inu').percent, 97);
     assert.ok(score('coyote') > 172 && cards.get('bobcat').percent > 95);
     assert.equal(cards.get('megalodon').won, 344);
+});
+
+test('the picture keeps each name inside the paper and each remark on at most two lines', () => {
+    const measure = (text, size = 1) => [...text].length * size;
+    assert.equal(fitSize('abc', 54, 720, measure), 54);
+    assert.equal(fitSize('a'.repeat(20), 54, 720, measure), 36);
+    assert.deepEqual(remarkLines('abc、def。', 8, measure), ['abc、def。']);
+    assert.deepEqual(remarkLines('a、bcdef。', 6, measure), ['a、', 'bcdef。']);
+    assert.deepEqual(remarkLines('a、bc。def', 5, measure), ['a、bc。', 'def']);
+    assert.deepEqual(remarkLines('abcdef', 4, measure), ['abc', 'def']);
+    assert.deepEqual(remarkLines('abcde。', 4, measure), ['abc', 'de。']);
+    assert.deepEqual(remarkLines('iiiW', 3, s => s.replace('W', 'WWW').length), ['iii', 'W']);
+    for (const { name, line } of cards.values()) {
+        const size = fitSize(name, 54, 720, measure);
+        assert.ok(size > 0 && measure(name, size) <= 720, name);
+        const lines = remarkLines(line, 729, text => measure(text, 38.25));
+        assert.equal(lines.join(''), line);
+        assert.ok(lines.length <= 2);
+        if (lines.length === 2 && /[、。]./.test(line)) assert.match(lines[0], /[、。]$/);
+    }
+});
+
+test('the picture caption ends with the matching animal link on its own line', () => {
+    const origin = 'https://animalbattlestats.com';
+    for (const card of cards.values()) {
+        const url = origin + path + '?animal=' + card.slug;
+        assert.deepEqual(shareMessage(card, origin), { url, text: card.words + '\n' + url });
+    }
 });
 
 test('every post, even with two links and the longest name, fits X', async t => {

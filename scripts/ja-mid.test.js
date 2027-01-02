@@ -39,6 +39,68 @@ async function fits(page, opening) {
     assert.deepEqual(issues, []);
 }
 
+test('a tap shares the certificate JPEG or the original text and URL without file support', async t => {
+    const context = await browser.newContext({
+        viewport: { width: 390, height: 844 }, locale: 'ja-JP', hasTouch: true,
+        isMobile: !safari, reducedMotion: 'reduce', serviceWorkers: 'block'
+    });
+    t.after(() => context.close());
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== origin) return route.abort();
+        if (url.pathname.startsWith('/api/')) return route.fulfill({ json: { success: true, data: { user: null } } });
+        return route.continue();
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    await page.addInitScript(() => {
+        window.shares = [];
+        Object.defineProperty(navigator, 'share', { value: async data => { window.shares.push(data); } });
+        Object.defineProperty(navigator, 'canShare', {
+            configurable: true, value: data => Object.keys(data).length === 1 && data.files?.length === 1
+        });
+        // Wait for encoding without a fixed delay or an extra share tap.
+        const toBlob = HTMLCanvasElement.prototype.toBlob;
+        HTMLCanvasElement.prototype.toBlob = function (done, type, quality) {
+            return toBlob.call(this, blob => {
+                done(blob);
+                if (this.width === 900 && this.height === 1200) window.encoded = true;
+            }, type, quality);
+        };
+    });
+    const url = origin + '/ja/most-mid?animal=capybara';
+    await page.goto(url);
+    await page.waitForFunction(() => window.encoded);
+    const share = page.locator('.jm [data-share]');
+    await share.tap();
+    const image = await page.evaluate(async () => {
+        const [{ files, text, url }] = window.shares;
+        const [file] = files;
+        const src = URL.createObjectURL(file);
+        try {
+            const img = new Image();
+            await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = src; });
+            return {
+                count: files.length, name: file.name, type: file.type, size: file.size,
+                header: [...new Uint8Array(await file.slice(0, 3).arrayBuffer())],
+                width: img.naturalWidth, height: img.naturalHeight, text, url
+            };
+        } finally { URL.revokeObjectURL(src); }
+    });
+    assert.equal(image.count, 1);
+    assert.equal(image.name, 'heikindo.jpg');
+    assert.equal(image.type, 'image/jpeg');
+    assert.deepEqual(image.header, [255, 216, 255]);
+    assert.deepEqual([image.width, image.height], [900, 1200]);
+    assert.ok(image.size >= 60 * 1024 && image.size <= 600 * 1024, image.size + ' bytes');
+    assert.ok(image.text.endsWith('\n' + url));
+    assert.equal(image.url, undefined);
+    await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+    await share.tap();
+    assert.equal(await page.evaluate(() => window.shares.length), 2);
+    assert.deepEqual(await page.evaluate(() => window.shares[1]), { text: image.text.slice(0, -url.length - 1), url });
+});
+
 for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) test(copy.title + ' ' + width + '×' + height, async t => {
     const context = await browser.newContext({
         viewport: { width, height }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', hasTouch: true,
@@ -58,6 +120,7 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
     });
     await page.addInitScript(() => {
         Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.sent = data; } });
+        Object.defineProperty(navigator, 'canShare', { value: undefined });
         document.addEventListener('click', event => {
             const link = event.target.closest('.xd-x');
             if (link) { event.preventDefault(); window.intent = link.href; }

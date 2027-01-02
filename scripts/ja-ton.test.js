@@ -80,6 +80,8 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
         const row = find('[data-slug="' + s + '"]');
         await row.waitFor();
         await row.locator('img').evaluate(img => img.decode());
+        // With the keyboard the arena gets small one frame later. A finger comes long after that, a fast machine doesn't.
+        await page.waitForFunction(() => !document.querySelector('.jt.typing') || document.querySelector('.jt-arena').offsetHeight < 130);
         assert.match(await row.textContent(), /\d kg/);
         return row;
     };

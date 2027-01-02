@@ -9,7 +9,7 @@ export function japaneseInput(input, go) {
     if (go) {
         go.addEventListener('click', event => {
             clear();
-            if (event.isTrusted && event.detail > 0 && event.button === 0 && !composing && performance.now() - ended < 50)
+            if (event.isTrusted && event.detail > 0 && event.button === 0 && !composing && globalThis.performance.now() - ended < 50)
                 tap = { event, value: input.value };
         });
         for (const type of ['compositionstart', 'input', 'keydown', 'invalid']) input.addEventListener(type, clear);
@@ -18,7 +18,7 @@ export function japaneseInput(input, go) {
         const click = event.type === 'submit' && tap;
         if (click && click.event.eventPhase === 0) clear();
         if (composing || event.isComposing || event.keyCode === 229) return true;
-        if (performance.now() - ended >= 50) return false;
+        if (globalThis.performance.now() - ended >= 50) return false;
         // A native default action runs after click dispatch. A nested requestSubmit does not.
         return !(click && event.isTrusted && event.submitter === go && click.event.eventPhase === 0
             && !click.event.defaultPrevented && click.value === input.value);

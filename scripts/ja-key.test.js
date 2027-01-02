@@ -107,10 +107,47 @@ for (const [width, height] of [[320, 568], [390, 844]]) test('Japanese answer re
     const follow = page.locator('.rr-follow');
     await follow.waitFor();
     assert.equal(await follow.locator('span').textContent(), lines['Today’s answers come out at midnight. We post them on X.']);
-    // An older challenge may show a review, but must never offer another run of a finished day.
+    // A friend's link of a day they have played never brings the same seven again.
     await page.goto(origin + '/ja/rare-spawn#beat-100-' + yesterday);
-    await key.tap();
-    await dialog.waitFor();
-    assert.equal(await dialog.locator('[data-key-play]').count(), 0);
+    await page.locator('[data-rare][data-phase=end]').waitFor();
+    assert.equal(await page.locator('[data-number]').textContent(), '2');
     assert.deepEqual(errors, []);
+});
+
+for (const way of ['the button', 'coming back']) test('over midnight a result stays while somebody looks at it, and ' + way + ' opens the new day', async t => {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: !safari, hasTouch: true, locale: 'ja-JP',
+        timezoneId: 'Asia/Tokyo', reducedMotion: 'reduce', serviceWorkers: 'block' });
+    t.after(() => ctx.close());
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    await ctx.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== origin) return route.abort();
+        if (!url.pathname.startsWith('/api/')) return route.continue();
+        return route.fulfill({ json: { success: true, data: { user: null } } });
+    });
+    const number = page.locator('[data-number]'), more = page.locator('[data-more]'), phase = name => page.locator('[data-rare][data-phase=' + name + ']').waitFor();
+    // Two minutes before midnight in Japan, over a friend's link of that day
+    await page.clock.install({ time: Date.UTC(2026, 11, 22 + today) - 9 * 3600000 - 120000 });
+    await page.goto(origin + '/ja/rare-spawn#beat-516-' + yesterday);
+    await phase('start');
+    await page.evaluate(day => {
+        const typed = Array(7).fill(null);
+        localStorage.setItem('abs-rare-ja-' + day, JSON.stringify({ typed, picks: typed, saved: true }));
+    }, yesterday);
+    await page.reload();
+    await phase('end');
+    assert.equal(await number.textContent(), '1');
+    const again = await more.textContent(), today7 = game.lines['Play today’s {n}'].replace('{n}', 7);
+    assert.notEqual(again, today7);
+    await page.clock.fastForward(240000);
+    await more.getByText(today7).waitFor();
+    assert.equal(await page.locator('[data-rare]').getAttribute('data-phase'), 'end', 'nobody loses what they are reading');
+    assert.equal(await page.locator('[data-until]').isVisible(), false);
+    assert.ok(await more.evaluate(el => el.scrollWidth <= el.clientWidth));
+    if (way === 'the button') await more.tap();
+    else await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await phase('start');
+    await page.waitForFunction(() => document.querySelector('[data-number]').textContent === '2');
+    assert.equal(await page.locator('[data-dare]').isVisible(), false, 'the friend’s seven are the ones they have played');
 });

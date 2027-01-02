@@ -354,6 +354,7 @@ function end(fresh = false) {
         else delete box.dataset.rankDay;
     }
     $('verdict').textContent = rules.verdict(sum);
+    $('more').textContent = another;
     if (preview) { view('end'); return road.end(game.picks, sum, dare?.code === game.code && dare.points); }
     if (!road) $('tiles').innerHTML = game.picks.map((pick, place) => `<li class="rs-${kindOf(pick?.points || 0).id}" style="--i:${place}">${pick?.photo ? `<img src="${photo(pick.photo)}" width="160" height="145" alt="" />` : '<i></i>'}<b>${esc(pick?.name || say('Nothing'))}</b><strong>+${pick?.points || 0}</strong></li>`).join('');
     box.querySelector('.rs-end').classList.toggle('rs-round', !day);
@@ -474,14 +475,21 @@ key?.addEventListener('click', async () => {
         if (await showKey(box, $, review)) countOnce('ja_key', dayNumber(), measure);
     } catch { toast(box.dataset.failed); }
 });
-function drawUntil() {
+const another = $('more').textContent;
+const late = () => !endless && dayNumber(Date.now()) !== today;
+// At midnight the start screen turns to the new day by itself. A result stays as long as somebody looks at it: the button below leads on,
+// and whoever comes back to the page later finds the new day.
+function drawUntil(back) {
     if (!game || preview) return;
-    $('until').hidden = game.kind !== 'day';
+    const { phase } = box.dataset;
+    $('until').hidden = game.kind !== 'day' || late();
     if (endless) return;
-    if (dayNumber(Date.now()) !== today && ['start', 'end'].includes(box.dataset.phase)) { open(); return; }
+    if (late() && (phase === 'start' || (back && phase === 'end'))) { open(); return; }
+    if (late()) $('more').textContent = say('Play today’s {n}', { n: SIZE });
     $('until').textContent = say('The next {n} come in {time}', { n: SIZE, time: until(Date.now()) });
 }
 setInterval(drawUntil, 20000);
+document.addEventListener('visibilitychange', () => document.hidden || drawUntil(true));
 
 const SIGNS = { common: '⬜', uncommon: '🟩', rare: '🟦', epic: '🟪', legendary: '🟨' };
 // A completed drive keeps its own day or dealt code, even when replayed later.
@@ -551,7 +559,8 @@ function open() {
     const [, points, day] = /^#beat-(\d{1,3})-(\d{1,4})$/.exec(location.hash) || [];
     dare = right(points) ? { points: Number(points), day: Number(day) } : null;
     if (drive) {
-        if (dare && (dare.day > today || dare.day < rules.plan.first)) dare = null;
+        // Nobody plays the same seven twice: whoever finished that day gets today's.
+        if (dare && (dare.day > today || dare.day < rules.plan.first || (dare.day < today && finished(savedGame(dare.day))))) dare = null;
         if (dare && dare.day < today) {
             // A past dare is practice. Never replace today's save or pay for a second day.
             game = { kind: 'past', day: dare.day, questions: questionsOn(dare.day, rules.plan), typed: [], picks: [] };
@@ -581,11 +590,16 @@ $('play').addEventListener('click', () => {
     }
 });
 $('next').addEventListener('click', () => { if (finished(game)) end(true); else ask(); });
-$('more').addEventListener('click', () => { deal(); ask(); });
-if (!endless) $('today').addEventListener('click', () => {
+function toToday() {
     if (drive && dare && dare.day !== today) history.replaceState(null, '', location.pathname + location.search);
     open();
+}
+$('more').addEventListener('click', () => {
+    if (late()) { toToday(); return; }
+    deal();
+    ask();
 });
+if (!endless) $('today').addEventListener('click', toToday);
 addEventListener('hashchange', () => { if (ready && (!drive || location.hash !== '#languages')) open(); });
 if (english && !preview) {
     // The same game in the language of this browser, for whoever comes to the English one

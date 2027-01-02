@@ -154,6 +154,7 @@ document.addEventListener('keydown', fast, true);
 function phrases(node, text) {
     inPhrases(node, text.replace(/ \([0-9,]+ kg(?:未満)?\)|[、。]/gu, part => (part.startsWith(' ') ? '|' : '') + part + '|').split('|').filter(Boolean));
 }
+const roundHash = () => '#beat-' + run.n + '-' + key;
 function finish() {
     const { buy, post, tip } = game.result(run);
     const last = run.foe || run.fights.at(-1).foe;
@@ -166,20 +167,24 @@ function finish() {
     $('[data-best]').textContent = say('Best on this device, {n} wins', { n: best });
     $('[data-end] [role="status"]').textContent = '';
     $('textarea').hidden = true;
-    posting.then(({ offerTonPost }) => offerTonPost(share, post, say('Post'))).catch(() => { /* no connection: sharing still works */ });
+    const finished = run;
+    posting.then(module => {
+        if (module && run === finished) module.offerTonPost(share, post, say('Post'), roundHash());
+    }).catch(() => { /* sharing still works */ });
     $('[data-again]').focus({ preventScroll: true });
 }
 
 $('[data-again]').onclick = () => {
     history.replaceState(null, '', location.pathname);
     $('[data-goal]').hidden = true;
+    share.parentNode.querySelector('.xd-x')?.remove();
     const previous = key;
     do { key = newCode(); } while (key === previous);
     run = game.start(key);
     draw(true);
 };
 share.onclick = async () => {
-    const url = location.origin + location.pathname + '#beat-' + run.n + '-' + key;
+    const url = location.origin + location.pathname + roundHash();
     measure('share', { tongue: 'ja', content_type: 'ja_ton' });
     try { await navigator.share({ text: say('Beat {n} wins', run), url }); return; }
     catch (error) { if (error?.name === 'AbortError') return; }
@@ -196,7 +201,7 @@ share.onclick = async () => {
 async function start() {
     // The search comes with the animals, after the first screen: together they'd be more than a page may load at once.
     const [base, more, { makeTongue }] = await Promise.all([loadAnimalIndex(), loadMoreAnimals('ja'), import('../lib/tongue-finder.mjs')]);
-    posting = import('./post-on-x.js'); // the button at the end, ready long before somebody gets there
+    posting = import('./post-on-x.js').catch(() => null); // the button at the end, ready long before somebody gets there
     const book = JSON.parse(root.dataset.book);
     if (!base.length || !more.length) throw Error('Missing roster');
     game = tonGame(base, more, book);

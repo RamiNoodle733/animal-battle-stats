@@ -6,6 +6,17 @@ export const LENGTH = 5;
 export const newCode = (next = Math.random) => Array.from({ length: LENGTH }, () => LETTERS[Math.floor(next() * LETTERS.length)]).join('');
 export const CODE = `[${LETTERS}]{${LENGTH}}`; // for a pattern
 
+// One Ton shares a daily number or a five-character deal. X needs the same parser without the battle engine.
+export const TON_LIMIT = 30;
+export const isTonCode = value => typeof value === 'string' && new RegExp('^' + CODE + '$').test(value);
+export function tonChallenge(hash, today) {
+    const match = /^#beat-(\d{1,2})-([a-z0-9]+)$/.exec(hash);
+    if (!match || Number(match[1]) > TON_LIMIT) return null;
+    const key = /^\d{1,4}$/.test(match[2]) ? Number(match[2]) : match[2];
+    if (!isTonCode(key) && !(Number.isInteger(key) && key <= today)) return null;
+    return { key, goal: Number(match[1]) };
+}
+
 // A row of numbers from 0 to 1 that only depends on the code
 export function dealer(code) {
     let state = 2166136261;

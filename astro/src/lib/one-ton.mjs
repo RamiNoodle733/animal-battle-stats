@@ -1,6 +1,6 @@
 import engineModule from '../../../js/battle-engine.js';
 import counts from '../../../data/one-ton.json' with { type: 'json' };
-import { CODE, dealer } from './again.mjs';
+import { dealer, isTonCode as isCode, TON_LIMIT as LIMIT, tonChallenge as challenge } from './again.mjs';
 import { fight } from './extreme-diff.mjs';
 import { allowedName, article, called } from './one-ton-names.mjs';
 export { allowedName, called };
@@ -8,10 +8,9 @@ export { allowedName, called };
 const engine = engineModule || globalThis.ABSBattleEngine;
 export const tonFor = (unit = 'lb') => unit === 'kg' ? 1000 : 2000;
 export const TON = tonFor();
-export const LIMIT = 30;
+export { LIMIT, isCode, challenge };
 export const cost = (kg, unit = 'lb') => Math.max(1, Math.round(unit === 'kg' ? kg : kg * 2.20462));
 export const pounds = (n, unit = 'lb') => n.toLocaleString('en-US') + (unit === 'kg' ? ' kg' : ' lb');
-export const isCode = value => typeof value === 'string' && new RegExp('^' + CODE + '$').test(value);
 export { tonPay as payFor } from '../../../lib/daily-run.mjs';
 export { EXTRA } from '../../../lib/extreme-pay.mjs';
 
@@ -60,14 +59,6 @@ export function deal(key) {
     if (!Number.isSafeInteger(key) || key < 0 || key > 100000) throw new RangeError('Invalid day');
     while (days.length <= key) days.push(draw(days.length, days.slice(-4)));
     return days[key];
-}
-
-export function challenge(hash, today) {
-    const match = /^#beat-(\d{1,2})-([a-z0-9]+)$/.exec(hash);
-    if (!match || Number(match[1]) > LIMIT) return null;
-    const key = /^\d{1,4}$/.test(match[2]) ? Number(match[2]) : match[2];
-    if (!isCode(key) && !(Number.isInteger(key) && key <= today)) return null;
-    return { key, goal: Number(match[1]) };
 }
 
 export function ending(land, run) {

@@ -6,6 +6,8 @@ import { pathIn } from '../lib/daily-abroad.mjs';
 import { say, tongue as spokenTongue } from '../lib/tongue.mjs';
 import { stepOf } from '../lib/rare-scale.mjs';
 import { FILMS as OURS } from '../../../data/films-on-x.mjs';
+import { tonChallenge } from '../lib/again.mjs';
+import { latestDay } from '../../../lib/game-day.mjs';
 import { measure } from './analytics.js';
 
 // With a film of ours every shared result quotes it, and the game's address stands in the words.
@@ -49,7 +51,8 @@ export const postFor = ({ results, day, practice }) => [
 ].join('\n');
 
 export function linkFor(words, film = OURS.daily, which = 'daily', challenge = '', tongue = 'ja') {
-    const replay = which === 'mid' ? /^\?animal=[a-z0-9-]+$/.test(challenge) : which === 'rare' && /^(?:#beat-\d{1,3}-\d{1,4}|\/unlimited#beat-\d{1,3}-m?[a-z0-9]{5})$/.test(challenge);
+    const replay = which === 'ton' ? tonChallenge(challenge, latestDay(Date.now()))
+        : which === 'mid' ? /^\?animal=[a-z0-9-]+$/.test(challenge) : which === 'rare' && /^(?:#beat-\d{1,3}-\d{1,4}|\/unlimited#beat-\d{1,3}-m?[a-z0-9]{5})$/.test(challenge);
     const game = GAME[which].replace('/ja/', '/' + tongue + '/') + (replay ? challenge : '');
     const text = film ? `${words}\n${replay ? game : game.slice('https://'.length)}` : words;
     return `https://x.com/intent/tweet?text=${encodeURIComponent(text + '\n')}&url=${encodeURIComponent(film || game)}`;
@@ -97,8 +100,8 @@ export function offerMidPost(share, words, slug, label) {
     offer(share, 'mid', words, false, 'ja_mid', '?animal=' + slug, 'ja', label);
 }
 
-export function offerTonPost(share, words, label) {
-    offer(share, 'ton', words, false, 'ja_ton', undefined, 'ja', label);
+export function offerTonPost(share, words, label, challenge) {
+    offer(share, 'ton', words, false, 'ja_ton', challenge, 'ja', label);
 }
 
 export function offerMenPost(share, words) {

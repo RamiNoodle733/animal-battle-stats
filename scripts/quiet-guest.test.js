@@ -83,7 +83,8 @@ async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, 
     await page.waitForFunction((who) => window.ABS_AUTH === who, member ? 'user' : 'guest');
     return page;
 }
-async function round(page) {
+// `odd` is typed first: a name the game doesn't have.
+async function round(page, odd) {
     await page.locator('[data-play]:visible').first().tap();
     const used = new Set();
     for (let question = 0; question < 7; question += 1) {
@@ -93,6 +94,11 @@ async function round(page) {
         assert.ok(idOf.has(title), title);
         const [name] = ladders[idOf.get(title)].find(([one]) => !used.has(one));
         used.add(name);
+        if (odd && !question) {
+            await input.fill(odd);
+            await input.press('Enter');
+            await page.waitForFunction((typed) => document.body.innerText.includes(typed) && document.querySelector('[data-text]')?.offsetHeight > 0, odd);
+        }
         await input.fill(name);
         await input.press('Enter');
         await page.locator('[data-result]').waitFor({ state: 'visible' });
@@ -116,7 +122,7 @@ test('twenty guests and two players: seventeen guests cost nothing, one only say
     const play = async () => {
         for (let who; (who = left.shift());) {
             const page = await visitor(t, who);
-            const answers = await round(page);
+            const answers = await round(page, 'テストウミウシ');
             await page.waitForTimeout(1500);
             // Ten minutes on the page: who is here was said once, and nobody asks again.
             const before = page.asked.length;
@@ -133,6 +139,7 @@ test('twenty guests and two players: seventeen guests cost nothing, one only say
                 const finish = who.member ? 'rare_finish_ja said_' : who.lot < 1 / TEN ? `rare_finish_ja*${TEN} said_` : 'POST /api/tally said_';
                 assert.ok(line.includes(finish), line);
                 assert.deepEqual(line.match(/said_\d+_([^, ]+)/)?.[1].split('|').map(name => name.replace(/~/g, ' ')), answers);
+                assert.ok(line.includes(' gap_テストウミウシ'), 'and the name the game doesn\'t know: ' + line);
             }
             done.push({ ...who, asked: page.asked });
             await page.context().close();

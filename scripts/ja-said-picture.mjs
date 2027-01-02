@@ -162,7 +162,7 @@ document.fonts.ready.then(() => {
         const wrap = el.matches('.winner,.single');
         if (wrap) {
             el.style.whiteSpace = 'normal';
-            el.style.wordBreak = 'break-all';
+            el.style.lineBreak = 'strict'; // no line begins with ョ or ー
             el.style.textWrap = 'balance';
         }
         const width = el.clientWidth;

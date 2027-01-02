@@ -6,10 +6,11 @@ import { allowedName, article, called } from './one-ton-names.mjs';
 export { allowedName, called };
 
 const engine = engineModule || globalThis.ABSBattleEngine;
-export const TON = 2000;
+export const tonFor = (unit = 'lb') => unit === 'kg' ? 1000 : 2000;
+export const TON = tonFor();
 export const LIMIT = 30;
-export const cost = kg => Math.max(1, Math.round(kg * 2.20462));
-export const pounds = n => n.toLocaleString('en-US') + ' lb';
+export const cost = (kg, unit = 'lb') => Math.max(1, Math.round(unit === 'kg' ? kg : kg * 2.20462));
+export const pounds = (n, unit = 'lb') => n.toLocaleString('en-US') + (unit === 'kg' ? ' kg' : ' lb');
 export const isCode = value => typeof value === 'string' && new RegExp('^' + CODE + '$').test(value);
 export { tonPay as payFor } from '../../../lib/daily-run.mjs';
 export { EXTRA } from '../../../lib/extreme-pay.mjs';
@@ -78,8 +79,10 @@ export function ending(land, run) {
 
 // Keep the battle calculation lazy. The first affordable win is enough to open a turn.
 // land is the same map of battle profiles as Extreme Diff's fightersOf(...).land.
-export function rules(land) {
-    const weight = slug => cost(land.get(slug).weight_kg);
+export function rules(land, unit = 'lb') {
+    const ton = tonFor(unit);
+    const format = n => pounds(n, unit);
+    const weight = slug => cost(land.get(slug).weight_kg, unit);
     const light = [...land.keys()].sort((a, b) => weight(a) - weight(b));
     const results = new Map();
     function outcome(slug, foe) {
@@ -98,12 +101,12 @@ export function rules(land) {
         return run;
     }
     function start(key) {
-        return check({ line: deal(key), n: 0, lives: 3, left: TON, picks: [], fights: [] });
+        return check({ line: deal(key), n: 0, lives: 3, left: ton, picks: [], fights: [] });
     }
     function blocked(run, slug) {
         if (run.over) return 'This run is over.';
         if (!land.has(slug)) return "Can't fight on land";
-        const lb = pounds(weight(slug));
+        const lb = format(weight(slug));
         if (slug === run.foe) return lb + ', already standing here';
         if (run.picks.includes(slug)) return lb + ', already used';
         return weight(slug) > run.left ? lb + ', too heavy now' : '';
@@ -127,7 +130,14 @@ export function rules(land) {
 
     function insight(run) {
         const { foe, left } = run;
-        if (!foe) return { kind: 'clear', text: 'You beat every opponent with ' + pounds(left) + ' left.' };
+        if (!foe) return { kind: 'clear', text: 'You beat every opponent with ' + format(left) + ' left.' };
+        // The phone needs the animal, not the English sentence. Prefer an unused winner.
+        if (unit === 'kg') {
+            const slug = first(run, Infinity, true);
+            if (slug) return { kind: weight(slug) <= left ? 'open' : 'weight', slug };
+            const spent = run.picks.find(s => wins(s, foe));
+            return spent ? { kind: 'spent', slug: spent } : { kind: 'none' };
+        }
         const name = slug => called(land, slug);
         const spent = run.fights.filter(f => allowedName(f.slug) && wins(f.slug, foe))
             .sort((a, b) => counts[b.foe] - counts[a.foe])[0];
@@ -136,11 +146,11 @@ export function rules(land) {
         const slug = first(run, left, true);
         if (slug) {
             const who = article(name(slug));
-            return { kind: 'open', slug, text: who[0].toUpperCase() + who.slice(1) + ' would have done it, for ' + pounds(weight(slug)) + '.' };
+            return { kind: 'open', slug, text: who[0].toUpperCase() + who.slice(1) + ' would have done it, for ' + format(weight(slug)) + '.' };
         }
         const cheapest = light.find(s => wins(s, foe));
-        return { kind: 'weight', text: (run.over === 'weight' ? '' : 'You had ' + pounds(left) + ' left. ') +
-            (cheapest ? 'The lightest that beats ' + article(name(foe)) + ' weighs ' + pounds(weight(cheapest)) + '.' : 'No animal beats this opponent.') };
+        return { kind: 'weight', text: (run.over === 'weight' ? '' : 'You had ' + format(left) + ' left. ') +
+            (cheapest ? 'The lightest that beats ' + article(name(foe)) + ' weighs ' + format(weight(cheapest)) + '.' : 'No animal beats this opponent.') };
     }
     return { start, send, replay, blocked, weight, outcome, insight };
 }

@@ -65,8 +65,9 @@ async function shelf(page, here) {
     const nav = page.locator('[data-ja-shelf]');
     await nav.scrollIntoViewIfNeeded();
     const links = await nav.locator('a').evaluateAll(nodes => nodes.map(a => a.pathname));
-    const expected = ['/ja/extreme-diff', '/ja/could-you-beat-it', '/ja/how-many-men', '/ja/wrong-size', '/ja/rare-spawn', '/ja/guess-the-animal'];
-    assert.deepEqual(links, expected.filter(path => path !== here));
+    const expected = ['/ja/extreme-diff', '/ja/could-you-beat-it', '/ja/how-many-men', '/ja/wrong-size', '/ja/rare-spawn', '/ja/guess-the-animal'].filter(path => path !== here);
+    if (here !== '/ja/one-ton') expected.splice(2, 0, '/ja/one-ton');
+    assert.deepEqual(links, expected);
     assert.equal(await nav.locator('h2').textContent(), 'ほかのゲーム');
     await nav.locator('img').evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())));
     await fits(page, '[data-ja-shelf] a, [data-ja-shelf] small, [data-ja-shelf] b', false);

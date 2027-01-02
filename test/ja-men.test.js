@@ -112,7 +112,7 @@ test('X gets the largest relative miss and never the answer, even with a perfect
     assert.match(post([score(perfect[2].animal, 500), score(perfect[4].animal, 300)]), /カンガルーに500人呼びました。$/);
 });
 
-test('outside entries count once per day, and the server takes only the named counters', async () => {
+for (const [game, route] of [['ja_men', path], ['ja_ton', '/ja/one-ton']]) test(game + ' outside entries count once per day, and the server takes only the named counters', async () => {
     const sent = [];
     const storage = () => {
         const entries = new Map();
@@ -123,23 +123,23 @@ test('outside entries count once per day, and the server takes only the named co
     const script = read('astro/src/scripts/analytics.js').replace(/^import .*$/gm, '').replace(/^export /gm, '');
     const open = referrer => require('node:vm').runInNewContext(script, {
         ...counters, URL, URLSearchParams, localStorage, sessionStorage: storage(),
-        document: { referrer, querySelector: selector => selector === '[data-arrival]' ? { dataset: { arrival: 'ja_men' } } : null, addEventListener() {} },
-        location: { hostname: 'animalbattlestats.com', pathname: path, search: '', hash: '' },
+        document: { referrer, querySelector: selector => selector === '[data-arrival]' ? { dataset: { arrival: game } } : null, addEventListener() {} },
+        location: { hostname: 'animalbattlestats.com', pathname: route, search: '', hash: '' },
         window: {}, navigator: { sendBeacon: (_, name) => sent.push(name) }
     });
     open('https://animalbattlestats.com/ja/rare-spawn');
     assert.deepEqual(sent, []);
     open('https://x.com/');
     open('');
-    assert.deepEqual(sent, ['came_ja_men']);
+    assert.deepEqual(sent, ['came_' + game]);
     const { tally } = await import('../edge/tally.mjs');
     const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: () => new Response() }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    for (const name of ['came_ja_men', 'ja_men_start', 'ja_men_finish', 'share']) {
+    for (const name of ['came_' + game, game + '_start', game + '_finish', 'share']) {
         assert.equal(counters.countedAs(name, { tongue: 'ja' }), name);
         assert.equal((await send(name)).status, 204);
     }
-    assert.equal((await send('came_ja_men_play')).status, 400);
+    assert.equal((await send('came_' + game + '_play')).status, 400);
 });
 
 test('as many people stand there as were typed, nobody outside the picture, and a huge number is a denser crowd', async () => {

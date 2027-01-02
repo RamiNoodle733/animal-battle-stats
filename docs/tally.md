@@ -279,6 +279,8 @@ server's own address says what waits right now, by UTC hour. A restart of our se
 
 ## Quiet guests
 
+On `/ja/one-ton`, one device in twenty sends `came_ja_ton*20` on the first outside entry of the day, `ja_ton_start*20` on the first accepted animal of each run and `ja_ton_finish*20` on its last. Reopening a saved run counts neither step again. Shares count individually. No picks or saved results leave the device.
+
 On the Japanese pages and `/ar/could-you-beat-it` a guest asks our server nothing: `astro/src/scripts/quiet-guest.js` answers `me`, `providers` and the suggested
 name in the browser. Cloudflare's free plan has 100,000 requests a day for everything we have, and one film can bring sixty guests a minute.
 

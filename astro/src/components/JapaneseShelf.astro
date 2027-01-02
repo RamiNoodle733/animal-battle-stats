@@ -1,4 +1,5 @@
 ---
+import ton from '../../../data/tongues/small/ja-ton.json';
 import { stamped } from '../lib/games.js';
 const { here } = Astro.props;
 const games = [
@@ -8,11 +9,12 @@ const games = [
     ['wrong-size', 'サイズ感。', 'この大きさ、直せる？', 'games/wrong-size/tile.webp'],
     ['rare-spawn', '初耳アニマル', '誰も知らない動物ほど遠くへ', 'road/preview-ja.jpg'],
     ['guess-the-animal', '近すぎ。', '引く前に当てられる？', 'zoom/--b-ct/1.webp']
-];
+].filter(([slug]) => slug !== here);
+if (here !== 'one-ton') games.splice(2, 0, ['one-ton', ton['One Ton of Animals'], ton['How many can you beat with one ton?'], 'ja-ton/tile.webp']);
 ---
 <nav data-ja-shelf aria-label="ほかのゲーム">
     <h2>ほかのゲーム</h2>
-    {games.filter(([slug]) => slug !== here).map(([slug, name, line, photo]) => (
+    {games.map(([slug, name, line, photo]) => (
         <a class={slug === 'extreme-diff' ? 'fq-door' : undefined} href={'/ja/' + slug}>
             <img src={stamped('/images/' + photo)} width="320" height="168" alt="" loading={here ? 'lazy' : 'eager'} />
             {slug === 'extreme-diff' ? <img class="logo" src="/images/games/extreme-diff/logo-400.webp" alt={name} width="400" height="265" /> : <b>{name}</b>}

@@ -87,6 +87,12 @@ test('nineteen guests in twenty cost nothing, and the last one is counted for al
     await visit(drawn);
     assert.deepEqual(drawn.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', WAYS_IN, '/api/animals?action=notify blob', ...told(...USUAL.map((one) => `${one}*${MANY}`))]);
 
+    for (const lot of [0.0499, 0.05]) {
+        const ton = await open(t, { pathname: '/ja/one-ton', lot });
+        const events = ['came_ja_ton', 'ja_ton_start', 'ja_ton_finish'];
+        for (const name of [...events, 'share']) ton.beacon('/api/tally', name);
+        assert.deepEqual(ton.sent, told(...(lot < .05 ? events.map(name => name + '*20') : []), 'share'));
+    }
     // The smaller games draw one in ten, for their own steps.
     const small = await open(t, { pathname: '/ja/wrong-size', lot: 0.0999 });
     for (const name of ['came_ja_size', 'size_start_ja', 'size_finish_ja', 'share']) small.beacon('/api/tally', name);

@@ -11,6 +11,7 @@ import { measure } from './analytics.js';
 // With a film of ours every shared result quotes it, and the game's address stands in the words.
 const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn',
     size: 'https://animalbattlestats.com/ja/wrong-size', zoom: 'https://animalbattlestats.com/ja/guess-the-animal',
+    ton: 'https://animalbattlestats.com/ja/one-ton',
     men: 'https://animalbattlestats.com/ja/how-many-men', beat: 'https://animalbattlestats.com/ja/could-you-beat-it' };
 
 // How little known somebody's best answer is, from 90 km on, but never which animal it was: whoever reads that wonders, and nobody's round
@@ -63,7 +64,7 @@ function offer(share, which, words, hidden, content, challenge, tongue = 'ja', l
     if (!link) {
         link = Object.assign(document.createElement('a'), { className: `btn${GOLD.has(which) ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
         link.querySelector('span').textContent = label || (GOLD.has(which) ? '結果をポスト' : 'ポスト');
-        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue }) }));
+        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat', 'ton'].includes(which) && { tongue }) }));
         // (an animal we don't have and the day's ranking stand under the two buttons, not between them)
         (share.parentNode.querySelector('[data-missing], .rr-rank') || share).before(link);
     }
@@ -88,6 +89,10 @@ export function offerPost(share, game) {
 
 export function offerBeatPost(share, words, tongue, label) {
     offer(share, 'beat', words, false, tongue + '_beat', undefined, tongue, label);
+}
+
+export function offerTonPost(share, words, label) {
+    offer(share, 'ton', words, false, 'ja_ton', undefined, 'ja', label);
 }
 
 export function offerMenPost(share, words) {

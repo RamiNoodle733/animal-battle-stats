@@ -149,10 +149,12 @@ function bodyOfDeck(page) {
 
 test('each shelf contains the other games, and the photo is outside the opening round', { skip: !fs.existsSync(out + '/ja/wrong-size.html') }, () => {
     const opening = zoom.roundOf(zoom.FIRST, photos).map(p => p.id);
-    for (const here of process.env.JA_SMALL_DIST ? Object.values(paths) : ['', ...games, 'rare-spawn/unlimited']) {
+    for (const here of process.env.JA_SMALL_DIST ? Object.values(paths) : ['', ...games, 'one-ton', 'rare-spawn/unlimited']) {
         const html = read(out + '/ja' + (here ? '/' + here : '') + '.html');
         const shelf = html.match(/<nav[^>]*data-ja-shelf[^>]*>([\s\S]*?)<\/nav>/)[1];
-        assert.deepEqual([...shelf.matchAll(/href="\/ja\/([\w-]+)"/g)].map(match => match[1]), games.filter(slug => slug !== here.split('/')[0]));
+        const expected = games.filter(slug => slug !== here.split('/')[0]);
+        if (here !== 'one-ton') expected.splice(2, 0, 'one-ton');
+        assert.deepEqual([...shelf.matchAll(/href="\/ja\/([\w-]+)"/g)].map(match => match[1]), expected);
         if (here !== paths.zoom) assert.ok(!opening.includes(shelf.match(/images\/zoom\/([^/]+)\//)[1]));
     }
 });

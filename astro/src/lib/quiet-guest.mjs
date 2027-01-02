@@ -3,7 +3,7 @@
 // The counter (edge/tally.mjs) reads the same lines.
 import { beatEvents, beatHand } from './beat-editions.mjs';
 const BEAT = new Set(beatEvents());
-const USUAL = /^(?:came_ja_(?:rare|size|zoom|men)|(?:rare|size|zoom)_(?:start|finish)_ja|ja_men_(?:start|finish)|came_ar_rare|rare_(?:start|finish)_ar|(?:ja|ar)_km\d+|ja_shelf|offer_seen)$/;
+const USUAL = /^(?:came_ja_(?:rare|size|zoom|men|ton)|(?:rare|size|zoom)_(?:start|finish)_ja|ja_(?:men|ton)_(?:start|finish)|came_ar_rare|rare_(?:start|finish)_ar|(?:ja|ar)_km\d+|ja_shelf|offer_seen)$/;
 export const usual = (name) => USUAL.test(name) || BEAT.has(name) || beatHand.test(name);
 
 // Neither | nor ~ occurs in the Japanese book. Keep spaces inside a name off the tally's word boundaries.

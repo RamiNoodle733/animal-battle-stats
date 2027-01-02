@@ -284,5 +284,6 @@ test('the edge counter accepts only named steps and hides them with VIP off', as
     assert.deepEqual((await (await ask()).json()).days.today, {});
     env.PUBLIC_ABS_VIP = 'on';
     for (const name of names) assert.equal((await ask(name)).status, 204);
+    for (const name of ['came_ja_ton', 'ja_ton_start', 'ja_ton_finish']) assert.equal((await ask(name + '*20')).status, 204);
     assert.equal((await ask('vip_handoff_month_extra')).status, 400);
 });

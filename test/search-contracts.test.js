@@ -115,7 +115,7 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
     const follow = (link, url) => {
         assert.ok(link, `invalid link on ${url}`);
         assert.equal(link.origin, SITE_ORIGIN);
-        if (/^\/ja(?:\/(?:extreme-diff|rare-spawn))?$/.test(new URL(url).pathname) && ['/ja/wrong-size', '/ja/guess-the-animal', '/ja/how-many-men', '/ja/could-you-beat-it'].includes(link.pathname)) {
+        if (/^\/ja(?:\/(?:extreme-diff|rare-spawn))?$/.test(new URL(url).pathname) && ['/ja/wrong-size', '/ja/guess-the-animal', '/ja/how-many-men', '/ja/could-you-beat-it', '/ja/most-mid'].includes(link.pathname)) {
             assert.equal(link.href, SITE_ORIGIN + link.pathname);
             assert.ok(!sitemapPaths.has(link.pathname) && !leftOut.has(link.pathname));
             const page = fs.readFileSync(fileFor(link.href), 'utf8');

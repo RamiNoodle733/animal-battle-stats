@@ -1,8 +1,10 @@
 ---
 import { stamped } from '../lib/games.js';
+import mid from '../../../data/tongues/small/ja-mid.json';
 const { here } = Astro.props;
 const games = [
     ['extreme-diff', 'EXTREME DIFF', 'ギリギリで勝てる動物は？', 'games/extreme-diff/land-800.webp'],
+    ['most-mid', mid.shelf, mid.tile, 'ja-mid/tile.webp'],
     ['could-you-beat-it', '勝てる気がする。', '素手で、勝てる？', 'ja-beat/tile.webp'],
     ['how-many-men', '何人必要？', 'ゴリラに勝つには何人？', 'men/tile.webp'],
     ['wrong-size', 'サイズ感。', 'この大きさ、直せる？', 'games/wrong-size/tile.webp'],

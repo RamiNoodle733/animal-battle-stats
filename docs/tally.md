@@ -279,6 +279,9 @@ server's own address says what waits right now, by UTC hour. A restart of our se
 
 ## Quiet guests
 
+On `/ja/most-mid`, one in twenty speaks for twenty for `came_ja_mid` (outside arrivals), `ja_mid_start` (first choice) and `ja_mid_more` (each further choice).
+Opening a linked certificate is a view, not a choice. The two share buttons count individually as `share` with tongue `ja`.
+
 On the Japanese pages and `/ar/could-you-beat-it` a guest asks our server nothing: `astro/src/scripts/quiet-guest.js` answers `me`, `providers` and the suggested
 name in the browser. Cloudflare's free plan has 100,000 requests a day for everything we have, and one film can bring sixty guests a minute.
 

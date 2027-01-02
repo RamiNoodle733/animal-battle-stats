@@ -29,7 +29,7 @@ export const COUNTED = new Set([
     ...(!import.meta.env ? ['clicks_play', 'xd_send', 'xd_panic', 'home_type', 'home_fight', 'men_seen', 'men_pick', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
     // So do the small games. Where a visit begins stands on the page itself (data-arrival).
     ...(!import.meta.env ? [
-        'came_ja_rare', 'came_ar_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'ja_shelf',
+        'came_ja_rare', 'came_ar_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'came_ja_mid', 'ja_mid_start', 'ja_mid_more', 'ja_shelf',
         ...['ja', 'ar'].flatMap(lang => [lang + '_missing', ...Array.from({ length: 14 }, (_, i) => lang + '_km' + i)]),
         'size_start_ja', 'size_finish_ja', 'zoom_start_ja', 'zoom_finish_ja', 'ja_men_start', 'ja_men_finish',
         // (beatEvents() of lib/beat-editions.mjs, written out: this file travels with every page, and what it imports would too)

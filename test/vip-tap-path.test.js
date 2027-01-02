@@ -273,6 +273,7 @@ test('the browser registers these steps only with VIP enabled', () => {
 
 test('the edge counter accepts only named steps and hides them with VIP off', async () => {
     const { tally } = await import('../edge/tally.mjs');
+    for (const name of ['ja_mid_start', 'ja_mid_more']) assert.equal(countedAs(name, { tongue: 'ja' }), name);
     const names = plans.flatMap(plan => ['tap', 'join', 'reauth', 'failed', 'handoff', 'paid'].map(step => 'vip_' + step + '_' + plan));
     const fetch = () => Response.json({ days: { today: Object.fromEntries(names.map(name => [name, 1])) }, hours: {} });
     const env = { TALLY: { idFromName: () => 0, get: () => ({ fetch }) } };

@@ -1049,7 +1049,7 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     const back = encodeURIComponent(await page.getAttribute('[data-extreme]', 'data-resume'));
     for (const by of ['google', 'roblox']) {
         const link = wall.locator(`[data-join-with="${by}"]`);
-        assert.ok(await link.isVisible());
+        await link.waitFor();
         assert.equal(await link.getAttribute('href'), '/api/auth?action=' + by + '-start&returnTo=' + back);
     }
     assert.equal(await wall.locator('[data-join-login]').getAttribute('href'), '/login?returnTo=' + back);

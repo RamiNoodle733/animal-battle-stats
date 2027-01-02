@@ -383,7 +383,14 @@ test('SQLite hides incomplete rows, serves exact pieces and exposes only small p
     assert.equal(copies.sql('SELECT * FROM pieces').length, 3);
     const status = await ask('/status');
     assert.match(status.headers.get('Cache-Control'), /no-store/);
-    assert.deepEqual(await status.json(), { build: 'test', last: '1970-01-01', whole: true, copies: 1, overdue: true });
+    assert.deepEqual(await status.json(), { build: 'test', last: '1970-01-01', light: new Date().toISOString().slice(0, 10), whole: true, copies: 1, overdue: true });
+    // Five on one busy day don't push out the nights before it.
+    for (let n = 1; n < 10; n++) copies.sql('INSERT INTO copies(id,made,whole,bytes) VALUES(?,?,?,?)', 'night' + n, Date.now() - n * 86400000, 2, 1);
+    copies.sql('INSERT INTO copies(id,made,whole,bytes) VALUES(?,?,?,?)', 'night40', Date.now() - 40 * 86400000, 2, 1);
+    copies.prune();
+    const nights = copies.list(2).map(c => c.id).filter(id => id.startsWith('night'));
+    assert.deepEqual(nights.slice(0, 6), ['night1', 'night2', 'night3', 'night4', 'night5', 'night6']);
+    assert.ok(nights.length <= 8 && !nights.includes('night40'), 'older ones once a week, and nothing for longer than thirty days');
     assert.equal(await (await ask('/get?copy=old')).text(), '123');
 });
 
@@ -404,7 +411,7 @@ test('a failed transfer arms the alarm, a late snapshot restarts, then signed do
         Object.assign(config, saved);
     });
     const kv = new Map();
-    let alarm = 0, requests = 0, restarts = 0;
+    let alarm = 0, requests = 0, restarts = 0, broken = false;
     const taken = [];
     const storage = {
         sql: { exec(query, ...values) {
@@ -423,7 +430,7 @@ test('a failed transfer arms the alarm, a late snapshot restarts, then signed do
         if (url.endsWith('/healthz')) return new Response('ok');
         if (!require('../lib/backup').authorized(init.headers['x-abs-backup'], secret)) return new Response(null, { status: 404 });
         requests++;
-        if (requests === 1) return new Response(bytes.subarray(0, -1));
+        if (requests === 1 || (broken && init.headers['x-abs-light'] !== '1')) return new Response(bytes.subarray(0, -1));
         if (init.headers['x-abs-restart'] !== '1') return new Response('partial\nABSRETRY1');
         restarts++;
         taken.push(init.headers['x-abs-light'] === '1' ? 'light' : 'whole');
@@ -462,9 +469,32 @@ test('a failed transfer arms the alarm, a late snapshot restarts, then signed do
     assert.equal(small.id, copies.list(2)[0].id);
     fs.rmSync(small.file);
     await assert.rejects(request(privateKeys.sign, '/api/backup/start?light=2', 'POST'), /download/);
-    // A night that has its light copy already goes straight on to the whole one.
+    // A night with a fresh light copy and a whole one from this week has nothing to do.
     await service.scheduled({}, env);
-    assert.deepEqual(taken.slice(4), ['whole']);
+    assert.deepEqual(taken.slice(4), []);
+    assert.equal(alarm, 0);
+    // The next night makes a light one. The visit log comes along again after a week.
+    const older = (days, whole) => copies.sql('UPDATE copies SET made=made-? WHERE whole=?', days * 86400000, whole);
+    older(1, 2);
+    await service.scheduled({}, env);
+    assert.deepEqual(taken.slice(4), ['light']);
+    older(7, 1);
+    await service.scheduled({}, env);
+    assert.deepEqual(taken.slice(4), ['light', 'whole']);
+    assert.equal(requests - restarts, 2, 'after one snapshot that came too late nobody asks for another for three days');
+    kv.set('slow', Date.now() - 4 * 86400000);
+    older(1, 2);
+    await service.scheduled({}, env);
+    assert.equal(requests - restarts, 3, 'then it gets a new chance');
+    // When the big one breaks off, the night tries it once more and leaves it at that. Its light copy is safe.
+    older(8, 1);
+    older(1, 2);
+    broken = true;
+    const [before, sent] = [copies.list(2).length, requests];
+    await service.scheduled({}, env);
+    for (let n = 0; alarm && n < 9; n++) await copies.alarm();
+    assert.deepEqual([copies.list(2).length - before, requests - sent, kv.get('failed')], [1, 3, 'incomplete']);
+    broken = false;
     copies.sql('UPDATE copies SET sha256=?', 'bad');
     await assert.rejects(fetchCopy(privateKeys.sign, folder), /checksum/);
     assert.equal(fs.readdirSync(folder).length, 1);

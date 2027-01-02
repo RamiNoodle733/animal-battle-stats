@@ -112,14 +112,15 @@ async function checkNewest(keyFile, program, light) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'abs-check-'));
     try {
         const copy = await download(keyFile, root, 1, light);
-        const age = Date.now() - copy.made;
-        check(age >= 0 && age <= 48 * 3600000, 'the age of the newest copy');
+        // A light copy is made every night, a whole one every week.
+        const age = Date.now() - copy.made, most = (light ? 2 : 9) * 86400000;
+        check(age >= 0 && age <= most, 'the age of the newest copy');
         const data = path.join(root, 'data');
         fs.mkdirSync(data, { mode: 0o700 });
         return await local(program, data, async (uri, db) => {
             const verified = await restore(JSON.parse(fs.readFileSync(keyFile, 'utf8')), copy.file, uri);
             const made = Date.parse(verified.manifest.start);
-            check(Date.now() - made <= 48 * 3600000 && made <= Date.now() + 120000, 'the time in the copy');
+            check(Date.now() - made <= most && made <= Date.now() + 120000, 'the time in the copy');
             return [Math.floor(age / 60000), copy.bytes, ...await compare(db, verified)];
         });
     } finally {

@@ -32,6 +32,7 @@ async function fits(page, end = false) {
             : '[data-left], .hp, [data-lives], [data-stage], [data-foe] img, [data-name], [data-input], [type="submit"], [data-hint]';
         for (const selector of check.split(', ')) {
             const node = document.querySelector('.jt ' + selector);
+            if (selector === '[data-buy]' && node.hidden) continue; // only when a smaller animal beat a bigger one
             const r = node.getBoundingClientRect();
             if (!r.width || !r.height || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1 ||
                 // The bar's steel rim stands four pixels outside on purpose.
@@ -79,6 +80,8 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
         const row = find('[data-slug="' + s + '"]');
         await row.waitFor();
         await row.locator('img').evaluate(img => img.decode());
+        // With the keyboard the arena gets small one frame later. A finger comes long after that, a fast machine doesn't.
+        await page.waitForFunction(() => !document.querySelector('.jt.typing') || document.querySelector('.jt-arena').offsetHeight < 130);
         assert.match(await row.textContent(), /\d kg/);
         return row;
     };
@@ -148,6 +151,9 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
     await find('[data-share]').tap();
     const url = await page.evaluate(() => window.sent.url);
     assert.equal(url, address + '#beat-6-12');
+    // A configured film owns the URL field. The challenge then travels in the text.
+    const target = 'https://animalbattlestats.com/ja/one-ton' + new URL(url).hash;
+    assert.ok(intent.searchParams.get('url') === target || intent.searchParams.get('text').split('\n').includes(target));
     await find('[data-again]').tap();
     await ask();
     assert.equal(await find('[data-left]').textContent(), '1,000');

@@ -137,8 +137,11 @@ export class Copies {
     }
 
     prune() {
-        const keep = keepCopies(this.list(), Date.now());
-        for (const { id } of this.list(2).filter(c => Date.now() - c.made < 30 * DAY).slice(0, LIGHT)) keep.add(id);
+        const now = Date.now();
+        const keep = keepCopies(this.list(), now);
+        // Light copies stay like whole ones, seven nights and one a week. A busy day makes several, so the newest five stay too.
+        const light = this.list(2).filter(c => now - c.made < 30 * DAY);
+        for (const id of [...light.slice(0, LIGHT).map(c => c.id), ...keepCopies(light, now)]) keep.add(id);
         for (const { id } of this.sql('SELECT id FROM copies')) {
             if (!keep.has(id)) {
                 this.sql('DELETE FROM pieces WHERE id=?', id);
@@ -168,7 +171,7 @@ export class Copies {
         const newest = copies[0];
         const overdue = Boolean(newest && Date.now() - newest.made >= 30 * DAY);
         if (url.pathname === '/status') return json({ build: this.env.BUILD || '', last: newest ? day(newest.made) : null,
-            whole: Boolean(newest), copies: copies.length, ...(overdue && { overdue }) });
+            light: light.length ? day(light[0].made) : null, whole: Boolean(newest), copies: copies.length, ...(overdue && { overdue }) });
         if (url.pathname === '/list') return json({ copies, light, overdue, failed: await this.storage.get('failed') || null });
         const id = url.searchParams.get('copy');
         const found = [...copies, ...light].find(c => c.id === id);
@@ -209,10 +212,13 @@ export class Copies {
     }
 
     async copy(light) {
+        // A database that needed longer than a snapshot lives gets none for three days: that whole first try was sent for nothing.
+        const slow = Date.now() - (await this.storage.get('slow') || 0) < 3 * DAY;
         try {
-            await this.take(light, false);
+            await this.take(light, slow);
         } catch (error) {
-            if (!(error instanceof Failure) || error.message !== 'snapshot') throw error;
+            if (slow || !(error instanceof Failure) || error.message !== 'snapshot') throw error;
+            await this.storage.put('slow', Date.now());
             await this.take(light, true);
         }
     }
@@ -229,7 +235,12 @@ export class Copies {
             // The night makes a light copy first: it gets through even when the database is slow. Later attempts keep it.
             const want = await this.storage.get('want');
             if (want === 'light' || (want === 'night' && !this.list(2).some(c => Date.now() - c.made < 3 * 3600000))) await this.copy(true);
-            if (want !== 'light') await this.copy(false);
+            // The visit log is four fifths of a whole copy and only World Stats reads it. Our server may send only so much a month,
+            // so the log comes along once a week, and such a night has two tries for it. The reason why they failed stays on the list.
+            if (want === 'whole' || (want === 'night' && !this.list().some(c => Date.now() - c.made < 6.5 * DAY))) {
+                if (want === 'night' && attempt > 1) return await this.storage.deleteAlarm();
+                await this.copy(false);
+            }
             await this.storage.deleteAlarm();
             await this.storage.delete('failed');
         } catch (error) {

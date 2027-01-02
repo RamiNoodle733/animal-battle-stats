@@ -2,7 +2,8 @@ import { blocked, watch } from './check-field.js';
 import { authApi } from './site.js';
 import '../styles/name-field.css';
 
-export function nameField(input, preview = () => {}, autoFocus = true, words = line => line) {
+// `sure`: the name in it is one of ours and hardly ever taken. Nobody asks about it until somebody types.
+export function nameField(input, preview = () => {}, autoFocus = true, words = line => line, sure = false) {
     watch(input);
     const feedback = document.createElement('div');
     feedback.className = 'name-feedback';
@@ -59,6 +60,6 @@ export function nameField(input, preview = () => {}, autoFocus = true, words = l
         else timer = setTimeout(() => check(turn, false), 280);
     }
     input.addEventListener('input', () => { seeded = undefined; changed(); });
-    changed(true, !input.value);
+    if (!sure) changed(true, !input.value);
     return () => seeded !== undefined && input.value === seeded;
 }

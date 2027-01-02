@@ -1,0 +1,21 @@
+/* The sign-up window of the Japanese pages (scripts/ja-join.js). It sits high, so the keyboard leaves its button in sight. */
+.ja-join {
+    width: min(400px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); margin: clamp(10px, 8vh, 90px) auto auto; padding: 20px 18px 14px; overflow-y: auto; overscroll-behavior: contain;
+    color: var(--text); background: var(--hex) 0 0 / var(--hex-size) #16181d; border: 1px solid transparent; border-image: var(--panel-frame); box-shadow: 0 18px 50px #000b;
+}
+.ja-join::backdrop { background: rgba(4, 4, 6, .72); }
+.ja-join[open] { display: grid; gap: 10px; animation: dialog-in .3s var(--spring); }
+.ja-join h2 { margin: 0 52px 0 0; font: 900 1.75rem/1.1 var(--font-display); color: var(--gold); }
+.ja-join p { margin: 0; line-height: 1.5; }
+.ja-join [data-close] { position: absolute; top: 12px; right: 12px; }
+.ja-join .join-form { gap: 8px; }
+.ja-join .join-form input { height: 52px; font: 800 1.2rem var(--font-body); background: #0f1013; border: 1px solid transparent; border-image: var(--panel-frame); box-shadow: var(--slot-shadow); }
+.ja-join .join-form .btn { min-height: 54px; font-size: 1.15rem; }
+.ja-join .join-form .btn + small { display: none; } /* the line on top says it already */
+.ja-join .name-feedback { min-height: 20px; }
+.ja-join-more { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; justify-content: center; }
+.ja-join-more .btn { flex: 1 0 100%; min-height: 48px; }
+.ja-join-more a:not(.btn) { min-height: 44px; display: inline-flex; align-items: center; color: var(--gold-2); text-decoration: underline; }
+.ja-join small, .ja-join .small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.ja-join .small a { color: inherit; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .ja-join[open] { animation: none; } }

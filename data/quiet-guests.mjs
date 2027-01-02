@@ -6,9 +6,13 @@ export const SPEAKS_FOR = { '/ja/rare-spawn': 10, '/ja/rare-spawn/unlimited': 10
 // What GET /api/auth?action=providers says.
 export const WAYS = { google: true, roblox: true, github: true, email: true };
 
-// A suggested name is one of these words in one of these styles, as in lib/names.js.
-export const WORDS = ['Capybara', 'RedFox', 'GrayWolf', 'PolarBear', 'Axolotl', 'Cheetah', 'Jaguar', 'Falcon', 'Orca', 'GreatWhite', 'Megalodon', 'Wolverine',
-    'HoneyBadger', 'Pangolin', 'RedPanda', 'Okapi', 'Giraffe', 'Bison', 'Moose', 'Otter', 'Lynx', 'Puffin', 'Kiwi', 'Dingo', 'Gazelle', 'Ibex', 'Koala',
-    'Narwhal', 'Ocelot', 'Osprey', 'Quokka', 'SeaOtter', 'Serval', 'SnowyOwl', 'SunBear', 'Toucan', 'Squid', 'Viper'];
-export const STYLES = ['*Main', '*Fan', '*Enjoyer', '*Energy', '*OnTop', 'NoDiff*', 'LowDiff*', 'MidDiff*', 'HighDiff*', 'Solo*', 'Average*', 'Lowkey*',
-    'Sleepy*', 'Hungry*', 'Speedy*', 'Tiny*', 'Captain*'];
+// A name to start with, which somebody in Japan can read: "NemuiKapibara27" is a sleepy capybara. Every mix of them passes the server's own
+// rules for names (test/quiet-guest.test.js), and there are so many that a busy evening doesn't use them up.
+export const STYLES = ['Nemui', 'Hayai', 'Tsuyoi', 'Chiisai', 'Ookii', 'Harapeko', 'Nazono', 'Hashiru', 'Maigono', 'Nonkina', 'Genkina', 'Yoakeno', 'Nora',
+    'Kakure', 'Hirune', 'Tabisuru', 'Hatsumimi'];
+export const WORDS = ['Kapibara', 'Tanuki', 'Okapi', 'Kawauso', 'Arumajiro', 'Namakemono', 'Mendako', 'Risu', 'Pengin', 'Raion', 'Tora', 'Panda', 'Koara',
+    'Fukurou', 'Suzume', 'Harinezumi', 'Kabutomushi', 'Kuwagata', 'Dangomushi', 'Iruka', 'Kujira', 'Azarashi', 'Rakko', 'Kurage', 'Ahiru', 'Yagi', 'Hitsuji',
+    'Shika', 'Neko', 'Usagi', 'Kuma', 'Shachi', 'Hyou', 'Ookami', 'Mogura', 'Kamonohashi', 'Hashibirokou', 'Kaba', 'Gorira', 'Kangaruu', 'Araiguma',
+    'Yamaarashi', 'Momonga', 'Okojo', 'Raichou', 'Tsubame', 'Kamome', 'Perikan', 'Furamingo', 'Kame', 'Iguana', 'Tokage', 'Kaeru', 'Imori', 'Manbou',
+    'Chinanago', 'Uparupa'];
+export const NUMBERS = [10, 11, 12, 15, 17, 20, 21, 22, 23, 25, 27, 30, 31, 32, 33, 35, 37, 50, 51, 52, 53, 55, 57, 70, 71, 72, 73, 75, 77, 80, 81, 82, 83, 85, 87];

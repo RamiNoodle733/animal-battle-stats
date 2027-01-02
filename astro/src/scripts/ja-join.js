@@ -1,0 +1,35 @@
+// 新規登録 in the header of the Japanese pages opens here, over the game: a name that is already written and one button. Until January 1, 2027
+// it led to our English sign-up page. 260 people tapped it in half an hour that evening, and five had an account afterwards.
+import '../styles/ja-join.css';
+import { measure } from './analytics.js';
+import { joinLinks, suggestedName } from './join.js';
+import { nameForm } from './join-form.js';
+
+let dialog;
+async function build() {
+    const box = document.querySelector('[data-join-here]').content.firstElementChild.cloneNode(true);
+    joinLinks(box, encodeURIComponent(location.pathname + location.search + location.hash));
+    const idea = await suggestedName();
+    document.body.append(box);
+    // The game asks once who is playing, when its page opens. A round of the day goes on where it was.
+    const form = await nameForm(box, () => {
+        try { sessionStorage.setItem('abs:welcome', box.querySelector('input').value); } catch { /* then without a word */ }
+        location.reload();
+    }, box.dataset.make, box.dataset.making, (idea.ok && idea.body.ideas?.[0]) || '');
+    box.querySelector('[data-form]').replaceWith(form);
+    for (const way of box.querySelectorAll('[data-close]')) way.addEventListener('click', () => box.close());
+    // A tap next to the window closes it, too.
+    box.addEventListener('click', (event) => {
+        const { left, right, top, bottom } = box.getBoundingClientRect();
+        if (event.target === box && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)) box.close();
+    });
+    return box;
+}
+
+export async function joinHere() {
+    dialog ||= build().catch((error) => { dialog = null; throw error; });
+    const box = await dialog;
+    if (box.open) return;
+    box.showModal();
+    measure('ja_join');
+}

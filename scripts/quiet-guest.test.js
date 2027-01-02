@@ -33,7 +33,7 @@ const USER = {
     economy: { rare: { day: 0, streak: 0, saving: false, best: 0, played: 0, top: 0, average: 0, rarest: null, last: null, game: null } }
 };
 // One visitor with a browser of their own. `sums` is what the real counter would have added up.
-async function visitor(t, { lot = 0.5, member = false, used = false, sums = {} } = {}) {
+async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, path = PAGE } = {}) {
     const asked = [];
     let signedIn = member;
     const env = { PUBLIC_ABS_VIP: 'on', TALLY: { idFromName: (name) => name, get: () => ({ fetch: async (_, { body }) => { for (const [what, n] of JSON.parse(body)) sums[what] = (sums[what] || 0) + n; return new Response(null, { status: 204 }); } }) } };
@@ -76,7 +76,7 @@ async function visitor(t, { lot = 0.5, member = false, used = false, sums = {} }
     const page = await context.newPage();
     Object.assign(page, { asked, wrong: [] });
     page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
-    await page.goto(SITE + PAGE, { waitUntil: 'load' });
+    await page.goto(SITE + path, { waitUntil: 'load' });
     await page.waitForFunction((who) => window.ABS_AUTH === who, member ? 'user' : 'guest');
     return page;
 }
@@ -147,6 +147,45 @@ test('a guest nobody counted makes an account with one tap, and from then on the
     await leave(page);
     assert.equal(sums.sign_up, 1);
     assert.deepEqual(page.wrong, []);
+});
+
+test('新規登録 opens over the game with a name in it, and one tap makes the account', async (t) => {
+    for (const path of [PAGE, '/ja/wrong-size', '/ja/extreme-diff']) {
+        const page = await visitor(t, { path });
+        const chip = page.locator('[data-player-chip]'), box = page.locator('.ja-join'), before = page.asked.length;
+        await chip.tap();
+        await page.locator('.ja-join[open]').waitFor();
+        await page.locator('.ja-join [data-close]').tap();
+        await page.waitForFunction(() => !document.querySelector('.ja-join').open);
+        await chip.tap();
+        await page.locator('.ja-join[open]').waitFor();
+        assert.equal(await box.count(), 1);
+        assert.equal(new URL(page.url()).pathname, path);
+        const name = await box.locator('input').inputValue();
+        assert.match(name, /^[A-Z][a-z]+[A-Z][a-z]+\d\d$/);
+        // One field, no password, the button in sight, and nothing asked so far.
+        assert.equal(await box.locator('input').count(), 1);
+        const make = await box.locator('[type=submit]').boundingBox();
+        assert.ok(make.y > 0 && make.y + make.height < 664 && make.height >= 44, JSON.stringify(make));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.equal(page.asked.length, before, page.asked.join(' | '));
+        await box.locator('[type=submit]').tap();
+        await page.waitForFunction(() => window.ABS_AUTH === 'user');
+        assert.ok(page.asked.some((one) => /signup/.test(one)), page.asked.join(' | '));
+        await page.waitForFunction((name) => document.querySelector('.toast')?.textContent.startsWith(name), name);
+        assert.equal(new URL(page.url()).pathname, path);
+        assert.deepEqual(page.wrong, []);
+        await page.context().close();
+    }
+});
+
+test('while a question runs, the sign-up is out of the way', async (t) => {
+    const page = await visitor(t);
+    const shown = () => page.locator('[data-player-chip]').evaluate((node) => getComputedStyle(node).visibility);
+    assert.equal(await shown(), 'visible');
+    await page.locator('[data-play]:visible').first().tap();
+    await page.locator('[data-text]').waitFor({ state: 'visible' });
+    assert.equal(await shown(), 'hidden');
 });
 
 test('when the day\'s requests are used up, a round plays to its end and can still be posted', async (t) => {

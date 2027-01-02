@@ -1,4 +1,5 @@
 ---
+import GoogleMark from './GoogleMark.astro';
 import UiIcon from './UiIcon.astro';
 import { SITE } from '../lib/site.js';
 import labels from '../../../data/rare/abroad/road/ja.json';
@@ -7,6 +8,42 @@ import labels from '../../../data/rare/abroad/road/ja.json';
     <a class="brand" href="/ja" aria-label={labels.Home}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
     <div class="hud-right">
         <button class="hud-btn" type="button" data-sound-toggle data-sound-label={labels.Sound} aria-label={labels.Sound} aria-pressed="true"><UiIcon name="sound" /></button>
-        <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-profile={labels['Your profile']} data-currency={labels.BattlePoints}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
+        <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-profile={labels['Your profile']} data-currency={labels.BattlePoints} data-welcome={labels['Signed up as {name}']}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
     </div>
 </header>
+<template data-join-here>
+    <dialog class="ja-join" aria-labelledby="ja-join-title" data-make={labels['Sign up with this name']} data-making={labels['Signing up']}>
+        <h2 id="ja-join-title">{labels['Sign up']}</h2>
+        <button class="hud-btn" type="button" data-close aria-label={labels.Close}><UiIcon name="close" /></button>
+        <p>{labels['Only a name']}</p>
+        <div data-form></div>
+        <div class="ja-join-more">
+            <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>{labels['Continue with Google']}</span></a>
+            <span class="small">{labels['Have an account?']}</span><a href="/login" data-join-login>{labels['Log in']}</a>
+        </div>
+        <p class="small" set:html={labels['By signing up'].replace('<a>', '<a href="/terms">').replace('<b>', '<a href="/privacy">').replace('</b>', '</a>')} />
+    </dialog>
+</template>
+<style>
+    /* While a question runs there is nothing to tap but the game. */
+    :global(.public-road:has([data-phase]:not([data-phase="start"], [data-phase="end"]))) .player-chip:not(:global(.signed-in)) { visibility: hidden; }
+</style>
+<script>
+    import { canQuick } from '../lib/one-tap.mjs';
+    import { toast } from '../scripts/site.js';
+
+    // Somebody new signs up right here. Whoever had an account on this device goes to the log-in, as before.
+    const chip = document.querySelector<HTMLAnchorElement>('[data-player-chip][data-register]');
+    chip?.addEventListener('click', (event) => {
+        if ((window as any).ABS_USER || event.ctrlKey || event.metaKey || event.shiftKey || !canQuick() || !('showModal' in HTMLDialogElement.prototype)) return;
+        event.preventDefault();
+        import('../scripts/ja-join.js').then(({ joinHere }) => joinHere()).catch(() => location.assign(chip.href));
+    });
+    try {
+        const name = sessionStorage.getItem('abs:welcome');
+        if (chip && name) {
+            sessionStorage.removeItem('abs:welcome');
+            toast(chip.dataset.welcome!.replace('{name}', name));
+        }
+    } catch { /* storage is blocked */ }
+</script>

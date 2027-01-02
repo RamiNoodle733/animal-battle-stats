@@ -225,9 +225,12 @@ async function makeForm(button, joined, label, busy, { door, order } = {}) {
         if (line === 'Use 3 to 20 letters, numbers or underscores.') return say('Usernames are 3 to 20 letters, numbers or underscores.');
         if (line === 'Too many checks. Try again in a minute.') return say('Too many attempts. Wait a few minutes and try again.');
         return say(line);
-    });
+    }, door?.sure);
     return form;
 }
+
+// One field with a name in it already, for a window of its own (ja-join.js).
+export const nameForm = (panel, joined, label, busy, initial) => makeForm(panel, joined, label, busy, { door: { initial, sure: Boolean(initial), working() {} } });
 
 export async function cardForm(panel, joined) {
     const form = await makeForm(panel, joined, 'Keep it');

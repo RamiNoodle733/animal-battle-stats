@@ -2,9 +2,9 @@
 // Japanese page a guest asks our server nothing until they want an account: what the page has to know stands in data/quiet-guests.mjs.
 // And where the crowd is, one guest in ten is counted for all ten. Nobody with an account is touched, and Google's report gets everybody.
 // It runs in the head, right after together.js and before anybody asks (layouts/Base.astro). docs/tally.md
-import { SPEAKS_FOR, STYLES, WAYS, WORDS } from '../../../data/quiet-guests.mjs';
+import * as names from '../../../data/quiet-guests.mjs';
 import { calendarDay } from '../../../lib/game-day.mjs';
-import { usual } from '../lib/quiet-guest.mjs';
+import { nameIdea, usual } from '../lib/quiet-guest.mjs';
 
 if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const ask = window.fetch.bind(window), beacon = navigator.sendBeacon?.bind(navigator);
@@ -13,15 +13,13 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const quiet = () => { try { return !account && localStorage.getItem('abs:in') === null; } catch { return false; } };
 
     // Drawn once for each browser. Whoever speaks for a hundred also speaks for ten.
-    const many = SPEAKS_FOR[location.pathname.replace(/\/$/, '')] || 1;
+    const many = names.SPEAKS_FOR[location.pathname.replace(/\/$/, '')] || 1;
     let lot = Math.random();
     try { lot = Number(localStorage['abs:lot'] ||= lot.toFixed(4)); } catch { /* storage is blocked */ }
     const speaks = lot * many < 1;
 
     const told = (u) => /^\/api\/(?:animals\?action=notify|community\?action=(?:visit|ping))$/.test(u);
     const said = (data, headers) => new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json', ...headers } });
-    const one = (list) => list[Math.floor(Math.random() * list.length)];
-    const idea = () => one(STYLES).replace('*', one(WORDS));
     // A phone's clock can be wrong (syncClock in lib/game-day.mjs). The page's own file knows the time as well, and costs nothing.
     const now = () => ask(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(({ headers }) => {
         const date = headers.get('Date'), day = calendarDay(Date.parse(date));
@@ -39,8 +37,8 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
         }
         // In the daily game the answer also says what last week's best player picked.
         if (u === '/api/auth?action=me' && !document.querySelector('[data-extreme]')) return now().then((date) => said({ success: true, data: { user: null } }, date));
-        if (u === '/api/auth?action=providers') return Promise.resolve(said({ success: true, data: WAYS }));
-        if (u === '/api/auth?action=name&name=') return Promise.resolve(said({ free: false, ideas: [idea(), idea()] }));
+        if (u === '/api/auth?action=providers') return Promise.resolve(said({ success: true, data: names.WAYS }));
+        if (u === '/api/auth?action=name&name=') return Promise.resolve(said({ free: false, ideas: [nameIdea(names), nameIdea(names)] }));
         return ask(...all);
     });
     if (beacon) put(navigator, 'sendBeacon', (u, data) => {

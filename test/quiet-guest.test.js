@@ -3,7 +3,7 @@
 // Guests on the Japanese pages ask our server nothing, and one in ten is counted for ten (astro/src/scripts/quiet-guest.js, data/quiet-guests.mjs).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { SPEAKS_FOR, STYLES, WAYS, WORDS } = require('../data/quiet-guests.mjs');
+const { NUMBERS, SPEAKS_FOR, STYLES, WAYS, WORDS } = require('../data/quiet-guests.mjs');
 
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
 const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'];
@@ -100,16 +100,22 @@ test('the day comes from our own clock, as it did from the server', async (t) =>
     assert.equal((await without.get('/api/auth?action=me')).headers.get('X-Game-Day'), null);
 });
 
-test('every suggested name is one the server would suggest', () => {
-    const server = require('../lib/names');
-    for (const word of WORDS) {
-        assert.ok(server.WORDS.includes(word), word);
-        for (const style of STYLES) {
-            const name = style.replace('*', word);
-            assert.match(name, /^[A-Za-z0-9_]{3,20}$/);
-            assert.ok(server.STYLES.some((make) => make(word) === name), name);
-        }
+test('every suggested name is one a player in Japan can read and the server takes', async () => {
+    const { nameIdea } = await import('../astro/src/lib/quiet-guest.mjs');
+    const { validatePublicName } = require('../lib/moderation');
+    const nameError = (name) => validatePublicName(name, { newName: true }).error || null;
+    let mixes = 0;
+    for (const word of WORDS) for (const style of STYLES) {
+        if ((style + word).length > 18) continue;
+        mixes += NUMBERS.length;
+        for (const number of [NUMBERS[0], NUMBERS.at(-1)]) assert.equal(nameError(style + word + number), null, style + word + number);
     }
+    for (const number of NUMBERS) assert.equal(nameError('NemuiKapibara' + number), null);
+    assert.ok(mixes > 20000, mixes + ' names'); // 646 before, for hundreds of people an evening
+    const names = new Set(Array.from({ length: 500 }, () => nameIdea({ STYLES, WORDS, NUMBERS })));
+    assert.ok(names.size > 450);
+    for (const name of names) assert.match(name, /^[A-Z][a-z]+[A-Z][a-z]+\d\d$/);
+    assert.ok([...names].every((name) => name.length <= 20));
 });
 
 test('the counter takes one guest for ten, and nothing else that way', async () => {

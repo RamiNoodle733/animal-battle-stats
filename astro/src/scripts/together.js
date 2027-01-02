@@ -6,7 +6,7 @@ import { BACKEND, MOST, TOGETHER, toldOnly, WHERE } from '../lib/together.mjs';
 
 // A sign that somebody is still here counts for two minutes (api/community.js) and comes every 90 seconds, so it waits for 25 at most.
 // On the Japanese pages, where one film brings a crowd, whatever nobody waits for goes out with the next question or when somebody leaves.
-const CROWD = /^\/ja(?:\/|$)/.test(location.pathname);
+const CROWD = /^\/(?:ja|ar)(?:\/|$)/.test(location.pathname);
 const FIRST = 40, SOON = 150, SIGN = CROWD ? 600000 : 25000, LATER = CROWD ? SIGN : 90000;
 // Somebody's very first page here. In the daily game nothing on it waits for who they are, so its script gets this long to put its own
 // question along with the page's.

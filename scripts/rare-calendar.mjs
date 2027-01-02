@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { argv } from 'node:process';
 import { ABROAD, alphabet, makeTongue } from '../astro/src/lib/rare-abroad.mjs';
+import { smallRoad } from '../astro/src/lib/rare-editions.mjs';
 import * as daily from '../astro/src/lib/rare-daily.mjs';
 import * as original from '../astro/src/lib/rare.mjs';
 import { example } from '../astro/src/lib/rare-lists.mjs';
@@ -49,7 +50,7 @@ export function edition(code, building) {
         }
     }
     const all = [...animals.values()].sort((a, b) => b[1] - a[1]);
-    const known = all.filter(a => en ? a[1] > 10000 : code === 'ja' ? a[1] >= game.count.familiar : rules.pointsOf(a[1]) <= 62);
+    const known = all.filter(a => en ? a[1] > 10000 : smallRoad(code) ? a[1] >= game.count.familiar : rules.pointsOf(a[1]) <= 62);
     const fits = (id, [name, , , groups]) => {
         if (!en) return rules.fits(id, name, groups);
         if (traits[id]) return traits[id].has(name);
@@ -115,12 +116,13 @@ function addPair(e, id) {
     const prompt = code === 'ja' ? (group ? lines.join('か、') : '「' + lines.join('」か「') + '」で始まる動物')
         : group ? join.format(lines) : game.asks.starts[0].replace('{letter}', join.format(lines));
     if (prompt.length > 48) return false;
-    game.asks[id] = [prompt, code === 'ja' ? eitherJa(id) : game.lines['Try again']];
+    const refusal = code === 'ar' ? (group ? parts.map(part => game.asks[part][1]).join(' ') : game.asks.starts[1].replace('{letter}', join.format(lines))) : game.lines['Try again'];
+    game.asks[id] = [prompt, code === 'ja' ? eitherJa(id) : refusal];
     return true;
 }
 
 // Whether a typed name is taken as the animal with these look-ups. In Japanese a name everybody knows counts more of them (count.seen).
-export const taken = (code, got, looks) => got.is === 'yes' && !got.slip && (code === 'ja' ? got.looks >= looks : got.looks === looks);
+export const taken = (code, got, looks) => got.is === 'yes' && !got.slip && (smallRoad(code) ? got.looks >= looks : got.looks === looks);
 
 export function banks(e) {
     const { en, code, known, ladders, all, fits } = e;
@@ -128,6 +130,7 @@ export function banks(e) {
     const candidates = en ? [...types, ...tricks, ...Object.keys(daily.TRAITS), ...letters, ...letters.map(l => 'has' + l), ...pairs].filter(id => daily.ASKS[id])
         : [...types, ...tricks, ...letters, ...letters.map(l => 'has' + l), ...pairs];
     if (code === 'ja') candidates.push('four', 'five', 'six', 'long', 'endsn');
+    if (code === 'ar') candidates.push('four', 'five', 'six', 'long');
     // A pair of initials can include a scarce letter without making anybody rely on it.
     if (!en) for (let i = 0; i < letters.length - 1; i += 2) candidates.push(letters[i] + '+' + letters[i + 1]);
     const pool = en ? all.filter(([name, , image]) => image && name.length <= 24 && !SHY.test(name) && !NEVER.test(name)
@@ -175,7 +178,7 @@ export function banks(e) {
     }
     const simple = [...ids.filter(id => id.length === 1).sort(byCount).slice(0, 8), ...ids.filter(id => id.startsWith('has')).sort(byCount).slice(0, 5)];
     const rest = ids.filter(id => ![...easy, ...simple, ...fun].includes(id));
-    const spellingOf = id => isLetter(id) || (code === 'ja' && ['four', 'five', 'six', 'long', 'endsn'].includes(id));
+    const spellingOf = id => isLetter(id) || (smallRoad(code) && ['four', 'five', 'six', 'long', 'endsn'].includes(id));
     const animals = rest.filter(id => !spellingOf(id));
     const spelling = rest.filter(spellingOf);
     return { easy, simple, animals, spelling, fun, available };
@@ -183,7 +186,7 @@ export function banks(e) {
 
 // A closed cycle: each of the first twelve days uses fresh questions. Mix
 // neighbouring dates and unused questions only where both ten-day gaps hold.
-export function calendar(e, bank, change = e.en ? FROM : e.code === 'ja' ? e.plan.first : CHANGE) {
+export function calendar(e, bank, change = e.en ? FROM : smallRoad(e.code) ? e.plan.first : CHANGE) {
     const { easy, simple, animals, spelling, fun } = bank;
     const history = e.plan.days.slice(0, change - e.plan.first);
     const before = history.map(words);

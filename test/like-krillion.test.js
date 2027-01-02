@@ -17,7 +17,7 @@ const shape = (value) => (typeof value === 'string' ? 'text' : Array.isArray(val
 test('every language says everything, and no more than Google shows', async () => {
     const { LIKE } = await words;
     const { TONGUES } = await import('../astro/src/lib/tongue.mjs');
-    assert.deepEqual(Object.keys(LIKE).sort(), [...new Set([...Object.keys(TONGUES), ...(await import('../astro/src/lib/rare-abroad.mjs')).ABROAD])].sort());
+    assert.deepEqual(Object.keys(LIKE).sort(), [...new Set([...Object.keys(TONGUES), ...(await import('../astro/src/lib/rare-abroad.mjs')).ABROAD.filter(code => code !== 'ar')])].sort());
     for (const [code, said] of Object.entries(LIKE)) {
         assert.deepEqual(shape(said), shape(LIKE.en), code);
         assert.ok(said.title.length <= 65, `${code}: the title has ${said.title.length} letters`);

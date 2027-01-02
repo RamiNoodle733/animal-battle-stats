@@ -41,6 +41,19 @@ async function visit({ get, post, beacon }) {
     return [me, await ways.json(), await name.json()];
 }
 
+test('both Arabic roads keep ordinary guest play local and sample one in twenty', async t => {
+    const events = ['came_ar_rare', 'rare_start_ar', 'rare_finish_ar', 'ar_km9'];
+    for (const pathname of ['/ar/rare-spawn', '/ar/rare-spawn/unlimited']) for (const lot of [0.05, 0.0499]) {
+        const page = await open(t, { pathname, lot });
+        const me = await (await page.get('/api/auth?action=me')).json();
+        assert.equal(me.data.user, null);
+        await page.get('/api/auth?action=providers');
+        await page.get('/api/auth?action=name&name=');
+        for (const name of events) page.beacon('/api/tally', name);
+        assert.deepEqual(page.sent, lot < 0.05 ? events.map(name => 'server /api/tally ' + name + '*20') : []);
+    }
+});
+
 test('Arabic game arrivals and completed rounds travel together by lot', async t => {
     const pathname = '/ar/could-you-beat-it';
     const events = ['came_ar_beat', 'ar_beat_start', 'ar_beat_finish', 'ar_beat_p40'];

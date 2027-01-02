@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { ABROAD } = require('../astro/src/lib/rare-abroad.mjs');
+const { smallRoad } = require('../astro/src/lib/rare-editions.mjs');
 const daily = require('../astro/src/lib/rare-daily.mjs');
 const { questionsOn } = require('../astro/src/lib/rare-day.mjs');
 const { dateKey } = require('../lib/game-day.mjs');
@@ -19,7 +20,7 @@ test('published dates before each change and all original challenge deals stay f
     assert.equal(dateKey(CHANGE), '2027-01-06');
     assert.equal(plans.en.repeatFrom, FROM);
     // The original deals and dates predate the Japanese road. Its calendar begins with the new rules.
-    const original = Object.entries(plans).filter(([code]) => code !== 'ja');
+    const original = Object.entries(plans).filter(([code]) => !smallRoad(code));
     const rows = original.map(([code, p]) => [code, p.first,
         p.days.slice(0, (code === 'en' ? FROM : CHANGE) - p.first).map((_, i) => questionsOn(i + p.first, p).join(' '))]);
     assert.equal(hash(rows), '26171290a8b4054237a9fb5b047add43daead1e3ff65c8aacc6283b091767df5');
@@ -29,7 +30,7 @@ test('published dates before each change and all original challenge deals stay f
 const retired = new Set('direction tool clothes sky water double same long number size plant place hasq hasx marsupial rodent raptor amphibian named job body'.split(' '));
 const finalWords = new Set(['food', 'colour', 'beast']);
 for (const [code, plan] of Object.entries(plans)) test(code + ' daily questions, typed answers, wrap and server replay', () => {
-    const start = code === 'en' ? FROM : code === 'ja' ? plan.first : CHANGE;
+    const start = code === 'en' ? FROM : smallRoad(code) ? plan.first : CHANGE;
     const e = edition(code);
     const { easy, simple, fun, animals, spelling, available } = banks(e);
     // Every new name can lift a letter in or out of the best known ones by a hair (ラ 289, ア 288). The days that are dealt stay, so a letter
@@ -48,7 +49,7 @@ for (const [code, plan] of Object.entries(plans)) test(code + ' daily questions,
         assert.ok(fun.includes(row[6]), label);
         assert.ok(!row.slice(0, 6).some(id => finalWords.has(id)), label);
         // Ten written kana, including small kana and ー, are a regular Japanese spelling question.
-        assert.ok(!row.flatMap(id => id.split('+')).some(id => retired.has(id) && !(code === 'ja' && id === 'long')), label);
+        assert.ok(!row.flatMap(id => id.split('+')).some(id => retired.has(id) && !(smallRoad(code) && id === 'long')), label);
         for (let back = 1; back <= 10; back++) {
             const older = questionsOn(day - back, plan) || [];
             assert.ok(!row.some(id => older.includes(id)), label + ' repeats after ' + back);

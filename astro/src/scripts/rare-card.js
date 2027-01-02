@@ -29,7 +29,7 @@ export const write = (node, name) => {
     node.textContent = name;
     // Kana can wrap between characters. Allow two full-width rows on the narrow signs. Two names keep a row each.
     const rows = name.split('\n');
-    const long = rows[1] ? Math.max(...rows.map(row => row.length)) : /[ぁ-ヿ一-龯]/u.test(name) ? Math.ceil(name.length / 2) : Math.max(...name.split(/[ -]/).map(word => word.length));
+    const long = /[ا-ي]/.test(name) ? Math.max(...name.split(' ').map(word => word.length), Math.ceil(name.length / 2)) : rows[1] ? Math.max(...rows.map(row => row.length)) : /[ぁ-ヿ一-龯]/u.test(name) ? Math.ceil(name.length / 2) : Math.max(...name.split(/[ -]/).map(word => word.length));
     node.style.setProperty('--long', long);
 };
 export const again = (element, name) => { element.classList.remove(name); void element.offsetWidth; element.classList.add(name); };

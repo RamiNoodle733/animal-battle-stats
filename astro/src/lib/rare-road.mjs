@@ -151,5 +151,8 @@ export function itinerary(picks, width, height) {
         last[lane] = y;
         return { x: (x / map.width - .5) * width, y, target };
     });
-    return { stops, tall: map.height * scale, top: start - (map.height - from) * scale };
+    // Two stops close together stay on their own side of the road, so no picture covers the other one's name.
+    const beside = (i) => [i - 1, i, i + 1].filter((j) => stops[j] && Math.abs(stops[j].y - stops[i].y) < 44).map((j) => stops[j].x);
+    const clear = stops.map((stop, i) => ({ ...stop, x: Math[i % 2 ? 'min' : 'max'](...beside(i)) }));
+    return { stops: clear, tall: map.height * scale, top: start - (map.height - from) * scale };
 }

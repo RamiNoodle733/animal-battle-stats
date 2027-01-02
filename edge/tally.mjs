@@ -87,7 +87,9 @@ export class Tally {
             const headers = { 'Cache-Control': 'no-store' };
             if (!(day <= japan(Date.now()))) return new Response(null, { status: 404, headers });
             const key = gapRow(day);
-            return Response.json(this.answers.get(key)?.sums || this.readSaid(key), { headers });
+            const sums = this.answers.get(key)?.sums || this.readSaid(key);
+            const ar = url.searchParams.get('lang') === 'ar';
+            return Response.json(Object.fromEntries(Object.entries(sums).filter(([word]) => /^[ا-ي]/.test(word) === ar)), { headers });
         }
         if (request.method === 'GET' && url.pathname === '/said') {
             const day = dayOf(url.searchParams.get('day'));
@@ -310,10 +312,11 @@ function heard(what, visible) {
     // Together can join several finishes. Each gets three distinct words and one tick of the write counter.
     let gaps = [];
     for (const word of words) {
-        if (word === 'rare_finish_ja' || word.startsWith('rare_finish_ja*')) gaps = [];
+        if (/^rare_finish_(?:ja|ar)(?:\*|$)/.test(word)) gaps = [];
         if (!word.startsWith('gap_')) continue;
-        const name = word.slice(4);
-        if (!gapName(name) || gaps.length >= 3 || gaps.includes(name)) { refused = true; continue; }
+        const ar = word.startsWith('gap_ar_');
+        const name = ar ? word.slice(7).replace(/~/g, ' ') : word.slice(4);
+        if (!gapName(name, ar ? 'ar' : 'ja') || gaps.length >= 3 || gaps.includes(name)) { refused = true; continue; }
         if (!gaps.length) good.push(['gaps', gaps]);
         gaps.push(name);
     }
@@ -380,7 +383,7 @@ export async function tally(request, env) {
         if (request.method === 'GET') {
             if (url.searchParams.has('gaps')) {
                 if (!await ours(request)) return no(404);
-                return await theOne(env).fetch('https://tally/gaps?day=' + dayOf(url.searchParams.get('gaps')));
+                return await theOne(env).fetch('https://tally/gaps?day=' + dayOf(url.searchParams.get('gaps')) + (url.searchParams.get('lang') === 'ar' ? '&lang=ar' : ''));
             }
             if (url.searchParams.has('said')) return await theOne(env).fetch('https://tally/said?day=' + dayOf(url.searchParams.get('said')));
             if (url.searchParams.has('missed')) return Response.json(await (await theOne(env).fetch('https://tally/missed')).json(), { headers });

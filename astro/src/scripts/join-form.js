@@ -22,7 +22,7 @@ function failure({ body, status }, say) {
     if (status === 429 && !error) {
         const again = new Date();
         again.setUTCHours(24, 0, 0, 0);
-        return say('So many people are here today that signing up is paused until {time}. What you’ve played stays on this device.').replace('{time}', again.toLocaleTimeString(document.documentElement.lang || undefined, { hour: 'numeric', minute: '2-digit' }));
+        return say('So many people are here today that signing up is paused until {time}. What you’ve played stays on this device.').replace('{time}', again.toLocaleTimeString(document.documentElement.lang || undefined, { ...(document.documentElement.lang === 'ar' && { numberingSystem: 'latn' }), hour: 'numeric', minute: '2-digit' }));
     }
     return say(status === 429 ? 'Too many attempts. Wait a few minutes and try again.' : 'Something went wrong. Please try again.');
 }
@@ -167,6 +167,7 @@ async function makeForm(button, joined, label, busy, { door, order } = {}) {
     if (!label && !quick) form.insertAdjacentHTML('afterbegin', guestScene(Number(button.closest('[data-start-level]')?.dataset.startLevel) || guestLevel().level));
     if (quick) form.elements.password.closest('label').remove();
     const { username, password } = form.elements;
+    if (document.documentElement?.lang === 'ar') username.dir = 'ltr';
     const submit = form.querySelector('button');
     username.previousElementSibling.textContent = say('Username');
     username.nextElementSibling.textContent = say("3 to 20 letters, numbers or underscores. Everybody can see it, so don't use your real name.");

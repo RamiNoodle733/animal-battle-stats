@@ -6,7 +6,8 @@ import { ROBLOX_IDS as ROBLOX } from './five.mjs?ids';
 export { ROBLOX };
 export const PLACES = ['page', 'home', 'games', 'round', 'tiers'];
 // Rare Spawn and the animals by letter in other languages (lib/rare-abroad.mjs), each under a name of its own: rare_start_de
-export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id', 'ja'];
+import { ABROAD } from './rare-editions.mjs';
+export { ABROAD };
 // Their own counter (scripts/zoo-counter.js) knows its names itself.
 const ZOOS = ['potter_park', 'sedgwick_county', 'milwaukee_county', 'brevard', 'hogle', 'akron', 'franklin_park', 'blank_park', 'fort_wayne', 'tulsa'];
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
@@ -28,8 +29,8 @@ export const COUNTED = new Set([
     ...(!import.meta.env ? ['clicks_play', 'xd_send', 'xd_panic', 'home_type', 'home_fight', 'men_seen', 'men_pick', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
     // So do the small games. Where a visit begins stands on the page itself (data-arrival).
     ...(!import.meta.env ? [
-        'came_ja_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'came_ja_beat', 'came_ar_beat', 'ja_shelf',
-        'ja_missing', ...Array.from({ length: 14 }, (_, i) => 'ja_km' + i),
+        'came_ja_rare', 'came_ar_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'came_ja_beat', 'came_ar_beat', 'ja_shelf',
+        ...['ja', 'ar'].flatMap(lang => [lang + '_missing', ...Array.from({ length: 14 }, (_, i) => lang + '_km' + i)]),
         'size_start_ja', 'size_finish_ja', 'zoom_start_ja', 'zoom_finish_ja', 'ja_men_start', 'ja_men_finish',
         'ar_beat_start', 'ar_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ar_beat_p' + i * 10),
         'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)
@@ -65,7 +66,7 @@ export const COUNTED = new Set([
     'quick_made', 'quick_password', 'quick_back', 'quick_kept',
     'sign_up', 'share', 'league_start', 'league_join', 'rare_league_start', 'rare_league_join', 'rare_live', 'rare_chat_room', 'common_chat_room', 'lion_open',
     'letters_try', 'letters_play', // "Animals that start with N": an answer in its box, and the way from there into Rare Spawn
-    ...ABROAD.flatMap((code) => ['rare_start', 'rare_finish', 'letters_try', 'letters_play'].map((name) => `${name}_${code}`))
+    ...ABROAD.flatMap((code) => ['rare_start', 'rare_finish', ...(code === 'ar' ? [] : ['letters_try', 'letters_play'])].map((name) => `${name}_${code}`))
 ]);
 
 // Links people send each other, under the page's own name at both ends: sent_rare-spawn where one goes out, got_rare-spawn where a visit

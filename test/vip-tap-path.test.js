@@ -263,7 +263,7 @@ test('the browser registers these steps only with VIP enabled', () => {
     const code = fs.readFileSync('astro/src/lib/counted.mjs', 'utf8')
         .replace(/^(?:import |export \{).+$/gm, '').replaceAll('export ', '').replaceAll('import.meta.env', 'env');
     for (const flag of [undefined, 'off', 'on']) {
-        const count = runInNewContext(code + '\ncountedAs', { ROBLOX: [], env: { PUBLIC_ABS_VIP: flag } });
+        const count = runInNewContext(code + '\ncountedAs', { ROBLOX: [], ABROAD: require('../astro/src/lib/rare-editions.mjs').ABROAD, env: { PUBLIC_ABS_VIP: flag } });
         for (const step of ['join', 'reauth', 'failed', 'handoff']) {
             const name = 'vip_' + step + '_friends';
             assert.equal(count(name), flag === 'on' ? name : '');

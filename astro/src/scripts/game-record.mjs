@@ -145,7 +145,7 @@ export function syncLater(user, ask, loadAnimals) {
     if (!left) globalThis.addEventListener('pagehide', () => go(leaving));
     left = true;
 }
-export const syncGames = (...all) => (globalThis.location?.pathname.startsWith('/ja/') ? syncLater : send)(...all);
+export const syncGames = (...all) => (/^\/(?:ja|ar)\//.test(globalThis.location?.pathname) ? syncLater : send)(...all);
 
 let sending = Promise.resolve();
 function send(user, ask, loadAnimals) {

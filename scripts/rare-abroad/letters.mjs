@@ -1,5 +1,6 @@
 // Step 3 per language: letters.json, what "Tiere mit N" shows. node letters.mjs [codes…]
 import fs from 'node:fs';
+import { smallRoad } from '../../astro/src/lib/rare-editions.mjs';
 import { cache, here, root } from './where.mjs';
 import { BAD, FAMILY_NAME, FRESH } from './shown.mjs';
 
@@ -16,7 +17,7 @@ const kinds = {
 const PIG_WORDS = { ru: /свин|кабан|бородавочн/i, tr: /domuz/i, nl: /varken|zwijn/i, sv: /svin|gris/i, id: /babi/i, de: /schwein(?!swal)|ferkel/i, es: /cerd|puerc|cochin|marran/i, fr: /(^|\s|-)(cochon(?! d'inde)|porc|sanglier|pourceau)(\s|-|$)/i, it: /maial|cinghial|porco(?!spino)/i, pl: /świni|dzik(an|u|a)?(\s|$)|prosi/i, pt: /porco(?!-espinho)|javal/i };
 const spread = (list, most) => (list.length <= most ? list : Array.from({ length: most }, (_, i) => list[Math.floor(i * (list.length - 1) / (most - 1))]));
 for (const code of process.argv.slice(2).length ? process.argv.slice(2) : ABROAD) {
-    if (code === 'ja') continue;
+    if (smallRoad(code)) continue;
     const { T, ask } = open(code), fix = read(`${here}/fix/${code}.json`, {}), hide = new Set((fix.hide || []).map((n) => T.keyOf(n)));
     const all = read(`${cache}/${code}/built.json`), out = {}, report = [], shown = [];
     const special = OWN[code] || [];

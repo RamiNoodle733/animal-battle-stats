@@ -63,17 +63,18 @@ export function heavy(kg) {
     return number.toLocaleString(spoken.code, { style: 'unit', unit, maximumFractionDigits: digits });
 }
 // 1,250 in English, 1.250 in German.
-export const count = (value) => Number(value || 0).toLocaleString(spoken.code === 'en' ? 'en-US' : spoken.code);
+const numberLocale = () => spoken.code === 'ar' ? 'ar-u-nu-latn' : spoken.code;
+export const count = (value) => Number(value || 0).toLocaleString(spoken.code === 'en' ? 'en-US' : numberLocale());
 // How long until the next seven fights: "5h 12m", "5 Std., 12 Min.".
 export function until(now) {
     const short = untilNext(now);
     if (spoken.code === 'en') return short;
     const [, hours, minutes] = /^(?:(\d+)h )?(\d+)m$/.exec(short);
-    return [[hours, 'hour'], [minutes, 'minute']].filter(([value]) => value).map(([value, unit]) => Number(value).toLocaleString(spoken.code, { style: 'unit', unit, unitDisplay: 'short' })).join(' ');
+    return [[hours, 'hour'], [minutes, 'minute']].filter(([value]) => value).map(([value, unit]) => Number(value).toLocaleString(numberLocale(), { style: 'unit', unit, unitDisplay: 'short' })).join(' ');
 }
 // When Cloudflare's free share of the day is back: "tomorrow at 6:00 PM", "Donnerstag, 01:00".
 export function whenBack(now = new Date()) {
     if (spoken.code === 'en') return opensAgain(now);
     const then = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-    return new Intl.DateTimeFormat(spoken.code, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(then);
+    return new Intl.DateTimeFormat(numberLocale(), { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(then);
 }

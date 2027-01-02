@@ -105,7 +105,13 @@ test('only the owner can read Japanese gaps, including today, and the tool remov
     await main([], line => lines.push(line));
     assert.match(lines[0], /Day 11/);
     assert.deepEqual(lines.slice(1), ['3\tアオイロサメ', '1\tアオイロクジラ']);
-    now += 1000;
+    // Missing Arabic names stay out of both public endpoints and the Japanese list.
+    const word = require('../astro/src/lib/rare-abroad.mjs').cleanArabic('قرش النمر');
+    assert.equal(await send('rare_finish_ar*20 gap_ar_' + word.replace(' ', '~')), 204);
+    assert.equal((await ask('?gaps=11&lang=ar')).status, 404);
+    assert.deepEqual(await (await ask('?gaps=11&lang=ar', owner)).json(), { [word]: 1 });
+    assert.ok(!JSON.stringify(await (await ask('')).json()).includes(word));
+        now += 1000;
     assert.equal(await send('rare_finish_ja gap_アオイロイヌ'), 204);
     assert.deepEqual(await (await ask('?gaps=12', owner)).json(), { アオイロイヌ: 1 });
     assert.deepEqual(await (await ask('?gaps=11', owner)).json(), counts);

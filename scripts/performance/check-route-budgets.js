@@ -44,6 +44,8 @@ const SCREENS = [
     ['何人必要？', 'ja/how-many-men.html'],
     ['サイズ感。', 'ja/wrong-size.html'],
     ['近すぎ。', 'ja/guess-the-animal.html'],
+    ['أول مرة أسمع عنه', 'ar/rare-spawn.html'],
+    ['أول مرة أسمع عنه unlimited', 'ar/rare-spawn/unlimited.html'],
     ['初耳アニマル', 'ja/rare-spawn.html'],
     ['初耳アニマル unlimited', 'ja/rare-spawn/unlimited.html'],
     ['extreme diff', 'extreme-diff.html'],

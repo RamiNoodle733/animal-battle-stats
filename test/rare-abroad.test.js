@@ -11,8 +11,13 @@ const source = (...file) => fs.readFileSync(path.join(root, 'astro', 'src', ...f
 const folder = path.join(root, 'data', 'rare', 'abroad');
 const read = (code, file) => JSON.parse(fs.readFileSync(path.join(folder, code, `${file}.json`), 'utf8'));
 const CODES = fs.readdirSync(folder).filter(code => code !== 'road').sort();
-const indexed = CODES.filter(code => code !== 'ja');
+const { smallRoad } = require('../astro/src/lib/rare-editions.mjs');
+const indexed = CODES.filter(code => !smallRoad(code));
 const answers = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rare-answers-abroad.json'), 'utf8'));
+// Keep the earlier fixtures byte-for-byte. Arabic's independent fixture also pins the kilometres.
+const { cleanArabic } = require('../astro/src/lib/rare-abroad.mjs');
+answers.ar = { ...require('./fixtures/rare-answers-ar.json'), right: {} };
+for (const [, ...names] of answers.ar.everyday) for (const word of names) (answers.ar.right[cleanArabic(word)[0]] ||= []).push(word);
 const abroad = import('../astro/src/lib/rare-abroad.mjs');
 const english = import('../astro/src/lib/rare.mjs');
 const days = import('../astro/src/lib/rare-day.mjs');
@@ -325,6 +330,7 @@ test('a Japanese name everybody knows never pays like one nobody knows', async (
 
 // The days are out: what friends compare never changes, and a round from a link stays the round it was.
 const OUT = {
+    ar: [11, 'snake ن ض+ط bear+wolf hasص hasك shark+seal', 'turtle+snake س م bear+wolf hasم hasط bear+shark'],
     de: [5, 'dog i spider place owl b six', 'wolf body crab s whale e b'],
     es: [5, 'dog d snake body spider g hasx', 'anybird sky bee j seal b h'],
     fr: [5, 'dog e squid food spider g six', 'cat job seal d lizard o l'],
@@ -405,7 +411,7 @@ test('the pages know each other', { skip: !fs.existsSync(path.join(root, 'dist',
         assert.ok(html.includes(`<html lang="${code}"`), code);
         assert.ok(html.includes(`<link rel="canonical" href="${at(code, end)}"`), code);
         const others = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, href]) => [lang, href]));
-        assert.deepEqual(others, code === 'ja' ? {} : { 'x-default': at('en', end), ...Object.fromEntries(['en', ...indexed].map((other) => [other, at(other, end)])) }, `${code}${end}`);
+        assert.deepEqual(others, smallRoad(code) ? {} : { 'x-default': at('en', end), ...Object.fromEntries(['en', ...indexed].map((other) => [other, at(other, end)])) }, `${code}${end}`);
         for (const other of ['en', ...CODES]) assert.ok(html.includes(`href="${at(other, end).replace('https://animalbattlestats.com', '')}" lang="${other}"`), `${code}${end}: no way to ${other}`);
         if (code === 'en') continue;
         const [, title] = /<title>([^<]+)<\/title>/.exec(html);
@@ -633,4 +639,12 @@ test('a name with another animal in it: whatever stands in the letters counts, a
     // What players in Japan typed and weren't given.
     for (const name of ['エメラルドゴキブリバチ', 'ヒトコブラクダ', 'フタコブラクダ', 'カツオノエボシ', 'カワセミ', 'ヤマセミ', 'ゴキブリ', 'クロゴキブリ', 'カイツブリ', 'ウミウシ', 'アオウミウシ', 'アオミノウミウシ', 'ヨツユビハリネズミ', 'レッサーパンダ', 'アシカ', 'カリフォルニアアシカ', 'カモシカ', 'ニホンカモシカ', 'キリギリス', 'スローロリス', 'カメレオン', 'カメムシ', 'イワシ', 'マイワシ', 'カクレクマノミ', 'クマムシ', 'ヤブイヌ', 'ウミネコ', 'アライグマ', 'ハリモグラ', 'シロアリ', 'ライチョウ', 'イワシクジラ', 'ミンククジラ', 'オオカミウオ', 'トラツグミ', 'ネコザメ', 'タイノエ', 'アジサシ', 'シジュウカラガン', 'サンゴヘビ', 'ハブクラゲ', 'オヒョウ', 'ワカサギ', 'トリケラトプス', 'アブラゼミ', 'テントウムシ', 'ウサギ', 'ワライカワセミ', 'ヘビクイワシ', 'イヌワシ', 'カモノハシ', 'コウモリダコ', 'シジミチョウ', 'アリクイ', 'クイナモドキ']) assert.equal(ask('beast', name).is, 'yes', name);
     for (const name of ['ネコ', 'イエネコ', 'ライオン', 'キリン', 'ヒグマ', 'ツキノワグマ', 'ゴリラ', 'ジンベエザメ', 'シロナガスクジラ', 'コウテイペンギン', 'ニホンザル', 'インドゾウ', 'キングコブラ', 'ジョロウグモ', 'オニヤンマ', 'クロマグロ', 'ニホンジカ', 'カピバラ', 'ダイオウイカ']) assert.equal(ask('beast', name).is, 'no', name);
+});
+
+test('Arabic spelling, keyboard variants and plural endings share a key without merging separate animals', async () => {
+    const { rules: { keyOf } } = await speak('ar');
+    const same = [['الأسد', 'اسد'], ['أَسَد', 'أسد'], ['أســـد', 'أسد'], ['قطة', 'قطه'], ['القطة', 'قط'], ['أرنب', 'ارنب'], ['فأر', 'فار'], ['زرافة', 'الزرافه'], ['سلحفاة', 'سلحفاه'], ['أفعى', 'افعي'], ['حرباء', 'حربا'], ['دب قطبي', 'الدب القطبى'], ['دب قطبي', 'دب قطبی'], ['أم 44', 'ام ٤٤'], ['آكل النمل', 'اكل النمل'], ['نحلة', 'النحل'], ['كلب', 'کلب'], ['ببغاء', 'الببغاء'], ['أبو بريص', 'ابوبريص'], ['ابن آوى', 'ابن اوى'], ['ألباكا', 'الباكا'], ['فلامنغو', 'الفلامنغو']];
+    const apart = [['حمار', 'حمام'], ['نمل', 'نمر'], ['نسر', 'نسناس'], ['عقرب', 'عقاب'], ['ضبع', 'ضب'], ['بط', 'بطريق'], ['جمل', 'جعل'], ['فيل', 'فأر'], ['ذئب', 'دب'], ['غراب', 'غرير'], ['سمك', 'سمان'], ['ديك', 'ديناصور']];
+    for (const [a, b] of same) assert.equal(keyOf(a), keyOf(b), a + ' / ' + b);
+    for (const [a, b] of apart) assert.notEqual(keyOf(a), keyOf(b), a + ' / ' + b);
 });

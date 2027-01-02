@@ -82,6 +82,7 @@ const benefits = [
     .membership :global(.plan .tag) { position: relative; top: auto; right: auto; grid-column: 1 / -1; grid-row: 1; justify-self: center; text-align: center; line-height: 1.25; }
     .membership :global(.btn) { width: 100%; min-height: 54px !important; font: 800 1.18rem/1.4 system-ui, sans-serif !important; letter-spacing: normal; white-space: normal; padding: 8px; }
     a { display: inline-flex; align-items: center; min-height: 44px; }
+    a:not(.btn) { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
     @media (max-height: 700px) {
         h1 img { width: 52px; height: 39px; }
         ul { gap: 4px; }

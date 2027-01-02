@@ -1,4 +1,5 @@
-// Add an edition here, with its page and data/tongues/small/<lang>-beat.json.
+// Add an edition here, with its page, data/tongues/small/<lang>-beat.json, its names in lib/counted.mjs and its film in data/films-on-x.mjs
+// (test/quiet-guest.test.js says so when one is missing).
 export const BEAT_LANGS = ['ja', 'ar', 'ko'];
 export const BEAT_PATHS = BEAT_LANGS.map(lang => '/' + lang + '/could-you-beat-it');
 export const beatLang = lang => BEAT_LANGS.includes(lang) ? lang : 'ja';

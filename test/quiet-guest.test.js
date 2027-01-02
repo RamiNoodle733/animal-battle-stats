@@ -3,7 +3,8 @@
 // Guests on the Japanese pages ask our server nothing, and one in twenty is counted for twenty (astro/src/scripts/quiet-guest.js, data/quiet-guests.mjs).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readdirSync, readFileSync } = require('node:fs');
+const path = require('node:path');
 const { NUMBERS, SERVER, SPEAKS_FOR, STYLES, WORDS } = require('../data/quiet-guests.mjs');
 
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
@@ -240,11 +241,33 @@ test('what has to be asked goes straight to our own server: everything from a gu
     assert.deepEqual(office.sent, ['GET server /api/auth?action=world', 'GET /api/auth?action=world', 'GET /api/auth?action=world', '/api/tally share']);
 });
 
-test('both scripts in the head know the same server, and share no file: the first one has to stand in the page itself', () => {
-    const source = (name) => readFileSync(require.resolve('../astro/src/' + name), 'utf8');
-    assert.ok(source('scripts/together.js').includes(`'${SERVER}'`));
-    const files = (name) => [...source(name).matchAll(/ from '([^']+)'/g)].map(([, file]) => file);
-    assert.deepEqual(files('scripts/together.js').filter((file) => files('scripts/quiet-guest.js').includes(file)), []);
+test('the first script of the head stands in the page itself: it shares no file with any other script, not even by a detour', () => {
+    const scripts = path.join(__dirname, '..', 'astro', 'src', 'scripts'), first = path.join(scripts, 'together.js');
+    assert.ok(readFileSync(first, 'utf8').includes(`'${SERVER}'`), 'the same server as in data/quiet-guests.mjs');
+    const files = (file, seen = new Set()) => {
+        for (const [, next] of readFileSync(file, 'utf8').matchAll(/(?:from|import|import\()\s*'(\.[^']+\.m?js)'/g)) {
+            const at = path.resolve(path.dirname(file), next);
+            if (!seen.has(at)) files(at, seen.add(at));
+        }
+        return seen;
+    };
+    const own = files(first), others = readdirSync(scripts).filter((name) => /\.m?js$/.test(name) && name !== 'together.js');
+    assert.ok(own.size > 0 && others.length > 100);
+    for (const name of others) assert.deepEqual([...files(path.join(scripts, name))].filter((file) => own.has(file)).map((file) => path.basename(file)), [], name);
+});
+
+test('what runs on every page knows the languages of the bare hands quiz without loading their list', () => {
+    const { BEAT_LANGS, BEAT_PATHS, beatEvents, crowdPage } = require('../astro/src/lib/beat-editions.mjs');
+    const { COUNTED } = require('../astro/src/lib/counted.mjs'), { FILMS } = require('../data/films-on-x.mjs');
+    assert.deepEqual(beatEvents().filter((name) => !COUNTED.has(name)), []);
+    for (const lang of BEAT_LANGS) assert.equal(typeof (lang === 'ja' ? FILMS : FILMS[lang]).beat, 'string', lang);
+    for (const file of ['counted.mjs', 'extreme-diff.mjs']) assert.doesNotMatch(readFileSync(require.resolve('../astro/src/lib/' + file), 'utf8'), /beat-editions\.mjs'/, file);
+    const rule = (name, start) => new RegExp(readFileSync(require.resolve('../astro/src/scripts/' + name), 'utf8').split(start)[1].match(/^\/(.+?)\/\.test\(/)[1]);
+    const later = rule('game-record.mjs', 'export const syncGames = (...all) => ('), head = rule('together.js', 'const CROWD = ');
+    for (const page of [...BEAT_PATHS, ...Object.keys(SPEAKS_FOR), '/', '/ko', '/jaguar', '/extreme-diff', '/rare-spawn', '/de/extreme-diff', '/could-you-beat', '/tier-list/savannah-life']) {
+        assert.equal(later.test(page), crowdPage(page), page);
+        assert.equal(head.test(page), crowdPage(page) || page === '/ja', page);
+    }
 });
 
 test('the day comes from our own clock, as it did from the server', async (t) => {

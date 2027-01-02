@@ -10,6 +10,7 @@ const path = require('node:path');
 const { test, before, after } = require('node:test');
 const { chromium } = require('playwright');
 const { LEFT } = require('./page-errors');
+const { TONGUES } = require('../astro/src/lib/tongue.mjs');
 
 const root = path.join(__dirname, '..');
 const dist = path.join(root, 'dist');
@@ -227,7 +228,8 @@ test('logging in, and a lost password', { timeout: 90000 }, async () => {
     await reset.context().close();
 });
 
-for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2))) {
+// (A language whose words only the sign-up window of its own game needs, like Arabic, has no page here.)
+for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2)).filter((lang) => Object.hasOwn(TONGUES, lang))) {
     test(`the same page in ${code}: no English left on it, the links where they belong, and the server's answer in that language`, { timeout: 90000 }, async () => {
         const { lines } = JSON.parse(fs.readFileSync(path.join(words, `${code}.json`), 'utf8'));
         const taken = 'An account with this username already exists';

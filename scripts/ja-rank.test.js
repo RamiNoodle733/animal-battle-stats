@@ -8,6 +8,7 @@ const playwright = require('playwright');
 const pages = require('./pages-only');
 const { LEFT } = require('./page-errors');
 const { replay } = require('../lib/rare');
+const { SERVER } = require('../data/quiet-guests.mjs');
 const game = require('../data/rare/abroad/ja/game.json');
 const ladders = require('../data/rare/abroad/ja/ladders.json');
 
@@ -77,6 +78,13 @@ async function visit(t, width, height, member = true) {
     }, member);
     await ctx.route('**/*', async route => {
         const req = route.request(), url = new URL(req.url());
+        // Our own server at its own address. What these pages ask there costs the Worker nothing, so it isn't in `requests`.
+        if (url.origin === SERVER) {
+            const cors = { 'access-control-allow-origin': SITE, 'access-control-allow-headers': 'authorization, content-type, x-clock, x-zone', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+            if (req.method() === 'OPTIONS' || url.pathname === '/api/tally') return route.fulfill({ status: 204, headers: cors });
+            const own = await api(new Request(url, { method: req.method(), body: req.postData() || undefined, headers: req.headers() }));
+            return route.fulfill({ status: own.status, headers: { ...cors, 'content-type': 'application/json' }, body: await own.text() }).catch(() => {});
+        }
         if (url.origin !== SITE) return route.abort();
         let answer;
         if (!url.pathname.startsWith('/api/')) answer = await fetch(local + url.pathname + url.search, { redirect: 'manual' });

@@ -1,5 +1,4 @@
 import { calendarDay, dayNumber } from '../../../lib/game-day.mjs';
-import { beatEvents } from './beat-editions.mjs';
 // What our own counter counts (edge/tally.mjs): how often a game is started and finished, and a few other steps. The pages say the name of
 // what happened and nothing else (scripts/analytics.js). A round that isn't the day's own one counts under a name of its own, with "_more".
 // Our Roblox games (lib/five.mjs): taps on each by the place they stand in, and how often the card under a finished round was seen.
@@ -33,7 +32,8 @@ export const COUNTED = new Set([
         'came_ja_rare', 'came_ar_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'ja_shelf',
         ...['ja', 'ar'].flatMap(lang => [lang + '_missing', ...Array.from({ length: 14 }, (_, i) => lang + '_km' + i)]),
         'size_start_ja', 'size_finish_ja', 'zoom_start_ja', 'zoom_finish_ja', 'ja_men_start', 'ja_men_finish',
-        ...beatEvents()
+        // (beatEvents() of lib/beat-editions.mjs, written out: this file travels with every page, and what it imports would too)
+        ...['ja', 'ar', 'ko'].flatMap(lang => ['came_' + lang + '_beat', lang + '_beat_start', lang + '_beat_finish', ...Array.from({ length: 11 }, (_, i) => lang + '_beat_p' + i * 10)])
     ] : []),
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [

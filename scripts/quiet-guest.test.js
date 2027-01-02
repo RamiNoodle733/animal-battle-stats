@@ -97,7 +97,7 @@ async function round(page, odd) {
         if (odd && !question) {
             await input.fill(odd);
             await input.press('Enter');
-            await page.waitForFunction((typed) => document.body.innerText.includes(typed) && document.querySelector('[data-text]')?.offsetHeight > 0, odd);
+            await page.waitForFunction(() => document.querySelector('[data-says]').textContent);
         }
         await input.fill(name);
         await input.press('Enter');

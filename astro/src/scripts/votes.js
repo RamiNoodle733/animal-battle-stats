@@ -28,7 +28,7 @@ function whenUserKnown(timeout = 2500) {
 
 // Map of animal name -> { up, down, mine, id }
 export async function loadVotes() {
-    const response = await fetch('/api/rankings', { credentials: 'same-origin', headers: { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' } });
+    const response = await fetch('/api/rankings?view=votes', { credentials: 'same-origin', headers: { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' } });
     if (!response.ok) throw new Error(`rankings ${response.status}`);
     const body = await response.json();
     const map = new Map();

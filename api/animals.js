@@ -17,6 +17,7 @@ const { getAuthUser, authorizeRequest } = require('../lib/auth');
 const { applyCanonicalAnimalImage } = require('../lib/animal-images');
 const { filterAnimals, listAnimals, sortAnimals } = require('../lib/canonical-animals');
 const { recordSiteEvent } = require('../lib/site-events');
+const { reservePage } = require('../lib/tracking-settings');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
@@ -177,9 +178,11 @@ async function handleNotification(req, res) {
             : notifyData;
 
         const response = res.status(200).json({ success: true });
-        waitUntil(
+        const retry = reservePage(authenticatedUser?.id, notificationType, notificationData.page);
+        if (retry) waitUntil(
             recordSiteEvent(notificationType, notificationData, req)
-                .catch((error) => console.error('Background notification error:', error))
+                .then(result => { if (result?.success === false) retry(); })
+                .catch((error) => { retry(); console.error('Background notification error:', error); })
         );
         return response;
     } catch (error) {

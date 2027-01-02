@@ -220,7 +220,7 @@ function openThread(id) {
 // ---------------------------------------------------------------- fan favorites and players
 
 let rankingsPromise;
-function rankings() { return rankingsPromise ||= getJson('/api/rankings').then((body) => body.data || []); }
+function rankings() { return rankingsPromise ||= getJson('/api/rankings?view=community').then((body) => body.data || []); }
 
 async function loadFavorites() {
     const box = hub.querySelector('[data-favs]');

@@ -36,7 +36,7 @@ async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = 
     const post = { method: 'POST', body: '{}' };
     // Whoever looks at what went out looks when somebody leaves and comes back.
     const leave = () => { for (const name of ['pagehide', 'pageshow']) for (const f of heard[name] || []) f(); };
-    return { get sent() { leave(); return sent; }, now: sent, kept, get: (u, o) => globalThis.window.fetch(u, o), post: (u) => globalThis.window.fetch(u, post), beacon: (u, d) => globalThis.navigator.sendBeacon(u, d) };
+    return { get sent() { leave(); return sent; }, hide() { document.visibilityState = 'hidden'; for (const f of heard.visibilitychange) f(); }, now: sent, kept, get: (u, o) => globalThis.window.fetch(u, o), post: (u) => globalThis.window.fetch(u, post), beacon: (u, d) => globalThis.navigator.sendBeacon(u, d) };
 }
 // Only our own server knows which sign-ins work right now.
 const WAYS_IN = 'GET server /api/auth?action=providers';
@@ -268,7 +268,7 @@ test('a guest costs our own server little: one message a round, and one question
     assert.deepEqual(page.now.splice(0), told('rare_start_ja*20', 'rare_finish_ja*20', 'ja_km3*20', 'offer_seen*20', 'said_11_コアラ||||||'), 'the seven names take them along at once');
     page.beacon('/api/tally', 'share');
     assert.deepEqual(page.sent, told('share'), 'and nothing stays behind when somebody leaves');
-    for (let i = 0; i < 15; i += 1) page.beacon('/api/tally', 'ja_shelf_' + i);
+    for (let i = 0; i < 20; i += 1) page.beacon('/api/tally', 'ja_shelf_' + i);
     assert.equal(page.now.length, 2, 'a message has room for 24 names, so a full one goes out');
 
     const ask = () => page.get('/api/auth?action=providers', { headers: { Accept: 'application/json', 'X-Clock': '-540', 'X-Zone': 'Asia/Tokyo' } }).then((answer) => answer.json());
@@ -344,4 +344,83 @@ test('the counter takes one guest for ten, and nothing else that way', async () 
     assert.deepEqual([spoken('rare_start_ja*10'), spoken('share'), spoken('came_ja_rare*100')], [['rare_start_ja', 10], ['share', 1], ['came_ja_rare', 100]]);
     for (const word of ['rare_start_ja*0', 'rare_start_ja*101', 'rare_start_ja*1000', 'rare_start_ja*-5', 'rare_start_ja*', 'share*10', 'sign_up*10', 'vip_paid_month*10', '*10', '']) assert.deepEqual(spoken(word), ['', 0], word);
     assert.ok(Object.values(SPEAKS_FOR).every((n) => Number.isInteger(n) && n >= 1 && n <= 100));
+});
+
+test('arrival goes promptly, later words wait at most three minutes or twenty words and hiding flushes', async t => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    const page = await open(t, { lot: 0.01 });
+    const count = words => page.beacon('/api/tally', words);
+    count('came_ja_rare');
+    t.mock.timers.tick(4500);
+    count('rare_start_ja');
+    t.mock.timers.tick(500);
+    assert.deepEqual(page.now.splice(0), told('came_ja_rare*20', 'rare_start_ja*20'));
+    count('rare_start_ja');
+    t.mock.timers.tick(179999);
+    count('offer_name');
+    assert.deepEqual(page.now, []);
+    t.mock.timers.tick(1);
+    assert.deepEqual(page.now.splice(0), told('rare_start_ja*20', 'offer_name'));
+    // A finish doesn't wait with the words before it: X's own browser may close without telling the page.
+    count('rare_start_ja');
+    t.mock.timers.tick(60000);
+    count('rare_finish_ja');
+    t.mock.timers.tick(4999);
+    assert.deepEqual(page.now, []);
+    t.mock.timers.tick(1);
+    assert.deepEqual(page.now.splice(0), told('rare_start_ja*20', 'rare_finish_ja*20'));
+    for (let n = 0; n < 19; n++) count('share');
+    assert.deepEqual(page.now, []);
+    count('share');
+    assert.deepEqual(page.now.splice(0), told(...Array(20).fill('share')));
+    count(Array(19).fill('share').join(' '));
+    count('rare_finish_ja said_11_|||||| gap_コアラ gap_イルカ gap_カエル');
+    assert.equal(page.now.splice(0)[0].split(' ').length - 2, 24);
+    count(Array(52).fill('share').join(' '));
+    page.hide();
+    const sizes = page.now.splice(0).map(row => row.split(' ').length - 2);
+    assert.ok(sizes.every(n => n > 0 && n <= 24));
+    assert.equal(sizes.reduce((n, next) => n + next), 52);
+    count(Array(8).fill('gap_' + 'x'.repeat(410)).join(' '));
+    const bodies = page.now.map(row => row.split(' ').slice(2).join(' '));
+    assert.ok(bodies.every(body => body.length <= 1500));
+    assert.equal(bodies.join(' ').split(' ').length, 8);
+});
+
+test('an account tells the log about a small page once a day', async t => {
+    let now = Date.UTC(2027, 0, 2, 8);
+    t.mock.method(Date, 'now', () => now);
+    const asked = [];
+    const page = await open(t, { marks: { 'abs:in': '1' }, answer: (u, { method } = {}) => { if (method === 'POST') asked.push(u); return Response.json({ success: true }); } });
+    const notify = '/api/animals?action=notify';
+    const visit = async () => {
+        for (const u of [notify, '/api/community?action=visit']) await page.get(u, { method: 'POST', body: '{"page":"/ja/rare-spawn"}' });
+        return asked.splice(0).length;
+    };
+    assert.equal(await visit(), 2);
+    assert.equal(await visit(), 0);
+    const before = page.sent.length;
+    assert.equal(page.beacon(notify, '{}'), true);
+    assert.equal(page.sent.length, before);
+    await page.get(notify, { method: 'POST', body: '{"type":"logout"}' });
+    assert.equal(asked.splice(0).length, 1);
+    now += 86400000;
+    assert.equal(await visit(), 2);
+});
+
+test('the guest name check has no preflight headers and a signed-in check keeps its identity', async t => {
+    const asked = [];
+    const answer = (u, opts) => { asked.push([u, opts]); return Response.json({ free: true }); };
+    const name = '/api/auth?action=name&name=Heron';
+    const page = await open(t, { answer });
+    const signal = new AbortController().signal;
+    await page.get(name, { signal, headers: { 'X-Clock': '-540', 'X-Zone': 'Asia/Tokyo' } });
+    assert.equal(asked[0][0], SERVER + name);
+    assert.equal(asked[0][1].signal, signal);
+    assert.deepEqual(asked[0][1].headers || {}, {});
+    const player = await open(t, { answer, marks: { 'abs:in': '1' } });
+    const headers = { Authorization: 'test' };
+    await player.get(name, { headers });
+    assert.equal(asked[1][0], name);
+    assert.equal(asked[1][1].headers, headers);
 });

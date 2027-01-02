@@ -22,14 +22,15 @@ test('new password and provider accounts own their automatically assigned profil
     }
 });
 test('legacy upgrade reaches Mongo as a conditional merge pipeline and keeps fresh save state',async()=>{
-    const original={updateOne:User.collection.updateOne,findById:User.findById};
+    const original={findOneAndUpdate:User.collection.findOneAndUpdate,findById:User.findById};
     const user=User.hydrate({_id:'507f1f77bcf86cd799439011',profileAnimal:'African Lion'});
     let writes=0;
-    User.collection.updateOne=async(filter,pipeline)=>{
+    User.collection.findOneAndUpdate=async(filter,pipeline,options)=>{
         writes++;assert.deepEqual(filter['economy.profileGift'],{$exists:false});assert.equal(filter.$or[0].profileAnimal,'African Lion');
-        assert.ok(Array.isArray(pipeline));assert.ok(pipeline[0].$set.economy.$mergeObjects);return {modifiedCount:1};
+        assert.ok(Array.isArray(pipeline));assert.ok(pipeline[0].$set.economy.$mergeObjects);assert.equal(options.returnDocument,'after');
+        return {profileAnimal:'African Lion',economy:{profileGift:'african-lion',pass:{xp:99},cards:{'african-lion':{at:1,from:'welcome'},aardvark:{at:2,from:'daily'}}}};
     };
-    User.findById=()=>({select:()=>({lean:async()=>({profileAnimal:'African Lion',economy:{profileGift:'african-lion',pass:{xp:99},cards:{'african-lion':{at:1,from:'welcome'},aardvark:{at:2,from:'daily'}}}})})});
+    User.findById=()=>assert.fail('a successful grant already returned the account');
     try {await ensureProfileCard(User,user);assert.equal(user.economy.pass.xp,99);assert.ok(user.economy.cards.aardvark);assert.equal(user.isModified('economy'),false);await ensureProfileCard(User,user);assert.equal(writes,1);}
-    finally {User.collection.updateOne=original.updateOne;User.findById=original.findById;}
+    finally {User.collection.findOneAndUpdate=original.findOneAndUpdate;User.findById=original.findById;}
 });

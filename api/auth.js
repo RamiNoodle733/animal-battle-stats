@@ -49,7 +49,7 @@ const { recordSiteEvent } = require('../lib/site-events');
 const sunday = require('../data/sunday-mail.json');
 const { needsPassword } = require('../lib/one-tap');
 const { NO_EMAIL_DOMAIN, normalizeIdentifier, hasRealEmail, isValidEmail,
-    verifyToken, renewalCandidate, LONG_SESSION_SECONDS, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
+    requestAccount, cachedAccount, verifyToken, renewalCandidate, LONG_SESSION_SECONDS, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
 const accountLink = require('../lib/connect-account');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
@@ -397,7 +397,7 @@ module.exports = async function handler(req, res) {
                 return res.status(400).json({ success: false });
             }
             await connectToDatabase();
-            const data = await board.read(user.id, Number(day), tongue, now);
+            const data = await board.read(user.id, Number(day), tongue, now, await cachedAccount(req, user.id));
             return res.status(200).json({ success: true, data });
         }
         if (action === 'owner-inbox') {
@@ -436,7 +436,7 @@ module.exports = async function handler(req, res) {
                 res.setHeader('Cache-Control', 'private, no-store');
                 const token = getRequestToken(req);
                 const decoded = token && verifyToken(token);
-                const actor = decoded && await User.findById(decoded.id);
+                const actor = decoded && await requestAccount(req, decoded.id);
                 if ((!['report', 'unreport'].includes(action) && !actor) || (token && (!actor || (actor.passwordChangedAt && signedBefore(token, actor.passwordChangedAt))))) {
                     return res.status(401).json({ success: false, error: 'Log in again.' });
                 }
@@ -454,7 +454,7 @@ module.exports = async function handler(req, res) {
             case 'assign-profile-animals': {
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
                 const actor = getAuthenticatedUserFromRequest(req);
-                const owner = actor && await User.findById(actor.id).select('role');
+                const owner = actor && await requestAccount(req, actor.id, () => User.findById(actor.id).select('role'));
                 if (owner?.role !== 'admin') return res.status(403).json({ success: false, error: 'Admin access required' });
                 const users = await User.find({ profileAnimal: null }).select('_id').limit(500).lean();
                 const result = users.length ? await User.bulkWrite(users.map((user) => ({ updateOne: {
@@ -487,7 +487,7 @@ module.exports = async function handler(req, res) {
                 if (req.method !== 'POST') return res.status(405).end();
                 const actor = getAuthenticatedRequestUser(req);
                 if (!actor || req.body?.emailAllowed !== true) return res.status(403).end();
-                const user = await User.findById(actor.id);
+                const user = await requestAccount(req, actor.id);
                 if (!user || (user.passwordChangedAt && signedBefore(getRequestToken(req), user.passwordChangedAt))) return res.status(401).end();
                 await User.updateOne({ _id: user._id }, { $set: { emailAllowed: true } });
                 return res.status(200).json({ success: true });
@@ -495,7 +495,7 @@ module.exports = async function handler(req, res) {
             case 'remove-email': {
                 if (req.method !== 'POST') return res.status(405).end();
                 const actor = getAuthenticatedRequestUser(req);
-                const current = actor && await User.findById(actor.id);
+                const current = actor && await requestAccount(req, actor.id);
                 if (!current || !hasRealEmail(current) || (current.passwordChangedAt && signedBefore(getRequestToken(req), current.passwordChangedAt))) {
                     return res.status(403).json({ success: false });
                 }
@@ -517,7 +517,7 @@ module.exports = async function handler(req, res) {
                 const budget = await consumeRateLimit({ scope: 'name', identity: clientAddress(req), max: 60, windowMs: 60000 });
                 if (!budget.allowed) return res.status(429).json({ free: false, ideas: [], error: 'Too many checks. Try again in a minute.' });
                 const actor = getAuthenticatedUserFromRequest(req);
-                const user = actor && await User.findById(actor.id).select('username profileAnimal').lean();
+                const user = actor && await requestAccount(req, actor.id, () => User.findById(actor.id).select('username profileAnimal').lean());
                 const name = typeof req.query.name === 'string' ? req.query.name.trim().slice(0, 21) : '';
                 return res.status(200).json(await nameCheck(User, name, user));
             }
@@ -622,7 +622,7 @@ module.exports = async function handler(req, res) {
                 if (!actor) return res.status(401).json({ success: false });
                 res.setHeader('Cache-Control', 'private, no-store');
                 if (req.method === 'GET') {
-                    const user = await User.findById(actor.id).select('createdAt signupDay gameDay starts vip vipSerial dare').lean();
+                    const user = await requestAccount(req, actor.id);
                     if (!user) return res.status(401).json({ success: false });
                     const data = access.state(user);
                     if (data.used && user.starts.animals) data.animals = user.starts.animals;
@@ -1557,7 +1557,7 @@ async function handleRobloxPlayer(req, res) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
 
-    const user = await User.findById(authUser.id);
+    const user = await requestAccount(req, authUser.id);
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
@@ -1604,7 +1604,7 @@ async function handleHub(req, res) {
     if (!authUser) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
-    const user = await User.findById(authUser.id);
+    const user = await requestAccount(req, authUser.id);
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
@@ -1624,19 +1624,21 @@ async function handleExtreme(req, res) {
     const games = sent.length ? await checkGames(sent) : [];
     const more = Array.isArray(req.body?.rounds) ? req.body.rounds.slice(0, EXTRA.most) : [];
     const starts = more.some(row => row?.animal !== undefined || row?.start)
-        ? (await User.findById(authUser.id).select('starts').lean())?.starts : null;
+        ? (await requestAccount(req, authUser.id))?.starts : null;
     const rounds = more.length ? await checkRounds(more, starts) : [];
     if (!games.length && !rounds.length) {
         return res.status(400).json({ success: false, error: 'Those picks don’t match the day’s fights.' });
     }
     try {
-        const data = await claimExtreme(authUser.id, games, Date.now(), rounds);
+        const saved = {};
+        const data = await claimExtreme(authUser.id, games, Date.now(), rounds, saved);
         // The score is saved by now, so nothing that goes wrong here may look like it isn't.
-        const [number] = await Promise.all([
-            games.length ? giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; }) : null,
-            keepPlayed(authUser.id, games, rounds).catch((error) => console.warn('Rounds not kept yet:', error.message))
+        const [number, record] = await Promise.all([
+            games.length ? giveNumber(authUser.id, saved.user).catch((error) => { console.warn('Player number:', error.message); return null; }) : null,
+            keepPlayed(authUser.id, games, rounds, Date.now(), saved.user).catch((error) => console.warn('Rounds not kept yet:', error.message))
         ]);
-        return res.status(200).json({ success: true, data: { ...data, number } });
+        const recorded = record?.kept.filter(key => key.startsWith('D'));
+        return res.status(200).json({ success: true, data: { ...data, number, ...(recorded?.length && { recorded }) } });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });
@@ -1673,12 +1675,13 @@ async function handleRecord(req, res, games) {
         res.setHeader('Retry-After', String(windowMs / 1000));
         return fail(429, 'Too many requests. Try again later.');
     }
-    const query = username ? findPublicPlayer(username) : User.findById(actor.id);
-    const user = await query.select(games ? 'economy.mystery economy.rare economy.bracket economy.beat economy.lion economy.ton +recordBests' : 'economy.extreme economy.rounds.top').lean();
+    const player = query => query.select(games ? '+recordBests' : 'economy.extreme economy.rounds.top').lean();
+    const user = username ? await player(findPublicPlayer(username))
+        : await requestAccount(req, actor.id, () => player(User.findById(actor.id)));
     if (!user) return fail(404, 'User not found');
     const own = String(user._id) === actor?.id;
     const records = games ? require('../lib/game-rounds') : { save: saveRecord, read: readRecord };
-    const data = req.method === 'POST' ? await records.save(user, rounds, Date.now(), best) : await records.read(user, own);
+    const data = req.method === 'POST' ? await records.save(user, rounds, Date.now(), best) : await records.read(user, own, Date.now(), true);
     if (username && !own) {
         res.setHeader('Cache-Control', 'private, no-store');
         res.setHeader('Vary', 'Cookie, Authorization');
@@ -1783,8 +1786,9 @@ async function handleDailyGames(req, res) {
         if (Array.isArray(sent) && sent.length) batch[name] = await check(sent.slice(-KEPT_DAYS), now, KEPT_DAYS);
     }
     if (!Object.values(batch).some(games => games.length)) return res.status(400).json({ success: false, error: 'No finished games.' });
-    const data = await claimGames(user.id, batch, now);
-    const number = batch.extreme?.length ? await giveNumber(user.id).catch(() => null) : null;
+    const saved = {};
+    const data = await claimGames(user.id, batch, now, [], undefined, saved);
+    const number = batch.extreme?.length ? await giveNumber(user.id, saved.user).catch(() => null) : null;
     return res.status(200).json({ success: true, data: { ...data, number } });
 }
 
@@ -1860,7 +1864,8 @@ async function handleWorld(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
     if (req.method === 'GET') return res.status(200).json({ success: true, data: await world.today() });
     const { day, picks, token } = req.body || {};
-    const data = await world.finish({ userId: getAuthenticatedUserFromRequest(req)?.id, day, picks, token, address: clientAddress(req) });
+    const userId = getAuthenticatedUserFromRequest(req)?.id;
+    const data = await world.finish({ userId, day, picks, token, address: clientAddress(req) }, Date.now(), userId && await cachedAccount(req, userId));
     if (!data) return res.status(400).json({ success: false, error: 'That day is over.' });
     return res.status(200).json({ success: true, data });
 }
@@ -1888,7 +1893,7 @@ async function handleRivals(req, res) {
         return res.status(401).json({ success: false, error: 'Log in to have rivals.' });
     }
     try {
-        if (req.method === 'GET') return res.status(200).json({ success: true, data: await listRivals(authUser.id) });
+        if (req.method === 'GET') return res.status(200).json({ success: true, data: await listRivals(authUser.id, Date.now(), await cachedAccount(req, authUser.id)) });
         const budget = await consumeRateLimit({ scope: 'rivals', identity: String(authUser.id), max: 60, windowMs: 60 * 60 * 1000 });
         if (!budget.allowed) return res.status(429).json({ success: false, error: 'That’s a lot of changes. Try again in an hour.' });
         return res.status(200).json({ success: true, data: await setRival(authUser.id, req.body?.name, req.body?.on !== false) });
@@ -2109,7 +2114,7 @@ async function handleAddEmail(req, res) {
     if (typeof req.body?.email !== 'string' || !isValidEmail(email)) {
         return res.status(400).json({ success: false, error: 'Please provide a valid email address' });
     }
-    const current = await User.findById(auth.id);
+    const current = await requestAccount(req, auth.id);
     if (!current || (current.passwordChangedAt && signedBefore(getRequestToken(req), current.passwordChangedAt))) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
@@ -2297,7 +2302,7 @@ async function handleGetNotificationPreferences(req, res) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
 
-    const user = await User.findById(authUser.id);
+    const user = await requestAccount(req, authUser.id);
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
@@ -2316,7 +2321,7 @@ async function handleUpdateNotificationPreferences(req, res) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
 
-    const user = await User.findById(authUser.id);
+    const user = await requestAccount(req, authUser.id);
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
@@ -2427,7 +2432,7 @@ async function handleMe(req, res) {
     if (!decoded) return expired();
 
     await connectToDatabase();
-    const user = await User.findById(decoded.id);
+    const user = await requestAccount(req, decoded.id);
     if (!active && (!longSession(user) || (user.passwordChangedAt && signedBefore(token, user.passwordChangedAt)))) return expired();
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
@@ -2531,7 +2536,7 @@ async function handleUpdateProfile(req, res) {
         return res.status(401).json({ success: false, error: 'Invalid or expired token' });
     }
 
-    const user = await User.findById(decoded.id);
+    const user = await requestAccount(req, decoded.id);
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
@@ -2751,7 +2756,7 @@ async function handleFlagRename(req, res) {
         return res.status(401).json({ success: false, error: 'Invalid or expired token' });
     }
 
-    const adminUser = await User.findById(decoded.id);
+    const adminUser = await requestAccount(req, decoded.id);
     if (!adminUser) {
         return res.status(401).json({ success: false, error: 'Admin user not found' });
     }
@@ -2818,7 +2823,7 @@ async function handleRewards(req, res) {
 
     if (req.method === 'GET') {
         // Get user's current progression
-        const dbUser = await User.findById(user.id);
+        const dbUser = await requestAccount(req, user.id);
         
         if (!dbUser) {
             return res.status(404).json({ success: false, error: 'User not found' });
@@ -2855,7 +2860,7 @@ async function handlePrestige(req, res) {
     }
 
     // Get current user
-    const dbUser = await User.findById(user.id);
+    const dbUser = await requestAccount(req, user.id);
     if (!dbUser) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
@@ -2969,7 +2974,7 @@ async function handleGetPublicProfile(req, res) {
                 ...showcase(user.economy, { kept: await keptFor(user, false) }),
                 number: await numberOf(user._id),
                 // Only for the player looking: is this one of their rivals, and who is ahead.
-                you: viewer && !hidden ? await betweenUs(viewer.id, user) : null,
+                you: viewer && !hidden ? await betweenUs(viewer.id, user, await cachedAccount(req, viewer.id)) : null,
                 createdAt: user.createdAt
             }
         }
@@ -3006,7 +3011,7 @@ async function handleCollection(req, res) {
     }
     const authUser = getAuthenticatedUserFromRequest(req);
     if (!authUser) return res.status(401).json({ success: false, error: 'Log in to collect cards' });
-    let user = await User.findById(authUser.id);
+    let user = await requestAccount(req, authUser.id);
     if (!user) return res.status(404).json({ success: false, error: 'User not found' });
     await ensureProfileCard(User, user);
     const game = user.roblox?.userId ? await syncPlayer(user, { maxAge: OWN_MAX_AGE }) : null;
@@ -3062,7 +3067,7 @@ async function handleAdmin(req, res) {
     if (!authUser) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
-    const actor = await User.findById(authUser.id);
+    const actor = await requestAccount(req, authUser.id);
     if (!actor || (actor.passwordChangedAt && signedBefore(getRequestToken(req), actor.passwordChangedAt))) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
@@ -3123,7 +3128,7 @@ async function handleShows(req, res) {
     if (!authUser) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
-    const user = await User.findById(authUser.id).select('economy');
+    const user = await requestAccount(req, authUser.id);
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }

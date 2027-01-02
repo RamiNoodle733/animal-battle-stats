@@ -28,7 +28,7 @@
   "squirrel": {"name": "scoiattolo", "others": ["scoiattoli"]},
   "horse": {"name": "cavallo", "others": ["cavalla","puledro","pony","cavalli"]},
   "cow": {"name": "mucca", "others": ["vacca","bovino","vitello","mucche"]},
-  "deer": {"name": "cervo dalla coda bianca", "others": ["cervo dalla coda bianca","cervidi"]},
+  "deer": {"name": "cervo dalla coda bianca", "others": ["cervide","cervidi"]},
   "goat": {"name": "capra", "others": ["caprone","capretto","capre"]},
   "sheep": {"name": "pecora", "others": ["agnello","montone","pecore"]},
   "frog": {"name": "rana", "others": ["ranocchio","rane"]},

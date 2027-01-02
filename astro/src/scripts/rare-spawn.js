@@ -332,6 +332,7 @@ function end(fresh = false) {
     };
     requestAnimationFrame(step);
 }
+box.querySelector('[data-follow]')?.addEventListener('click', () => measure('ja_follow', { tongue: code }));
 function drawUntil() {
     if (!game || preview) return;
     $('until').hidden = game.kind !== 'day';

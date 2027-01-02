@@ -129,6 +129,9 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
         // A result is passed on only when the button is seen: it stands beside the next round, not under it.
         const [next, pass] = await Promise.all([button('more').boundingBox(), post.boundingBox()]);
         assert.ok(Math.abs(next.y - pass.y) < 2 && pass.x > next.x);
+        const follow = page.locator('.rr-end [data-follow]');
+        assert.equal(await follow.getAttribute('href'), 'https://x.com/intent/follow?screen_name=A2_OZOLL');
+        assert.ok((await follow.boundingBox()).height >= 44);
         assert.equal(await post.locator('svg').count(), 1);
         const intent = new URL(await post.getAttribute('href'));
         assert.equal(intent.origin + intent.pathname, 'https://x.com/intent/tweet');

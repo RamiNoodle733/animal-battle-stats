@@ -47,3 +47,25 @@ test('the post uses the daily questions, accepted answers and sample size, inclu
     assert.doesNotMatch(small.text, /昨日の7問/);
     assert.match((await report(12, 100, next)).post, /回答なし/);
 });
+
+test('while the counter is closed for the day, the answers come from our own server', async t => {
+    const { main } = await import('../scripts/ja-said.mjs');
+    const { SERVER } = require('../data/quiet-guests.mjs');
+    const game = require('../data/rare/abroad/ja/game.json');
+    const fs = require('node:fs'), path = require('node:path');
+    const day = game.plan.first, cwd = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ja-said-'));
+    t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+    const asked = [], lines = [];
+    let closed = true;
+    t.mock.method(globalThis, 'fetch', async url => {
+        asked.push(new URL(url).origin);
+        if (closed && !url.startsWith(SERVER)) return new Response('Error 1027', { status: 429 });
+        return Response.json({ day, rounds: 3, said: Array.from({ length: 7 }, () => ({})) });
+    });
+    await main([String(day)], path.join(cwd, '.cache'), line => lines.push(line));
+    assert.deepEqual(asked, ['https://animalbattlestats.com', SERVER]);
+    assert.match(lines[0], /3/);
+    closed = false;
+    await main([String(day)], path.join(cwd, '.cache'), () => {});
+    assert.deepEqual(asked.slice(2), ['https://animalbattlestats.com'], 'and only then');
+});

@@ -3,12 +3,15 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { questionsOn } from '../astro/src/lib/rare-day.mjs';
 import { makeTongue } from '../astro/src/lib/rare-abroad.mjs';
 import { saidName } from '../astro/src/lib/quiet-guest.mjs';
+import { SERVER } from '../data/quiet-guests.mjs';
 import game from '../data/rare/abroad/ja/game.json' with { type: 'json' };
 import { BAD } from './rare-abroad/shown.mjs';
 
 async function get(day, file) {
     if (file) return JSON.parse(readFileSync(file, 'utf8'));
-    const reply = await fetch('https://animalbattlestats.com/api/tally?said=' + day);
+    let reply = await fetch('https://animalbattlestats.com/api/tally?said=' + day);
+    // While the counter is closed for the day, our own server holds what came in since.
+    if (reply.status === 429) reply = await fetch(SERVER + '/api/tally?said=' + day);
     if (!reply.ok) throw new Error(`Day ${day}: HTTP ${reply.status}. Answers are available after midnight in Japan.`);
     return reply.json();
 }

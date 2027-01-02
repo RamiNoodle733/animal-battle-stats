@@ -32,7 +32,9 @@ async function fits(page, opening) {
             const visible = first ? node.closest('[data-intro], .jm-ask') : node.closest('article');
             if (r.left < -1 || r.right > innerWidth + 1 || (visible && (r.top < hud.bottom - 1 || r.bottom > innerHeight + 1)) ||
                 (node.closest('article') && (r.left < paper.left - 1 || r.right > paper.right + 1 || r.bottom > paper.bottom + 1)) ||
-                node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) faults.push(node.outerHTML.slice(0, 90));
+                // Big letters reach over their own line. Only a box that cuts them off hides something.
+                node.scrollWidth > node.clientWidth + 2 ||
+                (getComputedStyle(node).overflowY !== 'visible' && node.scrollHeight > node.clientHeight + 2)) faults.push(node.outerHTML.slice(0, 90));
         }
         return faults;
     }, opening);

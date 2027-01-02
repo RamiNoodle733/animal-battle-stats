@@ -34,7 +34,8 @@ async function fits(page, end = false) {
             const node = document.querySelector('.jt ' + selector);
             const r = node.getBoundingClientRect();
             if (!r.width || !r.height || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1 ||
-                node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) errors.push([selector, r.toJSON()]);
+                // The bar's steel rim stands four pixels outside on purpose.
+                (selector !== '.hp' && (node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2))) errors.push([selector, r.toJSON()]);
         }
         for (const el of document.querySelectorAll('.jt .phrase, .jt [data-list] li')) {
             const r = el.getBoundingClientRect();
@@ -93,7 +94,8 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
         const row = await type(s);
         assert.equal(await row.getAttribute('aria-disabled'), 'true');
         assert.ok((await row.textContent()).includes(say(reason)));
-        await row.tap();
+        // A greyed-out row never counts as "enabled", a thumb taps it all the same.
+        await row.tap({ force: true });
         await ask();
     };
     await refuse('orca', 'Not on land');

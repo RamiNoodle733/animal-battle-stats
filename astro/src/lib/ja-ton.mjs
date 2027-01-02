@@ -13,8 +13,10 @@ export function tonGame(base, more, book) {
     const land = new Map(roster.filter(a => canFight(a, 'land')).map(a => [a.s, toModel({ ...a, n: a.en })]));
     const game = rules(land, 'kg');
     const price = s => kg(cost(animals.get(s).w, 'kg'));
+    // Every animal costs at least one kilo. That's no reason to say a mosquito weighs one.
+    const heft = s => animals.get(s).w < .5 ? words['Under 1 kg'] : price(s);
     const name = s => animals.get(s).n;
-    const describe = s => name(s) + ' (' + price(s) + ')';
+    const describe = s => name(s) + ' (' + heft(s) + ')';
 
     function reason(run, s) {
         if (!land.has(s)) return words['Not on land'];
@@ -39,7 +41,7 @@ export function tonGame(base, more, book) {
         const post = [words['One Ton of Animals'], say('{n} wins with one ton.', run), buy].filter(Boolean).join('\n');
         return { best, buy, post, tip: tip(run) };
     }
-    return { ...game, roster, animals, name, price, describe, reason, result };
+    return { ...game, roster, animals, name, price, heft, describe, reason, result };
 }
 
 export function remark({ end, slug, foe }, game) {

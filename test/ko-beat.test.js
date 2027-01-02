@@ -118,8 +118,10 @@ test('every answer pattern in all seven hands fits X, also with the three longes
     check(longest);
     const words = post(longest, null);
     const params = new URL(intentFor('beat', words, undefined, undefined, 'ko')).searchParams;
-    assert.equal(params.get('url'), 'https://animalbattlestats.com' + path);
-    assert.equal(params.get('text'), words + '\n');
+    // With our film on X the post quotes it, and the game's address stands in the words.
+    const film = require('../data/films-on-x.mjs').FILMS.ko.beat;
+    assert.equal(params.get('url'), film || 'https://animalbattlestats.com' + path);
+    assert.equal(params.get('text'), words + '\n' + (film ? 'animalbattlestats.com' + path + '\n' : ''));
 });
 
 test('all Korean events accept a ten-person sample and only the allowed buckets reach the counter', async () => {

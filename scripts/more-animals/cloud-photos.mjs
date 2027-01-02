@@ -64,7 +64,7 @@ export function candidate(page, source) {
     };
 }
 
-export async function findPhotos(animal, get, errors) {
+export async function findPhotos(animal, get, errors, seen) {
     const [page] = await articles(animal, get, errors, false);
     const entity = await item(page?.pageprops?.wikibase_item || animal.photoId || animal.id, get, errors);
     const claim = key => entity?.claims[key]?.find(c => c.rank !== 'deprecated')?.mainsnak.datavalue?.value;
@@ -73,7 +73,12 @@ export async function findPhotos(animal, get, errors) {
     const search = '"' + animal.species + '"' + (breed(animal) ? ' "' + target + '"' : '');
     const files = [...new Set([page?.pageimage || page?.pageprops?.page_image_free, claim('P18')]
         .filter(Boolean).map(name => 'File:' + name.replaceAll('_', ' ')))];
-    const queries = [
+    const words = query => ({ generator: 'search', gsrsearch: query, gsrnamespace: '6', gsrlimit: '50' });
+    const queries = seen ? [
+        ['deep', words(`deepcat:"${category}" filemime:image/jpeg`)],
+        ['words', words(`intitle:"${target}" (standing OR walking OR running OR side OR profile OR whole)`)],
+        ['species', words(`"${animal.species}" filemime:image/jpeg`)]
+    ] : [
         ...(files.length ? [['article', { titles: files.join('|') }]] : []),
         ['category', { generator: 'categorymembers', gcmtitle: 'Category:' + category,
             gcmtype: 'file', gcmlimit: '40' }],
@@ -86,24 +91,24 @@ export async function findPhotos(animal, get, errors) {
         })));
         for (const file of result?.query?.pages || []) {
             const photo = candidate(file, source);
-            if (photo && !pool.has(photo.originalUrl)) pool.set(photo.originalUrl, photo);
+            if (photo && !pool.has(photo.originalUrl) && !seen?.includes(photo.pageId)) pool.set(photo.originalUrl, photo);
         }
     }
     function priority(photo) {
         const text = (photo.title + ' ' + photo.description).toLowerCase().replaceAll('_', ' ');
         return (photo.source === 'article' ? 12 : 0) + (text.includes(animal.species.toLowerCase()) ? 5 : 0) +
             (text.includes(target.toLowerCase()) ? 4 : 0) +
-            (photo.width > photo.height ? 1 : 0) - (/close.up|head shot|detail/i.test(text) ? 6 : 0);
+            (photo.width > photo.height ? 1 : 0) + (seen && /standing|walking|side view|profile|full body/.test(text) ? 4 : 0) - (/close.up|head shot|detail/i.test(text) ? 6 : 0);
     }
     return [...pool.values()].sort((a, b) => priority(b) - priority(a));
 }
 
-export async function collectPhotos(animal, get, out) {
+export async function collectPhotos(animal, get, out, seen) {
     const { slug, name, species, kind } = animal;
     const errors = [], candidates = [];
-    const pool = await findPhotos(animal, get, errors);
+    const pool = await findPhotos(animal, get, errors, seen);
     mkdirSync(join(out, 'thumbs'), { recursive: true });
-    for (const photo of pool.slice(0, 14)) {
+    for (const photo of pool.slice(0, seen ? 24 : 14)) {
         const thumbnail = 'thumbs/' + slug + '-' + (candidates.length + 1) + '.png';
         const ok = await attempt(errors, photo.title, async () => {
             const data = await get(photo.thumbnailUrl, true);
@@ -117,11 +122,12 @@ export async function collectPhotos(animal, get, out) {
 }
 
 async function main() {
-    const { shard, out, animals } = options();
+    const { shard, out, animals, again } = options();
+    if (!animals.length) return console.log('nothing left for shard', shard);
     const get = client();
     const result = { shard, animals: [], missing: [] };
     for (const animal of animals) {
-        const row = await collectPhotos(animal, get, out);
+        const row = await collectPhotos(animal, get, out, again?.[animal.slug]);
         result.animals.push(row);
         if (!row.candidates.length) result.missing.push(row.slug);
         checkpoint(join(out, 'candidates.json'), result);

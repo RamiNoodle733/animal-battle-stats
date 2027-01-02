@@ -58,7 +58,10 @@ jobs:
               ;;
             claude/more-animals-run-photos)
               npm install --prefix "$dir" --no-save --package-lock=false --no-audit --no-fund sharp@0.34.5
-              node "$dir/cloud-photos.mjs" --shard "$SHARD" --out results
+              again=()
+              if [ -f "$dir/again.json" ]; then again=(--again "$dir/again.json"); fi
+              node "$dir/cloud-photos.mjs" --shard "$SHARD" --out results "${again[@]}"
+              if [ ! -f results/candidates.json ]; then exit 0; fi
               python -m pip install -r "$dir/requirements-cpu.txt"
               python "$dir/cloud-cut.py" --shard "$SHARD" --out results
               ;;

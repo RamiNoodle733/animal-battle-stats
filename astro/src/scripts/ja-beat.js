@@ -1,3 +1,5 @@
+// How sure of themselves everybody else was, as our counter knew it when the page was built (scripts/build-ja-beat-counts.mjs).
+import counted from '../../../data/ja-beat.json';
 import { COUNTED } from '../lib/counted.mjs';
 import { bravest, bucket, comparison, greeting, post, reply, rounds, score, tooBrave } from '../lib/ja-beat.mjs';
 import { measure } from './analytics.js';
@@ -15,10 +17,9 @@ const pair = $('[data-pair]');
 const photo = $('[data-photo]');
 const speech = $('[data-says]');
 const share = $('[data-share]');
-const poll = $('[data-poll]');
 const compare = $('[data-compare]');
 const top = () => { root.closest('.screen').scrollTop = 0; };
-let hand, results, words, others, frame;
+let hand, results, words, frame;
 
 // Every animal brings its own picture. On a slow phone the place stays empty for
 // a moment, and the last animal never stands under the next one's name.
@@ -72,7 +73,6 @@ function choose(yes) {
     if (!results.length) measure('ja_beat_start', { tongue: 'ja' });
     const answer = { animal: hand[results.length], yes };
     results.push(answer);
-    if (results.length === 10) askOthers();
     speech.textContent = reply(answer);
     if (yes) sfx.hit(); else sfx.whoosh();
     if (!still) {
@@ -81,36 +81,6 @@ function choose(yes) {
         speech.animate([{ scale: .85 }, { scale: 1.08 }, { scale: 1 }], 200);
     }
     setTimeout(results.length === hand.length ? finish : stand, 450);
-}
-
-// How sure of themselves everybody else was (edge/tally.mjs). Asked once a visit and before the end, so the line is there when the number lands.
-function askOthers() {
-    return others ||= (async () => {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3000);
-        try {
-            const response = await fetch('/api/tally?beat', { signal: controller.signal });
-            return response.ok ? (await response.json()).days : {};
-        } catch { return {}; } // offline, slow or unavailable
-        finally { clearTimeout(timer); }
-    })();
-}
-
-async function compareWithOthers(percent) {
-    const round = results;
-    const days = await askOthers();
-    if (results !== round) return; // the next round has begun
-    let above = null;
-    try { above = comparison(days, percent); } catch { /* not our numbers */ }
-    if (above !== null) {
-        inPhrases(compare, 'あなたより過信している人は、100人中' + above + '人。');
-        compare.hidden = false;
-        return;
-    }
-    const asked = bravest(results).find(a => a.poll)?.poll;
-    if (!asked) return;
-    inPhrases(poll, ['アメリカ人の' + asked.percent + '%が', '「素手で' + asked.name + 'に勝てる」', 'と回答。', '（YouGov、2021年）']);
-    poll.hidden = false;
 }
 
 function reveal({ percent, stamp }) {
@@ -161,12 +131,14 @@ function finish() {
     inPhrases($('[data-line]'), result.line);
     $('[data-rows]').replaceChildren(...[...results].sort((a, b) => tooBrave(b) - tooBrave(a)).map(row));
     $('[role="status"]').textContent = '';
-    $('textarea').hidden = poll.hidden = compare.hidden = true;
-    words = post(results);
+    $('textarea').hidden = true;
+    const above = comparison(counted.days, result.percent);
+    compare.hidden = above === null;
+    if (above !== null) inPhrases(compare, 'あなたより過信している人は、100人中' + above + '人。');
+    words = post(results, above);
     offerBeatPost(share, words);
     top();
     reveal(result);
-    compareWithOthers(result.percent);
     $('[data-again]').focus({ preventScroll: true });
 }
 
@@ -175,6 +147,7 @@ for (const button of root.querySelectorAll('[data-pick]')) {
     button.addEventListener('click', () => choose(button.dataset.pick === 'yes'));
 }
 $('[data-again]').addEventListener('click', start);
+$('[data-follow]').addEventListener('click', () => measure('ja_follow', { tongue: 'ja', content_type: 'ja_beat' }));
 share.addEventListener('click', async () => {
     const url = location.origin + location.pathname;
     measure('share', { tongue: 'ja', content_type: 'ja_beat' });

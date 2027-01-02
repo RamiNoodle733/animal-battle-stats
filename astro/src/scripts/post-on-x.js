@@ -48,11 +48,14 @@ export function linkFor(words, film = OURS.daily, which = 'daily', challenge = '
 
 export const intentFor = (which, words, ours = OURS[which], challenge) => linkFor(words, ours, which, challenge);
 
+// Where a result is worth showing, this is the button that shines.
+const GOLD = new Set(['rare', 'beat']);
+
 function offer(share, which, words, hidden, content, challenge) {
     let link = share.parentNode.querySelector('.xd-x');
     if (!link) {
-        link = Object.assign(document.createElement('a'), { className: `btn${which === 'rare' ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
-        link.querySelector('span').textContent = which === 'rare' ? '結果をポスト' : 'ポスト';
+        link = Object.assign(document.createElement('a'), { className: `btn${GOLD.has(which) ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
+        link.querySelector('span').textContent = GOLD.has(which) ? '結果をポスト' : 'ポスト';
         link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue: 'ja' }) }));
         // (an animal we don't have stands under the two buttons, not between them)
         (share.parentNode.querySelector('[data-missing]') || share).before(link);

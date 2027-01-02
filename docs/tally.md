@@ -177,7 +177,7 @@ scripts/build-ja-km.mjs` adds them up into `data/ja-km.json`, and from a thousan
 tap on "「…」がいない！", the reply under our film on X with the name of an animal we don't have.
 
 `GET /api/tally?beat` has the eleven sums of `ja_beat_p0` to `ja_beat_p100` across all days, as `{"days":{"all":{…}}}`, and nothing else. The
-Japanese game asks for them once a visit, and a phone may keep the answer for five minutes.
+Japanese game comes with them in `data/ja-beat.json` (`node scripts/build-ja-beat-counts.mjs`), so no guest asks for them.
 
 On `/ja/rare-spawn` browsers with `abs:lot < 0.1`, including accounts, append `said_<day>_<name|…|name>` to a fresh timed daily finish.
 Seven book names only, blanks for skips or unsupported names, `~` for spaces. No multiplier, typed text or Google event. The separate
@@ -270,7 +270,7 @@ On the Japanese pages a guest asks our server nothing: `astro/src/scripts/quiet-
 name in the browser. Cloudflare's free plan has 100,000 requests a day for everything we have, and one film can bring sixty guests a minute.
 
 On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in twenty is counted (one in ten on the smaller games), drawn once for each browser. That guest sends
-`came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` and the counter adds twenty. Their visit, their signs of still being
+`came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` (`ja_beat_start*10`, `ja_beat_p40*10` and so on in 勝てる気がする。) and the counter adds twenty or ten. Their visit, their signs of still being
 here and their leaving go to the events list as one visitor, so that list and "online now" show a twentieth of those guests. Other steps
 such as `share`, `ja_shelf` and `sign_up` are sent individually. The busy-hour rule above still applies at the counter. Only the separate `said` sample,
 one browser in ten, includes accounts in its draw. A guest drawn for that one alone makes a single request, at the end of the round. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what

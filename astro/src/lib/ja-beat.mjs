@@ -60,17 +60,18 @@ export function score(results) {
 
 // Lower human odds first. At equal odds put the heavier animal first.
 export const bravest = results => results.filter(r => r.yes).map(r => r.animal).sort((a, b) => a.wins - b.wins || b.kg - a.kg);
-export function post(results) {
+export function post(results, above) {
     const { percent } = score(results);
     const names = bravest(results).slice(0, 3);
-    const title = '勝てる気がする。 過信度' + percent + '%';
+    // Nobody can be above 100%.
+    const title = '勝てる気がする。 過信度' + percent + '%' + (above ? '\n自分より過信している人は、100人中' + above + '人。' : '');
     if (!names.length) return title + '\n全員に「無理」と答えました。';
     const wins = names.reduce((sum, a) => sum + a.wins, 0);
     return [title, '素手で勝てる気がした動物：' + names.map(a => a.n).join('、') + (names.length === 1 ? 'だけ。' : ''),
         '100回ずつ戦った結果：' + wins + '勝' + (100 * names.length - wins) + '敗'].join('\n');
 }
 
-// Only completed rounds, never the duplicate hourly counts. null requests the poll.
+// Only completed rounds, never the duplicate hourly counts. null: too few to say anything.
 export function comparison(days, percent) {
     let total = 0, above = 0;
     for (const counts of Object.values(days)) {

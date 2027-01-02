@@ -36,12 +36,16 @@ body.game.jb-page { height: 100svh; min-height: 0; overflow: hidden; grid-templa
 .jb-verdict strong { display: block; font-size: clamp(64px, 20vw, 108px); color: var(--gold-2); font-weight: 900; line-height: 1.12; letter-spacing: -.06em; }
 .jb [data-stamp] { position: absolute; top: 12px; right: 4%; rotate: -10deg; padding: 5px 10px; border-image: var(--plate-gold) 24 fill / 8px; color: #231605; text-shadow: none; font-size: clamp(15px, 4vw, 21px); font-weight: 900; }
 .jb [data-count], .jb [data-compare] { font-size: clamp(15px, 4.2vw, 19px); }
+.jb [data-compare] { margin-top: 8px; }
 .jb [data-line] { margin-top: 6px; color: var(--gold-2); font-size: clamp(18px, 5.1vw, 24px); }
-/* Always two lines high: the line about the others comes a moment later and moves nothing. */
-.jb-others { display: grid; place-content: center; min-height: calc(2.85 * clamp(15px, 4.2vw, 19px)); margin-top: 6px; }
-.jb [data-poll] { font-size: clamp(12px, 3.6vw, 16px); }
-.jb [data-poll] .phrase { text-decoration: inherit; }
-.jb [data-again] { width: min(100%, 460px); font-size: 1.35rem; }
+/* Play again and post side by side, as on the road (rare-road.css). */
+.jb .ja-share { grid-template-columns: 1fr 1.15fr; }
+.jb .ja-share :is([data-again], .xd-x) { min-height: 56px; font-size: clamp(1rem, 4.6vw, 1.25rem); }
+.jb [data-share] { grid-column: 1 / -1; }
+.jb-follow {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; margin-top: -4px;
+    color: #fff; font-size: clamp(.84rem, 3.9vw, .96rem); font-weight: 750; text-decoration: underline; text-underline-offset: 4px;
+}
 .jb textarea { width: 100%; height: 9em; background: var(--hex-strong); color: white; }
 .jb [role="status"]:empty { display: none; }
 .jb [data-rows] { display: grid; gap: 5px; width: 100%; padding: 0; }

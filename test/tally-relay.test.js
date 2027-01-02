@@ -5,7 +5,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
-const { createRelay, toCounter } = require('../server/tally-relay');
+const { createRelay, toCounter, ours } = require('../server/tally-relay');
 
 const at = (words) => Date.parse(words), log = { warn() {}, log() {} };
 
@@ -59,6 +59,29 @@ test('everybody\'s answers to the day\'s questions can be read here too, once th
     assert.equal(relay.answers(10).rounds, 1);
     assert.equal(relay.answers(9).rounds, 0);
     for (const day of [12, 99999, NaN]) assert.equal(relay.answers(day), null);
+});
+
+test('with the stream\'s key a copy can be taken, and after a restart it goes back once', () => {
+    let now = at('2027-01-02T09:10:00Z');
+    const make = () => createRelay({ now: () => now, log, post: async () => false }), first = make();
+    first.take('rare_finish_ja*20 said_11_コアラ||||||', 'a');
+    first.take('rare_finish_ja*20', 'b');
+    now += 60 * 60000;
+    first.take('rare_finish_ja*20', 'c');
+    const copy = JSON.parse(JSON.stringify(first.copy()));
+    assert.deepEqual(copy.waiting, { '2027-01-02T09': [['rare_finish_ja*20 said_11_コアラ||||||', 1], ['rare_finish_ja*20', 1]], '2027-01-02T10': [['rare_finish_ja*20', 1]] });
+    assert.deepEqual(Object.keys(first.copy('2027-01-02T10').waiting), ['2027-01-02T10']);
+    const second = make();
+    assert.notEqual(second.copy().boot, copy.boot);
+    second.take('rare_finish_ja*20', 'd');
+    for (const [hour, rows] of Object.entries(copy.waiting)) {
+        assert.deepEqual(second.putBack({ piece: copy.boot + hour, hour, rows }), { rows: rows.length });
+        assert.deepEqual(second.putBack({ piece: copy.boot + hour, hour, rows }), { rows: 0 }, 'only once');
+    }
+    assert.deepEqual(second.waiting().waiting, { '2027-01-02T09': { rare_finish_ja: 40 }, '2027-01-02T10': { rare_finish_ja: 40 } });
+    for (const wrong of [{}, { piece: 'x', hour: '2027-01-02T09', rows: [['<b>', 1]] }, { piece: 'x', hour: '2027-01-02T09', rows: [['share', -1]] }, { piece: 'x', hour: '2027-01-09T09', rows: [['share', 1]] },
+        { piece: 'x', hour: 'gestern', rows: [] }, { hour: '2027-01-02T09', rows: [] }]) assert.equal(second.putBack(wrong), null, JSON.stringify(wrong));
+    for (const key of ['', 'Bearer ' + '0'.repeat(48), undefined]) assert.equal(ours(key), false);
 });
 
 test('the last minute knows whether Cloudflare lets anybody through, otherwise one empty request asks', async () => {

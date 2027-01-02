@@ -39,7 +39,7 @@ const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 const { clipPreview } = require('./clip-preview');
 const { roundOf, leagueOf, linkPreview, pageFor, pictureOf, takeOf } = require('./player-links');
-const { createRelay, toCounter, EVERY } = require('./tally-relay');
+const { createRelay, toCounter, ours, EVERY } = require('./tally-relay');
 const { latestDay, dayNumber } = require('../lib/game-day.mjs');
 const { accountDay, withClock } = require('./player-clock');
 
@@ -763,10 +763,16 @@ async function respond(req, res) {
         }
         if (EDGE_SECRET_DIGEST && pathname === '/api/auth' && /(^|&)action=providers(&|$)/.test(search)) req.abs_closed = !(await relay.through());
     }
+    if (!edge && pathname === '/api/tally' && req.method === 'PUT' && ours(req.headers.authorization)) {
+        let part;
+        try { part = JSON.parse((await readBody(req)).toString('utf8')); } catch { /* not ours after all */ }
+        const back = relay.putBack(part || {});
+        return back ? res.json(back) : res.writeHead(400).end();
+    }
     if (!edge && pathname === '/api/tally' && req.method === 'GET') {
         res.setHeader('Cache-Control', 'no-store');
-        const [, day] = /(?:^|&)said=(\d{1,5})(?:&|$)/.exec(search) || [];
-        const told = day ? relay.answers(Number(day)) : relay.waiting();
+        const [, day] = /(?:^|&)said=(\d{1,5})(?:&|$)/.exec(search) || [], [, from] = /^copy=([\dT-]{0,13})$/.exec(search) || [];
+        const told = day ? relay.answers(Number(day)) : from === undefined ? relay.waiting() : ours(req.headers.authorization) && relay.copy(from);
         return told ? res.json(told) : res.writeHead(404).end();
     }
     if (proto === 'https') res.setHeader('Strict-Transport-Security', 'max-age=63072000');

@@ -313,6 +313,8 @@ test('standalone server routes a built site', async (t) => {
     assert.deepEqual(JSON.parse(answers.body), { day: 0, rounds: 0, said: [{}, {}, {}, {}, {}, {}, {}] });
     assert.equal((await get(port, '/api/tally?said=99999')).status, 404, 'a day that is not over');
     assert.deepEqual(JSON.parse((await get(port, '/api/tally')).body), { waiting: {} });
+    assert.equal((await get(port, '/api/tally?copy=')).status, 404, 'only for the stream\'s key');
+    assert.equal((await get(port, '/api/tally?copy=', { headers: { Authorization: 'Bearer ' + '0'.repeat(48) } })).status, 404);
     const stranger = await get(port, '/api/auth?action=me', { headers: { Host: 'abs.onrender.com', Origin: 'https://example.com' } });
     assert.deepEqual([stranger.headers['access-control-expose-headers'], stranger.headers['access-control-allow-origin']], [undefined, 'https://animalbattlestats.com']);
 

@@ -3,8 +3,11 @@
 // Our own counter is a Worker (edge/tally.mjs), and every request to a Worker comes off the 100,000 our free plan has for a day. So the Japanese
 // pages, where a film brings a crowd, send their counts to this server's own address (astro/src/scripts/quiet-guest.js), and once a minute they go
 // on in one piece: one request a minute, however many are playing. While the day's share is used up they wait here, each in its own hour.
-// A restart loses what hadn't gone on yet. Nobody's address is kept longer than the running minute, and only to stop a flood. docs/tally.md
+// A restart loses what hadn't gone on yet, unless somebody with the stream's key has taken a copy and puts it back (scripts/keep-counts.mjs).
+// Nobody's address is kept longer than the running minute, and only to stop a flood. docs/tally.md
 
+const { createHash, randomBytes } = require('node:crypto');
+const { stream } = require('../data/own-rounds.json');
 const { dateAt } = require('../lib/game-day.mjs');
 
 const MINUTE = 60000, HOUR = 60 * MINUTE;
@@ -14,11 +17,22 @@ const ROOM = 6000000; // letters in all of them, when they wait for hours
 const ROWS = 500, AT_ONCE = 5; // in one request, and requests in one go when a lot has waited
 const A_MINUTE = 120; // messages from one address
 const FRESH = 90000; // how long the last answer says whether anybody gets through
+const HOUR_NAME = /^20\d\d-\d\d-\d\dT\d\d$/; // 2027-01-02T08, UTC
+const nameOf = (hour) => new Date(hour * HOUR).toISOString().slice(0, 13);
 const WORD = /^(?:[a-z][a-z0-9_-]{1,59}(?:\*\d{1,3})?|(?:said|gap)_[^\s<>&"'\\]{1,450})$/;
+
+const fits = (text) => typeof text === 'string' && text !== '' && text.length <= LONGEST && text.split(' ').every((word) => WORD.test(word));
+
+// The repository only has the key's sha256, the same one the live round goes by (lib/own-round.js).
+function ours(authorization) {
+    const [, key] = /^Bearer ([0-9a-f]{48})$/.exec(authorization || '') || [];
+    return Boolean(key) && createHash('sha256').update('own:' + key).digest('hex') === stream;
+}
 
 function createRelay({ post, now = Date.now, log = console }) {
     const hours = new Map(); // hour -> message -> how often
     const senders = new Map();
+    const boot = randomBytes(6).toString('hex'), returned = new Set();
     let minute = 0, letters = 0, going = null, silent = false, asking = null, last = { at: -Infinity, taken: false };
 
     function keep(hour, text, times) {
@@ -41,7 +55,7 @@ function createRelay({ post, now = Date.now, log = console }) {
         const sent = (senders.get(address) || 0) + 1;
         senders.set(address, sent);
         if (sent > A_MINUTE) return 429;
-        if (typeof text !== 'string' || !text || text.length > LONGEST || !text.split(' ').every((word) => WORD.test(word))) return 400;
+        if (!fits(text)) return 400;
         return keep(Math.floor(time / HOUR), text, 1) ? 204 : 503;
     }
 
@@ -81,7 +95,7 @@ function createRelay({ post, now = Date.now, log = console }) {
     function waiting() {
         const told = {};
         for (const [hour, texts] of hours) {
-            const sums = told[new Date(hour * HOUR).toISOString().slice(0, 13)] = {};
+            const sums = told[nameOf(hour)] = {};
             for (const [text, times] of texts) for (const word of text.split(' ')) {
                 const [name, many = 1] = word.split('*');
                 if (!/^(?:said|gap|vip)_/.test(name)) sums[name] = (sums[name] || 0) + many * times;
@@ -104,7 +118,23 @@ function createRelay({ post, now = Date.now, log = console }) {
         return sums;
     }
 
-    return { take, waiting, answers, through, flush: () => (going ||= pass().finally(() => { going = null; })) };
+    // A copy of everything that waits, from one hour on, for whoever has the stream's key. `boot` is another one after every restart.
+    function copy(from = '') {
+        return { boot, open: last.taken, waiting: Object.fromEntries([...hours].map(([hour, texts]) => [nameOf(hour), [...texts]]).filter(([name]) => name >= from)) };
+    }
+
+    // What a restart lost, in pieces. Every piece counts once, also when its answer got lost on the way.
+    function putBack({ piece, hour, rows } = {}) {
+        if (typeof piece !== 'string' || !piece || piece.length > 60 || !HOUR_NAME.test(hour) || !Array.isArray(rows) || rows.length > ROWS
+            || !rows.every((row) => Array.isArray(row) && fits(row[0]) && Number.isInteger(row[1]) && row[1] > 0 && row[1] <= 1e6)) return null;
+        const at = Date.parse(hour + ':00:00Z') / HOUR;
+        if (!(at <= now() / HOUR && at > now() / HOUR - 48)) return null;
+        if (returned.has(piece)) return { rows: 0 };
+        returned.add(piece);
+        return { rows: rows.filter(([text, times]) => keep(at, text, times)).length };
+    }
+
+    return { take, waiting, answers, copy, putBack, through, flush: () => (going ||= pass().finally(() => { going = null; })) };
 }
 
 // The counter says how many lines it took. Anything else, an old version of it or Cloudflare's own page for a day that is used up, is no.
@@ -116,4 +146,4 @@ const toCounter = (host, secret, ask = (...all) => fetch(...all)) => async (part
     return answer.ok && (await answer.json().catch(() => null))?.rows === part.rows.length;
 };
 
-module.exports = { createRelay, toCounter, EVERY: MINUTE };
+module.exports = { createRelay, toCounter, ours, EVERY: MINUTE };

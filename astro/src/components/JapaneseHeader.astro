@@ -26,7 +26,7 @@ import labels from '../../../data/rare/abroad/road/ja.json';
 </template>
 <style>
     /* While a question runs there is nothing to tap but the game. */
-    :global(.public-road:has([data-phase]:not([data-phase="start"], [data-phase="end"]))) .player-chip:not(:global(.signed-in)) { visibility: hidden; }
+    :global(.public-road:has([data-phase]:not([data-phase="start"], [data-phase="end"]))) .player-chip:not(.signed-in) { visibility: hidden; }
 </style>
 <script>
     import { canQuick } from '../lib/one-tap.mjs';

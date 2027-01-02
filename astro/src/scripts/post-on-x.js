@@ -50,7 +50,8 @@ function offer(share, which, words, hidden, content) {
         link = Object.assign(document.createElement('a'), { className: `btn${which === 'rare' ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
         link.querySelector('span').textContent = which === 'rare' ? '結果をポスト' : 'ポスト';
         link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue: 'ja' }) }));
-        share.before(link);
+        // (an animal we don't have stands under the two buttons, not between them)
+        (share.parentNode.querySelector('[data-missing]') || share).before(link);
     }
     link.dataset.content = content;
     link.hidden = share.hidden || hidden;

@@ -30,6 +30,11 @@ export async function joinHere() {
     dialog ||= build().catch((error) => { dialog = null; throw error; });
     const box = await dialog;
     if (box.open) return;
+    // After a round: "436kmを残す". Anywhere else it is the plain sign-up.
+    const sum = document.querySelector('[data-rare][data-phase="end"]')?.dataset.sum;
+    const title = box.querySelector('h2');
+    title.dataset.plain ||= title.textContent;
+    title.textContent = sum > 0 ? box.dataset.keep.replace('*', sum) : title.dataset.plain;
     box.showModal();
-    measure('ja_join');
+    measure('ja_join', { after: sum > 0 ? 'round' : 'start' });
 }

@@ -183,6 +183,25 @@ test('新規登録 opens over the game with a name in it, and one tap makes the 
     }
 });
 
+test('after a round the button at the top keeps it', async (t) => {
+    const page = await visitor(t), chip = page.locator('[data-player-chip]');
+    assert.equal((await chip.locator('.who').textContent()).trim(), '新規登録');
+    await round(page);
+    await page.waitForFunction(() => document.querySelector('[data-player-chip] .who').textContent === '記録を残す');
+    const sum = await page.locator('[data-rare]').getAttribute('data-sum');
+    assert.ok(Number(sum) > 0);
+    await chip.tap();
+    await page.locator('.ja-join[open]').waitFor();
+    assert.equal(await page.locator('.ja-join h2').textContent(), sum + 'kmを残す');
+    await page.locator('.ja-join [type=submit]').tap();
+    await page.waitForFunction(() => window.ABS_AUTH === 'user');
+    // The round is still there, and now it is on the account.
+    await page.locator('.rr-end .xd-x').waitFor();
+    assert.equal(await page.locator('[data-rare]').getAttribute('data-sum'), sum);
+    assert.ok(!(await chip.getAttribute('class')).includes('keep'));
+    assert.deepEqual(page.wrong, []);
+});
+
 test('while a question runs, the sign-up is out of the way', async (t) => {
     const page = await visitor(t);
     const shown = () => page.locator('[data-player-chip]').evaluate((node) => getComputedStyle(node).visibility);

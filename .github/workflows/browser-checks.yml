@@ -34,7 +34,7 @@ jobs:
             run: bash scripts/install-safari.sh && node --test scripts/embed.test.js && BROWSER=webkit node --test scripts/embed.test.js
           - name: First fight from home
             os: ubuntu-24.04
-            run: bash scripts/install-safari.sh && node --test scripts/home-first.test.js scripts/together.test.js && BROWSER=webkit node --test scripts/home-first.test.js scripts/together.test.js
+            run: bash scripts/install-safari.sh && node --test scripts/home-first.test.js scripts/together.test.js scripts/quiet-guest.test.js && BROWSER=webkit node --test scripts/home-first.test.js scripts/together.test.js scripts/quiet-guest.test.js
           - name: Public road on phones
             os: ubuntu-24.04
             road: true

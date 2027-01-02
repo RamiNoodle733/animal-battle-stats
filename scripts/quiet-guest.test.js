@@ -1,0 +1,159 @@
+'use strict';
+
+// What the Japanese game costs on a day when a film brings thousands of guests (astro/src/scripts/quiet-guest.js, data/quiet-guests.mjs):
+// twenty guests and two players with an account play a round, and every request that would wake our Worker is counted. The pages are the built
+// ones under the real address, in a browser that isn't a robot's. Everything is answered here, so nothing is counted for real.
+// node --test scripts/quiet-guest.test.js   (BROWSER=webkit for Safari's engine)
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const playwright = require('playwright');
+const pages = require('./pages-only');
+const { LEFT } = require('./page-errors');
+const { SPEAKS_FOR } = require('../data/quiet-guests.mjs');
+const game = require('../data/rare/abroad/ja/game.json');
+const ladders = require('../data/rare/abroad/ja/ladders.json');
+
+const SITE = 'https://animalbattlestats.com', PAGE = '/ja/rare-spawn', TEN = SPEAKS_FOR[PAGE];
+const safari = process.env.BROWSER === 'webkit';
+let server, local, browser, together, tally;
+before(async () => {
+    ({ together } = await import('../edge/together.mjs'));
+    ({ tally } = await import('../edge/tally.mjs'));
+    server = http.createServer(pages);
+    await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
+    local = `http://127.0.0.1:${server.address().port}`;
+    const launch = { proxy: { server: 'http://127.0.0.1:9' } }; // nothing listens there
+    browser = await playwright[safari ? 'webkit' : 'chromium'].launch(safari ? launch : { ...launch, channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+});
+after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close(); });
+
+const USER = {
+    id: 'p1', username: 'SleepyOtter', displayName: 'SleepyOtter', level: 3, xp: 5, xpToNext: 15, battlePoints: 900, hasPassword: true, createdAt: '2026-12-24T12:00:00Z',
+    economy: { rare: { day: 0, streak: 0, saving: false, best: 0, played: 0, top: 0, average: 0, rarest: null, last: null, game: null } }
+};
+// One visitor with a browser of their own. `sums` is what the real counter would have added up.
+async function visitor(t, { lot = 0.5, member = false, used = false, sums = {} } = {}) {
+    const asked = [];
+    let signedIn = member;
+    const env = { PUBLIC_ABS_VIP: 'on', TALLY: { idFromName: (name) => name, get: () => ({ fetch: async (_, { body }) => { for (const [what, n] of JSON.parse(body)) sums[what] = (sums[what] || 0) + n; return new Response(null, { status: 204 }); } }) } };
+    const api = async (request) => {
+        const { pathname, searchParams } = new URL(request.url), action = searchParams.get('action');
+        if (pathname === '/api/tally') return tally(request, env);
+        if (action === 'signup') signedIn = true;
+        const user = signedIn ? USER : null;
+        const body = { me: { success: true, data: { user } }, signup: { success: true, data: { user: USER } }, providers: { success: true, data: { google: true, roblox: true, github: true, email: true } },
+            name: { free: false, ideas: ['TinyOtter', 'SoloOtter'] }, rare: { success: true, data: { action: 'rare_spawn', days: [], progression: { level: 3, xp: 5, xpToNext: 15 }, economy: USER.economy } } }[action] || { success: true };
+        return Response.json(body);
+    };
+    const context = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: !safari, hasTouch: true, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', reducedMotion: 'reduce', serviceWorkers: 'block',
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1' });
+    t.after(() => context.close());
+    context.setDefaultTimeout(30000);
+    await context.addInitScript(({ lot, member }) => {
+        Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+        // A beacon can slip past a test, a request can't.
+        const out = window.fetch.bind(window);
+        navigator.sendBeacon = (to, body) => { out(to, { method: 'POST', body, keepalive: true }).catch(() => {}); return true; };
+        localStorage['abs:lot'] ||= String(lot);
+        if (member) { localStorage['abs:in'] ||= '1'; localStorage['abs:seen'] ||= String(Date.now()); }
+    }, { lot, member });
+    await context.route('**/*', async (route) => {
+        const request = route.request(), url = new URL(request.url());
+        if (url.origin !== SITE) return route.abort();
+        let answer;
+        if (!url.pathname.startsWith('/api/')) answer = await fetch(local + url.pathname + url.search, { redirect: 'manual' });
+        else {
+            const body = request.postData() || undefined, all = url.pathname === '/api/together';
+            asked.push(all ? JSON.parse(body).map(({ m, u, b }) => `${m} ${u.replace(/^.*action=/, '')}${u === '/api/tally' ? ' ' + b : ''}`).join(', ') : `${request.method()} ${url.pathname}${url.search}`);
+            if (used) return route.fulfill({ status: 429, body: 'error code: 1027' }).catch(() => {});
+            const to = new Request(url, { method: request.method(), headers: request.headers(), body });
+            answer = await (all ? together(to, env, undefined, api) : api(to));
+        }
+        const headers = Object.fromEntries([...answer.headers].filter(([name]) => !/^(content-(encoding|length)|transfer-encoding)$/.test(name)));
+        await route.fulfill({ status: answer.status, headers, body: Buffer.from(await answer.arrayBuffer()) }).catch(() => {}); // the page is gone
+    });
+    const page = await context.newPage();
+    Object.assign(page, { asked, wrong: [] });
+    page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
+    await page.goto(SITE + PAGE, { waitUntil: 'load' });
+    await page.waitForFunction((who) => window.ABS_AUTH === who, member ? 'user' : 'guest');
+    return page;
+}
+async function round(page) {
+    await page.locator('[data-play]:visible').first().tap();
+    const used = new Set();
+    for (let question = 0; question < 7; question += 1) {
+        const input = page.locator('[data-text]');
+        await input.waitFor({ state: 'visible' });
+        const title = (await page.locator('.rs-ask h2').textContent()).trim();
+        const [id] = Object.entries(game.asks).find(([, [words]]) => title.includes(words)) || [/「(.)」/.exec(title)?.[1]];
+        const [name] = ladders[id].find(([one]) => !used.has(one));
+        used.add(name);
+        await input.fill(name);
+        await input.press('Enter');
+        await page.locator('[data-result]').waitFor({ state: 'visible' });
+        await page.locator('[data-next]:visible').tap();
+    }
+    await page.locator('.rr-end .xd-x').waitFor();
+}
+// As a browser does it when somebody goes to another site.
+const leave = async (page) => {
+    await page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent('pagehide'));
+        for (const [name, value] of [['hidden', true], ['visibilityState', 'hidden']]) Object.defineProperty(document, name, { configurable: true, get: () => value });
+        document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.waitForTimeout(700);
+};
+
+test('twenty guests and two players: eighteen guests cost nothing, and everybody is counted', async (t) => {
+    const sums = {}, left = Array.from({ length: 22 }, (_, i) => ({ member: i > 19, lot: [0.0312, 0.0777][i] ?? 0.1 + i * 0.04, sums })), done = [];
+    const play = async () => {
+        for (let who; (who = left.shift());) {
+            const page = await visitor(t, who);
+            await round(page);
+            await page.waitForTimeout(1500);
+            await leave(page);
+            assert.deepEqual(page.wrong, []);
+            done.push({ ...who, asked: page.asked });
+            await page.context().close();
+        }
+    };
+    await Promise.all([play(), play(), play(), play()]);
+    const cost = (fits) => done.filter(fits).map(({ asked }) => asked.length);
+    const quiet = cost(({ member, lot }) => !member && lot >= 1 / TEN), drawn = cost(({ member, lot }) => !member && lot < 1 / TEN), members = cost(({ member }) => member);
+    t.diagnostic(`requests: 18 guests ${quiet.join(' ')} | 2 drawn ${drawn.join(' ')} | 2 with an account ${members.join(' ')} | counted ${JSON.stringify(sums)}`);
+    for (const { member, lot, asked } of done) if (member || lot < 1 / TEN) t.diagnostic(`${member ? 'account' : 'drawn'}: ${asked.join(' | ')}`);
+    assert.deepEqual(quiet, Array(18).fill(0));
+    assert.ok(drawn.length === 2 && drawn.every((n) => n > 0 && n <= 5), String(drawn));
+    assert.ok(members.length === 2 && members.every((n) => n > 0));
+    assert.deepEqual([sums.came_ja_rare, sums.rare_start_ja, sums.rare_finish_ja, sums.offer_seen], [2 * TEN + 2, 2 * TEN + 2, 2 * TEN + 2, 2 * TEN]);
+});
+
+test('a guest nobody counted makes an account with one tap, and from then on the server knows them', async (t) => {
+    const sums = {};
+    const page = await visitor(t, { sums });
+    await round(page);
+    const keep = page.locator('.join-quick:visible').first();
+    await keep.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => /[A-Z][a-z]+[A-Z]/.test(document.querySelector('.join-quick')?.textContent || ''));
+    assert.deepEqual(page.asked, []);
+    await keep.tap();
+    await page.waitForFunction(() => window.ABS_AUTH === 'user');
+    assert.ok(page.asked.some((one) => /signup/.test(one)), page.asked.join(' | '));
+    assert.ok(page.asked.some((one) => /GET me/.test(one)), page.asked.join(' | '));
+    await page.waitForTimeout(500);
+    await leave(page);
+    assert.equal(sums.sign_up, 1);
+    assert.deepEqual(page.wrong, []);
+});
+
+test('when the day\'s requests are used up, a round plays to its end and can still be posted', async (t) => {
+    for (const lot of [0.5, 0.01]) {
+        const page = await visitor(t, { lot, used: true });
+        await round(page);
+        assert.match(await page.locator('.rr-end .xd-x').getAttribute('href'), /^https:\/\/x\.com\/intent\/tweet\?/);
+        assert.deepEqual(page.wrong, []);
+    }
+});

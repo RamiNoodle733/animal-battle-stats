@@ -11,10 +11,10 @@ const root = path.join(__dirname, '..');
 test('every browser test is on GitHub’s list, and every name on it exists', () => {
     const folder = path.join(root, '.github/workflows');
     const lists = fs.readdirSync(folder).map((name) => fs.readFileSync(path.join(folder, name), 'utf8')).join('\n');
-    const beat = lists.split('\n').filter(line => line.includes('scripts/ja-beat.test.js'));
-    assert.ok(beat.some(line => !line.includes('BROWSER=webkit')) && beat.some(line => line.includes('BROWSER=webkit')));
-    const mid = lists.split('\n').filter(line => line.includes('scripts/ja-mid.test.js'));
-    assert.ok(mid.some(line => !line.includes('BROWSER=webkit')) && mid.some(line => line.includes('BROWSER=webkit')));
+    for (const name of ['ja-beat', 'ja-mid', 'ja-ton']) {
+        const runs = lists.split('\n').filter(line => line.includes('scripts/' + name + '.test.js'));
+        assert.ok(runs.some(line => !line.includes('BROWSER=webkit')) && runs.some(line => line.includes('BROWSER=webkit')), name);
+    }
     const files = fs.readdirSync(path.join(root, 'scripts')).filter((name) => name.endsWith('.test.js'));
     assert.deepEqual(files.filter((name) => !lists.includes(`scripts/${name}`)), []);
     const named = [...lists.matchAll(/scripts\/([\w-]+\.test\.js)/g)].map(([, name]) => name);

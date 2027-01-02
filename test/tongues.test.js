@@ -28,6 +28,14 @@ const CHAT = JSON.parse(read('test', 'fixtures', 'tongues-chat.json'));
 const speaking = import('../astro/src/lib/tongue.mjs');
 const finding = import('../astro/src/lib/tongue-finder.mjs');
 
+test('Japanese One Ton keeps the gaps from every English gloss', () => {
+    const gaps = text => (text.match(/\{\w+\}/g) || []).sort();
+    for (const [key, line] of Object.entries(require('../data/tongues/small/ja-ton.json'))) {
+        assert.deepEqual(gaps(line), gaps(key), key);
+        assert.doesNotMatch(line.replace(/\{\w+\}|kg/g, ''), /[a-z]/i);
+    }
+});
+
 test('every language on the list has its file, and the other way round', async () => {
     const { TONGUES } = await speaking;
     assert.deepEqual(Object.keys(FILES).sort(), Object.keys(TONGUES).filter((code) => code !== 'en').sort());

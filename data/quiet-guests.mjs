@@ -8,7 +8,7 @@ export const SERVER = 'https://animal-battle-stats.onrender.com';
 export const SPEAKS_FOR = {
     ...Object.fromEntries(BEAT_PATHS.map(path => [path, 10])),
     '/ja/rare-spawn': 20, '/ja/rare-spawn/unlimited': 20, '/ja/wrong-size': 10, '/ja/guess-the-animal': 10,
-    '/ja/most-mid': 20, '/ja/how-many-men': 10, '/ja/extreme-diff': 10, '/ja': 10, '/ar/rare-spawn': 20, '/ar/rare-spawn/unlimited': 20
+    '/ja/most-mid': 20, '/ja/one-ton': 20, '/ja/how-many-men': 10, '/ja/extreme-diff': 10, '/ja': 10, '/ar/rare-spawn': 20, '/ar/rare-spawn/unlimited': 20
 };
 
 // A name to start with, which somebody in Japan can read: "NemuiKapibara27" is a sleepy capybara. Every mix of them passes the server's own

@@ -518,7 +518,7 @@ test('Japanese confidence buckets count every round, even in a crowded hour', as
     const one = new Tally(storage());
     const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    const events = ['came_ja_mid', 'ja_mid_start', 'ja_mid_more', 'came_ja_beat', 'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)];
+    const events = ['came_ja_mid', 'ja_mid_start', 'ja_mid_more', 'came_ja_ton', 'ja_ton_start', 'ja_ton_finish', 'came_ja_beat', 'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)];
     const now = Date.now();
     one.add('share', 600, now);
     for (const name of events) {
@@ -527,7 +527,7 @@ test('Japanese confidence buckets count every round, even in a crowded hour', as
         one.add(name, 1, now, .99);
         assert.equal(Object.values(one.read(now).days)[0][name], 2);
     }
-    for (const name of ['came_ja_mid_play', 'ja_mid_finish', 'came_ja_beat_play', 'ja_beat_p01', 'ja_beat_p5', 'ja_beat_p110', 'ja_beat_p00']) assert.equal((await send(name)).status, 400);
+    for (const name of ['came_ja_mid_play', 'ja_mid_finish', 'came_ja_ton_play', 'ja_ton_play', 'came_ja_beat_play', 'ja_beat_p01', 'ja_beat_p5', 'ja_beat_p110', 'ja_beat_p00']) assert.equal((await send(name)).status, 400);
 });
 
 test('a visit from /100men counts once per device and day, before the fight can start', async () => {
@@ -816,9 +816,10 @@ test('home screen views and launches count once per page, next-day attribution s
 test('only the Japanese games and One Ton carry their names in the browser, and each one registers its own', () => {
     // What a built page carries of the list: nothing of the parts that are there without import.meta.env only.
     const everywhere = read('astro/src/lib/counted.mjs').replace(/\.\.\.\(!import\.meta\.env \? \[[\s\S]*?\] : \[\]\),/g, '');
-    assert.doesNotMatch(everywhere, /ja_(?:beat|men|mid|shelf|rare)|(?:start|finish)_ja|ton_/);
+    assert.doesNotMatch(everywhere, /ja_(?:beat|men|mid|ton|shelf|rare)|(?:start|finish)_ja|ton_/);
     for (const [file, names] of Object.entries({
         'scripts/ja-mid.js': ['ja_mid_start', 'ja_mid_more'],
+        'scripts/ja-ton.js': ['ja_ton_start', 'ja_ton_finish'],
         'scripts/ja-men.js': ['ja_men_start', 'ja_men_finish'], 'scripts/wrong-size.js': ['size_start_ja', 'size_finish_ja'],
         'scripts/zoom.js': ['zoom_start_ja', 'zoom_finish_ja'], 'components/JapaneseShelf.astro': ['ja_shelf']
     })) for (const name of names) assert.ok(read('astro/src/' + file).includes(`.add('${name}')`), name);

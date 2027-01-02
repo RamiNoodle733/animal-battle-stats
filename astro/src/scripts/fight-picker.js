@@ -78,6 +78,12 @@ export function fightPicker({ input, list, hint, blocked, choose, preview, picki
     });
     return {
         suggest,
+        exact(roster) {
+            const word = input.value.trim().toLowerCase();
+            const found = roster.filter(animal => animal.n.toLowerCase() === word);
+            const sure = found.length === 1 ? found[0] : null;
+            show(sure ? found : [], word, sure, sure ? '' : say('Try again'));
+        },
         get selected() { return matches[active]; },
         submit() {
             if (matches[active]) choose(matches[active].s, list.children[active]);

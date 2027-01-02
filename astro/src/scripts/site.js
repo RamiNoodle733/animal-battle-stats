@@ -32,25 +32,37 @@ live();
 document.addEventListener('visibilitychange', live);
 
 const indexes = new Map();
-function loadIndex(url) {
+function loadIndex(url, signal) {
     if (!indexes.has(url)) {
-        const get = () => fetch(url).then(response => {
+        const get = () => fetch(url, signal && { signal }).then(response => {
             if (!response.ok) throw new Error(url + ' ' + response.status);
             return response.json();
         });
         // Retry a dropped request once. A later caller can try again.
-        indexes.set(url, get().catch(() => new Promise(resolve => setTimeout(resolve, 1000)).then(get))
-            .catch(() => { indexes.delete(url); return []; }));
+        const request = get().catch(async () => {
+            if (signal?.aborted) return [];
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            return signal?.aborted ? [] : get();
+        }).catch(() => {
+            if (indexes.get(url) === request) indexes.delete(url);
+            return [];
+        });
+        indexes.set(url, request);
     }
-    return indexes.get(url);
+    const current = indexes.get(url);
+    // A timed-out optional list must not hold the next attempt or evict its replacement.
+    signal?.addEventListener('abort', () => {
+        if (indexes.get(url) === current) indexes.delete(url);
+    }, { once: true });
+    return current;
 }
 
 export function loadAnimalIndex() {
     return loadIndex('/data/animals-lite.json');
 }
 
-export function loadMoreAnimals(code = 'en') {
-    return loadIndex('/data/animals-more' + (code === 'en' ? '' : '-' + code) + '.json')
+export function loadMoreAnimals(code = 'en', signal) {
+    return loadIndex('/data/animals-more' + (code === 'en' ? '' : '-' + code) + '.json', signal)
         // Search needs a numeric tie breaker. These animals have no rating rank.
         .then(rows => rows.map(animal => ({ ...animal, r: 1000 })));
 }

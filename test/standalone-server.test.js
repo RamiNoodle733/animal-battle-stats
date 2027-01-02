@@ -309,6 +309,10 @@ test('standalone server routes a built site', async (t) => {
     assert.equal(brief.headers['access-control-allow-origin'], 'https://animalbattlestats.com');
     for (const name of ['access-control-allow-credentials', 'access-control-allow-methods', 'access-control-allow-headers', 'x-frame-options', 'x-robots-tag', 'strict-transport-security']) assert.equal(brief.headers[name], undefined, name);
     assert.ok((await get(port, '/api/animals/orca')).headers['x-frame-options'], 'everybody else gets them as before');
+    const answers = await get(port, '/api/tally?said=0');
+    assert.deepEqual(JSON.parse(answers.body), { day: 0, rounds: 0, said: [{}, {}, {}, {}, {}, {}, {}] });
+    assert.equal((await get(port, '/api/tally?said=99999')).status, 404, 'a day that is not over');
+    assert.deepEqual(JSON.parse((await get(port, '/api/tally')).body), { waiting: {} });
     const stranger = await get(port, '/api/auth?action=me', { headers: { Host: 'abs.onrender.com', Origin: 'https://example.com' } });
     assert.deepEqual([stranger.headers['access-control-expose-headers'], stranger.headers['access-control-allow-origin']], [undefined, 'https://animalbattlestats.com']);
 

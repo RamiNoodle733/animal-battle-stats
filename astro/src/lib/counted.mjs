@@ -69,6 +69,9 @@ export const COUNTED = new Set([
     ...ABROAD.flatMap((code) => ['rare_start', 'rare_finish', ...(code === 'ar' ? [] : ['letters_try', 'letters_play'])].map((name) => `${name}_${code}`))
 ]);
 
+// The browser registers these only on Rare Spawn. Keep them out of both dev and production startup bundles.
+if (!import.meta.env?.PROD && !import.meta.env?.DEV) COUNTED.add('ja_key').add('ja_back');
+
 // Links people send each other, under the page's own name at both ends: sent_rare-spawn where one goes out, got_rare-spawn where a visit
 // begins with one, got_rare-spawn_play when that visit starts a game.
 export const LINKED = ['extreme-diff', 'league', 'round', 'rare-spawn', 'mystery-fighter', 'guess-the-animal', 'wrong-size', 'common-spawn', 'one-ton',

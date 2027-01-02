@@ -300,6 +300,7 @@ body.public-road:is(:lang(ja), :lang(ar)) { --dock-h: 0px; }
     display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin: 0;
     font: 700 .88rem/1.15 var(--font-body); color: #fff; text-decoration: underline; text-underline-offset: 3px;
 }
+.public-road .rr-start nav [data-key] { color: var(--gold); }
 .public-road .rr-start [data-play] { text-transform: uppercase; }
 .public-road .rr-start [data-day-run], .public-road .rr-start [data-renamed] { color: var(--gold-2); font-size: .92rem; }
 .public-road .rr-start [data-league-lobby] { margin-inline: auto; background: #0b0c0e; }

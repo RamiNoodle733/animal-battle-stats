@@ -1,0 +1,10 @@
+.ja-key, .ja-key ul { display: grid; gap: 20px; list-style: none; margin: 0; padding: 0; }
+.ja-key { text-align: center; font-variant-numeric: tabular-nums; }
+.ja-key h3 { margin: 0; padding: 8px; border-image: var(--plate-steel) 24 fill / 10px; font-size: 1rem; }
+.ja-key p { margin: 5px 0; font-size: .92rem; }
+.ja-key p b, .ja-key strong { color: var(--kind); }
+.ja-key ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.ja-key ul li { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 3px; min-width: 0; }
+.ja-key img { object-fit: cover; border-radius: 50%; border: 2px solid var(--kind); }
+.ja-key ul b { font-size: clamp(.8rem, 4vw, .95rem); line-height: 1.35; overflow-wrap: anywhere; line-break: strict; text-wrap: balance; }
+.ja-key strong { font-size: 1rem; }

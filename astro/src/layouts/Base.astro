@@ -166,6 +166,10 @@ const year = new Date().getFullYear();
         <script>
             import '../scripts/together.js';
         </script>
+        {/* A film can bring these pages thousands of guests in an hour. They ask the server as good as nothing. */}
+        {path.startsWith('/ja/') && <script>
+            import '../scripts/quiet-guest.js';
+        </script>}
         {/* Pounds or kilograms first (styles/units.css), known before the first paint. */}
         <script is:inline set:html={unitsScript()} />
         {/* On a phone a page's buttons are there one to three seconds before its scripts are. A tap in between used to do nothing

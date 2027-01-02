@@ -1,0 +1,11 @@
+// On a page full of guests one guest in ten is counted for all ten (data/quiet-guests.mjs, scripts/quiet-guest.js), and says so: "rare_start_ja*10".
+// Only for the steps nearly everybody takes. Anything rarer, an account or a payment above all, everybody says for themselves, one by one.
+// The counter (edge/tally.mjs) reads the same lines.
+const USUAL = /^(?:came_ja_rare|rare_(?:start|finish)_ja|offer_seen)$/;
+export const usual = (name) => USUAL.test(name);
+
+// "rare_start_ja*10" is ["rare_start_ja", 10] and "share" is ["share", 1]. Nobody speaks for more than a hundred, or for somebody's payment.
+export function spoken(word) {
+    const [, name, times] = /^([^*]+)(?:\*([1-9]\d?|100))?$/.exec(word) || [];
+    return name && (!times || usual(name)) ? [name, Number(times || 1)] : ['', 0];
+}

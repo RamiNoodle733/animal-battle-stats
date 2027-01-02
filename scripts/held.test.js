@@ -121,6 +121,8 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
                 return false;
             });
             await page.waitForFunction(() => document.querySelector('.cb-frame .podium img').complete);
+            // Once more with the picture in place: Safari's engine kept the animal as small as the two lines had made it.
+            await page.evaluate(() => { const root = document.documentElement; root.style.fontSize = '17px'; root.getBoundingClientRect(); root.style.fontSize = ''; root.getBoundingClientRect(); });
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             const before = await rects(page);
             const said = () => play.evaluate(a => [...a.children].map(part => part.textContent.replace('›', '').replace(/\s+/g, ' ').trim()));

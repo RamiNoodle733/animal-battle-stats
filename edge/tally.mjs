@@ -2,12 +2,14 @@
 // How often each game is started and finished, hour by hour, and nothing about who: a page says "rare_start" and one number goes up
 // (astro/src/lib/counted.mjs has the names). Google's report knows the same, but only hours later and not from everybody. docs/tally.md
 //
-//   POST /api/tally   what happened, as plain text, or several things with a space between them
+//   POST /api/tally   what happened, as plain text, or several things with a space between them. "rare_start_ja*10" is one guest who speaks
+//                     for ten (astro/src/lib/quiet-guest.mjs)
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
 //   GET  /api/tally?tiers=feral, ?missed and ?beat   sums over all days
 // Paid plans (vip_paid_*) are only in the answer to whoever sends the stream's key: Authorization: Bearer <key>.
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
+import { spoken } from '../astro/src/lib/quiet-guest.mjs';
 import { bookOf, filesForKey, keyOf } from '../astro/src/lib/rare.mjs';
 import own from '../data/own-rounds.json' with { type: 'json' };
 import data from '../data/roblox-animal-games.json' with { type: 'json' };
@@ -95,7 +97,7 @@ export class Tally {
             if (name) this.add('miss_' + name);
             return new Response(null, { status: name ? 204 : 400 });
         }
-        for (const [what, n] of await request.json()) this.add(what, n);
+        for (const [what, n, drawn] of await request.json()) this.add(what, n, undefined, undefined, drawn);
         return new Response(null, { status: 204 });
     }
 
@@ -111,14 +113,14 @@ export class Tally {
     }
 
     // Every row that is written counts against the free share of the day, and the rooms need that too. So in a crowded hour one in ten is
-    // written, as ten.
-    add(what, n = 1, now = Date.now(), chance = Math.random()) {
+    // written, as ten. Whoever speaks for several has been drawn already: each of them is written, and they don't make the hour a crowded one.
+    add(what, n = 1, now = Date.now(), chance = Math.random(), drawn = false) {
         const hour = Math.floor(now / HOUR);
         this.open(hour);
-        const step = this.sum < BUSY || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got|ja_beat)_/.test(what) ? 1 : 10;
+        const step = drawn || this.sum < BUSY || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got|ja_beat)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
-        this.sum += n * step;
+        if (!drawn) this.sum += n * step;
         this.now[what] = (this.now[what] || 0) + n * step;
         if (!this.late) return;
         // A machine whose clock is a little behind: that hour had been added up already, so the next reading does it again.
@@ -237,9 +239,9 @@ export async function tally(request, env) {
         }
         const all = what.split(' ');
         if (all.length > 24) return no(400);
-        const good = all.filter((name) => name.length <= 60 && visible(name) && known(name));
+        const good = all.map(spoken).filter(([name]) => name && name.length <= 60 && visible(name) && known(name));
         if (!good.length) return no(400);
-        await count(env, good.map((name) => [name, 1]));
+        await count(env, good.map(([name, n]) => (n > 1 ? [name, n, true] : [name, n])));
         return no(204);
     } catch (error) {
         // A number that is missing is no reason to disturb anybody.

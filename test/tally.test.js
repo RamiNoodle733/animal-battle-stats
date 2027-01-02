@@ -678,3 +678,18 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
         assert.equal(countedAs('reminder_open'), '');
     }
 });
+
+test('one guest who speaks for ten counts ten, also in a crowded hour, and doesn\'t make it one', async () => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const one = new Tally(storage());
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
+    for (let guest = 0; guest < 60; guest += 1) assert.equal((await send('came_ja_rare*10 rare_start_ja*10')).status, 204);
+    assert.equal(one.sum, 0);
+    assert.equal((await send('share')).status, 204);
+    assert.deepEqual(Object.values(one.read(Date.now()).days), [{ came_ja_rare: 600, rare_start_ja: 600, share: 1 }]);
+    one.add('share', 600);
+    assert.equal((await send('came_ja_rare*10')).status, 204);
+    assert.equal(Object.values(one.read(Date.now()).days)[0].came_ja_rare, 610);
+    for (const body of ['share*10', 'vip_open*10', 'came_ja_rare*500']) assert.equal((await send(body)).status, 400);
+});

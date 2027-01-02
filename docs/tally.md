@@ -239,3 +239,15 @@ With `start`, what its tutorial gives, the page also says what they buy. `reward
 Nothing, on Cloudflare's free plan. Every event is one row written, out of 100,000 a day that the whole site and the
 rooms share. After 500 events in an hour most events are sampled, one in ten written as ten.
 Ratings, player totals and the `came_`, `fight_`, `day_`, `codes_`, `sent_` and `got_` steps always count exactly, as do shared rounds, team picks and completed purchases.
+
+## Quiet guests
+
+On the Japanese pages a guest asks our server nothing: `astro/src/scripts/quiet-guest.js` answers `me`, `providers` and the suggested
+name in the browser. Cloudflare's free plan has 100,000 requests a day for everything we have, and one film can bring sixty guests a minute.
+
+On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in ten is counted, drawn once for each browser. That guest sends
+`came_ja_rare*10`, `rare_start_ja*10`, `rare_finish_ja*10` and `offer_seen*10` and the counter adds ten. Their visit, their signs of still being
+here and their leaving go to the events list as one visitor, so that list and "online now" show a tenth of those guests. Every other step
+(`share`, `ja_shelf`, `sign_up` and everything around an account or VIP) is said by everybody and counts one. Nobody with an account is
+drawn. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
+`/api/auth?action=providers` says.

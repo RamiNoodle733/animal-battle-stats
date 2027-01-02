@@ -50,8 +50,8 @@ test('ten English deals, costs and outcomes over the entire land roster and thei
     assert.equal(createHash('sha256').update(JSON.stringify(snapshots)).digest('hex'), 'aea58d1da702f8dd4fc20e36ab73ed024a619cdddfe54ed69785a76dafe7d3a6');
 });
 
-test('both real books have names, photos and prices, including the 584 additions and no forbidden picks', () => {
-    assert.equal(more.length, 584);
+test('both real books have names, photos and prices, including all photographed additions and no forbidden picks', () => {
+    assert.equal(more.length, require('../data/more-animals.json').length);
     assert.equal(game.animals.size, base.length + more.length - NEVER_OURS.length);
     const { lookUp } = makeTongue(game.roster, book, 'ja');
     for (const a of game.roster) {

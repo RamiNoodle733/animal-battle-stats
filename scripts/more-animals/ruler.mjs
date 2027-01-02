@@ -177,7 +177,14 @@ function prepare(input,method,record) {
 
 export function rateAll(animals,method='relatives',record) {
     const drafts=animals.map(a=>prepare(a,method,record));
-    for(const family of Object.values(Object.groupBy(drafts,d=>genus(d.animal)))) relatives(family);
+    // Later batches may learn from earlier relatives, never the other way around.
+    for(const family of Object.values(Object.groupBy(drafts,d=>genus(d.animal)))) {
+        const previous=[];
+        for(const batch of Object.values(Object.groupBy(family,d=>d.animal.since ?? 11))) {
+            relatives(batch,previous);
+            for(const {animal,scores} of batch) previous.push({...animal,...scores});
+        }
+    }
     return drafts.map(d=>{
         d.mark('Relatives');
         farm(d.animal,d.scores);
@@ -195,7 +202,7 @@ export function reviewInput(a) {
 }
 
 export function* profiles() {
-    for(const block of 'ABCD') yield* read('profiles/'+block+'/animals.json');
+    for(const block of 'ABCDJ') yield* read('profiles/'+block+'/animals.json');
 }
 
 // Single-row callers use the same sibling inputs as the batch. Keep only
@@ -203,8 +210,8 @@ export function* profiles() {
 let siblings;
 export function rate(animal,method='relatives') {
     siblings??=Object.groupBy(Array.from(profiles(),a=>{
-        const {name,scientific_name,type,plan,equipment,movement,traits,isSocial,isNocturnal,weight_kg,speed_mps,sources}=a;
-        return {name,scientific_name,type,plan,equipment,movement,traits,isSocial,isNocturnal,weight_kg,speed_mps,
+        const {name,since,scientific_name,type,plan,equipment,movement,traits,isSocial,isNocturnal,weight_kg,speed_mps,sources}=a;
+        return {name,since,scientific_name,type,plan,equipment,movement,traits,isSocial,isNocturnal,weight_kg,speed_mps,
             sources:{speed_mps:sources.speed_mps}};
     }),genus);
     const peers=(siblings[genus(animal)]??[]).filter(a=>a.name!==animal.name);

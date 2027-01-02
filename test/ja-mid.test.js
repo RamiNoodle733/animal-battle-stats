@@ -72,7 +72,7 @@ test('every record and tie breaker matches the award, including hidden opponents
     const all = recount();
     assert.deepEqual(all.map(a => [a.slug, a.won, a.lost, a.drawn]), award.table);
     assert.deepEqual(all.map(a => a.chance), sums);
-    assert.equal(cards.size, 931);
+    assert.equal(cards.size, require('../animal_stats.json').length + require('../data/more-animals.json').length);
     for (const [slug, card] of cards) {
         const { won, lost, drawn, total, place, record, percent, name, rank } = card;
         assert.equal(total, award.table.some(([s]) => s === slug) ? 345 : 346);
@@ -116,8 +116,14 @@ test('a certificate only goes to the animal somebody meant', () => {
     const { lookUp } = makeTongue([...animals.values()].filter(a => allowed(a.s)), book, 'ja');
     const got = text => meant(text, lookUp(text, true))?.s;
     for (const [text, slug] of [['カピバラ', 'capybara'], ['かぴばら', 'capybara'], ['柴犬', 'shiba-inu']]) assert.equal(got(text), slug);
-    // A little bird, four fish and a bird again. None of them is the shark, the wolf, the elephant or the cat that has the word in its name.
-    for (const text of ['メジロ', 'タイ', 'アジ', 'カツオ', 'ブリ', 'ヤマガラ', 'オニ']) assert.equal(got(text), undefined, text);
+    // Accept only the matching species. Longer partial matches must not win before the photo arrives.
+    for (const [text, slug] of Object.entries({ メジロ: 'white-eye', タイ: 'red-sea-bream', アジ: 'horse-mackerel',
+        カツオ: 'skipjack-tuna', ブリ: 'yellowtail', ヤマガラ: 'varied-tit', シマエナガ: 'long-tailed-tit',
+        コツメカワウソ: 'small-clawed-otter', 文鳥: 'java-sparrow', メンダコ: 'flapjack-octopus',
+        チンアナゴ: 'garden-eel', イワトビペンギン: 'rockhopper-penguin', ダンゴムシ: 'pill-bug' })) {
+        assert.equal(got(text), animals.has(slug) ? slug : undefined, text);
+    }
+    for (const text of ['オニ', 'カツオムシ']) assert.equal(got(text), undefined, text);
     for (const text of ['人間', 'ヒト', 'にんげん']) assert.ok(isPerson(text), text);
     assert.ok(!isPerson('ヒトコブラクダ'));
 });

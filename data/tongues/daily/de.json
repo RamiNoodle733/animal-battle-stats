@@ -324,7 +324,7 @@
 "How is a fight scored?":"Wofür gibt es Punkte?",
 "By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s 60, and with 90 left it’s 10. Losing or drawing scores nothing. A perfect day is 700.":"Dafür, wie knapp es war. Gewinnt dein Tier mit nur noch 1 HP, gibt das 100 Punkte. Mit 40 HP sind es 60, mit 90 nur 10. Für Niederlagen und Unentschieden gibt es nichts. Ein perfekter Tag bringt 700.",
 "Which animals can I send?":"Welche Tiere kann ich nehmen?",
-"Any of 931, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.":"Jedes von 931, von der Ameise bis zum Blauwal. Jedes nur einmal am Tag, und es muss zur Arena passen: An Land kann kein Wal kämpfen.",
+"Any of {n}, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.":"Jedes von {n}, von der Ameise bis zum Blauwal. Jedes nur einmal am Tag, und es muss zur Arena passen: An Land kann kein Wal kämpfen.",
 "When do the new fights come?":"Wann kommen neue Kämpfe?",
 "Everybody gets the same seven new ones, every day at midnight, your time.":"Jeden Tag um Mitternacht deiner Zeit gibt es für alle dieselben sieben neuen Kämpfe.",
 "Is it free?":"Ist das kostenlos?",

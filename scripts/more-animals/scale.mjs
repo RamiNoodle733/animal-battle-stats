@@ -152,7 +152,7 @@ export function minds(a, scores) {
         scores.intelligence = clamp(scores.intelligence, Math.min(...prior), Math.max(...prior));
     }
     for (const k of ['intelligence', 'tactics']) scores[k] = Math.min(cap, scores[k]);
-    if (a.type === 'Bird' && /\b(duck|goose|swan|eider)$/i.test(a.name)) {
+    if (a.type === 'Bird' && /\b(duck|pintail|goose|swan|eider)$/i.test(a.name)) {
         for (const k of ['stamina', 'endurance']) scores[k] = clamp(scores[k], stat(goose, k) - 4, stat(goose, k) + 4);
     }
 }
@@ -181,8 +181,8 @@ function comparable(a, b, k) {
     return !['attack', 'defense'].includes(k) || Math.max(a.weight_kg, b.weight_kg) < 2 * Math.min(a.weight_kg, b.weight_kg);
 }
 
-export function relatives(family) {
-    const prior = byGenus[genus(family[0].animal)] ?? [];
+export function relatives(family, earlier = []) {
+    const prior = (byGenus[genus(family[0].animal)] ?? []).concat(earlier);
     if (family.length === 1 && !prior.length) return;
     const linked = {agility:'maneuverability', stamina:'endurance', intelligence:'tactics', special:'abilities'};
     const initial = family.map(({scores}) => ({...scores}));

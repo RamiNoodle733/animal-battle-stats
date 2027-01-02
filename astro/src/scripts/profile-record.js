@@ -1,7 +1,7 @@
 import { titles } from '../../../lib/game-record.mjs';
 import { weight } from '../lib/extreme-diff.mjs';
 import facing from '../../../data/art-facing.json';
-import { mirrorPhoto } from '../../../lib/extreme-roster.mjs';
+import { mirrorPhoto } from '../../../lib/extreme-base.mjs';
 import { LADDER, LABELS } from '../lib/extreme-diff.mjs';
 import { artVars, escapeHtml as esc } from './site.js';
 import { canQuick } from '../lib/one-tap.mjs';

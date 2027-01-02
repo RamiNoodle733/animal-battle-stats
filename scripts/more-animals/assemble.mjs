@@ -60,7 +60,7 @@ function tracker() {
 export function assemble() {
     const {record, stages} = tracker();
     const drafts = [...profiles()];
-    const shortlist = read('list.json');
+    const shortlist = read('list.json').concat(read('profiles/J/list.json'));
     assert.equal(drafts.length, shortlist.length);
     const scores = rateAll(drafts, read('validation.json').best, record);
     const ids = new Set(old.map(a => a._id));
@@ -115,9 +115,9 @@ export function replay({animals, drafts}) {
         assert.equal(revised[i].end, r.end, 'Revised inputs changed winner for ' + r.name + ' / ' + r.foe);
     }
     const groups = {}, misses = [], flips = [], close = [];
-    for (const block of 'ABCDE') {
+    for (const block of 'ABCDEJ') {
         const bets = read(block === 'E' ? 'bets-30.json' : 'profiles/' + block + '/bets.json');
-        assert.equal(bets.length, block === 'E' ? 30 : 60);
+        assert.equal(bets.length, block === 'E' ? 30 : block === 'J' ? 40 : 60);
         let agreed = 0;
         for (const {name, foe, expected, group} of bets) {
             const was = duel(prior, name, foe);
@@ -130,6 +130,7 @@ export function replay({animals, drafts}) {
         }
         groups[block] = agreed;
     }
+    assert.ok(groups.J >= 38, 'Check the Japan predictions');
     assert.ok(groups.E >= 28, 'Check the new neutral predictions');
     const roster = [...old.map(a => live.get(a.name)), ...animals];
     const {summary} = daily(roster, animals, pools);
@@ -170,10 +171,10 @@ export function report({animals, drafts, stages, dropped}, results) {
     const {references, first, refit, revised, groups, misses, flips, close, summary} = results;
     const recorded = animals.filter(a => a.speed_mps > 0);
     const changed = fields => animals.filter((a, i) => fields.some(k => value(a, k) !== value(drafts[i], k))).length;
-    const lines = ['# One ruler for the 650 additions', '',
+    const lines = ['# One ruler for the ' + animals.length + ' additions', '',
         'Rebuild offline with `node scripts/more-animals/assemble.mjs`. Run `node scripts/more-animals/check.mjs --verify` for the frozen part-one packet. The 347 reference profiles and battle engine are unchanged.', '',
         '## What moved', '',
-        'Against the four drafts, ' + changed(head) + ' animals changed at least one headline rating and ' + changed(['speed']) + ' changed speed. Each rule counts animals changed at that step, including intermediate changes. The overall row uses final ratings. The examples give the ten largest moves per row, at most one per animal.', '',
+        'Against the five drafts, ' + changed(head) + ' animals changed at least one headline rating and ' + changed(['speed']) + ' changed speed. Each rule counts animals changed at that step, including intermediate changes. The overall row uses final ratings. The examples give the ten largest moves per row, at most one per animal.', '',
         '| Rule | Animals | Largest changes, before to after |', '|---|---:|---|'];
     for (const rule of ['Overall', ...Object.keys(rules)]) {
         const stage = stages.get(rule);
@@ -188,12 +189,12 @@ export function report({animals, drafts, stages, dropped}, results) {
         '| Medium | Usable pairs | k |', '|---|---:|---:|',
         ...Object.entries(clocks).map(([m, rows]) => '| ' + m + ' | ' + rows.length + ' | ' + fit(rows).toFixed(6) + ' |'), '',
         'The fixed dogs already range from 55 to 70 intelligence across breeds, and Goose has 67 against the new bird limit of 60. The new relatives must agree with one another. Slow worm is a lizard and Silkworm represents an adult moth. Neither uses the passive worm limits.', '',
-        'The shortlist supplied the order. All 997 titles were reserved first. Existing aliases were retained, then new aliases were assigned in list order. ' +
+        'The shortlist supplied the order. All ' + (old.length + animals.length) + ' titles were reserved first. Existing aliases were retained, then new aliases were assigned in list order. ' +
         animals.reduce((n, a) => n + a.other_names.length, 0) + ' new aliases remain. ' + dropped.length + ' claims dropped.',
         ...dropped.map(d => '- ' + d.word + ' stays with ' + d.kept + ' and was removed from ' + d.from + '.'), '',
         '## Fight replay', '',
         'A through D matched ' + [...'ABCD'].reduce((n, b) => n + groups[b], 0) + '/240 (' + [...'ABCD'].map(b => b + ' ' + groups[b] + '/60').join(', ') +
-        '). The extra set matched ' + groups.E + '/30. All bets were saved before play. The five close predictions below show the first animal’s win probability.', '',
+        '). The extra set matched ' + groups.E + '/30. Japan matched ' + groups.J + '/40. All bets were saved before play. The five close predictions below show the first animal’s win probability.', '',
         ...close.map(r => '- ' + r.name + ' vs ' + r.foe + ' ' + r.percent + '%, expected ' + r.expected + ', got ' + r.end + '.'), '',
         'The original 40 matched ' + first + '/400 on the first fit, ' + refit + '/400 when rescored and ' + revised + '/400 with the revised inputs. All ' + references + ' reference probabilities, both opponent pools and the first 16 daily lineups matched the pinned values.', '',
         '### Misses', '', ...misses.map(r => '- ' + r.name + ' vs ' + r.foe + ' expected ' + r.expected + ', got ' + r.end + ' at ' + r.percent + '%. ' + (missReasons[r.name] ?? 'Review this pairing.')), '',

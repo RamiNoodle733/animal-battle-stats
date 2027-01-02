@@ -1,6 +1,6 @@
 // Opened only after the player asks. Never re-enter the game, change the result or spend a play.
 import facing from '../../../data/art-facing.json';
-import { mirrorPhoto } from '../../../lib/extreme-roster.mjs';
+import { mirrorPhoto } from '../../../lib/extreme-base.mjs';
 import { rowKey } from '../../../lib/extreme-record.mjs';
 import { say, tongue } from '../lib/tongue.mjs';
 import { authApi, visitor, escapeHtml as esc } from './site.js';

@@ -1,0 +1,302 @@
+long-tailed-tit
+weight_kg memory Approximate adult mass, 8 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392835957 14 cm from This species has been described as a tiny (at only 13–15 cm (5–6 in) in length, including its 7–9 cm (3–3+1⁄2 in) tail), round-bodied tit-like bird with a short, stubby bill and a very long, narrow tail.
+
+small-clawed-otter
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1392621223 3100 g from Adult captive otters range in weight from 2.7 to 3.5 kg (6.0 to 7.7 lb).
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392621223 84.5 cm from With a total body length of 730 to 960 mm (28.6 to 37.6 in), and a maximum weight of 3.5 kg (7.7 lb), it is the smallest otter species.
+speed_mps https://en.wikipedia.org/w/index.php?oldid=1392621223 0.95 m/s travel speed from Captive otters swim at speeds of 0.7–1.2 m/s (2.3–3.9 ft/s).
+
+java-sparrow
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1389897400 24.5 g from The mean body weight is 24.5 g (0.86 oz), making it slightly heavier than its nearest known rival, the black-bellied seedcracker.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1389897400 16 cm from The Java sparrow is about 15 to 17 cm (5.9 to 6.7 in) in length from the beak to its tip of tail feathers.
+
+flapjack-octopus
+weight_kg memory Approximate adult mass, 200 g. No representative adult mass in the supplied evidence.
+
+garden-eel
+weight_kg memory Approximate adult mass, 30 g. No representative adult mass in the supplied evidence.
+
+adelie-penguin
+weight_kg https://www.wikidata.org/wiki/Q187958 male +5.35 kg
+length_cm https://en.wikipedia.org/w/index.php?oldid=1393668115 71.5 cm from The Adélie penguin is a mid-sized bird, measuring 70–73 cm (28–29 in) in length and weighing 3.8 to 8.2 kg (8.4 to 18.1 lb).
+speed_mps https://en.wikipedia.org/w/index.php?oldid=1393668115 2.2222222222222223 m/s travel speed from Adélie penguins usually swim at around 5 miles per hour (8.0 km/h).
+
+humboldt-penguin
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1381641433 4700 g from While all the Spheniscus penguins are close to each other in size, the Humboldt penguin is the heaviest species in the genus, with 123 females weighing 4.05 kg (8.9 lb) on average and 165 males averaging 4.7 kg (10 lb).
+length_cm https://en.wikipedia.org/w/index.php?oldid=1381641433 63 cm from Humboldt penguins are medium-sized penguins, growing to 56–70 cm (22–28 in) long and a weight of 2.9 to 6 kg (6.4 to 13.2 lb).
+
+rockhopper-penguin
+weight_kg https://www.wikidata.org/wiki/Q688641 +2.47 kg
+length_cm https://en.wikipedia.org/w/index.php?oldid=1389771809 51.5 cm from It reaches a length of 45–58 cm (18–23 in) and typically weighs 2–3.4 kg (4.4–7.5 lb), although there are records of exceptionally large rockhoppers weighing 4.5 kg (9.9 lb).
+
+magellanic-penguin
+weight_kg https://www.wikidata.org/wiki/Q207246 male +4.47 kg
+
+spotted-seal
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1394452568 95500 g from Compared to other true seals, they are intermediate in size, with mature adults of both sexes generally weighing between 82–109 kg (180–240 lb) and measuring 150–210 cm (59–83 in), roughly the same size as a harbor seal or ribbon seal.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1394452568 180 cm from Compared to other true seals, they are intermediate in size, with mature adults of both sexes generally weighing between 82–109 kg (180–240 lb) and measuring 150–210 cm (59–83 in), roughly the same size as a harbor seal or ribbon seal.
+
+moon-jellyfish
+weight_kg memory Approximate adult mass, 500 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1393981771 32.5 cm from Like other species in the genus, the jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter, and can be recognized by its four horseshoe-shaped gonads, easily seen through the top of the bell.
+
+sea-angel
+weight_kg memory Approximate adult mass, 0.5 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392378694 3 cm from The northern subspecies lives in colder water, matures at 3 cm (1.2 in) and can reach a size of 7–8.5 cm (2.8–3.3 in).
+
+nudibranch
+weight_kg memory Approximate adult mass, 2 g. No representative adult mass in the supplied evidence.
+
+sea-hare
+weight_kg memory Approximate adult mass, 100 g. No representative adult mass in the supplied evidence.
+
+scops-owl
+weight_kg memory Approximate adult mass, 85 g. No representative adult mass in the supplied evidence.
+
+fish-owl
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1389411025 3775 g from A pair field study of the species showed males weighing from 2.95 to 3.6 kg (6.5 to 7.9 lb), while the female, at up to 2.95 to 4.6 kg (6.5 to 10.1 lb), is about 25% larger.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1389411025 66 cm from Blakiston's fish owl measures 60 to 72 cm (24 to 28 in) in total length, and thus measures slightly less at average and maximum length than the great grey owl (Strix nebulosa), a species which has a significantly lower body mass.
+
+crested-kingfisher
+weight_kg https://www.wikidata.org/wiki/Q371843 female +288 g
+
+bush-warbler
+weight_kg memory Approximate adult mass, 17 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1393684843 15.5 cm from The bird is typically 15.5 centimetres (6.1 in) in length.
+
+white-eye
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1381734633 11.25 g from Adults range from 4 to 4.5 in (10 to 11 cm) in length, and weigh between 9.75 and 12.75 grams.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1381734633 10.5 cm from Adults range from 4 to 4.5 in (10 to 11 cm) in length, and weigh between 9.75 and 12.75 grams.
+
+varied-tit
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1379212283 17 g from The varied tit is 12–14 cm (4.7–5.5 in) long and weighs 16–18 g (0.56–0.63 oz).
+length_cm https://en.wikipedia.org/w/index.php?oldid=1379212283 13 cm from The varied tit is 12–14 cm (4.7–5.5 in) long and weighs 16–18 g (0.56–0.63 oz).
+
+japanese-tit
+weight_kg memory Approximate adult mass, 16 g. No representative adult mass in the supplied evidence.
+
+skylark
+weight_kg memory Approximate adult mass, 38 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1393630069 18.5 cm from The Eurasian skylark is 18–19 cm (7.1–7.5 in) in length.
+
+bluetail
+weight_kg https://www.wikidata.org/wiki/Q129219 +14.5 g
+length_cm https://en.wikipedia.org/w/index.php?oldid=1387752583 13.5 cm from At 13–14 cm long and 10–18 g weight, the red-flanked bluetail is similar in size and weight to the common redstart and slightly smaller (particularly with a slimmer build) than the European robin.
+
+brown-eared-bulbul
+weight_kg memory Approximate adult mass, 75 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1313744069 28 cm from Reaching a length of about 28 cm (11 in), brown-eared bulbuls are grayish-brown, with brown cheeks (the "brown ears" of the common name) and a long tail.
+
+spotted-woodpecker
+weight_kg https://www.wikidata.org/wiki/Q26209 +89 g
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392533757 22 cm from An adult great spotted woodpecker is 20–24 cm (7.9–9.4 in) long, weighs 70–98 g (2.5–3.5 oz) and has a 34–39 cm (13–15 in) wingspan.
+
+lesser-cuckoo
+weight_kg memory Approximate adult mass, 55 g. No representative adult mass in the supplied evidence.
+
+okinawa-rail
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1383635572 435 g from It is about 30 cm long with a wingspan of 50 cm and a weight of around 435 g.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1383635572 30 cm from It is about 30 cm long with a wingspan of 50 cm and a weight of around 435 g.
+
+tufted-puffin
+weight_kg https://www.wikidata.org/wiki/Q838607 +774 g
+length_cm https://en.wikipedia.org/w/index.php?oldid=1393021568 35 cm from Tufted puffins are around 35 cm (14 in) in length with a similar wingspan and weigh about three-quarters of a kilogram (1.6 lbs), making them the largest of all the puffins.
+
+zebra-finch
+weight_kg https://www.wikidata.org/wiki/Q331065 +9.8 g
+
+society-finch
+weight_kg memory Approximate adult mass, 15 g. No representative adult mass in the supplied evidence.
+
+hill-myna
+weight_kg https://www.wikidata.org/wiki/Q337416 +192 g
+length_cm https://en.wikipedia.org/w/index.php?oldid=1388099728 29 cm from At about 29 cm length, it is somewhat larger than the common myna (Acridotheres tristis).
+
+great-hornbill
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1392142678 3000 g from The average weight of males is 3 kg (6.6 lb) whereas that of females is 2.59 kg (5.7 lb).
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392142678 112.5 cm from The great hornbill is a large bird, 95–130 cm (37–51 in) long, with a 152 cm (60 in) wingspan and a weight of 2 to 4 kg (4.4 to 8.8 lb).
+
+night-heron
+weight_kg https://www.wikidata.org/wiki/Q126216 male +682 g
+
+spot-billed-duck
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1392433532 1145 g from It measures 55–63 cm (22–25 in) in length and 83–95 cm (33–37 in) across the wings, with a body mass of 790–1,500 g (1.74–3.31 lb).
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392433532 59 cm from It measures 55–63 cm (22–25 in) in length and 83–95 cm (33–37 in) across the wings, with a body mass of 790–1,500 g (1.74–3.31 lb).
+
+pintail
+weight_kg https://www.wikidata.org/wiki/Q25450 male +1.025 kg
+length_cm https://en.wikipedia.org/w/index.php?oldid=1391096237 67.5 cm from The male is 59–76 cm (23–30 in) in length and weighs 450–1,360 g (0.99–3.00 lb), and therefore is considerably larger than the female, which is 51–64 cm (20–25 in) long and weighs 454–1,135 g (1.001–2.502 lb).
+
+little-grebe
+weight_kg memory Approximate adult mass, 180 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1363715964 26 cm from At 23 to 29 centimetres (9 to 11+1⁄2 inches) in length it is the smallest European, Asian, and African member of its family.
+
+whooper-swan
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1392858938 10600 g from The weight is typically in the range of 7.4–14.0 kilograms (16+1⁄4–30+3⁄4 pounds), with an average of 9.8–11.4 kg (21+1⁄2–25+1⁄4 lb) for males and 8.2–9.2 kg (18–20+1⁄4 lb) for females.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392858938 152.5 cm from It is larger, however, at a length of 140–165 centimetres (55–65 inches) and a wingspan of 205–275 cm (81–108 in), similar in size to the mute swan.
+
+black-tailed-gull
+weight_kg https://www.wikidata.org/wiki/Q623194 male +591 g
+length_cm https://en.wikipedia.org/w/index.php?oldid=1356343082 46 cm from The black-tailed gull is medium-sized (46 cm or 18.1 in), with a wingspan of 126–128 cm (49.6–50.4 in).
+
+masked-palm-civet
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1385695951 4000 g from Adults of this species usually have a body length of 50 to 60 cm (20 to 24 in), a tail measuring 40 to 50 cm (16 to 20 in) and a weight between 3 and 5 kg (6.6 and 11.0 lb), although some adults can be lighter or heavier (see table below).
+length_cm https://en.wikipedia.org/w/index.php?oldid=1385695951 55 cm from Adults of this species usually have a body length of 50 to 60 cm (20 to 24 in), a tail measuring 40 to 50 cm (16 to 20 in) and a weight between 3 and 5 kg (6.6 and 11.0 lb), although some adults can be lighter or heavier (see table below).
+
+japanese-squirrel
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1383375121 280 g from Their typical body weight is 250–310 grams (8.8–10.9 oz).
+length_cm https://en.wikipedia.org/w/index.php?oldid=1383375121 19 cm from Japanese squirrels range from 16–22 centimetres (6.3–8.7 in) in body length from the head to the base of the tail, which makes up a further 13–17 centimetres (5.1–6.7 in).
+
+harvest-mouse
+weight_kg memory Approximate adult mass, 7 g. No representative adult mass in the supplied evidence.
+
+mountain-hare
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1392471127 3650 g from The mountain hare is a large species and grows to a length of 45–65 cm (18–26 in), with a tail of 4–8 cm (1.6–3.1 in), and a mass of 2–5.3 kg (4.4–11.7 lb), females being slightly heavier than males.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392471127 55 cm from The mountain hare is a large species and grows to a length of 45–65 cm (18–26 in), with a tail of 4–8 cm (1.6–3.1 in), and a mass of 2–5.3 kg (4.4–11.7 lb), females being slightly heavier than males.
+
+bushbaby
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1382941504 197.5 g from They are small primates (130 mm and 95–300 grams) with woolly thick fur that ranges from silvery grey to dark brown.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1382941504 13 cm from They are small primates (130 mm and 95–300 grams) with woolly thick fur that ranges from silvery grey to dark brown.
+
+emperor-tamarin
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1390190155 500 g from It weighs approximately 500 grams (18 oz).
+length_cm https://en.wikipedia.org/w/index.php?oldid=1390190155 24.5 cm from The animal reaches a length of 23–26 centimetres (9–10 in), plus a 35–41.5 cm (13.8–16.3 in) long tail.
+
+gerenuk
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1381086111 41500 g from Males weigh between 31 and 52 kg (68 and 115 lb); females are lighter, weighing 28–45 kg (62–99 lb).
+
+pudu
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1368634154 9900 g from It is slightly larger than its sister species, the northern pudu and Pudella carlae, being 35 to 45 cm (14 to 18 in) tall at the shoulder and weighs 6.4 to 13.4 kg (14 to 30 lb).
+
+rat-snake
+weight_kg memory Approximate adult mass, 800 g. No representative adult mass in the supplied evidence.
+
+habu
+weight_kg memory Approximate adult mass, 1200 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1354653931 135 cm from Growing to an average total length (tail included) of 4–5 feet (120–150 cm), with a maximum of 7.9 feet (240 cm), Protobothrops flavoviridis is the largest member of its genus.
+
+striped-snake
+weight_kg memory Approximate adult mass, 400 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1380718605 125 cm from It typically grows to a length of 1-1.5 m (40–60 in).
+
+grass-lizard
+weight_kg memory Approximate adult mass, 5 g. No representative adult mass in the supplied evidence.
+
+crested-gecko
+weight_kg memory Approximate adult mass, 45 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1394286031 22.5 cm from The crested gecko usually measures 8–10 inches (20–25 cm) in total length, including 4–6 inches (10–15 cm) of tail length.
+
+softshell-turtle
+weight_kg memory Approximate adult mass, 2000 g. No representative adult mass in the supplied evidence.
+
+pond-turtle
+weight_kg memory Approximate adult mass, 700 g. No representative adult mass in the supplied evidence.
+
+desert-rain-frog
+weight_kg memory Approximate adult mass, 12 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392157437 5 cm from It can be between 4 and 6 centimetres (1.6 and 2.4 in) long.
+
+horned-frog
+weight_kg memory Approximate adult mass, 350 g. No representative adult mass in the supplied evidence.
+
+pond-frog
+weight_kg memory Approximate adult mass, 40 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1393316328 7.4 cm from Adult males measure about 62 mm (2.4 in) and females 74 mm (2.9 in) in snout–vent length.
+
+fire-bellied-newt
+weight_kg memory Approximate adult mass, 7 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1381368294 11.5 cm from Adults are 8 to 15 cm (3.1 to 5.9 in) long.
+
+medaka
+weight_kg memory Approximate adult mass, 0.3 g. No representative adult mass in the supplied evidence.
+
+olive-flounder
+weight_kg memory Approximate adult mass, 2000 g. No representative adult mass in the supplied evidence.
+
+pacific-saury
+weight_kg memory Approximate adult mass, 120 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1384315106 27.5 cm from It is typically about 25–30 centimetres (9.8–11.8 inches) long when caught, but it can grow up to 40 centimetres (16 inches) long and about 180 grams (6.3 ounces) when caught in the autumn.
+
+ayu
+weight_kg memory Approximate adult mass, 80 g. No representative adult mass in the supplied evidence.
+
+cherry-salmon
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1377887139 2250 g from As adults, masu salmon tend to weigh 2.0 to 2.5 kg (4 lb 7 oz to 5 lb 8 oz) and measure roughly 50 cm (20 in) in length.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1377887139 50 cm from As adults, masu salmon tend to weigh 2.0 to 2.5 kg (4 lb 7 oz to 5 lb 8 oz) and measure roughly 50 cm (20 in) in length.
+
+loach
+weight_kg memory Approximate adult mass, 25 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1384686107 15 cm from Pond loaches usually range from 10 to 20 cm (3.9 to 7.9 in) in length, although individuals can reach 28 cm (11 in) in standard length; females are generally larger than males.
+
+halfbeak
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1386250085 300 g from Adults typically measure 20–30 cm in length, with some reaching 40 cm, and average around 300 grams, though this varies.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1386250085 25 cm from Adults typically measure 20–30 cm in length, with some reaching 40 cm, and average around 300 grams, though this varies.
+
+horse-mackerel
+weight_kg memory Approximate adult mass, 300 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1360694248 35 cm from Their maximum reported length is 50 cm (20 in) with a common length of 35 cm (14 in).
+
+red-sea-bream
+weight_kg memory Approximate adult mass, 1800 g. No representative adult mass in the supplied evidence.
+
+yellowtail
+weight_kg https://en.wikipedia.org/w/index.php?oldid=1386250089 5000 g from They are then sold to aquaculturists, who grow them until they reach 3 kilograms (youth, called hamachi) or 5 kilograms (adult, called buri).
+
+alfonsino
+weight_kg memory Approximate adult mass, 1000 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1366329289 40 cm from Although its most common size is 40 centimetres (16 in), it can reach lengths of up to 70 centimetres (28 in).
+
+sawshark
+weight_kg memory Approximate adult mass, 6500 g. No representative adult mass in the supplied evidence.
+
+lungfish
+weight_kg memory Approximate adult mass, 2000 g. No representative adult mass in the supplied evidence.
+
+bobtail-squid
+weight_kg memory Approximate adult mass, 2 g. No representative adult mass in the supplied evidence.
+
+pill-bug
+weight_kg memory Approximate adult mass, 0.1 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1392272647 1.325 cm from The A. vulgare is ovular ranging from 8.5 - 18mm in adulthood with a segmented exoskeleton which allows it to roll into its characteristic sphere (hence the common name "roly-poly").
+
+joro-spider
+weight_kg memory Approximate adult mass, 0.6 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1391595533 2.35 cm from The adult female's body size is 17–30 millimeters (0.67–1.2 in) while the male's is 4–8 millimeters (0.16–0.31 in).
+
+swallowtail
+weight_kg memory Approximate adult mass, 0.4 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1387562528 10 cm from It has a wingspan of 90 to 110 mm.
+
+cabbage-white
+weight_kg memory Approximate adult mass, 0.1 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1390719489 3.95 cm from The wingspan of adults is roughly 32–47 mm (1.3–1.9 in).
+
+jumbo-dragonfly
+weight_kg memory Approximate adult mass, 1.5 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1341364613 9.75 cm from It can grow between 95 and 100 mm in length.
+
+orchid-mantis
+weight_kg memory Approximate adult mass, 2 g. No representative adult mass in the supplied evidence.
+
+jewel-beetle
+weight_kg memory Approximate adult mass, 1 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1355304760 3.55 cm from It is typically found in woods or forests during summer under the strong sunshine and can grow between 30–41 millimetres (1.2–1.6 in) in length.
+
+bell-cricket
+weight_kg memory Approximate adult mass, 0.4 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1362778450 2.1 cm from Meloimorpha japonica range from approximately 17 to 25 mm in length and have wide wings which are shaped like melon seeds.
+
+stink-bug
+weight_kg memory Approximate adult mass, 0.12 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1393145453 1.7 cm from Adult brown marmorated stink bugs are approximately 1.7 cm (0.67 in) long and about as wide, forming the shield shape characteristic of bugs in the superfamily Pentatomoidea.
+
+water-strider
+weight_kg memory Approximate adult mass, 0.03 g. No representative adult mass in the supplied evidence.
+
+diving-beetle
+weight_kg memory Approximate adult mass, 2 g. No representative adult mass in the supplied evidence.
+length_cm https://en.wikipedia.org/w/index.php?oldid=1369015333 3.75 cm from It is predatory, feeding on tadpoles, small fish and aquatic insects, and adults are about 3.3–4.2 cm (1.3–1.7 in) long.
+
+giant-water-bug
+weight_kg memory Approximate adult mass, 5 g. No representative adult mass in the supplied evidence.

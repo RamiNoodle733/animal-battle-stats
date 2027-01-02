@@ -2,7 +2,7 @@ import { addUp, rowKey } from '../../../lib/extreme-record.mjs';
 import { panicField } from '../../../lib/extreme-pay.mjs';
 import { dayNumber, finished, keptRounds, savedGame } from '../lib/extreme-diff-day.mjs';
 import { read, write } from './round-store.js';
-import { withMore } from '../../../lib/extreme-roster.mjs';
+import { withMore } from '../../../lib/extreme-base.mjs';
 
 export { remember } from './round-store.js';
 

@@ -1,0 +1,202 @@
+[
+  {
+    "name": "Fish Owl",
+    "foe": "Scops Owl",
+    "expected": "win"
+  },
+  {
+    "name": "Fish Owl",
+    "foe": "Long-tailed Tit",
+    "expected": "win"
+  },
+  {
+    "name": "Fish Owl",
+    "foe": "Night Heron",
+    "expected": "win"
+  },
+  {
+    "name": "Small-clawed Otter",
+    "foe": "Harvest Mouse",
+    "expected": "win"
+  },
+  {
+    "name": "Small-clawed Otter",
+    "foe": "Pond Frog",
+    "expected": "win"
+  },
+  {
+    "name": "Habu",
+    "foe": "Harvest Mouse",
+    "expected": "win"
+  },
+  {
+    "name": "Habu",
+    "foe": "Grass Lizard",
+    "expected": "win"
+  },
+  {
+    "name": "Habu",
+    "foe": "Desert Rain Frog",
+    "expected": "win"
+  },
+  {
+    "name": "Rat Snake",
+    "foe": "Harvest Mouse",
+    "expected": "win"
+  },
+  {
+    "name": "Striped Snake",
+    "foe": "Grass Lizard",
+    "expected": "win"
+  },
+  {
+    "name": "Masked Palm Civet",
+    "foe": "Japanese Squirrel",
+    "expected": "win"
+  },
+  {
+    "name": "Masked Palm Civet",
+    "foe": "Zebra Finch",
+    "expected": "win"
+  },
+  {
+    "name": "Gerenuk",
+    "foe": "Mountain Hare",
+    "expected": "win"
+  },
+  {
+    "name": "Pudu",
+    "foe": "Harvest Mouse",
+    "expected": "win"
+  },
+  {
+    "name": "Great Hornbill",
+    "foe": "Japanese Tit",
+    "expected": "win"
+  },
+  {
+    "name": "Hill Myna",
+    "foe": "Long-tailed Tit",
+    "expected": "win"
+  },
+  {
+    "name": "Spotted Woodpecker",
+    "foe": "Swallowtail",
+    "expected": "win"
+  },
+  {
+    "name": "Crested Kingfisher",
+    "foe": "Cabbage White",
+    "expected": "win"
+  },
+  {
+    "name": "Java Sparrow",
+    "foe": "Bell Cricket",
+    "expected": "win"
+  },
+  {
+    "name": "Bushbaby",
+    "foe": "Stink Bug",
+    "expected": "win"
+  },
+  {
+    "name": "Emperor Tamarin",
+    "foe": "Pill Bug",
+    "expected": "win"
+  },
+  {
+    "name": "Horned Frog",
+    "foe": "Bell Cricket",
+    "expected": "win"
+  },
+  {
+    "name": "Crested Gecko",
+    "foe": "Swallowtail",
+    "expected": "win"
+  },
+  {
+    "name": "Orchid Mantis",
+    "foe": "Cabbage White",
+    "expected": "win"
+  },
+  {
+    "name": "Jumbo Dragonfly",
+    "foe": "Swallowtail",
+    "expected": "win"
+  },
+  {
+    "name": "Spotted Seal",
+    "foe": "Adelie Penguin",
+    "expected": "win"
+  },
+  {
+    "name": "Spotted Seal",
+    "foe": "Yellowtail",
+    "expected": "win"
+  },
+  {
+    "name": "Yellowtail",
+    "foe": "Pacific Saury",
+    "expected": "win"
+  },
+  {
+    "name": "Yellowtail",
+    "foe": "Medaka",
+    "expected": "win"
+  },
+  {
+    "name": "Sawshark",
+    "foe": "Horse Mackerel",
+    "expected": "win"
+  },
+  {
+    "name": "Olive Flounder",
+    "foe": "Loach",
+    "expected": "win"
+  },
+  {
+    "name": "Red Sea Bream",
+    "foe": "Halfbeak",
+    "expected": "win"
+  },
+  {
+    "name": "Softshell Turtle",
+    "foe": "Pond Frog",
+    "expected": "win"
+  },
+  {
+    "name": "Pond Turtle",
+    "foe": "Medaka",
+    "expected": "win"
+  },
+  {
+    "name": "Rockhopper Penguin",
+    "foe": "Medaka",
+    "expected": "win"
+  },
+  {
+    "name": "Humboldt Penguin",
+    "foe": "Garden Eel",
+    "expected": "win"
+  },
+  {
+    "name": "Cherry Salmon",
+    "foe": "Medaka",
+    "expected": "win"
+  },
+  {
+    "name": "Alfonsino",
+    "foe": "Pacific Saury",
+    "expected": "win"
+  },
+  {
+    "name": "Giant Otter",
+    "foe": "Small-clawed Otter",
+    "expected": "win"
+  },
+  {
+    "name": "Great White Shark",
+    "foe": "Yellowtail",
+    "expected": "win"
+  }
+]

@@ -2,15 +2,19 @@ import { MAX_SCORE, pointsFor } from './extreme-diff.mjs';
 import { TITLE } from './heard.mjs';
 import roster from '../../../animal_stats.json';
 import more from '../../../data/more-animals.json';
+import { availableOn, MORE_SINCE } from '../../../lib/extreme-roster.mjs';
 
 // Everybody who can be sent: the animals with a page of their own, and the others (lib/extreme-roster.mjs).
 export const ANIMALS = roster.length + more.length;
+// The page can ship before the new answers open in the visitor's time zone.
+const latest = Math.max(MORE_SINCE, ...more.map(a => a.since || MORE_SINCE));
+const counts = Array.from({ length: latest }, (_, day) => roster.length + availableOn(more, day).length).join(' ');
 
 // The rules in words, under the opening screen. What it says about Krillion is on krillion.io's front page (read
 // Dec 23, 2026): seven prompts a day, 25 seconds each, the same for everyone, and rare answers score more.
 export const questions = [
     { q: 'How is a fight scored?', a: `By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s ${pointsFor(40)}, and with 90 left it’s ${pointsFor(90)}. Losing or drawing scores nothing. A perfect day is ${MAX_SCORE}.` },
-    { q: 'Which animals can I send?', a: `Any of ${ANIMALS}, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.` },
+    { q: 'Which animals can I send?', counts, a: `Any of ${ANIMALS}, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.` },
     { q: 'When do the new fights come?', a: 'Everybody gets the same seven new ones, every day at midnight, your time.', local: true },
     { q: 'Is it free?', a: 'Yes. The seven fights are free every day, and you don’t need an account. A free account keeps your streak, XP and BattlePoints on every device.' },
     // People look for "animal wordle" more than for any other animal game (Google Trends, United States, 2026).

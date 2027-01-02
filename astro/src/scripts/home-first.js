@@ -3,7 +3,7 @@ import { dayNumber, savedGame, saveKey } from '../lib/extreme-diff-day.mjs';
 import { readGuess } from '../lib/next-guess.mjs';
 import * as talk from '../lib/extreme-diff-comments.mjs';
 import { named, tongue } from '../lib/tongue.mjs';
-import { withMore } from '../../../lib/extreme-roster.mjs';
+import { availableOn, withMore } from '../../../lib/extreme-roster.mjs';
 import { learn } from './tongue.js';
 import { loadAnimalIndex, loadMoreAnimals, freshPage } from './site.js';
 import { blockedBy, fightPicker, refuse } from './fight-picker.js';
@@ -13,7 +13,7 @@ export async function homeFirst(stage, form) {
     if (!animals.length) throw new Error('No animals');
     if (reader) talk.speakAs(reader.jokes);
     const day = Number(stage.dataset.day);
-    const roster = named(withMore(day) ? animals.concat(await loadMoreAnimals(tongue())) : animals);
+    const roster = named(withMore(day) ? animals.concat(availableOn(await loadMoreAnimals(tongue()), day)) : animals);
     const search = reader?.(roster).lookUp;
     const input = form.querySelector('input');
     const list = form.querySelector('ul');

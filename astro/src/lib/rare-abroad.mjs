@@ -335,7 +335,11 @@ export function makeTongue(code, said, count) {
             if (nothing.has(key)) return { is: 'unknown' };
             // A fossil by both its names is the one we have by the first: ステゴサウルス・ステノプス.
             const [front, ...back] = typed.normalize('NFKC').trim().split(/[・\s]+/);
-            const genus = writtenKana(front).length > 2 && back.length && LATIN.test(back.join('')) && book.get(clean(front));
+            const suffix = back.join('');
+            // A different common animal or a place is not a species ending. Listed names already matched above.
+            const genus = writtenKana(front).length > 2 && LATIN.test(suffix)
+                && (!alone.has(clean(suffix)) || clean(suffix) === clean(front)) && !words.place.includes(suffix)
+                && book.get(clean(front));
             if (genus) {
                 const got = best(rule, genus);
                 return got ? yes(got) : refused(genus);

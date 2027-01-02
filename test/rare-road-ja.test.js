@@ -42,11 +42,11 @@ test('every road line has the same gaps in Japanese, including the zones and bot
 
 test('Japanese conversion consumes Enter through 49 ms, leaving the next Enter and other keys alone', () => {
     const source = read('astro/src/scripts/rare-spawn.js');
-    const setup = source.match(/const editing = code === 'ja' && japaneseInput\(text\);/)[0];
+    const setup = source.match(/const editing = code === 'ja' && japaneseInput\(text, .+\);/)[0];
     const guard = read('astro/src/lib/japanese-input.mjs').replace('export ', '') + '\n' + setup;
     let now = 0;
     for (const code of ['ja', 'en']) {
-        const text = new EventTarget();
+        const text = Object.assign(new EventTarget(), { form: { querySelector: () => null } });
         require('node:vm').runInNewContext(guard, { code, text, performance: { now: () => now } });
         const accepted = (fields = {}) => text.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'Enter', ...fields }));
         assert.equal(accepted({ isComposing: true }), code === 'en');
@@ -60,6 +60,44 @@ test('Japanese conversion consumes Enter through 49 ms, leaving the next Enter a
         now++;
         assert.equal(accepted(), true);
     }
+});
+
+test('a Japanese Go tap can finish conversion and submit once, unlike a confirming Enter', () => {
+    const input = new EventTarget();
+    let now = 0, click;
+    const go = { addEventListener(type, fn) { if (type === 'click') click = fn; } };
+    const source = read('astro/src/lib/japanese-input.mjs').replace('export ', '');
+    const editing = require('node:vm').runInNewContext(source + '\njapaneseInput(input, go)', { input, go, performance: { now: () => now } });
+    const blocked = (extra = {}) => editing({ type: 'submit', submitter: go, isTrusted: true, ...extra });
+    const tap = (extra = {}) => click({ isTrusted: true, detail: 1, button: 0, eventPhase: 0, ...extra });
+    input.dispatchEvent(new Event('compositionstart'));
+    tap();
+    assert.ok(blocked());
+    input.value = 'カナ';
+    input.dispatchEvent(new Event('compositionend'));
+    for (const ms of [0, 2, 49]) {
+        now = ms;
+        assert.ok(blocked()); // requestSubmit(go)
+        tap();
+        assert.equal(blocked(), false);
+        assert.ok(blocked());
+    }
+    for (const fields of [{ detail: 0 }, { isTrusted: false }, { defaultPrevented: true }, { eventPhase: 2 }]) {
+        tap(fields);
+        assert.ok(blocked());
+    }
+    tap();
+    input.value = 'カ';
+    assert.ok(blocked());
+    tap();
+    input.dispatchEvent(new Event('input'));
+    assert.ok(blocked());
+    tap();
+    assert.ok(blocked({ keyCode: 229 }));
+    tap();
+    assert.ok(blocked({ isComposing: true }));
+    now = 50;
+    assert.equal(blocked(), false);
 });
 
 test('a small daily game, its challenge and the arrival counter use the Japanese edition', () => {

@@ -1,7 +1,7 @@
-// On a page full of guests one guest in twenty is counted for all twenty (data/quiet-guests.mjs, scripts/quiet-guest.js), and says so: "rare_start_ja*20".
+// On a page full of players one in twenty is counted for all twenty (data/quiet-guests.mjs, scripts/quiet-guest.js), and says so: "rare_start_ja*20".
 // Only for the steps nearly everybody takes. Anything rarer, an account or a payment above all, everybody says for themselves, one by one.
 // The counter (edge/tally.mjs) reads the same lines.
-const USUAL = /^(?:came_ja_(?:rare|size|zoom|beat)|(?:rare|size|zoom)_(?:start|finish)_ja|ja_beat_(?:start|finish|p(?:0|[1-9]0|100))|ja_km\d+|offer_seen)$/;
+const USUAL = /^(?:came_ja_(?:rare|size|zoom|beat|men)|(?:rare|size|zoom)_(?:start|finish)_ja|ja_men_(?:start|finish)|ja_beat_(?:start|finish|p(?:0|[1-9]0|100))|ja_km\d+|ja_shelf|offer_seen)$/;
 export const usual = (name) => USUAL.test(name);
 
 // Neither | nor ~ occurs in the Japanese book. Keep spaces inside a name off the tally's word boundaries.

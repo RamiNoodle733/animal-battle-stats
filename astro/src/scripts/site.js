@@ -105,31 +105,8 @@ document.addEventListener('click', (event) => {
 
 // ---------------------------------------------------------------- 3D card tilt
 
-const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (canHover) {
-    let active = null;
-    document.addEventListener('pointermove', (event) => {
-        // Cards on the home ring turn with the ring, not with the pointer.
-        const card = event.target.closest('.card:not([data-ring] .card)');
-        if (active && active !== card) {
-            active.style.removeProperty('--rx');
-            active.style.removeProperty('--ry');
-        }
-        active = card;
-        if (!card) return;
-        const box = card.getBoundingClientRect();
-        const x = (event.clientX - box.left) / box.width;
-        const y = (event.clientY - box.top) / box.height;
-        card.style.setProperty('--ry', `${((x - 0.5) * 18).toFixed(2)}deg`);
-        card.style.setProperty('--rx', `${((0.5 - y) * 14).toFixed(2)}deg`);
-        card.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-        card.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => {
-        active?.style.removeProperty('--rx');
-        active?.style.removeProperty('--ry');
-    });
-}
+// Only a mouse tilts a card, so a phone never loads it.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) import('./card-tilt.js').catch(() => {});
 
 // ---------------------------------------------------------------- more sheet
 
@@ -257,9 +234,9 @@ const badge = document.querySelector('[data-rewards-badge]');
 // token: null leaves who it is to the cookie.
 const savingScores = new Set();
 export const scoresSettled = () => Promise.allSettled([...savingScores]);
-export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN, keepalive } = {}) {
+export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN } = {}) {
     if (away && !window.ABS_AUTH && !['me', 'providers', 'name', 'world'].includes(action.split('&')[0])) {
-        return scoreVisitor.then(() => authApi(action, { method, body, token: token || window.ABS_TOKEN, keepalive }));
+        return scoreVisitor.then(() => authApi(action, { method, body, token: token || window.ABS_TOKEN }));
     }
     const headers = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
     headers['X-Zone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -269,7 +246,7 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
     // A stalled connection never fails, it just never answers.
     const stop = new AbortController();
     const patience = setTimeout(() => stop.abort(), 20000);
-    const request = fetch(`/api/auth?action=${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined, signal: stop.signal, keepalive })
+    const request = fetch(`/api/auth?action=${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined, signal: stop.signal })
         .then(async (response) => {
             syncClock(response.headers?.get?.('Date'), response.headers?.get?.('X-Game-Day'));
             // An answer that can't be read is no answer. A broken page sent as 200 must not pass for a saved score or a guest.
@@ -576,8 +553,6 @@ function newHere() {
     try { return !localStorage.getItem('abs:been') && !localStorage.getItem('abs:in'); } catch { return false; }
 }
 export const wayIn = () => (newHere() ? 'Sign up' : 'Log in');
-// Nobody answered, and this browser was signed in last time: that's a player, not a guest.
-export const perhapsIn = () => { try { return Boolean(window.ABS_UNSURE && localStorage.getItem('abs:in')); } catch { return false; } };
 // It comes back to this very view: some pages keep the open tab or card in the address.
 export const loginHere = (back = document.querySelector('[data-extreme]')?.dataset.resume || location.pathname + location.search + location.hash) => `/${newHere() ? 'signup' : 'login'}?returnTo=${encodeURIComponent(back)}`;
 
@@ -588,8 +563,7 @@ function uploadRecords(user) {
         if (!Object.keys(localStorage).some(key => /^abs-record-/.test(key) ? localStorage.getItem(key)?.length > 2 :
             /^(abs-(?:(?:rare-(?:[a-z]{2}-)?|mystery-)(?:\d+|best)|bracket-\d+|zoom|common-best|wrong-size-best)|abs:beat)$/.test(key) && !localStorage.getItem('abs-record-mystery'))) return;
     } catch { return; }
-    const crowd = location.pathname.startsWith('/ja/');
-    recordUpload = import('./game-record.mjs').then(m => m[crowd ? 'syncLater' : 'syncGames'](user, authApi, loadAnimalIndex)).catch(() => false);
+    recordUpload = import('./game-record.mjs').then(m => m.syncGames(user, authApi, loadAnimalIndex)).catch(() => false);
 }
 
 async function signedIn(who) {
@@ -657,9 +631,10 @@ export async function joinedHere() {
 }
 
 if (chip) {
+    let perhaps; // nobody answers, and this browser was signed in last time: that's a player, not a guest
     chip.href = loginHere();
     if (chip.dataset.register && newHere()) chip.querySelector('.who').textContent = chip.dataset.register;
-    chip.addEventListener('click', () => { if (!window.ABS_USER) chip.href = perhapsIn() ? '/profile' : loginHere(); });
+    chip.addEventListener('click', () => { if (!window.ABS_USER && !perhaps) chip.href = loginHere(); });
     // Pages that need to know either way read window.ABS_AUTH ('user' | 'guest')
     // or listen for abs:user / abs:guest. abs:ready is a signed-in player with no dialog in the way.
     askWho().then(async (who) => {
@@ -669,10 +644,11 @@ if (chip) {
             window.ABS_AUTH = 'guest';
             if (who) paintBell(0);
             window.ABS_UNSURE = !who; // nobody answered, so this may be a player after all
+            perhaps = !who && chip.classList.contains('signed-in');
             chip.classList.remove('signed-in', 'is-asking');
-            if (perhapsIn()) {
-                chip.querySelector('.who').textContent = chip.dataset.profile || 'Profile';
-                chip.setAttribute('aria-label', chip.dataset.profile || 'Profile');
+            if (perhaps) {
+                chip.href = '/profile';
+                chip.querySelector('.who').textContent = chip.ariaLabel = 'Profile';
             }
             if (who) keepAsking(false);
             paintGuestLevel();

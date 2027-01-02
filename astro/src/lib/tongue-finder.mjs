@@ -38,7 +38,12 @@ export function makeTongue(roster, { names, general = {}, kinds = {}, never: ins
     const absent = new Set();
     const groups = Object.entries(general).map(([word, { name, also = [] }]) => ({ said: english(word), all: [name, ...also] }));
     for (const { said, all } of groups) if (said) for (const each of all) learn(each, { slug: said.slug, also: said.also });
-    for (const [word, [slug, ...also]] of Object.entries(kinds)) learn(word, { slug, ...(also.length && { also }) });
+    // A page without the newer animals leaves them out here, too.
+    const here = new Set(roster.map(({ s }) => s));
+    for (const [word, slugs] of Object.entries(kinds)) {
+        const [slug, ...also] = slugs.filter((one) => here.has(one));
+        if (slug) learn(word, { slug, ...(also.length && { also }) });
+    }
     for (const { said, all } of groups) if (!said) for (const way of all.flatMap(ways)) if (!words.has(way)) absent.add(way);
     // They mix English into it: "I pick den Löwen".
     for (const word of ENGLISH_FILLER) if (!words.has(word)) filler.add(word);

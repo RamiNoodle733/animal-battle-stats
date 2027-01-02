@@ -196,7 +196,8 @@
       "mallard duck",
       "drake",
       "wild duck",
-      "mallards"
+      "mallards",
+      "duckling"
     ],
     "biome": "WETLANDS",
     "class": "Pond swimmer",
@@ -451,7 +452,8 @@
       "domestic chicken",
       "cockerel",
       "roosters",
-      "hens"
+      "hens",
+      "chick"
     ],
     "biome": "SAVANNA",
     "class": "Spur fighter",
@@ -3446,7 +3448,9 @@
       "stallion",
       "mare",
       "foal",
-      "riding horse"
+      "riding horse",
+      "pony",
+      "ponies"
     ],
     "biome": "SAVANNA",
     "class": "Open runner",
@@ -3572,7 +3576,8 @@
       "dairy cow",
       "Holstein",
       "Holstein Friesian",
-      "domestic cattle"
+      "domestic cattle",
+      "calf"
     ],
     "biome": "SAVANNA",
     "class": "Pasture defender",

@@ -157,6 +157,15 @@ export function minds(a, scores) {
     }
 }
 
+// Bred for milk, meat and wool, and guarded by people. Our own Llama shows the step: at the weight of a Red Deer or a Reindeer it has
+// 0.72 of their attack and 0.84 of their defense. Without this a dairy cow would fight like a wild bull and beat a lion.
+const farmed = new Set(['Bos taurus', 'Capra hircus', 'Ovis aries']);
+const step = {attack:.72, weaponry:.72, ferocity:.72, defense:.84, protection:.84, toughness:.84};
+export function farm(a, scores) {
+    if (!farmed.has(a.scientific_name)) return;
+    for (const [k, part] of Object.entries(step)) scores[k] = round(scores[k] * part);
+}
+
 export function capRatings(a, scores) {
     const top = ceiling(a);
     for (const k of keys) scores[k] = Math.min(scores[k], head.includes(k) ? top[k] : highest[k]);

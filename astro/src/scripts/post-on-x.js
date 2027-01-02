@@ -39,30 +39,31 @@ export const postFor = ({ results, day, practice }) => [
     practice ? '#EXTREMEDIFF' : `#EXTREMEDIFF ${day + 1}日目`
 ].join('\n');
 
-export function linkFor(words, film = OURS.daily, which = 'daily', challenge = '') {
+export function linkFor(words, film = OURS.daily, which = 'daily', challenge = '', tongue = 'ja') {
     const replay = which === 'rare' && /^(?:#beat-\d{1,3}-\d{1,4}|\/unlimited#beat-\d{1,3}-m?[a-z0-9]{5})$/.test(challenge);
-    const game = replay ? GAME.rare + challenge : GAME[which];
+    const game = replay ? GAME.rare + challenge : GAME[which].replace('/ja/', '/' + tongue + '/');
     const text = film ? `${words}\n${replay ? game : game.slice('https://'.length)}` : words;
     return `https://x.com/intent/tweet?text=${encodeURIComponent(text + '\n')}&url=${encodeURIComponent(film || game)}`;
 }
 
-export const intentFor = (which, words, ours = OURS[which], challenge) => linkFor(words, ours, which, challenge);
+export const intentFor = (which, words, ours, challenge, tongue = 'ja') =>
+    linkFor(words, ours ?? (tongue === 'ja' ? OURS[which] : OURS[tongue]?.[which] || ''), which, challenge, tongue);
 
 // Where a result is worth showing, this is the button that shines.
 const GOLD = new Set(['rare', 'beat']);
 
-function offer(share, which, words, hidden, content, challenge) {
+function offer(share, which, words, hidden, content, challenge, tongue = 'ja', label) {
     let link = share.parentNode.querySelector('.xd-x');
     if (!link) {
         link = Object.assign(document.createElement('a'), { className: `btn${GOLD.has(which) ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
-        link.querySelector('span').textContent = GOLD.has(which) ? '結果をポスト' : 'ポスト';
-        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue: 'ja' }) }));
+        link.querySelector('span').textContent = label || (GOLD.has(which) ? '結果をポスト' : 'ポスト');
+        link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue }) }));
         // (an animal we don't have stands under the two buttons, not between them)
         (share.parentNode.querySelector('[data-missing]') || share).before(link);
     }
     link.dataset.content = content;
     link.hidden = share.hidden || hidden;
-    link.href = intentFor(which, words, OURS[which], challenge);
+    link.href = intentFor(which, words, undefined, challenge, tongue);
 }
 
 export function smallPostFor(which, scores, line) {
@@ -79,8 +80,8 @@ export function offerPost(share, game) {
     offer(share, 'daily', postFor(game), Boolean(game.themed || game.past), 'extreme_diff');
 }
 
-export function offerBeatPost(share, words) {
-    offer(share, 'beat', words, false, 'ja_beat');
+export function offerBeatPost(share, words, tongue, label) {
+    offer(share, 'beat', words, false, tongue + '_beat', undefined, tongue, label);
 }
 
 export function offerMenPost(share, words) {

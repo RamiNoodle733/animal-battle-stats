@@ -343,6 +343,16 @@ test('the Japanese game gets its eleven sums over all days and nothing else, and
     const ask = () => tally(new Request('https://game.test/api/tally?beat'), env);
     assert.deepEqual(await (await ask()).json(), { days: { all: {} } });
     for (const [what, n, ago] of [['ja_beat_p0', 3, 40], ['ja_beat_p0', 2, 1], ['ja_beat_p100', 4, 0], ['ja_beat_finish', 9, 0], ['vip_open', 5, 0]]) one.add(what, n, Date.now() - ago * 86400000, 0);
+    one.add('ar_beat_p40', 10, Date.now(), 0);
+    one.add('ja_hand_b7c', 20, Date.now() - 86400000, 0);
+    one.add('ja_hand_b7c', 10, Date.now(), 0);
+    one.add('ar_hand_000', 10, Date.now(), 0);
+    const hands = await tally(new Request('https://game.test/api/tally?hands'), env);
+    assert.deepEqual(await hands.json(), { hands: { b7c: 30 } });
+    assert.deepEqual(await (await tally(new Request('https://game.test/api/tally?hands=ar'), env)).json(), { hands: { '000': 10 } });
+    assert.ok(!JSON.stringify(one.read()).includes('_hand_'), 'the daily report stays as small as it is');
+    const arabic = await tally(new Request('https://game.test/api/tally?beat=ar'), env);
+    assert.deepEqual(await arabic.json(), { days: { all: { ar_beat_p40: 10 } } });
     const answer = await ask();
     assert.equal(answer.headers.get('cache-control'), 'public, max-age=300');
     assert.deepEqual(await answer.json(), { days: { all: { ja_beat_p0: 5, ja_beat_p100: 4 } } });

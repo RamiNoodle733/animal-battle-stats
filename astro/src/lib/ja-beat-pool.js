@@ -1,5 +1,5 @@
 // Keep the catalogue and the English fight model on the build side.
-import ja from '../../../data/tongues/ja.json';
+import ja from '../../../data/tongues/small/ja-beat.json';
 import { LISTS } from './beat.mjs';
 import { beatAnimal } from './beat-animals.js';
 import { NEVER_OURS } from './extreme-diff.mjs';
@@ -13,11 +13,11 @@ const excluded = new Set([...NEVER_OURS,
     'king-cobra', 'rattlesnake', 'monitor-lizard', 'komodo-dragon', 'tasmanian-devil'
 ]);
 
-export function beatPool() {
+export function beatPool({ names, leave_out = [] } = ja) {
     const pool = [];
     for (const s of LISTS.flat()) {
-        const n = ja.names[s]?.name;
-        if (excluded.has(s) || !n) continue;
+        const n = names[s];
+        if (excluded.has(s) || leave_out.includes(s) || !n) continue;
         const animal = beatAnimal(s);
         const { w, h, left, widths, wins } = animal;
         if (wins === 50) continue; // Neither side is favored. Every answer here has a clear side.

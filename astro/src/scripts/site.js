@@ -81,7 +81,7 @@ function paintSound() {
     for (const button of soundButtons) {
         button.classList.toggle('muted', !isSoundOn());
         button.setAttribute(button.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(isSoundOn()));
-        button.title = button.dataset.soundLabel || (isSoundOn() ? 'Sound on (click to mute)' : 'Sound off (click to unmute)');
+        button.title = button.dataset.soundLabel ?? (isSoundOn() ? 'Sound on (click to mute)' : 'Sound off (click to unmute)');
         const text = button.querySelector('[data-sound-text]');
         if (text) text.textContent = isSoundOn() ? 'Sound effects: on' : 'Sound effects: off';
     }

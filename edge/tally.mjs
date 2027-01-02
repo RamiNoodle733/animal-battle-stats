@@ -5,7 +5,7 @@
 //   POST /api/tally   what happened, as plain text, or several things with a space between them. "rare_start_ja*10" is one guest who speaks
 //                     for ten (astro/src/lib/quiet-guest.mjs)
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
-//   GET  /api/tally?tiers=feral, ?missed and ?beat   sums over all days
+//   GET  /api/tally?tiers=feral, ?missed, ?beat and ?hands   sums over all days
 // Paid plans (vip_paid_*) are only in the answer to whoever sends the stream's key: Authorization: Bearer <key>.
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
@@ -19,8 +19,8 @@ import data from '../data/roblox-animal-games.json' with { type: 'json' };
 const rosters = new Map(data.games.map(({ code, animals }) => [code, new Set(animals)]));
 const letters = 'sabcdf';
 function known(name) {
-    if (name.startsWith('came_ja_')) return COUNTED.has(name);
-    if (/^came_(?:clicks|100men(?:_play)?)$/.test(name)) return true;
+    if (/^came_(?:ja|ar)_/.test(name)) return COUNTED.has(name);
+    if (/^came_(?:clicks|100men(?:_play)?)$|^(?:ja|ar)_hand_[0-9a-f]{3}$/.test(name)) return true;
     if (/^(sent|got)_/.test(name)) return countedAs(name) === name;
     if (/^(came|fight|day|codes)_/.test(name)) return rosters.has(name.split('_')[1]) && countedAs(name) === name;
     // Monthly animal events, like the bear steps, are exact names only. No slugs or players.
@@ -60,8 +60,8 @@ export function placeOf(time) {
 }
 
 // These are added up over all days. What nobody found and how the animals are rated stays out of the daily report.
-const ALWAYS = /^(?:tier|miss)_|^ja_beat_p/;
-const daily = (what) => !what.startsWith('miss_') && (!what.startsWith('tier_') || what.endsWith('_people'));
+const ALWAYS = /^(?:tier|miss)_|^(?:ja|ar)_(?:beat_p|hand_)/;
+const daily = (what) => !/^(?:miss|ja_hand|ar_hand)_/.test(what) && (!what.startsWith('tier_') || what.endsWith('_people'));
 const put = (into, key, what, n) => { into[key] ||= {}; into[key][what] = (into[key][what] || 0) + n; };
 
 // There is one of it, with a small table of its own.
@@ -111,7 +111,11 @@ export class Tally {
             }
             return Response.json(result);
         }
-        if (request.method === 'GET' && url.pathname === '/beat') return Response.json(Object.fromEntries(this.always('ja_beat_p')));
+        if (request.method === 'GET' && url.pathname === '/hands') {
+            const start = (url.searchParams.get('lang') === 'ar' ? 'ar' : 'ja') + '_hand_';
+            return Response.json(Object.fromEntries(this.always(start).map(([what, n]) => [what.slice(start.length), n])));
+        }
+        if (request.method === 'GET' && url.pathname === '/beat') return Response.json(Object.fromEntries(this.always(url.searchParams.get('lang') === 'ar' ? 'ar_beat_p' : 'ja_beat_p')));
         if (request.method !== 'POST') return Response.json(this.read());
         if (url.pathname === '/miss') {
             const name = await missedName(this.env, await request.text());
@@ -214,7 +218,7 @@ export class Tally {
         const hour = Math.floor(now / HOUR);
         this.open(hour);
         const step = drawn || this.sum < BUSY || what === 'sign_up' || what === 'quick_made' ||
-            /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got|ja_beat)_/.test(what) ? 1 : 10;
+            /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got|ja_beat|ar_beat|ja_hand|ar_hand)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
         if (!drawn) this.sum += n * step;
@@ -319,9 +323,15 @@ export async function tally(request, env) {
                 if (!rosters.has(code)) return no(404);
                 return Response.json(await (await theOne(env).fetch('https://tally/tiers?code=' + code)).json(), { headers });
             }
-            // How sure of themselves everybody was in the Japanese game (ja-beat.js): eleven sums, and a phone may keep them for five minutes.
+            // Who trusts themselves with which of the first twelve animals (handOf in ja-beat.mjs).
+            if (url.searchParams.has('hands')) {
+                const hands = await (await theOne(env).fetch('https://tally/hands' + (url.searchParams.get('hands') === 'ar' ? '?lang=ar' : ''))).json();
+                return Response.json({ hands }, { headers: { 'Cache-Control': 'public, max-age=300' } });
+            }
+            // How sure of themselves everybody was in each language (ja-beat.js): eleven sums, and a phone may keep them for five minutes.
             if (url.searchParams.has('beat')) {
-                const all = await (await theOne(env).fetch('https://tally/beat')).json();
+                const query = url.searchParams.get('beat') === 'ar' ? '?lang=ar' : '';
+                const all = await (await theOne(env).fetch('https://tally/beat' + query)).json();
                 return Response.json({ days: { all } }, { headers: { 'Cache-Control': 'public, max-age=300' } });
             }
             const data = await (await theOne(env).fetch('https://tally/')).json();

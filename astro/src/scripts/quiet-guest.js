@@ -19,6 +19,9 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const speaks = lot * many < 1;
 
     const told = (u) => /^\/api\/(?:animals\?action=notify|community\?action=(?:visit|ping))$/.test(u);
+    const nothing = () => Promise.resolve(new Response(null, { status: 204 }));
+    // "Still here" goes out once a page, together with its first request. Repeated every minute and a half it would be most of what an account costs.
+    let here = false;
     const said = (data, headers) => new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json', ...headers } });
     // A phone's clock can be wrong (syncClock in lib/game-day.mjs). The page's own file knows the time as well, and costs nothing.
     const now = () => ask(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(({ headers }) => {
@@ -29,8 +32,12 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const put = (where, name, value) => { try { Object.defineProperty(where, name, { value, configurable: true, writable: true }); } catch { /* as before */ } };
     put(window, 'fetch', (...all) => {
         const [u, { method = 'GET' } = {}] = all;
+        if (u === '/api/community?action=ping') {
+            if (here) return nothing();
+            here = true;
+        }
         if (typeof u !== 'string' || !u.startsWith('/api/') || !quiet()) return ask(...all);
-        if (told(u)) return speaks ? ask(...all) : Promise.resolve(new Response(null, { status: 204 }));
+        if (told(u)) return speaks ? ask(...all) : nothing();
         if (method !== 'GET') {
             if (u.startsWith('/api/auth?') && u !== '/api/auth?action=world') account = true;
             return ask(...all);

@@ -29,6 +29,7 @@ export const COUNTED = new Set([
     // So do the small games in Japanese. Where a visit begins stands on the page itself (data-arrival).
     ...(!import.meta.env ? [
         'came_ja_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'came_ja_beat', 'ja_shelf',
+        'ja_missing', ...Array.from({ length: 14 }, (_, i) => 'ja_km' + i),
         'size_start_ja', 'size_finish_ja', 'zoom_start_ja', 'zoom_finish_ja', 'ja_men_start', 'ja_men_finish',
         'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)
     ] : []),

@@ -119,7 +119,23 @@ test('real kana answers pay exactly the distance on the road, including a shared
     }
 });
 
-test('X gets only distance, seven squares, how rare the best answer was and the verdict, with room to quote our own post', async t => {
+test('how far that is among all of them: the next bigger number, and nothing before a thousand rounds', async () => {
+    const { STEPS, stepOfKm, topOf } = await import('../astro/src/lib/ja-km.mjs');
+    assert.deepEqual([0, 49, 50, 436, 699, 700].map(stepOfKm), [0, 0, 1, 8, 13, 13]);
+    const all = { rounds: 1400, steps: Array(STEPS).fill(100) };
+    assert.equal(topOf(700, all), 1);
+    assert.equal(topOf(650, all), 10); // 100 of 1,400 are 7.1 in a hundred
+    assert.equal(topOf(600, all), 15);
+    assert.equal(topOf(400, all), 50);
+    assert.equal(topOf(300, all), 0);
+    assert.equal(topOf(700, { rounds: 999, steps: all.steps }), 0);
+    assert.equal(topOf(700), 0);
+    const kept = require('../data/ja-km.json');
+    assert.equal(kept.steps.length, STEPS);
+    assert.equal(kept.steps.reduce((a, b) => a + b, 0), kept.rounds);
+});
+
+test('X gets only distance, seven squares, the best answer and the verdict, with room to quote our own post', async t => {
     global.document = { addEventListener() {} };
     global.location = { hostname: 'localhost', pathname: '/ja/rare-spawn' };
     t.after(() => { delete global.document; delete global.location; speak(); });
@@ -127,17 +143,22 @@ test('X gets only distance, seven squares, how rare the best answer was and the 
     speak('ja', { lines });
     const signs = '🟩🟩🟨⬛🟦🟪🟩';
     const url = 'https://animalbattlestats.com/ja/rare-spawn';
+    // The day's round never names the animal. An extra round does: everybody gets other questions there.
+    const long = 'フォーゲルコップカタカケフウチョウ';
+    const named = points => `いちばん遠くまで行けたのは${long}（${points}km）\n`;
     const rarest = [
-        [undefined, ''],
-        [{ name: 'カメ', looks: 3400, points: 80 }, ''],
-        [{ name: 'カメ', looks: 1234, points: 96 }, '11月にウィキペディアで1,234回しか読まれてない動物の名前、知ってた。\n'],
-        [{ name: 'カメ', looks: 0, points: 100 }, '11月にウィキペディアで一度も読まれてない動物の名前、知ってた。\n'],
-        [{ name: 'カメ', looks: null, points: 100 }, 'ウィキペディアに記事もない動物の名前、知ってた。\n']
+        [undefined, '', ''],
+        [{ name: long, looks: 34000, points: 60 }, '', ''],
+        [{ name: long, looks: 3400, points: 80 }, '', named(80)],
+        [{ name: long, looks: 1234, points: 96 }, '11月にウィキペディアで1,234回しか読まれてない動物の名前、知ってた。\n', named(96)],
+        [{ name: long, looks: 0, points: 100 }, '11月にウィキペディアで一度も読まれてない動物の名前、知ってた。\n', named(100)],
+        [{ name: long, looks: null, points: 100 }, 'ウィキペディアに記事もない動物の名前、知ってた。\n', named(100)]
     ];
-    for (const no of [9999, null]) for (const verdict of game?.verdicts || ['ここまで来た。']) for (const [best, line] of rarest) {
-        const words = rarePostFor({ no, sum: 515, max: 700, signs, verdict, rarest: best, typed: ['キリン'], picks: [{ name: 'カメ' }] });
-        assert.equal(words, '#初耳アニマル' + (no ? ' 9999日目' : '') + '：車が515km走った（最長700km）\n' + signs + '\n' + line + verdict);
+    for (const no of [9999, null]) for (const verdict of game?.verdicts || ['ここまで来た。']) for (const [best, day, more] of rarest) for (const top of [0, 10]) {
+        const words = rarePostFor({ no, sum: 515, max: 700, signs, verdict, rarest: best, top, typed: ['キリン'], picks: [{ name: 'カメ' }] });
+        assert.equal(words, '#初耳アニマル' + (no ? ' 9999日目' : '') + '：車が515km走った（最長700km）\n' + signs + '\n' + (top ? '今のところ上位10%\n' : '') + (no ? day : more) + verdict);
         assert.doesNotMatch(words, /キリン|カメ/);
+        if (no) assert.ok(!words.includes(long), 'the day\u2019s round gives no answer away');
         for (const quote of ['', 'https://x.com/example/status/123']) {
             const params = new URL(intentFor('rare', words, quote)).searchParams;
             assert.equal(params.get('url'), quote || url);

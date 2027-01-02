@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { SPEAKS_FOR, STYLES, WAYS, WORDS } = require('../data/quiet-guests.mjs');
 
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
-const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'offer_seen'];
+const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'];
 let pages = 0;
 // The script in a page of its own, with what would have gone out.
 async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = {}, hostname = 'animalbattlestats.com', webdriver = false, daily = false, date = new Date().toUTCString() } = {}) {
@@ -55,7 +55,7 @@ test('what only a few do is counted from everybody, one by one', async (t) => {
 test('an account is never skipped: not with one, not back from Google, and not from the moment somebody makes one here', async (t) => {
     const player = await open(t, { lot: 0.9, marks: { 'abs:in': '1' } });
     await visit(player);
-    assert.equal(player.sent.length, 11);
+    assert.equal(player.sent.length, 12);
     assert.ok(player.sent.every((one) => !one.includes('*')));
 
     const back = await open(t, { lot: 0.9, search: '?auth_event=sign_up&auth_method=google' });

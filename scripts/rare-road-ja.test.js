@@ -109,6 +109,12 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
             sum += distance;
             signs += squares[stepOf(distance).id];
             await fits(page, '[data-text], .rs-box button, .rs-ask h2', true);
+            if (more && i === 2) {
+                // Nobody knows it, so nothing moves. At the end it stands in the reply under our film.
+                await input.fill('ナイハズノドウブツ');
+                await input.press('Enter');
+                await page.waitForFunction(() => document.querySelector('[data-says]').textContent);
+            }
             if (!i) await compose(input, name);
             else await input.fill(name);
             if (i === 1) await page.locator('.rs-box button').click();
@@ -129,6 +135,15 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
         // A result is passed on only when the button is seen: it stands beside the next round, not under it.
         const [next, pass] = await Promise.all([button('more').boundingBox(), post.boundingBox()]);
         assert.ok(Math.abs(next.y - pass.y) < 2 && pass.x > next.x);
+        const missing = page.locator('.rr-end [data-missing]');
+        assert.equal(await missing.isVisible(), more, 'only after a name we don\u2019t have');
+        if (more) {
+            await fits(page, '.rr-missing a, .rr-missing small');
+            assert.equal((await missing.locator('a').textContent()).trim(), '「ナイハズノドウブツ」がいない！');
+            const reply = new URL(await missing.locator('a').getAttribute('href'));
+            assert.match(reply.searchParams.get('in_reply_to'), /^\d{19}$/);
+            assert.equal(reply.searchParams.get('text'), '「ナイハズノドウブツ」がいない！ #初耳アニマル');
+        }
         const follow = page.locator('.rr-end [data-follow]');
         assert.equal(await follow.getAttribute('href'), 'https://x.com/intent/follow?screen_name=A2_OZOLL');
         assert.ok((await follow.boundingBox()).height >= 44);
@@ -140,7 +155,7 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
         assert.ok(words.includes(sum + 'km走った（最長700km）\n' + signs + '\n'));
         assert.ok(words.includes('\n' + verdicts[Math.min(4, Math.floor(sum / 140))]));
         const rare = /しか読まれてない|一度も読まれてない|記事もない/.test(words);
-        assert.equal(rare, signs.includes('🟨'), 'a gold square says how little known that animal is');
+        assert.equal(rare, !more && signs.includes('🟨'), 'a gold square says how little known that animal is');
         assert.ok(intent.searchParams.get('url').endsWith('/ja/rare-spawn') || words.trimEnd().endsWith('animalbattlestats.com/ja/rare-spawn'));
         await button('share').click();
         const sent = await page.evaluate(() => window.sent);

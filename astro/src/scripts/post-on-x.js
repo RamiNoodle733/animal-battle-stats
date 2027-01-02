@@ -4,10 +4,10 @@ import { MAX_SCORE, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
 import { verdict as zoomVerdict } from '../lib/zoom.mjs';
 import { pathIn } from '../lib/daily-abroad.mjs';
 import { say } from '../lib/tongue.mjs';
+import { FILMS as OURS } from '../../../data/films-on-x.mjs';
 import { measure } from './analytics.js';
 
-// Our own posts on X with the films. With an address here every shared result quotes it, and the game's address stands in the words.
-const OURS = { daily: 'https://x.com/A2_OZOLL/status/2139120448575312293', rare: 'https://x.com/A2_OZOLL/status/2139131773850366395', size: 'https://x.com/A2_OZOLL/status/2139149359610802489', zoom: '', men: '', beat: 'https://x.com/A2_OZOLL/status/2139153746592436575' };
+// With a film of ours every shared result quotes it, and the game's address stands in the words.
 const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'https://animalbattlestats.com/ja/rare-spawn',
     size: 'https://animalbattlestats.com/ja/wrong-size', zoom: 'https://animalbattlestats.com/ja/guess-the-animal',
     men: 'https://animalbattlestats.com/ja/how-many-men', beat: 'https://animalbattlestats.com/ja/could-you-beat-it' };
@@ -19,12 +19,14 @@ function rarestLine({ looks, points } = {}) {
     const few = looks === null ? 'ウィキペディアに記事もない' : looks ? `11月にウィキペディアで${looks.toLocaleString('ja-JP')}回しか読まれてない` : '11月にウィキペディアで一度も読まれてない';
     return few + '動物の名前、知ってた。';
 }
+// In an extra round it may say its name: everybody gets other questions there. It's the name from our book, never what somebody typed.
+const farthestLine = ({ name, points } = {}) => (name && points >= 75 ? `いちばん遠くまで行けたのは${name}（${points}km）` : '');
 
-// Only the score, its seven squares, how rare the best answer was and a fixed verdict. No names or typed answers.
-export function rarePostFor({ no, sum, max, signs, verdict, rarest }) {
+// Only the score, among how many that is, its seven squares, the best answer as above and a fixed verdict. Never what somebody typed.
+export function rarePostFor({ no, sum, max, signs, verdict, rarest, top }) {
     const title = '#' + say('Never Heard Of It');
     const label = no == null ? title : say('{title} No. {no}', { title, no });
-    return [say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') }), signs, rarestLine(rarest), verdict].filter(Boolean).join('\n');
+    return [say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') }), signs, top ? `今のところ上位${top}%` : '', no == null ? farthestLine(rarest) : rarestLine(rarest), verdict].filter(Boolean).join('\n');
 }
 const MARK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
 

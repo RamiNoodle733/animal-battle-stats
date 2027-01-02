@@ -17,6 +17,9 @@ import { preparePrizes } from './load-effects.js';
 import { sfx } from './sfx.js';
 import { escapeHtml as esc, loadAnimalIndex, scoreVisitor, toast, translateDays } from './site.js';
 import { TITLE } from '../lib/heard.mjs';
+import { COUNTED } from '../lib/counted.mjs';
+import { stepOfKm, STEPS, topOf } from '../lib/ja-km.mjs';
+import JA_KM from '../../../data/ja-km.json';
 import { newRules, ROAD_CODE } from '../lib/rare-scale.mjs';
 
 const box = document.querySelector('[data-rare]');
@@ -69,6 +72,7 @@ let round = 0;
 let clock = 0;
 let drain = null;
 let judging = false; // the names are on their way: the clock can't run out on somebody who was in time
+let unknown = []; // what somebody typed in this round and our book doesn't have
 const total = () => game.picks.reduce((sum, pick) => sum + (pick?.points || 0), 0);
 
 // The switches choose the next round. The finished round keeps its own setting for sharing.
@@ -113,6 +117,7 @@ function ask() {
         preparePrizes();
         if (!pay) loadPay();
     }
+    if (!turn) unknown = [];
     if (skip && !turn) {
         game.untimed = noTimer;
         if (game.untimed) measure('rare_untimed');
@@ -180,7 +185,10 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     judging = false;
     if (!got) no(say('No connection. Tap {go} again.', { go: say('Go') }));
     else if (got.is === 'clue') no(roadSay('Try the name of an animal.'));
-    else if (got.is !== 'yes') no((english && rules.james(id, typed, book)) || not(got.is) || rules.askOf(id)[1]);
+    else if (got.is !== 'yes') {
+        if (got.is === 'unknown') unknown.push(typed);
+        no((english && rules.james(id, typed, book)) || not(got.is) || rules.askOf(id)[1]);
+    }
     else if (game.picks.some((pick) => pick?.name === got.name)) no(say('You had that one already.'));
     else done(got, typed);
 });
@@ -303,9 +311,12 @@ function end(fresh = false) {
     drawThree();
     view('end');
     if (road) road.end(game.picks, sum);
+    const top = code === 'ja' && !game.untimed ? topOf(sum, JA_KM) : 0;
+    if ($('top')) { $('top').hidden = !top; $('top').textContent = `今のところ上位${top}%`; }
+    offerMissing();
     if (drive && code === 'ja') {
         const [rarest] = game.picks.filter(Boolean).sort((a, b) => b.points - a.points || (a.looks || 0) - (b.looks || 0));
-        const result = { no: game.code ? null : numberOf(game.day, rules.plan), sum, max: SIZE * 100, signs: signsForGame(), verdict: rules.verdict(sum), rarest };
+        const result = { no: game.code ? null : numberOf(game.day, rules.plan), sum, max: SIZE * 100, signs: signsForGame(), verdict: rules.verdict(sum), rarest, top };
         import('./post-on-x.js').then(({ offerRarePost }) => {
             if (round === mine) offerRarePost($('share'), result);
         }).catch(() => { /* The regular share button works offline. */ });
@@ -320,6 +331,7 @@ function end(fresh = false) {
     league.over(day);
     if (!fresh) return;
     if (game.kind !== 'past') measure('rare_finish', { points: sum, game: game.kind, ...(!english && { tongue: code }) });
+    if (code === 'ja' && game.kind !== 'past' && !game.untimed) measure('ja_km' + stepOfKm(sum));
     sfx.win();
     if (sum >= 420) sfx.roar();
     if (still || road) return;
@@ -334,6 +346,24 @@ function end(fresh = false) {
     requestAnimationFrame(step);
 }
 box.querySelector('[data-follow]')?.addEventListener('click', () => measure('ja_follow', { tongue: code }));
+// What makes players write to us is an animal we don't have. So the end of the round offers the reply under our film on X, with the name in
+// it. The longest one: a short one is mostly a slip of the finger.
+function offerMissing() {
+    const place = $('missing');
+    if (!place) return;
+    const [name] = unknown.filter((one) => one.length > 2 && one.length <= 20).sort((a, b) => b.length - a.length);
+    place.hidden = !name;
+    if (!name) return;
+    const link = place.querySelector('a');
+    const words = `「${name}」がいない！`;
+    link.style.setProperty('--long', words.length + 1);
+    link.querySelector('span').textContent = words;
+    link.href = `https://x.com/intent/tweet?in_reply_to=${place.dataset.missing}&text=${encodeURIComponent(words + ' #初耳アニマル')}`;
+}
+if (code === 'ja') {
+    for (const name of ['ja_missing', ...Array.from({ length: STEPS }, (_, i) => 'ja_km' + i)]) COUNTED.add(name);
+    $('missing')?.querySelector('a').addEventListener('click', () => measure('ja_missing'));
+}
 function drawUntil() {
     if (!game || preview) return;
     $('until').hidden = game.kind !== 'day';

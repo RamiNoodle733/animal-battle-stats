@@ -172,6 +172,10 @@ Only the book's own name key goes to the counter, never the typed text or unknow
 Each animal counts once per device per local day, up to 20 animals, or just on this page if storage is blocked.
 `GET /api/tally?missed` shows the 200 highest exact totals across all days. These names stay out of the regular report.
 
+`ja_km0` to `ja_km13` say how far a finished round of the Japanese road game got, in steps of 50 km, with the timer on. `node
+scripts/build-ja-km.mjs` adds them up into `data/ja-km.json`, and from a thousand rounds on the end of a round says "上位10%". `ja_missing` is a
+tap on "「…」がいない！", the reply under our film on X with the name of an animal we don't have.
+
 `GET /api/tally?beat` has the eleven sums of `ja_beat_p0` to `ja_beat_p100` across all days, as `{"days":{"all":{…}}}`, and nothing else. The
 Japanese game asks for them once a visit, and a phone may keep the answer for five minutes.
 
@@ -246,7 +250,7 @@ On the Japanese pages a guest asks our server nothing: `astro/src/scripts/quiet-
 name in the browser. Cloudflare's free plan has 100,000 requests a day for everything we have, and one film can bring sixty guests a minute.
 
 On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in ten is counted, drawn once for each browser. That guest sends
-`came_ja_rare*10`, `rare_start_ja*10`, `rare_finish_ja*10` and `offer_seen*10` and the counter adds ten. Their visit, their signs of still being
+`came_ja_rare*10`, `rare_start_ja*10`, `rare_finish_ja*10`, `ja_km3*10` and `offer_seen*10` and the counter adds ten. Their visit, their signs of still being
 here and their leaving go to the events list as one visitor, so that list and "online now" show a tenth of those guests. Every other step
 (`share`, `ja_shelf`, `sign_up` and everything around an account or VIP) is said by everybody and counts one. Nobody with an account is
 drawn. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what

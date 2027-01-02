@@ -60,7 +60,7 @@
   "ragdoll": {"name": "ragdoll", "others": ["chat ragdoll"]},
   "owl": {"name": "hibou", "others": ["chouette","hiboux","chouettes"]},
   "monkey": {"name": "singe", "others": ["singes"]},
-  "pupfish": {"name": "poisson chiot", "others": ["cyprinodon bariolé"]},
+  "pupfish": {"name": "cyprinodon", "others": ["cyprinodon bariolé"]},
   "bernese-mountain-dog": {"name": "bouvier bernois", "others": []},
   "shiba-inu": {"name": "shiba inu", "others": ["shiba"]},
   "barnacle": {"name": "balane", "others": ["balanes"]},

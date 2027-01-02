@@ -40,6 +40,7 @@ const { compareRequest, challengePreview, previewRoster, cardRound } = require('
 const { clipPreview } = require('./clip-preview');
 const { roundOf, leagueOf, linkPreview, pageFor, pictureOf, takeOf } = require('./player-links');
 const { createRelay, toCounter, ours, EVERY } = require('./tally-relay');
+const spending = require('./spending').createSpending();
 const { latestDay, dayNumber } = require('../lib/game-day.mjs');
 const { accountDay, withClock } = require('./player-clock');
 
@@ -674,10 +675,12 @@ function weigh(req, res, pathname, search, started) {
         const action = pathname.startsWith('/api/') ? /(?:^|&)action=([a-z-]{1,24})(?:&|$)/.exec(search || '')?.[1] : null;
         const place = pathname.startsWith('/api/') ? pathname.split('/')[2].replace(/[^a-z-].*$/, '') : pathname === '/healthz' ? 'healthz' : 'a page';
         const kind = [req.method, place, action, res.statusCode].filter(Boolean).join(' ');
+        const bytes = Math.max(0, (req.socket?.bytesWritten || 0) - before);
+        spending.add(req.abs_address, bytes);
         const all = sent.get(kind) || (sent.size < 300 && [0, 0, 0]);
         if (!all) return;
         all[0] += 1;
-        all[1] += Math.max(0, (req.socket?.bytesWritten || 0) - before);
+        all[1] += bytes;
         all[2] += Date.now() - started;
         sent.set(kind, all);
     });
@@ -687,7 +690,7 @@ function tellWhatWasSent() {
     sent.clear();
     if (!rows.length) return;
     const sum = (at) => rows.reduce((all, [, one]) => all + one[at], 0);
-    console.log(`[sent] ${sum(0)} answers, ${Math.round(sum(1) / 1024)} KB: ` + rows.slice(0, 14).map(([kind, [n, bytes, ms]]) => `${kind} ${n}x ${Math.round(bytes / 1024)} KB ${Math.round(ms / n)} ms`).join(' | '));
+    console.log(`[sent] ${sum(0)} answers, ${Math.round(sum(1) / 1024)} KB (${spending.megabytes()} MB with everything since the start): ` + rows.slice(0, 14).map(([kind, [n, bytes, ms]]) => `${kind} ${n}x ${Math.round(bytes / 1024)} KB ${Math.round(ms / n)} ms`).join(' | '));
 }
 
 // A phone that asks here from one of our pages needs none of the lines that protect a page or answer a browser's question before the call.
@@ -718,6 +721,11 @@ async function respond(req, res) {
     const edge = takeEdgeClaims(req);
     const receivedHeaders = pathname === '/healthz' ? { ...req.headers } : null;
     normalizeClientHeaders(req, edge);
+    req.abs_address = req.headers['x-real-ip'];
+    const over = pathname !== '/healthz' && spending.over(req.abs_address);
+    if (over) {
+        return res.writeHead(over, { 'Cache-Control': 'no-store', ...(req.headers.origin === `https://${CANONICAL_HOST}` && { 'Access-Control-Allow-Origin': req.headers.origin }) }).end();
+    }
     res.once('finish', () => {
         if (res.statusCode >= 500 || splitUrl(req.url || '/')[0].startsWith('/api/') || res.abs_logged) {
             console.log(`${req.method} ${pathname} ${res.statusCode} ${Date.now() - started}ms`);

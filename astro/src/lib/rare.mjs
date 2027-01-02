@@ -237,7 +237,7 @@ const PLAIN = new Set([...JOBS, ...FOOD, ...COLOURS, ...BODY, ...PLACES, ...SIZE
 const TAILS = [...BEASTS].filter((word) => word.length > 2).sort((a, b) => b.length - a.length);
 // two words that sound the same: "dolfin", "racoon", "elefant"
 const soft = (key) => key.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/y/g, 'i').replace(/(.)\1+/g, '$1');
-const PIG = /(^| )(pigs?|piglets?|boars?|hogs?|swine|sows?|warthogs?|peccar(y|ies)|babirusas?|razorbacks?|bushpigs?|javelinas?)( |$)/;
+const PIG = /(^| )(pigs?|piglets?|boars?|hogs?|swine|sows?|warthogs?|peccar(y|ies)|babirusas?|razorbacks?|bushpigs?|javelinas?|sus|suidae|tayassuidae|porcula|pecari|tayassu|dicotyles|catagonus|platygonus|mylohyus|babyrousa|(phaco|hylo|(ecto)?potamo|kubano|metridio|kolpo|meso|omo|celebo|brasilio|noto|nyanza)choerus)( |$)/;
 // some animals have a pig in the name and are none
 const NO_PIG = /badger|nosed|guinea|deer|fish|frog|snake|turtle|bat( |$)|sucker|ground hog|hedge hog/;
 

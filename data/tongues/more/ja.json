@@ -51,7 +51,7 @@
   "chihuahua": {"name": "チワワ", "others": ["ちわわ"]},
   "bat": {"name": "コウモリ", "others": ["蝙蝠","こうもり"]},
   "coelacanth": {"name": "シーラカンス", "others": ["しーらかんす"]},
-  "rat": {"name": "ドブネズミ", "others": ["ラット","溝鼠","どぶねずみ"]},
+  "rat": {"name": "クマネズミ", "others": ["ラット","溝鼠","どぶねずみ"]},
   "silverfish": {"name": "シミ", "others": ["紙魚","しみ"]},
   "horseshoe-crab": {"name": "カブトガニ", "others": ["兜蟹","かぶとがに"]},
   "shih-tzu": {"name": "シーズー", "others": ["しーずー"]},

@@ -157,6 +157,7 @@ const rules = {
     'Minds and waterfowl':'Limit non-parrot and non-crow birds to 60 intelligence, crabs and lobsters to 25, and squid to the highest old squid. Keep insects and arachnids inside their own observed ranges. Waterfowl get within four stamina points of Goose.',
     'Class ceilings':'Cap each headline at the old maximum for its type. With fewer than five references use the global maximum less five. Bound secondary ratings by the roster, and turns, endurance, tactics, senses and abilities by their class when represented.',
     'Relatives':'Use the old genus as a guide. Old scores can conflict, so fall back to their median when the intervals do not intersect. Enforce a spread of 5 for intelligence and 12 for other headlines between new relatives, breeds included. Only attack and defense can spread further and only at a twofold or greater mass difference. Move the corresponding secondary rating with its headline.',
+    'Farm animals':'Cow, sheep and goat are bred for milk, meat and wool. Lower attack to 0.72 and defense to 0.84 of their wild relatives, the step between our own Llama and a Red Deer or Reindeer of its weight.',
 };
 
 const missReasons = {

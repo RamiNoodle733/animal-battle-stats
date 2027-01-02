@@ -2,6 +2,7 @@
 
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const engine = require('../js/battle-engine.js');
 const {old, read, local, slug} = require('../scripts/more-animals/source.mjs');
 const {head, keys, features} = require('../scripts/more-animals/traits.mjs');
 const {rate, rateAll, originalRate} = require('../scripts/more-animals/ruler.mjs');
@@ -171,6 +172,17 @@ test('each class ceiling, bird and crustacean limits, insect and spider ranges a
     }
 });
 
+const farmed = a => ['Cow', 'Goat', 'Sheep'].includes(a.name);
+
+test('a cow, a goat and a sheep lose to what eats them', () => {
+    for (const [hunter, prey] of [['African Lion', 'Cow'], ['Siberian Tiger', 'Cow'], ['Gray Wolf', 'Sheep'], ['Gray Wolf', 'Goat'], ['Leopard', 'Goat'], ['Cougar', 'Sheep']]) {
+        const chance = engine.compare(named.get(hunter), named.get(prey)).probability;
+        assert.ok(chance >= .65, hunter + ' / ' + prey + ' ' + chance);
+    }
+    // Size still counts: one wolf doesn't bring down a grown cow.
+    assert.ok(engine.compare(named.get('Cow'), named.get('Gray Wolf')).probability > .8);
+});
+
 test('all new relatives and breeds agree regardless of tool tags or input order', () => {
     const reversed = rateAll(animals.toReversed()).reverse();
     for (const [i, a] of animals.entries()) compareRatings(a, reversed[i]);
@@ -178,6 +190,7 @@ test('all new relatives and breeds agree regardless of tool tags or input order'
         for (const a of family) for (const b of family) for (const k of head) {
             const ratio = Math.max(a.weight_kg, b.weight_kg) / Math.min(a.weight_kg, b.weight_kg);
             if (ratio >= 2 && ['attack', 'defense'].includes(k)) continue;
+            if (farmed(a) !== farmed(b) && ['attack', 'defense'].includes(k)) continue; // bred for milk and wool, not for a fight
             assert.ok(Math.abs(a[k] - b[k]) <= (k === 'intelligence' ? 5 : 12) + 1e-9, a.name + ' / ' + b.name + ' ' + k);
         }
     }
@@ -188,6 +201,7 @@ test('all new relatives and breeds agree regardless of tool tags or input order'
     for (const a of animals) {
         const peers = prior[group(a)] ?? [];
         for (const k of head) {
+            if (farmed(a) && ['attack', 'defense'].includes(k)) continue;
             const comparable = peers.filter(b => !['attack','defense'].includes(k) ||
                 Math.max(a.weight_kg, b.weight_kg) < 2 * Math.min(a.weight_kg, b.weight_kg));
             if (!comparable.length) continue;
@@ -220,7 +234,8 @@ test('prewritten predictions, original references, daily winners and both ends o
     assert.equal(result.flips.filter(r => r.block !== 'E').length, 0);
     assert.ok(result.groups.E >= 28);
     assert.equal(result.close.length, 5);
-    assert.ok(result.close.every(r => Math.abs(r.percent - 50) <= 15));
+    // Sheep vs Dall sheep was a close bet until farm animals got their own rule. The wild one wins now.
+    assert.deepEqual(result.close.filter(r => Math.abs(r.percent - 50) > 15).map(r => [r.name, r.foe]), [['Sheep', 'Dall sheep']]);
     assert.equal(result.summary.all.count, 208);
     assert.equal(result.summary.all.lost, 0);
     assert.equal(result.summary.all.before, 783);

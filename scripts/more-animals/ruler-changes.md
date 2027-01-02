@@ -4,7 +4,7 @@ Rebuild offline with `node scripts/more-animals/assemble.mjs`. Run `node scripts
 
 ## What moved
 
-Against the four drafts, 389 animals changed at least one headline rating and 629 changed speed. Each rule counts animals changed at that step, including intermediate changes. The overall row uses final ratings. The examples give the ten largest moves per row, at most one per animal.
+Against the four drafts, 390 animals changed at least one headline rating and 629 changed speed. Each rule counts animals changed at that step, including intermediate changes. The overall row uses final ratings. The examples give the ten largest moves per row, at most one per animal.
 
 | Rule | Animals | Largest changes, before to after |
 |---|---:|---|
@@ -19,6 +19,7 @@ Against the four drafts, 389 animals changed at least one headline rating and 62
 | Minds and waterfowl | 96 | Spider crab tactics 51.4 → 25, Crab tactics 51.1 → 25, Bigfin reef squid intelligence 84.9 → 60, Spiny lobster intelligence 49 → 25, Australian magpie intelligence 82.4 → 60, Caribbean reef squid intelligence 79.5 → 60, Blue jay intelligence 79.1 → 60, Longfin inshore squid intelligence 77.5 → 60, Nightjar intelligence 77.4 → 60, Pigeon intelligence 76.8 → 60 |
 | Class ceilings | 14 | Chinese giant salamander attack 37.9 → 14, Giant clam defense 62.4 → 44, Japanese giant salamander attack 27 → 14, Japanese flying squid endurance 72 → 60, Goliath frog attack 19.6 → 14, Cone snail abilities 96 → 91, Sei whale endurance 99.4 → 96, Longfin inshore squid endurance 63.1 → 60, Baird's beaked whale senses 100 → 97, Electric catfish special 100 → 98 |
 | Relatives | 126 | Trout stamina 49.8 → 73.2, Puff adder agility 79 → 60, European polecat special 87.7 → 69, Asiatic black bear stamina 59.6 → 76, African forest elephant intelligence 67.2 → 83, Rook stamina 61.2 → 75, Amazonian manatee stamina 54.1 → 66, Tapanuli orangutan intelligence 80.9 → 91, African manatee intelligence 43.1 → 53, Black-footed ferret agility 68.4 → 78 |
+| Farm animals | 3 | Cow attack 65.7 → 47.3, Sheep weaponry 52.6 → 37.9, Goat ferocity 49 → 35.3 |
 
 - **Reviewed inputs** The Amazon river dolphin record describes travel and explicitly notes tight turns. It uses ordinary swimming. Baird’s beaked whale draws in prey by suction. The profile documents scraping, so it no longer gets a gripping bite.
 - **Travel records** Use the missing-speed fit for non-peak records in all 18 columns. Retain the value, original units and citation. Only a recorded run, pursuit, burst or escape qualifies here.
@@ -30,6 +31,7 @@ Against the four drafts, 389 animals changed at least one headline rating and 62
 - **Minds and waterfowl** Limit non-parrot and non-crow birds to 60 intelligence, crabs and lobsters to 25, and squid to the highest old squid. Keep insects and arachnids inside their own observed ranges. Waterfowl get within four stamina points of Goose.
 - **Class ceilings** Cap each headline at the old maximum for its type. With fewer than five references use the global maximum less five. Bound secondary ratings by the roster, and turns, endurance, tactics, senses and abilities by their class when represented.
 - **Relatives** Use the old genus as a guide. Old scores can conflict, so fall back to their median when the intervals do not intersect. Enforce a spread of 5 for intelligence and 12 for other headlines between new relatives, breeds included. Only attack and defense can spread further and only at a twofold or greater mass difference. Move the corresponding secondary rating with its headline.
+- **Farm animals** Cow, sheep and goat are bred for milk, meat and wool. Lower attack to 0.72 and defense to 0.84 of their wild relatives, the step between our own Llama and a Red Deer or Reindeer of its weight.
 
 ## Readings and uncertainty
 
@@ -46,16 +48,16 @@ The old data store m/s. For each medium fit 100 × (1 − exp(−k × km/h)) usi
 
 The fixed dogs already range from 55 to 70 intelligence across breeds, and Goose has 67 against the new bird limit of 60. The new relatives must agree with one another. Slow worm is a lizard and Silkworm represents an adult moth. Neither uses the passive worm limits.
 
-The shortlist supplied the order. All 997 titles were reserved first. Existing aliases were retained, then new aliases were assigned in list order. 2257 new aliases remain. 0 claims dropped.
+The shortlist supplied the order. All 997 titles were reserved first. Existing aliases were retained, then new aliases were assigned in list order. 2263 new aliases remain. 0 claims dropped.
 
 ## Fight replay
 
-A through D matched 237/240 (A 60/60, B 58/60, C 60/60, D 59/60). The extra set matched 30/30. All bets were saved before play. The five close predictions below show the first animal’s win probability.
+A through D matched 237/240 (A 60/60, B 58/60, C 60/60, D 59/60). The extra set matched 29/30. All bets were saved before play. The five close predictions below show the first animal’s win probability.
 
 - Porbeagle vs Salmon shark 45%, expected loss, got loss.
 - Grey seal vs Crabeater seal 53%, expected win, got win.
 - Baird's tapir vs Malayan tapir 39%, expected loss, got loss.
-- Sheep vs Dall sheep 57%, expected win, got win.
+- Sheep vs Dall sheep 28%, expected win, got loss.
 - Coho salmon vs Sockeye salmon 45%, expected loss, got loss.
 
 The original 40 matched 400/400 on the first fit, 400/400 when rescored and 400/400 with the revised inputs. All 305 reference probabilities, both opponent pools and the first 16 daily lineups matched the pinned values.
@@ -65,21 +67,23 @@ The original 40 matched 400/400 on the first fit, 400/400 when rescored and 400/
 - African forest elephant vs Hippopotamus expected win, got loss at 43%. The 2,000 kg profile has little mass advantage over the 1,800 kg hippo and lower attack and defense.
 - Earthworm vs Ladybug expected loss, got win at 94%. The estimated 5 g worm is 125 times the 0.04 g ladybug. The unchanged engine still rewards that mass even at zero attack.
 - Golden lion tamarin vs Barn Owl expected loss, got win at 66%. The 620 g primate outweighs the 350 g owl, and neutral fights give the owl no surprise attack.
+- Sheep vs Dall sheep expected win, got loss at 28%. Review this pairing.
 
 ### Winner changes from the four drafts
 
 The 240 earlier bets changed winner 0 times. Set E compares the 30 extra bets using the drafts and the final ruler.
 
 - Set E, Grey seal vs Crabeater seal 47% → 53%. The speed observation did not qualify as a peak. Crabeater seal changed most on defense (52.4 → 48.8) and stamina (83.7 → 78.1).
+- Set E, Sheep vs Dall sheep 57% → 28%. Sheep changed most on attack (45.6 → 32.8) and defense (40.7 → 34.2).
 
 ### Daily opponents
 
 | Set | Matchups | Old close wins | Combined | Gained answers | Lost answers |
 |---|---:|---:|---:|---:|---:|
-| all | 208 | 783 | 1739 | 191 | 0 |
-| land | 157 | 674 | 1419 | 144 | 0 |
+| all | 208 | 783 | 1746 | 191 | 0 |
+| land | 157 | 674 | 1426 | 144 | 0 |
 | water | 51 | 109 | 320 | 47 | 0 |
-| first200 | 200 | 762 | 1671 | 182 | 0 |
+| first200 | 200 | 762 | 1678 | 182 | 0 |
 
 The 200 distinct opponents include two water practice rounds as in part one. Each original close winner was checked by name. Extra answers are an offline result. Returning players were not measured.
 

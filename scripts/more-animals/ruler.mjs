@@ -4,7 +4,7 @@ import process from 'node:process';
 import {pathToFileURL} from 'node:url';
 import {features, keys, head, sub, points} from './traits.mjs';
 import {old, read, save} from './source.mjs';
-import {capRatings, equipment, genus, locomotion, minds, passive, peakKmh, relatives, turning} from './scale.mjs';
+import {capRatings, equipment, farm, genus, locomotion, minds, passive, peakKmh, relatives, turning} from './scale.mjs';
 
 const round=n=>Math.round(n*100)/100;
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
@@ -180,6 +180,8 @@ export function rateAll(animals,method='relatives',record) {
     for(const family of Object.values(Object.groupBy(drafts,d=>genus(d.animal)))) relatives(family);
     return drafts.map(d=>{
         d.mark('Relatives');
+        farm(d.animal,d.scores);
+        d.mark('Farm animals');
         return ratings(d.scores);
     });
 }

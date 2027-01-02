@@ -1,0 +1,1580 @@
+{
+  "summary": {
+    "first200": {
+      "count": 200,
+      "before": 762,
+      "after": 801,
+      "improved": 30,
+      "lost": 0
+    },
+    "unique": 198,
+    "all": {
+      "count": 208,
+      "before": 783,
+      "after": 823,
+      "improved": 31,
+      "lost": 0
+    },
+    "land": {
+      "count": 157,
+      "before": 674,
+      "after": 711,
+      "improved": 28,
+      "lost": 0
+    },
+    "water": {
+      "count": 51,
+      "before": 109,
+      "after": 112,
+      "improved": 3,
+      "lost": 0
+    }
+  },
+  "practice": [
+    "Blue-Ringed Octopus",
+    "Blue Whale"
+  ],
+  "opponents": [
+    {
+      "arena": "land",
+      "opponent": "Monarch Butterfly",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Black Widow",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Poison Dart Frog",
+      "before": 2,
+      "after": 3,
+      "added": [
+        "Blue tit"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Mexican Red-knee Tarantula",
+      "before": 4,
+      "after": 7,
+      "added": [
+        "Frog",
+        "Kingfisher",
+        "Mouse"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Hummingbird",
+      "before": 3,
+      "after": 5,
+      "added": [
+        "Kingfisher",
+        "Mouse"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Praying Mantis",
+      "before": 3,
+      "after": 4,
+      "added": [
+        "Frog"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Emperor Scorpion",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Vampire Bat",
+      "before": 2,
+      "after": 3,
+      "added": [
+        "Toad"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Chameleon",
+      "before": 1,
+      "after": 2,
+      "added": [
+        "Toad"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Syrian Hamster",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Naked Mole Rat",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Goliath Birdeater",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Sugar Glider",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Bearded Dragon",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Puffin",
+      "before": 2,
+      "after": 3,
+      "added": [
+        "Squirrel"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Barn Owl",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Chinchilla",
+      "before": 5,
+      "after": 6,
+      "added": [
+        "Pigeon"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Russian Tortoise",
+      "before": 3,
+      "after": 4,
+      "added": [
+        "Pigeon"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Gecko",
+      "before": 1,
+      "after": 2,
+      "added": [
+        "Pigeon"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Kookaburra",
+      "before": 4,
+      "after": 6,
+      "added": [
+        "Duck",
+        "Short-eared owl"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Crow",
+      "before": 3,
+      "after": 4,
+      "added": [
+        "Olinguito"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Ferret",
+      "before": 4,
+      "after": 5,
+      "added": [
+        "Copperhead"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Fennec Fox",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Hedgehog",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Meerkat",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Cockatoo",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Gila Monster",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Sloth",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Quokka",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Flamingo",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Mongoose",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Platypus",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Raven",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Albatross",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Ring-tailed Lemur",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Goose",
+      "before": 9,
+      "after": 9,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Skunk",
+      "before": 8,
+      "after": 8,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Peregrine Falcon",
+      "before": 9,
+      "after": 9,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Capuchin Monkey",
+      "before": 9,
+      "after": 9,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Great Horned Owl",
+      "before": 7,
+      "after": 7,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Opossum",
+      "before": 8,
+      "after": 8,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Red Panda",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Peacock",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Armadillo",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Arctic Fox",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Coconut Crab",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Koala",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Shoebill",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "House Cat",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Iguana",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Snowy Owl",
+      "before": 9,
+      "after": 9,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Pelican",
+      "before": 9,
+      "after": 9,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Wallaby",
+      "before": 7,
+      "after": 7,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Swan",
+      "before": 9,
+      "after": 9,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Vulture",
+      "before": 8,
+      "after": 8,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Wild Turkey",
+      "before": 9,
+      "after": 9,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Maine Coon",
+      "before": 8,
+      "after": 8,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Bald Eagle",
+      "before": 7,
+      "after": 7,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Red Fox",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Raccoon",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Indian Cobra",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Jackal",
+      "before": 8,
+      "after": 8,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Condor",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Golden Eagle",
+      "before": 5,
+      "after": 6,
+      "added": [
+        "Fer-de-lance"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Tasmanian Devil",
+      "before": 4,
+      "after": 5,
+      "added": [
+        "Fer-de-lance"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Black Mamba",
+      "before": 3,
+      "after": 4,
+      "added": [
+        "Fer-de-lance"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Secretary Bird",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Gazelle",
+      "before": 3,
+      "after": 4,
+      "added": [
+        "Fer-de-lance"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Emperor Penguin",
+      "before": 7,
+      "after": 7,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Japanese Macaque",
+      "before": 7,
+      "after": 7,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Harpy Eagle",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Rattlesnake",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Badger",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Alpaca",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Snapping Turtle",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Boa Constrictor",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Bobcat",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Coyote",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Serval",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Ocelot",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Maned Wolf",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Otter",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Capybara",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Greyhound",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Dingo",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Wombat",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Pangolin",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Caracal",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Beaver",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Porcupine",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "King Cobra",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "American Pit Bull Terrier",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Baboon",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Honey Badger",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Aardvark",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "African Wild Dog",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Wolverine",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Monitor Lizard",
+      "before": 4,
+      "after": 5,
+      "added": [
+        "Golden Retriever"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Anteater",
+      "before": 6,
+      "after": 8,
+      "added": [
+        "Dog",
+        "Golden Retriever"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Clouded Leopard",
+      "before": 7,
+      "after": 9,
+      "added": [
+        "Dog",
+        "Golden Retriever"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Impala",
+      "before": 7,
+      "after": 9,
+      "added": [
+        "Dog",
+        "Golden Retriever"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Belgian Malinois",
+      "before": 8,
+      "after": 9,
+      "added": [
+        "Dog"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Bonobo",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Lynx",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Cheetah",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Emu",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Green Anaconda",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "German Shepherd",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Mandrill",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Pronghorn",
+      "before": 2,
+      "after": 3,
+      "added": [
+        "Dobermann"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Rottweiler",
+      "before": 4,
+      "after": 5,
+      "added": [
+        "Goat"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Llama",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Kangal",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Chimpanzee",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Arctic Wolf",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Sun Bear",
+      "before": 4,
+      "after": 6,
+      "added": [
+        "Deer",
+        "Sheep"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Tibetan Mastiff",
+      "before": 6,
+      "after": 8,
+      "added": [
+        "Deer",
+        "Sheep"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Python",
+      "before": 5,
+      "after": 6,
+      "added": [
+        "Sheep"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Kangaroo",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Galapagos Tortoise",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Cassowary",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Donkey",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Tapir",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Giant Panda",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Komodo Dragon",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Pygmy Hippopotamus",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Black Panther",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Ibex",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Ostrich",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Leopard",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Mountain Goat",
+      "before": 6,
+      "after": 6,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Hyena",
+      "before": 5,
+      "after": 5,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Snow Leopard",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Red Deer",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Orangutan",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Cougar",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Reindeer",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Wildebeest",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Wild Horse",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Zebra",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Alligator",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Sloth Bear",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Elk",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Gorilla",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Jaguar",
+      "before": 1,
+      "after": 2,
+      "added": [
+        "Mule"
+      ]
+    },
+    {
+      "arena": "land",
+      "opponent": "Moose",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Musk Ox",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "African Lion",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Grizzly Bear",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Siberian Tiger",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Nile Crocodile",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Bengal Tiger",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Cape Buffalo",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Water Buffalo",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Polar Bear",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Bison",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "land",
+      "opponent": "Giraffe",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Axolotl",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Portuguese Man o' War",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Mantis Shrimp",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Lobster",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Anglerfish",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Pufferfish",
+      "before": 7,
+      "after": 7,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Japanese Spider Crab",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "King Crab",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Wels Catfish",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Barracuda",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Electric Eel",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Stingray",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Moray Eel",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Goblin Shark",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Giant Otter",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Sea Otter",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Ocean Sunfish",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Octopus",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Tuna",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Anaconda",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Arapaima",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Seal",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Manatee",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Greenland Shark",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Leatherback Sea Turtle",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Swordfish",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Gharial",
+      "before": 2,
+      "after": 3,
+      "added": [
+        "Sand tiger shark"
+      ]
+    },
+    {
+      "arena": "water",
+      "opponent": "Marlin",
+      "before": 1,
+      "after": 2,
+      "added": [
+        "Sand tiger shark"
+      ]
+    },
+    {
+      "arena": "water",
+      "opponent": "Thresher Shark",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Colossal Squid",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Bottlenose Dolphin",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Sawfish",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Black Caiman",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Leopard Seal",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Hammerhead Shark",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Basking Shark",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Mako Shark",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Narwhal",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Tiger Shark",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Walrus",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Whale Shark",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Blue-Ringed Octopus",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Blue Whale",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Puffin",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Sloth",
+      "before": 1,
+      "after": 2,
+      "added": [
+        "Yellow-bellied sea snake"
+      ]
+    },
+    {
+      "arena": "water",
+      "opponent": "Goose",
+      "before": 4,
+      "after": 4,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Platypus",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Emperor Penguin",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Beaver",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Snapping Turtle",
+      "before": 1,
+      "after": 1,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Kangaroo",
+      "before": 2,
+      "after": 2,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Bengal Tiger",
+      "before": 3,
+      "after": 3,
+      "added": []
+    },
+    {
+      "arena": "water",
+      "opponent": "Polar Bear",
+      "before": 3,
+      "after": 3,
+      "added": []
+    }
+  ]
+}

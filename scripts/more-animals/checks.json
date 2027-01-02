@@ -1,0 +1,137 @@
+{
+  "references": 305,
+  "expectations": 400,
+  "misses": [],
+  "pairs": 14660,
+  "flagged": [
+    {
+      "name": "Copperhead",
+      "kg": 0.25,
+      "power": -1,
+      "added": true,
+      "wins": 100,
+      "draws": 1,
+      "losses": 285,
+      "vsOld": 75,
+      "vsNew": 25,
+      "rating": 38.6,
+      "vsSimilar": 10.3,
+      "flag": "high"
+    },
+    {
+      "name": "Clam",
+      "kg": 0.1,
+      "power": -1,
+      "added": true,
+      "wins": 39,
+      "draws": 0,
+      "losses": 347,
+      "vsOld": 28,
+      "vsNew": 11,
+      "rating": 16.1,
+      "vsSimilar": -8.6,
+      "flag": "low"
+    },
+    {
+      "name": "Fer-de-lance",
+      "kg": 2.5,
+      "power": 0,
+      "added": true,
+      "wins": 190,
+      "draws": 1,
+      "losses": 195,
+      "vsOld": 162,
+      "vsNew": 28,
+      "rating": 48.9,
+      "vsSimilar": 10.5,
+      "flag": "high"
+    },
+    {
+      "name": "Megamouth shark",
+      "kg": 1000,
+      "power": 3,
+      "added": true,
+      "wins": 291,
+      "draws": 0,
+      "losses": 95,
+      "vsOld": 256,
+      "vsNew": 35,
+      "rating": 41.3,
+      "vsSimilar": -25.8,
+      "flag": "low"
+    },
+    {
+      "name": "Newt",
+      "kg": 0.003,
+      "power": -3,
+      "added": true,
+      "wins": 13,
+      "draws": 0,
+      "losses": 373,
+      "vsOld": 8,
+      "vsNew": 5,
+      "rating": 12.7,
+      "vsSimilar": -11.4,
+      "flag": "low"
+    },
+    {
+      "name": "Stick insect",
+      "kg": 0.001,
+      "power": -3,
+      "added": true,
+      "wins": 9,
+      "draws": 0,
+      "losses": 377,
+      "vsOld": 6,
+      "vsNew": 3,
+      "rating": 13.4,
+      "vsSimilar": -10,
+      "flag": "low"
+    },
+    {
+      "name": "Yellow-bellied sea snake",
+      "kg": 0.14,
+      "power": -1,
+      "added": true,
+      "wins": 96,
+      "draws": 0,
+      "losses": 290,
+      "vsOld": 73,
+      "vsNew": 23,
+      "rating": 40.3,
+      "vsSimilar": 16.5,
+      "flag": "high"
+    }
+  ],
+  "summary": {
+    "first200": {
+      "count": 200,
+      "before": 762,
+      "after": 801,
+      "improved": 30,
+      "lost": 0
+    },
+    "unique": 198,
+    "all": {
+      "count": 208,
+      "before": 783,
+      "after": 823,
+      "improved": 31,
+      "lost": 0
+    },
+    "land": {
+      "count": 157,
+      "before": 674,
+      "after": 711,
+      "improved": 28,
+      "lost": 0
+    },
+    "water": {
+      "count": 51,
+      "before": 109,
+      "after": 112,
+      "improved": 3,
+      "lost": 0
+    }
+  }
+}

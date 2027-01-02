@@ -1,0 +1,3606 @@
+{
+  "singleWords": [
+    [
+      1,
+      "Cat",
+      427495,
+      "existing / House Cat"
+    ],
+    [
+      2,
+      "Kitten",
+      427495,
+      "existing / House Cat"
+    ],
+    [
+      3,
+      "Dog",
+      216078,
+      "candidate / Dog"
+    ],
+    [
+      4,
+      "Puppy",
+      216078,
+      "candidate / Dog"
+    ],
+    [
+      5,
+      "Lamprey",
+      162515,
+      "candidate / Lamprey"
+    ],
+    [
+      6,
+      "Axolotl",
+      120478,
+      "existing / Axolotl"
+    ],
+    [
+      7,
+      "Hippopotamus",
+      113726,
+      "existing / Hippopotamus"
+    ],
+    [
+      8,
+      "Orca",
+      111212,
+      "existing / Orca"
+    ],
+    [
+      9,
+      "Shark",
+      109976,
+      "existing / Great White Shark"
+    ],
+    [
+      10,
+      "Dinosaur",
+      105244,
+      "exclude / extinct or historical population"
+    ],
+    [
+      11,
+      "Squirrel",
+      98897,
+      "candidate / Squirrel"
+    ],
+    [
+      12,
+      "Capybara",
+      97114,
+      "existing / Capybara"
+    ],
+    [
+      13,
+      "Wolf",
+      92983,
+      "existing / Gray Wolf"
+    ],
+    [
+      14,
+      "Mammal",
+      92759,
+      "exclude / broad classification"
+    ],
+    [
+      15,
+      "Lion",
+      91102,
+      "existing / African Lion"
+    ],
+    [
+      16,
+      "Bird",
+      90908,
+      "exclude / broad classification"
+    ],
+    [
+      17,
+      "Foal",
+      89488,
+      "candidate / Horse"
+    ],
+    [
+      18,
+      "Horse",
+      89488,
+      "candidate / Horse"
+    ],
+    [
+      19,
+      "Tiger",
+      87241,
+      "existing / Bengal Tiger"
+    ],
+    [
+      20,
+      "Dachshund",
+      84502,
+      "candidate / Dachshund"
+    ],
+    [
+      21,
+      "Whale",
+      80204,
+      "existing / Blue Whale"
+    ],
+    [
+      22,
+      "Bear",
+      79204,
+      "existing / Grizzly Bear"
+    ],
+    [
+      23,
+      "Turkey",
+      77739,
+      "existing / Wild Turkey"
+    ],
+    [
+      24,
+      "Tyrannosaurus",
+      77519,
+      "exclude / extinct or historical population"
+    ],
+    [
+      25,
+      "Elephant",
+      75122,
+      "existing / African Elephant"
+    ],
+    [
+      26,
+      "Jaguar",
+      74302,
+      "existing / Jaguar"
+    ],
+    [
+      27,
+      "Raccoon",
+      71608,
+      "existing / Raccoon"
+    ],
+    [
+      28,
+      "Wolverine",
+      70373,
+      "existing / Wolverine"
+    ],
+    [
+      29,
+      "Bull",
+      69445,
+      "existing / Fighting Bull"
+    ],
+    [
+      30,
+      "Calf",
+      69445,
+      "candidate / Cow"
+    ],
+    [
+      31,
+      "Cattle",
+      69445,
+      "candidate / Cow"
+    ],
+    [
+      32,
+      "Cow",
+      69445,
+      "candidate / Cow"
+    ],
+    [
+      33,
+      "Chicken",
+      68389,
+      "candidate / Chicken"
+    ],
+    [
+      34,
+      "Platypus",
+      67801,
+      "existing / Platypus"
+    ],
+    [
+      35,
+      "Cougar",
+      67773,
+      "existing / Cougar"
+    ],
+    [
+      36,
+      "Dodo",
+      65644,
+      "exclude / extinct or historical population"
+    ],
+    [
+      37,
+      "Tardigrade",
+      65108,
+      "candidate / Tardigrade"
+    ],
+    [
+      38,
+      "Fox",
+      65031,
+      "existing / Red Fox"
+    ],
+    [
+      39,
+      "Binturong",
+      64737,
+      "existing / Binturong"
+    ],
+    [
+      40,
+      "Titanoboa",
+      63369,
+      "exclude / extinct or historical population"
+    ],
+    [
+      41,
+      "Deer",
+      59865,
+      "candidate / Deer"
+    ],
+    [
+      42,
+      "Opossum",
+      59677,
+      "existing / Opossum"
+    ],
+    [
+      43,
+      "Coyote",
+      59601,
+      "existing / Coyote"
+    ],
+    [
+      44,
+      "Squid",
+      59572,
+      "candidate / Squid"
+    ],
+    [
+      45,
+      "Moose",
+      59538,
+      "existing / Moose"
+    ],
+    [
+      46,
+      "Retriever",
+      59352,
+      "candidate / Golden Retriever"
+    ],
+    [
+      47,
+      "Badger",
+      59216,
+      "existing / Badger"
+    ],
+    [
+      48,
+      "Octopus",
+      58569,
+      "existing / Octopus"
+    ],
+    [
+      49,
+      "Marsupial",
+      58308,
+      "exclude / broad classification"
+    ],
+    [
+      50,
+      "Rabbit",
+      57431,
+      "existing / Rabbit"
+    ],
+    [
+      51,
+      "Felidae",
+      57261,
+      "exclude / broad classification"
+    ],
+    [
+      52,
+      "Cheetah",
+      57227,
+      "existing / Cheetah"
+    ],
+    [
+      53,
+      "Snake",
+      56384,
+      "candidate / Snake"
+    ],
+    [
+      54,
+      "Donkey",
+      56345,
+      "existing / Donkey"
+    ],
+    [
+      55,
+      "Dingo",
+      56135,
+      "existing / Dingo"
+    ],
+    [
+      56,
+      "Cassowary",
+      56065,
+      "existing / Cassowary"
+    ],
+    [
+      57,
+      "Megalodon",
+      55773,
+      "existing / Megalodon"
+    ],
+    [
+      58,
+      "Hamster",
+      55020,
+      "existing / Syrian Hamster"
+    ],
+    [
+      59,
+      "Narwhal",
+      54734,
+      "existing / Narwhal"
+    ],
+    [
+      60,
+      "Penguin",
+      54410,
+      "candidate / Penguin"
+    ],
+    [
+      61,
+      "Dugong",
+      53905,
+      "candidate / Dugong"
+    ],
+    [
+      62,
+      "Fish",
+      53589,
+      "existing / Goldfish"
+    ],
+    [
+      63,
+      "Tuatara",
+      53459,
+      "candidate / Tuatara"
+    ],
+    [
+      64,
+      "Thylacine",
+      52998,
+      "exclude / extinct or historical population"
+    ],
+    [
+      65,
+      "Gorilla",
+      52848,
+      "existing / Gorilla"
+    ],
+    [
+      66,
+      "Leopard",
+      52719,
+      "existing / Leopard"
+    ],
+    [
+      67,
+      "Chihuahua",
+      52429,
+      "candidate / Chihuahua"
+    ],
+    [
+      68,
+      "Artiodactyl",
+      52207,
+      "exclude / broad classification"
+    ],
+    [
+      69,
+      "Reindeer",
+      51966,
+      "existing / Reindeer"
+    ],
+    [
+      70,
+      "Quokka",
+      51927,
+      "existing / Quokka"
+    ],
+    [
+      71,
+      "Bobcat",
+      51256,
+      "existing / Bobcat"
+    ],
+    [
+      72,
+      "Crocodile",
+      50834,
+      "existing / Saltwater Crocodile"
+    ],
+    [
+      73,
+      "Bat",
+      50347,
+      "candidate / Bat"
+    ],
+    [
+      74,
+      "Pangolin",
+      50172,
+      "existing / Pangolin"
+    ],
+    [
+      75,
+      "Coelacanth",
+      50047,
+      "candidate / Coelacanth"
+    ],
+    [
+      76,
+      "Rat",
+      49066,
+      "candidate / Rat"
+    ],
+    [
+      77,
+      "Rodent",
+      49029,
+      "exclude / broad classification"
+    ],
+    [
+      78,
+      "Kangaroo",
+      48394,
+      "existing / Kangaroo"
+    ],
+    [
+      79,
+      "Shoebill",
+      48299,
+      "existing / Shoebill"
+    ],
+    [
+      80,
+      "Eagle",
+      48236,
+      "existing / Bald Eagle"
+    ],
+    [
+      81,
+      "Goat",
+      47947,
+      "candidate / Goat"
+    ],
+    [
+      82,
+      "Saanen",
+      47947,
+      "candidate / Goat"
+    ],
+    [
+      83,
+      "Hyena",
+      47749,
+      "existing / Hyena"
+    ],
+    [
+      84,
+      "Primate",
+      47430,
+      "exclude / broad classification"
+    ],
+    [
+      85,
+      "Giraffe",
+      46540,
+      "existing / Giraffe"
+    ],
+    [
+      86,
+      "Mustelid",
+      45997,
+      "exclude / broad classification"
+    ],
+    [
+      87,
+      "Mongoose",
+      45693,
+      "existing / Mongoose"
+    ],
+    [
+      88,
+      "Bonobo",
+      45522,
+      "existing / Bonobo"
+    ],
+    [
+      89,
+      "Falcon",
+      45388,
+      "existing / Peregrine Falcon"
+    ],
+    [
+      90,
+      "Stoat",
+      44989,
+      "existing / Stoat"
+    ],
+    [
+      91,
+      "Orangutan",
+      44768,
+      "existing / Orangutan"
+    ],
+    [
+      92,
+      "Chimpanzee",
+      44696,
+      "existing / Chimpanzee"
+    ],
+    [
+      93,
+      "Koala",
+      44175,
+      "existing / Koala"
+    ],
+    [
+      94,
+      "Silverfish",
+      43985,
+      "candidate / Silverfish"
+    ],
+    [
+      95,
+      "Smilodon",
+      43610,
+      "exclude / extinct or historical population"
+    ],
+    [
+      96,
+      "Manatee",
+      43536,
+      "existing / Manatee"
+    ],
+    [
+      97,
+      "Canidae",
+      42069,
+      "exclude / broad classification"
+    ],
+    [
+      98,
+      "Aurochs",
+      42014,
+      "exclude / extinct or historical population"
+    ],
+    [
+      99,
+      "Jellyfish",
+      41984,
+      "candidate / Jellyfish"
+    ],
+    [
+      100,
+      "Peafowl",
+      41816,
+      "existing / Peacock"
+    ],
+    [
+      101,
+      "Sheep",
+      41631,
+      "candidate / Sheep"
+    ],
+    [
+      102,
+      "Echidna",
+      41457,
+      "candidate / Echidna"
+    ],
+    [
+      103,
+      "Rhinoceros",
+      41433,
+      "existing / Rhinoceros"
+    ],
+    [
+      104,
+      "Ragdoll",
+      41430,
+      "candidate / Ragdoll"
+    ],
+    [
+      105,
+      "Owl",
+      41294,
+      "candidate / Owl"
+    ],
+    [
+      106,
+      "Fisher",
+      41058,
+      "existing / Fisher"
+    ],
+    [
+      107,
+      "Cobra",
+      40716,
+      "existing / Indian Cobra"
+    ],
+    [
+      108,
+      "Pinniped",
+      40623,
+      "existing / Seal"
+    ],
+    [
+      109,
+      "Elk",
+      40616,
+      "existing / Elk"
+    ],
+    [
+      110,
+      "Mantis",
+      40615,
+      "existing / Praying Mantis"
+    ],
+    [
+      111,
+      "Rottweiler",
+      40537,
+      "existing / Rottweiler"
+    ],
+    [
+      112,
+      "Coati",
+      40072,
+      "existing / South American Coati"
+    ],
+    [
+      113,
+      "Monkey",
+      39996,
+      "candidate / Monkey"
+    ],
+    [
+      114,
+      "Pupfish",
+      39689,
+      "candidate / Pupfish"
+    ],
+    [
+      115,
+      "Cetacean",
+      39182,
+      "exclude / broad classification"
+    ],
+    [
+      116,
+      "Passerine",
+      39126,
+      "exclude / broad classification"
+    ],
+    [
+      117,
+      "Monotreme",
+      39115,
+      "exclude / broad classification"
+    ],
+    [
+      118,
+      "Pterosaur",
+      39095,
+      "exclude / extinct or historical population"
+    ],
+    [
+      119,
+      "Mammoth",
+      38902,
+      "exclude / extinct or historical population"
+    ],
+    [
+      120,
+      "Okapi",
+      38595,
+      "existing / Okapi"
+    ],
+    [
+      121,
+      "Barnacle",
+      38235,
+      "candidate / Barnacle"
+    ],
+    [
+      122,
+      "Carnivora",
+      37787,
+      "exclude / broad classification"
+    ],
+    [
+      123,
+      "Kiwi",
+      37785,
+      "existing / Kiwi"
+    ],
+    [
+      124,
+      "Allosaurus",
+      37775,
+      "exclude / extinct or historical population"
+    ],
+    [
+      125,
+      "Spider",
+      37661,
+      "candidate / Spider"
+    ],
+    [
+      126,
+      "Spinosaurus",
+      37656,
+      "exclude / extinct or historical population"
+    ],
+    [
+      127,
+      "Hyrax",
+      37562,
+      "candidate / Hyrax"
+    ],
+    [
+      128,
+      "Insect",
+      37262,
+      "exclude / broad classification"
+    ],
+    [
+      129,
+      "Aardvark",
+      37135,
+      "existing / Aardvark"
+    ],
+    [
+      130,
+      "Eutheria",
+      37101,
+      "exclude / broad classification"
+    ],
+    [
+      131,
+      "Condor",
+      37027,
+      "existing / Condor"
+    ],
+    [
+      132,
+      "Pterodactylus",
+      36934,
+      "exclude / extinct or historical population"
+    ],
+    [
+      133,
+      "Camel",
+      36885,
+      "existing / Camel"
+    ],
+    [
+      134,
+      "Nutria",
+      36800,
+      "candidate / Nutria"
+    ],
+    [
+      135,
+      "Beaver",
+      36761,
+      "existing / Beaver"
+    ],
+    [
+      136,
+      "Theropoda",
+      36430,
+      "exclude / extinct or historical population"
+    ],
+    [
+      137,
+      "Toothfish",
+      36398,
+      "candidate / Toothfish"
+    ],
+    [
+      138,
+      "Lynx",
+      36392,
+      "existing / Lynx"
+    ],
+    [
+      139,
+      "Caracal",
+      36078,
+      "existing / Caracal"
+    ],
+    [
+      140,
+      "Wombat",
+      35770,
+      "existing / Wombat"
+    ],
+    [
+      141,
+      "Centipede",
+      35768,
+      "existing / Giant Centipede"
+    ],
+    [
+      142,
+      "Tarantula",
+      35701,
+      "candidate / Tarantula"
+    ],
+    [
+      143,
+      "Duck",
+      35682,
+      "candidate / Duck"
+    ],
+    [
+      144,
+      "Frog",
+      35321,
+      "candidate / Frog"
+    ],
+    [
+      145,
+      "Walrus",
+      35241,
+      "existing / Walrus"
+    ],
+    [
+      146,
+      "Dobermann",
+      35179,
+      "candidate / Dobermann"
+    ],
+    [
+      147,
+      "Hedgehog",
+      35132,
+      "existing / Hedgehog"
+    ],
+    [
+      148,
+      "Armadillo",
+      35003,
+      "existing / Armadillo"
+    ],
+    [
+      149,
+      "Turtle",
+      34987,
+      "candidate / Turtle"
+    ],
+    [
+      150,
+      "Dove",
+      34749,
+      "candidate / Dove"
+    ],
+    [
+      151,
+      "Tilcayo",
+      34426,
+      "exclude / unresolved title"
+    ],
+    [
+      152,
+      "Dolphin",
+      34388,
+      "existing / Bottlenose Dolphin"
+    ],
+    [
+      153,
+      "Macaque",
+      34360,
+      "existing / Japanese Macaque"
+    ],
+    [
+      154,
+      "Ape",
+      34312,
+      "existing / Gorilla"
+    ],
+    [
+      155,
+      "Cnidarian",
+      34185,
+      "exclude / broad classification"
+    ],
+    [
+      156,
+      "Collie",
+      34157,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      157,
+      "Cephalopod",
+      34066,
+      "exclude / broad classification"
+    ],
+    [
+      158,
+      "Beagle",
+      33697,
+      "candidate / Beagle"
+    ],
+    [
+      159,
+      "Europejara",
+      33386,
+      "exclude / extinct or historical population"
+    ],
+    [
+      160,
+      "Scorpion",
+      33359,
+      "candidate / Scorpion"
+    ],
+    [
+      161,
+      "Albatross",
+      33298,
+      "existing / Albatross"
+    ],
+    [
+      162,
+      "Emu",
+      33276,
+      "existing / Emu"
+    ],
+    [
+      163,
+      "Xoloitzcuintle",
+      32905,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      164,
+      "Quetzalcoatlus",
+      32751,
+      "exclude / extinct or historical population"
+    ],
+    [
+      165,
+      "Lizard",
+      32671,
+      "candidate / Lizard"
+    ],
+    [
+      166,
+      "Ferret",
+      32586,
+      "existing / Ferret"
+    ],
+    [
+      167,
+      "Mule",
+      32263,
+      "candidate / Mule"
+    ],
+    [
+      168,
+      "Ocelot",
+      32055,
+      "existing / Ocelot"
+    ],
+    [
+      169,
+      "Wagyu",
+      31740,
+      "candidate / Cow"
+    ],
+    [
+      170,
+      "Akita",
+      31553,
+      "candidate / Akita"
+    ],
+    [
+      171,
+      "Ant",
+      31515,
+      "candidate / Ant"
+    ],
+    [
+      172,
+      "Arachnid",
+      31496,
+      "exclude / broad classification"
+    ],
+    [
+      173,
+      "Serval",
+      31373,
+      "existing / Serval"
+    ],
+    [
+      174,
+      "Ungulate",
+      31325,
+      "exclude / broad classification"
+    ],
+    [
+      175,
+      "Poodle",
+      31289,
+      "candidate / Poodle"
+    ],
+    [
+      176,
+      "Vizsla",
+      31207,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      177,
+      "Mandrill",
+      31115,
+      "existing / Mandrill"
+    ],
+    [
+      178,
+      "Teleost",
+      31100,
+      "exclude / broad classification"
+    ],
+    [
+      179,
+      "Meerkat",
+      30949,
+      "existing / Meerkat"
+    ],
+    [
+      180,
+      "Ladybug",
+      30893,
+      "existing / Ladybug"
+    ],
+    [
+      181,
+      "Weasel",
+      30871,
+      "candidate / Weasel"
+    ],
+    [
+      182,
+      "Tapir",
+      30830,
+      "existing / Tapir"
+    ],
+    [
+      183,
+      "Sloth",
+      30588,
+      "existing / Sloth"
+    ],
+    [
+      184,
+      "Crab",
+      30408,
+      "candidate / Crab"
+    ],
+    [
+      185,
+      "Bison",
+      30348,
+      "existing / Bison"
+    ],
+    [
+      186,
+      "Butterfly",
+      30253,
+      "candidate / Butterfly"
+    ],
+    [
+      187,
+      "Magpie",
+      29979,
+      "existing / Magpie"
+    ],
+    [
+      188,
+      "Osprey",
+      29910,
+      "existing / Osprey"
+    ],
+    [
+      189,
+      "Bipalium",
+      29896,
+      "exclude / content filter"
+    ],
+    [
+      190,
+      "Porcupine",
+      29813,
+      "existing / Porcupine"
+    ],
+    [
+      191,
+      "Siphonophore",
+      29756,
+      "existing / Portuguese Man o' War"
+    ],
+    [
+      192,
+      "Sponge",
+      29609,
+      "candidate / Sponge"
+    ],
+    [
+      193,
+      "Otter",
+      29518,
+      "existing / Otter"
+    ],
+    [
+      194,
+      "Alligator",
+      29298,
+      "existing / Alligator"
+    ],
+    [
+      195,
+      "Crow",
+      29287,
+      "existing / Crow"
+    ],
+    [
+      196,
+      "Cockroach",
+      29262,
+      "candidate / Cockroach"
+    ],
+    [
+      197,
+      "Moa",
+      29217,
+      "exclude / extinct or historical population"
+    ],
+    [
+      198,
+      "Skunk",
+      29168,
+      "existing / Skunk"
+    ],
+    [
+      199,
+      "Peccary",
+      29160,
+      "exclude / content filter"
+    ],
+    [
+      200,
+      "Corvidae",
+      29109,
+      "exclude / broad classification"
+    ],
+    [
+      201,
+      "Spaniel",
+      28976,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      202,
+      "Borzoi",
+      28951,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      203,
+      "Salamander",
+      28903,
+      "existing / Salamander"
+    ],
+    [
+      204,
+      "Terrier",
+      28766,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      205,
+      "Wrasse",
+      28727,
+      "candidate / Wrasse"
+    ],
+    [
+      206,
+      "Velociraptor",
+      28724,
+      "exclude / extinct or historical population"
+    ],
+    [
+      207,
+      "Jackal",
+      28693,
+      "existing / Jackal"
+    ],
+    [
+      208,
+      "Hare",
+      28662,
+      "candidate / Hare"
+    ],
+    [
+      209,
+      "Taipan",
+      28658,
+      "existing / Inland Taipan"
+    ],
+    [
+      210,
+      "Panthera",
+      28596,
+      "exclude / broad classification"
+    ],
+    [
+      211,
+      "Scallop",
+      28563,
+      "candidate / Scallop"
+    ],
+    [
+      212,
+      "Gibbon",
+      28556,
+      "existing / Gibbon"
+    ],
+    [
+      213,
+      "Lionfish",
+      28518,
+      "existing / Lionfish"
+    ],
+    [
+      214,
+      "Pigeon",
+      28095,
+      "candidate / Pigeon"
+    ],
+    [
+      215,
+      "Flamingo",
+      28079,
+      "existing / Flamingo"
+    ],
+    [
+      216,
+      "Anglerfish",
+      27925,
+      "existing / Anglerfish"
+    ],
+    [
+      217,
+      "Coelophysis",
+      27739,
+      "exclude / extinct or historical population"
+    ],
+    [
+      218,
+      "Triceratops",
+      27699,
+      "exclude / extinct or historical population"
+    ],
+    [
+      219,
+      "Stegosaurus",
+      27552,
+      "exclude / extinct or historical population"
+    ],
+    [
+      220,
+      "Chinchilla",
+      27531,
+      "existing / Chinchilla"
+    ],
+    [
+      221,
+      "Thoroughbred",
+      27477,
+      "candidate / Horse"
+    ],
+    [
+      222,
+      "Hummingbird",
+      27475,
+      "existing / Hummingbird"
+    ],
+    [
+      223,
+      "Raven",
+      27360,
+      "existing / Raven"
+    ],
+    [
+      224,
+      "Parrot",
+      27293,
+      "candidate / Parrot"
+    ],
+    [
+      225,
+      "Nautilus",
+      27290,
+      "existing / Nautilus"
+    ],
+    [
+      226,
+      "Catfish",
+      27278,
+      "candidate / Catfish"
+    ],
+    [
+      227,
+      "Zebra",
+      27255,
+      "existing / Zebra"
+    ],
+    [
+      228,
+      "Crustacean",
+      27227,
+      "exclude / broad classification"
+    ],
+    [
+      229,
+      "Mosquito",
+      27191,
+      "existing / Mosquito"
+    ],
+    [
+      230,
+      "Oarfish",
+      26917,
+      "candidate / Oarfish"
+    ],
+    [
+      231,
+      "Beetle",
+      26911,
+      "candidate / Beetle"
+    ],
+    [
+      232,
+      "Pug",
+      26862,
+      "candidate / Pug"
+    ],
+    [
+      233,
+      "Gigantopithecus",
+      26758,
+      "exclude / extinct or historical population"
+    ],
+    [
+      234,
+      "Cicada",
+      26734,
+      "candidate / Cicada"
+    ],
+    [
+      235,
+      "Sable",
+      26722,
+      "candidate / Sable"
+    ],
+    [
+      236,
+      "Seahorse",
+      26692,
+      "candidate / Seahorse"
+    ],
+    [
+      237,
+      "Nematode",
+      26567,
+      "exclude / content filter"
+    ],
+    [
+      238,
+      "Lemur",
+      26515,
+      "candidate / Lemur"
+    ],
+    [
+      239,
+      "Marmot",
+      26225,
+      "candidate / Marmot"
+    ],
+    [
+      240,
+      "Ostrich",
+      26163,
+      "existing / Ostrich"
+    ],
+    [
+      241,
+      "Budgerigar",
+      25990,
+      "existing / Budgerigar"
+    ],
+    [
+      242,
+      "Baboon",
+      25879,
+      "existing / Baboon"
+    ],
+    [
+      243,
+      "Jay",
+      25869,
+      "candidate / Jay"
+    ],
+    [
+      244,
+      "Fossa",
+      25866,
+      "existing / Fossa"
+    ],
+    [
+      245,
+      "Yak",
+      25809,
+      "existing / Yak"
+    ],
+    [
+      246,
+      "Sturgeon",
+      25802,
+      "candidate / Sturgeon"
+    ],
+    [
+      247,
+      "Auk",
+      25785,
+      "candidate / Auk"
+    ],
+    [
+      248,
+      "Alpaca",
+      25720,
+      "existing / Alpaca"
+    ],
+    [
+      249,
+      "Bee",
+      25646,
+      "candidate / Bee"
+    ],
+    [
+      250,
+      "Salmon",
+      25638,
+      "candidate / Salmon"
+    ],
+    [
+      251,
+      "Crocodylia",
+      25578,
+      "exclude / broad classification"
+    ],
+    [
+      252,
+      "Cockchafer",
+      25559,
+      "candidate / Cockchafer"
+    ],
+    [
+      253,
+      "Uropygi",
+      25508,
+      "candidate / Whip scorpion"
+    ],
+    [
+      254,
+      "Eel",
+      25406,
+      "candidate / Eel"
+    ],
+    [
+      255,
+      "Bulldog",
+      25358,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      256,
+      "Viverrid",
+      25262,
+      "exclude / broad classification"
+    ],
+    [
+      257,
+      "Archaeopteryx",
+      25163,
+      "exclude / extinct or historical population"
+    ],
+    [
+      258,
+      "Mastodon",
+      25096,
+      "exclude / extinct or historical population"
+    ],
+    [
+      259,
+      "Cuckoo",
+      25032,
+      "candidate / Cuckoo"
+    ],
+    [
+      260,
+      "Mamba",
+      24888,
+      "existing / Black Mamba"
+    ],
+    [
+      261,
+      "Roadrunner",
+      24850,
+      "candidate / Roadrunner"
+    ],
+    [
+      262,
+      "Gaur",
+      24662,
+      "existing / Gaur"
+    ],
+    [
+      263,
+      "Starfish",
+      24591,
+      "candidate / Starfish"
+    ],
+    [
+      264,
+      "Coral",
+      24567,
+      "candidate / Coral"
+    ],
+    [
+      265,
+      "Goose",
+      24548,
+      "existing / Goose"
+    ],
+    [
+      266,
+      "Cardinal",
+      24509,
+      "candidate / Cardinal"
+    ],
+    [
+      267,
+      "Crane",
+      24470,
+      "candidate / Crane"
+    ],
+    [
+      268,
+      "Llama",
+      24458,
+      "existing / Llama"
+    ],
+    [
+      269,
+      "Mallard",
+      24337,
+      "candidate / Duck"
+    ],
+    [
+      270,
+      "Earwig",
+      24256,
+      "candidate / Earwig"
+    ],
+    [
+      271,
+      "Boerboel",
+      24198,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      272,
+      "Mouse",
+      24188,
+      "candidate / Mouse"
+    ],
+    [
+      273,
+      "Muskox",
+      24188,
+      "existing / Musk Ox"
+    ],
+    [
+      274,
+      "Dragonfly",
+      24112,
+      "existing / Dragonfly"
+    ],
+    [
+      275,
+      "Felinae",
+      23926,
+      "exclude / broad classification"
+    ],
+    [
+      276,
+      "Kingfisher",
+      23889,
+      "candidate / Kingfisher"
+    ],
+    [
+      277,
+      "Pronghorn",
+      23870,
+      "existing / Pronghorn"
+    ],
+    [
+      278,
+      "Dhole",
+      23790,
+      "existing / Dhole"
+    ],
+    [
+      279,
+      "Cuttlefish",
+      23677,
+      "existing / Cuttlefish"
+    ],
+    [
+      280,
+      "Moth",
+      23602,
+      "candidate / Moth"
+    ],
+    [
+      281,
+      "Husky",
+      23577,
+      "candidate / Siberian Husky"
+    ],
+    [
+      282,
+      "Nilgai",
+      23553,
+      "candidate / Nilgai"
+    ],
+    [
+      283,
+      "Wildcat",
+      23125,
+      "candidate / Wildcat"
+    ],
+    [
+      284,
+      "Hound",
+      23022,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      285,
+      "Mole",
+      22973,
+      "candidate / Mole"
+    ],
+    [
+      286,
+      "Swan",
+      22942,
+      "existing / Swan"
+    ],
+    [
+      287,
+      "Trilobite",
+      22887,
+      "exclude / extinct or historical population"
+    ],
+    [
+      288,
+      "Galago",
+      22809,
+      "candidate / Galago"
+    ],
+    [
+      289,
+      "Vulture",
+      22483,
+      "existing / Vulture"
+    ],
+    [
+      290,
+      "Lobster",
+      22482,
+      "existing / Lobster"
+    ],
+    [
+      291,
+      "Junglefowl",
+      22371,
+      "candidate / Chicken"
+    ],
+    [
+      292,
+      "Nightjar",
+      22319,
+      "candidate / Nightjar"
+    ],
+    [
+      293,
+      "Cod",
+      22297,
+      "candidate / Cod"
+    ],
+    [
+      294,
+      "Chameleon",
+      22261,
+      "existing / Chameleon"
+    ],
+    [
+      295,
+      "Barracuda",
+      22230,
+      "existing / Barracuda"
+    ],
+    [
+      296,
+      "Tilapia",
+      22209,
+      "candidate / Tilapia"
+    ],
+    [
+      297,
+      "Solifugae",
+      22134,
+      "existing / Camel Spider"
+    ],
+    [
+      298,
+      "Ruminant",
+      22117,
+      "exclude / broad classification"
+    ],
+    [
+      299,
+      "Bovid",
+      22032,
+      "exclude / broad classification"
+    ],
+    [
+      300,
+      "Anaconda",
+      21962,
+      "existing / Anaconda"
+    ]
+  ],
+  "allTitles": [
+    [
+      1,
+      "Cat",
+      427495,
+      "existing / House Cat"
+    ],
+    [
+      2,
+      "Kitten",
+      427495,
+      "existing / House Cat"
+    ],
+    [
+      3,
+      "Dog",
+      216078,
+      "candidate / Dog"
+    ],
+    [
+      4,
+      "Puppy",
+      216078,
+      "candidate / Dog"
+    ],
+    [
+      5,
+      "Lamprey",
+      162515,
+      "candidate / Lamprey"
+    ],
+    [
+      6,
+      "Axolotl",
+      120478,
+      "existing / Axolotl"
+    ],
+    [
+      7,
+      "Hippopotamus",
+      113726,
+      "existing / Hippopotamus"
+    ],
+    [
+      8,
+      "Orca",
+      111212,
+      "existing / Orca"
+    ],
+    [
+      9,
+      "Great white shark",
+      109976,
+      "existing / Great White Shark"
+    ],
+    [
+      10,
+      "Shark",
+      109976,
+      "existing / Great White Shark"
+    ],
+    [
+      11,
+      "Dinosaur",
+      105244,
+      "exclude / extinct or historical population"
+    ],
+    [
+      12,
+      "Squirrel",
+      98897,
+      "candidate / Squirrel"
+    ],
+    [
+      13,
+      "Capybara",
+      97114,
+      "existing / Capybara"
+    ],
+    [
+      14,
+      "Wolf",
+      92983,
+      "existing / Gray Wolf"
+    ],
+    [
+      15,
+      "Mammal",
+      92759,
+      "exclude / broad classification"
+    ],
+    [
+      16,
+      "Cane Corso",
+      91619,
+      "candidate / Cane Corso"
+    ],
+    [
+      17,
+      "Lion",
+      91102,
+      "existing / African Lion"
+    ],
+    [
+      18,
+      "Bird",
+      90908,
+      "exclude / broad classification"
+    ],
+    [
+      19,
+      "Foal",
+      89488,
+      "candidate / Horse"
+    ],
+    [
+      20,
+      "Horse",
+      89488,
+      "candidate / Horse"
+    ],
+    [
+      21,
+      "Tiger",
+      87241,
+      "existing / Bengal Tiger"
+    ],
+    [
+      22,
+      "Dachshund",
+      84502,
+      "candidate / Dachshund"
+    ],
+    [
+      23,
+      "Giant panda",
+      82559,
+      "existing / Giant Panda"
+    ],
+    [
+      24,
+      "Sperm whale",
+      80204,
+      "existing / Sperm Whale"
+    ],
+    [
+      25,
+      "Whale",
+      80204,
+      "existing / Blue Whale"
+    ],
+    [
+      26,
+      "Bear",
+      79204,
+      "existing / Grizzly Bear"
+    ],
+    [
+      27,
+      "Polar bear",
+      79204,
+      "existing / Polar Bear"
+    ],
+    [
+      28,
+      "Turkey",
+      77739,
+      "existing / Wild Turkey"
+    ],
+    [
+      29,
+      "Tyrannosaurus",
+      77519,
+      "exclude / extinct or historical population"
+    ],
+    [
+      30,
+      "Elephant",
+      75122,
+      "existing / African Elephant"
+    ],
+    [
+      31,
+      "Maine Coon",
+      75026,
+      "existing / Maine Coon"
+    ],
+    [
+      32,
+      "Jaguar",
+      74302,
+      "existing / Jaguar"
+    ],
+    [
+      33,
+      "Komodo dragon",
+      73819,
+      "existing / Komodo Dragon"
+    ],
+    [
+      34,
+      "Raccoon",
+      71608,
+      "existing / Raccoon"
+    ],
+    [
+      35,
+      "Wolverine",
+      70373,
+      "existing / Wolverine"
+    ],
+    [
+      36,
+      "Belted Galloway",
+      69445,
+      "candidate / Cow"
+    ],
+    [
+      37,
+      "Bull",
+      69445,
+      "existing / Fighting Bull"
+    ],
+    [
+      38,
+      "Calf",
+      69445,
+      "candidate / Cow"
+    ],
+    [
+      39,
+      "Cattle",
+      69445,
+      "candidate / Cow"
+    ],
+    [
+      40,
+      "Cow",
+      69445,
+      "candidate / Cow"
+    ],
+    [
+      41,
+      "Chicken",
+      68389,
+      "candidate / Chicken"
+    ],
+    [
+      42,
+      "Blue whale",
+      68259,
+      "existing / Blue Whale"
+    ],
+    [
+      43,
+      "Tabby cat",
+      68032,
+      "existing / House Cat"
+    ],
+    [
+      44,
+      "Platypus",
+      67801,
+      "existing / Platypus"
+    ],
+    [
+      45,
+      "Cougar",
+      67773,
+      "existing / Cougar"
+    ],
+    [
+      46,
+      "Dodo",
+      65644,
+      "exclude / extinct or historical population"
+    ],
+    [
+      47,
+      "Tardigrade",
+      65108,
+      "candidate / Tardigrade"
+    ],
+    [
+      48,
+      "Fox",
+      65031,
+      "existing / Red Fox"
+    ],
+    [
+      49,
+      "Binturong",
+      64737,
+      "existing / Binturong"
+    ],
+    [
+      50,
+      "Titanoboa",
+      63369,
+      "exclude / extinct or historical population"
+    ],
+    [
+      51,
+      "Deer",
+      59865,
+      "candidate / Deer"
+    ],
+    [
+      52,
+      "Opossum",
+      59677,
+      "existing / Opossum"
+    ],
+    [
+      53,
+      "Greenland shark",
+      59623,
+      "existing / Greenland Shark"
+    ],
+    [
+      54,
+      "Coyote",
+      59601,
+      "existing / Coyote"
+    ],
+    [
+      55,
+      "Giant squid",
+      59572,
+      "existing / Giant Squid"
+    ],
+    [
+      56,
+      "Squid",
+      59572,
+      "candidate / Squid"
+    ],
+    [
+      57,
+      "Moose",
+      59538,
+      "existing / Moose"
+    ],
+    [
+      58,
+      "Golden Retriever",
+      59352,
+      "candidate / Golden Retriever"
+    ],
+    [
+      59,
+      "Retriever",
+      59352,
+      "candidate / Golden Retriever"
+    ],
+    [
+      60,
+      "Badger",
+      59216,
+      "existing / Badger"
+    ],
+    [
+      61,
+      "Honey badger",
+      59216,
+      "existing / Honey Badger"
+    ],
+    [
+      62,
+      "Octopus",
+      58569,
+      "existing / Octopus"
+    ],
+    [
+      63,
+      "Marsupial",
+      58308,
+      "exclude / broad classification"
+    ],
+    [
+      64,
+      "Dwarf rabbit",
+      57431,
+      "existing / Rabbit"
+    ],
+    [
+      65,
+      "Rabbit",
+      57431,
+      "existing / Rabbit"
+    ],
+    [
+      66,
+      "Felidae",
+      57261,
+      "exclude / broad classification"
+    ],
+    [
+      67,
+      "Cheetah",
+      57227,
+      "existing / Cheetah"
+    ],
+    [
+      68,
+      "German Shepherd",
+      56992,
+      "existing / German Shepherd"
+    ],
+    [
+      69,
+      "Snake",
+      56384,
+      "candidate / Snake"
+    ],
+    [
+      70,
+      "Donkey",
+      56345,
+      "existing / Donkey"
+    ],
+    [
+      71,
+      "Dingo",
+      56135,
+      "existing / Dingo"
+    ],
+    [
+      72,
+      "Red panda",
+      56091,
+      "existing / Red Panda"
+    ],
+    [
+      73,
+      "Cassowary",
+      56065,
+      "existing / Cassowary"
+    ],
+    [
+      74,
+      "Megalodon",
+      55773,
+      "existing / Megalodon"
+    ],
+    [
+      75,
+      "Hamster",
+      55020,
+      "existing / Syrian Hamster"
+    ],
+    [
+      76,
+      "Narwhal",
+      54734,
+      "existing / Narwhal"
+    ],
+    [
+      77,
+      "Penguin",
+      54410,
+      "candidate / Penguin"
+    ],
+    [
+      78,
+      "Dugong",
+      53905,
+      "candidate / Dugong"
+    ],
+    [
+      79,
+      "Fish",
+      53589,
+      "existing / Goldfish"
+    ],
+    [
+      80,
+      "Tuatara",
+      53459,
+      "candidate / Tuatara"
+    ],
+    [
+      81,
+      "Thylacine",
+      52998,
+      "exclude / extinct or historical population"
+    ],
+    [
+      82,
+      "Belgian Shepherd",
+      52943,
+      "existing / Belgian Malinois"
+    ],
+    [
+      83,
+      "Gorilla",
+      52848,
+      "existing / Gorilla"
+    ],
+    [
+      84,
+      "Leopard",
+      52719,
+      "existing / Leopard"
+    ],
+    [
+      85,
+      "Snow leopard",
+      52674,
+      "existing / Snow Leopard"
+    ],
+    [
+      86,
+      "Chihuahua",
+      52429,
+      "candidate / Chihuahua"
+    ],
+    [
+      87,
+      "Artiodactyl",
+      52207,
+      "exclude / broad classification"
+    ],
+    [
+      88,
+      "Reindeer",
+      51966,
+      "existing / Reindeer"
+    ],
+    [
+      89,
+      "Quokka",
+      51927,
+      "existing / Quokka"
+    ],
+    [
+      90,
+      "Bobcat",
+      51256,
+      "existing / Bobcat"
+    ],
+    [
+      91,
+      "Crocodile",
+      50834,
+      "existing / Saltwater Crocodile"
+    ],
+    [
+      92,
+      "Saltwater crocodile",
+      50834,
+      "existing / Saltwater Crocodile"
+    ],
+    [
+      93,
+      "Brown bear",
+      50658,
+      "existing / Grizzly Bear"
+    ],
+    [
+      94,
+      "Bat",
+      50347,
+      "candidate / Bat"
+    ],
+    [
+      95,
+      "Whale shark",
+      50290,
+      "existing / Whale Shark"
+    ],
+    [
+      96,
+      "Colossal squid",
+      50264,
+      "existing / Colossal Squid"
+    ],
+    [
+      97,
+      "Pangolin",
+      50172,
+      "existing / Pangolin"
+    ],
+    [
+      98,
+      "Coelacanth",
+      50047,
+      "candidate / Coelacanth"
+    ],
+    [
+      99,
+      "Rat",
+      49066,
+      "candidate / Rat"
+    ],
+    [
+      100,
+      "Rodent",
+      49029,
+      "exclude / broad classification"
+    ],
+    [
+      101,
+      "Kangaroo",
+      48394,
+      "existing / Kangaroo"
+    ],
+    [
+      102,
+      "Shoebill",
+      48299,
+      "existing / Shoebill"
+    ],
+    [
+      103,
+      "Bald eagle",
+      48236,
+      "existing / Bald Eagle"
+    ],
+    [
+      104,
+      "Eagle",
+      48236,
+      "existing / Bald Eagle"
+    ],
+    [
+      105,
+      "Goat",
+      47947,
+      "candidate / Goat"
+    ],
+    [
+      106,
+      "Pygmy goat",
+      47947,
+      "candidate / Goat"
+    ],
+    [
+      107,
+      "Saanen",
+      47947,
+      "candidate / Goat"
+    ],
+    [
+      108,
+      "Hyena",
+      47749,
+      "existing / Hyena"
+    ],
+    [
+      109,
+      "Labrador Retriever",
+      47493,
+      "candidate / Dog"
+    ],
+    [
+      110,
+      "Primate",
+      47430,
+      "exclude / broad classification"
+    ],
+    [
+      111,
+      "Tasmanian devil",
+      47354,
+      "existing / Tasmanian Devil"
+    ],
+    [
+      112,
+      "Portuguese man o' war",
+      46707,
+      "existing / Portuguese Man o' War"
+    ],
+    [
+      113,
+      "Giraffe",
+      46540,
+      "existing / Giraffe"
+    ],
+    [
+      114,
+      "Mustelid",
+      45997,
+      "exclude / broad classification"
+    ],
+    [
+      115,
+      "Mongoose",
+      45693,
+      "existing / Mongoose"
+    ],
+    [
+      116,
+      "Bonobo",
+      45522,
+      "existing / Bonobo"
+    ],
+    [
+      117,
+      "Blue-ringed octopus",
+      45454,
+      "existing / Blue-Ringed Octopus"
+    ],
+    [
+      118,
+      "Falcon",
+      45388,
+      "existing / Peregrine Falcon"
+    ],
+    [
+      119,
+      "Peregrine falcon",
+      45388,
+      "existing / Peregrine Falcon"
+    ],
+    [
+      120,
+      "Stoat",
+      44989,
+      "existing / Stoat"
+    ],
+    [
+      121,
+      "Guinea pig",
+      44826,
+      "existing / Guinea Pig"
+    ],
+    [
+      122,
+      "Orangutan",
+      44768,
+      "existing / Orangutan"
+    ],
+    [
+      123,
+      "Chimpanzee",
+      44696,
+      "existing / Chimpanzee"
+    ],
+    [
+      124,
+      "Kangal Shepherd Dog",
+      44252,
+      "existing / Kangal"
+    ],
+    [
+      125,
+      "Koala",
+      44175,
+      "existing / Koala"
+    ],
+    [
+      126,
+      "Silverfish",
+      43985,
+      "candidate / Silverfish"
+    ],
+    [
+      127,
+      "American bison",
+      43858,
+      "existing / Bison"
+    ],
+    [
+      128,
+      "Red fox",
+      43766,
+      "existing / Red Fox"
+    ],
+    [
+      129,
+      "Smilodon",
+      43610,
+      "exclude / extinct or historical population"
+    ],
+    [
+      130,
+      "Manatee",
+      43536,
+      "existing / Manatee"
+    ],
+    [
+      131,
+      "Ocean sunfish",
+      43017,
+      "existing / Ocean Sunfish"
+    ],
+    [
+      132,
+      "Horseshoe crab",
+      42489,
+      "candidate / Horseshoe crab"
+    ],
+    [
+      133,
+      "Shih Tzu",
+      42245,
+      "candidate / Shih Tzu"
+    ],
+    [
+      134,
+      "Canidae",
+      42069,
+      "exclude / broad classification"
+    ],
+    [
+      135,
+      "Aurochs",
+      42014,
+      "exclude / extinct or historical population"
+    ],
+    [
+      136,
+      "Jellyfish",
+      41984,
+      "candidate / Jellyfish"
+    ],
+    [
+      137,
+      "Bed bug",
+      41946,
+      "exclude / content filter"
+    ],
+    [
+      138,
+      "Peafowl",
+      41816,
+      "existing / Peacock"
+    ],
+    [
+      139,
+      "Sheep",
+      41631,
+      "candidate / Sheep"
+    ],
+    [
+      140,
+      "Echidna",
+      41457,
+      "candidate / Echidna"
+    ],
+    [
+      141,
+      "Rhinoceros",
+      41433,
+      "existing / Rhinoceros"
+    ],
+    [
+      142,
+      "Ragdoll",
+      41430,
+      "candidate / Ragdoll"
+    ],
+    [
+      143,
+      "Owl",
+      41294,
+      "candidate / Owl"
+    ],
+    [
+      144,
+      "Fisher",
+      41058,
+      "existing / Fisher"
+    ],
+    [
+      145,
+      "Cobra",
+      40716,
+      "existing / Indian Cobra"
+    ],
+    [
+      146,
+      "King cobra",
+      40716,
+      "existing / King Cobra"
+    ],
+    [
+      147,
+      "Pinniped",
+      40623,
+      "existing / Seal"
+    ],
+    [
+      148,
+      "Elk",
+      40616,
+      "existing / Elk"
+    ],
+    [
+      149,
+      "Mantis",
+      40615,
+      "existing / Praying Mantis"
+    ],
+    [
+      150,
+      "Grizzly bear",
+      40584,
+      "existing / Grizzly Bear"
+    ],
+    [
+      151,
+      "Rottweiler",
+      40537,
+      "existing / Rottweiler"
+    ],
+    [
+      152,
+      "Black panther",
+      40290,
+      "existing / Black Panther"
+    ],
+    [
+      153,
+      "Siberian tiger",
+      40078,
+      "existing / Siberian Tiger"
+    ],
+    [
+      154,
+      "Coati",
+      40072,
+      "existing / South American Coati"
+    ],
+    [
+      155,
+      "Monkey",
+      39996,
+      "candidate / Monkey"
+    ],
+    [
+      156,
+      "Devils Hole pupfish",
+      39689,
+      "exclude / content filter"
+    ],
+    [
+      157,
+      "Pupfish",
+      39689,
+      "candidate / Pupfish"
+    ],
+    [
+      158,
+      "Cetacean",
+      39182,
+      "exclude / broad classification"
+    ],
+    [
+      159,
+      "Passerine",
+      39126,
+      "exclude / broad classification"
+    ],
+    [
+      160,
+      "Monotreme",
+      39115,
+      "exclude / broad classification"
+    ],
+    [
+      161,
+      "Pterosaur",
+      39095,
+      "exclude / extinct or historical population"
+    ],
+    [
+      162,
+      "Wild turkey",
+      39003,
+      "existing / Wild Turkey"
+    ],
+    [
+      163,
+      "Mammoth",
+      38902,
+      "exclude / extinct or historical population"
+    ],
+    [
+      164,
+      "Woolly mammoth",
+      38902,
+      "exclude / extinct or historical population"
+    ],
+    [
+      165,
+      "Humpback whale",
+      38827,
+      "existing / Humpback Whale"
+    ],
+    [
+      166,
+      "Okapi",
+      38595,
+      "existing / Okapi"
+    ],
+    [
+      167,
+      "Bernese Mountain Dog",
+      38348,
+      "candidate / Bernese Mountain Dog"
+    ],
+    [
+      168,
+      "Shiba Inu",
+      38293,
+      "candidate / Shiba Inu"
+    ],
+    [
+      169,
+      "Barnacle",
+      38235,
+      "candidate / Barnacle"
+    ],
+    [
+      170,
+      "Japanese raccoon dog",
+      37791,
+      "exclude / overlaps the raccoon dog index entry"
+    ],
+    [
+      171,
+      "Raccoon dog",
+      37791,
+      "candidate / Raccoon dog"
+    ],
+    [
+      172,
+      "Carnivora",
+      37787,
+      "exclude / broad classification"
+    ],
+    [
+      173,
+      "Kiwi",
+      37785,
+      "existing / Kiwi"
+    ],
+    [
+      174,
+      "Allosaurus",
+      37775,
+      "exclude / extinct or historical population"
+    ],
+    [
+      175,
+      "Spider",
+      37661,
+      "candidate / Spider"
+    ],
+    [
+      176,
+      "Spinosaurus",
+      37656,
+      "exclude / extinct or historical population"
+    ],
+    [
+      177,
+      "Przewalski's horse",
+      37620,
+      "existing / Wild Horse"
+    ],
+    [
+      178,
+      "Hyrax",
+      37562,
+      "candidate / Hyrax"
+    ],
+    [
+      179,
+      "Samoyed dog",
+      37423,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      180,
+      "Insect",
+      37262,
+      "exclude / broad classification"
+    ],
+    [
+      181,
+      "Aardvark",
+      37135,
+      "existing / Aardvark"
+    ],
+    [
+      182,
+      "Eutheria",
+      37101,
+      "exclude / broad classification"
+    ],
+    [
+      183,
+      "Barbary lion",
+      37065,
+      "exclude / extinct or historical population"
+    ],
+    [
+      184,
+      "Andean condor",
+      37027,
+      "candidate / Andean condor"
+    ],
+    [
+      185,
+      "Condor",
+      37027,
+      "existing / Condor"
+    ],
+    [
+      186,
+      "Pterodactylus",
+      36934,
+      "exclude / extinct or historical population"
+    ],
+    [
+      187,
+      "Camel",
+      36885,
+      "existing / Camel"
+    ],
+    [
+      188,
+      "American black bear",
+      36852,
+      "existing / Black Bear"
+    ],
+    [
+      189,
+      "Black bear",
+      36852,
+      "existing / Black Bear"
+    ],
+    [
+      190,
+      "Nutria",
+      36800,
+      "candidate / Nutria"
+    ],
+    [
+      191,
+      "Beaver",
+      36761,
+      "existing / Beaver"
+    ],
+    [
+      192,
+      "Theropoda",
+      36430,
+      "exclude / extinct or historical population"
+    ],
+    [
+      193,
+      "Patagonian toothfish",
+      36398,
+      "candidate / Toothfish"
+    ],
+    [
+      194,
+      "Toothfish",
+      36398,
+      "candidate / Toothfish"
+    ],
+    [
+      195,
+      "Lynx",
+      36392,
+      "existing / Lynx"
+    ],
+    [
+      196,
+      "Pallas's cat",
+      36271,
+      "existing / Pallas's Cat"
+    ],
+    [
+      197,
+      "Caracal",
+      36078,
+      "existing / Caracal"
+    ],
+    [
+      198,
+      "Bengal tiger",
+      36033,
+      "existing / Bengal Tiger"
+    ],
+    [
+      199,
+      "Wombat",
+      35770,
+      "existing / Wombat"
+    ],
+    [
+      200,
+      "Centipede",
+      35768,
+      "existing / Giant Centipede"
+    ],
+    [
+      201,
+      "Tarantula",
+      35701,
+      "candidate / Tarantula"
+    ],
+    [
+      202,
+      "Duck",
+      35682,
+      "candidate / Duck"
+    ],
+    [
+      203,
+      "Australian Cattle Dog",
+      35406,
+      "candidate / Australian Cattle Dog"
+    ],
+    [
+      204,
+      "Frog",
+      35321,
+      "candidate / Frog"
+    ],
+    [
+      205,
+      "Walrus",
+      35241,
+      "existing / Walrus"
+    ],
+    [
+      206,
+      "Dobermann",
+      35179,
+      "candidate / Dobermann"
+    ],
+    [
+      207,
+      "Hedgehog",
+      35132,
+      "existing / Hedgehog"
+    ],
+    [
+      208,
+      "White-tailed deer",
+      35033,
+      "candidate / Deer"
+    ],
+    [
+      209,
+      "Armadillo",
+      35003,
+      "existing / Armadillo"
+    ],
+    [
+      210,
+      "Turtle",
+      34987,
+      "candidate / Turtle"
+    ],
+    [
+      211,
+      "False killer whale",
+      34880,
+      "existing / False Killer Whale"
+    ],
+    [
+      212,
+      "Pomeranian dog",
+      34867,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      213,
+      "Dove",
+      34749,
+      "candidate / Dove"
+    ],
+    [
+      214,
+      "Bengal cat",
+      34616,
+      "candidate / Bengal cat"
+    ],
+    [
+      215,
+      "Calico cat",
+      34558,
+      "existing / House Cat"
+    ],
+    [
+      216,
+      "Tilcayo",
+      34426,
+      "exclude / unresolved title"
+    ],
+    [
+      217,
+      "Bird of prey",
+      34394,
+      "exclude / broad classification"
+    ],
+    [
+      218,
+      "Dolphin",
+      34388,
+      "existing / Bottlenose Dolphin"
+    ],
+    [
+      219,
+      "Macaque",
+      34360,
+      "existing / Japanese Macaque"
+    ],
+    [
+      220,
+      "Ape",
+      34312,
+      "existing / Gorilla"
+    ],
+    [
+      221,
+      "Cnidarian",
+      34185,
+      "exclude / broad classification"
+    ],
+    [
+      222,
+      "Border Collie",
+      34157,
+      "candidate / Border Collie"
+    ],
+    [
+      223,
+      "Collie",
+      34157,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      224,
+      "Cephalopod",
+      34066,
+      "exclude / broad classification"
+    ],
+    [
+      225,
+      "Leopard seal",
+      33987,
+      "existing / Leopard Seal"
+    ],
+    [
+      226,
+      "Indian pariah dog",
+      33788,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      227,
+      "Beagle",
+      33697,
+      "candidate / Beagle"
+    ],
+    [
+      228,
+      "Golden eagle",
+      33636,
+      "existing / Golden Eagle"
+    ],
+    [
+      229,
+      "Europejara",
+      33386,
+      "exclude / extinct or historical population"
+    ],
+    [
+      230,
+      "Scorpion",
+      33359,
+      "candidate / Scorpion"
+    ],
+    [
+      231,
+      "Albatross",
+      33298,
+      "existing / Albatross"
+    ],
+    [
+      232,
+      "Emu",
+      33276,
+      "existing / Emu"
+    ],
+    [
+      233,
+      "Xoloitzcuintle",
+      32905,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      234,
+      "Quetzalcoatlus",
+      32751,
+      "exclude / extinct or historical population"
+    ],
+    [
+      235,
+      "Lizard",
+      32671,
+      "candidate / Lizard"
+    ],
+    [
+      236,
+      "Monitor lizard",
+      32671,
+      "existing / Monitor Lizard"
+    ],
+    [
+      237,
+      "Ferret",
+      32586,
+      "existing / Ferret"
+    ],
+    [
+      238,
+      "Mule",
+      32263,
+      "candidate / Mule"
+    ],
+    [
+      239,
+      "African wild dog",
+      32250,
+      "existing / African Wild Dog"
+    ],
+    [
+      240,
+      "Ocelot",
+      32055,
+      "existing / Ocelot"
+    ],
+    [
+      241,
+      "Wagyu",
+      31740,
+      "candidate / Cow"
+    ],
+    [
+      242,
+      "Kākāpō",
+      31672,
+      "candidate / Kākāpō"
+    ],
+    [
+      243,
+      "Akita",
+      31553,
+      "candidate / Akita"
+    ],
+    [
+      244,
+      "Ant",
+      31515,
+      "candidate / Ant"
+    ],
+    [
+      245,
+      "Arachnid",
+      31496,
+      "exclude / broad classification"
+    ],
+    [
+      246,
+      "Serval",
+      31373,
+      "existing / Serval"
+    ],
+    [
+      247,
+      "Ungulate",
+      31325,
+      "exclude / broad classification"
+    ],
+    [
+      248,
+      "Great Dane",
+      31315,
+      "candidate / Great Dane"
+    ],
+    [
+      249,
+      "Poodle",
+      31289,
+      "candidate / Poodle"
+    ],
+    [
+      250,
+      "Huntsman spider",
+      31254,
+      "existing / Huntsman Spider"
+    ],
+    [
+      251,
+      "Vizsla",
+      31207,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      252,
+      "Mandrill",
+      31115,
+      "existing / Mandrill"
+    ],
+    [
+      253,
+      "Rhodesian Ridgeback",
+      31101,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      254,
+      "Teleost",
+      31100,
+      "exclude / broad classification"
+    ],
+    [
+      255,
+      "Meerkat",
+      30949,
+      "existing / Meerkat"
+    ],
+    [
+      256,
+      "Ortolan bunting",
+      30919,
+      "candidate / Ortolan bunting"
+    ],
+    [
+      257,
+      "Steller's sea cow",
+      30907,
+      "exclude / extinct or historical population"
+    ],
+    [
+      258,
+      "Arctic fox",
+      30902,
+      "existing / Arctic Fox"
+    ],
+    [
+      259,
+      "Ladybug",
+      30893,
+      "existing / Ladybug"
+    ],
+    [
+      260,
+      "Weasel",
+      30871,
+      "candidate / Weasel"
+    ],
+    [
+      261,
+      "Tapir",
+      30830,
+      "existing / Tapir"
+    ],
+    [
+      262,
+      "Wolf spider",
+      30661,
+      "candidate / Wolf spider"
+    ],
+    [
+      263,
+      "Sloth",
+      30588,
+      "existing / Sloth"
+    ],
+    [
+      264,
+      "Siamese cat",
+      30520,
+      "candidate / Siamese cat"
+    ],
+    [
+      265,
+      "American alligator",
+      30484,
+      "existing / Alligator"
+    ],
+    [
+      266,
+      "Mahi-mahi",
+      30462,
+      "candidate / Mahi-mahi"
+    ],
+    [
+      267,
+      "Coconut crab",
+      30408,
+      "existing / Coconut Crab"
+    ],
+    [
+      268,
+      "Crab",
+      30408,
+      "candidate / Crab"
+    ],
+    [
+      269,
+      "Bison",
+      30348,
+      "existing / Bison"
+    ],
+    [
+      270,
+      "Dire wolf",
+      30344,
+      "exclude / extinct or historical population"
+    ],
+    [
+      271,
+      "Butterfly",
+      30253,
+      "candidate / Butterfly"
+    ],
+    [
+      272,
+      "Magpie",
+      29979,
+      "existing / Magpie"
+    ],
+    [
+      273,
+      "Osprey",
+      29910,
+      "existing / Osprey"
+    ],
+    [
+      274,
+      "Bipalium",
+      29896,
+      "exclude / content filter"
+    ],
+    [
+      275,
+      "Sphynx cat",
+      29824,
+      "candidate / Sphynx cat"
+    ],
+    [
+      276,
+      "Porcupine",
+      29813,
+      "existing / Porcupine"
+    ],
+    [
+      277,
+      "Siphonophore",
+      29756,
+      "existing / Portuguese Man o' War"
+    ],
+    [
+      278,
+      "Sponge",
+      29609,
+      "candidate / Sponge"
+    ],
+    [
+      279,
+      "Otter",
+      29518,
+      "existing / Otter"
+    ],
+    [
+      280,
+      "Alligator",
+      29298,
+      "existing / Alligator"
+    ],
+    [
+      281,
+      "Crow",
+      29287,
+      "existing / Crow"
+    ],
+    [
+      282,
+      "Cockroach",
+      29262,
+      "candidate / Cockroach"
+    ],
+    [
+      283,
+      "Moa",
+      29217,
+      "exclude / extinct or historical population"
+    ],
+    [
+      284,
+      "Skunk",
+      29168,
+      "existing / Skunk"
+    ],
+    [
+      285,
+      "Peccary",
+      29160,
+      "exclude / content filter"
+    ],
+    [
+      286,
+      "Corvidae",
+      29109,
+      "exclude / broad classification"
+    ],
+    [
+      287,
+      "Basking shark",
+      29097,
+      "existing / Basking Shark"
+    ],
+    [
+      288,
+      "Cocker Spaniel",
+      28976,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      289,
+      "Spaniel",
+      28976,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      290,
+      "Borzoi",
+      28951,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      291,
+      "Salamander",
+      28903,
+      "existing / Salamander"
+    ],
+    [
+      292,
+      "Cavalier King Charles Spaniel",
+      28789,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      293,
+      "King Charles Spaniel",
+      28789,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      294,
+      "Jack Russell Terrier",
+      28766,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      295,
+      "Terrier",
+      28766,
+      "exclude / breed cap or group of breeds"
+    ],
+    [
+      296,
+      "Humphead wrasse",
+      28727,
+      "candidate / Wrasse"
+    ],
+    [
+      297,
+      "Wrasse",
+      28727,
+      "candidate / Wrasse"
+    ],
+    [
+      298,
+      "Velociraptor",
+      28724,
+      "exclude / extinct or historical population"
+    ],
+    [
+      299,
+      "Jackal",
+      28693,
+      "existing / Jackal"
+    ],
+    [
+      300,
+      "Sea urchin",
+      28671,
+      "candidate / Sea urchin"
+    ]
+  ]
+}

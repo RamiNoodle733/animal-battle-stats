@@ -190,6 +190,8 @@ or its raw `?said=11` response. Day 11 is 初耳アニマル 1日目. At 100 sam
 and `ja-said-11.txt` in `.cache` by default. If Chrome cannot start, the self-contained `.html` replaces the PNG. The post leads
 with the larger gap above the day's median, comparing winning share and the game's log-scaled popularity of names counted once.
 
+For 勝てる気がする。, run `node --no-warnings scripts/ja-hands-picture.mjs [--from file.json | --sample] [--wide] [--out folder]` to compare 1,000+ first hands from `/api/tally?hands` with YouGov. It writes `.cache/ja-hands[-wide][-sample].txt` and a 1080×1350 PNG (1200×675 wide) or standalone HTML. Samples use invented counts and a watermark.
+
 **What a reading costs.** Cloudflare counts every row that is looked at, 5 million a day for everything we have there, and above that no room
 starts until midnight UTC ([limits](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The table grows by about 650 rows a
 day, so the running hour stays in the object’s memory and every hour before it is added up once, in one row of its own (`finished`). `counts`

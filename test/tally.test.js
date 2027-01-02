@@ -353,6 +353,11 @@ test('the Japanese game gets its eleven sums over all days and nothing else, and
     one.add('ja_hand_b7c', 20, Date.now() - 86400000, 0);
     one.add('ja_hand_b7c', 10, Date.now(), 0);
     one.add('ar_hand_000', 10, Date.now(), 0);
+    one.add('ko_beat_p90', 20, Date.now() - 86400000, 0);
+    one.add('ko_hand_fff', 10, Date.now(), 0);
+    one.add('ko_beat_p90', 10, Date.now(), 0);
+    assert.deepEqual(await (await tally(new Request('https://game.test/api/tally?beat=ko'), env)).json(), { days: { all: { ko_beat_p90: 30 } } });
+    assert.deepEqual(await (await tally(new Request('https://game.test/api/tally?hands=ko'), env)).json(), { hands: { fff: 10 } });
     const hands = await tally(new Request('https://game.test/api/tally?hands'), env);
     assert.deepEqual(await hands.json(), { hands: { b7c: 30 } });
     assert.deepEqual(await (await tally(new Request('https://game.test/api/tally?hands=ar'), env)).json(), { hands: { '000': 10 } });

@@ -1,10 +1,11 @@
-// node scripts/images/build-ja-beat.mjs [ja|ar]. Use the same arena, photo, silhouette and font as build-ja-men.
+// node scripts/images/build-ja-beat.mjs [language]. Use the same arena, photo and silhouette as build-ja-men.
 import { existsSync, mkdirSync } from 'node:fs';
 import sharp from 'sharp';
+import { BEAT_LANGS } from '../../astro/src/lib/beat-editions.mjs';
 import facing from '../../data/art-facing.json' with { type: 'json' };
 
 const lang = process.argv[2] || 'ja';
-if (!['ja', 'ar'].includes(lang)) throw new Error('Expected ja or ar');
+if (!BEAT_LANGS.includes(lang)) throw new Error('Expected one of ' + BEAT_LANGS.join(', '));
 const { default: copy } = await import('../../data/tongues/small/' + lang + '-beat.json', { with: { type: 'json' } });
 const dir = 'images/' + lang + '-beat';
 mkdirSync(dir, { recursive: true });
@@ -12,7 +13,9 @@ const human = await sharp('images/human/human.svg', { density: 144 }).resize({ h
 // Both at true size: 360 cm against 175 cm.
 const elephant = await sharp('images/animals/african-elephant.png').trim().flop(!facing.left.includes('african-elephant')).resize({ height: 420 }).png().toBuffer();
 const file = 'C:/Windows/Fonts/YuGothB.ttc';
-const font = lang === 'ar' ? { font: 'Changa ExtraBold 144', fontfile: '.cache/ar-font/Changa.ttf' } : existsSync(file) ? { font: 'Yu Gothic Bold 144', fontfile: file } : { font: 'Noto Sans CJK JP Heavy 144' };
+const font = lang === 'ar' ? { font: 'Changa ExtraBold 144', fontfile: '.cache/ar-font/Changa.ttf' }
+    : lang === 'ko' ? { font: 'Malgun Gothic Bold 144', fontfile: 'C:/Windows/Fonts/malgunbd.ttf' }
+    : existsSync(file) ? { font: 'Yu Gothic Bold 144', fontfile: file } : { font: 'Noto Sans CJK JP Heavy 144' };
 async function label(words, color, width, left, top) {
     const ink = fill => sharp({ text: { ...font, text: '<span foreground="' + fill + '">' + words + '</span>', rgba: true } })
         .resize({ width }).png().toBuffer();

@@ -1,5 +1,6 @@
 ---
 import { PRIZE } from '../lib/prize.mjs';
+import { crowdPage } from '../lib/beat-editions.mjs';
 import { rosterSize } from '../lib/catalog.js';
 // Static weights, not the variable fonts: Safari (WebKit) drew the variable
 // display face at its thinnest weight.
@@ -167,7 +168,7 @@ const year = new Date().getFullYear();
             import '../scripts/together.js';
         </script>
         {/* A film can bring these pages thousands of guests in an hour. They ask the server as good as nothing. */}
-        {(path.startsWith('/ja/') || path.startsWith('/ar/')) && <script>
+        {crowdPage(path) && <script>
             import '../scripts/quiet-guest.js';
         </script>}
         {/* Pounds or kilograms first (styles/units.css), known before the first paint. */}
@@ -219,7 +220,7 @@ const year = new Date().getFullYear();
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content={imageAlt} />
-        <meta property="og:locale" content={lang === 'ar' ? 'ar_SA' : 'en_US'} />
+        <meta property="og:locale" content={lang === 'ar' ? 'ar_SA' : lang === 'ko' ? 'ko_KR' : 'en_US'} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@AnimalBattStats" />
         <meta name="twitter:title" content={title} />
@@ -262,7 +263,7 @@ const year = new Date().getFullYear();
         </script>}
     </head>
     <body class={`game bio-${biome} ${bodyClass}`.trim()}>
-        <a class="skip-link" href="#main">{lang === 'ar' ? title : gameHeader ? 'ゲームへ' : 'Skip to content'}</a>
+        <a class="skip-link" href="#main">{lang === 'ar' || (gameHeader && lang !== 'ja') ? title : gameHeader ? 'ゲームへ' : 'Skip to content'}</a>
         <div class="arena" aria-hidden="true"></div>
 
         {gameHeader ? <slot name="game-header" /> : <header class="hud" lang={english}>

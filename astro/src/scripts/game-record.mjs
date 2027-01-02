@@ -1,4 +1,5 @@
 import { readTon } from './one-ton-save.js';
+import { crowdPage } from '../lib/beat-editions.mjs';
 import { readCalls } from '../lib/call-streak.mjs';
 import plan from '../../../data/mystery-fighters.json' with { type: 'json' };
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
@@ -145,7 +146,7 @@ export function syncLater(user, ask, loadAnimals) {
     if (!left) globalThis.addEventListener('pagehide', () => go(leaving));
     left = true;
 }
-export const syncGames = (...all) => (/^\/(?:ja|ar)\//.test(globalThis.location?.pathname) ? syncLater : send)(...all);
+export const syncGames = (...all) => (crowdPage(globalThis.location?.pathname) ? syncLater : send)(...all);
 
 let sending = Promise.resolve();
 function send(user, ask, loadAnimals) {

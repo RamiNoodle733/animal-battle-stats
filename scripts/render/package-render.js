@@ -77,6 +77,7 @@ const RUNTIME_FILES = [
     'astro/src/lib/device-run.mjs',
     'astro/src/lib/contact.mjs',
     'astro/src/lib/counted.mjs',
+    'astro/src/lib/beat-editions.mjs',
     'astro/src/lib/five.mjs',
     'astro/src/lib/common-spawn.mjs',
     'astro/src/lib/trait-word.mjs',

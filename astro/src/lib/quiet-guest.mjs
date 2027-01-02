@@ -1,8 +1,10 @@
 // On a page full of players one in twenty is counted for all twenty (data/quiet-guests.mjs, scripts/quiet-guest.js), and says so: "rare_start_ja*20".
 // Only for the steps nearly everybody takes. Anything rarer, an account or a payment above all, everybody says for themselves, one by one.
 // The counter (edge/tally.mjs) reads the same lines.
-const USUAL = /^(?:came_ja_(?:rare|size|zoom|beat|men)|(?:rare|size|zoom)_(?:start|finish)_ja|ja_men_(?:start|finish)|came_ar_(?:beat|rare)|rare_(?:start|finish)_ar|(?:ja|ar)_beat_(?:start|finish|p(?:0|[1-9]0|100))|(?:ja|ar)_hand_[0-9a-f]{3}|(?:ja|ar)_km\d+|ja_shelf|offer_seen)$/;
-export const usual = (name) => USUAL.test(name);
+import { beatEvents, beatHand } from './beat-editions.mjs';
+const BEAT = new Set(beatEvents());
+const USUAL = /^(?:came_ja_(?:rare|size|zoom|men)|(?:rare|size|zoom)_(?:start|finish)_ja|ja_men_(?:start|finish)|came_ar_rare|rare_(?:start|finish)_ar|(?:ja|ar)_km\d+|ja_shelf|offer_seen)$/;
+export const usual = (name) => USUAL.test(name) || BEAT.has(name) || beatHand.test(name);
 
 // Neither | nor ~ occurs in the Japanese book. Keep spaces inside a name off the tally's word boundaries.
 export const saidName = name => typeof name === 'string' && name.trim() === name && /^[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー・()（）「」a-zA-Z0-9 ]{0,30}$/u.test(name);

@@ -96,3 +96,10 @@ export function comparisonSource(lang, local, japan) {
     if (lang !== 'ja' && local && comparison(local.days, 0, lang, 1000) !== null) return { lang, days: local.days };
     return { lang: 'ja', days: japan.days };
 }
+
+// A borrowed comparison belongs on the page only, unless the edition also posts it.
+export function comparisonWords(copy, lang, source, shareJapan = false) {
+    const own = source === lang;
+    const key = own && lang !== 'ja' ? 'compare_later' : 'compare';
+    return { compare: copy[key], share: { ...copy.share, compare: own || shareJapan ? copy.share[key] : undefined } };
+}

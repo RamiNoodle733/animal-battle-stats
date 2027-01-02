@@ -1,4 +1,5 @@
 import { calendarDay, dayNumber } from '../../../lib/game-day.mjs';
+import { beatEvents } from './beat-editions.mjs';
 // What our own counter counts (edge/tally.mjs): how often a game is started and finished, and a few other steps. The pages say the name of
 // what happened and nothing else (scripts/analytics.js). A round that isn't the day's own one counts under a name of its own, with "_more".
 // Our Roblox games (lib/five.mjs): taps on each by the place they stand in, and how often the card under a finished round was seen.
@@ -29,11 +30,10 @@ export const COUNTED = new Set([
     ...(!import.meta.env ? ['clicks_play', 'xd_send', 'xd_panic', 'home_type', 'home_fight', 'men_seen', 'men_pick', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
     // So do the small games. Where a visit begins stands on the page itself (data-arrival).
     ...(!import.meta.env ? [
-        'came_ja_rare', 'came_ar_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'came_ja_beat', 'came_ar_beat', 'ja_shelf',
+        'came_ja_rare', 'came_ar_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'ja_shelf',
         ...['ja', 'ar'].flatMap(lang => [lang + '_missing', ...Array.from({ length: 14 }, (_, i) => lang + '_km' + i)]),
         'size_start_ja', 'size_finish_ja', 'zoom_start_ja', 'zoom_finish_ja', 'ja_men_start', 'ja_men_finish',
-        'ar_beat_start', 'ar_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ar_beat_p' + i * 10),
-        'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)
+        ...beatEvents()
     ] : []),
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [

@@ -142,7 +142,7 @@ test('the page to make an account: every line, in each language that has them', 
     const wanted = new Set(linesIn(read('astro', 'src', 'scripts', 'auth.js')));
     for (const line of linesIn(read('astro', 'src', 'lib', 'visit.mjs'))) wanted.add(line);
     const accounts = load('account');
-    assert.deepEqual(Object.keys(accounts).sort(), Object.keys(FILES).sort());
+    assert.deepEqual(Object.keys(accounts).sort(), [...Object.keys(FILES), 'ar'].sort());
     for (const file of ['profile-settings.js', 'join-form.js', 'safe-name.js', 'connect-account.js']) {
         for (const line of linesIn(read('astro', 'src', 'scripts', file))) wanted.add(line);
     }

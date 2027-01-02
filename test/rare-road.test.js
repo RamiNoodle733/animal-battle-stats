@@ -159,9 +159,9 @@ test('only the preview opts in, with no tracking script, session, listing or ear
         if (/^(?:[a-z]{2}\/)?rare-spawn(?:\/unlimited)?\.html$/.test(page)) {
             const enabled = OPEN && page.startsWith('rare-spawn');
             assert.equal(read(file).includes(NAME), enabled, page);
-            if (page.startsWith('ja/')) {
+            if (/^(ja|ar)\//.test(page)) {
                 assert.match(read(file), /data-look="road"[^>]*data-drive=/);
-                assert.ok(read(file).includes('初耳アニマル'));
+                assert.ok(read(file).includes(page.startsWith('ja/') ? '初耳アニマル' : 'أول مرة أسمع عنه'));
             } else if (enabled) assert.match(read(file), /data-look="road"/, page);
             else assert.doesNotMatch(read(file), /data-look="road"|data-preview|rare-road\.|rr-stage/, page);
         }

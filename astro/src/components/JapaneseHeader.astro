@@ -2,17 +2,18 @@
 import GoogleMark from './GoogleMark.astro';
 import UiIcon from './UiIcon.astro';
 import { SITE } from '../lib/site.js';
-import labels from '../../../data/rare/abroad/road/ja.json';
+import japanese from '../../../data/rare/abroad/road/ja.json';
+const { lang = 'ja', labels = japanese } = Astro.props;
 ---
 <header class="hud">
-    <a class="brand" href="/ja" aria-label={labels.Home}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
+    <a class="brand" href={lang === 'ja' ? '/ja' : '/'} aria-label={labels.Home}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
     <div class="hud-right">
         <button class="hud-btn" type="button" data-sound-toggle data-sound-label={labels.Sound} aria-label={labels.Sound} aria-pressed="true"><UiIcon name="sound" /></button>
         <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-keep={labels['Keep my score']} data-profile={labels['My records']} data-currency={labels.BattlePoints} data-welcome={labels['Signed up as {name}'].replace('{name}', '*')}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
     </div>
 </header>
 <template data-join-here>
-    <dialog class="ja-join" aria-labelledby="ja-join-title" data-make={labels['Sign up with this name']} data-making={labels['Signing up']} data-keep={labels['Keep {n} km'].replace('{n}', '*')}>
+    <dialog lang={lang} class="ja-join" aria-labelledby="ja-join-title" data-make={labels['Sign up with this name']} data-making={labels['Signing up']} data-keep={labels['Keep {n} km'].replace('{n}', '*')}>
         <h2 id="ja-join-title">{labels['Sign up']}</h2>
         <button class="hud-btn" type="button" data-close aria-label={labels.Close}><UiIcon name="close" /></button>
         <p>{labels['Only a name']}<span data-join-rank hidden><br />{labels['Your name will also appear in today’s ranking.']}</span></p>

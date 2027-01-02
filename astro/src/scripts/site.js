@@ -588,7 +588,7 @@ function uploadRecords(user) {
         if (!Object.keys(localStorage).some(key => /^abs-record-/.test(key) ? localStorage.getItem(key)?.length > 2 :
             /^(abs-(?:(?:rare-(?:[a-z]{2}-)?|mystery-)(?:\d+|best)|bracket-\d+|zoom|common-best|wrong-size-best)|abs:beat)$/.test(key) && !localStorage.getItem('abs-record-mystery'))) return;
     } catch { return; }
-    const crowd = location.pathname.startsWith('/ja/');
+    const crowd = /^\/(?:ja|ar)\//.test(location.pathname);
     recordUpload = import('./game-record.mjs').then(m => m[crowd ? 'syncLater' : 'syncGames'](user, authApi, loadAnimalIndex)).catch(() => false);
 }
 

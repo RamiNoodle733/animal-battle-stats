@@ -4,6 +4,7 @@ import { dayNumber } from '../lib/extreme-diff-day.mjs';
 import { deviceGames, pending, prepareGames, rarePicks, remember, syncGames, syncLater } from './game-record.mjs';
 import { authApi, loadAnimalIndex, scoresSettled, visitor } from './site.js';
 import '../styles/game-finish.css';
+import { smallRoad } from '../lib/rare-editions.mjs';
 import { OPEN } from '../lib/heard.mjs';
 
 const total = list => list.reduce((a, b) => a + b, 0);
@@ -68,8 +69,8 @@ export async function finish(anchor, answer, value, fresh = true) {
     if (user) {
         // Let the daily or bracket payment write its checked result in the reward transaction first.
         await scoresSettled();
-        // The Japanese game says the best round itself, so nothing has to be read back.
-        if (lang === 'ja') return syncLater(user, authApi, loadAnimalIndex);
+        // Each road edition already shows the best round.
+        if (smallRoad(lang)) return syncLater(user, authApi, loadAnimalIndex);
         await syncGames(user, authApi, loadAnimalIndex);
         if (pending(game, owner).length) return;
         const result = await authApi('game-record');

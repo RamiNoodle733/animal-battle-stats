@@ -29,7 +29,7 @@ const read = (code) => {
 };
 const credits = JSON.parse(fs.readFileSync(path.resolve('data', 'rare', 'credits.json'), 'utf8'));
 
-export const TONGUES_OF_LETTERS = TONGUES_OF_RARE.filter((code) => code !== 'ja' && fs.existsSync(path.resolve('data', 'rare', 'abroad', code, 'letters.json')));
+export const TONGUES_OF_LETTERS = TONGUES_OF_RARE.filter((code) => fs.existsSync(path.resolve('data', 'rare', 'abroad', code, 'letters.json')));
 export const lettersOf = (code) => Object.keys(read(code));
 export const allPath = (code) => `/${code}/${WAYS[code][1]}`;
 export const pathOf = (code, letter) => `/${code}/${WAYS[code][0]}${spell(letter)}${WAYS[code][2] || ''}`;

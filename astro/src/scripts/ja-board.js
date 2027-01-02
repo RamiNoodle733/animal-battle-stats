@@ -4,9 +4,10 @@ import { authApi, toast } from './site.js';
 
 // Both windows and the result share one answer, including a failed lookup. A new payment never needs a GET.
 let saved;
+const lang = document.documentElement?.lang || 'ja';
 function gameToday() {
     const game = window.ABS_USER?.economy?.rare?.game;
-    return game?.tongue === 'ja' && game.day === dayNumber() ? game : null;
+    return game?.tongue === lang && game.day === dayNumber() ? game : null;
 }
 
 export function todayBoard() {
@@ -14,7 +15,7 @@ export function todayBoard() {
     if (!game) return null;
     const user = window.ABS_USER;
     if (saved?.user !== user || saved.day !== game.day) {
-        const answer = authApi(`rare-board&day=${game.day}&tongue=ja`).then(({ ok, body }) => ok && body.data?.day === game.day ? body.data : null);
+        const answer = authApi(`rare-board&day=${game.day}&tongue=${lang}`).then(({ ok, body }) => ok && body.data?.day === game.day ? body.data : null);
         saved = { user, day: game.day, answer };
     }
     return saved.answer;
@@ -53,7 +54,7 @@ export function watchRanking() {
     document.addEventListener('abs:guest', draw);
     plate.addEventListener('click', () => {
         if (window.ABS_USER) return import('./ja-records.js').then(({ ranking }) => ranking()).catch(() => toast(root.dataset.failed));
-        measure('ja_rank_join');
+        measure(lang + '_rank_join');
         document.querySelector('[data-player-chip]').click(); // the sign-up over the game (JapaneseHeader.astro)
     });
     draw();

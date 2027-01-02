@@ -1,13 +1,16 @@
 import '../styles/ja-join.css';
 import '../styles/ja-records.css';
-import lines from '../../../data/rare/abroad/road/ja.json';
+import japanese from '../../../data/rare/abroad/road/ja.json';
+import arabic from '../../../data/rare/abroad/road/ar.json';
 import { badgeAttrs, medal, PRIZE } from '../lib/prize.mjs';
 import { escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
 import { todayBoard } from './ja-board.js';
 
+const lang = document.documentElement.lang;
+const lines = lang === 'ar' ? arabic : japanese;
 const words = (key, values) => lines[key].replace(/\{(\w+)\}/g, (_, field) => values[field]);
-const km = n => n + lines.miles;
+const km = n => lang === 'ar' ? '<bdi dir="ltr">' + n + ' ' + lines.miles + '</bdi>' : n + lines.miles;
 const nameOf = user => user.displayName || user.username;
 
 function open(title, content) {
@@ -41,7 +44,7 @@ export async function ranking() {
     const board = await todayBoard();
     if (!board || document.querySelector('.ja-records[open]')) return;
     open(lines['Today’s ranking'], table(board));
-    measure('ja_rank_open');
+    measure(lang + '_rank_open');
 }
 
 function stats(rare) {
@@ -64,7 +67,7 @@ export function records() {
     const box = open(lines['My records'], `
         <div class="ja-level">
             <b ${badgeAttrs(level, prestige, words)}>${level}</b>
-            <div><strong>${esc(nameOf(user))}</strong>
+            <div><strong><bdi>${esc(nameOf(user))}</bdi></strong>
                 <div class="ja-xp"><i style="width:${full}%"></i></div>
                 <small>${xp}${xpToNext ? ' / ' + xpToNext : ''} XP</small>
             </div>
@@ -72,7 +75,7 @@ export function records() {
         <p class="ja-bp"><img src="${PRIZE.coin.small}" width="26" height="26" alt="">${lines.BattlePoints} <b>${battlePoints}</b></p>
         <h3>${lines['Never Heard Of It']}</h3>${stats(economy?.rare)}
         <a href="/profile">${lines['Profile (English)']}</a>`);
-    measure('ja_me_open');
+    measure(lang + '_me_open');
     todayBoard()?.then(board => {
         if (board && box.open) box.querySelector('a').insertAdjacentHTML('beforebegin', `<h3>${lines['Today’s ranking']}</h3>${table(board)}`);
     });

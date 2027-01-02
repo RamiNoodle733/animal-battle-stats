@@ -14,13 +14,14 @@ const { checkRares } = require('../lib/rare');
 const { questionsOn } = require('../astro/src/lib/rare-day.mjs');
 const { signToken } = require('../lib/auth');
 
-test('the player’s midnight, including the last millisecond of grace, and only Japanese daily games', async t => {
+test('the player’s midnight, including the last millisecond of grace, and the separate Japanese and Arabic daily games', async t => {
     setClock(() => ({ offset: -540 }));
     t.after(() => setClock(() => null));
     const day = 26, start = dayStart(day);
     assert.equal(new Date(start).getUTCHours(), 15);
     assert.equal(board.eligible(day, 'ja', start - 1), false);
     assert.equal(board.eligible(day, 'ja', start), true);
+    assert.equal(board.eligible(day, 'ar', start), true);
     assert.equal(board.eligible(day - 1, 'ja', start + 1800000), true);
     assert.equal(board.eligible(day - 1, 'ja', start + 1800001), false);
     for (const tongue of [undefined, 'en', 'de', ['ja']]) assert.equal(board.eligible(day, tongue, start), false);

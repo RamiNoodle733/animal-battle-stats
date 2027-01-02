@@ -152,7 +152,7 @@ body.game.road-page {
 .rr-trip li strong { display: block; color: var(--kind); margin-top: 2px; }
 
 /* Full-width kana need a little leading. Keep the road visible above the keyboard. */
-body.public-road:lang(ja) { --dock-h: 0px; }
+body.public-road:is(:lang(ja), :lang(ar)) { --dock-h: 0px; }
 .public-road .rs:lang(ja) { font-family: system-ui, sans-serif; }
 .public-road .rs:lang(ja) :is(h1, h2, input, button, .btn, b, strong, .rr-better) {
     text-transform: none; letter-spacing: normal; line-height: 1.2;
@@ -166,14 +166,14 @@ body.public-road:lang(ja) { --dock-h: 0px; }
 .public-road .rs:lang(ja) .rr-result b { font-size: clamp(.96rem, calc(60vw / var(--long)), 1.48rem); white-space: pre-line; }
 .public-road .rs:lang(ja) .rr-result span { font-size: .92rem; }
 .public-road .rs:lang(ja) .rr-trip li b { font-size: clamp(.65rem, calc(27vw / var(--long)), .94rem); }
-.public-road .rs:lang(ja) .rr-trip li { gap: 3px; font-size: .9rem; }
-.public-road .rs:lang(ja) .rr-trip li img { width: 32px; height: 32px; }
-.public-road .rs:lang(ja) .rr-end > div:last-child { flex-flow: row wrap; max-width: 360px; margin: auto; width: 100%; }
-.public-road .rs:lang(ja) .rr-end :is(p, [data-share]) { flex-basis: 100%; }
+.public-road .rs:is(:lang(ja), :lang(ar)) .rr-trip li { gap: 3px; font-size: .9rem; }
+.public-road .rs:is(:lang(ja), :lang(ar)) .rr-trip li img { width: 32px; height: 32px; }
+.public-road .rs:is(:lang(ja), :lang(ar)) .rr-end > div:last-child { flex-flow: row wrap; max-width: 360px; margin: auto; width: 100%; }
+.public-road .rs:is(:lang(ja), :lang(ar)) .rr-end :is(p, [data-share]) { flex-basis: 100%; }
 /* The buttons stand right under the result, above the road, so every phone shows them without scrolling.
    In Japan X stands beside the next round. Its half stays free until it is there, so nothing jumps. */
-.public-road .rs:lang(ja) .rr-end :is(.xd-x, [data-more]) { flex: 0 0 calc(50% - 4px); min-width: 0; padding-inline: 5px; font-size: clamp(.94rem, 4.3vw, 1.08rem); gap: 6px; }
-.public-road .rs:lang(ja) .rr-end > div:last-child { justify-content: flex-start; }
+.public-road .rs:is(:lang(ja), :lang(ar)) .rr-end :is(.xd-x, [data-more]) { flex: 0 0 calc(50% - 4px); min-width: 0; padding-inline: 5px; font-size: clamp(.94rem, 4.3vw, 1.08rem); gap: 6px; }
+.public-road .rs:is(:lang(ja), :lang(ar)) .rr-end > div:last-child { justify-content: flex-start; }
 .public-road .rr-end .rr-rank {
     --plate: var(--plate-steel); flex: 0 0 100%; height: 54px; gap: 8px; padding: 2px 8px;
     font-size: clamp(.8rem, 3.7vw, .96rem); color: #fff;
@@ -189,7 +189,7 @@ body.public-road:lang(ja) { --dock-h: 0px; }
 /* An animal we don't have: the reply under our film on X, with the name somebody typed already in it. */
 .rr-missing { display: grid; gap: 5px; flex: 0 0 100%; text-align: center; }
 .rr-missing[hidden] { display: none; }
-.public-road .rs:lang(ja) .rr-missing .btn { width: 100%; max-width: none; min-width: 0; padding-inline: 8px; gap: 7px; font-size: clamp(.68rem, calc(min(74vw, 290px) / var(--long)), 1.08rem); white-space: nowrap; }
+.public-road .rs:is(:lang(ja), :lang(ar)) .rr-missing .btn { width: 100%; max-width: none; min-width: 0; padding-inline: 8px; gap: 7px; font-size: clamp(.68rem, calc(min(74vw, 290px) / var(--long)), 1.08rem); white-space: nowrap; }
 .rr-missing :is(svg, span) { flex: none; }
 .rr-missing small { color: var(--text-2); font-size: .86rem; }
 /* Whoever liked it finds the next seven questions here tomorrow: our own account on X says so every day. */
@@ -198,7 +198,7 @@ body.public-road:lang(ja) { --dock-h: 0px; }
     color: #fff; font-size: clamp(.84rem, 3.9vw, .96rem); font-weight: 750; text-decoration: underline; text-underline-offset: 4px;
 }
 /* The link to all records already says the best distance. */
-.public-road .rs:lang(ja) .rr-end:has([data-game-record]) [data-best]:not([data-note]) { display: none; }
+.public-road .rs:is(:lang(ja), :lang(ar)) .rr-end:has([data-game-record]) [data-best]:not([data-note]) { display: none; }
 .public-road .rs:lang(ja)[data-tight] .rs-ask h2 { font-size: 1.18rem; }
 .public-road .rs:lang(ja)[data-keyboard] .rs-ask h2 { font-size: 1rem; }
 
@@ -325,3 +325,40 @@ body.public-road:lang(ja) { --dock-h: 0px; }
     .public-road .rr-start p { font-size: .91rem; }
     .public-road [data-drive][data-split] .rr-start { gap: 6px; }
 }
+
+/* Arabic text flows from the right. The map, its banks, and each number
+   with its unit have the same physical order as on the other roads. */
+.public-road:lang(ar) .rs { line-height: 1.5; }
+.public-road:lang(ar) :is(h1, h2, small, input, button, .btn, b, strong, .rr-better, .rs-says) {
+    letter-spacing: normal; text-transform: none; line-height: 1.45;
+}
+.public-road:lang(ar) :is(.rr-stage, .rr-signs, .rr-trip, .rr-end h2, [data-points], [data-miles], [data-pay-xp], .signed-in .who) {
+    direction: ltr; unicode-bidi: isolate;
+}
+.public-road:lang(ar) :is(.rr-trip b, .rr-signs b) { direction: rtl; line-height: 1.28; }
+.public-road:lang(ar) .rr-start h1 { font-size: min(9.2vw, 7vh, 64px); font-weight: 800; }
+.public-road:lang(ar) .rr-start h1 small { display: block; font-size: .6em; }
+.public-road:lang(ar) .rr-start p { line-height: 1.5; }
+.public-road:lang(ar) .rs-ask h2 { font-size: clamp(1.2rem, 6.3vw, 2.15rem); }
+.public-road:lang(ar) .rs-ask h2 small { font-size: 1rem; }
+.public-road:lang(ar) .rs-top { font-size: 1rem; }
+.public-road:lang(ar) .rs-top [data-turn] { text-align: right; }
+.public-road:lang(ar) .rs-top [data-miles] { text-align: left; }
+.public-road:lang(ar) .rs-box :is(input, button) { font: 800 clamp(1rem, 5vw, 1.35rem)/1.45 var(--font-body); }
+.public-road:lang(ar) .rs-box input { text-align: right; border-radius: 0 9px 9px 0; }
+.public-road:lang(ar) .rs-box i { transform-origin: right; }
+.public-road:lang(ar) [data-tight] .rs-ask h2 { font-size: 1.1rem; }
+.public-road:lang(ar) [data-keyboard] .rs-ask h2 { font-size: 1rem; }
+.public-road:lang(ar) .rr-signs b { font-size: clamp(.65rem, calc(var(--sign-width) * 1.35 / var(--long)), .92rem); }
+.public-road:lang(ar) .rr-result b { font-size: clamp(.94rem, calc(66vw / var(--long)), 1.45rem); }
+.public-road:lang(ar) .rr-result span { margin-inline: .35em 0; font-size: .9rem; }
+.public-road:lang(ar) .rr-trip li b { font-size: clamp(.62rem, calc(32vw / var(--long)), .9rem); }
+.public-road:lang(ar) .rr-end h2 { line-height: 1.15; }
+.public-road:lang(ar) .rr-end [data-place] { line-height: 1.45; }
+.public-road:lang(ar) .rr-end .rr-rank { white-space: normal; }
+.public-road:lang(ar) [data-pay-part="say"]:empty, .public-road:lang(ar) [data-pay-why]:empty { display: none; }
+.public-road:lang(ar) .ja-join h2 { font-family: var(--font-display); margin: 0 0 0 44px; }
+.public-road:lang(ar) .ja-join [data-close] { right: auto; left: 12px; }
+.public-road:lang(ar) .ja-join input { text-align: left; }
+.public-road:lang(ar) .ja-places bdi, .public-road:lang(ar) .ja-level bdi { direction: ltr; }
+.public-road:lang(ar) .ja-records dd, .public-road:lang(ar) .ja-bp b { margin-left: 0; margin-right: auto; }

@@ -1,5 +1,11 @@
 # The names of Rare Spawn in other languages
 
+## Arabic road
+
+Run `node scripts/rare-abroad/build.mjs 11 ar` from the project root with the supplied book in `.cache/ar-names/`. It reads the November 2026 lookup table, redirects, merged names, everyday words and their reviewed payments. The original animal page counts take precedence for Cat and Wolf. Existing calendars are preserved. There are no Arabic letter pages. The Arabic fixture is separate in `test/fixtures/rare-answers-ar.json`. Untranslated shared lines are empty in the Arabic section of `said/extra.json`.
+
+## Shared pipeline
+
 These scripts make `data/rare/abroad/<language>/` (what each file is: `docs/languages.md`). They run from the repo's folder, in this order. The
 raw data is too big for the repo and lives in `.cache/rare-abroad` (not in Git).
 

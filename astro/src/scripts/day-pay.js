@@ -45,6 +45,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         panel.hidden = !panel.querySelector('[data-pay-part]:not([hidden])');
     }
     function note(html) {
+        if (!html) return hide();
         part('say');
         $('[data-pay-part="say"]').innerHTML = html;
     }
@@ -115,7 +116,8 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         if (!reward) {
             if (!open) return;
             week.hide();
-            return note(result.status === 401 ? linked(say('You’ve been logged out. <a>Log in</a> and this score gets saved.'), logIn())
+            if (result.status !== 401 && !say('Try again')) return note(say('No connection. Refresh the page.'));
+            return note(result.status === 401 ? signIn(say('You’ve been logged out. <a>Log in</a> and this score gets saved.'))
                 : `${say('Your score couldn’t be saved to your account.')} <button class="xd-link" type="button" data-pay-retry>${say('Try again')}</button>`);
         }
         markSaved(games.map(({ day }) => day));
@@ -139,6 +141,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
     /* ---------------------------------------------------------------- a guest */
 
     const back = () => encodeURIComponent(location.pathname);
+    const signIn = line => linked(line || '<a>' + say('Log in') + '</a>', logIn());
     const logIn = () => `/login?returnTo=${back()}`;
     async function invite(fresh) {
         const games = waiting(null);
@@ -148,12 +151,12 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         const here = onThisDevice(today());
         paintStreak(here.played || !own.counted ? here : { ...own, played: own.counted }, fresh);
         if (here.played) countedToday(today(), here.streak).catch(() => {});
-        if (!days.length) return finishedOn(today())?.saved ? note(linked(say('This score is on an account. <a>Log in</a> to keep the streak going.'), logIn())) : hide();
+        if (!days.length) return finishedOn(today())?.saved ? note(signIn(say('This score is on an account. <a>Log in</a> to keep the streak going.'))) : hide();
         const total = (key) => days.reduce((sum, day) => sum + day[key], 0);
         week.show(null);
         document.dispatchEvent(new Event('abs:waiting'));
         part('sum', 'join');
-        $('[data-pay-why]').textContent = own.streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: own.streak }) : say('Make a free account to keep it.');
+        $('[data-pay-why]').textContent = (own.streak > 1 && say('Make a free account to keep it, and your {n}-day streak.', { n: own.streak })) || say('Make a free account to keep it.');
         week.waits(waitingLine(total('coins'), total('xp')));
         join.toggleAttribute('data-streak', own.streak > 1);
         offerJoin(join, back());
@@ -164,7 +167,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
     function draw(fresh = false) {
         if (!open || player === undefined) return;
         if (player) settle(fresh);
-        else if (window.ABS_UNSURE) note(linked(say('Your score is safe on this device, but the server isn’t answering. <a>Refresh</a> to see what it pays.'), location.pathname));
+        else if (window.ABS_UNSURE) note(linked(say('Your score is safe on this device, but the server isn’t answering. <a>Refresh</a> to see what it pays.'), location.pathname) || say('No connection. Refresh the page.'));
         else invite(fresh);
     }
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) { week.wait(); draw(); } });

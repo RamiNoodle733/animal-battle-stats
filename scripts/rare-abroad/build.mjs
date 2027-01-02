@@ -1,5 +1,6 @@
 // Step 2 per language: names files, game.json, page.json, ladders.json -> W/data/rare/abroad/<code>. node build.mjs [first day] [codes…] [--new-days]
 import fs from 'node:fs';
+import { packNames } from './pack.mjs';
 import { baseFile, cache, here, ours, root, fixOf } from './where.mjs';
 import { BAD, CLERGY, FAMILY_NAME, FRESH } from './shown.mjs';
 
@@ -9,6 +10,12 @@ const en = await import(`file:///${root}/astro/src/lib/rare.mjs`);
 const { FAMILY } = await import(`file:///${root}/scripts/families.mjs`);
 const NEW_DAYS = process.argv.includes('--new-days'), args = process.argv.slice(2).filter((a) => a !== '--new-days');
 const FIRST = Number(args[0] || 6), codes = args.length > 1 ? args.slice(1) : ABROAD;
+// Arabic already has the merged book. It needs none of the multi-language download cache.
+if (codes.includes('ar')) {
+    const { buildArabic } = await import('./build-ar.mjs');
+    buildArabic(FIRST, NEW_DAYS);
+    if (codes.length === 1) process.exit(0);
+}
 const own = ours(), ourOwn = new Map(own.map((o) => [o.q, o])), byOwn = new Map(own.map((o) => [o.n, o.q]));
 const enName = new Map(); // an English name -> our animal
 for (const f of fs.readdirSync(`${root}/data/rare/names`)) { const { animals, names } = read(`${root}/data/rare/names/${f}`); for (const line of names) { const at = line.lastIndexOf('|'); const a = animals[line.slice(at + 1)]; const k = en.keyOf(line.slice(0, at)); const its = (one) => (en.keyOf(one[0]) === k ? 1e9 : 0) + one[1]; if (!enName.has(k) || its(enName.get(k)) < its(a)) enName.set(k, a); } } // ("crow" is the crow first, and only then what a rooster does)
@@ -37,7 +44,7 @@ const THING = {
     fr: /\b(viande|[ée]levage|lait|chasse|peau|œufs?|oeufs?|liste|anatomie|histoire|corne|venin|piq[uû]re|morsure|sang|huile|course|dressage|races?|reproduction|[ée]volution)\b/i, it: /\b(carne|latte|allevamento|caccia|pelle|uov[ao]|lista|anatomia|storia|corno|veleno|puntura|morso|sangue|olio|corsa|addestramento|razz[ae]|riproduzione|evoluzione)\b/i,
     pl: /\b(mi[ęe]so|mleko|hodowla|polowani[ea]|jaj[oa]|sk[óo]ra|lista|anatomia|historia|r[óo]g|jad|ugryzienie|u[żz][ąa]dlenie|krew|olej|wy[śs]cigi?|tresura|rasy?|rozmna[żz]anie|ewolucja)\b/i };
 const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-for (const code of codes) {
+for (const code of codes.filter(code => code !== 'ar')) {
     const flat = code === 'ja' ? japanese : standard;
     const raw = read(`${here}/said/${code}.json`), fix = fixOf(code), wrong = [], leadsTo = new Map(), known = (who) => { const q = leadsTo.get(en.keyOf(who)) || idOf(who); if (!q) wrong.push(who); return q; }, tongues = read(baseFile(code)), daily = read(`${root}/data/tongues/daily/${code}.json`, {}).lines || EXTRA[code];
     const fresh = FRESH.includes(code);
@@ -202,19 +209,7 @@ for (const code of codes) {
         for (const one of others) { const name = flat(one[0]), plural = many.test(name) && (!many.test(best) || name.startsWith(best)); if (one[1] >= 40 && one[3] === top[3] && name !== best && !plural && worth(one[1]) <= worth(top[1]) + 15 && !rows.some(([text, entry]) => entry === top && text === name)) spelled.add(name); } }
     words.own = [...spelled];
     const out = `${root}/data/rare/abroad/${code}`; fs.rmSync(`${out}/names`, { recursive: true, force: true }); fs.mkdirSync(`${out}/names`, { recursive: true });
-    // a letter with many names: its best-known animals in one file, the others by their second letter (all animals with the same name stay together)
-    const pack = (rows) => { const animals = [], names = [], at = new Map(); for (const [, text, entry] of rows) { if (!at.has(entry)) { at.set(entry, animals.length); animals.push(entry); } names.push(`${text}|${at.get(entry)}`); } return { animals, names }; };
-    const files = new Map(), weigh = (rows) => { const { animals, names } = pack(rows); const text = JSON.stringify(animals) + JSON.stringify(names); return fresh ? Buffer.byteLength(text) : text.length; }; count.split = {};
-    for (const [letter, rows] of lines) {
-        if (weigh(rows) <= 190e3) { files.set(letter, pack(rows)); continue; }
-        const same = new Map(); for (const row of rows) same.set(row[0], [...(same.get(row[0]) || []), row]);
-        const best = (key) => Math.max(...same.get(key).map(([, , entry]) => entry[1] || 0)), top = new Set(); let size = 0;
-        for (const key of [...same.keys()].map((key) => [key, best(key)]).sort((x, y) => y[1] - x[1]).map(([key]) => key)) { size += weigh(same.get(key)); if (size > 125e3) break; top.add(key); }
-        files.set(letter, pack(rows.filter(([key]) => top.has(key))));
-        const second = new Map(); for (const row of rows.filter(([key]) => !top.has(key)).sort((x, y) => (x[0][1] < y[0][1] ? -1 : x[0][1] > y[0][1] ? 1 : 0))) second.set(row[0][1], [...(second.get(row[0][1]) || []), row]);
-        let part = [], cuts = '', at = 0; for (const [two, some] of second) { if (part.length && weigh([...part, ...some]) > 165e3) { files.set(`${letter}${at}`, pack(part)); at += 1; cuts += two; part = []; } part.push(...some); }
-        files.set(`${letter}${at}`, pack(part)); count.split[letter] = cuts; if (at > 9) throw new Error(`${code} ${letter}: too many pieces`);
-    }
+    const files = packNames(lines, count, code, fresh);
     let bytes = 0; for (const [letter, { animals, names }] of files) { const text = JSON.stringify({ animals, names }); bytes += text.length; fs.writeFileSync(`${out}/names/${letter}.json`, text); }
     // ---- which questions have enough animals, and their examples
     const pointsOf = (a) => T.pointsOf(a.looks || 0);

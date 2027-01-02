@@ -9,7 +9,7 @@ import { newRules } from '../lib/rare-scale.mjs';
 export const makeRarePay = (game) => makeDayPay({
     ...game,
     action: 'rare',
-    labels: { finish: 'Playing today', get points() { return newRules(game.today(), null, tongue()) ? 'Your miles' : 'Your points'; } },
+    labels: { ...(tongue() === 'ar' ? { finish: 'Today’s 7', streak: 'Streak' } : { finish: 'Playing today' }), get points() { return newRules(game.today(), null, tongue()) ? 'Your miles' : 'Your points'; } },
     rules: { addDays, newSave },
     send: ({ day, typed }) => ({ day, typed, ...(tongue() !== 'en' && { tongue: tongue() }) }),
     ours: (theirs) => (theirs.tongue || 'en') === tongue(),

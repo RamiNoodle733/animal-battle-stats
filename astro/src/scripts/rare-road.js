@@ -1,6 +1,6 @@
 import map from '../../../images/road/road.json';
 import { SECONDS, lineFor, KINDS as oldKinds, pointsOf, kindOf as oldKind } from '../lib/rare.mjs';
-import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf, onward, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
+import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf as roadMiles, onward, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
 import { photo, shown, small, write } from './rare-card.js';
 import { buzz, sfx } from './sfx.js';
 import { say } from '../lib/tongue.mjs';
@@ -75,7 +75,7 @@ function scenery(root, strip, here) {
     };
 }
 
-function makeSign([name, looks, id], score = milesOf, grade = kindOf) {
+function makeSign([name, looks, id], score, grade = kindOf) {
     const points = score(looks);
     const el = document.createElement('li');
     const face = document.createElement('div');
@@ -98,7 +98,7 @@ function stopLabel(pick, grade, format) {
     const value = document.createElement('strong');
     const miles = pick?.points || 0;
     li.className = `rs-${grade(miles).id}`;
-    write(name, pick?.name || say('Nothing'));
+    write(name, pick?.name ?? say('Nothing'));
     value.textContent = `+${format(miles)}`;
     label.append(name, value);
     if (pick?.photo) li.append(image(small(pick.photo)));
@@ -107,6 +107,7 @@ function stopLabel(pick, grade, format) {
 }
 
 export function makeRoad(box, $, here, rules = {}) {
+    const milesOf = rules.pointsOf || roadMiles;
     const preview = !box.dataset.drive;
     const foreign = Boolean(box.dataset.tongue);
     const record = foreign ? 'abs-rare-' + box.dataset.tongue + '-best' : bestKey;
@@ -302,7 +303,7 @@ export function makeRoad(box, $, here, rules = {}) {
         write($('name'), got ? shown(got) : (skipped ? say('Skipped.') : say('{s} seconds, zero animals.', { s: SECONDS })));
         $('points').textContent = got ? `+${format(points)}` : format(0);
         $('kind').textContent = got ? (rules.kindName?.(kind.id) || say(kind.name)) : '';
-        $('line').textContent = got ? (rules.lineFor || lineFor)(kind.id, got.name, turn) : say('next one. type anything.');
+        $('line').textContent = got ? (got.line ?? (rules.lineFor || lineFor)(kind.id, got.name, turn)) : say('next one. type anything.');
         miles = origin = total - points;
         arrival = total;
         launch = points && !motion.matches ? 1 : 0;

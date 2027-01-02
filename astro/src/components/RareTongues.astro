@@ -1,10 +1,11 @@
 ---
 // Rare Spawn in every language it speaks. here: the language of this page.
 import { PLAYABLE, nameOf, pathIn } from '../lib/rare-tongues.js';
+import { smallRoad } from '../lib/rare-editions.mjs';
 import { OPEN } from '../lib/heard.mjs';
 
 const { here = 'en', endless = false, label = 'Language' } = Astro.props;
 ---
-<nav id={(OPEN && here === 'en') || here === 'ja' ? 'languages' : undefined} class="rs-tongues" aria-label={label}>
-    {['en', ...PLAYABLE].map((code) => <a href={pathIn(code, endless)} lang={code} hreflang={code === 'ja' ? undefined : code} aria-current={code === here ? 'page' : undefined}>{nameOf(code)}</a>)}
+<nav id={(OPEN && here === 'en') || smallRoad(here) ? 'languages' : undefined} class="rs-tongues" aria-label={label}>
+    {['en', ...PLAYABLE].map((code) => <a href={pathIn(code, endless)} lang={code} hreflang={smallRoad(code) ? undefined : code} aria-current={code === here ? 'page' : undefined}>{nameOf(code)}</a>)}
 </nav>

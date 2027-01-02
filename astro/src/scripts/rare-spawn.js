@@ -292,6 +292,7 @@ function end(fresh = false) {
     const mine = ++round;
     const sum = total();
     const day = game.kind === 'day';
+    box.dataset.sum = sum;
     $('verdict').textContent = rules.verdict(sum);
     if (preview) { view('end'); return road.end(game.picks, sum, dare?.code === game.code && dare.points); }
     if (!road) $('tiles').innerHTML = game.picks.map((pick, place) => `<li class="rs-${kindOf(pick?.points || 0).id}" style="--i:${place}">${pick?.photo ? `<img src="${photo(pick.photo)}" width="160" height="145" alt="" />` : '<i></i>'}<b>${esc(pick?.name || say('Nothing'))}</b><strong>+${pick?.points || 0}</strong></li>`).join('');

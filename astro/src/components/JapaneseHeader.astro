@@ -8,11 +8,11 @@ import labels from '../../../data/rare/abroad/road/ja.json';
     <a class="brand" href="/ja" aria-label={labels.Home}><img src={SITE.logoHeader} alt="" width="40" height="40" /></a>
     <div class="hud-right">
         <button class="hud-btn" type="button" data-sound-toggle data-sound-label={labels.Sound} aria-label={labels.Sound} aria-pressed="true"><UiIcon name="sound" /></button>
-        <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-profile={labels['Your profile']} data-currency={labels.BattlePoints} data-welcome={labels['Signed up as {name}']}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
+        <a class="player-chip" href="/login" data-player-chip data-offline={labels['No connection. Refresh the page.']} data-register={labels['Sign up']} data-keep={labels['Keep my score']} data-profile={labels['Your profile']} data-currency={labels.BattlePoints} data-welcome={labels['Signed up as {name}']}><span class="lvl">?</span><span class="who">{labels['Log in']}</span></a>
     </div>
 </header>
 <template data-join-here>
-    <dialog class="ja-join" aria-labelledby="ja-join-title" data-make={labels['Sign up with this name']} data-making={labels['Signing up']}>
+    <dialog class="ja-join" aria-labelledby="ja-join-title" data-make={labels['Sign up with this name']} data-making={labels['Signing up']} data-keep={labels['Keep {n} km']}>
         <h2 id="ja-join-title">{labels['Sign up']}</h2>
         <button class="hud-btn" type="button" data-close aria-label={labels.Close}><UiIcon name="close" /></button>
         <p>{labels['Only a name']}</p>
@@ -27,6 +27,10 @@ import labels from '../../../data/rare/abroad/road/ja.json';
 <style>
     /* While a question runs there is nothing to tap but the game. */
     :global(.public-road:has([data-phase]:not([data-phase="start"], [data-phase="end"]))) .player-chip:not(.signed-in) { visibility: hidden; }
+    /* After a round it offers what somebody wants right then: to keep it. */
+    .player-chip.keep { border-image-source: var(--plate-gold); color: #1d1400; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); animation: keep .5s var(--spring); }
+    @keyframes keep { from { scale: .8; } }
+    @media (prefers-reduced-motion: reduce) { .player-chip.keep { animation: none; } }
 </style>
 <script>
     import { canQuick } from '../lib/one-tap.mjs';
@@ -39,6 +43,21 @@ import labels from '../../../data/rare/abroad/road/ja.json';
         event.preventDefault();
         import('../scripts/ja-join.js').then(({ joinHere }) => joinHere()).catch(() => location.assign(chip.href));
     });
+    // 3,000 people finished a round in half an hour on January 1, 2027, and the offer to keep it stands below the road, where hardly anybody gets.
+    // So the button at the top, which is always in sight, says it once a round is over.
+    const game = document.querySelector<HTMLElement>('[data-rare][data-phase], [data-extreme][data-phase]');
+    const label = () => {
+        if (!chip || chip.classList.contains('signed-in') || !canQuick()) return;
+        const over = ['end', 'over'].includes(game!.dataset.phase!), words = over ? chip.dataset.keep! : chip.dataset.register!;
+        chip.classList.toggle('keep', over);
+        chip.querySelector('.who')!.textContent = words;
+        chip.setAttribute('aria-label', words);
+    };
+    if (chip && game) {
+        new MutationObserver(label).observe(game, { attributes: true, attributeFilter: ['data-phase'] });
+        document.addEventListener('abs:guest', label);
+        document.addEventListener('abs:user', () => chip.classList.remove('keep'));
+    }
     try {
         const name = sessionStorage.getItem('abs:welcome');
         if (chip && name) {

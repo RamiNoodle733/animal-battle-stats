@@ -4,6 +4,8 @@
 export const TOGETHER = true;
 export const WHERE = '/api/together';
 export const MOST = 24;
+// Our own server, where a request costs nothing of the 100,000 a day. It can't see this site's cookie there (scripts/together.js, scripts/quiet-guest.js).
+export const BACKEND = 'https://animal-battle-stats.onrender.com';
 // true: nobody waits for the answer, so it can wait for company.
 const KINDS = new Map([
     ['GET /api/auth me', false],

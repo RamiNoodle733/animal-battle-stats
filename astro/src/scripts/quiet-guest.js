@@ -1,10 +1,17 @@
 // One film can bring Japan's game sixty guests a minute, and all our pages together have 100,000 requests a day at Cloudflare. So on a
 // Japanese page a guest asks our server nothing until they want an account: what the page has to know stands in data/quiet-guests.mjs.
+// What does have to be asked or counted goes straight to our own server, past Cloudflare's Worker, and costs nothing of that share.
 // And where the crowd is, one player in ten or twenty is counted for all of them, with an account or without. Google's report gets everybody.
 // It runs in the head, right after together.js and before anybody asks (layouts/Base.astro). docs/tally.md
 import * as names from '../../../data/quiet-guests.mjs';
 import { calendarDay } from '../../../lib/game-day.mjs';
 import { nameIdea, usual } from '../lib/quiet-guest.mjs';
+import { BACKEND } from '../lib/together.mjs';
+
+// Our server can't see the cookie at its own address. So it gets what a guest asks, and from an account whatever carries that account's token.
+// Who somebody is, signing up, logging in and out are about the cookie and go the usual way.
+const OWN = /^\/api\/auth\?action=(?:rare|rare-board|game-record|daily-games|extreme|record|world|name)(?:&|$)/;
+const GUESTS = /^\/api\/(?:auth\?action=me|community\?action=week)(?:&|$)/;
 
 if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const ask = window.fetch.bind(window), beacon = navigator.sendBeacon?.bind(navigator);
@@ -20,6 +27,16 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
 
     const told = (u) => /^\/api\/(?:animals\?action=notify|community\?action=(?:visit|ping))$/.test(u);
     const nothing = () => Promise.resolve(new Response(null, { status: 204 }));
+    // A network that lets nobody through to that address gets everything the usual way.
+    let closed = false;
+    const straight = (all) => {
+        const [u, options] = all;
+        return closed ? ask(...all) : ask(BACKEND + u, { ...options, credentials: 'omit' }).catch((error) => {
+            if (options?.signal?.aborted) throw error;
+            closed = true;
+            return ask(...all);
+        });
+    };
     // "Still here" goes out once a page, together with its first request. Repeated every minute and a half it would be most of what an account costs.
     let here = false;
     const said = (data, headers) => new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json', ...headers } });
@@ -31,27 +48,37 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
 
     const put = (where, name, value) => { try { Object.defineProperty(where, name, { value, configurable: true, writable: true }); } catch { /* as before */ } };
     put(window, 'fetch', (...all) => {
-        const [u, { method = 'GET' } = {}] = all;
+        const [u, { method = 'GET', headers } = {}] = all;
         if (u === '/api/community?action=ping') {
             if (here) return nothing();
             here = true;
         }
-        if (typeof u !== 'string' || !u.startsWith('/api/') || !quiet()) return ask(...all);
+        if (typeof u !== 'string' || !u.startsWith('/api/')) return ask(...all);
+        if (!quiet()) return headers?.Authorization && (told(u) || OWN.test(u)) ? straight(all) : ask(...all);
         if (told(u)) return speaks ? ask(...all) : nothing();
         if (method !== 'GET') {
-            if (u.startsWith('/api/auth?') && u !== '/api/auth?action=world') account = true;
+            if (u === '/api/auth?action=world') return straight(all);
+            if (u.startsWith('/api/auth?')) account = true;
             return ask(...all);
         }
         // In the daily game the answer also says what last week's best player picked.
         if (u === '/api/auth?action=me' && !document.querySelector('[data-extreme]')) return now().then((date) => said({ success: true, data: { user: null } }, date));
         if (u === '/api/auth?action=providers') return Promise.resolve(said({ success: true, data: names.WAYS }));
         if (u === '/api/auth?action=name&name=') return Promise.resolve(said({ free: false, ideas: [nameIdea(names), nameIdea(names)] }));
-        return ask(...all);
+        // Our stream is in English.
+        if (u === '/api/live') return Promise.resolve(said({}));
+        return OWN.test(u) || GUESTS.test(u) ? straight(all) : ask(...all);
     });
     if (beacon) put(navigator, 'sendBeacon', (u, data) => {
-        if (told(u)) return (quiet() && !speaks) || beacon(u, data);
-        if (many === 1 || u !== '/api/tally' || typeof data !== 'string') return beacon(u, data);
-        const words = data.split(' ').map((name) => (!usual(name) ? name : speaks ? `${name}*${many}` : '')).filter(Boolean);
-        return !words.length || beacon(u, words.join(' '));
+        if (told(u)) {
+            if (quiet()) return !speaks || beacon(u, data);
+            if (!window.ABS_TOKEN || !data?.words) return beacon(u, data);
+            straight([u, { method: 'POST', keepalive: true, headers: { 'Content-Type': data.type, Authorization: 'Bearer ' + window.ABS_TOKEN }, body: data.words }]).catch(() => {});
+            return true;
+        }
+        // (a name Extreme Diff doesn't have is looked up by the counter itself)
+        if (u !== '/api/tally' || typeof data !== 'string' || data.startsWith('miss_')) return beacon(u, data);
+        const words = data.split(' ').map((name) => (many === 1 || !usual(name) ? name : speaks ? `${name}*${many}` : '')).filter(Boolean);
+        return !words.length || beacon(closed ? u : BACKEND + u, words.join(' '));
     });
 }

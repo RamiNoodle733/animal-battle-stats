@@ -267,10 +267,12 @@ test('the requests our own Worker took stand under the UTC day, as they are, and
     t.mock.timers.enable({ apis: ['Date'], now });
     t.mock.method(Math, 'random', () => 0.99);
     one.add('share', 600, now); // a crowded hour
-    for (const taken of ['25', '40', '0', '-3', '2.5', 'many', '100001', undefined]) assert.equal((await send('share', taken)).status, 204, taken);
+    for (const taken of ['me=12&together=8', 'me=3&page=-3&rare-board=2&tally=2.5&api=100001&X=5']) assert.equal((await send(undefined, taken)).status, 204, taken);
+    for (const taken of ['', '7', 'many', 'me=0']) assert.equal((await send(undefined, taken || '=')).status, 400, taken);
     assert.equal((await send('asked_2026-12-27')).status, 400);
-    assert.equal((await send('asked_2026-12-27', '7')).status, 400); // the word is nothing, the number is ours
-    assert.equal(one.read(now).days['2026-12-26']['asked_2026-12-27'], 72);
+    const { share, ...asked } = one.read(now).days['2026-12-26'];
+    assert.equal(share, 600);
+    assert.deepEqual(asked, { 'asked_2026-12-27': 25, 'asked_2026-12-27_me': 15, 'asked_2026-12-27_together': 8, 'asked_2026-12-27_rare-board': 2 });
 });
 
 // Cloudflare stops every room we have once 5 million rows a day were looked at, and a reading used to look at all of them.

@@ -1,0 +1,92 @@
+'use strict';
+
+// Our own counter is a Worker (edge/tally.mjs), and every request to a Worker comes off the 100,000 our free plan has for a day. So the Japanese
+// pages, where a film brings a crowd, send their counts to this server's own address (astro/src/scripts/quiet-guest.js), and once a minute they go
+// on in one piece: one request a minute, however many are playing. While the day's share is used up they wait here, each in its own hour.
+// A restart loses what hadn't gone on yet. Nobody's address is kept longer than the running minute, and only to stop a flood. docs/tally.md
+
+const MINUTE = 60000, HOUR = 60 * MINUTE;
+const LONGEST = 1500; // letters in one message: 24 steps, or somebody's seven answers
+const MOST = 4000; // different messages in one hour
+const ROOM = 6000000; // letters in all of them, when they wait for hours
+const ROWS = 500, AT_ONCE = 5; // in one request, and requests in one go when a lot has waited
+const A_MINUTE = 120; // messages from one address
+const WORD = /^(?:[a-z][a-z0-9_-]{1,59}(?:\*\d{1,3})?|(?:said|gap)_[^\s<>&"'\\]{1,450})$/;
+
+function createRelay({ post, now = Date.now, log = console }) {
+    const hours = new Map(); // hour -> message -> how often
+    const senders = new Map();
+    let minute = 0, letters = 0, going = null, silent = false;
+
+    function keep(hour, text, times) {
+        const texts = hours.get(hour) || new Map();
+        if (!texts.has(text)) {
+            if (texts.size >= MOST || letters + text.length > ROOM) return false;
+            letters += text.length;
+        }
+        hours.set(hour, texts.set(text, (texts.get(text) || 0) + times));
+        return true;
+    }
+
+    // The status to answer with.
+    function take(text, address = '') {
+        const time = now(), current = Math.floor(time / MINUTE);
+        if (current !== minute) {
+            minute = current;
+            senders.clear();
+        }
+        const sent = (senders.get(address) || 0) + 1;
+        senders.set(address, sent);
+        if (sent > A_MINUTE) return 429;
+        if (typeof text !== 'string' || !text || text.length > LONGEST || !text.split(' ').every((word) => WORD.test(word))) return 400;
+        return keep(Math.floor(time / HOUR), text, 1) ? 204 : 503;
+    }
+
+    async function pass() {
+        for (let i = 0; i < AT_ONCE && hours.size; i += 1) {
+            const hour = Math.min(...hours.keys()), texts = hours.get(hour), rows = [...texts].slice(0, ROWS);
+            for (const [text] of rows) {
+                texts.delete(text);
+                letters -= text.length;
+            }
+            if (!texts.size) hours.delete(hour);
+            let taken = false, why = '';
+            try { taken = await post({ hour, rows }); } catch (error) { why = error?.message; }
+            if (!taken) {
+                for (const [text, times] of rows) keep(hour, text, times);
+                if (!silent) log.warn(`[tally] the counter takes nothing right now${why ? ` (${why})` : ''}, so it waits here`);
+                silent = true;
+                return false;
+            }
+            if (silent) log.log('[tally] the counter is back');
+            silent = false;
+        }
+        return true;
+    }
+
+    // What waits here right now, hour by hour (UTC). How people answered the day's questions stays out of it until that day is over (?said=).
+    function waiting() {
+        const told = {};
+        for (const [hour, texts] of hours) {
+            const sums = told[new Date(hour * HOUR).toISOString().slice(0, 13)] = {};
+            for (const [text, times] of texts) for (const word of text.split(' ')) {
+                const [name, many = 1] = word.split('*');
+                if (!/^(?:said|gap|vip)_/.test(name)) sums[name] = (sums[name] || 0) + many * times;
+            }
+        }
+        return { waiting: told };
+    }
+
+    return { take, waiting, flush: () => (going ||= pass().finally(() => { going = null; })) };
+}
+
+// The counter says how many lines it took. Anything else, an old version of it or Cloudflare's own page for a day that is used up, is no.
+const toCounter = (host, secret, ask = (...all) => fetch(...all)) => async (part) => {
+    const answer = await ask(`https://${host}/api/tally`, {
+        method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(15000), body: JSON.stringify(part),
+        headers: { 'Content-Type': 'application/json', 'X-ABS-Edge-Secret': secret }
+    });
+    return answer.ok && (await answer.json().catch(() => null))?.rows === part.rows.length;
+};
+
+module.exports = { createRelay, toCounter, EVERY: MINUTE };

@@ -1,8 +1,9 @@
 'use strict';
 
 // What the Japanese game costs on a day when a film brings thousands of guests (astro/src/scripts/quiet-guest.js, data/quiet-guests.mjs):
-// twenty guests and two players with an account play a round, and every request that would wake our Worker is counted. The pages are the built
-// ones under the real address, in a browser that isn't a robot's. Everything is answered here, so nothing is counted for real.
+// twenty guests and two players with an account play a round, and every request that would wake our Worker is counted (`asked`), and apart from
+// them what goes straight to our own server (`own`). The pages are the built ones under the real address, in a browser that isn't a robot's.
+// Everything is answered here, so nothing is counted for real.
 // node --test scripts/quiet-guest.test.js   (BROWSER=webkit for Safari's engine)
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,10 +12,12 @@ const playwright = require('playwright');
 const pages = require('./pages-only');
 const { LEFT } = require('./page-errors');
 const { SPEAKS_FOR } = require('../data/quiet-guests.mjs');
+const { createRelay, toCounter } = require('../server/tally-relay');
+const { BACKEND } = require('../astro/src/lib/together.mjs');
 const game = require('../data/rare/abroad/ja/game.json');
 const ladders = require('../data/rare/abroad/ja/ladders.json');
 
-const SITE = 'https://animalbattlestats.com', PAGE = '/ja/rare-spawn', TEN = SPEAKS_FOR[PAGE];
+const SITE = 'https://animalbattlestats.com', PAGE = '/ja/rare-spawn', TEN = SPEAKS_FOR[PAGE], SECRET = 'k'.repeat(40);
 const safari = process.env.BROWSER === 'webkit';
 let server, local, browser, together, tally;
 const idOf = new Map(); // every question by the words on the page, whatever today's are
@@ -36,17 +39,24 @@ const USER = {
     economy: { rare: { day: 0, streak: 0, saving: false, best: 0, played: 0, top: 0, average: 0, rarest: null, last: null, game: null } }
 };
 // One visitor with a browser of their own. `sums` is what the real counter would have added up.
-async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, path = PAGE } = {}) {
-    const asked = [], share = { used };
+// `used`: Cloudflare's share of the day is used up. `down`: our own server doesn't answer either.
+async function visitor(t, { lot = 0.5, member = false, used = false, down = false, sums = {}, path = PAGE } = {}) {
+    const asked = [], own = [], share = { used, down };
     let signedIn = member;
-    const env = { PUBLIC_ABS_VIP: 'on', TALLY: { idFromName: (name) => name, get: () => ({ fetch: async (_, { body }) => { for (const [what, n] of JSON.parse(body)) sums[what] = (sums[what] || 0) + n; return new Response(null, { status: 204 }); } }) } };
+    const env = { PUBLIC_ABS_VIP: 'on', ABS_EDGE_SECRET: SECRET, TALLY: { idFromName: (name) => name, get: () => ({ fetch: async (_, { body }) => { for (const [what, n] of JSON.parse(body)) sums[what] = (sums[what] || 0) + n; return new Response(null, { status: 204 }); } }) } };
+    // Our own server sends the counts on, as it does for real.
+    const relay = createRelay({ post: async (part) => {
+        const sent = [];
+        await toCounter('animalbattlestats.com', SECRET, async (to, init) => { sent.push(new Request(to, init)); return Response.json({ rows: part.rows.length }); })(part);
+        return (await tally(sent[0], env)).ok;
+    } });
     const api = async (request) => {
         const { pathname, searchParams } = new URL(request.url), action = searchParams.get('action');
         if (pathname === '/api/tally') return tally(request, env);
         if (action === 'signup') signedIn = true;
         const user = signedIn ? USER : null;
         if (action === 'game-record' && request.method === 'POST') return Response.json({ success: true, data: { kept: (await request.json()).rounds.map((_, i) => i), refused: [] } });
-        const body = { me: { success: true, data: { user } }, signup: { success: true, data: { user: USER } }, providers: { success: true, data: { google: true, roblox: true, github: true, email: true } },
+        const body = { me: { success: true, data: { user, ...(user && { token: 'key' }) } }, signup: { success: true, data: { user: USER, token: 'key' } }, providers: { success: true, data: { google: true, roblox: true, github: true, email: true } },
             name: { free: false, ideas: ['TinyOtter', 'SoloOtter'] }, league: { success: true, data: { leagues: [] } }, rare: { success: true, data: { action: 'rare_spawn', days: [], progression: { level: 3, xp: 5, xpToNext: 15 }, economy: USER.economy } } }[action] || { success: true };
         return Response.json(body);
     };
@@ -64,13 +74,31 @@ async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, 
     }, { lot, member });
     await context.route('**/*', async (route) => {
         const request = route.request(), url = new URL(request.url());
+        if (url.origin === BACKEND) {
+            const body = request.postData() || undefined, cors = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Clock, X-Extreme, X-Zone', 'Access-Control-Expose-Headers': 'Date, X-Game-Day' };
+            if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+            own.push(`${request.method()} ${url.pathname}${url.search}${url.pathname === '/api/tally' ? ' ' + body : ''}`);
+            if (share.down) return route.abort();
+            let answer;
+            if (url.pathname === '/api/tally') {
+                answer = new Response(null, { status: relay.take(body) });
+                await relay.flush();
+            } else {
+                // It can't see the cookie there.
+                const signed = request.headers().authorization === 'Bearer key', was = signedIn;
+                signedIn = signed;
+                answer = await api(new Request(url, { method: request.method(), headers: request.headers(), body }));
+                signedIn = was || signedIn;
+            }
+            return route.fulfill({ status: answer.status, headers: { ...Object.fromEntries(answer.headers), ...cors }, body: Buffer.from(await answer.arrayBuffer()) }).catch(() => {});
+        }
         if (url.origin !== SITE) return route.abort();
         let answer;
         if (!url.pathname.startsWith('/api/')) answer = await fetch(local + url.pathname + url.search, { redirect: 'manual' });
         else {
             const body = request.postData() || undefined, all = url.pathname === '/api/together';
             asked.push(all ? JSON.parse(body).map(({ m, u, b }) => `${m} ${u.replace(/^.*action=/, '')}${u === '/api/tally' ? ' ' + b : ''}`).join(', ') : `${request.method()} ${url.pathname}${url.search}`);
-            if (share.used) return route.fulfill({ status: 429, body: 'error code: 1027' }).catch(() => {});
+            if (share.used) return route.fulfill({ status: 429, contentType: 'text/html; charset=UTF-8', body: '<title>Error 1027</title>' }).catch(() => {});
             const to = new Request(url, { method: request.method(), headers: request.headers(), body });
             answer = await (all ? together(to, env, undefined, api) : api(to));
         }
@@ -78,7 +106,7 @@ async function visitor(t, { lot = 0.5, member = false, used = false, sums = {}, 
         await route.fulfill({ status: answer.status, headers, body: Buffer.from(await answer.arrayBuffer()) }).catch(() => {}); // the page is gone
     });
     const page = await context.newPage();
-    Object.assign(page, { asked, share, wrong: [] });
+    Object.assign(page, { asked, own, share, wrong: [] });
     page.on('pageerror', (error) => { if (!LEFT.test(error.message)) page.wrong.push(error.message); });
     await page.goto(SITE + path, { waitUntil: 'load' });
     await page.waitForFunction((who) => window.ABS_AUTH === who, member && !used ? 'user' : 'guest');
@@ -118,7 +146,7 @@ const leave = async (page) => {
     await page.waitForTimeout(700);
 };
 
-test('twenty guests and two players: seventeen guests cost nothing, one only says what they answered, and everybody is counted', async (t) => {
+test('twenty guests and two players: eighteen guests cost nothing, two are counted for all of them, and the rest goes past the Worker', async (t) => {
     const sums = {}, left = Array.from({ length: 22 }, (_, i) => ({ member: i > 19, lot: i === 20 ? 0.04 : [0.0312, 0.0444, 0.0777][i] ?? 0.1 + i * 0.04, sums })), done = [];
     const play = async () => {
         for (let who; (who = left.shift());) {
@@ -131,8 +159,8 @@ test('twenty guests and two players: seventeen guests cost nothing, one only say
             assert.equal(page.asked.length, before);
             await leave(page);
             assert.deepEqual(page.wrong, []);
-            assert.ok(!page.asked.includes('POST /api/tally'), 'no separate tally request');
-            const withAnswers = page.asked.filter(line => line.includes('said_'));
+            assert.ok(!page.asked.some((line) => line.includes('/api/tally')), 'the counts go to our own server: ' + page.asked.join(' | '));
+            const withAnswers = page.own.filter(line => line.includes('said_'));
             assert.equal(withAnswers.length, who.lot < 0.1 ? 1 : 0);
             if (withAnswers.length) {
                 const [line] = withAnswers;
@@ -142,7 +170,7 @@ test('twenty guests and two players: seventeen guests cost nothing, one only say
                 assert.deepEqual(line.match(/said_\d+_([^, ]+)/)?.[1].split('|').map(name => name.replace(/~/g, ' ')), answers);
                 assert.ok(line.includes(' gap_テストウミウシ'), 'and the name the game doesn\'t know: ' + line);
             }
-            done.push({ ...who, asked: page.asked });
+            done.push({ ...who, asked: page.asked, own: page.own });
             await page.context().close();
         }
     };
@@ -150,12 +178,14 @@ test('twenty guests and two players: seventeen guests cost nothing, one only say
     const cost = (fits) => done.filter(fits).map(({ asked }) => asked.length);
     const quiet = cost(({ member, lot }) => !member && lot >= 0.1), answers = cost(({ member, lot }) => !member && lot >= 1 / TEN && lot < 0.1), drawn = cost(({ member, lot }) => !member && lot < 1 / TEN), members = cost(({ member }) => member);
     t.diagnostic(`requests: 17 guests ${quiet.join(' ')} | 1 with answers ${answers.join(' ')} | 2 drawn ${drawn.join(' ')} | 2 with an account ${members.join(' ')} | counted ${JSON.stringify(sums)}`);
-    for (const { member, lot, asked } of done) if (member || lot < 1 / TEN) t.diagnostic(`${member ? 'account' : 'drawn'}: ${asked.join(' | ')}`);
+    for (const { member, lot, asked, own } of done) if (member || lot < 1 / TEN) t.diagnostic(`${member ? 'account' : 'drawn'}: ${asked.join(' | ')} | straight: ${own.join(' | ')}`);
     assert.deepEqual(quiet, Array(17).fill(0));
-    assert.deepEqual(answers, [1]);
-    assert.ok(drawn.length === 2 && drawn.every((n) => n > 0 && n <= 5), String(drawn));
-    // Who somebody is, the day's round, its place in the record, and that they left.
-    assert.ok(members.length === 2 && members.every((n) => n > 0 && n <= 4), String(members));
+    assert.deepEqual(answers, [0]);
+    // That they came, and that they left.
+    assert.ok(drawn.length === 2 && drawn.every((n) => n > 0 && n <= 2), String(drawn));
+    // Who somebody is. The day's round, its place in the record and that they left go straight to our own server.
+    assert.ok(members.length === 2 && members.every((n) => n > 0 && n <= 2), String(members));
+    for (const { own } of done.filter(({ member }) => member)) assert.ok(own.some((line) => /^POST .*action=rare$/.test(line)), own.join(' | '));
     // (one of the two players was drawn as well)
     assert.deepEqual([sums.came_ja_rare, sums.rare_start_ja, sums.rare_finish_ja, sums.offer_seen], [3 * TEN, 3 * TEN, 3 * TEN, 2 * TEN]);
 });
@@ -233,13 +263,13 @@ test('an account plays three rounds, and they go into its record together', asyn
     // (a plain list, or one with the best round beside it: game-record.mjs)
     const waiting = (n) => page.waitForFunction((count) => { const kept = JSON.parse(localStorage['abs-record-rare'] || '[]'); return (kept.rows || kept).length === count; }, n);
     await waiting(3);
-    const of = (action) => page.asked.filter((one) => one.includes('action=' + action)).length;
+    const of = (action) => [...page.asked, ...page.own].filter((one) => one.includes('action=' + action)).length;
     assert.deepEqual([of('rare'), of('game-record')], [1, 0], page.asked.join(' | '));
     await leave(page);
     assert.equal(of('game-record'), 1, page.asked.join(' | '));
     await waiting(0);
-    t.diagnostic('three rounds of an account: ' + page.asked.join(' | '));
-    assert.ok(page.asked.length <= 4, page.asked.join(' | '));
+    t.diagnostic('three rounds of an account: ' + page.asked.join(' | ') + ' | straight: ' + page.own.join(' | '));
+    assert.ok(page.asked.length <= 2, page.asked.join(' | '));
     assert.deepEqual(page.wrong, []);
 });
 
@@ -257,12 +287,29 @@ test('when the day\'s requests are used up, nobody looks logged out, and the rou
     await chip.tap();
     await page.waitForFunction(() => window.ABS_AUTH === 'user');
     await page.waitForFunction(() => Object.entries(localStorage).some(([key, value]) => /^abs-rare-ja-\d+$/.test(key) && JSON.parse(value).saved));
-    assert.ok(page.asked.some((one) => one.startsWith('POST') && /action=(rare|daily-games)/.test(one)), page.asked.join(' | '));
+    assert.ok([...page.asked, ...page.own].some((one) => one.startsWith('POST') && /action=(rare|daily-games)/.test(one)), page.own.join(' | '));
     assert.deepEqual(page.wrong, []);
 });
 
-test('when the day\'s requests are used up, signing up says until when', async (t) => {
-    const page = await visitor(t, { used: true });
+test('when the day\'s requests are used up, signing up goes on at our own server, and the round goes along', async (t) => {
+    const page = await visitor(t, { used: true }), chip = page.locator('[data-player-chip]');
+    await round(page);
+    await chip.tap();
+    await page.locator('.ja-join[open] [type=submit]').tap();
+    await page.waitForFunction(() => window.ABS_AUTH === 'user');
+    await page.waitForFunction(() => Object.entries(localStorage).some(([key, value]) => /^abs-rare-ja-\d+$/.test(key) && JSON.parse(value).saved));
+    assert.equal(await page.evaluate(() => localStorage['abs:key']), 'key');
+    // The next page still knows them, and with the new day's share the cookie takes over.
+    await page.goto(SITE + PAGE, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.ABS_AUTH === 'user');
+    page.share.used = false;
+    await page.goto(SITE + PAGE, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.ABS_AUTH === 'user' && !localStorage['abs:key']);
+    assert.deepEqual(page.wrong, []);
+});
+
+test('when nobody answers at all, signing up says until when', async (t) => {
+    const page = await visitor(t, { used: true, down: true });
     await page.locator('[data-player-chip]').tap();
     await page.locator('.ja-join[open] [type=submit]').tap();
     await page.locator('.ja-join').getByText('登録は9:00までお休み中').waitFor();

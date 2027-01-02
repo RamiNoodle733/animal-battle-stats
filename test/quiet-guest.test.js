@@ -8,17 +8,18 @@ const { NUMBERS, SPEAKS_FOR, STYLES, WAYS, WORDS } = require('../data/quiet-gues
 
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
 const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'], MANY = SPEAKS_FOR['/ja/rare-spawn'];
+const SERVER = 'https://animal-battle-stats.onrender.com', show = (u) => String(u).replace(SERVER, 'server ');
 let pages = 0;
 // The script in a page of its own, with what would have gone out.
-async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = {}, hostname = 'animalbattlestats.com', webdriver = false, daily = false, together = false, date = new Date().toUTCString() } = {}) {
+async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = {}, hostname = 'animalbattlestats.com', webdriver = false, daily = false, together = false, blocked = false, date = new Date().toUTCString() } = {}) {
     const saved = GLOBALS.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     t.after(() => { for (const [name, was] of saved) if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; });
     const sent = [], kept = { ...marks, ...(lot !== undefined && { 'abs:lot': String(lot) }) };
     Object.defineProperty(kept, 'getItem', { value: (key) => kept[key] ?? null });
     const values = {
         location: { hostname, pathname, search }, localStorage: kept, document: { querySelector: () => (daily ? {} : null) },
-        window: { fetch: async (u, { method = 'GET' } = {}) => { if (method === 'HEAD') return { headers: new Headers({ Date: date }) }; sent.push(`${method} ${u}`); return new Response('"server"'); } },
-        navigator: { webdriver, sendBeacon: (u, data) => { sent.push(`${u} ${typeof data === 'string' ? data : 'blob'}`); return true; } }
+        window: { fetch: async (u, { method = 'GET' } = {}) => { if (method === 'HEAD') return { headers: new Headers({ Date: date }) }; sent.push(`${method} ${show(u)}`); if (blocked && u.startsWith(SERVER)) throw new TypeError('Failed to fetch'); return new Response('"server"'); } },
+        navigator: { webdriver, sendBeacon: (u, data) => { sent.push(`${show(u)} ${typeof data === 'string' ? data : 'blob'}`); return true; } }
     };
     for (const [name, value] of Object.entries(values)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     if (together) {
@@ -48,7 +49,7 @@ test('Arabic game arrivals and completed rounds travel together by lot', async t
         const me = await (await page.get('/api/auth?action=me')).json();
         assert.equal(me.data.user, null);
         for (const name of events) page.beacon('/api/tally', name);
-        assert.deepEqual(page.sent, lot < 0.1 ? events.map(name => '/api/tally ' + name + '*10') : []);
+        assert.deepEqual(page.sent, lot < 0.1 ? events.map(name => 'server /api/tally ' + name + '*10') : []);
     }
 });
 
@@ -62,16 +63,16 @@ test('nineteen guests in twenty cost nothing, and the last one is counted for al
 
     const drawn = await open(t, { lot: 1 / MANY - 0.0001 });
     await visit(drawn);
-    assert.deepEqual(drawn.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => `/api/tally ${one}*${MANY}`), '/api/animals?action=notify blob']);
+    assert.deepEqual(drawn.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => `server /api/tally ${one}*${MANY}`), '/api/animals?action=notify blob']);
 
     // The smaller games draw one in ten, for their own steps.
     const small = await open(t, { pathname: '/ja/wrong-size', lot: 0.0999 });
     for (const name of ['came_ja_size', 'size_start_ja', 'size_finish_ja', 'share']) small.beacon('/api/tally', name);
-    assert.deepEqual(small.sent, ['came_ja_size*10', 'size_start_ja*10', 'size_finish_ja*10', 'share'].map((name) => '/api/tally ' + name));
+    assert.deepEqual(small.sent, ['came_ja_size*10', 'size_start_ja*10', 'size_finish_ja*10', 'share'].map((name) => 'server /api/tally ' + name));
     for (const [lot, said] of [[0.0999, ['came_ja_men*10', 'ja_men_start*10', 'ja_men_finish*10', 'ja_shelf*10']], [0.1, []]]) {
         const men = await open(t, { pathname: '/ja/how-many-men', lot });
         for (const name of ['came_ja_men', 'ja_men_start', 'ja_men_finish', 'ja_shelf']) men.beacon('/api/tally', name);
-        assert.deepEqual(men.sent, said.map((name) => '/api/tally ' + name));
+        assert.deepEqual(men.sent, said.map((name) => 'server /api/tally ' + name));
     }
 });
 
@@ -98,7 +99,7 @@ test('the sampled timed daily finish carries seven book names in its one beacon,
         // One in ten says the answers, one in twenty also counts for the others.
         const finish = lot < 1 / MANY ? [`rare_finish_ja*${MANY}`] : [];
         const all = [...finish, ...(lot < 0.1 ? [word] : [])];
-        assert.deepEqual(page.sent, all.length ? ['/api/tally ' + all.join(' ')] : []);
+        assert.deepEqual(page.sent, all.length ? ['server /api/tally ' + all.join(' ')] : []);
         for (const other of [{ kind: 'past' }, { kind: 'more' }, { untimed: true }]) assert.equal(saidWord({ ...game, ...other }, location.pathname), '');
         for (const path of ['/ja/rare-spawn/unlimited', '/de/rare-spawn', '/rare-spawn']) assert.equal(saidWord(game, path), '');
     }
@@ -129,14 +130,14 @@ test('only the newest three distinct unknown animal names ride the Japanese fini
         // (a guest between the two lots answers for the names only, and isn't counted)
         const many = SPEAKS_FOR[pathname.replace(/\/$/, '')], finish = lot * many < 1 ? `rare_finish_ja*${many}` : '';
         const words = [finish, lot < 0.1 && kind === 'day' && 'said_11_||||||', lot < 0.1 && gaps].filter(Boolean);
-        assert.deepEqual(page.sent, words.length ? ['/api/tally ' + words.join(' ')] : []);
+        assert.deepEqual(page.sent, words.length ? ['server /api/tally ' + words.join(' ')] : []);
         assert.equal(saidWord({ ...game, kind: 'more', untimed: true }, '/ja/rare-spawn'), lot < 0.1 ? gaps : '');
         assert.equal(saidWord({ ...game, kind: 'past' }, pathname), '');
         assert.equal(saidWord({ ...game, kind }, '/de/rare-spawn'), '');
     }
 });
 
-test('even an immediate flush costs a drawn guest the same with the seven names, and the one who only answers a single request', async t => {
+test('a guest\'s counts and the seven names go to our own server, and never into the request for the Worker', async t => {
     const { saidWord } = await import('../astro/src/lib/quiet-guest.mjs');
     const game = { kind: 'day', day: 11, picks: [{ name: 'コアラ' }, null, null, null, null, null, null], gaps: ['アオイルカ'] };
     for (const lot of [0.04, 0.09, 0.1]) {
@@ -144,14 +145,14 @@ test('even an immediate flush costs a drawn guest the same with the seven names,
         const word = saidWord(game, location.pathname);
         for (const suffix of ['', word && ' ' + word]) page.beacon('/api/tally', 'rare_finish_ja' + suffix);
         const bodies = lot >= 0.1 ? [] : lot >= 1 / MANY ? ['said_11_コアラ|||||| gap_アオイルカ'] : [`rare_finish_ja*${MANY}`, `rare_finish_ja*${MANY} said_11_コアラ|||||| gap_アオイルカ`];
-        assert.deepEqual(page.sent, bodies.map(b => '/api/together ' + JSON.stringify([{ m: 'POST', u: '/api/tally', b }])));
+        assert.deepEqual(page.sent, bodies.map(b => 'server /api/tally ' + b));
     }
 });
 
 test('what only a few do is counted from everybody, one by one', async (t) => {
     const page = await open(t, { lot: 0.9 });
     for (const name of ['share', 'sign_up', 'vip_open', 'quick_made', 'offer_name', 'rare_start_ja share']) page.beacon('/api/tally', name);
-    assert.deepEqual(page.sent, ['share', 'sign_up', 'vip_open', 'quick_made', 'offer_name', 'share'].map((name) => '/api/tally ' + name));
+    assert.deepEqual(page.sent, ['share', 'sign_up', 'vip_open', 'quick_made', 'offer_name', 'share'].map((name) => 'server /api/tally ' + name));
 });
 
 test('the server always knows an account: with one, back from Google, and from the moment somebody makes one here', async (t) => {
@@ -162,7 +163,7 @@ test('the server always knows an account: with one, back from Google, and from t
     assert.deepEqual(player.sent, own);
     const drawn = await open(t, { lot: 0.01, marks });
     await visit(drawn);
-    assert.deepEqual(drawn.sent.filter((one) => one.startsWith('/api/tally')), USUAL.map((one) => `/api/tally ${one}*${MANY}`));
+    assert.deepEqual(drawn.sent.filter((one) => one.startsWith('server /api/tally')), USUAL.map((one) => `server /api/tally ${one}*${MANY}`));
     assert.equal(drawn.sent.length, own.length + USUAL.length);
 
     const back = await open(t, { lot: 0.9, search: '?auth_event=sign_up&auth_method=google' });
@@ -175,7 +176,7 @@ test('the server always knows an account: with one, back from Google, and from t
     assert.equal(await (await joins.get('/api/auth?action=me')).json(), 'server');
     joins.beacon('/api/tally', 'rare_start_ja');
     joins.beacon('/api/tally', 'sign_up');
-    assert.deepEqual(joins.sent, ['POST /api/auth?action=signup', 'GET /api/auth?action=me', '/api/tally sign_up']);
+    assert.deepEqual(joins.sent, ['POST /api/auth?action=signup', 'GET /api/auth?action=me', 'server /api/tally sign_up']);
 });
 
 test('each browser is drawn once, and the pages without a crowd count everybody', async (t) => {
@@ -185,17 +186,43 @@ test('each browser is drawn once, and the pages without a crowd count everybody'
     const again = await open(t, { marks: { 'abs:lot': lot } });
     assert.equal(again.kept['abs:lot'], lot);
 
-    const other = await open(t, { pathname: '/ja/extreme-diff', lot: 0.9 });
+    const other = await open(t, { pathname: '/ja/quiet-page', lot: 0.9 });
     await visit(other);
-    assert.deepEqual(other.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => '/api/tally ' + one), '/api/animals?action=notify blob']);
+    assert.deepEqual(other.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => 'server /api/tally ' + one), '/api/animals?action=notify blob']);
     const daily = await open(t, { pathname: '/ja/extreme-diff', lot: 0.9, daily: true });
     await daily.get('/api/auth?action=me');
-    assert.deepEqual(daily.sent, ['GET /api/auth?action=me']);
+    assert.deepEqual(daily.sent, ['GET server /api/auth?action=me']);
     for (const where of [{ hostname: 'localhost' }, { webdriver: true }]) {
         const page = await open(t, { ...where, lot: 0.9 });
         await page.get('/api/auth?action=me');
         assert.deepEqual(page.sent, ['GET /api/auth?action=me']);
     }
+});
+
+test('what has to be asked goes straight to our own server: everything from a guest, and from an account what carries its token', async (t) => {
+    const guest = await open(t, { pathname: '/ja/extreme-diff', lot: 0.9, daily: true });
+    for (const u of ['/api/auth?action=me', '/api/auth?action=world', '/api/community?action=week', '/api/auth?action=name&name=Otter']) await guest.get(u);
+    await guest.post('/api/auth?action=world');
+    assert.deepEqual(await (await guest.get('/api/live')).json(), {});
+    assert.deepEqual(guest.sent, ['GET server /api/auth?action=me', 'GET server /api/auth?action=world', 'GET server /api/community?action=week', 'GET server /api/auth?action=name&name=Otter', 'POST server /api/auth?action=world']);
+
+    // The cookie never gets there, so without the token an account goes the usual way, and so does everything about the cookie itself.
+    const player = await open(t, { lot: 0.9, marks: { 'abs:in': '1' } }), signed = { headers: { Authorization: 'Bearer key' } };
+    await player.get('/api/auth?action=me');
+    await player.get('/api/auth?action=rare', { method: 'POST' });
+    for (const action of ['rare', 'game-record']) await player.get('/api/auth?action=' + action, { method: 'POST', ...signed });
+    await player.get('/api/auth?action=rare-board&day=12&tongue=ja', signed);
+    await player.get('/api/auth?action=logout', { method: 'POST', ...signed });
+    window.ABS_TOKEN = 'key';
+    player.beacon('/api/animals?action=notify', { type: 'application/json', words: '{"type":"site_leave"}' });
+    assert.deepEqual(player.sent, ['GET /api/auth?action=me', 'POST /api/auth?action=rare', 'POST server /api/auth?action=rare', 'POST server /api/auth?action=game-record',
+        'GET server /api/auth?action=rare-board&day=12&tongue=ja', 'POST /api/auth?action=logout', 'POST server /api/animals?action=notify']);
+
+    // A network that doesn't let anybody through to that address: once tried, then the usual way.
+    const office = await open(t, { lot: 0.9, blocked: true });
+    for (let i = 0; i < 2; i += 1) assert.equal(await (await office.get('/api/auth?action=world')).json(), 'server');
+    office.beacon('/api/tally', 'share');
+    assert.deepEqual(office.sent, ['GET server /api/auth?action=world', 'GET /api/auth?action=world', 'GET /api/auth?action=world', '/api/tally share']);
 });
 
 test('the day comes from our own clock, as it did from the server', async (t) => {

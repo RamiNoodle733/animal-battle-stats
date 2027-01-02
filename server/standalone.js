@@ -39,6 +39,7 @@ const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 const { clipPreview } = require('./clip-preview');
 const { roundOf, leagueOf, linkPreview, pageFor, pictureOf, takeOf } = require('./player-links');
+const { createRelay, toCounter, EVERY } = require('./tally-relay');
 const { latestDay, dayNumber } = require('../lib/game-day.mjs');
 const { accountDay, withClock } = require('./player-clock');
 
@@ -56,6 +57,8 @@ const CANONICAL_HOST = String(process.env.ABS_CANONICAL_HOST ?? deployInfo.canon
 // A short secret is no secret: one under 32 characters is treated as not set.
 const EDGE_SECRET_MIN_LENGTH = 32;
 const EDGE_SECRET = String(process.env.ABS_EDGE_SECRET || '').trim();
+// Counts of the Japanese pages on their way to our counter.
+const relay = createRelay({ post: toCounter(CANONICAL_HOST, EDGE_SECRET) });
 const EDGE_SECRET_DIGEST = EDGE_SECRET.length >= EDGE_SECRET_MIN_LENGTH
     ? crypto.createHash('sha256').update(EDGE_SECRET).digest()
     : null;
@@ -703,6 +706,15 @@ async function respond(req, res) {
             });
             return res.end();
         }
+        // What the Japanese pages count goes on to our counter once a minute (tally-relay.js).
+        if (pathname === '/api/tally' && req.method === 'POST') {
+            const text = (await readBody(req)).toString('utf8');
+            return res.writeHead(relay.take(text, req.headers['x-forwarded-for']), { 'Cache-Control': 'no-store' }).end();
+        }
+    }
+    if (!edge && pathname === '/api/tally' && req.method === 'GET') {
+        res.setHeader('Cache-Control', 'no-store');
+        return res.json(relay.waiting());
     }
     if (proto === 'https') res.setHeader('Strict-Transport-Security', 'max-age=63072000');
 
@@ -963,6 +975,7 @@ function start() {
         scheduleCron();
         warmActivity();
         keepRecords();
+        if (CANONICAL_HOST && EDGE_SECRET_DIGEST) setInterval(relay.flush, EVERY).unref();
         if (process.env.MONGODB_URI) {
             const startScan = () => require('../lib/mongodb').connectToDatabase().then(
                 () => require('../lib/reports').startContactScan(),
@@ -981,7 +994,8 @@ function start() {
             console.warn(`[server] ${answering.size} requests and ${pendingWork.size} jobs cut off`);
             process.exit(0);
         }, DRAIN_MS);
-        everythingDone().then(() => process.exit(0));
+        // The last counts go on first. An answer that is still being written comes before them.
+        everythingDone().then(() => relay.flush()).then(() => process.exit(0));
     };
     process.on('SIGTERM', () => shutdown('SIGTERM'));
     process.on('SIGINT', () => shutdown('SIGINT'));

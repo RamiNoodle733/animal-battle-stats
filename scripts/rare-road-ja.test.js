@@ -192,3 +192,54 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
     }
     assert.deepEqual(errors, []);
 });
+
+test('a name it doesn’t know gets the nearest animal it does know, one tap away', async t => {
+    const context = await browser.newContext({
+        viewport: { width: 390, height: 664 }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', hasTouch: true,
+        isMobile: !safari, reducedMotion: 'reduce', serviceWorkers: 'block'
+    });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [], lists = [];
+    page.on('pageerror', e => { if (!LEFT.test(e.message)) errors.push(e.message); });
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.pathname.endsWith('/tails.json')) lists.push(url.pathname);
+        if (url.origin !== origin) return route.abort();
+        if (!url.pathname.startsWith('/api/')) return route.continue();
+        return route.fulfill({ json: { success: true, data: { user: null } } });
+    });
+    await page.clock.setFixedTime(new Date(dayStart(plan.first) + 12 * 3600000));
+    await page.goto(origin + '/ja/rare-spawn');
+    await page.locator('[data-number]:not(:empty)').waitFor();
+    await page.locator('[data-play]').click();
+    const input = page.locator('[data-text]'), offer = page.locator('.rs-offer'), says = page.locator('[data-says]');
+    const send = async name => { await input.fill(name); await input.press('Enter'); };
+    const ids = questionsOn(plan.first, plan);
+    assert.equal(ids[1], 'wolf');
+    await send(ladders[ids[0]][0][0]);
+    await page.locator('[data-next]').click();
+    assert.deepEqual(lists, [], 'nobody fetches the list before it’s needed');
+    await send('シロガネオオカミ');
+    await offer.waitFor();
+    assert.equal(await offer.textContent(), '「オオカミ」なら走れる');
+    assert.match(await says.textContent(), /^その名前、見つからない。/);
+    await fits(page, '[data-text], .rs-box button, .rs-ask h2, .rs-offer', true);
+    assert.ok((await offer.boundingBox()).height >= 44);
+    // The next name takes the offer away, and one that looks like nothing we know gets none.
+    await send('ナゾナゾモドキ');
+    await page.waitForFunction(() => !document.querySelector('.rs-offer') && document.querySelector('[data-says]').textContent);
+    await page.waitForTimeout(300);
+    assert.equal(await offer.count(), 0);
+    // A name one question doesn't want isn't offered there: this dog is no wild one.
+    await send('ナゾノチベタンマスティフ');
+    await page.waitForTimeout(300);
+    assert.equal(await offer.count(), 0);
+    await send('シロガネオオカミ');
+    await offer.click();
+    await page.locator('[data-result]').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('[data-name]').textContent(), 'オオカミ');
+    assert.equal(lists.length, 1);
+    assert.deepEqual(errors, []);
+});

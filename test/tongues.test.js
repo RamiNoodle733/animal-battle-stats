@@ -134,6 +134,8 @@ test('the seven fights of the day: every line in every language, and jokes for e
     const page = read('astro', 'src', 'lib', 'extreme-questions.js') + read('astro', 'src', 'components', 'ExtremeAbout.astro');
     for (const [line] of page.matchAll(/^ {4}\{ q: .*$/gm)) if (!line.includes('onlyHere')) for (const [, , said] of line.matchAll(/\b(q|a|text): '([^']+)'/g)) wanted.add(said);
     wanted.add('By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s 60, and with 90 left it’s 10. Losing or drawing scores nothing. A perfect day is 700.');
+    const animals = require('../animal_stats.json').length + require('../data/more-animals.json').length;
+    wanted.add(`Any of ${animals}, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.`);
     assert.ok(wanted.size > 170, `only ${wanted.size} lines found in the code`);
     const parts = (line) => (line.match(/\{\w+\}|<\/?\w+>/g) || []).sort();
     const moments = Object.keys(DAILY.de.jokes).sort();

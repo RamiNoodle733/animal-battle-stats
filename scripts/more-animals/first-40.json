@@ -1,0 +1,4695 @@
+[
+  {
+    "_id": "7a491bf60ff86853a23c70a0",
+    "name": "Dobermann",
+    "scientific_name": "Canis familiaris",
+    "type": "Mammal",
+    "size": "Large",
+    "image": "/images/rare/s/Q38358.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "male",
+    "weight_kg": 42,
+    "length_cm": 70,
+    "height_cm": 70,
+    "speed_mps": null,
+    "lifespan_years": 11,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "FCI Dobermann standard 143, male size and weight",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": "FCI Dobermann standard 143, male size and weight",
+        "unsure": true
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "dog",
+    "equipment": "bite",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": true
+    },
+    "other_names": [
+      "Doberman",
+      "Doberman pinscher",
+      "Dobermann pinscher"
+    ],
+    "biome": "FOREST",
+    "class": "Guard dog",
+    "habitat": "Homes and farms",
+    "diet": [
+      "meat",
+      "prepared dog food"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Homes and farms",
+      "combat_style": "Guard dog",
+      "strengths": [
+        "Long stride",
+        "Strong jaws",
+        "Quick response"
+      ],
+      "weaknesses": [
+        "Exposed legs",
+        "Short coat",
+        "Limited grip with forepaws"
+      ]
+    },
+    "special_abilities": [
+      "Scent Tracking",
+      "Fast Interception"
+    ],
+    "unique_traits": [
+      "Deep chest",
+      "Short smooth coat"
+    ],
+    "description": "A Dobermann can cover the gap between itself and an intruder in a few long strides. It has to get close enough to use its jaws, leaving its legs exposed.",
+    "attack": 49.6,
+    "defense": 40.9,
+    "agility": 59.1,
+    "stamina": 67.3,
+    "intelligence": 63.8,
+    "special": 50.1,
+    "substats": {
+      "raw_power": 45.7,
+      "maneuverability": 58.9,
+      "endurance": 67.6,
+      "recovery": 55.9,
+      "tactics": 62.3,
+      "senses": 74.8,
+      "ferocity": 62.7,
+      "weaponry": 48.1,
+      "protection": 23.8,
+      "toughness": 50.8,
+      "speed": 49.1,
+      "abilities": 50.6
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "3d3a03b067ac02131f26c91e",
+    "name": "Duck",
+    "scientific_name": "Anas platyrhynchos",
+    "type": "Bird",
+    "size": "Small",
+    "image": "/images/rare/s/Q25348.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "mallard drake",
+    "weight_kg": 1.2,
+    "length_cm": 58,
+    "height_cm": null,
+    "speed_mps": 18,
+    "lifespan_years": 10,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Cornell Lab All About Birds, Mallard identification",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Cornell Lab All About Birds, Mallard identification",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": "memory",
+        "unsure": true
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "bigbird",
+    "equipment": "beak none navigation",
+    "movement": "flight",
+    "traits": {
+      "land": 2,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "mallard",
+      "mallard duck",
+      "drake",
+      "wild duck"
+    ],
+    "biome": "WETLANDS",
+    "class": "Swimmer",
+    "habitat": "Ponds, lakes and marshes",
+    "diet": [
+      "seeds",
+      "aquatic plants",
+      "insects"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Ponds",
+      "combat_style": "Swimmer",
+      "strengths": [
+        "Fast takeoff",
+        "Strong paddling",
+        "Long flights"
+      ],
+      "weaknesses": [
+        "Blunt bill",
+        "Light skeleton",
+        "Awkward turns on foot"
+      ]
+    },
+    "special_abilities": [
+      "Vertical Takeoff",
+      "Surface Feeding"
+    ],
+    "unique_traits": [
+      "Webbed feet",
+      "Waterproof plumage"
+    ],
+    "description": "A mallard can spring straight off a pond without a running start. On the water its webbed feet do the driving while its broad bill strains food from the shallows.",
+    "attack": 15.2,
+    "defense": 9.4,
+    "agility": 86,
+    "stamina": 90.8,
+    "intelligence": 67.2,
+    "special": 67.2,
+    "substats": {
+      "raw_power": 4.4,
+      "maneuverability": 85,
+      "endurance": 91.5,
+      "recovery": 63.4,
+      "tactics": 68.2,
+      "senses": 74.7,
+      "ferocity": 39.9,
+      "weaponry": 19.5,
+      "protection": 5.1,
+      "toughness": 9.9,
+      "speed": 81.7,
+      "abilities": 66.2
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "5bb39bfcedfe58b39ebc65ad",
+    "name": "Copperhead",
+    "scientific_name": "Agkistrodon contortrix",
+    "type": "Reptile",
+    "size": "Small",
+    "image": "/images/rare/s/Q1248772.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male eastern copperhead",
+    "weight_kg": 0.25,
+    "length_cm": 80,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 18,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Smithsonian National Zoo, eastern copperhead",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Smithsonian National Zoo, eastern copperhead",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "venomsnake",
+    "equipment": "strong none heat",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false,
+      "kinds": [
+        "snake",
+        "venomous snake"
+      ]
+    },
+    "other_names": [
+      "eastern copperhead",
+      "copperhead snake",
+      "American copperhead"
+    ],
+    "biome": "FOREST",
+    "class": "Ambush Predator",
+    "habitat": "Leaf litter and rocky wooded slopes",
+    "diet": [
+      "mice",
+      "frogs",
+      "cicadas"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Leaf litter and rocky wooded slopes",
+      "combat_style": "Ambush Predator",
+      "strengths": [
+        "Heat sensing",
+        "Concealed strike",
+        "Venomous bite"
+      ],
+      "weaknesses": [
+        "Short reach",
+        "Exposed spine",
+        "Limited pursuit"
+      ]
+    },
+    "special_abilities": [
+      "Heat Detection",
+      "Ambush Strike"
+    ],
+    "unique_traits": [
+      "Hourglass bands",
+      "Hinged fangs"
+    ],
+    "description": "A copperhead can lie almost unseen among fallen leaves. Heat-sensitive pits between its eyes and nostrils help it aim a short strike at passing prey.",
+    "attack": 41.4,
+    "defense": 15.3,
+    "agility": 74.9,
+    "stamina": 41.9,
+    "intelligence": 40.2,
+    "special": 94.7,
+    "substats": {
+      "raw_power": 5.6,
+      "maneuverability": 76.7,
+      "endurance": 41.7,
+      "recovery": 38.1,
+      "tactics": 50,
+      "senses": 82.9,
+      "ferocity": 49,
+      "weaponry": 53.3,
+      "protection": 9.4,
+      "toughness": 13.1,
+      "speed": 29.2,
+      "abilities": 91.9
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "1960735016876f814d563da6",
+    "name": "Chicken",
+    "scientific_name": "Gallus gallus domesticus",
+    "type": "Bird",
+    "size": "Small",
+    "image": "/images/rare/s/Q780.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult rooster, standard heavy domestic breed",
+    "weight_kg": 3.8,
+    "length_cm": 70,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 7,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "bigbird",
+    "equipment": "kick",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "rooster",
+      "hen",
+      "domestic chicken",
+      "cockerel"
+    ],
+    "biome": "SAVANNA",
+    "class": "Kicker",
+    "habitat": "Farmyards and grassland near cover",
+    "diet": [
+      "seeds",
+      "insects",
+      "leaves"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Farmyards and grassland near cover",
+      "combat_style": "Kicker",
+      "strengths": [
+        "Sharp spurs",
+        "Quick kick",
+        "Short flight"
+      ],
+      "weaknesses": [
+        "Limited reach",
+        "Exposed neck",
+        "Brief flight endurance"
+      ]
+    },
+    "special_abilities": [
+      "Spur Kick",
+      "Wing Burst"
+    ],
+    "unique_traits": [
+      "Scratching feet",
+      "Comb and wattles"
+    ],
+    "description": "A rooster can spring forward with both feet and bring its spurs into a fight. Its wings help it clear a fence, but they will not carry it far from a fast pursuer.",
+    "attack": 29.6,
+    "defense": 17.2,
+    "agility": 67.3,
+    "stamina": 66.9,
+    "intelligence": 53.2,
+    "special": 58.5,
+    "substats": {
+      "raw_power": 18.7,
+      "maneuverability": 67.4,
+      "endurance": 65.7,
+      "recovery": 52.6,
+      "tactics": 53.1,
+      "senses": 70.2,
+      "ferocity": 56.5,
+      "weaponry": 35.7,
+      "protection": 12.9,
+      "toughness": 23.4,
+      "speed": 54.4,
+      "abilities": 55.7
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "5cfadb02394268281cba426f",
+    "name": "Clam",
+    "scientific_name": "Mercenaria mercenaria",
+    "type": "Invertebrate",
+    "size": "Tiny",
+    "image": null,
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult hard clam, whole with shell",
+    "weight_kg": 0.1,
+    "length_cm": 7,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 40,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "bivalve",
+    "equipment": "none shell",
+    "movement": "burrow",
+    "traits": {
+      "land": 0,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "hard clam",
+      "quahog",
+      "northern quahog",
+      "littleneck clam"
+    ],
+    "biome": "OCEAN",
+    "class": "Defender",
+    "habitat": "Sand and mud in shallow coastal bays",
+    "diet": [
+      "phytoplankton",
+      "suspended organic particles"
+    ],
+    "isNocturnal": false,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Sand and mud in shallow coastal bays",
+      "combat_style": "Defender",
+      "strengths": [
+        "Hard valves",
+        "Tight closure",
+        "Burial in sand"
+      ],
+      "weaknesses": [
+        "No pursuit",
+        "No jaws",
+        "Exposed siphons"
+      ]
+    },
+    "special_abilities": [
+      "Shell Closure",
+      "Sand Burial"
+    ],
+    "unique_traits": [
+      "Paired valves",
+      "Muscular foot"
+    ],
+    "description": "A hard clam digs into the bottom with a muscular foot and draws water through its siphons. When disturbed it pulls the soft parts inside and clamps its shell shut.",
+    "attack": 0,
+    "defense": 30.8,
+    "agility": 4,
+    "stamina": 53.6,
+    "intelligence": 8,
+    "special": 52,
+    "substats": {
+      "raw_power": 2,
+      "maneuverability": 4,
+      "endurance": 53.8,
+      "recovery": 38.7,
+      "tactics": 5,
+      "senses": 30,
+      "ferocity": 1,
+      "weaponry": 0,
+      "protection": 36.7,
+      "toughness": 19.2,
+      "speed": 2,
+      "abilities": 52
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "4a0bdf7c5d6c0aed9bd9019a",
+    "name": "Clownfish",
+    "scientific_name": "Amphiprion ocellaris",
+    "type": "Fish",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q1126155.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female ocellaris clownfish",
+    "weight_kg": 0.015,
+    "length_cm": 9,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 10,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "FishBase, Amphiprion ocellaris",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallfish",
+    "equipment": "bite none refuge",
+    "movement": "ordinary",
+    "traits": {
+      "land": 0,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "ocellaris clownfish",
+      "common clownfish",
+      "false percula clownfish",
+      "anemonefish"
+    ],
+    "biome": "OCEAN",
+    "class": "Defender",
+    "habitat": "Host anemones on shallow reefs",
+    "diet": [
+      "zooplankton",
+      "algae",
+      "small crustaceans"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Host anemones on shallow reefs",
+      "combat_style": "Defender",
+      "strengths": [
+        "Quick turns",
+        "Territorial charges",
+        "Anemone shelter"
+      ],
+      "weaknesses": [
+        "Small mouth",
+        "Short reach",
+        "Exposed away from shelter"
+      ]
+    },
+    "special_abilities": [
+      "Anemone Retreat",
+      "Fin Nipping"
+    ],
+    "unique_traits": [
+      "Orange bands",
+      "Protective mucus"
+    ],
+    "description": "A clownfish darts out to chase intruders and slips back between the tentacles of its host. A coat of mucus helps protect it from the anemone's sting.",
+    "attack": 6,
+    "defense": 5.5,
+    "agility": 71.4,
+    "stamina": 44.3,
+    "intelligence": 47.2,
+    "special": 67.7,
+    "substats": {
+      "raw_power": 1.2,
+      "maneuverability": 71.8,
+      "endurance": 44.1,
+      "recovery": 52.6,
+      "tactics": 44.5,
+      "senses": 61.1,
+      "ferocity": 50.8,
+      "weaponry": 7.7,
+      "protection": 2,
+      "toughness": 7.4,
+      "speed": 30.5,
+      "abilities": 67
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "950a501b8e7f00f27298daeb",
+    "name": "Clouded yellow butterfly",
+    "scientific_name": "Colias croceus",
+    "type": "Insect",
+    "size": "Tiny",
+    "image": null,
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female, wingspan",
+    "weight_kg": 0.0002,
+    "length_cm": 5,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": null,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Butterfly Conservation, Clouded Yellow",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "bug",
+    "equipment": "none none navigation",
+    "movement": "flight",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "clouded yellow",
+      "common clouded yellow",
+      "Colias croceus"
+    ],
+    "biome": "SAVANNA",
+    "class": "Migrator",
+    "habitat": "Open grassland and flowered fields",
+    "diet": [
+      "flower nectar"
+    ],
+    "isNocturnal": false,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Open grassland and flowered fields",
+      "combat_style": "Migrator",
+      "strengths": [
+        "Fast flight",
+        "Long journeys",
+        "Quick direction changes"
+      ],
+      "weaknesses": [
+        "Fragile wings",
+        "No sting",
+        "No biting mouthparts"
+      ]
+    },
+    "special_abilities": [
+      "Migratory Flight",
+      "Closed-Wing Rest"
+    ],
+    "unique_traits": [
+      "Orange upper wings",
+      "Coiled proboscis"
+    ],
+    "description": "A clouded yellow flies low and fast across open fields. When it settles to drink nectar it folds its wings upright, hiding much of the bright orange above.",
+    "attack": 0,
+    "defense": 0,
+    "agility": 77.9,
+    "stamina": 71.1,
+    "intelligence": 36,
+    "special": 65,
+    "substats": {
+      "raw_power": 0,
+      "maneuverability": 77.7,
+      "endurance": 72,
+      "recovery": 11.4,
+      "tactics": 38,
+      "senses": 77.8,
+      "ferocity": 10.5,
+      "weaponry": 0,
+      "protection": 0,
+      "toughness": 0,
+      "speed": 34,
+      "abilities": 64.4
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "7c2ca5d3e0bf2583b1f48f9f",
+    "name": "Dove",
+    "scientific_name": "Zenaida macroura",
+    "type": "Bird",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q750027.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male mourning dove",
+    "weight_kg": 0.12,
+    "length_cm": 30,
+    "height_cm": null,
+    "speed_mps": 20,
+    "lifespan_years": 2,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Cornell Lab All About Birds, Mourning Dove identification",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Cornell Lab All About Birds, Mourning Dove identification",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": "memory",
+        "unsure": true
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallbird",
+    "equipment": "beak",
+    "movement": "flight",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "mourning dove",
+      "rain dove",
+      "American mourning dove"
+    ],
+    "biome": "FOREST",
+    "class": "Speedster",
+    "habitat": "Open woodland, fields and gardens",
+    "diet": [
+      "seeds",
+      "grains"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Open woodland",
+      "combat_style": "Speedster",
+      "strengths": [
+        "Fast departure",
+        "Agile flight",
+        "Wide field of view"
+      ],
+      "weaknesses": [
+        "Fine bill",
+        "Light body",
+        "Exposed on the ground"
+      ]
+    },
+    "special_abilities": [
+      "Whistling Takeoff",
+      "Swift Escape"
+    ],
+    "unique_traits": [
+      "Pointed tail",
+      "Seed storage crop"
+    ],
+    "description": "A mourning dove takes off with a sharp whistle made by its wings. It gathers seeds quickly on the ground and can digest them later under cover.",
+    "attack": 12,
+    "defense": 9.2,
+    "agility": 86.7,
+    "stamina": 64.8,
+    "intelligence": 76.9,
+    "special": 54.7,
+    "substats": {
+      "raw_power": 5.4,
+      "maneuverability": 86.1,
+      "endurance": 64.9,
+      "recovery": 50.2,
+      "tactics": 74.1,
+      "senses": 67.2,
+      "ferocity": 40.5,
+      "weaponry": 15.3,
+      "protection": 5,
+      "toughness": 9.9,
+      "speed": 78.4,
+      "abilities": 54.8
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "7756ebfae8f7fa527691b033",
+    "name": "Blue tit",
+    "scientific_name": "Cyanistes caeruleus",
+    "type": "Bird",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q25404.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male Eurasian blue tit",
+    "weight_kg": 0.011,
+    "length_cm": 12,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 3,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "RSPB, Blue Tit",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "RSPB, Blue Tit",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "RSPB, Blue Tit",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallbird",
+    "equipment": "beak",
+    "movement": "flight",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "Eurasian blue tit",
+      "European blue tit",
+      "bluetit"
+    ],
+    "biome": "FOREST",
+    "class": "Agile Climber",
+    "habitat": "Deciduous woods and gardens",
+    "diet": [
+      "caterpillars",
+      "insects",
+      "seeds"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Deciduous woods and gardens",
+      "combat_style": "Agile Climber",
+      "strengths": [
+        "Acrobatic grip",
+        "Quick turns",
+        "Precise pecking"
+      ],
+      "weaknesses": [
+        "Very low mass",
+        "Small bill",
+        "Little reach"
+      ]
+    },
+    "special_abilities": [
+      "Inverted Grip",
+      "Twig Search"
+    ],
+    "unique_traits": [
+      "Blue crown",
+      "Short pointed bill"
+    ],
+    "description": "A blue tit can hang upside down from the end of a twig to reach a caterpillar. Its feet hold the perch while its short bill picks through the leaves.",
+    "attack": 3.2,
+    "defense": 3.8,
+    "agility": 84.2,
+    "stamina": 58.7,
+    "intelligence": 61.4,
+    "special": 51.5,
+    "substats": {
+      "raw_power": 0.1,
+      "maneuverability": 84.6,
+      "endurance": 58.8,
+      "recovery": 52.8,
+      "tactics": 56.3,
+      "senses": 64.5,
+      "ferocity": 30.5,
+      "weaponry": 4.4,
+      "protection": 0,
+      "toughness": 3.2,
+      "speed": 54.4,
+      "abilities": 51.6
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "c870819951ddd6686e923103",
+    "name": "Fer-de-lance",
+    "scientific_name": "Bothrops asper",
+    "type": "Reptile",
+    "size": "Small",
+    "image": "/images/rare/s/Q384987.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female terciopelo",
+    "weight_kg": 2.5,
+    "length_cm": 160,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 15,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "venomsnake",
+    "equipment": "severe none heat",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false,
+      "kinds": [
+        "snake",
+        "venomous snake"
+      ]
+    },
+    "other_names": [
+      "terciopelo",
+      "Bothrops asper",
+      "fer de lance",
+      "Central American lancehead"
+    ],
+    "biome": "JUNGLE",
+    "class": "Venomous Hunter",
+    "habitat": "Humid forest floors and field margins",
+    "diet": [
+      "rodents",
+      "frogs",
+      "birds"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Humid forest floors and field margins",
+      "combat_style": "Venomous Hunter",
+      "strengths": [
+        "Long fangs",
+        "Heat sensing",
+        "Fast strike"
+      ],
+      "weaknesses": [
+        "No armor",
+        "Limited pursuit",
+        "Exposed after lunging"
+      ]
+    },
+    "special_abilities": [
+      "Pit Sensing",
+      "Fang Strike"
+    ],
+    "unique_traits": [
+      "Triangular side markings",
+      "Folding fangs"
+    ],
+    "description": "A terciopelo waits near the paths small mammals use at night. It can swing its long fangs forward as the mouth opens and strike from a tight coil.",
+    "attack": 59.5,
+    "defense": 26.8,
+    "agility": 67.2,
+    "stamina": 40.8,
+    "intelligence": 39.4,
+    "special": 96.9,
+    "substats": {
+      "raw_power": 16.1,
+      "maneuverability": 67.4,
+      "endurance": 40.4,
+      "recovery": 39.8,
+      "tactics": 51.6,
+      "senses": 82,
+      "ferocity": 49.4,
+      "weaponry": 74.1,
+      "protection": 15.3,
+      "toughness": 25.6,
+      "speed": 28.3,
+      "abilities": 94.3
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "447a65aaab5d7352d865b3cd",
+    "name": "Golden Retriever",
+    "scientific_name": "Canis familiaris",
+    "type": "Mammal",
+    "size": "Medium",
+    "image": "/images/rare/s/Q38686.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male",
+    "weight_kg": 32,
+    "length_cm": 75,
+    "height_cm": 59,
+    "speed_mps": null,
+    "lifespan_years": 11,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "American Kennel Club, Golden Retriever breed standard",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": "American Kennel Club, Golden Retriever breed standard",
+        "unsure": true
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "dog",
+    "equipment": "bite",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": true
+    },
+    "other_names": [
+      "golden",
+      "golden retriever dog"
+    ],
+    "biome": "FOREST",
+    "class": "Swimmer",
+    "habitat": "Homes, fields and lakeshores",
+    "diet": [
+      "meat",
+      "prepared dog food"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Homes",
+      "combat_style": "Swimmer",
+      "strengths": [
+        "Powerful swimming",
+        "Steady tracking",
+        "Strong grip"
+      ],
+      "weaknesses": [
+        "No armor",
+        "Limited reach",
+        "Exposed limbs"
+      ]
+    },
+    "special_abilities": [
+      "Water Retrieval",
+      "Scent Search"
+    ],
+    "unique_traits": [
+      "Dense undercoat",
+      "Feathered tail"
+    ],
+    "description": "A Golden Retriever can follow a scent through cover and keep going when the trail reaches water. Its broad jaws can carry a bird without crushing it.",
+    "attack": 47.4,
+    "defense": 36.2,
+    "agility": 64.1,
+    "stamina": 67.3,
+    "intelligence": 64.2,
+    "special": 51,
+    "substats": {
+      "raw_power": 41.4,
+      "maneuverability": 64.3,
+      "endurance": 67.7,
+      "recovery": 56.6,
+      "tactics": 62.4,
+      "senses": 75.5,
+      "ferocity": 64.9,
+      "weaponry": 46,
+      "protection": 19.7,
+      "toughness": 47.5,
+      "speed": 49.7,
+      "abilities": 51.1
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "8d41d52ffcb10e908b3c7163",
+    "name": "Groove-billed ani",
+    "scientific_name": "Crotophaga sulcirostris",
+    "type": "Bird",
+    "size": "Tiny",
+    "image": null,
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male",
+    "weight_kg": 0.075,
+    "length_cm": 32,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": null,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Cornell Lab All About Birds, Groove-billed Ani identification",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Cornell Lab All About Birds, Groove-billed Ani identification",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallbird",
+    "equipment": "beak",
+    "movement": "perch",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "groove billed ani",
+      "ani",
+      "Crotophaga sulcirostris"
+    ],
+    "biome": "SAVANNA",
+    "class": "Scout",
+    "habitat": "Thorn scrub, pasture and woodland edges",
+    "diet": [
+      "grasshoppers",
+      "beetles",
+      "fruit"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Thorn scrub",
+      "combat_style": "Scout",
+      "strengths": [
+        "Deep bill",
+        "Group vigilance",
+        "Grip on branches"
+      ],
+      "weaknesses": [
+        "Short flights",
+        "Light frame",
+        "Exposed tail"
+      ]
+    },
+    "special_abilities": [
+      "Insect Snatch",
+      "Group Alarm"
+    ],
+    "unique_traits": [
+      "Grooved upper bill",
+      "Long rounded tail"
+    ],
+    "description": "The groove-billed ani often follows grazing cattle to catch insects they stir up. Several pairs can share a nest and take turns guarding the young.",
+    "attack": 6.3,
+    "defense": 6.9,
+    "agility": 75.8,
+    "stamina": 56.1,
+    "intelligence": 64.2,
+    "special": 55,
+    "substats": {
+      "raw_power": 1.7,
+      "maneuverability": 76.3,
+      "endurance": 55.8,
+      "recovery": 51.5,
+      "tactics": 60.3,
+      "senses": 54.4,
+      "ferocity": 28.3,
+      "weaponry": 6.5,
+      "protection": 3.3,
+      "toughness": 7.2,
+      "speed": 50.8,
+      "abilities": 54.5
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "0191012369d74b47a7ad4943",
+    "name": "Harlequin shrimp",
+    "scientific_name": "Hymenocera picta",
+    "type": "Crustacean",
+    "size": "Tiny",
+    "image": null,
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female",
+    "weight_kg": 0.003,
+    "length_cm": 4,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": null,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "crustacean",
+    "equipment": "pinch plates",
+    "movement": "crawl",
+    "traits": {
+      "land": 0,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "painted shrimp",
+      "Hymenocera picta"
+    ],
+    "biome": "OCEAN",
+    "class": "Specialist",
+    "habitat": "Crevices in tropical coral reefs",
+    "diet": [
+      "sea stars"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Crevices in tropical coral reefs",
+      "combat_style": "Specialist",
+      "strengths": [
+        "Paired handling",
+        "Specialized claws",
+        "Use of crevices"
+      ],
+      "weaknesses": [
+        "Tiny body",
+        "Soft after molting",
+        "Limited prey range"
+      ]
+    },
+    "special_abilities": [
+      "Sea Star Turn",
+      "Tube Foot Feeding"
+    ],
+    "unique_traits": [
+      "Flattened claws",
+      "Patchwork markings"
+    ],
+    "description": "Harlequin shrimp can work in pairs to turn a sea star over. They feed on its tube feet and other soft tissue, often moving their catch back under cover.",
+    "attack": 2.4,
+    "defense": 18.4,
+    "agility": 42.4,
+    "stamina": 47.2,
+    "intelligence": 32.1,
+    "special": 53.7,
+    "substats": {
+      "raw_power": 3.1,
+      "maneuverability": 44.2,
+      "endurance": 47.9,
+      "recovery": 49.4,
+      "tactics": 31.4,
+      "senses": 46.1,
+      "ferocity": 37,
+      "weaponry": 6.7,
+      "protection": 21.7,
+      "toughness": 12.8,
+      "speed": 6.8,
+      "abilities": 52.2
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "6906e8a872e6adb411147831",
+    "name": "Kingfisher",
+    "scientific_name": "Alcedo atthis",
+    "type": "Bird",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q79915.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult common kingfisher",
+    "weight_kg": 0.04,
+    "length_cm": 17,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 2,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "RSPB, Kingfisher",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "RSPB, Kingfisher",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "RSPB, Kingfisher",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallbird",
+    "equipment": "beak none dive",
+    "movement": "flight",
+    "traits": {
+      "land": 2,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "common kingfisher",
+      "Eurasian kingfisher",
+      "river kingfisher"
+    ],
+    "biome": "WETLANDS",
+    "class": "Fisher",
+    "habitat": "Clear streams, ponds and riverbanks",
+    "diet": [
+      "small fish",
+      "aquatic insects"
+    ],
+    "isNocturnal": false,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Clear streams",
+      "combat_style": "Fisher",
+      "strengths": [
+        "Accurate dive",
+        "Straight bill",
+        "Fast flight"
+      ],
+      "weaknesses": [
+        "Small body",
+        "Short legs",
+        "Little time underwater"
+      ]
+    },
+    "special_abilities": [
+      "Plunge Dive",
+      "Bill Grip"
+    ],
+    "unique_traits": [
+      "Short tail",
+      "Blue back"
+    ],
+    "description": "A kingfisher watches the water from a low perch and dives bill first. It often strikes a captured fish against a branch before swallowing it head first.",
+    "attack": 5.3,
+    "defense": 3.6,
+    "agility": 80.6,
+    "stamina": 58.4,
+    "intelligence": 61.5,
+    "special": 63.5,
+    "substats": {
+      "raw_power": 0,
+      "maneuverability": 82.3,
+      "endurance": 58.5,
+      "recovery": 46.1,
+      "tactics": 57.9,
+      "senses": 67.5,
+      "ferocity": 26.9,
+      "weaponry": 9.1,
+      "protection": 0,
+      "toughness": 2.7,
+      "speed": 48.8,
+      "abilities": 62.6
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "7914df95d84b7450d8f91a38",
+    "name": "Megamouth shark",
+    "scientific_name": "Megachasma pelagios",
+    "type": "Fish",
+    "size": "Colossal",
+    "image": null,
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "large adult female",
+    "weight_kg": 1000,
+    "length_cm": 500,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": null,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "FishBase, Megachasma pelagios",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "gentlegiant",
+    "equipment": "none none dive",
+    "movement": "slowSwim",
+    "traits": {
+      "land": 0,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "megamouth",
+      "mega mouth shark",
+      "Megachasma pelagios"
+    ],
+    "biome": "OCEAN",
+    "class": "Filter Feeder",
+    "habitat": "Open ocean from deep water to the upper layers",
+    "diet": [
+      "krill",
+      "copepods",
+      "jellyfish"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Open ocean from deep water to the upper layers",
+      "combat_style": "Filter Feeder",
+      "strengths": [
+        "Large body",
+        "Wide mouth",
+        "Deep swimming"
+      ],
+      "weaknesses": [
+        "Small teeth",
+        "Slow pursuit",
+        "Limited turning speed"
+      ]
+    },
+    "special_abilities": [
+      "Plankton Filtering",
+      "Vertical Travel"
+    ],
+    "unique_traits": [
+      "Large rounded head",
+      "Small hooked teeth"
+    ],
+    "description": "A megamouth shark takes in small drifting animals through a remarkably wide mouth. Its tiny teeth are a poor match for the cutting teeth of a large predatory shark.",
+    "attack": 30.6,
+    "defense": 51.6,
+    "agility": 31.2,
+    "stamina": 62.9,
+    "intelligence": 32,
+    "special": 76,
+    "substats": {
+      "raw_power": 52.2,
+      "maneuverability": 33.1,
+      "endurance": 64.2,
+      "recovery": 47.5,
+      "tactics": 32,
+      "senses": 68.9,
+      "ferocity": 0,
+      "weaponry": 14.1,
+      "protection": 50.5,
+      "toughness": 53.5,
+      "speed": 23.3,
+      "abilities": 73.8
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "df849da82d03393b83f86fa8",
+    "name": "Mule",
+    "scientific_name": "Equus asinus x Equus caballus",
+    "type": "Mammal",
+    "size": "Extra Large",
+    "image": "/images/rare/s/Q41692.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male riding mule",
+    "weight_kg": 450,
+    "length_cm": 230,
+    "height_cm": 150,
+    "speed_mps": null,
+    "lifespan_years": 30,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "plainherb",
+    "equipment": "kick",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "horse donkey hybrid",
+      "pack mule",
+      "john mule"
+    ],
+    "biome": "MOUNTAINS",
+    "class": "Kicker",
+    "habitat": "Farms, trails and rocky slopes",
+    "diet": [
+      "grass",
+      "hay",
+      "shrubs"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Farms",
+      "combat_style": "Kicker",
+      "strengths": [
+        "Strong hind legs",
+        "Secure footing",
+        "Long work endurance"
+      ],
+      "weaknesses": [
+        "Exposed flanks",
+        "No horns",
+        "Needs room to kick"
+      ]
+    },
+    "special_abilities": [
+      "Hind Kick",
+      "Sure Footing"
+    ],
+    "unique_traits": [
+      "Long ears",
+      "Compact hooves"
+    ],
+    "description": "A mule is the offspring of a male donkey and a female horse. Its compact hooves find purchase on rough trails, and a backward kick can drive off a pursuer.",
+    "attack": 58.2,
+    "defense": 51,
+    "agility": 54.3,
+    "stamina": 82.2,
+    "intelligence": 55.2,
+    "special": 66.6,
+    "substats": {
+      "raw_power": 61.3,
+      "maneuverability": 53.1,
+      "endurance": 82.2,
+      "recovery": 67.3,
+      "tactics": 53.4,
+      "senses": 60.1,
+      "ferocity": 56.6,
+      "weaponry": 50.9,
+      "protection": 37,
+      "toughness": 59.9,
+      "speed": 51.6,
+      "abilities": 65.9
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "b901892bdf84fd2318e9c07a",
+    "name": "Newt",
+    "scientific_name": "Lissotriton vulgaris",
+    "type": "Amphibian",
+    "size": "Tiny",
+    "image": null,
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female smooth newt, including tail",
+    "weight_kg": 0.003,
+    "length_cm": 9,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 6,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "amphibian",
+    "equipment": "bite none regeneration",
+    "movement": "ordinary",
+    "traits": {
+      "land": 2,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "smooth newt",
+      "common newt",
+      "European newt"
+    ],
+    "biome": "WETLANDS",
+    "class": "Swimmer",
+    "habitat": "Breeding ponds and damp cover on land",
+    "diet": [
+      "insect larvae",
+      "worms",
+      "small crustaceans"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Breeding ponds and damp cover on land",
+      "combat_style": "Swimmer",
+      "strengths": [
+        "Tail propulsion",
+        "Concealment in vegetation",
+        "Limb regrowth"
+      ],
+      "weaknesses": [
+        "Soft skin",
+        "Small jaws",
+        "Slow on dry ground"
+      ]
+    },
+    "special_abilities": [
+      "Tail Swimming",
+      "Limb Regrowth"
+    ],
+    "unique_traits": [
+      "Smooth skin",
+      "Spotted belly"
+    ],
+    "description": "A smooth newt steers through pond plants with its flattened tail. For much of the year it hunts on land under damp cover after dark.",
+    "attack": 0,
+    "defense": 2,
+    "agility": 53.7,
+    "stamina": 31.5,
+    "intelligence": 20.3,
+    "special": 74.8,
+    "substats": {
+      "raw_power": 0,
+      "maneuverability": 54.1,
+      "endurance": 31.6,
+      "recovery": 64,
+      "tactics": 20.3,
+      "senses": 44.6,
+      "ferocity": 27.8,
+      "weaponry": 0,
+      "protection": 0,
+      "toughness": 3.9,
+      "speed": 8.3,
+      "abilities": 71.7
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "a66ab73e69dc7d7931fe8677",
+    "name": "Olinguito",
+    "scientific_name": "Bassaricyon neblina",
+    "type": "Mammal",
+    "size": "Small",
+    "image": "/images/rare/s/Q14592562.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult, head and body without tail",
+    "weight_kg": 0.875,
+    "length_cm": 33.5,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": null,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Helgen et al. 2013, Taxonomic revision of the olingos, ZooKeys 324",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Helgen et al. 2013, Taxonomic revision of the olingos, ZooKeys 324",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallomni",
+    "equipment": "bite",
+    "movement": "climb",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "Bassaricyon neblina",
+      "Andean olinguito"
+    ],
+    "biome": "FOREST",
+    "class": "Climber",
+    "habitat": "Andean cloud forest canopy",
+    "diet": [
+      "fruit",
+      "insects"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Andean cloud forest canopy",
+      "combat_style": "Climber",
+      "strengths": [
+        "Agile climbing",
+        "Long balancing tail",
+        "Night activity"
+      ],
+      "weaknesses": [
+        "Small build",
+        "Little protection",
+        "Short reach"
+      ]
+    },
+    "special_abilities": [
+      "Canopy Crossing",
+      "Night Foraging"
+    ],
+    "unique_traits": [
+      "Dense brown fur",
+      "Long bushy tail"
+    ],
+    "description": "An olinguito searches for fruit high in the cloud forests of the Andes. It travels between branches at night with a long tail trailing behind for balance.",
+    "attack": 13,
+    "defense": 13.9,
+    "agility": 78.4,
+    "stamina": 49.7,
+    "intelligence": 64.4,
+    "special": 70.6,
+    "substats": {
+      "raw_power": 4.5,
+      "maneuverability": 78.4,
+      "endurance": 49.6,
+      "recovery": 40.8,
+      "tactics": 62.6,
+      "senses": 66.2,
+      "ferocity": 41.5,
+      "weaponry": 15.6,
+      "protection": 9.2,
+      "toughness": 12.2,
+      "speed": 34.7,
+      "abilities": 68.9
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "0cfffe14c5b46fca2b0d06a3",
+    "name": "Salmon",
+    "scientific_name": "Salmo salar",
+    "type": "Fish",
+    "size": "Medium",
+    "image": "/images/rare/s/Q188879.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult Atlantic salmon on a spawning run",
+    "weight_kg": 5,
+    "length_cm": 80,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 6,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "NOAA Fisheries, Atlantic Salmon",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "predfish",
+    "equipment": "bite none navigation",
+    "movement": "cruise",
+    "traits": {
+      "land": 0,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "Atlantic salmon",
+      "Salmo salar"
+    ],
+    "biome": "OCEAN",
+    "class": "Migrator",
+    "habitat": "North Atlantic waters and cool rivers",
+    "diet": [
+      "small fish",
+      "crustaceans",
+      "insects"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "North Atlantic waters and cool rivers",
+      "combat_style": "Migrator",
+      "strengths": [
+        "Upstream endurance",
+        "Powerful tail",
+        "Strong burst swimming"
+      ],
+      "weaknesses": [
+        "Exposed gills",
+        "Limited grip",
+        "Energy loss on spawning runs"
+      ]
+    },
+    "special_abilities": [
+      "Upstream Leap",
+      "River Homing"
+    ],
+    "unique_traits": [
+      "Forked tail",
+      "Small adipose fin"
+    ],
+    "description": "An Atlantic salmon can return from the ocean to the river where it hatched. A burst from its tail helps it clear obstacles on the journey upstream.",
+    "attack": 35.6,
+    "defense": 19.2,
+    "agility": 77.3,
+    "stamina": 79.4,
+    "intelligence": 58,
+    "special": 73.8,
+    "substats": {
+      "raw_power": 20.9,
+      "maneuverability": 78.2,
+      "endurance": 79,
+      "recovery": 48.1,
+      "tactics": 62.3,
+      "senses": 65.4,
+      "ferocity": 52.1,
+      "weaponry": 42,
+      "protection": 8.6,
+      "toughness": 24,
+      "speed": 55.3,
+      "abilities": 70.1
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "375cb01c30e4e76ae182ab17",
+    "name": "Sand tiger shark",
+    "scientific_name": "Carcharias taurus",
+    "type": "Fish",
+    "size": "Large",
+    "image": "/images/rare/s/Q625161.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female",
+    "weight_kg": 120,
+    "length_cm": 250,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 20,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Florida Museum, Carcharias taurus species profile",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "shark",
+    "equipment": "bite none electricitySense",
+    "movement": "ordinary",
+    "traits": {
+      "land": 0,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "grey nurse shark",
+      "gray nurse shark",
+      "spotted ragged-tooth shark",
+      "sand tiger"
+    ],
+    "biome": "OCEAN",
+    "class": "Hunter",
+    "habitat": "Coastal reefs, sand channels and wrecks",
+    "diet": [
+      "fish",
+      "rays",
+      "squid"
+    ],
+    "isNocturnal": true,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Coastal reefs",
+      "combat_style": "Hunter",
+      "strengths": [
+        "Projecting teeth",
+        "Secure prey grip",
+        "Buoyancy control"
+      ],
+      "weaknesses": [
+        "Narrow teeth",
+        "Slow cruise",
+        "Exposed gills"
+      ]
+    },
+    "special_abilities": [
+      "Air Gulp",
+      "Tooth Trap"
+    ],
+    "unique_traits": [
+      "Two dorsal fins",
+      "Protruding teeth"
+    ],
+    "description": "A sand tiger shark can gulp air at the surface and hold it in its stomach. That lets it hang almost still in the water before its long teeth close around a fish.",
+    "attack": 65.4,
+    "defense": 46.7,
+    "agility": 76.5,
+    "stamina": 70.8,
+    "intelligence": 59.9,
+    "special": 84.2,
+    "substats": {
+      "raw_power": 58,
+      "maneuverability": 75.9,
+      "endurance": 71.2,
+      "recovery": 47.4,
+      "tactics": 63.8,
+      "senses": 84.2,
+      "ferocity": 61.9,
+      "weaponry": 69.8,
+      "protection": 31.4,
+      "toughness": 53.6,
+      "speed": 60.6,
+      "abilities": 82.6
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "1e3cb763893968f62e0c517a",
+    "name": "Short-eared owl",
+    "scientific_name": "Asio flammeus",
+    "type": "Bird",
+    "size": "Small",
+    "image": "/images/rare/s/Q25769.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female",
+    "weight_kg": 0.38,
+    "length_cm": 38,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 4,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Cornell Lab All About Birds, Short-eared Owl identification",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Cornell Lab All About Birds, Short-eared Owl identification",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "raptor",
+    "equipment": "talons none silent",
+    "movement": "flight",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "short eared owl",
+      "marsh owl",
+      "Asio flammeus"
+    ],
+    "biome": "SAVANNA",
+    "class": "Sky Hunter",
+    "habitat": "Open grassland, tundra and marshes",
+    "diet": [
+      "voles",
+      "mice",
+      "small birds"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Open grassland",
+      "combat_style": "Sky Hunter",
+      "strengths": [
+        "Quiet approach",
+        "Grasping talons",
+        "Directional hearing"
+      ],
+      "weaknesses": [
+        "Light bones",
+        "Little armor",
+        "Ground nests"
+      ]
+    },
+    "special_abilities": [
+      "Low Quartering Flight",
+      "Sound Tracking"
+    ],
+    "unique_traits": [
+      "Short ear tufts",
+      "Facial disc"
+    ],
+    "description": "A short-eared owl sweeps low over grass and drops feet first on a vole. Its facial disc channels sound toward its ears, helping it locate movement under cover.",
+    "attack": 18.6,
+    "defense": 11,
+    "agility": 84.5,
+    "stamina": 57.3,
+    "intelligence": 56.2,
+    "special": 81.9,
+    "substats": {
+      "raw_power": 6.2,
+      "maneuverability": 84.4,
+      "endurance": 56.8,
+      "recovery": 30.4,
+      "tactics": 60.1,
+      "senses": 93.6,
+      "ferocity": 46.5,
+      "weaponry": 33.4,
+      "protection": 5.6,
+      "toughness": 10.8,
+      "speed": 49,
+      "abilities": 77
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "3b29f2c1fd9e7063590f2d5e",
+    "name": "Stick insect",
+    "scientific_name": "Carausius morosus",
+    "type": "Insect",
+    "size": "Tiny",
+    "image": null,
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female Indian stick insect, body only",
+    "weight_kg": 0.001,
+    "length_cm": 8,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 1,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "bug",
+    "equipment": "none none disguise",
+    "movement": "crawl",
+    "traits": {
+      "land": 3,
+      "water": 0,
+      "team": false
+    },
+    "other_names": [
+      "walking stick",
+      "walkingstick",
+      "Indian stick insect",
+      "stick bug"
+    ],
+    "biome": "FOREST",
+    "class": "Stealth",
+    "habitat": "Leaves and branches in woodland",
+    "diet": [
+      "leaves"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Leaves and branches in woodland",
+      "combat_style": "Stealth",
+      "strengths": [
+        "Twig disguise",
+        "Clinging feet",
+        "Stillness"
+      ],
+      "weaknesses": [
+        "Fragile limbs",
+        "No sting",
+        "Slow escape"
+      ]
+    },
+    "special_abilities": [
+      "Twig Mimicry",
+      "Swaying Walk"
+    ],
+    "unique_traits": [
+      "Long thin legs",
+      "Elongated body"
+    ],
+    "description": "An Indian stick insect holds its legs close to its body and looks like part of the branch. When it walks it can sway like a twig moving in the breeze.",
+    "attack": 0,
+    "defense": 0,
+    "agility": 51.5,
+    "stamina": 41.7,
+    "intelligence": 36.8,
+    "special": 81.5,
+    "substats": {
+      "raw_power": 0,
+      "maneuverability": 51.7,
+      "endurance": 42.3,
+      "recovery": 11,
+      "tactics": 38.5,
+      "senses": 71.6,
+      "ferocity": 14.5,
+      "weaponry": 0,
+      "protection": 0,
+      "toughness": 0.5,
+      "speed": 13.2,
+      "abilities": 77.9
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "7688eb7aa05372f4d6fd2ffd",
+    "name": "Toad",
+    "scientific_name": "Bufo bufo",
+    "type": "Amphibian",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q146375.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female common toad",
+    "weight_kg": 0.08,
+    "length_cm": 10,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 10,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "amphibian",
+    "equipment": "bite toxin",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "common toad",
+      "European toad",
+      "Bufo bufo"
+    ],
+    "biome": "WETLANDS",
+    "class": "Defender",
+    "habitat": "Gardens, damp woods and breeding ponds",
+    "diet": [
+      "beetles",
+      "slugs",
+      "worms"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Gardens",
+      "combat_style": "Defender",
+      "strengths": [
+        "Defensive glands",
+        "Inflated posture",
+        "Sticky tongue"
+      ],
+      "weaknesses": [
+        "Slow gait",
+        "Short reach",
+        "No claws"
+      ]
+    },
+    "special_abilities": [
+      "Skin Secretion",
+      "Body Inflation"
+    ],
+    "unique_traits": [
+      "Warty skin",
+      "Glands behind the eyes"
+    ],
+    "description": "A common toad usually walks across the ground in search of insects. When threatened it can puff itself up and release a bitter secretion from glands behind its eyes.",
+    "attack": 7.4,
+    "defense": 13.5,
+    "agility": 50.5,
+    "stamina": 41,
+    "intelligence": 30.9,
+    "special": 75.8,
+    "substats": {
+      "raw_power": 2.9,
+      "maneuverability": 50.5,
+      "endurance": 40.9,
+      "recovery": 72.2,
+      "tactics": 32.3,
+      "senses": 42.1,
+      "ferocity": 31.4,
+      "weaponry": 7.4,
+      "protection": 9,
+      "toughness": 11.6,
+      "speed": 16.9,
+      "abilities": 73.9
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "baadcad11ea4563c27506561",
+    "name": "Woodpecker",
+    "scientific_name": "Dendrocopos major",
+    "type": "Bird",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q26209.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male great spotted woodpecker",
+    "weight_kg": 0.085,
+    "length_cm": 23,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 5,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "RSPB, Great Spotted Woodpecker",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "RSPB, Great Spotted Woodpecker",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "RSPB, Great Spotted Woodpecker",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallbird",
+    "equipment": "beak none drilling",
+    "movement": "flight",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "great spotted woodpecker",
+      "greater spotted woodpecker",
+      "Dendrocopos major"
+    ],
+    "biome": "FOREST",
+    "class": "Climber",
+    "habitat": "Woodlands, orchards and parks",
+    "diet": [
+      "insect larvae",
+      "seeds",
+      "nuts"
+    ],
+    "isNocturnal": false,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Woodlands",
+      "combat_style": "Climber",
+      "strengths": [
+        "Chisel bill",
+        "Braced stance",
+        "Strong foot grip"
+      ],
+      "weaknesses": [
+        "Small frame",
+        "Short reach",
+        "Clumsy on flat ground"
+      ]
+    },
+    "special_abilities": [
+      "Bark Drilling",
+      "Tail Brace"
+    ],
+    "unique_traits": [
+      "Stiff tail feathers",
+      "Long tongue"
+    ],
+    "description": "A great spotted woodpecker props itself against a trunk with stiff tail feathers. Once its bill opens a hole in the bark, a long tongue reaches inside for grubs.",
+    "attack": 8.9,
+    "defense": 7.8,
+    "agility": 82.4,
+    "stamina": 59.3,
+    "intelligence": 71.3,
+    "special": 65.4,
+    "substats": {
+      "raw_power": 2.7,
+      "maneuverability": 82.9,
+      "endurance": 59.3,
+      "recovery": 46.5,
+      "tactics": 68,
+      "senses": 70.4,
+      "ferocity": 28.7,
+      "weaponry": 13.3,
+      "protection": 3.7,
+      "toughness": 6.3,
+      "speed": 52.6,
+      "abilities": 64.8
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "eac10bfd5663e8b1403b8774",
+    "name": "Yellow-bellied sea snake",
+    "scientific_name": "Hydrophis platurus",
+    "type": "Reptile",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q1247379.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female",
+    "weight_kg": 0.14,
+    "length_cm": 80,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": null,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "venomsnake",
+    "equipment": "severe",
+    "movement": "ordinary",
+    "traits": {
+      "land": 0,
+      "water": 3,
+      "team": false,
+      "kinds": [
+        "snake",
+        "venomous snake"
+      ]
+    },
+    "other_names": [
+      "yellow bellied sea snake",
+      "pelagic sea snake",
+      "Hydrophis platurus",
+      "Pelamis platurus"
+    ],
+    "biome": "OCEAN",
+    "class": "Venomous Hunter",
+    "habitat": "Surface waters of the tropical Pacific and Indian oceans",
+    "diet": [
+      "small fish"
+    ],
+    "isNocturnal": false,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Surface waters of the tropical Pacific and Indian oceans",
+      "combat_style": "Venomous Hunter",
+      "strengths": [
+        "Venomous bite",
+        "Paddle tail",
+        "Surface ambush"
+      ],
+      "weaknesses": [
+        "Small mouth",
+        "Poor movement ashore",
+        "Must surface for air"
+      ]
+    },
+    "special_abilities": [
+      "Floating Ambush",
+      "Paddle Stroke"
+    ],
+    "unique_traits": [
+      "Yellow underside",
+      "Flattened tail"
+    ],
+    "description": "A yellow-bellied sea snake floats among lines of drifting debris where small fish gather. A sideways snap brings its venomous bite into play at close range.",
+    "attack": 50.3,
+    "defense": 11.4,
+    "agility": 73.5,
+    "stamina": 40.7,
+    "intelligence": 35.2,
+    "special": 92.5,
+    "substats": {
+      "raw_power": 0,
+      "maneuverability": 74.5,
+      "endurance": 39.9,
+      "recovery": 43,
+      "tactics": 43.5,
+      "senses": 56,
+      "ferocity": 38.6,
+      "weaponry": 71.2,
+      "protection": 5.7,
+      "toughness": 8.5,
+      "speed": 30.5,
+      "abilities": 92.1
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "6ed92330b1c80aae6ea9731c",
+    "name": "Dog",
+    "scientific_name": "Canis familiaris",
+    "type": "Mammal",
+    "size": "Medium",
+    "image": "/images/rare/s/Q38726.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male Labrador Retriever",
+    "weight_kg": 33,
+    "length_cm": 80,
+    "height_cm": 59,
+    "speed_mps": null,
+    "lifespan_years": 12,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "American Kennel Club, Labrador Retriever breed standard",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": "American Kennel Club, Labrador Retriever breed standard",
+        "unsure": true
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "dog",
+    "equipment": "bite",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": true
+    },
+    "other_names": [
+      "Labrador",
+      "Labrador Retriever",
+      "lab",
+      "domestic dog",
+      "puppy"
+    ],
+    "biome": "FOREST",
+    "class": "Swimmer",
+    "habitat": "Homes, fields and watersides",
+    "diet": [
+      "meat",
+      "prepared dog food"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Homes",
+      "combat_style": "Swimmer",
+      "strengths": [
+        "Powerful swim",
+        "Strong scent tracking",
+        "Sturdy build"
+      ],
+      "weaknesses": [
+        "No natural armor",
+        "Limited reach",
+        "Exposed paws"
+      ]
+    },
+    "special_abilities": [
+      "Scent Trail",
+      "Water Retrieve"
+    ],
+    "unique_traits": [
+      "Dense double coat",
+      "Thick tapered tail"
+    ],
+    "description": "The Labrador Retriever pushes through water with powerful legs and steers with a thick tail. A keen nose helps it follow a trail long after the quarry has passed.",
+    "attack": 47.6,
+    "defense": 36.6,
+    "agility": 63.8,
+    "stamina": 67.3,
+    "intelligence": 64.2,
+    "special": 50.9,
+    "substats": {
+      "raw_power": 41.8,
+      "maneuverability": 63.9,
+      "endurance": 67.7,
+      "recovery": 56.5,
+      "tactics": 62.4,
+      "senses": 75.5,
+      "ferocity": 64.6,
+      "weaponry": 46.2,
+      "protection": 20,
+      "toughness": 47.7,
+      "speed": 49.7,
+      "abilities": 51.1
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "83eaea96017dfd8344ed1441",
+    "name": "Squirrel",
+    "scientific_name": "Sciurus carolinensis",
+    "type": "Mammal",
+    "size": "Small",
+    "image": "/images/rare/s/Q468500.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult eastern gray squirrel, including tail",
+    "weight_kg": 0.55,
+    "length_cm": 46,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 6,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Animal Diversity Web, Sciurus carolinensis",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Animal Diversity Web, Sciurus carolinensis",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallprey",
+    "equipment": "bite",
+    "movement": "climb",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "eastern gray squirrel",
+      "grey squirrel",
+      "gray squirrel",
+      "eastern grey squirrel"
+    ],
+    "biome": "FOREST",
+    "class": "Agile Climber",
+    "habitat": "Deciduous woodland, parks and yards",
+    "diet": [
+      "nuts",
+      "seeds",
+      "fungi"
+    ],
+    "isNocturnal": false,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Deciduous woodland",
+      "combat_style": "Agile Climber",
+      "strengths": [
+        "Strong grip",
+        "Fast climbing",
+        "Quick changes of direction"
+      ],
+      "weaknesses": [
+        "Light build",
+        "Short reach",
+        "Exposed on open ground"
+      ]
+    },
+    "special_abilities": [
+      "Headfirst Descent",
+      "Branch Leap"
+    ],
+    "unique_traits": [
+      "Rotating hind feet",
+      "Bushy tail"
+    ],
+    "description": "An eastern gray squirrel turns its hind feet to run headfirst down a tree. Its tail helps steady the landing when it jumps across a gap in the canopy.",
+    "attack": 10.9,
+    "defense": 9.1,
+    "agility": 73.4,
+    "stamina": 50.5,
+    "intelligence": 55.4,
+    "special": 56.7,
+    "substats": {
+      "raw_power": 5.1,
+      "maneuverability": 73.7,
+      "endurance": 50.6,
+      "recovery": 44.8,
+      "tactics": 52.7,
+      "senses": 62.1,
+      "ferocity": 27.4,
+      "weaponry": 10.9,
+      "protection": 8.8,
+      "toughness": 10.4,
+      "speed": 38.4,
+      "abilities": 57.6
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "22c735ddb7954d6366d3a02e",
+    "name": "Horse",
+    "scientific_name": "Equus caballus",
+    "type": "Mammal",
+    "size": "Extra Large",
+    "image": "/images/rare/s/x38069b4eb.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult stallion, full-sized light riding breed",
+    "weight_kg": 500,
+    "length_cm": 240,
+    "height_cm": 160,
+    "speed_mps": null,
+    "lifespan_years": 25,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "plainherb",
+    "equipment": "kick",
+    "movement": "cruise",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "domestic horse",
+      "stallion",
+      "mare",
+      "foal",
+      "riding horse"
+    ],
+    "biome": "SAVANNA",
+    "class": "Runner",
+    "habitat": "Grassland and managed pasture",
+    "diet": [
+      "grass",
+      "hay"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Grassland and managed pasture",
+      "combat_style": "Runner",
+      "strengths": [
+        "Powerful kick",
+        "Long stride",
+        "Strong endurance"
+      ],
+      "weaknesses": [
+        "Exposed legs",
+        "Wide turning space",
+        "No horns"
+      ]
+    },
+    "special_abilities": [
+      "Rear Kick",
+      "Ground Charge"
+    ],
+    "unique_traits": [
+      "Single hoof per foot",
+      "Long muscular legs"
+    ],
+    "description": "A horse covers open ground in long strides and can keep moving well beyond a short sprint. At close range it can strike forward with its forefeet or kick behind with its hind legs.",
+    "attack": 57.5,
+    "defense": 50.4,
+    "agility": 59.8,
+    "stamina": 88.8,
+    "intelligence": 56.8,
+    "special": 63.8,
+    "substats": {
+      "raw_power": 61.6,
+      "maneuverability": 58.2,
+      "endurance": 88.9,
+      "recovery": 66,
+      "tactics": 54.6,
+      "senses": 60.6,
+      "ferocity": 59.2,
+      "weaponry": 48.8,
+      "protection": 36.3,
+      "toughness": 58.8,
+      "speed": 62.4,
+      "abilities": 63.5
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "101924c9e7e3d25fba465ed7",
+    "name": "Cow",
+    "scientific_name": "Bos taurus",
+    "type": "Mammal",
+    "size": "Extra Large",
+    "image": "/images/rare/s/xc0c65ee83.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female Holstein dairy cow",
+    "weight_kg": 680,
+    "length_cm": 250,
+    "height_cm": 145,
+    "speed_mps": null,
+    "lifespan_years": 20,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "bovine",
+    "equipment": "kick hide",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "cattle",
+      "dairy cow",
+      "Holstein",
+      "Holstein Friesian",
+      "domestic cattle"
+    ],
+    "biome": "SAVANNA",
+    "class": "Heavyweight",
+    "habitat": "Pasture and dairy farms",
+    "diet": [
+      "grass",
+      "hay",
+      "silage"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Pasture and dairy farms",
+      "combat_style": "Heavyweight",
+      "strengths": [
+        "Heavy frame",
+        "Strong sideways kick",
+        "Wide field of view"
+      ],
+      "weaknesses": [
+        "Slow turn",
+        "Exposed flanks",
+        "No upper incisors"
+      ]
+    },
+    "special_abilities": [
+      "Side Kick",
+      "Shoulder Shove"
+    ],
+    "unique_traits": [
+      "Broad muzzle",
+      "Cloven hooves"
+    ],
+    "description": "A Holstein cow can push a smaller animal aside with the weight of her shoulders. A hind leg can swing out to the side as well as kick straight back.",
+    "attack": 65.7,
+    "defense": 60.3,
+    "agility": 58.1,
+    "stamina": 77.5,
+    "intelligence": 56.2,
+    "special": 56.7,
+    "substats": {
+      "raw_power": 70,
+      "maneuverability": 57.5,
+      "endurance": 77.4,
+      "recovery": 54.9,
+      "tactics": 55.4,
+      "senses": 64.1,
+      "ferocity": 65,
+      "weaponry": 58,
+      "protection": 50.3,
+      "toughness": 66.6,
+      "speed": 56.3,
+      "abilities": 56.8
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "6e5ab62a73bfba38162fd7a5",
+    "name": "Deer",
+    "scientific_name": "Odocoileus virginianus",
+    "type": "Mammal",
+    "size": "Large",
+    "image": "/images/rare/s/Q215887.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male white-tailed deer in antler",
+    "weight_kg": 90,
+    "length_cm": 190,
+    "height_cm": 100,
+    "speed_mps": null,
+    "lifespan_years": 6,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Animal Diversity Web, Odocoileus virginianus",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Animal Diversity Web, Odocoileus virginianus",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "horned",
+    "equipment": "horns",
+    "movement": "sprint",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "white-tailed deer",
+      "whitetail deer",
+      "white tail deer",
+      "buck",
+      "whitetail"
+    ],
+    "biome": "FOREST",
+    "class": "Charger",
+    "habitat": "Woodland edges, meadows and fields",
+    "diet": [
+      "leaves",
+      "shoots",
+      "acorns"
+    ],
+    "isNocturnal": true,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Woodland edges",
+      "combat_style": "Charger",
+      "strengths": [
+        "Branching antlers",
+        "Fast acceleration",
+        "High leaps"
+      ],
+      "weaknesses": [
+        "Seasonal antlers",
+        "Slender legs",
+        "Exposed sides"
+      ]
+    },
+    "special_abilities": [
+      "Antler Lock",
+      "Bounding Escape"
+    ],
+    "unique_traits": [
+      "White tail lining",
+      "Cloven hooves"
+    ],
+    "description": "A white-tailed buck lowers his head to meet a rival and can lock antlers in a pushing contest. The antlers fall away each year, leaving his hooves as a defense.",
+    "attack": 48,
+    "defense": 34,
+    "agility": 81.2,
+    "stamina": 68.9,
+    "intelligence": 49.1,
+    "special": 73.8,
+    "substats": {
+      "raw_power": 43.8,
+      "maneuverability": 78.8,
+      "endurance": 68.9,
+      "recovery": 55.9,
+      "tactics": 52.3,
+      "senses": 69.4,
+      "ferocity": 50.9,
+      "weaponry": 57.8,
+      "protection": 22.7,
+      "toughness": 39.1,
+      "speed": 72.6,
+      "abilities": 72.9
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "c6b5b0e99d67a09ddc78ba13",
+    "name": "Goat",
+    "scientific_name": "Capra hircus",
+    "type": "Mammal",
+    "size": "Large",
+    "image": "/images/rare/s/Q2934.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult horned domestic buck",
+    "weight_kg": 75,
+    "length_cm": 120,
+    "height_cm": 85,
+    "speed_mps": null,
+    "lifespan_years": 15,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallhorn",
+    "equipment": "horns",
+    "movement": "climb",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "domestic goat",
+      "billy goat",
+      "nanny goat",
+      "Capra hircus"
+    ],
+    "biome": "MOUNTAINS",
+    "class": "Climber",
+    "habitat": "Rocky slopes and farm pasture",
+    "diet": [
+      "leaves",
+      "twigs",
+      "grass"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Rocky slopes and farm pasture",
+      "combat_style": "Climber",
+      "strengths": [
+        "Firm footing",
+        "Horn thrust",
+        "Quick turns"
+      ],
+      "weaknesses": [
+        "Modest body mass",
+        "Exposed flanks",
+        "Short reach"
+      ]
+    },
+    "special_abilities": [
+      "Rearing Butt",
+      "Ledge Grip"
+    ],
+    "unique_traits": [
+      "Split hooves",
+      "Backward-curving horns"
+    ],
+    "description": "A goat can rear onto its hind legs before bringing its horns down against a rival. The two halves of each hoof spread to grip uneven rock.",
+    "attack": 40.9,
+    "defense": 37.7,
+    "agility": 84.7,
+    "stamina": 68.9,
+    "intelligence": 53.6,
+    "special": 67.6,
+    "substats": {
+      "raw_power": 34.7,
+      "maneuverability": 85.9,
+      "endurance": 68.6,
+      "recovery": 60.5,
+      "tactics": 53.5,
+      "senses": 66.1,
+      "ferocity": 49,
+      "weaponry": 47,
+      "protection": 29.2,
+      "toughness": 44.1,
+      "speed": 51.7,
+      "abilities": 66.3
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "a2d190cd4e4eb73bed62e4f2",
+    "name": "Sheep",
+    "scientific_name": "Ovis aries",
+    "type": "Mammal",
+    "size": "Large",
+    "image": "/images/rare/s/Q7368.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult horned domestic ram",
+    "weight_kg": 90,
+    "length_cm": 130,
+    "height_cm": 85,
+    "speed_mps": null,
+    "lifespan_years": 12,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallhorn",
+    "equipment": "horns",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "ram",
+      "ewe",
+      "domestic sheep",
+      "lamb",
+      "Ovis aries"
+    ],
+    "biome": "SAVANNA",
+    "class": "Charger",
+    "habitat": "Pastures and open hills",
+    "diet": [
+      "grasses",
+      "herbs",
+      "clover"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Pastures and open hills",
+      "combat_style": "Charger",
+      "strengths": [
+        "Heavy skull",
+        "Strong neck",
+        "Forward charge"
+      ],
+      "weaknesses": [
+        "Exposed rear",
+        "Limited sideways reach",
+        "Needs a run-up"
+      ]
+    },
+    "special_abilities": [
+      "Head Clash",
+      "Forward Drive"
+    ],
+    "unique_traits": [
+      "Curved horns",
+      "Thick fleece"
+    ],
+    "description": "A horned ram backs up before charging straight into a rival. Thick neck muscles help steady the head as the curved horns take the impact.",
+    "attack": 45.6,
+    "defense": 40.7,
+    "agility": 76,
+    "stamina": 66.9,
+    "intelligence": 51.6,
+    "special": 63.8,
+    "substats": {
+      "raw_power": 38.8,
+      "maneuverability": 78.7,
+      "endurance": 66.9,
+      "recovery": 53.3,
+      "tactics": 52.5,
+      "senses": 63.7,
+      "ferocity": 50.9,
+      "weaponry": 52.6,
+      "protection": 30.5,
+      "toughness": 48,
+      "speed": 42.1,
+      "abilities": 62.7
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "9f4caa68d3df7b194f5e32c3",
+    "name": "Frog",
+    "scientific_name": "Rana temporaria",
+    "type": "Amphibian",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q27465.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female common frog",
+    "weight_kg": 0.03,
+    "length_cm": 8,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 5,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "amphibian",
+    "equipment": "bite",
+    "movement": "hop",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "common frog",
+      "European common frog",
+      "Rana temporaria"
+    ],
+    "biome": "WETLANDS",
+    "class": "Jumper",
+    "habitat": "Ponds, grassland and damp woodland",
+    "diet": [
+      "insects",
+      "slugs",
+      "worms"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Ponds",
+      "combat_style": "Jumper",
+      "strengths": [
+        "Long leaps",
+        "Quick swim",
+        "Fast tongue"
+      ],
+      "weaknesses": [
+        "Soft skin",
+        "Small jaws",
+        "Dries out on exposed ground"
+      ]
+    },
+    "special_abilities": [
+      "Hind Leg Launch",
+      "Tongue Strike"
+    ],
+    "unique_traits": [
+      "Webbed hind feet",
+      "Moist skin"
+    ],
+    "description": "A common frog folds its long hind legs beneath it and springs away when danger gets close. In a pond those same legs drive it through the water in short bursts.",
+    "attack": 5.8,
+    "defense": 4.3,
+    "agility": 72.9,
+    "stamina": 34.7,
+    "intelligence": 29.9,
+    "special": 59.2,
+    "substats": {
+      "raw_power": 0.9,
+      "maneuverability": 72.4,
+      "endurance": 34.6,
+      "recovery": 38,
+      "tactics": 29.5,
+      "senses": 52.2,
+      "ferocity": 26.5,
+      "weaponry": 6.2,
+      "protection": 0.7,
+      "toughness": 2.6,
+      "speed": 23.6,
+      "abilities": 57.5
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "16cba3813402e749179905cc",
+    "name": "Turtle",
+    "scientific_name": "Chrysemys picta",
+    "type": "Reptile",
+    "size": "Small",
+    "image": "/images/rare/s/Q199203.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female painted turtle, shell length",
+    "weight_kg": 0.5,
+    "length_cm": 18,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 30,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Animal Diversity Web, Chrysemys picta",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Animal Diversity Web, Chrysemys picta",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "turtle",
+    "equipment": "beak shell",
+    "movement": "ordinary",
+    "traits": {
+      "land": 2,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "painted turtle",
+      "pond turtle",
+      "Chrysemys picta"
+    ],
+    "biome": "WETLANDS",
+    "class": "Defender",
+    "habitat": "Quiet freshwater ponds and slow rivers",
+    "diet": [
+      "aquatic plants",
+      "insects",
+      "snails"
+    ],
+    "isNocturnal": false,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Quiet freshwater ponds and slow rivers",
+      "combat_style": "Defender",
+      "strengths": [
+        "Hard shell",
+        "Quick withdrawal",
+        "Webbed feet"
+      ],
+      "weaknesses": [
+        "Slow on land",
+        "Exposed neck when biting",
+        "Limited reach"
+      ]
+    },
+    "special_abilities": [
+      "Shell Retreat",
+      "Underwater Turn"
+    ],
+    "unique_traits": [
+      "Striped head",
+      "Smooth upper shell"
+    ],
+    "description": "A painted turtle slips off a basking log at the first sign of trouble. If caught it pulls its head and legs under the shell, leaving little for a predator to grab.",
+    "attack": 6.6,
+    "defense": 30.5,
+    "agility": 40.3,
+    "stamina": 54.1,
+    "intelligence": 35.4,
+    "special": 54.7,
+    "substats": {
+      "raw_power": 6.1,
+      "maneuverability": 43.1,
+      "endurance": 55.3,
+      "recovery": 48.8,
+      "tactics": 31.8,
+      "senses": 44.8,
+      "ferocity": 24.7,
+      "weaponry": 6.3,
+      "protection": 46.1,
+      "toughness": 24.8,
+      "speed": 20.5,
+      "abilities": 54.4
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "fb4c5b54d5891e940d1b1dce",
+    "name": "Ant",
+    "scientific_name": "Lasius niger",
+    "type": "Insect",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q839823.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female black garden ant worker",
+    "weight_kg": 0.000003,
+    "length_cm": 0.4,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 1,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "bug",
+    "equipment": "bite none chemical",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 0,
+      "team": true
+    },
+    "other_names": [
+      "garden ant",
+      "black garden ant",
+      "black ant",
+      "Lasius niger"
+    ],
+    "biome": "SAVANNA",
+    "class": "Worker",
+    "habitat": "Soil under lawns, stones and paths",
+    "diet": [
+      "honeydew",
+      "insects",
+      "nectar"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Soil under lawns",
+      "combat_style": "Worker",
+      "strengths": [
+        "Gripping jaws",
+        "Trail following",
+        "Colony defense"
+      ],
+      "weaknesses": [
+        "Very little mass",
+        "No sting",
+        "Short reach"
+      ]
+    },
+    "special_abilities": [
+      "Scent Trail",
+      "Jaw Grip"
+    ],
+    "unique_traits": [
+      "Elbowed antennae",
+      "Narrow waist"
+    ],
+    "description": "A black garden ant marks a route to food with a chemical trail. Nestmates follow the same path, but a lone worker has only tiny jaws to hold an opponent.",
+    "attack": 4,
+    "defense": 0,
+    "agility": 67,
+    "stamina": 45.8,
+    "intelligence": 17.5,
+    "special": 58.9,
+    "substats": {
+      "raw_power": 0,
+      "maneuverability": 68.1,
+      "endurance": 46.1,
+      "recovery": 8.9,
+      "tactics": 20.5,
+      "senses": 36.3,
+      "ferocity": 53.6,
+      "weaponry": 9.9,
+      "protection": 0,
+      "toughness": 0,
+      "speed": 13.9,
+      "abilities": 56.8
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "586b82041457041bd0b61d8e",
+    "name": "Crab",
+    "scientific_name": "Callinectes sapidus",
+    "type": "Crustacean",
+    "size": "Small",
+    "image": "/images/rare/s/Q844839.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male blue crab, shell width across lateral tips",
+    "weight_kg": 0.2,
+    "length_cm": 16,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 3,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "NOAA Fisheries, Blue Crab",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "NOAA Fisheries, Blue Crab",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "crustacean",
+    "equipment": "pinch plates",
+    "movement": "ordinary",
+    "traits": {
+      "land": 1,
+      "water": 3,
+      "team": false
+    },
+    "other_names": [
+      "blue crab",
+      "Atlantic blue crab",
+      "Chesapeake blue crab",
+      "Callinectes sapidus"
+    ],
+    "biome": "OCEAN",
+    "class": "Grappler",
+    "habitat": "Estuaries and shallow coastal bays",
+    "diet": [
+      "clams",
+      "small fish",
+      "algae"
+    ],
+    "isNocturnal": false,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Estuaries and shallow coastal bays",
+      "combat_style": "Grappler",
+      "strengths": [
+        "Strong pincers",
+        "Hard shell",
+        "Sideways swimming"
+      ],
+      "weaknesses": [
+        "Soft after molting",
+        "Exposed joints",
+        "Short reach"
+      ]
+    },
+    "special_abilities": [
+      "Pincer Lock",
+      "Paddle Escape"
+    ],
+    "unique_traits": [
+      "Flattened rear legs",
+      "Pointed shell edges"
+    ],
+    "description": "A blue crab can swim sideways by sweeping its flattened back legs like paddles. At close range it brings both claws forward to seize prey or block a bite.",
+    "attack": 22.3,
+    "defense": 26.1,
+    "agility": 61.3,
+    "stamina": 53.3,
+    "intelligence": 49.5,
+    "special": 58.5,
+    "substats": {
+      "raw_power": 14.1,
+      "maneuverability": 61.8,
+      "endurance": 52.9,
+      "recovery": 46.3,
+      "tactics": 51.1,
+      "senses": 70.8,
+      "ferocity": 57.4,
+      "weaponry": 32.7,
+      "protection": 27.3,
+      "toughness": 22.1,
+      "speed": 23.9,
+      "abilities": 56.6
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "d2975a75f7b768638573cec1",
+    "name": "Pigeon",
+    "scientific_name": "Columba livia",
+    "type": "Bird",
+    "size": "Small",
+    "image": "/images/rare/s/Q42326.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male rock dove",
+    "weight_kg": 0.35,
+    "length_cm": 33,
+    "height_cm": null,
+    "speed_mps": 20,
+    "lifespan_years": 5,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Cornell Lab All About Birds, Rock Pigeon identification",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Cornell Lab All About Birds, Rock Pigeon identification",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": "memory",
+        "unsure": true
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallbird",
+    "equipment": "beak none navigation",
+    "movement": "flight",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "rock pigeon",
+      "rock dove",
+      "feral pigeon",
+      "domestic pigeon",
+      "Columba livia"
+    ],
+    "biome": "FOREST",
+    "class": "Traveler",
+    "habitat": "Cliffs, city ledges and farmland",
+    "diet": [
+      "seeds",
+      "grain",
+      "fruit"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Cliffs",
+      "combat_style": "Traveler",
+      "strengths": [
+        "Strong flight",
+        "Homing ability",
+        "Fast takeoff"
+      ],
+      "weaknesses": [
+        "Small bill",
+        "Light frame",
+        "Exposed while feeding"
+      ]
+    },
+    "special_abilities": [
+      "Homing Flight",
+      "Wing Slap"
+    ],
+    "unique_traits": [
+      "Broad breast",
+      "Short bill"
+    ],
+    "description": "A rock pigeon can beat its wings hard enough to rise almost straight off a ledge. In a dispute over a nest site it may slap a rival with a wing.",
+    "attack": 14.5,
+    "defense": 9.4,
+    "agility": 83.9,
+    "stamina": 72.9,
+    "intelligence": 77.7,
+    "special": 64.3,
+    "substats": {
+      "raw_power": 6.1,
+      "maneuverability": 83.4,
+      "endurance": 72.9,
+      "recovery": 50.7,
+      "tactics": 77.3,
+      "senses": 72.1,
+      "ferocity": 41.9,
+      "weaponry": 19.1,
+      "protection": 4.5,
+      "toughness": 11.1,
+      "speed": 71.2,
+      "abilities": 64.2
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "03f505d3c1443faa56680e10",
+    "name": "Bee",
+    "scientific_name": "Bombus terrestris",
+    "type": "Insect",
+    "size": "Tiny",
+    "image": null,
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female buff-tailed bumblebee worker",
+    "weight_kg": 0.0002,
+    "length_cm": 1.5,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": null,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "memory",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "venombug",
+    "equipment": "sting",
+    "movement": "flight",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": true
+    },
+    "other_names": [
+      "bumblebee",
+      "bumble bee",
+      "buff-tailed bumblebee",
+      "Bombus terrestris"
+    ],
+    "biome": "SAVANNA",
+    "class": "Worker",
+    "habitat": "Meadows, gardens and underground nests",
+    "diet": [
+      "nectar",
+      "pollen"
+    ],
+    "isNocturnal": false,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Meadows",
+      "combat_style": "Worker",
+      "strengths": [
+        "Defensive sting",
+        "Hovering flight",
+        "Nest defense"
+      ],
+      "weaknesses": [
+        "Light body",
+        "Short reach",
+        "Fragile wings"
+      ]
+    },
+    "special_abilities": [
+      "Buzz Pollination",
+      "Repeat Sting"
+    ],
+    "unique_traits": [
+      "Pollen baskets",
+      "Dense body hairs"
+    ],
+    "description": "A buff-tailed bumblebee grips a flower and vibrates its flight muscles to shake pollen loose. A female worker can sting more than once when defending the nest.",
+    "attack": 10.1,
+    "defense": 4.1,
+    "agility": 75,
+    "stamina": 42.1,
+    "intelligence": 47.2,
+    "special": 78.2,
+    "substats": {
+      "raw_power": 1.2,
+      "maneuverability": 74.7,
+      "endurance": 41.9,
+      "recovery": 10.1,
+      "tactics": 52.5,
+      "senses": 59,
+      "ferocity": 56.6,
+      "weaponry": 26.4,
+      "protection": 3,
+      "toughness": 4.3,
+      "speed": 42.2,
+      "abilities": 76.8
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "2c0c611456655820780b94a6",
+    "name": "Mouse",
+    "scientific_name": "Mus musculus",
+    "type": "Mammal",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q83310.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult male house mouse, excluding tail",
+    "weight_kg": 0.022,
+    "length_cm": 9,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": 1,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "Animal Diversity Web, Mus musculus",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Animal Diversity Web, Mus musculus",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": "memory",
+        "unsure": true
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "smallprey",
+    "equipment": "bite",
+    "movement": "ordinary",
+    "traits": {
+      "land": 3,
+      "water": 1,
+      "team": false
+    },
+    "other_names": [
+      "house mouse",
+      "mice",
+      "Mus musculus"
+    ],
+    "biome": "FOREST",
+    "class": "Scout",
+    "habitat": "Buildings, hedgerows and grain stores",
+    "diet": [
+      "seeds",
+      "grain",
+      "insects"
+    ],
+    "isNocturnal": true,
+    "isSocial": true,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Buildings",
+      "combat_style": "Scout",
+      "strengths": [
+        "Quick turns",
+        "Small hiding places",
+        "Sharp incisors"
+      ],
+      "weaknesses": [
+        "Very light build",
+        "Short reach",
+        "Little protection"
+      ]
+    },
+    "special_abilities": [
+      "Whisker Sensing",
+      "Gap Escape"
+    ],
+    "unique_traits": [
+      "Long tail",
+      "Growing incisors"
+    ],
+    "description": "A house mouse follows a wall with its whiskers and slips through narrow gaps in cover. Its front teeth can gnaw through wood, but they offer little reach in a fight.",
+    "attack": 3.1,
+    "defense": 2.4,
+    "agility": 72.2,
+    "stamina": 52.4,
+    "intelligence": 52.2,
+    "special": 62.7,
+    "substats": {
+      "raw_power": 1.4,
+      "maneuverability": 72.2,
+      "endurance": 52.4,
+      "recovery": 53.4,
+      "tactics": 50,
+      "senses": 64.1,
+      "ferocity": 38.2,
+      "weaponry": 2.3,
+      "protection": 0,
+      "toughness": 5.5,
+      "speed": 25.2,
+      "abilities": 62.6
+    },
+    "updatedAt": null
+  },
+  {
+    "_id": "046eb74db36b5b4f9c06e926",
+    "name": "Moth",
+    "scientific_name": "Biston betularia",
+    "type": "Insect",
+    "size": "Tiny",
+    "image": "/images/rare/s/Q865651.webp",
+    "research_status": "draft",
+    "research_updated": null,
+    "specimen": "adult female peppered moth, wingspan",
+    "weight_kg": 0.0003,
+    "length_cm": 5,
+    "height_cm": null,
+    "speed_mps": null,
+    "lifespan_years": null,
+    "bite_force_psi": null,
+    "bite_force_n": null,
+    "sources": {
+      "weight_kg": {
+        "source": "memory",
+        "unsure": true
+      },
+      "length_cm": {
+        "source": "Butterfly Conservation, Peppered Moth",
+        "unsure": true
+      },
+      "height_cm": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "speed_mps": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "lifespan_years": {
+        "source": null,
+        "reason": "No defensible value in the offline sources."
+      },
+      "bite_force_psi": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      },
+      "bite_force_n": {
+        "source": null,
+        "reason": "No defensible bite measurement in the offline sources."
+      }
+    },
+    "unsure": true,
+    "plan": "bug",
+    "equipment": "none none disguise",
+    "movement": "flight",
+    "traits": {
+      "land": 3,
+      "water": 2,
+      "team": false
+    },
+    "other_names": [
+      "peppered moth",
+      "Biston betularia"
+    ],
+    "biome": "FOREST",
+    "class": "Stealth",
+    "habitat": "Woodland, parks and gardens",
+    "diet": [
+      "leaves as a caterpillar"
+    ],
+    "isNocturnal": true,
+    "isSocial": false,
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Woodland",
+      "combat_style": "Stealth",
+      "strengths": [
+        "Mottled camouflage",
+        "Night flight",
+        "Stillness by day"
+      ],
+      "weaknesses": [
+        "Fragile wings",
+        "No sting",
+        "No gripping jaws"
+      ]
+    },
+    "special_abilities": [
+      "Bark Camouflage",
+      "Night Flight"
+    ],
+    "unique_traits": [
+      "Speckled wings",
+      "Feathery scales"
+    ],
+    "description": "A peppered moth rests by day with its patterned wings spread against a branch. Once it takes flight at night it has no sting or strong jaws to fall back on.",
+    "attack": 0,
+    "defense": 0,
+    "agility": 79,
+    "stamina": 58.3,
+    "intelligence": 45.3,
+    "special": 80.1,
+    "substats": {
+      "raw_power": 0,
+      "maneuverability": 77.6,
+      "endurance": 58.8,
+      "recovery": 9.4,
+      "tactics": 48.3,
+      "senses": 90.4,
+      "ferocity": 14.3,
+      "weaponry": 0,
+      "protection": 0,
+      "toughness": 0,
+      "speed": 30.5,
+      "abilities": 78
+    },
+    "updatedAt": null
+  }
+]

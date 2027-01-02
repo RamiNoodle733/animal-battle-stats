@@ -1,0 +1,42 @@
+# Written before scoring. Each row is candidate | should beat | should lose to.
+# Editorial neutral-ground favorites for one healthy adult each. Empty means no clear wins in the roster.
+Dobermann|Coyote,Red Fox,Raccoon,House Cat,Jackal,Rabbit|Gray Wolf,Leopard,Cougar,Grizzly Bear
+Duck|Canary,Hummingbird,Syrian Hamster,Budgerigar|Red Fox,Coyote,Great Horned Owl,Bald Eagle,Otter,Alligator
+Copperhead|Syrian Hamster,Canary,Red-Eyed Tree Frog,Budgerigar,Leopard Gecko|King Cobra,Secretary Bird,Bushmaster,Mongoose,Honey Badger
+Chicken|Canary,Budgerigar,Syrian Hamster,Guinea Pig,Cockatiel|Coyote,Red Fox,Golden Eagle,Bobcat,Leopard
+Clam||Walrus,Sea Otter,Octopus,Lobster,King Crab,Stingray,Pufferfish,Mantis Shrimp,Goliath Grouper,Sea Lion
+Clownfish|Mosquito|Lionfish,Piranha,Stonefish,Moray Eel,Barracuda,Cuttlefish,Octopus,Mantis Shrimp,Lobster
+Clouded yellow butterfly||Dragonfly,Praying Mantis,Hornet,Huntsman Spider,Chameleon,Gecko,Red-Eyed Tree Frog,Bullfrog,Canary,Leopard Gecko
+Dove|Ladybug,Mosquito,Monarch Butterfly|Peregrine Falcon,Northern Goshawk,Red-tailed Hawk,House Cat,Crow,Barn Owl,Red Fox
+Blue tit|Ladybug,Mosquito,Monarch Butterfly|Peregrine Falcon,Magpie,House Cat,Crow,Stoat,Barn Owl,Corn Snake
+Fer-de-lance|Fancy Rat,Rabbit,Guinea Pig,Chinchilla,Syrian Hamster,Corn Snake|King Cobra,Jaguar,Anaconda,Secretary Bird
+Golden Retriever|Rabbit,Raccoon,Red Fox,House Cat,Jackal|Gray Wolf,Cougar,Black Bear,Leopard,Hyena
+Groove-billed ani|Ladybug,Dragonfly,Mosquito,Monarch Butterfly|Peregrine Falcon,Red-tailed Hawk,House Cat,Stoat,Barn Owl,Crow
+Harlequin shrimp||Mantis Shrimp,Lobster,Pufferfish,Octopus,Cuttlefish,Lionfish,Stonefish,King Crab,Moray Eel,Stingray
+Kingfisher|Betta Fish,Dragonfly,Mosquito|Peregrine Falcon,Red-tailed Hawk,House Cat,Stoat,Barn Owl,Otter,Magpie
+Megamouth shark|Tuna,Piranha,Lionfish,Goldfish,Anglerfish,Betta Fish,Puffin|Orca,Great White Shark,Sperm Whale
+Mule|Coyote,Gray Wolf,Red Fox,Dingo,Jackal,Bobcat|African Elephant,Rhinoceros,Hippopotamus,Indian Rhinoceros
+Newt|Mosquito|Bullfrog,Stork,Otter,Salamander,Axolotl,Snapping Turtle,Crow,Hellbender,Fancy Rat
+Olinguito|Canary,Syrian Hamster,Hummingbird|Ocelot,Bobcat,Red Fox,Coyote,Great Horned Owl,Fisher,Raccoon
+Salmon|Goldfish,Betta Fish,Axolotl|Seal,Kodiak Bear,Otter,Sea Lion,Bottlenose Dolphin,Grizzly Bear,Bull Shark
+Sand tiger shark|Tuna,Piranha,Goldfish,Lionfish,Anglerfish,Lobster,Cuttlefish|Orca,Great White Shark,Sperm Whale
+Short-eared owl|Syrian Hamster,Canary,Hummingbird,Flying Squirrel,Budgerigar|Great Horned Owl,Golden Eagle,Red Fox,Eurasian Eagle-Owl,Bobcat
+Stick insect||Chameleon,Gecko,Leopard Gecko,Praying Mantis,Huntsman Spider,Canary,Crow,Bullfrog,Hedgehog,Bearded Dragon
+Toad|Ladybug,Monarch Butterfly,Dragonfly,Mosquito,Stag Beetle|Stork,Otter,Raccoon,Badger,Great Horned Owl
+Woodpecker|Ladybug,Stag Beetle,Mosquito,Monarch Butterfly|Peregrine Falcon,Northern Goshawk,House Cat,Great Horned Owl,Stoat,Red Fox
+Yellow-bellied sea snake|Betta Fish,Goldfish|Tiger Shark,Great White Shark,Bull Shark,Oceanic Whitetip Shark,Mako Shark,Saltwater Crocodile,Orca,Leopard Seal
+Dog|House Cat,Red Fox,Rabbit,Raccoon,Jackal|Gray Wolf,Hyena,Black Bear,Cougar,Leopard
+Squirrel|Canary,Hummingbird,Syrian Hamster|Red Fox,Bobcat,Red-tailed Hawk,Northern Goshawk,Fisher,Great Horned Owl,Coyote
+Horse|Coyote,Red Fox,Gray Wolf,Bobcat,Dingo,Jackal|African Elephant,Hippopotamus,Indian Rhinoceros,Asian Elephant
+Cow|Coyote,Gray Wolf,Dingo,Red Fox,Bobcat,Jackal|African Elephant,Asian Elephant,Hippopotamus,Rhinoceros
+Deer|Red Fox,Jackal,Raccoon,House Cat|Cougar,Gray Wolf,Black Bear,Grizzly Bear,Jaguar,Bengal Tiger
+Goat|Red Fox,Jackal,House Cat,Rabbit,Raccoon|Gray Wolf,Leopard,Cougar,Black Bear,Hyena
+Sheep|Red Fox,Jackal,House Cat,Rabbit,Raccoon|Gray Wolf,Leopard,Cougar,Black Bear,Hyena
+Frog|Mosquito,Ladybug,Monarch Butterfly,Dragonfly|Bullfrog,Stork,Hedgehog,Otter,Corn Snake,Raccoon
+Turtle|Betta Fish,Mosquito,Dragonfly|Alligator,Snapping Turtle,Alligator Snapping Turtle,Otter,Raccoon,Bald Eagle,Black Caiman
+Ant||Army Ant,Bullet Ant,Praying Mantis,Stag Beetle,Hornet,Huntsman Spider,Anteater,Aardvark,Pangolin,Chameleon
+Crab|Betta Fish,Goldfish|Lobster,King Crab,Octopus,Stingray,Sea Otter,Moray Eel,Bull Shark,Goliath Grouper
+Pigeon|Canary,Hummingbird,Budgerigar,Syrian Hamster|Peregrine Falcon,Red-tailed Hawk,Northern Goshawk,House Cat,Great Horned Owl,Red Fox
+Bee|Mosquito|Hornet,Praying Mantis,Dragonfly,Huntsman Spider,Bullfrog,Chameleon,Gecko,Skunk,Honey Badger
+Mouse|Ladybug,Mosquito,Monarch Butterfly|House Cat,Corn Snake,Barn Owl,Stoat,Red Fox,Great Horned Owl,Fancy Rat
+Moth||Dragonfly,Praying Mantis,Hornet,Huntsman Spider,Chameleon,Gecko,Red-Eyed Tree Frog,Bullfrog,Canary,Leopard Gecko

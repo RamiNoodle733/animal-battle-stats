@@ -1,0 +1,51 @@
+existing / Great White Shark|Shark
+exclude / overlaps the raccoon dog index entry|Japanese raccoon dog
+existing / House Cat|Cat,Kitten,Calico cat,Tabby cat
+existing / Gray Wolf|Wolf
+existing / African Lion|Lion
+existing / Bengal Tiger|Tiger
+existing / Blue Whale|Whale
+existing / Grizzly Bear|Bear,Brown bear
+existing / Wild Turkey|Turkey
+existing / African Elephant|Elephant
+existing / Fighting Bull|Bull
+existing / Red Fox|Fox
+existing / Rabbit|Dwarf rabbit
+existing / Syrian Hamster|Hamster
+existing / Belgian Malinois|Belgian Shepherd
+existing / Saltwater Crocodile|Crocodile
+existing / Bald Eagle|Eagle
+existing / Peregrine Falcon|Falcon
+existing / Kangal|Kangal Shepherd Dog
+existing / Peacock|Peafowl
+existing / Indian Cobra|Cobra
+existing / Seal|Pinniped
+existing / Praying Mantis|Mantis
+existing / South American Coati|Coati
+existing / Giant Centipede|Centipede
+existing / Bottlenose Dolphin|Dolphin
+existing / Japanese Macaque|Macaque
+existing / Gorilla|Ape
+existing / Portuguese Man o' War|Siphonophore
+existing / Inland Taipan|Taipan
+existing / Black Mamba|Mamba
+existing / Camel Spider|Solifugae
+candidate / Dog|Puppy,Labrador Retriever
+candidate / Golden Retriever|Retriever
+candidate / Horse|Thoroughbred,Foal
+candidate / Cow|Belted Galloway,Calf,Cattle,Wagyu
+candidate / Goat|Pygmy goat,Saanen
+existing / Goldfish|Fish
+candidate / Siberian Husky|Husky
+candidate / Whip scorpion|Uropygi
+candidate / Harvestman|Opiliones
+candidate / Chicken|Junglefowl
+candidate / Deer|White-tailed deer
+candidate / Toothfish|Patagonian toothfish
+candidate / Wrasse|Humphead wrasse
+candidate / Duck|Mallard
+exclude / extinct or historical population|Dinosaur,Tyrannosaurus,Dodo,Titanoboa,Thylacine,Smilodon,Aurochs,Pterosaur,Mammoth,Woolly mammoth,Allosaurus,Spinosaurus,Barbary lion,Pterodactylus,Theropoda,Europejara,Quetzalcoatlus,Steller's sea cow,Dire wolf,Moa,Velociraptor,Coelophysis,Triceratops,Stegosaurus,Gigantopithecus,Archaeopteryx,Mastodon,Trilobite
+exclude / content filter|Bed bug,Devils Hole pupfish,Bipalium,Peccary,Nematode
+exclude / broad classification|Mammal,Bird,Marsupial,Felidae,Artiodactyl,Rodent,Primate,Mustelid,Canidae,Cetacean,Passerine,Monotreme,Carnivora,Insect,Eutheria,Bird of prey,Cnidarian,Cephalopod,Arachnid,Ungulate,Teleost,Corvidae,Panthera,Crustacean,Crocodylia,Viverrid,Felinae,Ruminant,Bovid
+exclude / breed cap or group of breeds|Samoyed dog,Pomeranian dog,Collie,Indian pariah dog,Xoloitzcuintle,Vizsla,Rhodesian Ridgeback,Cocker Spaniel,Spaniel,Borzoi,Cavalier King Charles Spaniel,King Charles Spaniel,Jack Russell Terrier,Terrier,Bulldog,Boerboel,Hound
+exclude / unresolved title|Tilcayo

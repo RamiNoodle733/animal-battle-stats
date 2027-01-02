@@ -364,5 +364,5 @@ export function makeTongue(code, said, count) {
     const lineFor = (kind, name, turn) => said.jokes[kind][turn % said.jokes[kind].length].replace('{name}', name.toLocaleLowerCase(code));
     const verdict = (total) => said.verdicts[Math.min(4, Math.floor(total / 140))];
     const kindName = (id) => said.kinds[id] || KINDS.find((kind) => kind.id === id).name;
-    return { code, askOf, judge, bookOf, filesFor, fits, keyOf, stem, clean, pointsOf, lineFor, verdict, kindName, nice, isPig: (typed) => isPig(clean(typed)) };
+    return { code, askOf, judge, bookOf, filesFor, fits, keyOf, stem, clean, writtenKana, pointsOf, lineFor, verdict, kindName, nice, isPig: (typed) => isPig(clean(typed)) };
 }

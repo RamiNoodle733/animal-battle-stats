@@ -10,6 +10,7 @@
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
 import { saidName, spoken } from '../astro/src/lib/quiet-guest.mjs';
+import { gapName } from '../astro/src/lib/ja-gaps.mjs';
 import { dateAt } from '../lib/game-day.mjs';
 import { bookOf, filesForKey, keyOf } from '../astro/src/lib/rare.mjs';
 import own from '../data/own-rounds.json' with { type: 'json' };
@@ -47,6 +48,8 @@ const HOUR = 3600000;
 const DAYS = 15; // how far back it tells
 const BUSY = 500; // in one hour
 const japan = now => dateAt(now, -540);
+// Game days start at zero. Their private counts occupy the negative half of the same primary key.
+const gapRow = day => -1 - day;
 const dayOf = text => /^(0|[1-9]\d{0,8})$/.test(text) ? Number(text) : NaN;
 
 const clock = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
@@ -77,6 +80,13 @@ export class Tally {
 
     async fetch(request) {
         const url = new URL(request.url);
+        if (request.method === 'GET' && url.pathname === '/gaps') {
+            const day = dayOf(url.searchParams.get('day'));
+            const headers = { 'Cache-Control': 'no-store' };
+            if (!(day <= japan(Date.now()))) return new Response(null, { status: 404, headers });
+            const key = gapRow(day);
+            return Response.json(this.answers.get(key)?.sums || this.readSaid(key), { headers });
+        }
         if (request.method === 'GET' && url.pathname === '/said') {
             const day = dayOf(url.searchParams.get('day'));
             if (!(day < japan(Date.now()))) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
@@ -112,6 +122,8 @@ export class Tally {
         for (const [what, n, drawn] of await request.json()) {
             if (what.startsWith('said_')) {
                 if (!this.addSaid(what)) status = 400;
+            } else if (what === 'gaps') {
+                if (!this.addGaps(n)) status = 400;
             } else this.add(what, n, undefined, undefined, drawn);
         }
         return new Response(null, { status });
@@ -119,13 +131,47 @@ export class Tally {
 
     readSaid(day) {
         const [row] = this.sql.exec('SELECT sums FROM said WHERE day = ?', day).toArray();
-        return row ? JSON.parse(row.sums) : { rounds: 0, said: Array.from({ length: 7 }, () => ({})) };
+        return row ? JSON.parse(row.sums) : day < 0 ? {} : { rounds: 0, said: Array.from({ length: 7 }, () => ({})) };
     }
 
     saveSaid(day, entry, now) {
         this.sql.exec('INSERT INTO said (day, sums) VALUES (?, ?) ON CONFLICT (day) DO UPDATE SET sums = excluded.sums', day, JSON.stringify(entry.sums));
         entry.pending = 0;
         entry.last = now;
+    }
+
+    answerRow(key, today, now) {
+        for (const [old, entry] of this.answers) if (old < 0 ? old !== gapRow(today) : old < today - 1) {
+            if (entry.pending) this.saveSaid(old, entry, now);
+            this.answers.delete(old);
+        }
+        if (!this.answers.has(key)) {
+            const sums = this.readSaid(key);
+            const sizes = key < 0 ? Object.keys(sums).length : sums.said.map(row => Object.keys(row).length);
+            this.answers.set(key, { sums, sizes, pending: 0, last: now });
+        }
+        return this.answers.get(key);
+    }
+
+    changed(key, entry, now) {
+        if (++entry.pending >= 10 || now - entry.last >= 15000) this.saveSaid(key, entry, now);
+    }
+
+    addGaps(words, now = Date.now()) {
+        const today = japan(now), key = gapRow(today);
+        const entry = this.answerRow(key, today, now);
+        let added = 0;
+        for (const word of words) {
+            if (!Object.hasOwn(entry.sums, word)) {
+                if (entry.sizes >= 2000) continue;
+                entry.sizes++;
+                entry.sums[word] = 0;
+            }
+            entry.sums[word]++;
+            added++;
+        }
+        if (added) this.changed(key, entry, now);
+        return added === words.length;
     }
 
     addSaid(word, now = Date.now()) {
@@ -135,15 +181,7 @@ export class Tally {
         if (day !== today && day !== today - 1) return false;
         const names = text.replace(/~/g, ' ').split('|');
         if (names.length !== 7 || !names.every(saidName)) return false;
-        for (const [old, entry] of this.answers) if (old < today - 1) {
-            if (entry.pending) this.saveSaid(old, entry, now);
-            this.answers.delete(old);
-        }
-        if (!this.answers.has(day)) {
-            const sums = this.readSaid(day);
-            this.answers.set(day, { sums, sizes: sums.said.map(row => Object.keys(row).length), pending: 0, last: now });
-        }
-        const entry = this.answers.get(day);
+        const entry = this.answerRow(day, today, now);
         const { sums, sizes } = entry;
         // No JSON escapes in the alphabet. Even 7 * 1500 entries of (30 * 4 UTF-8 bytes + 8 for quotes, colon, count and comma)
         // plus the wrapper fit in 1.5 MB. Check every slot before touching any count, including after a restart.
@@ -155,7 +193,7 @@ export class Tally {
             if (!Object.hasOwn(row, name)) { sizes[i]++; row[name] = 0; }
             row[name]++;
         });
-        if (++entry.pending >= 10 || now - entry.last >= 15000) this.saveSaid(day, entry, now);
+        this.changed(day, entry, now);
         return true;
     }
 
@@ -270,6 +308,10 @@ export async function tally(request, env) {
         const visible = name => (HELD || !name.startsWith('held_')) && (TAKE || !name.startsWith('take_')) &&
             (env.PUBLIC_ABS_VIP === 'on' || !(/^(vip|trial|review|career|extra_slot|dare)_/.test(name) || name === 'account_limit'));
         if (request.method === 'GET') {
+            if (url.searchParams.has('gaps')) {
+                if (!await ours(request)) return no(404);
+                return await theOne(env).fetch('https://tally/gaps?day=' + dayOf(url.searchParams.get('gaps')));
+            }
             if (url.searchParams.has('said')) return await theOne(env).fetch('https://tally/said?day=' + dayOf(url.searchParams.get('said')));
             if (url.searchParams.has('missed')) return Response.json(await (await theOne(env).fetch('https://tally/missed')).json(), { headers });
             if (url.searchParams.has('tiers')) {
@@ -299,12 +341,22 @@ export async function tally(request, env) {
         }
         const words = what.split(' ');
         const answers = words.filter(word => word.startsWith('said_'));
-        const all = words.filter(word => !word.startsWith('said_'));
+        const all = words.filter(word => !word.startsWith('said_') && !word.startsWith('gap_'));
         if (all.length > 24) return no(400);
         const good = all.map(spoken).filter(([name]) => name && name.length <= 60 && visible(name) && known(name))
             .map(([name, n]) => (n > 1 ? [name, n, true] : [name, n]));
-        const refused = answers.length > 1 || answers[0]?.length > 450;
+        let refused = answers.length > 1 || answers[0]?.length > 450;
         if (answers.length && !refused) good.push([answers[0], 1]);
+        // Together can join several finishes. Each gets three distinct words and one tick of the write counter.
+        let gaps = [];
+        for (const word of words) {
+            if (word === 'rare_finish_ja' || word.startsWith('rare_finish_ja*')) gaps = [];
+            if (!word.startsWith('gap_')) continue;
+            const name = word.slice(4);
+            if (!gapName(name) || gaps.length >= 3 || gaps.includes(name)) { refused = true; continue; }
+            if (!gaps.length) good.push(['gaps', gaps]);
+            gaps.push(name);
+        }
         // What our own Worker took since it last said so, under Cloudflare's day, which begins at midnight UTC. It counts whatever else was sent.
         const taken = Number(request.headers.get('X-Taken'));
         const asked = Number.isInteger(taken) && taken > 0 && taken <= 100000 ? [['asked_' + new Date().toISOString().slice(0, 10), taken, true]] : [];
@@ -314,7 +366,7 @@ export async function tally(request, env) {
     } catch (error) {
         // A number that is missing is no reason to disturb anybody.
         console.error('[tally]', error?.stack || error);
-        if (['tiers', 'missed', 'beat', 'said'].some(part => url.searchParams.has(part))) return no(503);
+        if (['tiers', 'missed', 'beat', 'said', 'gaps'].some(part => url.searchParams.has(part))) return no(503);
         return request.method === 'GET' ? Response.json({ build: env.BUILD || '', days: {}, hours: {}, error: true }, { headers }) : no(503);
     }
 }

@@ -1,7 +1,10 @@
 # Comments on the Japanese daily round
 
-After the seventh answer on `/ja/rare-spawn`, the game reveals an empty slot above the shelf.
-Its first intersection loads the field, styles, Japanese copy and the newest eight posts.
+After the seventh answer on `/ja/rare-spawn`, the game reveals a slot above the shelf and one line under the buttons (`[data-talk]`).
+With the result it loads the field, styles, Japanese copy and the newest eight posts. The line shows `line` of the same answer:
+of the newest thirty the comment with the most hearts, then the newest, never one with an open report. Without a comment it asks
+for today's best answer. A tap leads down to the box, or into the field as long as nobody has written. If nothing loaded, the box
+tries again once it comes into view.
 A returning player gets the same thread for that local date. More requests up to 30 older posts.
 A draft stays in the tab through sign-up. Only Send posts it.
 

@@ -162,6 +162,31 @@ test('one aggregate per 20 seconds, stable cursor, no private fields or cached v
     assert.equal(queries.length, 5);
 });
 
+test('the first screen gets the comment most people liked, then the newest, and never one with an open report', async t => {
+    t.after(() => game.invalidate());
+    const row = (ago, hearts, reports) => ({ _id: id(), authorId: owner._id, topic, content: String(ago), people: [owner],
+        createdAt: new Date(Date.now() - ago * 1000), upvotes: Array.from({ length: hearts }, id), reports });
+    let list;
+    t.mock.method(Comment, 'aggregate', () => ({ exec: async () => list }));
+    for (const [rows, text] of [
+        [[row(1, 0), row(2, 3), row(3, 3)], '2'], [[row(1, 0), row(2, 0)], '1'],
+        [[row(1, 0), row(2, 5, { pending: true })], '1'], [[row(1, 0), row(2, 5, { pending: false, kept: true })], '2'],
+        [[row(1, 4, { pending: true })], undefined], [[], undefined]
+    ]) {
+        game.invalidate();
+        list = rows;
+        const { body } = await call();
+        assert.equal(body.line?.text, text);
+        if (text) assert.deepEqual(Object.keys(body.line), ['id', 'picture', 'text']);
+        assert.deepEqual(body.data.map(one => one.text), rows.map(one => one.content), 'the box keeps its order');
+    }
+    list = [row(1, 1)];
+    for (const query of [{ topic, limit: '30', before: Date.now() + '-' + id() }, { from: 'ja' }]) {
+        t.mock.method(Comment, 'countDocuments', async () => 1);
+        assert.ok(!('line' in (await call('GET', query)).body), 'older comments and the list for the community have no first screen');
+    }
+});
+
 test('accounts only, no anonymous or threaded route around limits, no points, one event and one exact count per save', async t => {
     game.invalidate();
     t.after(() => game.invalidate());

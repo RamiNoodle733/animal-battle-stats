@@ -436,6 +436,8 @@ test('daily comments read directly without preflight, share the game lot and fal
     assert.deepEqual(calls, [[SERVER + url, 'omit', []]]);
     page.beacon('/api/tally', 'ja_talk_seen ja_talk_tap');
     assert.deepEqual(page.sent, told('ja_talk_seen*' + MANY, 'ja_talk_tap*' + MANY));
+    const { usual } = await import('../astro/src/lib/quiet-guest.mjs');
+    assert.ok(!usual('ja_talk_line') && !usual('ja_talk_line_post'), 'the few who tap the line or write through it are counted one by one');
     const unsampled = await open(t, { lot: 0.9, blocked: true, together: true });
     unsampled.beacon('/api/tally', 'ja_talk_seen ja_talk_tap');
     await unsampled.get(url);

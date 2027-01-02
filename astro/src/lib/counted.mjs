@@ -71,7 +71,7 @@ export const COUNTED = new Set([
 
 // The browser registers these only on Rare Spawn. Keep them out of both dev and production startup bundles.
 if (!import.meta.env?.PROD && !import.meta.env?.DEV) {
-    COUNTED.add('ja_key').add('ja_back').add('ja_talk_seen').add('ja_talk_tap').add('ja_talk_post');
+    COUNTED.add('ja_key').add('ja_back').add('ja_talk_seen').add('ja_talk_tap').add('ja_talk_post').add('ja_talk_line').add('ja_talk_line_post');
     COUNTED.add('ja_ans_seen').add('ja_ans_free').add('ja_ans_lock').add('ja_vip_tap').add('ja_vip_open');
 }
 

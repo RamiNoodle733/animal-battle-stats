@@ -104,10 +104,11 @@ if (skip) {
     });
 }
 
-const talk = document.getElementById('ja-talk');
+const talk = document.getElementById('ja-talk'), talkLine = box.querySelector('[data-talk]');
+const comments = () => import('./ja-talk.js').then(m => m.openTalk(talk, today, talkLine));
 // A busy phone hands over several moments at once, the newest last.
 if (talk) new IntersectionObserver(entries => {
-    if (entries[entries.length - 1].isIntersecting && !talk.hidden) import('./ja-talk.js').then(m => m.openTalk(talk, today)).catch(() => toast(box.dataset.failed));
+    if (entries[entries.length - 1].isIntersecting && !talk.hidden) comments().catch(() => toast(box.dataset.failed));
 }, { rootMargin: '180px' }).observe(talk);
 
 function view(name) {
@@ -119,8 +120,10 @@ function view(name) {
     window.scrollTo(0, 0);
     document.querySelector('.screen')?.scrollTo(0, 0);
     if (talk) {
-        talk.hidden = name !== 'end' || game.kind !== 'day' || today !== dayNumber();
+        talk.hidden = talkLine.hidden = name !== 'end' || game.kind !== 'day' || today !== dayNumber();
         if (talk.dataset.day && +talk.dataset.day !== today) talk.replaceChildren();
+        // One of them stands under the buttons, so they come with the result. Without a connection the box tries again once it's in view.
+        if (!talk.hidden) comments().catch(() => {});
         try { if (!talk.hidden && sessionStorage.getItem('abs:talk:' + today)) talk.scrollIntoView(); } catch { /* no draft */ }
     }
 }

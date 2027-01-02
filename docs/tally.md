@@ -188,7 +188,8 @@ name we don't know, `ja_offer_take` the tap that takes it. `ja_key` counts openi
 round after finishing one of the previous seven on this device. Each counts once per device per game day, with the same sampling as `ja_offer`.
 
 On the Japanese daily result, `ja_talk_seen` counts the first time the comments enter the screen and `ja_talk_tap` the first focus in
-the field, once per panel. Both use the game's usual sample. The server sends `ja_talk_post` once per successful insert, without sampling,
+the field, once per panel. Both use the game's usual sample. `ja_talk_line` is a tap on the one comment under the buttons and
+`ja_talk_line_post` a comment sent after such a tap in the same tab, both counted one by one. The server sends `ja_talk_post` once per successful insert, without sampling,
 even if the player closes the page. No comment text or account details go to the counter. The public Community count excludes hidden and deleted posts.
 
 `GET /api/tally?beat` has the eleven sums of `ja_beat_p0` to `ja_beat_p100` across all days, as `{"days":{"all":{…}}}`, and nothing else. The

@@ -207,6 +207,13 @@ body.public-road:is(:lang(ja), :lang(ar)) { --dock-h: 0px; }
     display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex-basis: 100%; min-height: 44px; margin-top: -4px;
     color: #fff; font-size: clamp(.84rem, 3.9vw, .96rem); font-weight: 750; text-decoration: underline; text-underline-offset: 4px;
 }
+/* One comment under the buttons, like under a video. A tap leads down to all of them. */
+.rr-talk {
+    flex: 0 0 100%; min-width: 0; min-height: 62px; padding: 5px 12px 7px; text-align: start; color: #fff; cursor: pointer;
+    border: 2px solid transparent; border-image: var(--panel-frame); background: var(--hex) 0 0 / var(--hex-size) #16181d;
+}
+.public-road .rs:lang(ja) .rr-talk :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 650 .96rem/1.5 system-ui, sans-serif; }
+.public-road .rs:lang(ja) .rr-talk b { color: var(--gold-2); font-weight: 850; }
 /* The link to all records already says the best distance. */
 .public-road .rs:is(:lang(ja), :lang(ar)) .rr-end:has([data-game-record]) [data-best]:not([data-note]) { display: none; }
 .public-road .rs:lang(ja)[data-tight] .rs-ask h2 { font-size: 1.18rem; }

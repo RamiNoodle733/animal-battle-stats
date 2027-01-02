@@ -526,7 +526,7 @@ test('Japanese confidence buckets count every round, even in a crowded hour', as
     const one = new Tally(storage());
     const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    const events = ['ja_key', 'ja_back', 'ja_talk_seen', 'ja_talk_tap', 'ja_talk_post', 'came_ja_mid', 'ja_mid_start', 'ja_mid_more', 'came_ja_ton', 'ja_ton_start', 'ja_ton_finish', 'came_ja_beat', 'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)];
+    const events = ['ja_key', 'ja_back', 'ja_talk_seen', 'ja_talk_tap', 'ja_talk_post', 'ja_talk_line', 'ja_talk_line_post', 'came_ja_mid', 'ja_mid_start', 'ja_mid_more', 'came_ja_ton', 'ja_ton_start', 'ja_ton_finish', 'came_ja_beat', 'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)];
     const now = Date.now();
     one.add('share', 600, now);
     for (const name of events) {

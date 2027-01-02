@@ -51,7 +51,8 @@ for (const [width, height] of [[320, 568], [390, 664]]) test('Japanese daily com
             if (req.method() === 'GET') {
                 gets.push([params.get('topic'), params.get('limit'), params.get('before')]);
                 const next = Boolean(params.get('before'));
-                return reply({ data: Array.from({ length: next ? 30 : 8 }, (_, i) => row(i + (next ? 9 : 1))), before: next ? null : 'older' });
+                return reply({ data: Array.from({ length: next ? 30 : 8 }, (_, i) => row(i + (next ? 9 : 1))), before: next ? null : 'older',
+                    ...(!next && { line: { id: row(1).id, picture: null, text: row(1).text } }) });
             }
             if (req.method() === 'POST') {
                 posts.push(req.postDataJSON());
@@ -76,8 +77,10 @@ for (const [width, height] of [[320, 568], [390, 664]]) test('Japanese daily com
     await page.goto(origin + '/ja/rare-spawn');
     await page.locator('[data-number]:not(:empty)').waitFor();
     const root = page.locator('#ja-talk'), field = root.locator('textarea'), send = root.locator('[type=submit]');
+    const line = page.locator('[data-talk]'), question = words["How were today's seven?"];
     const articles = root.locator('article'), more = root.locator('.jt-more');
     assert.equal(await field.count(), 0);
+    assert.equal(await line.isVisible(), false);
     await page.evaluate(d => {
         const answers = Array(6).fill(null);
         localStorage.setItem('abs-rare-ja-' + d, JSON.stringify({ typed: answers, picks: answers }));
@@ -93,9 +96,16 @@ for (const [width, height] of [[320, 568], [390, 664]]) test('Japanese daily com
     assert.deepEqual(gets, []);
     await page.locator('[data-next]:visible').tap();
     await page.locator('[data-rare][data-phase=end]').waitFor();
-    assert.ok(await root.evaluate(el => el.getBoundingClientRect().top >= el.closest('.screen').getBoundingClientRect().bottom));
-    assert.deepEqual(gets, []);
-    await root.evaluate(el => el.scrollIntoView());
+    // The box stands below the first screen. One comment of it stands under the buttons, the last of them, as plain text in one line.
+    const below = () => root.evaluate(el => el.getBoundingClientRect().top >= el.closest('.screen').getBoundingClientRect().bottom);
+    assert.ok(await below());
+    await line.getByText(row(1).text).waitFor();
+    assert.deepEqual(await line.evaluate(el => [el === el.parentElement.lastElementChild, el.querySelectorAll('b').length, el.scrollWidth <= el.clientWidth,
+        el.offsetHeight < 90, el.querySelector('span').scrollWidth > el.querySelector('span').clientWidth]), [true, 1, true, true, true]);
+    if (height > 600) assert.ok(await line.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), 'seen without scrolling');
+    await line.tap();
+    await page.waitForFunction(() => document.querySelector('#ja-talk').getBoundingClientRect().top < innerHeight / 2);
+    assert.equal(await field.evaluate(el => el === document.activeElement), false, 'with comments there the keyboard stays away');
     await articles.nth(7).waitFor();
     assert.deepEqual(gets, [[topic, '8', null]]);
     assert.equal(await articles.count(), 8);
@@ -117,6 +127,7 @@ for (const [width, height] of [[320, 568], [390, 664]]) test('Japanese daily com
     await dialog.locator('[data-act=Report]').tap();
     await first.getByText(words['Thanks, we will look at it.']).waitFor();
     assert.equal(reports, 1);
+    assert.equal(await line.locator('span').textContent(), question, 'what this player reported is gone from the line');
     const text = best[questionsOn(day, game.plan)[0]][0][0];
     await field.fill(text);
     await send.tap();
@@ -153,10 +164,53 @@ for (const [width, height] of [[320, 568], [390, 664]]) test('Japanese daily com
     assert.ok(removed);
     await page.goto(origin + '/ja/rare-spawn#beat-120-' + (day - 1));
     await page.locator('[data-rare][data-phase=start]').waitFor();
-    assert.equal(await root.isVisible(), false);
+    assert.deepEqual([await root.isVisible(), await line.isVisible()], [false, false]);
     await page.goto(origin + '/ja/rare-spawn/unlimited');
-    assert.equal(await root.count(), 0);
+    assert.deepEqual([await root.count(), await line.count()], [0, 0]);
     assert.deepEqual(errors, []);
+});
+
+test('the line asks for the first comment, opens the field and remembers who came through it', async t => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: !safari, hasTouch: true, locale: 'ja-JP',
+        timezoneId: 'Asia/Tokyo', reducedMotion: 'reduce', serviceWorkers: 'block' });
+    t.after(() => ctx.close());
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    let offline = true, gets = 0;
+    await ctx.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== origin) return route.abort();
+        if (!url.pathname.startsWith('/api/')) return route.continue();
+        if (url.pathname === '/api/comments') {
+            gets++;
+            return offline ? route.abort() : route.fulfill({ json: { success: true, data: [], before: null } });
+        }
+        return route.fulfill({ json: { success: true, data: url.searchParams.get('action') === 'me' ? { user: null } : {} } });
+    });
+    await page.clock.setFixedTime(new Date(now));
+    await page.goto(origin + '/ja/rare-spawn');
+    await page.locator('[data-number]:not(:empty)').waitFor();
+    await page.evaluate(d => {
+        const typed = Array(7).fill(null);
+        localStorage.setItem('abs-rare-ja-' + d, JSON.stringify({ typed, picks: typed, saved: true }));
+    }, day);
+    const line = page.locator('[data-talk]'), question = words["How were today's seven?"];
+    const end = async () => {
+        await page.reload(); // a finished day opens with its result
+        await page.locator('[data-rare][data-phase=end]').waitFor();
+    };
+    // Nobody is told about a connection on the first screen. The line still leads down.
+    await end();
+    await line.getByText(question).waitFor();
+    await page.waitForFunction(() => document.querySelector('.jt-error')?.textContent);
+    assert.equal(gets, 1);
+    offline = false;
+    await end();
+    await page.locator('.jt-empty:not([hidden])').waitFor({ state: 'attached' });
+    assert.equal(await line.locator('span').textContent(), question);
+    await line.tap();
+    await page.waitForFunction(() => document.activeElement === document.querySelector('#ja-talk textarea'));
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:talk-line')), String(day));
 });
 
 test('Community only asks for the Japanese feed and 24-hour count after the guest opens it', async t => {

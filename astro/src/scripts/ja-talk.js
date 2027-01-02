@@ -6,7 +6,7 @@ import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 import { authApi, escapeHtml as esc, scoreVisitor } from './site.js';
 
-COUNTED.add('ja_talk_seen').add('ja_talk_tap');
+COUNTED.add('ja_talk_seen').add('ja_talk_tap').add('ja_talk_line').add('ja_talk_line_post');
 const relative = new Intl.RelativeTimeFormat('ja');
 const prompt = words["How were today's seven?"];
 const failed = words['Could not send. Try again.'];
@@ -51,7 +51,7 @@ function menu(post, remove, report) {
     box.showModal();
 }
 
-export function openTalk(host, day, prefix = 'ja-rare') {
+export function openTalk(host, day, line, prefix = 'ja-rare') {
     if (host.hidden || (host.firstChild && host.dataset.day === String(day))) return;
     host.dataset.day = day;
     const topic = prefix + '-' + day;
@@ -121,6 +121,20 @@ export function openTalk(host, day, prefix = 'ja-rare') {
 
     let before = '', loading = false;
     const known = new Set();
+    // The line under the buttons: one comment, or the question as long as there is none, and the way down to the rest.
+    const viaLine = 'abs:talk-line';
+    function front(post) {
+        if (!line) return;
+        line.dataset.post = post?.id || '';
+        line.querySelector('span').textContent = post?.text || prompt;
+    }
+    front();
+    if (line) line.onclick = () => {
+        measure('ja_talk_line');
+        try { sessionStorage.setItem(viaLine, day); } catch { /* no storage */ }
+        if (!known.size) return field.focus();
+        root.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
     function add(post, first = false) {
         if (known.has(post.id)) return;
         known.add(post.id);
@@ -154,6 +168,7 @@ export function openTalk(host, day, prefix = 'ja-rare') {
             if (!answer.success) { note.textContent = failed; return; }
             const next = row.nextElementSibling || row.previousElementSibling;
             row.remove();
+            if (line?.dataset.post === post.id) front();
             empty.hidden = Boolean(list.childElementCount || before);
             (next?.querySelector('.jt-dots') || send).focus();
             status.textContent = words['Deleted.'];
@@ -167,6 +182,7 @@ export function openTalk(host, day, prefix = 'ja-rare') {
                 return;
             }
             post.reported = true;
+            if (line?.dataset.post === post.id) front();
             // Direct GETs omit the report cookie. Keep this guest's receipt in this tab as well.
             try { if (!window.ABS_USER) sessionStorage.setItem(mark, '1'); } catch { /* server still has the report */ }
             note.textContent = words['Thanks, we will look at it.'];
@@ -191,6 +207,7 @@ export function openTalk(host, day, prefix = 'ja-rare') {
         }
         error.textContent = '';
         for (const post of page.data) add(post);
+        if (page.line) front(page.line);
         before = page.before;
         more.hidden = !before;
         empty.hidden = Boolean(list.childElementCount);
@@ -216,6 +233,8 @@ export function openTalk(host, day, prefix = 'ja-rare') {
             if (field.value === content) field.value = '';
             draft.write(field.value);
             add(answer.data, true);
+            if (!line?.dataset.post) front(answer.data);
+            try { if (sessionStorage.getItem(viaLine) === String(day)) measure('ja_talk_line_post'); } catch { /* no storage */ }
             status.textContent = words['Your comment is up.'];
         } finally {
             send.disabled = false;

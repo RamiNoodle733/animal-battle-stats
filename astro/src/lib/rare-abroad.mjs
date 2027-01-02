@@ -214,14 +214,20 @@ export function makeTongue(code, said, count) {
     // with the same stem the one spelled like that counts, a "lagarto" (lizard) is no "lagarta" (caterpillar), unless it's much rarer: a
     // "gata" is a cat. words.own has the ones that are meant all the same: "caballa" is a mackerel and no "caballo", "ворона" a crow and no "ворон".
     // Such a word stays that animal when it doesn't fit, too: "puma" is no dog breed, although there is a Pumi.
+    //
+    // What it pays in Japanese: two animals of one name pay by the better known one, and some names are better known than their animal's
+    // number says (count.seen, made by add.mjs).
+    const famous = (name) => count.seen?.[keyOf(name)] || 0;
     const best = (rule, found, key, text) => {
         const named = ({ got }) => got.looks !== null && keyOf(got.name) === key;
-        const all = (found || []).map((one) => ({ text: normalized(one.text), groups: one.animal[3], got: fit(rule, one) })).filter(({ got }) => got).sort((a, b) => named(b) - named(a) || (b.got.looks || 0) - (a.got.looks || 0));
+        const all = (found || []).map((one) => ({ text: normalized(one.text), groups: one.animal[3], own: one.animal[0], got: fit(rule, one) })).filter(({ got }) => got).sort((a, b) => named(b) - named(a) || (b.got.looks || 0) - (a.got.looks || 0));
         const top = all[0];
         const exact = all.filter((one) => one.text === text);
         if (text && !exact.length && itself.has(text) && found?.some((one) => flat(one.text) === text)) return undefined;
         const own = text && top && (itself.has(text) || !exact.some((one) => one.groups === top.groups)) && exact.find((one) => one.got.looks !== null && (one.got.points <= top.got.points + 15 || itself.has(text)));
-        return (own || top)?.got;
+        const got = (own || top)?.got;
+        const most = ja && got ? Math.max(...all.flatMap((one) => [one.got.looks || 0, famous(one.text), famous(one.own)])) : 0;
+        return most > (got?.looks || 0) ? { ...got, looks: most, points: pointsOf(most) } : got;
     };
     const sound = (key) => SOUND[code].reduce((text, [from, to]) => text.replace(from, to), key).replace(/(.)\1+/g, '$1');
 

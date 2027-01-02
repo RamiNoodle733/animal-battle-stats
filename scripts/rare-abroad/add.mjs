@@ -74,6 +74,30 @@ for (const code of process.argv.slice(2)) {
         const left = file.names.filter((line) => !fix.gone?.includes(file.animals[line.slice(line.lastIndexOf('|') + 1)][0]));
         if (left.length < file.names.length) { file.names = left; changed.add(letter); }
     }
+    // Names that are better known than their animal's own number says (the page of タヌキ was opened 29,875 times, its animal's entry hangs on
+    // another one with 934). seen: the page with exactly that name. like: a word for a whole kind is as known as the best-known animal in it.
+    // everyone: names every child knows pay KNOWN km at most, also when nobody looks up a cicada in November.
+    if (fix.seen || fix.like || fix.everyone) {
+        const lines = (key) => [...new Set([fileLetter(key), pieceOf(key)])].flatMap((letter) => (files.get(letter)?.names || []).filter((line) => rules.keyOf(line.slice(0, line.lastIndexOf('|'))) === key).map((line) => files.get(letter).animals[line.slice(line.lastIndexOf('|') + 1)]));
+        const most = (name) => Math.max(fix.seen?.[name] || 0, ...lines(rules.keyOf(name)).map((animal) => animal[1] || 0)), known = {}, KNOWN = 80;
+        let least = game.count.top; while (rules.pointsOf(least) < KNOWN) least -= 1;
+        for (const name of [...Object.keys(fix.seen || {}), ...Object.keys(fix.like || {}), ...(fix.everyone || [])]) {
+            const key = rules.keyOf(name), rows = lines(key);
+            if (!rows.length) { console.log(`${code}: nobody can type ${name}`); continue; }
+            if (fix.like?.[name] && !most(fix.like[name])) throw new Error(`${code}: ${fix.like[name]} has no number`);
+            const looks = Math.max(most(name), fix.like?.[name] ? most(fix.like[name]) : 0, fix.everyone?.includes(name) ? least : 0);
+            if (rows.some((animal) => (animal[1] || 0) < looks)) known[key] = looks;
+        }
+        game.count.seen = known;
+        const ladders = read(`${out}/ladders.json`), now = makeTongue(code, game, game.count), book = now.bookOf(...files.values());
+        for (const [id, rows] of Object.entries(ladders)) {
+            const kept = rows.map(([name, , photo]) => [name, now.judge(id, name, book), photo]).filter(([name, got]) => got.is === 'yes' && got.name === name).map(([name, got, photo]) => [name, got.looks, photo]);
+            if (kept.length < 3) throw new Error(`${code} ${id}: ${kept.length} examples`);
+            ladders[id] = kept.sort((a, b) => b[1] - a[1]);
+        }
+        fs.writeFileSync(`${out}/ladders.json`, JSON.stringify(ladders));
+        console.log(`${code}: ${Object.keys(known).length} names are better known than their animal's number`);
+    }
     game.count.known += animals;
     for (const letter of changed) fs.writeFileSync(`${out}/names/${letter}.json`, JSON.stringify(files.get(letter)));
     const heavy = [...changed].map((letter) => [letter, weigh(files.get(letter))]).sort((a, b) => b[1] - a[1]);

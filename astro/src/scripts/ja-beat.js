@@ -1,4 +1,5 @@
 import { COUNTED } from '../lib/counted.mjs';
+import { beatSteps } from '../lib/beat-editions.mjs';
 import { beatGame, bucket, comparison, fill, handOf, rounds, tooBrave } from '../lib/ja-beat.mjs';
 import { measure } from './analytics.js';
 import { inPhrases } from './ja-phrases.js';
@@ -11,7 +12,7 @@ const content_type = root.dataset.arrival;
 const copy = JSON.parse(root.dataset.words);
 const counted = JSON.parse(root.dataset.counts);
 const { greeting, reply, score, post } = beatGame(copy);
-for (const step of ['start', 'finish', ...Array.from({ length: 11 }, (_, i) => 'p' + i * 10)]) COUNTED.add(content_type + '_' + step);
+for (const name of beatSteps(tongue)) COUNTED.add(name);
 const $ = selector => root.querySelector(selector);
 const deck = rounds(JSON.parse(root.dataset.pool));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,7 +40,7 @@ function pictureOf(a) {
 
 // Keep the digits and trailing percent sign together even at the start of a right-to-left line.
 function mixed(node, text) {
-    if (tongue !== 'ar') { node.textContent = text; return; }
+    if (document.documentElement.dir !== 'rtl') { node.textContent = text; return; }
     node.replaceChildren(...text.split(/(\d[\d,.]*%?)/).map((part, i) => i % 2
         ? Object.assign(document.createElement('bdi'), { dir: 'ltr', textContent: part }) : part));
 }

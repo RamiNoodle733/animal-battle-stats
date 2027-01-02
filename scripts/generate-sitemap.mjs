@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sitemapDates from '../lib/sitemap-dates.js';
+import { BEAT_PATHS } from '../astro/src/lib/beat-editions.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -80,7 +81,8 @@ for (const file of htmlFiles(dist)) {
     const pathname = new URL(canonical).pathname;
     // This chart and the small games stay out of both maps, including the one Google uses to revisit old lists. All but the one that
     // thousands play since January 1, 2027: whoever hears its name has to find it.
-    if (pathname === '/clicks' || pathname === '/ar/could-you-beat-it' || /^\/ar\/rare-spawn(?:\/unlimited)?$/.test(pathname) || /^\/ja\/(?:rare-spawn\/unlimited|wrong-size|guess-the-animal|how-many-men|could-you-beat-it)$/.test(pathname)) continue;
+    if (BEAT_PATHS.includes(pathname)) /* e.g. /ar/could-you-beat-it */ continue;
+    if (pathname === '/clicks' || /^\/ar\/rare-spawn(?:\/unlimited)?$/.test(pathname) || /^\/ja\/(?:rare-spawn\/unlimited|wrong-size|guess-the-animal|how-many-men)$/.test(pathname)) continue;
     const images = [];
     const og = html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1];
     if (/^\/(stats|compare)\//.test(pathname)) {

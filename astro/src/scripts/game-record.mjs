@@ -145,7 +145,8 @@ export function syncLater(user, ask, loadAnimals) {
     if (!left) globalThis.addEventListener('pagehide', () => go(leaving));
     left = true;
 }
-export const syncGames = (...all) => (/^\/(?:ja|ar)\//.test(globalThis.location?.pathname) ? syncLater : send)(...all);
+// (the pages of crowdPage in lib/beat-editions.mjs, written out because this runs on every page)
+export const syncGames = (...all) => (/^\/(?:(?:ja|ar)\/|..\/could-you-beat-it)/.test(globalThis.location?.pathname) ? syncLater : send)(...all);
 
 let sending = Promise.resolve();
 function send(user, ask, loadAnimals) {

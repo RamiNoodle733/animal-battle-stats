@@ -284,6 +284,8 @@ name in the browser. Cloudflare's free plan has 100,000 requests a day for every
 
 On the Arabic page one guest in ten reports `came_ar_beat`, `ar_beat_start`, `ar_beat_finish` and a score bucket such as `ar_beat_p40`, each weighted by ten. Both share buttons send `share` with `tongue=ar` and `content_type=ar_beat` individually.
 
+The Korean page (`/ko/could-you-beat-it`) works the same way with `ko` in the names: `came_ko_beat`, `ko_beat_…`, `ko_hand_…`, `?beat=ko` and `?hands=ko`. The languages of this quiz stand in `astro/src/lib/beat-editions.mjs`; what every page loads (`lib/counted.mjs`, `together.js`, `game-record.mjs`) has them written out, and a test compares the two.
+
 On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one player in twenty is counted (one in ten on the smaller games and on the list of them, `/ja`), with an account or without, drawn once for each browser. That player sends
 `came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` (`ja_beat_start*10`, `ja_beat_p40*10` and so on in 勝てる気がする。) and the counter adds twenty or ten. Their visit, their signs of still being
 here and their leaving go to the events list as one visitor, so that list and "online now" show a twentieth of those guests. Other steps

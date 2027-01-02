@@ -73,3 +73,13 @@ body.game.jb-page { height: 100svh; min-height: 0; overflow: hidden; grid-templa
 .jb:lang(ar) li { grid-template-columns: 15% minmax(0, 1fr) auto; white-space: normal; }
 .jb:lang(ar) li strong { white-space: nowrap; }
 .jb:lang(ar) .btn .ui-icon { margin: 0; margin-inline-start: -2px; }
+
+.jb:lang(ko), .jb-note:lang(ko) { word-break: keep-all; text-wrap: balance; overflow-wrap: anywhere; font-family: system-ui, sans-serif; }
+.jb:lang(ko) :is(h1, h2, b, strong, .btn, .jb-verdict, [data-stamp], .jb-follow, li small) { font-weight: 800; }
+.jb:lang(ko) .btn.btn-lg { padding-inline: 5px; text-wrap: nowrap; white-space: nowrap; }
+.jb:lang(ko) h1 { font-size: clamp(18px, 5.8vw, 34px); line-height: 1.3; }
+.jb:lang(ko) [data-count] .phrase, .jb-note:lang(ko) span { display: block; }
+.jb:lang(ko) [data-stamp] { padding-inline: 7px; }
+@media (max-width: 360px) {
+    .jb:lang(ko) [data-stamp] { font-size: 13px; inset-inline-end: 2%; }
+}

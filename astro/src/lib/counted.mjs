@@ -29,11 +29,11 @@ export const COUNTED = new Set([
     ...(!import.meta.env ? ['clicks_play', 'xd_send', 'xd_panic', 'home_type', 'home_fight', 'men_seen', 'men_pick', 'own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
     // So do the small games. Where a visit begins stands on the page itself (data-arrival).
     ...(!import.meta.env ? [
-        'came_ja_rare', 'came_ar_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'came_ja_beat', 'came_ar_beat', 'ja_shelf',
+        'came_ja_rare', 'came_ar_rare', 'came_ja_size', 'came_ja_zoom', 'came_ja_men', 'ja_shelf',
         ...['ja', 'ar'].flatMap(lang => [lang + '_missing', ...Array.from({ length: 14 }, (_, i) => lang + '_km' + i)]),
         'size_start_ja', 'size_finish_ja', 'zoom_start_ja', 'zoom_finish_ja', 'ja_men_start', 'ja_men_finish',
-        'ar_beat_start', 'ar_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ar_beat_p' + i * 10),
-        'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)
+        // (beatEvents() of lib/beat-editions.mjs, written out: this file travels with every page, and what it imports would too)
+        ...['ja', 'ar', 'ko'].flatMap(lang => ['came_' + lang + '_beat', lang + '_beat_start', lang + '_beat_finish', ...Array.from({ length: 11 }, (_, i) => lang + '_beat_p' + i * 10)])
     ] : []),
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_join',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [

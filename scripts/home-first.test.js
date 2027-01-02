@@ -51,7 +51,7 @@ async function visit(t, [width, height] = phone, { motion = 'reduce', js = true,
     t.after(() => context.close());
     await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await context.newPage();
-    page.setDefaultTimeout(15000);
+    page.setDefaultTimeout(safari ? 30000 : 15000); // (the first page of a fresh Safari engine can take half a minute)
     page.requests = [];
     page.on('request', req => page.requests.push(new URL(req.url()).pathname));
     const errors = [];
@@ -143,7 +143,7 @@ always('without the field the whole tile leads to the game', { skip: typeHere },
 });
 
 for (const size of [[320, 480], [360, 560], [375, 553], phone, [412, 780], [1366, 768], [664, 390]]) {
-    test('home to first verdict at ' + size.join('x'), { timeout: 60000 }, async t => {
+    test('home to first verdict at ' + size.join('x'), { timeout: safari ? 90000 : 60000 }, async t => {
         const [width, height] = size;
         const page = await visit(t, size, { motion: size === phone ? 'no-preference' : 'reduce' });
         assert.equal(await page.locator(stage).getAttribute('href'), game);

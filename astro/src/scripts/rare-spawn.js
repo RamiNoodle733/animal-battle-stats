@@ -105,8 +105,9 @@ if (skip) {
 }
 
 const talk = document.getElementById('ja-talk');
-if (talk) new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && !talk.hidden) import('./ja-talk.js').then(m => m.openTalk(talk, today)).catch(() => toast(box.dataset.failed));
+// A busy phone hands over several moments at once, the newest last.
+if (talk) new IntersectionObserver(entries => {
+    if (entries[entries.length - 1].isIntersecting && !talk.hidden) import('./ja-talk.js').then(m => m.openTalk(talk, today)).catch(() => toast(box.dataset.failed));
 }, { rootMargin: '180px' }).observe(talk);
 
 function view(name) {

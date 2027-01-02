@@ -119,7 +119,7 @@ test('real kana answers pay exactly the distance on the road, including a shared
     }
 });
 
-test('X gets only distance, seven squares and the verdict, with room to quote our own post', async t => {
+test('X gets only distance, seven squares, how rare the best answer was and the verdict, with room to quote our own post', async t => {
     global.document = { addEventListener() {} };
     global.location = { hostname: 'localhost', pathname: '/ja/rare-spawn' };
     t.after(() => { delete global.document; delete global.location; speak(); });
@@ -127,9 +127,16 @@ test('X gets only distance, seven squares and the verdict, with room to quote ou
     speak('ja', { lines });
     const signs = '🟩🟩🟨⬛🟦🟪🟩';
     const url = 'https://animalbattlestats.com/ja/rare-spawn';
-    for (const no of [9999, null]) for (const verdict of game?.verdicts || ['ここまで来た。']) {
-        const words = rarePostFor({ no, sum: 515, max: 700, signs, verdict, typed: ['キリン'], picks: [{ name: 'カメ' }] });
-        assert.equal(words, '#初耳アニマル' + (no ? ' 9999日目' : '') + '：車が515km走った（最長700km）\n' + signs + '\n' + verdict);
+    const rarest = [
+        [undefined, ''],
+        [{ name: 'カメ', looks: 3400, points: 80 }, ''],
+        [{ name: 'カメ', looks: 1234, points: 96 }, '11月にウィキペディアで1,234回しか読まれてない動物の名前、知ってた。\n'],
+        [{ name: 'カメ', looks: 0, points: 100 }, '11月にウィキペディアで一度も読まれてない動物の名前、知ってた。\n'],
+        [{ name: 'カメ', looks: null, points: 100 }, 'ウィキペディアに記事もない動物の名前、知ってた。\n']
+    ];
+    for (const no of [9999, null]) for (const verdict of game?.verdicts || ['ここまで来た。']) for (const [best, line] of rarest) {
+        const words = rarePostFor({ no, sum: 515, max: 700, signs, verdict, rarest: best, typed: ['キリン'], picks: [{ name: 'カメ' }] });
+        assert.equal(words, '#初耳アニマル' + (no ? ' 9999日目' : '') + '：車が515km走った（最長700km）\n' + signs + '\n' + line + verdict);
         assert.doesNotMatch(words, /キリン|カメ/);
         for (const quote of ['', 'https://x.com/example/status/123']) {
             const params = new URL(intentFor('rare', words, quote)).searchParams;

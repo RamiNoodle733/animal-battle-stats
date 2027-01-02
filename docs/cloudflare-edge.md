@@ -49,7 +49,7 @@ is only still needed for the trailers.
 | `edge/wrangler.jsonc` | Site settings. No routes or permanent pictures binding. |
 | `edge/pictures.mjs`, `edge/pictures.wrangler.jsonc` | The pictures Route. A miss goes to the site with `x-abs-picture: miss` to prevent a loop. A failed fetch returns an uncached 503. |
 | `edge/routing.cjs`, `edge/media.cjs` | The `vercel.json` rules, and which files go to the picture host. |
-| `scripts/edge/prepare-assets.js` | Run after `npm run build`. Writes `dist/_headers` (the `vercel.json` header rules for files Cloudflare serves itself) and `dist/.assetsignore`, and stops if the site is over the free plan's limits (20,000 files, 25 MB a file). |
+| `scripts/edge/prepare-assets.js` | Run after `npm run build`. Writes `dist/_headers` (the `vercel.json` header rules for files Cloudflare serves itself), `dist/_redirects` (the short addresses of `vercel.json`, which Cloudflare follows itself, so they cost no request) and `dist/.assetsignore`, and stops if the site is over the free plan's limits (20,000 files, 25 MB a file). |
 | `scripts/render/server-part.js`, `scripts/render/select-server.js` | Fingerprint the packaged server and choose whether to publish it. |
 | `scripts/edge/wait-for-backend.js` | Checks the exact Render build selected for the pages. |
 | `scripts/edge/check-edge.js` | About 30 read-only checks of a running edge: `node scripts/edge/check-edge.js --url <address> [--commit <sha>]`. |
@@ -129,7 +129,7 @@ line numbers refer to `server/standalone.js`.
 | `/compare/:matchup` without an edge file, `/api/search?matchup=…` | `data/matchup-pages.json` for redirects and `404.html` on a miss (`api/search.js:16`, `lib/matchup-redirect.js:128,141,167–171`). Server 744–761 checks for a built file before rewriting, so the fingerprint also covers `compare/*` and the retired activity path. |
 | `/api/auth` game scoring and records | `data/animals-lite.json` (`api/auth.js:57–61`, `lib/extreme.js:15–24`). |
 | `/matchup-card/*`, `/player-card/*`, `/score-card/*`, `/round-card/*`, `/league-card/*`, `/take-card/*` | `data/animals-lite.json`, roster cutouts and artwork from `images/` (server 456, 501–532, `scripts/render/package-render.js:124–129`, `server/matchup-card.js:27`, `server/player-card.js:85–86`, `server/league-card.js:26`). |
-| Direct Render host only, `/compare` and `/clip-quiz` | `compare.html` with the roster and `clip-quiz.html` (server 462–473, 752–758). The Worker uses its own files for these and the player links (`edge/worker.mjs:162–185,276–287`). |
+| Direct Render host only, `/vs` and `/clip-quiz` | `compare.html` with the roster and `clip-quiz.html` (server 462–473, 752–758). The Worker uses its own files for these and the player links (`edge/worker.mjs:162–185,276–287`). |
 | Direct `/profile/:name`, `/beat/:name`, `/score/:score`, `/take/:animal`, `/league/:code`, `/rare-spawn/:code`, `/community/:tab`, `/vip/for/:name` | `profile.html`, `extreme-diff.html` for beat, score, take and league, `rare-spawn.html`, `community.html`, `vip.html` (`vercel.json:9,31–48`, `server/player-links.js:25`, server 744–771). |
 | Direct `/`, clean URLs and static paths | `index.html`, `<path>.html`, `<path>/index.html` or the requested packaged asset, including `version.json`, `_astro/*` and compressed variants (server 428–444, 537–585, 740–761). Public `/images/*` redirects to the media host. |
 
@@ -215,6 +215,22 @@ domain.
 | Render: 5 GB a month | drops to API answers only | |
 | Render: 750 instance hours a month | one service awake all month is 744 | Render stops free services until the next month. |
 
+
+### When the day's share is used up
+
+Cloudflare answers everything that needs the Worker with its own page, 429 and "Error 1027", until midnight UTC. Files it serves itself go on.
+It happened first on January 1, 2027 at 11:31 PM Central, when two films brought over 25,000 visits from Japan in one evening.
+
+The pages then ask Render at its own address (`go` in `astro/src/scripts/together.js`). `server/standalone.js` lets only our own origin do that and
+says which headers may be sent and read. Render can't see this site's cookie at that address, so:
+
+- Whoever signs up or logs in gets a key (`abs:key` on the device), and sends it with every call.
+- The first page after the Worker is back sends the key to `action=me`, gets the cookie for it and forgets the key.
+- An account from before has only its cookie. It isn't asked there, so nobody looks logged out, and its rounds wait on the device.
+- Counters, rooms, reminders and `/live` are the Worker's own and stay off. So does signing in with Google or Roblox.
+
+Proof with a real database and a real browser: `scripts/past-the-worker.proof.cjs`.
+
 ## One request instead of many
 
 Cloudflare counts what reaches the Worker. What the Worker itself asks, here Render and the other Workers, [isn't counted again](https://developers.cloudflare.com/workers/platform/pricing/#service-bindings).
@@ -273,6 +289,11 @@ Found by running it, not by reading: with `not_found_handling: "404-page"` Cloud
 answers every unknown address itself and the Worker never runs, so it must be `"none"`.
 Cloudflare's own `.html` and trailing-slash redirects are 307, so the Worker takes those
 addresses first (`run_worker_first`) and answers 308 as the site always has.
+
+A page people come to from Google never stands in `run_worker_first`: everything there, like `/api/*` and an address without a file, answers 429
+once the day's free requests are used up, while files go on being served. That's why `/compare` is a plain file since January 2027, whatever
+stands behind its question mark. The page reads the two animals itself. A fight somebody sends has an address of its own, `/vs?a=…&b=…`: there
+the Worker puts both names and their picture into the head, for the chat it lands in, and the page goes on under `/compare`.
 
 Not checked, because it needs the owner's Cloudflare account:
 

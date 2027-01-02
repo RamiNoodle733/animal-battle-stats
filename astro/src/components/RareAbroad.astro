@@ -18,8 +18,9 @@ const road = roadIn(code);
 const say = line => road.lines[line];
 const { game, page, example, text } = road ? {} : rareIn(code);
 const here = pathIn(code, endless);
-// In Japan people hear this name on X and then search for it, or for the sentence under which they saw it.
-const title = road ? say(endless ? 'Never Heard Of It Unlimited' : 'Never Heard Of It') + (endless || code !== 'ja' ? '' : '｜誰も知らない動物の名前を言うほど、遠くまで走れるゲーム') : text(endless ? page.title_endless : page.title);
+// In Japan people hear this name on X and then search for it, or for the sentence under which they saw it. In Arabic the title is what X shows.
+const AFTER = { ja: '｜誰も知らない動物の名前を言うほど、遠くまで走れるゲーム', ar: ': لعبة أسماء الحيوانات' };
+const title = road ? say(endless ? 'Never Heard Of It Unlimited' : 'Never Heard Of It') + (endless ? '' : AFTER[code] || '') : text(endless ? page.title_endless : page.title);
 const description = road ? say(endless ? 'Unlimited description' : 'Daily description') : text(endless ? page.description_endless : page.description);
 const [how, points, high, which, often, krillion] = road ? [] : page.faq.map(({ q, a }) => [text(q), text(a)]);
 const questions = endless ? [often, how, points, krillion] : [how, points, high, which, often, krillion];

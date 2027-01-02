@@ -17,6 +17,8 @@ const link = pair + '&nb=2';
 const reverse = '/compare?a=gorilla&b=grizzly-bear&na=2';
 const hyenas = '/compare?a=hyena&b=african-lion&na=3&challenge=1&pick=b';
 const cap = '/compare?a=russian-tortoise&b=megalodon&na=1000000&arena=water&challenge=1';
+// What the page sends to a friend. Opened, it goes on as /compare (server/challenge-preview.js).
+const sent = route => route.replace('/compare?', '/vs?');
 const proof = process.env.ABS_COMPARE_PROOF;
 if (proof) fs.mkdirSync(proof, { recursive: true });
 const shot = (page, name) => proof && page.screenshot({ path: path.join(proof, name + '.jpg'), quality: 84 });
@@ -40,14 +42,14 @@ test('scriptless previews and first paint agree on both sides, quantities and te
         ['limit', cap, '1,000,000 Russian Tortoises vs Megalodon in deep water', 'russian-tortoise/1000000/megalodon/1/water'],
         ['reply', hyenas.replace('pick=b', 'pick=a'), '3 Hyenas vs African Lion', 'hyena/3/african-lion/1/neutral']
     ]) {
-        const response = await fetch(base + route + '&utm_source=drop_me', { headers: { 'User-Agent': 'Twitterbot/1.0' } });
+        const response = await fetch(base + sent(route) + '&utm_source=drop_me', { headers: { 'User-Agent': 'Twitterbot/1.0' } });
         assert.equal(response.status, 200);
         assert.match(response.headers.get('cache-control'), /no-store/);
         assert.match(response.headers.get('x-robots-tag'), /noindex/);
         const html = await response.text();
         const meta = key => html.match(new RegExp(`(?:property|name)="${key}" content="([^"]+)"`))?.[1].replaceAll('&amp;', '&');
         assert.ok(html.includes(`<link rel="canonical" href="${site}/compare">`));
-        assert.equal(meta('og:url'), site + route);
+        assert.equal(meta('og:url'), site + sent(route));
         assert.equal(meta('twitter:card'), 'summary_large_image');
         assert.equal(meta('og:image:width'), '1200');
         assert.equal(meta('og:image:height'), '630');
@@ -76,12 +78,16 @@ test('scriptless previews and first paint agree on both sides, quantities and te
     assert.ok(!cards.get('two').equals(cards.get('single')));
     assert.ok(!cards.get('two').equals(cards.get('reverse')));
     for (const invalid of ['0', '01', '1000001', '-1', '1.1', '1&b=lion', '2&nb=4', '3&challenge=1&pick=x', '2&arena=bad']) {
-        const html = await (await fetch(base + pair + '&nb=' + invalid)).text();
+        const html = await (await fetch(base + sent(pair) + '&nb=' + invalid)).text();
         assert.doesNotMatch(html, /matchup-card\/v/);
     }
     assert.equal((await fetch(base + '/matchup-card/v1/grizzly-bear/1/gorilla/1000001/neutral.jpg')).status, 404);
-    assert.equal((await fetch(base + link.replaceAll('&', '&amp;'))).url, base + link);
-    assert.doesNotMatch((await (await fetch(base + '/compare')).text()).split('</head>')[0], /noindex/);
+    assert.equal((await fetch(base + sent(link).replaceAll('&', '&amp;'))).url, base + sent(link));
+    // /compare is the same plain file for everybody, whatever stands behind it, and no server has to answer it.
+    const plain = await (await fetch(base + '/compare')).text();
+    assert.doesNotMatch(plain.split('</head>')[0], /noindex/);
+    for (const route of [pair, hyenas, cap]) assert.equal(await (await fetch(base + route)).text(), plain);
+    for (const rest of ['', '?random', '?a=gorilla']) assert.equal((await fetch(base + '/vs' + rest)).url, base + '/compare' + rest);
 });
 
 async function guests(t) {
@@ -118,7 +124,8 @@ async function guests(t) {
 test('the linked verdict stays sealed until the guest fights', async t => {
     const { base, guest } = await guests(t);
     const page = await guest(390);
-    const response = await page.goto(base + '/compare?a=hyena&b=kangal&challenge=1&pick=b');
+    const response = await page.goto(base + '/vs?a=hyena&b=kangal&challenge=1&pick=b');
+    assert.equal(page.url(), base + '/compare?a=hyena&b=kangal&challenge=1&pick=b');
     assert.match(await response.text(), /The Hyena wins 81 of 100 fights against the Kangal on neutral ground\./);
     await page.waitForFunction(() => document.querySelector('#matchup-start').hidden && document.querySelector('[data-friend-side=a]').offsetWidth);
     assert.equal(await page.locator('[data-vs].is-sealed').count(), 1);
@@ -140,7 +147,7 @@ test('the loading art and playable teams agree for five hippos, edits and revers
         ['a', 'a=hippopotamus&b=african-elephant&na=5'],
         ['b', 'a=african-elephant&b=hippopotamus&nb=5']
     ]) {
-        await page.goto(base + '/compare?' + pair + '&challenge=1&pick=' + side);
+        await page.goto(base + '/vs?' + pair + '&challenge=1&pick=' + side);
         await page.locator('[data-friend-side=a]').waitFor();
         const intro = page.locator('.intro-team');
         const fighters = page.locator('[data-f-art]');
@@ -193,7 +200,7 @@ test('the first visible result accepts one minus tap and seals the next land fig
             if (i) {
                 assert.doesNotMatch(await page.textContent('[data-challenge-note]'), /picked|won/i);
                 await page.tap('[data-reply]');
-                assert.equal(await page.evaluate(() => window.copied), url);
+                assert.equal(await page.evaluate(() => window.copied), sent(url));
             }
             await page.tap('[data-friend-side=' + pick + ']');
             // Use the actual screen position. A locator tap could retry until the lock ends.
@@ -240,7 +247,7 @@ test('the first visible result accepts one minus tap and seals the next land fig
                 assert.equal(await page.locator('[data-add-one]:visible').count(), 1);
                 assert.deepEqual(await counts(), [5, 2]);
                 await page.tap('[data-reply]');
-                assert.equal(await page.evaluate(() => window.copied), url + '&pick=' + pick);
+                assert.equal(await page.evaluate(() => window.copied), sent(url) + '&pick=' + pick);
                 t.diagnostic(pick + ' · 5 vs 2 · ' + result.odds.join('–') + ' · ' + motion);
             }
         }
@@ -266,11 +273,11 @@ test('unpicked rematch offers one-tap sharing or an explicit side for a fresh gu
     const match = n => base + '/compare?a=gray-wolf&b=hyena&na=' + n + '&nb=3&arena=land&challenge=1';
     const link = match(5);
     async function receive(url, side, width) {
-        assert.equal(url, link + (side ? '&pick=' + side : ''));
+        assert.equal(url, sent(link) + (side ? '&pick=' + side : ''));
         const friend = await guest(390);
         await friend.goto(url);
         await friend.locator('[data-friend-side=a]').waitFor();
-        assert.equal(friend.url(), url);
+        assert.equal(friend.url(), url.replace('/vs?', '/compare?'));
         assert.deepEqual(await friend.locator('[data-friend-side]').allTextContents(), ['5 Gray Wolves', '3 Hyenas']);
         assert.equal(await friend.getAttribute('[data-arena=land]', 'aria-pressed'), 'true');
         assert.equal(await friend.locator('[data-vs].is-sealed').count(), 1);
@@ -341,13 +348,13 @@ test('unpicked rematch offers one-tap sharing or an explicit side for a fresh gu
             await sender.evaluate(() => { window.unavailable = true; window.sent = null; });
             await sender.tap('[data-include-pick]');
             await sender.tap('[data-ss-pick=b]');
-            assert.equal(await outgoing(), link + '&pick=b');
+            assert.equal(await outgoing(), sent(link) + '&pick=b');
         }
         await sender.keyboard.press('Escape');
         assert.equal(await sender.evaluate(() => document.activeElement.hasAttribute('data-include-pick')), true);
         assert.equal(sender.url(), link);
         await sender.tap('[data-reply]');
-        assert.equal(await outgoing(), link);
+        assert.equal(await outgoing(), sent(link));
         await sender.tap('[data-share-open]');
         await sender.locator('[data-ss-copy]:visible').waitFor();
         await sender.keyboard.press('Escape');
@@ -357,7 +364,7 @@ test('unpicked rematch offers one-tap sharing or an explicit side for a fresh gu
         await sender.locator('[data-add-one]').waitFor();
         assert.equal(await sender.textContent('[data-reply]'), action + ' my pick');
         await sender.tap('[data-reply]');
-        assert.equal(await outgoing(), match(6) + '&pick=a');
+        assert.equal(await outgoing(), sent(match(6)) + '&pick=a');
         await sender.close();
         t.diagnostic(width + 'px · unpicked and explicit ' + side + ' opened sealed on land, picked rematch preserved');
     }
@@ -391,7 +398,7 @@ test('Copy link and native sharing give a second guest the exact fight shown to 
         await shot(sender, 'share-' + id);
         await sender.locator('[data-ss-copy]').tap();
         const url = await sender.evaluate(() => window.copied);
-        assert.equal(url, base + expected);
+        assert.equal(url, base + sent(expected));
         await sender.locator('[data-ss-share]').tap();
         const shared = await sender.evaluate(() => window.shared);
         assert.equal(shared.url, url);
@@ -433,20 +440,20 @@ test('Copy link and native sharing give a second guest the exact fight shown to 
     assert.equal(await sender.evaluate(() => window.copied), undefined);
     await sender.evaluate(() => Object.defineProperty(navigator, 'share', { value: async () => { throw new Error('Unavailable'); } }));
     await sender.locator('[data-ss-share]').tap();
-    assert.equal(await sender.evaluate(() => window.copied), base + link + '&challenge=1');
+    assert.equal(await sender.evaluate(() => window.copied), base + sent(link) + '&challenge=1');
     await sender.evaluate(() => {
         navigator.clipboard.writeText = async () => { throw new Error('Clipboard blocked'); };
         window.prompt = (_, value) => { window.manual = value; };
     });
     await sender.locator('[data-ss-copy]').tap();
-    assert.equal(await sender.evaluate(() => window.manual), base + link + '&challenge=1');
+    assert.equal(await sender.evaluate(() => window.manual), base + sent(link) + '&challenge=1');
     t.diagnostic('Image unavailable, native share cancellation, share fallback and blocked clipboard passed');
 });
 
 test('a guest can open, play, reply and send a new sealed fight on phone and desktop', async t => {
     const { base, guest } = await guests(t);
     const reader = await guest(390, false);
-    await reader.goto(base + hyenas);
+    await reader.goto(base + sent(hyenas));
     assert.match(await reader.locator('#main').innerText(), /3 Hyenas vs African Lion/i);
     assert.equal(await reader.locator('.intro-team:first-child img').count(), 3);
     assert.ok(await reader.locator('.intro-pair img').evaluateAll(list => list.every(img => img.naturalWidth > 0)));
@@ -475,7 +482,7 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
             requestAnimationFrame(sample);
         });
         const requested = page.waitForRequest('**/data/animals-lite.json');
-        await page.goto(base + link, { waitUntil: 'domcontentloaded' });
+        await page.goto(base + sent(link), { waitUntil: 'domcontentloaded' });
         await requested;
         await page.waitForTimeout(1000);
         await shot(page, 'opening-' + width);
@@ -492,7 +499,7 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
         await find('[data-ss-pick="b"]').click();
         const copy = await page.evaluate(() => window.copied);
         assert.doesNotMatch(copy, /lion|tiger|%|won/i);
-        assert.ok(copy.endsWith(base + link + '&challenge=1&pick=b'));
+        assert.ok(copy.endsWith(base + sent(link) + '&challenge=1&pick=b'));
         await page.keyboard.press('Escape');
         await find('[data-fight]').click();
         await find('[data-fight]').filter({ hasText: 'Fight again' }).waitFor();
@@ -514,12 +521,12 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
         assert.equal(await friend.locator('.wb-vs').isVisible(), false);
         await shot(friend, 'result-' + width);
         await friend.locator('[data-reply]').click();
-        assert.equal(await friend.evaluate(() => window.copied), base + link + '&challenge=1&pick=a');
+        assert.equal(await friend.evaluate(() => window.copied), base + sent(link) + '&challenge=1&pick=a');
         await friend.locator('[data-share-open]').click();
         await friend.locator('[data-ss-copy]').click();
         const sheet = await friend.evaluate(() => window.copied);
         assert.doesNotMatch(sheet, /won|draw|%|winner/i);
-        assert.equal(sheet, base + link + '&challenge=1&pick=a');
+        assert.equal(sheet, base + sent(link) + '&challenge=1&pick=a');
         await friend.keyboard.press('Escape');
         await friend.locator('[data-add-one]').click();
         const next = base + pair + '&nb=3&challenge=1';
@@ -527,7 +534,7 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
         assert.match(await friend.locator('[data-reply]').innerText(), /copy rematch/i);
         await shot(friend, 'rematch-' + width);
         await friend.locator('[data-reply]').click();
-        assert.equal(await friend.evaluate(() => window.copied), next);
+        assert.equal(await friend.evaluate(() => window.copied), sent(next));
         const recipient = await guest(width);
         await recipient.goto(next);
         await recipient.locator('[data-friend-side=b]').waitFor();
@@ -555,7 +562,7 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
     assert.equal(await play.isVisible(), false);
     await page.locator('[data-share-open]').click();
     await page.locator('[data-ss-copy]').click();
-    assert.equal(await page.evaluate(() => window.copied), base + pair + '&challenge=1');
+    assert.equal(await page.evaluate(() => window.copied), base + sent(pair) + '&challenge=1');
     await page.locator('[data-format="face-off"]').click();
     await page.locator('[data-ss-save][download]').waitFor();
     assert.equal(await page.locator('[data-ss-copy]').textContent(), 'Copy result');
@@ -564,7 +571,7 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
     assert.doesNotMatch(await page.evaluate(() => window.copied), /challenge=1/);
     await page.locator('[data-format="link"]').click();
     await page.locator('[data-ss-copy]').click();
-    assert.equal(await page.evaluate(() => window.copied), base + pair + '&challenge=1');
+    assert.equal(await page.evaluate(() => window.copied), base + sent(pair) + '&challenge=1');
     await page.keyboard.press('Escape');
     await page.locator('[data-count-box=b] [data-count-step="1"]').click();
     assert.equal(page.url(), base + link);
@@ -600,12 +607,18 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
     await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.shared = data; } }));
     await page.locator('[data-reply]').click();
     const shared = await page.evaluate(() => window.shared);
-    assert.equal(shared.url, base + '/compare?a=hyena&b=african-lion&na=6&arena=water&challenge=1');
+    assert.equal(shared.url, base + '/vs?a=hyena&b=african-lion&na=6&arena=water&challenge=1');
     assert.doesNotMatch(shared.text, /won|draw|%|winner/i);
     assert.match(shared.text, /6 Hyenas vs African Lion in deep water/);
     await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: async () => { throw new DOMException('Cancelled', 'AbortError'); } }));
     await page.locator('[data-reply]').click();
     assert.equal(await page.evaluate(() => window.copied), undefined);
+    // A link out of somebody's HTML, and what Google is told about a single fight.
+    await page.goto(base + link.replaceAll('&', '&amp;'));
+    await page.locator('[data-fight]').waitFor();
+    assert.equal(page.url(), base + link);
+    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, follow');
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://animalbattlestats.com/compare');
     await page.goto(base + '/compare?animal=gorilla');
     await page.locator('[data-fight]').waitFor();
     assert.equal(await page.locator('[data-side=a] [data-f-name]').textContent(), 'Gorilla');

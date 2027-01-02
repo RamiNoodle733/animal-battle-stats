@@ -7,7 +7,7 @@ const http = require('node:http');
 const playwright = require('playwright');
 const { FIRST, beatGame, fill, comparison } = require('../astro/src/lib/ja-beat.mjs');
 const copy = require('../data/tongues/small/ar-beat.json');
-const { score, post } = beatGame(copy);
+const { score } = beatGame(copy);
 const { LEFT } = require('./page-errors');
 
 const site = 'https://animalbattlestats.com', path = '/ar/could-you-beat-it';
@@ -102,7 +102,9 @@ for (const [width, height] of [[390, 664], [320, 568]]) test('Arabic guest plays
     assert.equal((await gold.textContent()).trim(), copy.post);
     assert.ok((await gold.boundingBox()).x < (await find('[data-again]').boundingBox()).x);
     const params = new URL(await gold.getAttribute('href')).searchParams;
-    assert.ok(params.get('text').startsWith(post(played, counts.lang === 'ar' ? above : null) + '\n'));
+    // (Japan's numbers until enough people have played it in Arabic, and the post says so)
+    const { post } = beatGame({ ...copy, share: { ...copy.share, compare: counts.lang === 'ja' ? copy.share.compare : copy.share.compare_later } });
+    assert.ok(params.get('text').startsWith(post(played, above) + '\n'), params.get('text'));
     assert.ok(params.get('url') === site + path || params.get('text').includes(path));
     assert.equal(await find('[data-follow]').getAttribute('href'), 'https://x.com/intent/follow?screen_name=AnimalBattStats');
     assert.equal((await find('[data-share]').textContent()).trim(), copy.send);

@@ -44,7 +44,7 @@ export function visitStep(step) {
     } catch { /* Storage is blocked. */ }
 }
 
-export function measure(name, parameters = {}, said = '') {
+export function measure(name, parameters = {}, said) {
     if (preview) return;
     // Every way to an account comes past here. Its first score asks for the daily reminder (firstReminder in lib/reminder.mjs).
     if (name === 'sign_up') try { localStorage.setItem('abs:new', Date.now()); } catch { /* storage is blocked */ }
@@ -62,7 +62,7 @@ export function measure(name, parameters = {}, said = '') {
     if (ONCE.has(name) || ['offer_view', 'offer_click', 'offer_close', 'sign_up'].includes(name)) sent.add(once);
     window.gtag?.('event', name, parameters);
     // The sampled answers travel with the finish, outside Google's parameters.
-    if (own) navigator.sendBeacon?.('/api/tally', said && /^(?:rare_finish_(?:ja|ar)|(?:ja|ar)_beat_finish)$/.test(own) ? own + ' ' + said : own);
+    if (own) navigator.sendBeacon?.('/api/tally', said ? own + ' ' + said : own);
     const out = name === 'share' && linked(location.pathname, parameters.content_type);
     if (out) navigator.sendBeacon?.('/api/tally', 'sent_' + out);
 }

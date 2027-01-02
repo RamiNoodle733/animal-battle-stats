@@ -13,7 +13,40 @@ const FIRST = 40, SOON = 150, SIGN = CROWD ? 600000 : 25000, LATER = CROWD ? SIG
 const NEW_HERE = 400;
 if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const ask = window.fetch.bind(window), beacon = navigator.sendBeacon?.bind(navigator);
-    let on = true, calls = [], names = [], due = Infinity, timer, opening = false;
+    // Cloudflare's share of the day is used up: its own page with 429, while ours are JSON. Our backend still answers, but at its own address,
+    // where it can't see this site's cookie. So whoever signs up then gets a key, and the first page after midnight UTC trades it for the
+    // cookie (handleMe in api/auth.js). Until then an account from before keeps its rounds on the device, as on any day without an answer.
+    const BACKEND = 'https://animal-battle-stats.onrender.com';
+    const kept = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
+    let key = kept('abs:key'), over = 0;
+    const keep = (value) => {
+        key = value;
+        try { if (value) localStorage.setItem('abs:key', value); else localStorage.removeItem('abs:key'); } catch { /* this page still knows */ }
+    };
+    const midnight = () => new Date().setUTCHours(24, 0, 0, 0);
+    async function go(u, options) {
+        // The Worker answers these itself.
+        if (!/^\/api\/(?!(?:tally|live|remind|room|party|fight|next)\b)/.test(u)) return ask(u, options);
+        const mine = () => (key ? { ...options, headers: { Authorization: 'Bearer ' + key, ...options?.headers } } : options);
+        const entry = /=(signup|login)$/.test(u);
+        let answer;
+        if (Date.now() >= over) {
+            answer = await ask(u, mine());
+            if (answer.status !== 429 || !/html/.test(answer.headers.get('Content-Type'))) {
+                if (key && answer.ok && /=(me|logout)$/.test(u)) keep(null);
+                return answer;
+            }
+            over = midnight();
+        }
+        if (!key && !entry && kept('abs:in')) return answer || new Response(null, { status: 429 });
+        answer = await ask(BACKEND + u, { ...mine(), credentials: 'omit' });
+        const given = entry && answer.ok && (await answer.clone().json().catch(() => ({}))).data?.token;
+        if (given) keep(given);
+        else if (answer.ok && /=logout$/.test(u)) keep(null);
+        return answer;
+    }
+
+    let on = !key, calls = [], names = [], due = Infinity, timer, opening = false;
     // A page in another language notes that language first (pages/[tongue]/extreme-diff.astro).
     try { opening = !location.hash && Object.keys(localStorage).every((key) => key === 'abs:tongue'); } catch { /* storage is blocked */ }
 
@@ -46,13 +79,13 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
         let waiting = list.filter(({ done }) => done).length;
         try {
             const answer = await ask(WHERE, { method: 'POST', credentials: 'same-origin', keepalive: true, body: written(list) });
-            if (answer.status === 429) return list.forEach(({ done }) => done?.(new Response(null, { status: 429 }))); // the day's share is used up
-            // The Worker doesn't know this address, or stumbles over it (a backend in trouble answers line by line).
+            // The day's share is used up, or the Worker doesn't know this address or stumbles over it (a backend in trouble answers line by line).
             if (!answer.ok) {
                 on = false;
+                if (answer.status === 429) over = midnight();
                 for (const { m, u, h, b, done, fail } of list) {
-                    if (u === '/api/tally') b.split(/ (?!(?:said|gap)_)/).forEach((name) => beacon?.(u, name));
-                    else ask(u, { method: m, headers: h, body: b, credentials: 'same-origin', keepalive: !done }).then(done, fail || (() => {}));
+                    if (u !== '/api/tally') go(u, { method: m, headers: h, body: b, credentials: 'same-origin', keepalive: !done }).then(done, fail || (() => {}));
+                    else if (!over) b.split(/ (?!(?:said|gap)_)/).forEach((name) => beacon?.(u, name));
                 }
                 return;
             }
@@ -90,7 +123,7 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
         const [u, { method: m = 'GET', headers: h, body: b, signal } = {}] = all;
         const told = on && typeof u === 'string' ? toldOnly(m, u) : undefined;
         // Logging out waits for its note.
-        if (told === undefined || (told && /"type":/.test(b))) return ask(...all);
+        if (told === undefined || (told && /"type":/.test(b))) return go(...all);
         if (told) {
             add({ m, u, h, b }, u.endsWith('=ping') ? SIGN : LATER);
             return Promise.resolve(new Response(null, { status: 204 }));

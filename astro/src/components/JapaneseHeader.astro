@@ -40,6 +40,10 @@ const { lang = 'ja', labels = japanese } = Astro.props;
 
     // Somebody new signs up right here. Whoever had an account on this device goes to the log-in, as before.
     const chip = document.querySelector<HTMLAnchorElement>('[data-player-chip][data-register]');
+    // Nobody answers, and this browser was signed in last time: that's a player, not a guest (site.js says it in the other header).
+    const perhaps = () => { try { return Boolean((window as any).ABS_UNSURE && localStorage.getItem('abs:in')); } catch { return false; } };
+    const says = (words: string) => { chip!.querySelector('.who')!.textContent = words; chip!.setAttribute('aria-label', words); };
+    if (chip) document.addEventListener('abs:guest', () => { if (perhaps()) says(chip.dataset.profile!); });
     chip?.addEventListener('click', (event) => {
         if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.HTMLDialogElement?.prototype.showModal) return;
         if (chip.classList.contains('signed-in') && (window as any).ABS_USER) {
@@ -48,7 +52,7 @@ const { lang = 'ja', labels = japanese } = Astro.props;
             return;
         }
         // An account the server couldn't look up: asking once more is all there is to do.
-        if ((window as any).ABS_UNSURE && localStorage.getItem('abs:in')) {
+        if (perhaps()) {
             event.preventDefault();
             location.reload();
             return;
@@ -62,10 +66,9 @@ const { lang = 'ja', labels = japanese } = Astro.props;
     const game = document.querySelector<HTMLElement>('[data-rare][data-phase], [data-extreme][data-phase]');
     const label = () => {
         if (!chip || chip.classList.contains('signed-in') || !canQuick()) return;
-        const over = ['end', 'over'].includes(game!.dataset.phase!), words = over ? chip.dataset.keep! : chip.dataset.register!;
+        const over = ['end', 'over'].includes(game!.dataset.phase!);
         chip.classList.toggle('keep', over);
-        chip.querySelector('.who')!.textContent = words;
-        chip.setAttribute('aria-label', words);
+        says(over ? chip.dataset.keep! : chip.dataset.register!);
     };
     if (chip) watchRanking();
     if (chip && game) {

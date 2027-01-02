@@ -155,7 +155,7 @@ test('standalone server routes a built site', async (t) => {
         assert.equal(response.status, 307);
         assert.equal(response.headers.location, '/extreme-diff?' + (query ? 'lang=fr&' : '') + guess);
     }
-    const challenge = await get(port, '/compare?a=megalodon&b=russian-tortoise&na=3&nb=712346&arena=water&pick=b&challenge=1&utm_source=ignored');
+    const challenge = await get(port, '/vs?a=megalodon&b=russian-tortoise&na=3&nb=712346&arena=water&pick=b&challenge=1&utm_source=ignored');
     assert.equal(challenge.status, 200);
     assert.match(challenge.headers['cache-control'], /no-store/);
     assert.match(challenge.body, /property="og:title" content="3 Megalodons vs 712,346 Russian Tortoises in deep water"/);
@@ -163,11 +163,13 @@ test('standalone server routes a built site', async (t) => {
     assert.match(challenge.body, /nb=712346&amp;arena=water&amp;challenge=1&amp;pick=b/);
     assert.equal(challenge.body.split('</head>')[1], compare.split('</head>')[1]);
     assert.doesNotMatch(challenge.body, /ignored|%|wins|cannot fight/);
-    const broken = await get(port, '/compare?challenge=1&a=human&b=missing');
+    const broken = await get(port, '/vs?challenge=1&a=human&b=missing');
     assert.match(broken.body, /Invalid challenge link/);
-    assert.equal((await get(port, '/compare')).body, compare);
-    assert.match((await get(port, '/compare?a=human&b=megalodon')).body, /Human vs Megalodon/);
-    const base = '/compare?a=grizzly-bear&b=gorilla&nb=';
+    for (const address of ['/compare', '/compare?a=human&b=megalodon']) assert.equal((await get(port, address)).body, compare);
+    assert.match((await get(port, '/vs?a=human&b=megalodon')).body, /Human vs Megalodon/);
+    const bare = await get(port, '/vs?a=human');
+    assert.deepEqual([bare.status, bare.headers.location], [307, '/compare?a=human']);
+    const base = '/vs?a=grizzly-bear&b=gorilla&nb=';
     const card = n => `/matchup-card/v5/grizzly-bear/1/gorilla/${n}/neutral.jpg`;
     const jpeg = new Map();
     for (const n of [2, 3, 2]) {
@@ -296,6 +298,15 @@ test('standalone server routes a built site', async (t) => {
     const www = await get(port, '/stats?x=1', { headers: { Host: 'www.animalbattlestats.com' } });
     assert.equal(www.status, 308);
     assert.equal(www.headers.location, 'https://animalbattlestats.com/stats?x=1');
+
+    // Our own pages come straight here once Cloudflare's share of the day is used up. Nobody else's may.
+    const ours = { Host: 'abs.onrender.com', Origin: 'https://animalbattlestats.com' };
+    const may = await get(port, '/api/auth?action=signup', { method: 'OPTIONS', headers: { ...ours, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type,x-clock,x-zone' } });
+    assert.deepEqual([may.status, may.headers['access-control-allow-origin'], may.headers['access-control-max-age']], [204, 'https://animalbattlestats.com', '86400']);
+    for (const name of ['Authorization', 'Content-Type', 'X-Clock', 'X-Extreme', 'X-Zone']) assert.ok(may.headers['access-control-allow-headers'].split(', ').includes(name), name);
+    assert.equal((await get(port, '/api/animals/orca', { headers: ours })).headers['access-control-expose-headers'], 'Date, X-Game-Day');
+    const stranger = await get(port, '/api/auth?action=me', { headers: { Host: 'abs.onrender.com', Origin: 'https://example.com' } });
+    assert.deepEqual([stranger.headers['access-control-expose-headers'], stranger.headers['access-control-allow-origin']], [undefined, 'https://animalbattlestats.com']);
 
     const echoed = JSON.parse((await get(port, '/healthz?headers=1', {
         headers: {

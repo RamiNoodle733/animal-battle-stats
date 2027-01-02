@@ -85,7 +85,7 @@ export function playerPicks(data) {
     }
     return {
         profiles, tier, question: ranking(best, note), popular,
-        heading: 'The fights people check most',
+        heading: 'The animal matchups people check most',
         intro: `Out of ${number(compare.fights)} fights we counted on this page since ${month(compare.from)} ${compare.from.slice(0, 4)}.`
     };
 }

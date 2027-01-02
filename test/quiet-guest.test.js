@@ -424,3 +424,23 @@ test('the guest name check has no preflight headers and a signed-in check keeps 
     assert.equal(asked[1][0], name);
     assert.equal(asked[1][1].headers, headers);
 });
+
+test('daily comments read directly without preflight, share the game lot and fall back through together', async t => {
+    const url = '/api/comments?topic=ja-rare-42&limit=8';
+    const calls = [];
+    const page = await open(t, { lot: 0.01, answer: async (where, options) => {
+        calls.push([where, options.credentials, Object.keys(options.headers || {})]);
+        return Response.json({ success: true, data: [] });
+    } });
+    await page.get(url);
+    assert.deepEqual(calls, [[SERVER + url, 'omit', []]]);
+    page.beacon('/api/tally', 'ja_talk_seen ja_talk_tap');
+    assert.deepEqual(page.sent, told('ja_talk_seen*' + MANY, 'ja_talk_tap*' + MANY));
+    const unsampled = await open(t, { lot: 0.9, blocked: true, together: true });
+    unsampled.beacon('/api/tally', 'ja_talk_seen ja_talk_tap');
+    await unsampled.get(url);
+    assert.deepEqual(unsampled.sent, ['GET server ' + url, 'GET ' + url]);
+    const player = await open(t, { lot: 0.9, marks: { 'abs:in': '1' } });
+    await player.get(url);
+    assert.deepEqual(player.sent, ['GET ' + url]);
+});

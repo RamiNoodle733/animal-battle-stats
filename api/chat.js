@@ -86,12 +86,13 @@ async function handleGetFeed(req, res) {
     const limit = boundedInteger(req.query.limit, 50, 1, 100);
     const skip = boundedInteger(req.query.skip, 0, 0, 10000);
     if (limit === null || skip === null) return res.status(400).json({ success: false, error: 'Invalid pagination' });
-    const selected = await threads.roots(Comment, {}, { limit, skip });
+    const filter = { targetType: { $ne: 'game' } };
+    const selected = await threads.roots(Comment, filter, { limit, skip });
     const data = await threads.discussion(Comment, selected, getAuthUser(req)?.id, {}, reportSession(req));
     for (const row of data) {
         row.animalImage = row.animalName ? getCanonicalAnimalImage(row.animalName, findAnimal(row.animalName)?.image || null) : null;
     }
-    const total = await Comment.countDocuments({ parentId: null, isHidden: { $ne: true } });
+    const total = await Comment.countDocuments({ ...filter, parentId: null, isHidden: { $ne: true } });
     return res.status(200).json({ success: true, count: data.length, total, hasMore: skip + data.length < total, data });
 }
 

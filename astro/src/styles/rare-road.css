@@ -372,3 +372,5 @@ body.public-road:is(:lang(ja), :lang(ar)) { --dock-h: 0px; }
 .public-road:lang(ar) .ja-join input { text-align: left; }
 .public-road:lang(ar) .ja-places li > bdi, .public-road:lang(ar) .ja-level bdi { direction: ltr; }
 .public-road:lang(ar) .ja-records dd, .public-road:lang(ar) .ja-bp b { margin-left: 0; margin-right: auto; }
+/* The comments load when this place comes into view. An empty one without a height could be passed unseen. */
+#ja-talk { min-height: 160px; }

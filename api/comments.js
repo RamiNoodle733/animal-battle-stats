@@ -43,11 +43,17 @@ module.exports = async function handler(req, res) {
 
     if (!enforceRequestSecurity(req, res, { maxBodyBytes: 16 * 1024 })) return;
     if (['POST', 'PUT', 'PATCH'].includes(req.method) && contactIn(req.body?.content)) {
-        return res.status(400).json({ success: false, error: postWarning });
+        return res.status(400).json({ success: false, ...(req.body.topic !== undefined && { code: 'contact' }), error: postWarning });
     }
 
     try {
         await connectToDatabase();
+        if (req.method === 'GET' && (req.query.topic !== undefined || req.query.from === 'ja')) {
+            return await require('../lib/game-comments').read(req, res);
+        }
+        if (req.method === 'POST' && req.body?.topic !== undefined) {
+            return await require('../lib/game-comments').post(req, res);
+        }
 
         switch (req.method) {
             case 'GET':
@@ -78,7 +84,7 @@ async function handleGet(req, res) {
         if (animalName !== undefined && (typeof animalName !== 'string' || !animalName.trim() || animalName.length > 100)) return res.status(400).json({ success: false, error: 'Invalid animal name' });
         if (comparison !== undefined && (typeof comparison !== 'string' || !comparison.trim() || comparison.length > 220)) return res.status(400).json({ success: false, error: 'Invalid comparison key' });
 
-        const query = { isHidden: false };
+        const query = { isHidden: false, targetType: { $ne: 'game' } };
         
         if (animalId) {
             query.targetType = 'animal';
@@ -94,7 +100,7 @@ async function handleGet(req, res) {
         }
 
         const page = { path: thread && await threads.ancestry(Comment, thread) };
-        const selected = thread ? page.path.slice(-1)
+        const selected = thread ? page.path.slice(-1).filter(row => row.targetType !== 'game')
             : await threads.roots(Comment, query, { limit });
         if (thread && !selected.length) return res.status(404).json({ success: false, error: 'This thread is no longer available.' });
         const data = await threads.discussion(Comment, selected, getAuthUser(req)?.id, page, reportSession(req));
@@ -160,7 +166,7 @@ async function handlePost(req, res) {
     if (parentId) {
         path = await threads.ancestry(Comment, parentId);
         const parent = path[0];
-        if (!parent) {
+        if (!parent || parent.targetType === 'game') {
             return res.status(404).json({ success: false, error: 'Parent comment not found' });
         }
         commentData.parentId = parentId;
@@ -279,10 +285,15 @@ async function handleDelete(req, res) {
     const displayName = comment.isAnonymous ? 'Somebody' : user.username;
     await recordSiteEvent('comment_deleted', {
         user: displayName,
-        target: comment.animalName || comment.comparisonKey || 'Unknown',
+        target: comment.topic || comment.animalName || comment.comparisonKey || 'Unknown',
         content: comment.content
     }, req);
 
+    if (comment.targetType === 'game') {
+        await Comment.deleteOne({ _id: targetId });
+        require('../lib/game-comments').invalidate(comment.topic);
+        return res.status(200).json({ success: true });
+    }
     // Remove the complete reply subtree so nested replies cannot become
     // unreachable orphan records when an ancestor is deleted.
     const descendants = await collectDescendantIds(targetId, (parentIds) => (
@@ -325,12 +336,16 @@ async function handlePatch(req, res) {
     }
     const objectUserId = new mongoose.Types.ObjectId(userId);
     const comment = await Comment.findOneAndUpdate(
-        { _id: id, isHidden: false },
+        { _id: id, isHidden: false, ...(normalizedAction === 'down' && { targetType: { $ne: 'game' } }) },
         buildAtomicVotePipeline({ userId: objectUserId, vote: normalizedAction, toggle: true }),
         { returnDocument: 'after', updatePipeline: true }
     );
     if (!comment) return res.status(404).json({ success: false, error: 'Comment not found' });
 
+    if (comment.targetType === 'game') {
+        require('../lib/game-comments').update(comment);
+        return res.status(200).json({ success: true, hearts: comment.upvotes.length, hearted: comment.upvotes.some(v => String(v) === userId) });
+    }
     await tell('agree', { post: comment, from: user.id, chat: false });
     const score = comment.upvotes.length - comment.downvotes.length;
     const userVote = comment.upvotes.some(id => id.toString() === userId) ? 'up' : 

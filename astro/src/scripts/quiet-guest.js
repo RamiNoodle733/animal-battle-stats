@@ -10,7 +10,7 @@ import { nameIdea, usual } from '../lib/quiet-guest.mjs';
 // Our server can't see the cookie at its own address. So it gets what a guest asks, and from an account whatever carries that account's token.
 // Who somebody is, signing up, logging in and out are about the cookie and go the usual way.
 const OWN = /^\/api\/auth\?action=(?:rare|rare-board|game-record|daily-games|extreme|record|world)(?:&|$)/;
-const GUESTS = /^\/api\/(?:auth\?action=(?:me|providers)|community\?action=week)(?:&|$)/;
+const GUESTS = /^\/api\/(?:comments\?topic=|community\?action=week(?:&|$))/;
 
 if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const ask = window.fetch.bind(window), beacon = navigator.sendBeacon?.bind(navigator);
@@ -25,7 +25,7 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const speaks = lot * many < 1;
 
     const told = (u) => /^\/api\/(?:animals\?action=notify|community\?action=(?:visit|ping))$/.test(u);
-    const nothing = () => Promise.resolve(new Response(null, { status: 204 }));
+    const nothing = async () => new Response(null, { status: 204 });
     // An account's visit to one of these pages goes into the log once a day. Every further one would cost our server two answers and several commands.
     let again = false;
     const seen = (u) => {
@@ -34,17 +34,14 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     };
     // A network that lets nobody through to that address gets everything the usual way.
     let closed = false;
-    const straight = (all) => {
-        const [u, options] = all;
-        return closed ? ask(...all) : ask(names.SERVER + u, { ...options, credentials: 'omit' }).catch((error) => {
-            if (options?.signal?.aborted) throw error;
-            closed = true;
-            return ask(...all);
-        });
-    };
+    const straight = ([u, options]) => closed ? ask(u, options) : ask(names.SERVER + u, { ...options, credentials: 'omit' }).catch((error) => {
+        if (options?.signal?.aborted) throw error;
+        closed = true;
+        return ask(u, options);
+    });
     // "Still here" goes out once a page, together with its first request. Repeated every minute and a half it would be most of what an account costs.
     let here = false;
-    const said = (data, headers) => new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json', ...headers } });
+    const said = async (data, headers) => new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json', ...headers } });
     // A phone's clock can be wrong (syncClock in lib/game-day.mjs). The page's own file knows the time as well, and costs nothing.
     const now = () => ask(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(({ headers }) => {
         const date = headers.get('Date'), day = calendarDay(Date.parse(date));
@@ -57,7 +54,7 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const ways = ([, { signal } = {}]) => {
         try {
             const [at, data] = JSON.parse(localStorage['abs:ways']), age = Date.now() - at;
-            if (age >= 0 && age < 1800000) return Promise.resolve(said(data));
+            if (age >= 0 && age < 1800000) return said(data);
         } catch { /* not asked yet */ }
         return straight([WAYS, { signal, headers: { Accept: 'application/json' } }]).then(async (answer) => {
             try { if (answer.ok) localStorage['abs:ways'] = JSON.stringify([Date.now(), await answer.clone().json()]); } catch { /* then the next round asks again */ }
@@ -97,31 +94,31 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
 
     const put = (where, name, value) => { try { Object.defineProperty(where, name, { value, configurable: true, writable: true }); } catch { /* as before */ } };
     put(window, 'fetch', (...all) => {
-        const [u, { method = 'GET', headers } = {}] = all;
+        const [u, { method = 'GET', headers, body, signal } = {}] = all;
         if (u === '/api/community?action=ping') {
             if (here) return nothing();
             here = true;
         }
         if (typeof u !== 'string' || !u.startsWith('/api/')) return ask(...all);
         if (!quiet()) {
-            if (/=(?:notify|visit)$/.test(u) && !JSON.parse(all[1]?.body || '{}').type && seen(u)) return again = true, nothing();
+            if (/=(?:notify|visit)$/.test(u) && !JSON.parse(body || '{}').type && seen(u)) return again = true, nothing();
             return headers?.Authorization && (told(u) || OWN.test(u)) ? straight(all) : ask(...all);
         }
         if (told(u)) return speaks ? ask(...all) : nothing();
         if (method !== 'GET') {
             if (u === '/api/auth?action=world') return straight(all);
-            if (u.startsWith('/api/auth?')) account = true;
+            if (u.startsWith('/api/auth?') && !u.endsWith('report')) account = true;
             return ask(...all);
         }
         // In the daily game the answer also says what last week's best player picked.
-        if (u === '/api/auth?action=me' && !document.querySelector('[data-extreme]')) return now().then((date) => said({ success: true, data: { user: null } }, date));
-        if (u === '/api/auth?action=name&name=') return Promise.resolve(said({ free: false, ideas: [nameIdea(names), nameIdea(names)] }));
+        if (u === '/api/auth?action=me') return document.querySelector('[data-extreme]') ? straight(all) : now().then((date) => said({ success: true, data: { user: null } }, date));
+        if (u === '/api/auth?action=name&name=') return said({ free: false, ideas: [nameIdea(names), nameIdea(names)] });
         // Checking a guest name needs no clock. Signed-in checks above
         // stay on our own site so they keep the account's credentials.
-        if (u.startsWith('/api/auth?action=name&')) return straight([u, { signal: all[1]?.signal }]);
+        if (u.startsWith('/api/auth?action=name&')) return straight([u, { signal }]);
         if (u === WAYS) return ways(all);
         // Our stream is in English.
-        if (u === '/api/live') return Promise.resolve(said({}));
+        if (u === '/api/live') return said({});
         return OWN.test(u) || GUESTS.test(u) ? straight(all) : ask(...all);
     });
     if (beacon) put(navigator, 'sendBeacon', (u, data) => {

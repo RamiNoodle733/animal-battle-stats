@@ -52,6 +52,8 @@ const JAPANESE = {
     long: name => writtenKana(name).length >= 10,
     endsn: name => writtenKana(name).endsWith('ン')
 };
+// How the second half of a Latin name ends in kana: レックス, クルリヴァスタトル, エンシス, エレガンス, アメリカヌム.
+const LATIN = /^[ァ-ヺー]+(?:[スイニリミビシキギジチアラナタカマサダガパバヤムエ]|トル)$/;
 const RENDAKU = ['サメ', 'カエル', 'クモ', 'サル', 'トリ', 'キツネ', 'カメ', 'カニ', 'ハチ', 'ハト', 'シカ', 'タヌキ', 'クマ']
     .map(word => [word, (word[0] + '\u3099').normalize('NFC') + word.slice(1)]);
 
@@ -331,6 +333,13 @@ export function makeTongue(code, said, count) {
                 return yes(said ? { ...first, said } : first);
             }
             if (nothing.has(key)) return { is: 'unknown' };
+            // A fossil by both its names is the one we have by the first: ステゴサウルス・ステノプス.
+            const [front, ...back] = typed.normalize('NFKC').trim().split(/[・\s]+/);
+            const genus = writtenKana(front).length > 2 && back.length && LATIN.test(back.join('')) && book.get(clean(front));
+            if (genus) {
+                const got = best(rule, genus);
+                return got ? yes(got) : refused(genus);
+            }
             // Only a compound may voice its second word. A sturgeon (チョウザメ)
             // keeps its real group, even when written with サメ.
             for (const pair of RENDAKU) for (const end of pair) {

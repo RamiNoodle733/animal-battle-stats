@@ -21,7 +21,8 @@ function rarestLine({ looks, points } = {}) {
     return few + '動物の名前、知ってた。';
 }
 // In an extra round it may say its name: everybody gets other questions there. It's the name from our book, never what somebody typed.
-const farthestLine = ({ name, points } = {}) => (name && points >= 75 ? `いちばん遠くまで行けたのは${name}（${points}km）` : '');
+// (and not one of the old names with a rude word in it, which zoology still has)
+const farthestLine = ({ name, points } = {}) => (name && points >= 75 && !name.includes('メクラ') ? `いちばん遠くまで行けたのは${name}（${points}km）` : '');
 
 // Only the score, among how many that is, its seven squares, the best answer as above and a fixed verdict. Never what somebody typed.
 export function rarePostFor({ no, sum, max, signs, verdict, rarest, top, challenge, untimed }, lang = spokenTongue()) {

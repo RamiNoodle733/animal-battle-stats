@@ -600,6 +600,18 @@ test('the questions that go by a word in the name take what people in Japan type
     assert.deepEqual(wrong, []);
 });
 
+test('a fossil by both its names is the one the Japanese game has by the first, and only then', async () => {
+    const { ask } = await speak('ja');
+    for (const [typed, name] of [['ブラキオサウルス・アルティトラクス', 'ブラキオサウルス'], ['トリケラトプス プロルスス', 'トリケラトプス'], ['アンキロサウルス・マグニヴェントリス', 'アンキロサウルス']]) {
+        const got = ask('dino', typed);
+        assert.deepEqual([got.is, got.name], ['yes', name], typed);
+    }
+    assert.equal(ask('shark', 'ブラキオサウルス・アルティトラクス').is, 'no', 'and it stays a dinosaur');
+    // The letters are those of the name the game has, whatever stands behind it.
+    assert.equal(ask('endsn', 'ブラキオサウルス・アルティトラクスン').is, 'unknown');
+    for (const typed of ['ライオン・キング', 'タイガー・ウッズ', 'ミッキー・マウス', 'モモ・スケ']) assert.equal(ask('dino', typed).is, 'unknown', typed);
+});
+
 test('the Japanese game knows the animals on the long list, by every spelling, and none of them is a pig', async () => {
     const { ask, rules } = await speak('ja');
     const { animals, names } = require('../scripts/rare-abroad/more/ja.json');

@@ -1,5 +1,6 @@
 // A device holds one result per day per game. Rare Spawn has a slot per language, but pays only once.
-import plan from '../../../data/mystery-fighters.json' with { type: 'json' };
+import codes from '../../../data/mystery-codes.json' with { type: 'json' };
+import { wasHidden } from './mystery-code.mjs';
 import { readTon, writeTon } from '../scripts/one-ton-save.js';
 import { DAILY, cardGames, tonPay, dailyPay, emptyRun, games, pointsFor, settleDays, runState } from '../../../lib/daily-run.mjs';
 import { KEPT_DAYS, payFor } from '../../../lib/extreme-pay.mjs';
@@ -33,7 +34,7 @@ export function deviceGames(today) {
                 const game = read(key);
                 if (!game || typeof game !== 'object') continue;
                 if (name === 'mystery' && Array.isArray(game.tries)) {
-                    game.found = game.tries.at(-1) === plan.order[(day - plan.first) % plan.order.length];
+                    game.found = wasHidden(game.tries.at(-1), day, codes);
                 }
                 if (!rule.finished(game) || (name === 'rare' && (!Array.isArray(game.picks) || game.picks.length !== 7))) continue;
                 results.push({ name, day, key, game, tongue, saved: Boolean(game.saved) });

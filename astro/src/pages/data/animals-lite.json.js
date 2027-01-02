@@ -2,6 +2,7 @@
 import { animals, compactTraits } from '../../lib/catalog.js';
 import { speedKmh } from '../../lib/measurements.mjs';
 import otherNames from '../../../../data/animal-other-names.json';
+import facing from '../../../../data/art-facing.json';
 
 export function GET() {
     const list = animals.map((animal) => ({
@@ -37,6 +38,7 @@ export function GET() {
         ab: (animal.special_abilities || []).slice(0, 2),
         cls: animal.class,
         res: animal.researched ? 1 : 0,
+        lf: facing.left.includes(animal.slug) ? 1 : undefined, // the cutout looks left
         ...compactTraits(animal.name)
     }));
     return new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } });

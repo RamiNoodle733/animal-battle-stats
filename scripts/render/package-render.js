@@ -75,6 +75,7 @@ const RUNTIME_FILES = [
     'astro/src/lib/rare-editions.mjs',
     // Shared daily saves and the games the lifetime record replays.
     'astro/src/lib/device-run.mjs',
+    'astro/src/lib/mystery-code.mjs',
     'astro/src/lib/contact.mjs',
     'astro/src/lib/counted.mjs',
     'astro/src/lib/five.mjs',

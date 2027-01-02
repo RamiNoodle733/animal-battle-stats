@@ -148,7 +148,7 @@ test('a slow list retries once, shares one request and sends only the current an
         const source = fs.readFileSync(path.join(root, 'astro/src/scripts', file + '.js'), 'utf8');
         const from = source.indexOf(start), to = source.indexOf(end, from);
         assert.ok(from >= 0 && to > from);
-        return source.slice(from, to).replaceAll('export function ', 'function ');
+        return source.slice(from, to).replaceAll('export function ', 'function ').replaceAll('export async function ', 'async function ');
     };
     let release, calls = 0;
     const waiting = new Promise(resolve => { release = resolve; });
@@ -158,6 +158,7 @@ test('a slow list retries once, shares one request and sends only the current an
         input, root: { dataset: { phase: 'pick' } }, game: { d: MORE_SINCE, picks: [], startedAt: 1 },
         original: { roster: old, models: fightersOf(old) }, animals: new Map(), tongue: () => 'en',
         fightersOf, forDay, withMore: require('../lib/extreme-roster.mjs').withMore,
+        later: async () => ({ expand: context.expand, newcomers: () => '' }),
         say: line => line, weighed: false, talk: null, setTimeout: resolve => resolve(),
         fetch: async url => {
             assert.equal(url, '/data/animals-more.json');
@@ -170,9 +171,10 @@ test('a slow list retries once, shares one request and sends only the current an
             submit: () => sent.push(seen.at(-1))
         }
     });
-    vm.runInContext('let models, expanded, readNames, loadingMore, pending, roster, search, reviews;\n' +
+    vm.runInContext('let models, expanded, newcomers, readNames, loadingMore, pending, roster, search, reviews;\n' +
         section('site', 'const indexes =', '// Equal-area') +
-        section('extreme-diff', 'function selectAnswers(', 'let game =') +
+        section('extreme-more', 'export async function expand(', '// For a week') +
+        section('extreme-diff', 'function selectAnswers(', 'let game =').replace("import('./extreme-more.js')", 'later()') +
         section('extreme-diff', 'function suggest()', 'function preview('), context);
     assert.equal(context.moreAnswers(MORE_SINCE - 1), undefined);
     assert.equal(calls, 0);
@@ -190,6 +192,24 @@ test('a slow list retries once, shares one request and sends only the current an
     assert.deepEqual(seen, ['duck']);
     assert.deepEqual(sent, ['duck']);
     assert.equal(calls, 2);
+});
+
+test('the second fight names three new animals that fit the arena, for a week', async () => {
+    const source = fs.readFileSync(path.join(root, 'astro/src/scripts/extreme-more.js'), 'utf8');
+    const code = source.slice(source.indexOf('export function newcomers('));
+    const line = '{a} is in. So are {b}, {c} and {n} more animals.';
+    const animals = new Map(['Salmon', 'Clownfish', 'Seahorse', 'Duck', 'Cow', 'Chicken'].map(n => [n.toLowerCase(), { n }]));
+    const say = (said, values) => { assert.equal(said, line); return said.replace(/\{(\w+)\}/g, (_, key) => values[key]); };
+    const newcomers = vm.runInNewContext('(' + code.replace('export ', '').trim() + ')', { MORE_SINCE, say, tongue: () => 'en' });
+    assert.equal(newcomers(MORE_SINCE, false, animals, 500), 'Duck is in. So are cow, chicken and 497 more animals.');
+    assert.equal(newcomers(MORE_SINCE + 6, true, animals, 500), 'Salmon is in. So are clownfish, seahorse and 497 more animals.');
+    assert.equal(newcomers(MORE_SINCE + 7, false, animals, 500), '');
+    animals.delete('cow');
+    assert.equal(newcomers(MORE_SINCE, false, animals, 500), '');
+    for (const code of ['de', 'es', 'fr', 'it', 'ja', 'pl', 'pt', 'ru']) {
+        const said = require('../data/tongues/daily/' + code + '.json').lines?.[line] ?? require('../data/tongues/daily/' + code + '.json')[line];
+        for (const gap of ['{a}', '{b}', '{c}', '{n}']) assert.ok(said?.includes(gap), code + ' ' + gap);
+    }
 });
 
 function choices(rounds, first = 'duck') {

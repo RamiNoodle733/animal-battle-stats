@@ -6,7 +6,6 @@ import { guestLevel } from '../lib/guest-level.mjs';
 // lib/extreme-diff-comments.mjs, and everything that moves in scripts/extreme-diff-show.js.
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
-import facing from '../../../data/art-facing.json';
 import { ROUNDS, SECONDS, LABELS, NOBODY, NEVER_OURS, dayNumber, deal, dealExtra, EXTRAS, secretOn, warmUp, fight, blows, closest, leftOut, totalOf } from '../lib/extreme-diff.mjs';
 import { whom, firstExtra } from '../lib/extreme-diff.mjs';
 import { WIN_KEEP, has } from '../lib/win-keep.mjs';
@@ -19,11 +18,11 @@ import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { extraRounds } from './extra-rounds.js';
 import { preparePrizes } from './load-effects.js';
 import { counts, startId } from '../../../lib/allowance.mjs';
-import { MORE_SINCE, fightersOf, forDay, mirrorPhoto, withMore } from '../../../lib/extreme-roster.mjs';
+import { fightersOf, mirrorPhoto, withMore } from '../../../lib/extreme-roster.mjs';
 import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
 import { blockedBy, fightPicker, refuse } from './fight-picker.js';
-import { authApi, loadAnimalIndex, loadMoreAnimals, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor, gamesSaved, translateDays } from './site.js';
+import { authApi, loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor, gamesSaved, translateDays } from './site.js';
 import { measure } from './analytics.js';
 import { TAKE } from '../lib/held.mjs';
 import { COUNTED } from '../lib/counted.mjs';
@@ -67,7 +66,7 @@ root.classList.toggle('weighed', weighed);
 // The page's own "Try again" is only for when this script never comes (ExtremeDiff.astro).
 Object.assign($('[data-play]'), { onclick: null, disabled: true }).dataset.awake = 'yes';
 
-const turned = (animal, side) => mirrorPhoto(animal, side === 'you', facing.left);
+const turned = (animal, side) => mirrorPhoto(animal, side === 'you');
 
 const input = $('[data-input]');
 const panic = $('[data-panic]');
@@ -90,7 +89,7 @@ const list = $('[data-list]');
 let roster = [];
 let search = null; // another language's own search (lib/tongue-finder.mjs)
 let animals = new Map();
-let models, original, expanded, readNames, loadingMore, pending;
+let models, original, expanded, newcomers, readNames, loadingMore, pending;
 const hasCard = slug => !withMore(today) || (animals.has(slug) && !animals.get(slug).f);
 // The opener, the next opponent guessing game and the opponent decks always
 // use the original list. Only the answers change with the date of this round.
@@ -101,15 +100,12 @@ function selectAnswers(d) {
 }
 function moreAnswers(d) {
     if (!withMore(d) || expanded) return;
-    return loadingMore ||= loadMoreAnimals(tongue()).then(rows => {
-        loadingMore = null;
-        if (!rows.length) return;
-        const all = original.roster.concat(rows);
-        for (const row of rows) animals.set(row.s, row);
-        const fighters = fightersOf(original.roster, rows);
-        expanded = { roster: all, search: readNames?.(all).lookUp, models: forDay(fighters, d) };
+    return loadingMore ||= import('./extreme-more.js').then(async more => {
+        expanded = await more.expand(original, animals, readNames);
+        if (!expanded) return;
+        newcomers = more.newcomers;
         selectAnswers(game?.d ?? today);
-    });
+    }).catch(() => {}).finally(() => { loadingMore = null; });
 }
 let game = null; // { day, practice, rounds, picks, startedAt, results, said, crowd, warm }
 const picker = fightPicker({
@@ -367,17 +363,8 @@ function suggest() {
     } else showMatches();
 }
 
-// For a week the second fight says who else can be sent now, with three names that fit the arena.
-function newcomers() {
-    if (game.picks.length !== 1 || !expanded || !withMore(game.d) || game.d >= MORE_SINCE + 7) return '';
-    const [a, b, c] = (root.dataset.arena === 'water' ? ['salmon', 'clownfish', 'seahorse'] : ['duck', 'cow', 'chicken']).map(s => animals.get(s)?.n);
-    if (!a || !b || !c) return '';
-    const low = name => tongue() === 'en' ? name.toLowerCase() : name;
-    return say('{a} is in. So are {b}, {c} and {n} more animals.', { a, b: low(b), c: low(c), n: expanded.roster.length - original.roster.length - 3 });
-}
-
 function showMatches() {
-    picker.suggest(roster, search, talk, game.picks.length ? newcomers() || say('Any animal you haven’t used today.')
+    picker.suggest(roster, search, talk, game.picks.length ? (game.picks.length === 1 && withMore(game.d) && newcomers?.(game.d, root.dataset.arena === 'water', animals, expanded.added)) || say('Any animal you haven’t used today.')
         : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.'));
 }
 

@@ -253,5 +253,5 @@ On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in ten is
 `came_ja_rare*10`, `rare_start_ja*10`, `rare_finish_ja*10`, `ja_km3*10` and `offer_seen*10` and the counter adds ten. Their visit, their signs of still being
 here and their leaving go to the events list as one visitor, so that list and "online now" show a tenth of those guests. Every other step
 (`share`, `ja_shelf`, `sign_up` and everything around an account or VIP) is said by everybody and counts one. Nobody with an account is
-drawn. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
+drawn. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
 `/api/auth?action=providers` says.

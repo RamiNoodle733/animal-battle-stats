@@ -114,6 +114,10 @@ test('twenty guests and two players: eighteen guests cost nothing, and everybody
             const page = await visitor(t, who);
             await round(page);
             await page.waitForTimeout(1500);
+            // Ten minutes on the page: who is here was said once, and nobody asks again.
+            const before = page.asked.length;
+            assert.deepEqual(await page.evaluate(() => Promise.all([1, 2, 3].map(() => fetch('/api/community?action=ping', { method: 'POST', body: '{}' }).then(({ status }) => status)))), [204, 204, 204]);
+            assert.equal(page.asked.length, before);
             await leave(page);
             assert.deepEqual(page.wrong, []);
             done.push({ ...who, asked: page.asked });

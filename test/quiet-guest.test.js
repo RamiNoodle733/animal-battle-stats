@@ -4,7 +4,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
-const { NUMBERS, SERVER, SPEAKS_FOR, STYLES, WAYS, WORDS } = require('../data/quiet-guests.mjs');
+const { NUMBERS, SERVER, SPEAKS_FOR, STYLES, WORDS } = require('../data/quiet-guests.mjs');
 
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
 const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'], MANY = SPEAKS_FOR['/ja/rare-spawn'];
@@ -31,6 +31,8 @@ async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = 
     const post = { method: 'POST', body: '{}' };
     return { sent, kept, get: (u, o) => globalThis.window.fetch(u, o), post: (u) => globalThis.window.fetch(u, post), beacon: (u, d) => globalThis.navigator.sendBeacon(u, d) };
 }
+// Only our own server knows which sign-ins work right now.
+const WAYS_IN = 'GET server /api/auth?action=providers';
 // What a visit with one round asks.
 async function visit({ get, post, beacon }) {
     await post('/api/animals?action=notify'); await post('/api/community?action=visit'); await post('/api/community?action=ping');
@@ -50,7 +52,7 @@ test('both Arabic roads keep ordinary guest play local and sample one in twenty'
         await page.get('/api/auth?action=providers');
         await page.get('/api/auth?action=name&name=');
         for (const name of events) page.beacon('/api/tally', name);
-        assert.deepEqual(page.sent, lot < 0.05 ? events.map(name => 'server /api/tally ' + name + '*20') : []);
+        assert.deepEqual(page.sent, [WAYS_IN, ...(lot < 0.05 ? events.map(name => 'server /api/tally ' + name + '*20') : [])]);
     }
 });
 
@@ -70,13 +72,13 @@ test('nineteen guests in twenty cost nothing, and the last one is counted for al
     assert.equal(MANY, 20);
     const quiet = await open(t, { lot: 1 / MANY });
     const [me, ways, name] = await visit(quiet);
-    assert.deepEqual(quiet.sent, []);
-    assert.deepEqual([me, ways], [{ success: true, data: { user: null } }, { success: true, data: WAYS }]);
+    assert.deepEqual(quiet.sent, [WAYS_IN]);
+    assert.deepEqual([me, ways], [{ success: true, data: { user: null } }, 'server']);
     assert.equal(name.ideas.length, 2);
 
     const drawn = await open(t, { lot: 1 / MANY - 0.0001 });
     await visit(drawn);
-    assert.deepEqual(drawn.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => `server /api/tally ${one}*${MANY}`), '/api/animals?action=notify blob']);
+    assert.deepEqual(drawn.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => `server /api/tally ${one}*${MANY}`), WAYS_IN, '/api/animals?action=notify blob']);
 
     // The smaller games draw one in ten, for their own steps.
     const small = await open(t, { pathname: '/ja/wrong-size', lot: 0.0999 });
@@ -201,7 +203,7 @@ test('each browser is drawn once, and the pages without a crowd count everybody'
 
     const other = await open(t, { pathname: '/ja/quiet-page', lot: 0.9 });
     await visit(other);
-    assert.deepEqual(other.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => 'server /api/tally ' + one), '/api/animals?action=notify blob']);
+    assert.deepEqual(other.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => 'server /api/tally ' + one), WAYS_IN, '/api/animals?action=notify blob']);
     const daily = await open(t, { pathname: '/ja/extreme-diff', lot: 0.9, daily: true });
     await daily.get('/api/auth?action=me');
     assert.deepEqual(daily.sent, ['GET server /api/auth?action=me']);

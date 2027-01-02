@@ -11,7 +11,7 @@
 // Paid plans (vip_paid_*) are only in the answer to whoever sends the stream's key: Authorization: Bearer <key>.
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
-import { saidName, spoken } from '../astro/src/lib/quiet-guest.mjs';
+import { saidName, spoken, usual } from '../astro/src/lib/quiet-guest.mjs';
 import { gapName } from '../astro/src/lib/ja-gaps.mjs';
 import { dateAt } from '../lib/game-day.mjs';
 import { bookOf, filesForKey, keyOf } from '../astro/src/lib/rare.mjs';
@@ -213,7 +213,8 @@ export class Tally {
         const rows = this.sql.exec('SELECT what, n FROM counts WHERE hour = ?', hour).toArray();
         const [kept] = this.sql.exec('SELECT hour FROM finished').toArray();
         this.now = Object.fromEntries(rows.map(({ what, n }) => [what, n]));
-        this.sum = rows.reduce((sum, { n }) => sum + n, 0);
+        // Our own requests, and whoever speaks for twenty, are written as they are (add), so they don't make it a crowded one here either.
+        this.sum = rows.reduce((sum, { what, n }) => (what.startsWith('asked_') || usual(what) ? sum : sum + n), 0);
         this.late = Boolean(kept && hour < kept.hour);
         this.hour = hour;
     }

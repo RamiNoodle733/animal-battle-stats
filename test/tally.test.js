@@ -281,6 +281,24 @@ test('the requests our own Worker took stand under the UTC day, as they are, and
     assert.deepEqual(asked, { 'asked_2026-12-27': 25, 'asked_2026-12-27_me': 15, 'asked_2026-12-27_together': 8, 'asked_2026-12-27_rare-board': 2 });
 });
 
+test('neither our own requests nor those who speak for twenty make an hour a crowded one, also after the counter starts anew', async t => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const ctx = storage(), now = at('2026-12-27T17:00:00Z');
+    let one = new Tally(ctx);
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = (body, taken) => tally(new Request('https://game.test/api/tally', { method: 'POST', body, headers: taken ? { 'X-Taken': taken } : {} }), env);
+    t.mock.timers.enable({ apis: ['Date'], now });
+    t.mock.method(Math, 'random', () => 0.99); // in a crowded hour this one wouldn't be written
+    assert.equal((await send(undefined, 'me=4000&together=3000')).status, 204);
+    for (let i = 0; i < 40; i += 1) assert.equal((await send('rare_start_ja*20 rare_finish_ja*20')).status, 204);
+    for (const restart of [false, true, true]) {
+        if (restart) one = new Tally(ctx);
+        assert.equal((await send('share')).status, 204);
+    }
+    const { share, rare_start_ja: started } = one.read(now).days['2026-12-27'];
+    assert.deepEqual([share, started], [3, 800]);
+});
+
 // Cloudflare stops every room we have once 5 million rows a day were looked at, and a reading used to look at all of them.
 test('a reading looks at the running hour only, and says the same as counting everything again', async () => {
     const { Tally, placeOf } = await import('../edge/tally.mjs');

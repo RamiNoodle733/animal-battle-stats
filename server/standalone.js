@@ -711,6 +711,7 @@ async function respond(req, res) {
             const text = (await readBody(req)).toString('utf8');
             return res.writeHead(relay.take(text, req.headers['x-forwarded-for']), { 'Cache-Control': 'no-store' }).end();
         }
+        if (EDGE_SECRET_DIGEST && pathname === '/api/auth' && /(^|&)action=providers(&|$)/.test(search)) req.abs_closed = !(await relay.through());
     }
     if (!edge && pathname === '/api/tally' && req.method === 'GET') {
         res.setHeader('Cache-Control', 'no-store');

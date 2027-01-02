@@ -10,7 +10,7 @@ import { nameIdea, usual } from '../lib/quiet-guest.mjs';
 // Our server can't see the cookie at its own address. So it gets what a guest asks, and from an account whatever carries that account's token.
 // Who somebody is, signing up, logging in and out are about the cookie and go the usual way.
 const OWN = /^\/api\/auth\?action=(?:rare|rare-board|game-record|daily-games|extreme|record|world|name)(?:&|$)/;
-const GUESTS = /^\/api\/(?:auth\?action=me|community\?action=week)(?:&|$)/;
+const GUESTS = /^\/api\/(?:auth\?action=(?:me|providers)|community\?action=week)(?:&|$)/;
 
 if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     const ask = window.fetch.bind(window), beacon = navigator.sendBeacon?.bind(navigator);
@@ -62,7 +62,6 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
         }
         // In the daily game the answer also says what last week's best player picked.
         if (u === '/api/auth?action=me' && !document.querySelector('[data-extreme]')) return now().then((date) => said({ success: true, data: { user: null } }, date));
-        if (u === '/api/auth?action=providers') return Promise.resolve(said({ success: true, data: names.WAYS }));
         if (u === '/api/auth?action=name&name=') return Promise.resolve(said({ free: false, ideas: [nameIdea(names), nameIdea(names)] }));
         // Our stream is in English.
         if (u === '/api/live') return Promise.resolve(said({}));

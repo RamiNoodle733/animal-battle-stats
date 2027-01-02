@@ -6,9 +6,6 @@ export const SERVER = 'https://animal-battle-stats.onrender.com';
 // On these pages one player in so many is counted, for all of them, with an account or without. 1 or no line: everybody is. Never more than a hundred.
 export const SPEAKS_FOR = { '/ja/rare-spawn': 20, '/ja/rare-spawn/unlimited': 20, '/ja/wrong-size': 10, '/ja/guess-the-animal': 10, '/ja/could-you-beat-it': 10, '/ja/how-many-men': 10, '/ja/extreme-diff': 10, '/ja': 10, '/ar/could-you-beat-it': 10, '/ar/rare-spawn': 20, '/ar/rare-spawn/unlimited': 20 };
 
-// What GET /api/auth?action=providers says.
-export const WAYS = { google: true, roblox: true, github: true, email: true };
-
 // A name to start with, which somebody in Japan can read: "NemuiKapibara27" is a sleepy capybara. Every mix of them passes the server's own
 // rules for names (test/quiet-guest.test.js), and there are so many that a busy evening doesn't use them up.
 export const STYLES = ['Nemui', 'Hayai', 'Tsuyoi', 'Chiisai', 'Ookii', 'Harapeko', 'Nazono', 'Hashiru', 'Maigono', 'Nonkina', 'Genkina', 'Yoakeno', 'Nora',

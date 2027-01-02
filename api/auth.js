@@ -377,9 +377,11 @@ module.exports = async function handler(req, res) {
     // and whether email goes out (password resets and verification links).
     if (action === 'providers') {
         if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
-        res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+        // They send people back through Cloudflare. While it lets nobody through they aren't offered (server/standalone.js, server/tally-relay.js).
+        const back = !req.abs_closed;
+        res.setHeader('Cache-Control', 'abs_closed' in req ? 'no-store' : 'public, s-maxage=300, stale-while-revalidate=3600');
         const google = getGoogleConfig(req);
-        return res.status(200).json({ success: true, data: { google: Boolean(google), roblox: Boolean(getRobloxConfig(req)), github: Boolean(getGithubConfig(req)), email: emailConfigured(), ...(sunday.on && { sundayMail: true }) } });
+        return res.status(200).json({ success: true, data: { google: back && Boolean(google), roblox: back && Boolean(getRobloxConfig(req)), github: back && Boolean(getGithubConfig(req)), email: emailConfigured(), ...(sunday.on && { sundayMail: true }) } });
     }
 
     try {

@@ -44,6 +44,28 @@ test('while the counter takes nothing everything waits, can be read, and then go
     assert.deepEqual(relay.waiting(), { waiting: {} });
 });
 
+test('the last minute knows whether Cloudflare lets anybody through, otherwise one empty request asks', async () => {
+    let now = at('2027-01-02T06:10:00Z'), open = true;
+    const sent = [], relay = createRelay({ now: () => now, log, post: async (part) => { sent.push(part.rows.length); if (open === 'broken') throw new Error('no network'); return open; } });
+    assert.deepEqual(await Promise.all([relay.through(), relay.through(), relay.through()]), [true, true, true]);
+    now += 60000;
+    assert.equal(await relay.through(), true);
+    assert.deepEqual(sent, [0], 'asked once');
+    open = false;
+    relay.take('share', 'a');
+    await relay.flush();
+    assert.equal(await relay.through(), false);
+    assert.deepEqual(sent, [0, 1], 'the minute\'s own request said so');
+    for (const [next, says] of [['broken', false], [true, true]]) {
+        open = next;
+        now += 91000;
+        assert.equal(await relay.through(), says);
+    }
+    assert.deepEqual(sent, [0, 1, 0, 0]);
+    await relay.flush();
+    assert.deepEqual(relay.waiting(), { waiting: {} });
+});
+
 test('no nonsense, no flood, and never more than fits', async () => {
     let now = at('2027-01-02T06:10:00Z');
     const relay = createRelay({ now: () => now, log, post: async () => false });
@@ -78,6 +100,7 @@ test('the counter adds them up in their own hour, tells our server from everybod
     relay.take('said_11_コアラ|||||| gap_アオイルカ', 'somebody');
     await relay.flush();
     assert.deepEqual(written, []);
+    assert.equal(await relay.through(), false);
     // Twelve hours later the day's share is new.
     t.mock.timers.setTime(now += 12 * 3600000);
     used = false;
@@ -89,6 +112,10 @@ test('the counter adds them up in their own hour, tells our server from everybod
     assert.deepEqual(written.sort(), ['ja_km3', 'rare_finish_ja', 'share', 'share'], 'one row for each name and hour');
     const said = one.readSaid(11);
     assert.equal((one.answers.get(11)?.sums || said).rounds, 1);
+    const lines = written.length;
+    t.mock.timers.setTime(now += 120000);
+    assert.equal(await relay.through(), true);
+    assert.equal(written.length, lines, 'the empty request writes nothing');
 
     const part = JSON.stringify({ hour: Math.floor(now / 3600000), rows: [['share', 1000]] });
     for (const headers of [{}, { 'X-ABS-Edge-Secret': 'wrong' }]) assert.equal((await tally(new Request('https://game.test/api/tally', { method: 'POST', body: part, headers }), env)).status, 400);

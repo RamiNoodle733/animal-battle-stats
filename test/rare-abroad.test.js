@@ -461,10 +461,12 @@ test('Japanese readings, nicknames and voiced compounds reach the same files and
     for (const name of ['オオサンショウウオ', 'オオサンショウウオ属']) assert.equal(ask('amphibian', name).is, 'yes', name);
     assert.equal(ask('mammal', 'オランウータソ').slip.far, 1);
     for (const name of ['オランウーソソ', 'ライオソ']) assert.equal(ask('mammal', name).is, 'unknown', name);
-    for (const [id, name] of [['four', 'チーター'], ['five', 'ハムスター'], ['six', 'チンパンジー'], ['long', 'ミシシッピアカミミガメ'], ['endsn', 'らいおん'], ['four', '白熊'], ['ア', 'あり'], ['beast', 'ネコザメ'], ['colour', 'シロフクロウ']]) {
+    for (const [id, name] of [['four', 'チーター'], ['five', 'ハムスター'], ['six', 'チンパンジー'], ['long', 'ミシシッピアカミミガメ'], ['endsn', 'らいおん'], ['four', '白熊'], ['ア', 'あり'], ['beast', 'ネコザメ'], ['colour', 'シロフクロウ'],
+        // (whatever stands in the letters counts, like the silver in ペンギン)
+        ['colour', 'クロコダイル'], ['colour', 'ペンギン'], ['colour', 'フクロウ']]) {
         assert.equal(ask(id, name).is, 'yes', name);
     }
-    for (const [id, name] of [['four', 'チンパンジー'], ['endsn', 'トラ'], ['colour', 'クロコダイル'], ['colour', 'ペンギン'], ['colour', 'キリン'], ['colour', 'フクロウ'], ['beast', 'シマリス'], ['shark', 'チョウザメ'], ['shark', 'コバンザメ'], ['shark', 'イルカ'], ['snake', 'カナヘビ']]) {
+    for (const [id, name] of [['four', 'チンパンジー'], ['endsn', 'トラ'], ['colour', 'キリン'], ['beast', 'シマリス'], ['shark', 'チョウザメ'], ['shark', 'コバンザメ'], ['shark', 'イルカ'], ['snake', 'カナヘビ']]) {
         assert.equal(ask(id, name).is, 'no', name);
     }
 });
@@ -587,8 +589,15 @@ test('no animal name that everybody in Japan knows is unknown there', async () =
     assert.deepEqual(names.filter((name) => ask('mammal', name).is === 'unknown'), []);
     const spiny = ask('insect', 'トゲアリトゲナシトゲトゲ');
     assert.deepEqual([spiny.is, spiny.name, spiny.looks], ['yes', 'トゲアリトゲナシトゲトゲ', 1378]);
-    assert.equal(ask('food', 'スベスベマンジュウガニ').is, 'yes');
-    for (const [id, name] of [['number', 'スベスベマンジュウガニ']]) assert.equal(ask(id, name).is, 'no', `${id} ${name}`);
+    for (const id of ['food', 'number']) assert.equal(ask(id, 'スベスベマンジュウガニ').is, 'yes', id);
+});
+
+test('the questions that go by a word in the name take what people in Japan type first', async () => {
+    const { ask } = await speak('ja');
+    const lists = require('./ja-word-questions.json');
+    assert.equal(Object.keys(lists).length, 11);
+    const wrong = Object.entries(lists).flatMap(([id, { yes, no }]) => [...yes.map(name => [id, name, 'yes']), ...no.map(name => [id, name, 'no'])]).map(([id, name, is]) => [id, name, is, ask(id, name).is]).filter(([, , is, got]) => is !== got);
+    assert.deepEqual(wrong, []);
 });
 
 test('the Japanese game knows the animals on the long list, by every spelling, and none of them is a pig', async () => {

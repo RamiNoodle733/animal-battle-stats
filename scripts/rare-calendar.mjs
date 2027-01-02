@@ -22,7 +22,7 @@ const pairs = words('bee+butterfly frog+lizard bear+deer parrot+penguin turtle+l
 const open = words('cat dog anybird anyfish mammal reptile insect whale snake wolf farm ocean africa australia asia europe northamerica southamerica');
 const firstChoices = words('shark+whale cat+dog turtle+snake insect+spider bear+wolf frog+snake bear+cat snake+lizard');
 const lastChoices = words('stripes spots horns shell nolegs legs8 webbed flippers nocturnal noflight');
-const playful = words('parrot+penguin owl+parrot bee+butterfly bear+penguin shark+dino shark+squid bear+shark turtle+duck spider+bee shark+seal shark+turtle seal+penguin penguin+shark parrot+butterfly bat+spider squid+crab frog+lizard');
+export const playful = words('parrot+penguin owl+parrot bee+butterfly bear+penguin shark+dino shark+squid bear+shark turtle+duck spider+bee shark+seal shark+turtle seal+penguin penguin+shark parrot+butterfly bat+spider squid+crab frog+lizard');
 const isLetter = id => id.length === 1 || id.startsWith('has') || id[1] === '+';
 const unique = list => [...new Set(list)];
 

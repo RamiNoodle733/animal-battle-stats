@@ -264,7 +264,7 @@ The free plan takes 100,000 requests a day for all our Workers together. Its day
 while the pages stay up. So the site's Worker (`edge/worker.mjs`) counts what it takes, by what was asked, and tells the counter whenever it has
 twenty (`X-Taken: me=12&together=8`, which nobody else can send; from one Worker to the other it costs nothing). It stands here as
 `asked_2027-01-02` and `asked_2027-01-02_together`, by the UTC day, in the days and hours of the counter's own calendar: a day's total is the sum
-of that name over two days of ours. A copy of the Worker that Cloudflare puts to sleep takes up to twenty requests with it, so the real number is a
+of that name over two days of ours. Neither these nor the lines of somebody who speaks for twenty make an hour a busy one. A copy of the Worker that Cloudflare puts to sleep takes up to twenty requests with it, so the real number is a
 little higher. The pictures' Worker isn't in it.
 
 What isn't the Worker's doesn't have to wake it. On the Japanese and Arabic pages `quiet-guest.js` asks our own server at its own address
@@ -288,8 +288,7 @@ On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one player in twent
 `came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` (`ja_beat_start*10`, `ja_beat_p40*10` and so on in 勝てる気がする。) and the counter adds twenty or ten. Their visit, their signs of still being
 here and their leaving go to the events list as one visitor, so that list and "online now" show a twentieth of those guests. Other steps
 such as `share` and `sign_up` are sent individually. The busy-hour rule above still applies at the counter. The separate `said` sample is
-one browser in ten. A guest drawn for that one alone makes a single request, at the end of the round. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
-`/api/auth?action=providers` says.
+one browser in ten. A guest drawn for that one alone makes a single request, at the end of the round. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`.
 
 An account costs one request a visit there, however many rounds it plays: who it is, together with its visit. The day's round (at once, the ranking
 needs it) and everything else go straight to our own server. Its rounds for the record wait three minutes or until the page is left (`syncLater` in `game-record.mjs`), and what
@@ -299,7 +298,10 @@ the next page.
 ## When the day's requests are used up
 
 Cloudflare then answers everything that needs the Worker with 429 until midnight UTC, and the pages stay up. A round plays to its end and waits
-on the device, a player who was signed in here last time reads "Profile" and not "Log in" (`perhaps` in `site.js`), and signing up says until
+on the device, and a player who was signed in here last time reads "Profile" and not "Log in" (`perhaps` in `site.js`). Signing up, logging in,
+the day's ranking and the record go on: `together.js` asks our own server at its own address from the first 429 on, and the new account's key stays
+in the browser until the Worker answers again. Google and Roblox send people back through Cloudflare, so our server leaves them out of its answer
+about the ways in (`through` in `server/tally-relay.js`), and a name is all anybody needs. If our server doesn't answer either, signing up says until
 when it's paused (`join-form.js`). `scripts/quiet-guest.test.js` plays all of that. Short addresses and /compare are answered by Cloudflare itself
 (`docs/cloudflare-edge.md`), so a link in a video never fails for this reason.
 

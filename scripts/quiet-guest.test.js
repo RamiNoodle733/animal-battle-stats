@@ -88,6 +88,8 @@ async function visitor(t, { lot = 0.5, member = false, used = false, down = fals
                 signedIn = signed;
                 answer = await api(new Request(url, { method: request.method(), headers: request.headers(), body }));
                 signedIn = was || signedIn;
+                // (server/tally-relay.js knows that nobody gets through)
+                if (share.used && url.searchParams.get('action') === 'providers') answer = Response.json({ success: true, data: { google: false, roblox: false, github: false, email: true } });
             }
             return route.fulfill({ status: answer.status, headers: { ...Object.fromEntries(answer.headers), ...cors }, body: Buffer.from(await answer.arrayBuffer()) }).catch(() => {});
         }
@@ -220,6 +222,7 @@ test('新規登録 opens over the game with a name in it, and one tap makes the 
         await page.locator('.ja-join[open]').waitFor();
         assert.equal(await box.count(), 1);
         assert.equal(new URL(page.url()).pathname, path);
+        await box.locator('[data-join-with="google"]').waitFor();
         const name = await box.locator('input').inputValue();
         assert.match(name, /^[A-Z][a-z]+[A-Z][a-z]+\d\d$/);
         // One field, no password, the button in sight, and nothing asked so far.
@@ -295,6 +298,11 @@ test('when the day\'s requests are used up, signing up goes on at our own server
     const page = await visitor(t, { used: true }), chip = page.locator('[data-player-chip]');
     await round(page);
     await chip.tap();
+    await page.locator('.ja-join[open]').waitFor();
+    // Google and Roblox come back through Cloudflare, which lets nobody through now.
+    await page.waitForTimeout(600);
+    assert.ok(page.own.some((line) => line.endsWith('action=providers')), page.own.join(' | '));
+    assert.equal(await page.locator('[data-join-with]:visible').count(), 0);
     await page.locator('.ja-join[open] [type=submit]').tap();
     await page.waitForFunction(() => window.ABS_AUTH === 'user');
     await page.waitForFunction(() => Object.entries(localStorage).some(([key, value]) => /^abs-rare-ja-\d+$/.test(key) && JSON.parse(value).saved));

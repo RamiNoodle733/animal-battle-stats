@@ -57,7 +57,7 @@
     {
       "key": "savannah-life",
       "code": "savannah",
-      "codes": {"tried": "2027-01-01", "where": "In the main menu press CODES at the bottom, type the code and press Claim.", "works": [{"code": "LOOKOUT", "gives": "350 coins"}, {"code": "SPIKY", "gives": "400 coins"}, {"code": "VENOM", "gives": "350 coins"}, {"code": "SCAVENGER", "gives": "350 coins"}], "gone": ["CARRY"]},
+      "codes": {"tried": "2027-01-02", "where": "In the main menu press CODES at the bottom, type the code and press Claim. Delete the old code before you type the next one, or the game won’t take it. Small letters work too.", "works": [{"code": "LOOKOUT", "gives": "350 coins"}, {"code": "SPIKY", "gives": "400 coins"}, {"code": "VENOM", "gives": "350 coins"}, {"code": "SCAVENGER", "gives": "350 coins"}], "gone": ["CARRY"]},
       "group": {"read": "2027-01-01", "name": "NOYO", "gives": 500, "more": "10%"},
       "daily": true,
       "asked": [

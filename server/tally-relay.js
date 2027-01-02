@@ -11,12 +11,13 @@ const MOST = 4000; // different messages in one hour
 const ROOM = 6000000; // letters in all of them, when they wait for hours
 const ROWS = 500, AT_ONCE = 5; // in one request, and requests in one go when a lot has waited
 const A_MINUTE = 120; // messages from one address
+const FRESH = 90000; // how long the last answer says whether anybody gets through
 const WORD = /^(?:[a-z][a-z0-9_-]{1,59}(?:\*\d{1,3})?|(?:said|gap)_[^\s<>&"'\\]{1,450})$/;
 
 function createRelay({ post, now = Date.now, log = console }) {
     const hours = new Map(); // hour -> message -> how often
     const senders = new Map();
-    let minute = 0, letters = 0, going = null, silent = false;
+    let minute = 0, letters = 0, going = null, silent = false, asking = null, last = { at: -Infinity, taken: false };
 
     function keep(hour, text, times) {
         const texts = hours.get(hour) || new Map();
@@ -42,6 +43,16 @@ function createRelay({ post, now = Date.now, log = console }) {
         return keep(Math.floor(time / HOUR), text, 1) ? 204 : 503;
     }
 
+    async function send(part) {
+        let taken = false, why = '';
+        try { taken = Boolean(await post(part)); } catch (error) { why = error?.message; }
+        if (!taken && !silent) log.warn(`[tally] the counter takes nothing right now${why ? ` (${why})` : ''}, so it waits here`);
+        if (taken && silent) log.log('[tally] the counter is back');
+        silent = !taken;
+        last = { at: now(), taken };
+        return taken;
+    }
+
     async function pass() {
         for (let i = 0; i < AT_ONCE && hours.size; i += 1) {
             const hour = Math.min(...hours.keys()), texts = hours.get(hour), rows = [...texts].slice(0, ROWS);
@@ -50,18 +61,18 @@ function createRelay({ post, now = Date.now, log = console }) {
                 letters -= text.length;
             }
             if (!texts.size) hours.delete(hour);
-            let taken = false, why = '';
-            try { taken = await post({ hour, rows }); } catch (error) { why = error?.message; }
-            if (!taken) {
-                for (const [text, times] of rows) keep(hour, text, times);
-                if (!silent) log.warn(`[tally] the counter takes nothing right now${why ? ` (${why})` : ''}, so it waits here`);
-                silent = true;
-                return false;
-            }
-            if (silent) log.log('[tally] the counter is back');
-            silent = false;
+            if (await send({ hour, rows })) continue;
+            for (const [text, times] of rows) keep(hour, text, times);
+            return false;
         }
         return true;
+    }
+
+    // Does Cloudflare let anybody through to the site right now? Signing in with Google or Roblox comes back that way, so it's only offered
+    // then. The minute's own request knows it. When nothing had to go on, an empty one asks.
+    async function through() {
+        if (now() - last.at > FRESH) await (asking ||= send({ hour: Math.floor(now() / HOUR), rows: [] }).finally(() => { asking = null; }));
+        return last.taken;
     }
 
     // What waits here right now, hour by hour (UTC). How people answered the day's questions stays out of it until that day is over (?said=).
@@ -77,7 +88,7 @@ function createRelay({ post, now = Date.now, log = console }) {
         return { waiting: told };
     }
 
-    return { take, waiting, flush: () => (going ||= pass().finally(() => { going = null; })) };
+    return { take, waiting, through, flush: () => (going ||= pass().finally(() => { going = null; })) };
 }
 
 // The counter says how many lines it took. Anything else, an old version of it or Cloudflare's own page for a day that is used up, is no.

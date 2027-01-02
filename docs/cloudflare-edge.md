@@ -215,6 +215,22 @@ domain.
 | Render: 5 GB a month | drops to API answers only | |
 | Render: 750 instance hours a month | one service awake all month is 744 | Render stops free services until the next month. |
 
+
+### When the day's share is used up
+
+Cloudflare answers everything that needs the Worker with its own page, 429 and "Error 1027", until midnight UTC. Files it serves itself go on.
+It happened first on January 1, 2027 at 11:31 PM Central, when two films brought over 25,000 visits from Japan in one evening.
+
+The pages then ask Render at its own address (`go` in `astro/src/scripts/together.js`). `server/standalone.js` lets only our own origin do that and
+says which headers may be sent and read. Render can't see this site's cookie at that address, so:
+
+- Whoever signs up or logs in gets a key (`abs:key` on the device), and sends it with every call.
+- The first page after the Worker is back sends the key to `action=me`, gets the cookie for it and forgets the key.
+- An account from before has only its cookie. It isn't asked there, so nobody looks logged out, and its rounds wait on the device.
+- Counters, rooms, reminders and `/live` are the Worker's own and stay off. So does signing in with Google or Roblox.
+
+Proof with a real database and a real browser: `scripts/past-the-worker.proof.cjs`.
+
 ## One request instead of many
 
 Cloudflare counts what reaches the Worker. What the Worker itself asks, here Render and the other Workers, [isn't counted again](https://developers.cloudflare.com/workers/platform/pricing/#service-bindings).

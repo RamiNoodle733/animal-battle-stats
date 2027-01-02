@@ -689,6 +689,21 @@ async function respond(req, res) {
         return;
     }
     if (host.endsWith('.onrender.com')) res.setHeader('X-Robots-Tag', 'noindex');
+    // Our own pages ask here themselves while Cloudflare's share of the day is used up (astro/src/scripts/together.js). They read the time
+    // and the game's day from every answer, and the browser asks first whether it may send what they send.
+    if (!edge && CANONICAL_HOST && pathname.startsWith('/api/') && req.headers.origin === `https://${CANONICAL_HOST}`) {
+        res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+        res.setHeader('Access-Control-Expose-Headers', 'Date, X-Game-Day');
+        res.setHeader('Vary', 'Origin');
+        if (req.method === 'OPTIONS') {
+            res.writeHead(204, {
+                'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
+                'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Clock, X-Extreme, X-Zone',
+                'Access-Control-Max-Age': '86400'
+            });
+            return res.end();
+        }
+    }
     if (proto === 'https') res.setHeader('Strict-Transport-Security', 'max-age=63072000');
 
     if (pathname === '/healthz') {

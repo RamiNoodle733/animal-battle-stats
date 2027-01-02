@@ -219,3 +219,41 @@ test('every page view is notified under its own budget; leaving and logout share
     assert.equal(notified[0].data.pages, 2);
     assert.equal(notified[0].data.sessionId, 'visit-1');
 });
+
+test('a small game keeps the first account visit per page per UTC day and one ping in five minutes', async t => {
+    let now = (Math.ceil(Date.now() / 86400000) + 1) * 86400000;
+    t.mock.method(Date, 'now', () => now);
+    const token = signToken({ userId: '507f1f77bcf86cd799439022', username: 'Heron' });
+    const headers = { ...BROWSER, authorization: 'Bearer ' + token };
+    const send = (action, page = '/ja/rare-spawn') => call(action === 'notify' ? animals : community,
+        { headers, method: 'POST', query: { action }, body: { page } });
+    const ping = t.mock.method(Presence, 'updateOne', async () => ({}));
+    const visits = t.mock.method(SiteStats, 'findOneAndUpdate', async () => ({ totalVisits: 1 }));
+    notified.length = 0;
+    for (const action of ['notify', 'visit', 'ping']) await Promise.all([send(action), send(action)]);
+    assert.deepEqual(notified.map(row => row.data.page), ['/ja/rare-spawn']);
+    assert.equal(visits.mock.callCount(), 1);
+    assert.equal(ping.mock.callCount(), 1);
+    now += 299999;
+    // The two-minute database row has expired. The account is still in its five-minute interval.
+    t.mock.method(Presence, 'countDocuments', async () => 0);
+    t.mock.method(Presence, 'find', () => ({ sort: () => ({ limit: () => ({ select: () => ({ lean: async () => [] }) }) }) }));
+    t.mock.method(User, 'find', () => ({ select: () => ({ lean: async () => [] }) }));
+    const online = async () => (await call(community, { query: { action: 'presence' } })).body.count;
+    assert.equal(await online(), 1);
+    await send('ping');
+    assert.equal(ping.mock.callCount(), 1);
+    now++;
+    assert.equal(await online(), 0);
+    await send('ping');
+    assert.equal(ping.mock.callCount(), 2);
+    for (const page of ['/ja/rare-spawn', '/ar/rare-spawn', '/ko/could-you-beat-it', '/ko/could-you-beat-it']) {
+        await send('notify', page);
+        await send('visit', page);
+    }
+    now += 86400000;
+    await send('notify');
+    await send('visit');
+    assert.deepEqual(notified.map(row => row.data.page), ['/ja/rare-spawn', '/ar/rare-spawn', '/ko/could-you-beat-it', '/ja/rare-spawn']);
+    assert.equal(visits.mock.callCount(), 4);
+});

@@ -158,7 +158,8 @@ async function signupChoices() {
 }
 
 // The server lists the sign-ins it offers and whether email goes out.
-const providers = authApi('providers')
+let ways;
+const providers = () => ways ||= authApi('providers')
     .then(({ ok, body }) => ok && body?.data || null)
     .catch(() => null);
 const providerRow = root.querySelector('[data-providers-row]');
@@ -181,7 +182,7 @@ if (connect) {
     if (!buttons.github) delete buttons.github;
     Object.entries(buttons).forEach(([name, button]) => { button.href = `/api/auth?action=${name}-start&returnTo=${encodeURIComponent(returnTo)}`; });
     // Offer each provider only once the server confirms it is configured.
-    learned.then(() => providers).then((data) => {
+    learned.then(providers).then((data) => {
         // Inside TikTok, Instagram and the like Google turns its sign-in away: the form comes first there, and a line says where it works.
         const refused = insideApp(navigator.userAgent, navigator.standalone);
         Object.entries(buttons).forEach(([name, button]) => { button.hidden = !data?.[name] || (refused && name === 'google'); });
@@ -202,7 +203,7 @@ if (mode === 'login') form.querySelector('a[href^="/forgot-password"]').addEvent
     const username = form.elements.login.value.trim();
     if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return;
     event.preventDefault();
-    if ((await providers)?.email === false) return location.assign(form.querySelector('a[href^="/forgot-password"]').href);
+    if ((await providers())?.email === false) return location.assign(form.querySelector('a[href^="/forgot-password"]').href);
     const result = await post('forgot-password', { username });
     show(result.ok ? say('If your account has an email, we sent a reset link.') : result.error, !result.ok);
 });
@@ -213,9 +214,8 @@ if (mode === 'forgot') learned.then(async () => {
         textContent: say('Type your username on the login page and tap "Forgot password?" there. A parent can help, too.')
     })));
 });
-providers.then((data) => {
+if (mode === 'forgot') providers().then((data) => {
     if (data?.email !== false) return;
-    if (mode !== 'forgot') return;
     submit.disabled = true;
     const discord = Object.assign(document.createElement('a'), { className: 'link', href: root.dataset.discord || '/about', textContent: 'Discord', target: '_blank', rel: 'noopener' });
     note.replaceChildren('Reset emails are not switched on yet. Message us on ', discord, ' and we will get you back in.');

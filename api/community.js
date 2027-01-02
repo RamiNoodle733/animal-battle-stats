@@ -34,10 +34,11 @@ const { publicProfileUrl } = require('../lib/player-profile');
 const { readGlobeVisitors } = require('../lib/globe-visitors');
 const { describePage } = require('../lib/page-labels');
 
-// Presence lives in Mongo (lib/models/Presence.js) so every serverless instance
-// sees the same visitors. Pages ping every 45 to 90 seconds while visible, so a tab
-// counts as online for two minutes after its last ping.
+// Guest rows still expire after two minutes. Keep the last account ping
+// through its five-minute interval without changing the Mongo TTL index.
 const PRESENCE_WINDOW_MS = 2 * 60 * 1000;
+const ACCOUNT_PING_MS = 5 * 60 * 1000;
+const lastPing = new Map();
 const PUBLIC_LOCATION_MINIMUM = 1;
 // Every page view is a site_visit; the first page of a visit (metadata.pages 1,
 // or no count on events from before counts were sent) is the visit itself.
@@ -96,9 +97,29 @@ function presenceCutoff() {
     return new Date(Date.now() - PRESENCE_WINDOW_MS);
 }
 
-function countOnline() {
+function expirePings(now) {
+    for (const [id, row] of lastPing) {
+        if (now - row.lastSeen < ACCOUNT_PING_MS) break;
+        lastPing.delete(id);
+    }
+}
+
+// Only fill the gap after the database query's cutoff. A row can never count twice.
+function betweenPings(cutoff) {
+    expirePings(+cutoff + PRESENCE_WINDOW_MS);
+    const rows = [];
+    for (const row of lastPing.values()) {
+        if (row.lastSeen >= cutoff) break;
+        rows.push(row);
+    }
+    return rows.reverse();
+}
+
+async function countOnline() {
     const Presence = require('../lib/models/Presence');
-    return Presence.countDocuments({ lastSeen: { $gte: presenceCutoff() } });
+    const cutoff = presenceCutoff();
+    const older = betweenPings(cutoff).length;
+    return older + await Presence.countDocuments({ lastSeen: { $gte: cutoff } });
 }
 
 function titleCase(rawValue) {
@@ -547,8 +568,10 @@ async function handleAdminOverview(req, res) {
     const week = new Date(now - 7 * 24 * 60 * 60 * 1000);
     const settings = await getTrackingSettings();
 
+    const cutoff = presenceCutoff();
+    const older = betweenPings(cutoff);
     const [present, byType, visitors, landings, pages, referrers, players] = await Promise.all([
-        Presence.find({ lastSeen: { $gte: presenceCutoff() } }).sort({ lastSeen: -1 }).limit(60).lean(),
+        Presence.find({ lastSeen: { $gte: cutoff } }).sort({ lastSeen: -1 }).limit(60).lean(),
         SiteActivity.aggregate([{ $match: { occurredAt: { $gte: day } } }, { $group: { _id: '$eventType', count: { $sum: 1 } } }]),
         SiteActivity.distinct('visitorHash', { eventType: 'site_visit', occurredAt: { $gte: day } }),
         SiteActivity.countDocuments({ eventType: 'site_visit', occurredAt: { $gte: day }, 'metadata.pages': { $not: { $gt: 1 } } }),
@@ -576,6 +599,7 @@ async function handleAdminOverview(req, res) {
         ])
     ]);
 
+    present.push(...older.slice(0, 60 - present.length));
     const ids = present.map((row) => row.userId).filter(Boolean);
     ids.push(...players.map(row => row.accountId).filter(Boolean));
     const people = ids.length ? await User.find({ _id: { $in: ids } }).select('username displayName profileAnimal').lean() : [];
@@ -983,6 +1007,7 @@ async function handleGetPresence(req, res) {
     const User = require('../lib/models/User');
     const cutoff = presenceCutoff();
 
+    const older = betweenPings(cutoff);
     const [count, guests, members] = await Promise.all([
         Presence.countDocuments({ lastSeen: { $gte: cutoff } }),
         Presence.countDocuments({ lastSeen: { $gte: cutoff }, userId: null }),
@@ -993,6 +1018,7 @@ async function handleGetPresence(req, res) {
             .lean()
     ]);
 
+    members.push(...older.slice(0, 100 - members.length));
     const users = members.length
         ? await User.find({ _id: { $in: members.map((row) => row.userId) } })
             .select(`vip username displayName profileAnimal requiresUsernameChange ${LEVEL_FIELDS} economy.place economy.extreme.sets`)
@@ -1017,7 +1043,7 @@ async function handleGetPresence(req, res) {
 
     return res.status(200).json({
         success: true,
-        count,
+        count: count + older.length,
         guests,
         data: onlineUsers
     });
@@ -1051,11 +1077,24 @@ async function handlePing(req, res) {
     // Guests are keyed by a keyed hash of network + browser, never the raw values.
     const key = userId ? `user:${userId}` : `visitor:${pseudonymize(identity)}`;
 
-    await Presence.updateOne(
-        { _id: key },
-        { $set: { userId, page: safePage, lastSeen: new Date() } },
-        { upsert: true }
-    );
+    const now = Date.now();
+    const row = { userId, page: safePage, lastSeen: new Date(now) };
+    if (userId) {
+        expirePings(now);
+        if (lastPing.has(userId) || lastPing.size >= 50000) return res.status(200).json({ success: true, tracked: false });
+        lastPing.set(userId, row);
+    }
+
+    try {
+        await Presence.updateOne(
+            { _id: key },
+            { $set: row },
+            { upsert: true }
+        );
+    } catch (error) {
+        if (lastPing.get(userId) === row) lastPing.delete(userId);
+        throw error;
+    }
 
     return res.status(200).json({ success: true, tracked: true });
 }
@@ -1128,8 +1167,8 @@ async function handleStats(req, res) {
  */
 async function handleVisit(req, res) {
     const SiteStats = require('../lib/models/SiteStats');
-    const { getTrackingSettings, isIgnoredAccount } = require('../lib/tracking-settings');
-
+    const { getTrackingSettings, isIgnoredAccount, reservePage } = require('../lib/tracking-settings');
+    let retry;
     try {
         // Accounts the owner left out of tracking do not count as visits.
         const account = getAuthUser(req);
@@ -1151,6 +1190,9 @@ async function handleVisit(req, res) {
                 totalVisits: current?.totalVisits || 0
             });
         }
+
+        retry = reservePage(account?.id, 'visit', req.body?.page);
+        if (!retry) return res.status(200).json({ success: true, counted: false });
 
         // Atomically increment the visit counter
         const result = await SiteStats.findOneAndUpdate(
@@ -1175,6 +1217,7 @@ async function handleVisit(req, res) {
             totalVisits: result.totalVisits || 1
         });
     } catch (error) {
+        retry?.();
         console.error('Error incrementing visit count:', error);
         // Return success anyway - visit counting is not critical
         return res.status(200).json({

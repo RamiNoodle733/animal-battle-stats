@@ -22,6 +22,34 @@ const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
 
+// Keep the order and field names the two readers use. The public API
+// without a view still returns the complete animal and its score breakdown.
+function forVotes({ animal, upvotes, downvotes, commentCount, winRate, totalFights, tournamentWins, tournamentBattles, battleRating }) {
+    return { animal: { _id: animal._id, name: animal.name }, upvotes, downvotes, commentCount, winRate, totalFights,
+        tournamentWins, tournamentBattles, battleRating };
+}
+
+function forCommunity({ animal, upvotes, downvotes, comparisonCount, commentCount, tournamentsFirst, totalFights, winRate, trend, totalVotes, battleRating }) {
+    return { animal: { name: animal.name }, upvotes, downvotes, comparisonCount, commentCount, tournamentsFirst,
+        totalFights, winRate, trend, totalVotes, battleRating };
+}
+
+// A full day's list is a large command. It only changes when the order,
+// scores or date change. Never remember a failed write.
+let lastHistory;
+function keepHistory(rankings) {
+    const date = dateKey();
+    const rows = rankings.map(({ animal, rank, powerScore }) => ({ animalName: animal.name, rank, powerScore }));
+    const key = date + JSON.stringify(rows);
+    if (key === lastHistory) return;
+    lastHistory = key;
+    RankHistory.findOneAndUpdate({ date }, { date, rankings: rows }, { upsert: true, returnDocument: 'after' })
+        .catch(err => {
+            if (lastHistory === key) lastHistory = null;
+            console.error('Error saving rank history:', err);
+        });
+}
+
 module.exports = async function handler(req, res) {
     setCorsHeaders(req, res, {
         methods: 'GET, POST, OPTIONS',
@@ -118,7 +146,8 @@ module.exports = async function handler(req, res) {
         
         // Get yesterday's rankings for trend calculation
         const yesterdayStr = dateKey(dayNumber() - 1);
-        const yesterdayRanks = await RankHistory.findOne({ date: yesterdayStr });
+        const view = req.query?.view;
+        const yesterdayRanks = view === 'votes' ? null : await RankHistory.findOne({ date: yesterdayStr });
         
         // Create lookup maps
         const voteMap = {};
@@ -285,24 +314,11 @@ module.exports = async function handler(req, res) {
         });
         
         // Store today's rankings for tomorrow's trend calculation (async, don't wait)
-        const todayStr = dateKey();
-        RankHistory.findOneAndUpdate(
-            { date: todayStr },
-            { 
-                date: todayStr,
-                rankings: rankings.map(r => ({
-                    animalName: r.animal.name,
-                    rank: r.rank,
-                    powerScore: r.powerScore
-                }))
-            },
-            { upsert: true, returnDocument: 'after' }
-        ).catch(err => console.error('Error saving rank history:', err));
-
+        keepHistory(rankings);
         return res.status(200).json({
             success: true,
             count: rankings.length,
-            data: rankings
+            data: view === 'votes' ? rankings.map(forVotes) : view === 'community' ? rankings.map(forCommunity) : rankings
         });
 
     } catch (error) {

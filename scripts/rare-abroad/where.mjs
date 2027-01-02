@@ -41,8 +41,10 @@ export const baseFile = (code) => {
 // What we correct and add by hand, fix/<code>.json, with the long lists of more/<code>.json: { animals: [[Wikidata id or null, groups, look-ups
 // or null, name]], names: { "a name that is there": ["other spellings"] } }.
 // What a Japanese question with two choices says to an animal that fits neither: "サメか、恐竜でどうぞ。" The short names are in fix/ja.json.
+let short;
 export function eitherJa(id) {
-    const parts = id.split('+'), { short } = fixOf('ja');
+    short ||= fixOf('ja').short;
+    const parts = id.split('+');
     if (parts.every((part) => part.length === 1)) return `「${parts.join('」か「')}」で始まる名前でどうぞ。`;
     const names = parts.map((part) => short[part]);
     if (names.includes(undefined)) throw new Error(`ja: no short name for ${id}`);

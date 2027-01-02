@@ -256,6 +256,20 @@ async function nextPhoto(request, env, url) {
         url, { cacheControl: 'private, no-store' });
 }
 
+// The free plan takes 100,000 requests a day for all our Workers together, and how many there were only stands on Cloudflare's dashboard. So
+// every copy of this Worker counts what it takes and sends the number along with a count that goes out anyway (edge/tally.mjs: asked_<day>).
+let taken = 0;
+const ENOUGH = 20;
+export function withTaken(request) {
+    const headers = new Headers(request.headers);
+    headers.delete('X-Taken');
+    if (request.method === 'POST' && taken >= ENOUGH) {
+        headers.set('X-Taken', String(taken));
+        taken = 0;
+    }
+    return new Request(request, { headers });
+}
+
 export async function handle(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname, search } = url;
@@ -287,7 +301,7 @@ export async function handle(request, env, ctx) {
     // Parties of Don't Wake the Lion (party.mjs).
     if (/^\/api\/party(\/|$)/.test(pathname)) return env.PARTY ? env.PARTY.fetch(request) : unavailable(503, 'Parties aren’t open right now.');
     // Our own counter (tally.mjs).
-    if (pathname === '/api/tally') return env.PARTY ? env.PARTY.fetch(request) : unavailable(503, 'Nothing is counted right now.');
+    if (pathname === '/api/tally') return env.PARTY ? env.PARTY.fetch(withTaken(request)) : unavailable(503, 'Nothing is counted right now.');
     // !fight in a stream's chat (chat-fight.mjs). A bot waits a few seconds at most, so the backend, which may be asleep, isn't asked.
     if (pathname === '/api/fight' && read) return chatFight(request, env, url);
     // "Remind me every day" on an iPhone or a Mac (lib/reminder.mjs). A link that's broken or old leads to the game.
@@ -365,6 +379,7 @@ async function keepAwake(env) {
 
 export default {
     async fetch(request, env, ctx) {
+        taken += 1;
         try {
             return await handle(request, env, ctx);
         } catch (error) {

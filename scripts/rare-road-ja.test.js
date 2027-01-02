@@ -103,11 +103,13 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
         await fits(page, '.rr-start h1, [data-play]', true);
         await button('play').click();
         const input = button('text');
+        let best = 0;
         for (const [i, id] of ids.entries()) {
             const [name, looks] = ladders[id].find(([word]) => !used.has(word));
             used.add(name);
             const distance = milesOf(looks);
             sum += distance;
+            best = Math.max(best, distance);
             signs += squares[stepOf(distance).id];
             await fits(page, '[data-text], .rs-box button, .rs-ask h2', true);
             if (more && i === 2) {
@@ -165,12 +167,25 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
         assert.ok(words.includes(sum + 'km走った（最長700km）\n' + signs + '\n'));
         assert.ok(words.includes('\n' + verdicts[Math.min(4, Math.floor(sum / 140))]));
         const rare = /しか読まれてない|一度も読まれてない|記事もない/.test(words);
-        assert.equal(rare, !more && signs.includes('🟨'), 'a gold square says how little known that animal is');
-        assert.ok(intent.searchParams.get('url').endsWith('/ja/rare-spawn') || words.trimEnd().endsWith('animalbattlestats.com/ja/rare-spawn'));
+        assert.equal(rare, best >= 90, 'show rarity without naming an answer on a replay');
         await button('share').click();
         const sent = await page.evaluate(() => window.sent);
         assert.ok(sent.text.startsWith('初耳アニマル') && sent.text.includes(signs));
         assert.equal(sent.url, origin + path.split('#')[0] + '#beat-' + sum + '-' + (more ? challenge : plan.first));
+        const native = new URL(sent.url);
+        const game = 'https://animalbattlestats.com' + native.pathname + native.hash;
+        const { FILMS } = require('../data/films-on-x.mjs');
+        const quoted = Boolean(FILMS.rare);
+        if (quoted) assert.equal(intent.searchParams.get('url'), FILMS.rare);
+        if (!quoted) assert.equal(intent.searchParams.get('url'), game);
+        assert.deepEqual([...intent.searchParams.keys()].sort(), ['text', 'url']);
+        assert.equal(intent.hash, '');
+        const top = await button('top').isVisible() ? await button('top').textContent() : '';
+        if (top) assert.match(top, /^今のところ上位\d+%$/);
+        const detail = rare ? words.split('\n')[top ? 3 : 2] : '';
+        if (rare) assert.match(detail, /^(?:ウィキペディアに記事もない|11月にウィキペディアで(?:一度も読まれてない|[1-9]\d{0,2}(?:,\d{3})*回しか読まれてない))動物の名前、知ってた。$/);
+        const result = (more ? '#初耳アニマル' : '#初耳アニマル 1日目') + '：車が' + sum + 'km走った（最長700km）\n' + signs + '\n' + (top ? top + '\n' : '') + (rare ? detail + '\n' : '') + verdicts[Math.min(4, Math.floor(sum / 140))];
+        assert.equal(words, result + (quoted ? '\n' + game : '') + '\n');
     }
     assert.deepEqual(errors, []);
 });

@@ -1,7 +1,7 @@
 import map from '../../../images/road/road.json';
 import { SECONDS, lineFor, KINDS as oldKinds, pointsOf, kindOf as oldKind } from '../lib/rare.mjs';
 import { MILES, STEPS as KINDS, camera, destination, frame, itinerary, lands, lookout, milesOf, onward, roadside, stepOf as kindOf, zone } from '../lib/rare-road.mjs';
-import { photo, small, write } from './rare-card.js';
+import { photo, shown, small, write } from './rare-card.js';
 import { buzz, sfx } from './sfx.js';
 import { say } from '../lib/tongue.mjs';
 import { NAME } from '../lib/heard.mjs';
@@ -299,7 +299,7 @@ export function makeRoad(box, $, here, rules = {}) {
         result.className = `rr-result rs-${kind.id}`;
         pic.hidden = !got?.photo;
         if (got?.photo) pic.src = photo(got.photo); else pic.removeAttribute('src');
-        write($('name'), got?.name || (skipped ? say('Skipped.') : say('{s} seconds, zero animals.', { s: SECONDS })));
+        write($('name'), got ? shown(got) : (skipped ? say('Skipped.') : say('{s} seconds, zero animals.', { s: SECONDS })));
         $('points').textContent = got ? `+${format(points)}` : format(0);
         $('kind').textContent = got ? (rules.kindName?.(kind.id) || say(kind.name)) : '';
         $('line').textContent = got ? (rules.lineFor || lineFor)(kind.id, got.name, turn) : say('next one. type anything.');

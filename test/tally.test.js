@@ -59,6 +59,46 @@ test('in a crowded hour it writes one row in ten, and the sum stays about right'
     assert.equal(tally.read(now + 3600000).days['2026-12-26'].share, share + 1); // a quiet hour counts everything again
 });
 
+test('sign_up and its One Tap subset count once per signal across the busy threshold and a restart', async t => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const ctx = storage();
+    let one = new Tally(ctx);
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
+    const now = at('2026-12-26T15:00:00Z');
+    t.mock.method(Date, 'now', () => now);
+    let chance = 0.99;
+    t.mock.method(Math, 'random', () => chance);
+    one.add('share', 499, now);
+    assert.equal((await send('sign_up')).status, 204);
+    assert.equal(one.sum, 500);
+    assert.equal((await send('sign_up quick_made share rare_start_ja')).status, 204);
+    assert.equal(one.now.sign_up, 2);
+    assert.equal(one.now.quick_made, 1);
+    assert.equal(ctx.storage.sql.written, 4);
+    one = new Tally(ctx);
+    chance = 0.01;
+    assert.equal((await send('sign_up quick_made share rare_start_ja')).status, 204);
+    for (const weighted of ['sign_up*10', 'quick_made*10']) assert.equal((await send(weighted)).status, 400);
+    assert.equal(ctx.storage.sql.written, 8);
+    assert.deepEqual(new Tally(ctx).read(now).hours[9], { share: 509, sign_up: 3, quick_made: 2, rare_start_ja: 10 });
+});
+
+test('the requests our own Worker took stand under the UTC day, as they are, and nobody else can write them', async t => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const ctx = storage(), one = new Tally(ctx);
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = (body, taken) => tally(new Request('https://game.test/api/tally', { method: 'POST', body, headers: taken ? { 'X-Taken': taken } : {} }), env);
+    const now = at('2026-12-27T03:00:00Z'); // still December 26 in Houston
+    t.mock.method(Date, 'now', () => now);
+    t.mock.timers.enable({ apis: ['Date'], now });
+    t.mock.method(Math, 'random', () => 0.99);
+    one.add('share', 600, now); // a crowded hour
+    for (const taken of ['25', '40', '0', '-3', '2.5', 'many', '100001', undefined]) assert.equal((await send('share', taken)).status, 204, taken);
+    assert.equal((await send('asked_2026-12-27')).status, 400);
+    assert.equal(one.read(now).days['2026-12-26']['asked_2026-12-27'], 65);
+});
+
 // Cloudflare stops every room we have once 5 million rows a day were looked at, and a reading used to look at all of them.
 test('a reading looks at the running hour only, and says the same as counting everything again', async () => {
     const { Tally, placeOf } = await import('../edge/tally.mjs');

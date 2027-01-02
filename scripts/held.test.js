@@ -124,6 +124,14 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [844, 390], [
             // Once more with the picture in place: Safari's engine kept the animal as small as the two lines had made it.
             await page.evaluate(() => { const root = document.documentElement; root.style.fontSize = '17px'; root.getBoundingClientRect(); root.style.fontSize = ''; root.getBoundingClientRect(); });
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            // And it may go on growing for a moment: "before" is only what stands still.
+            for (let last = '', same = 0, tries = 0; same < 3 && tries < 40; tries += 1) {
+                const now = JSON.stringify(await rects(page));
+                same = now === last ? same + 1 : 0;
+                last = now;
+                await page.evaluate(() => { const root = document.documentElement; root.style.fontSize = '17px'; root.getBoundingClientRect(); root.style.fontSize = ''; root.getBoundingClientRect(); });
+                await page.waitForTimeout(60);
+            }
             const before = await rects(page);
             const said = () => play.evaluate(a => [...a.children].map(part => part.textContent.replace('›', '').replace(/\s+/g, ' ').trim()));
             assert.deepEqual(await said(), ['It can carry your name', 'Take it'], 'it claims nothing before the answer');

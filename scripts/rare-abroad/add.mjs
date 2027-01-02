@@ -1,32 +1,63 @@
 // Puts the rows, other names, look-ups and words of fix/<code>.json into the finished files of a language, without the raw data and without
 // touching anything that's already there: node scripts/rare-abroad/add.mjs ja. Run it again as often as you like, it only adds what's missing.
+//
+// A letter that would get too heavy for a phone keeps its file, and everything new goes into pieces by the second letter: "k-a0", "k-a1" ...
+// The page reads the letter's own file and the one piece it needs (filesFor in rare-abroad.mjs, "split" in game.json).
 import fs from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { eitherJa, fixOf, root } from './where.mjs';
 
 const { fileLetter, makeTongue } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+const HEAVY = 60 * 1024; // packed, as it goes over the line
+const weigh = (file) => gzipSync(JSON.stringify(file), { level: 9 }).length;
 for (const code of process.argv.slice(2)) {
     const out = `${root}/data/rare/abroad/${code}`, fix = fixOf(code), game = read(`${out}/game.json`);
-    if (Object.keys(game.count.split || {}).length) throw new Error(`${code}: its letters come in pieces, use build.mjs`);
+    if (code !== 'ja' && Object.keys(game.count.split || {}).length) throw new Error(`${code}: its letters come in pieces, use build.mjs`);
     for (const [id, more] of Object.entries(fix.words || {})) game.words[id] = [...new Set([...game.words[id], ...more])];
-    for (const key of ['no_words', 'no_parts', 'yes_words']) if (fix[key]) game.words[key] = fix[key];
+    for (const key of ['no_words', 'no_parts', 'yes_words', 'quiet']) if (fix[key]) game.words[key] = fix[key];
     if (code === 'ja') for (const [id, ask] of Object.entries(game.asks)) if (id.includes('+')) ask[1] = eitherJa(id);
     const rules = makeTongue(code, game, game.count), files = new Map(), changed = new Set(), had = new Map();
     for (const file of fs.readdirSync(`${out}/names`)) files.set(file.slice(0, -5), read(`${out}/names/${file}`));
     for (const { animals } of files.values()) for (const animal of animals) if (!animal[5]) had.set(animal[0], animal);
     // by any of its names, and the best known one if there are two
     const find = (name) => had.get(name) || files.get(fileLetter(rules.keyOf(name)))?.names.filter((line) => line.slice(0, line.lastIndexOf('|')) === name).map((line) => files.get(fileLetter(rules.keyOf(name))).animals[line.slice(line.lastIndexOf('|') + 1)]).sort((x, y) => (y[1] || 0) - (x[1] || 0))[0];
+    const split = () => (game.count.split ||= {});
+    const pieceOf = (key) => { const letter = fileLetter(key), cuts = game.count.split?.[letter]; return cuts === undefined || key.length < 2 ? letter : letter + [...cuts].filter((cut) => key[1] >= cut).length; };
+    // Every file with what stands in it: a name's key -> the animals that go by it, and an animal -> its place.
+    const pages = new Map();
+    const pageOf = (name) => {
+        if (pages.has(name)) return pages.get(name);
+        if (!files.has(name)) files.set(name, { animals: [], names: [] });
+        const file = files.get(name), keys = new Map(), places = new Map(file.animals.map((animal, at) => [JSON.stringify(animal), at]));
+        for (const line of file.names) { const at = line.lastIndexOf('|'), key = rules.keyOf(line.slice(0, at)); keys.set(key, [...(keys.get(key) || []), file.animals[line.slice(at + 1)][0]]); }
+        pages.set(name, { file, keys, places });
+        return pages.get(name);
+    };
+    const taken = (key) => [...new Set([fileLetter(key), pieceOf(key)])].flatMap((name) => (files.has(name) ? pageOf(name).keys.get(key) || [] : []));
     const put = (text, animal) => {
-        const key = rules.keyOf(text), letter = fileLetter(key), file = files.get(letter);
-        if (!file) throw new Error(`${code}: no file for ${text}`);
-        const taken = file.names.filter((line) => rules.keyOf(line.slice(0, line.lastIndexOf('|'))) === key).map((line) => file.animals[line.slice(line.lastIndexOf('|') + 1)]);
-        if (taken.some((one) => one[0] === animal[0])) return 0;
-        if (taken.length) console.log(`${text} is ${taken.map((one) => one[0]).join(', ')} already, now ${animal[0]} too`);
-        let at = file.animals.findIndex((one) => JSON.stringify(one) === JSON.stringify(animal));
-        if (at < 0) at = file.animals.push(animal) - 1;
-        file.names.push(`${text}|${at}`); changed.add(letter);
+        const key = rules.keyOf(text), had = taken(key);
+        if (had.includes(animal[0])) return 0;
+        if (had.length) console.log(`${text} is ${had.join(', ')} already, now ${animal[0]} too`);
+        // (all animals of one name stand in the same file)
+        const name = had.length && pageOf(fileLetter(key)).keys.has(key) ? fileLetter(key) : pieceOf(key), { file, keys, places } = pageOf(name), one = JSON.stringify(animal);
+        if (!places.has(one)) places.set(one, file.animals.push(animal) - 1);
+        file.names.push(`${text}|${places.get(one)}`); keys.set(key, [...had, animal[0]]); changed.add(name);
         return 1;
     };
+    // Which letters need pieces, before anything is written: as many as it takes, cut where the second letter changes.
+    const coming = new Map();
+    for (const [id, english, groups, name, ...others] of fix.rows || []) for (const text of [name, ...others]) { const key = rules.keyOf(text); if (!taken(key).length) coming.set(key, [text, had.get(name) || [name, fix.looks?.[id || english] ?? null, 0, groups]]); }
+    const byLetter = Map.groupBy(coming, ([key]) => fileLetter(key));
+    for (const [letter, list] of code === 'ja' ? byLetter : []) {
+        if (split()[letter] || !files.has(letter)) { if (!files.has(letter)) throw new Error(`${code}: no file for ${list[0][1][0]}`); continue; }
+        const old = files.get(letter), whole = (rows) => ({ animals: [...old.animals, ...rows.map(([, [, animal]]) => animal)], names: [...old.names, ...rows.map(([, [text]], at) => `${text}|${old.animals.length + at}`)] });
+        if (weigh(whole(list)) < HEAVY) continue;
+        const long = list.filter(([key]) => key.length > 1).sort(([a], [b]) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)), alone = (rows) => weigh({ animals: rows.map(([, [, animal]]) => animal), names: rows.map(([, [text]], at) => `${text}|${at}`) });
+        const many = Math.ceil(alone(long) / (HEAVY * .7)), cuts = [];
+        for (let piece = 1; piece < many; piece += 1) { const at = long[Math.floor(long.length * piece / many)][0][1]; if (at !== cuts.at(-1) && at !== long[0][0][1]) cuts.push(at); }
+        split()[letter] = cuts;
+    }
     let animals = 0, names = 0;
     for (const [id, english, groups, name, ...others] of fix.rows || []) {
         if (!had.has(name)) { had.set(name, [name, fix.looks?.[id || english] ?? null, 0, groups]); animals += 1; }
@@ -45,6 +76,8 @@ for (const code of process.argv.slice(2)) {
     }
     game.count.known += animals;
     for (const letter of changed) fs.writeFileSync(`${out}/names/${letter}.json`, JSON.stringify(files.get(letter)));
+    const heavy = [...changed].map((letter) => [letter, weigh(files.get(letter))]).sort((a, b) => b[1] - a[1]);
+    if (heavy.length) console.log(`heaviest: ${heavy.slice(0, 6).map(([letter, size]) => `${letter} ${Math.round(size / 1024)} KB`).join(', ')}; in pieces: ${Object.entries(game.count.split || {}).map(([letter, cuts]) => letter + ' ' + (cuts.length + 1)).join(', ') || 'none'}`);
     fs.writeFileSync(`${out}/game.json`, JSON.stringify(game));
     console.log(`${code}: ${animals} animals and ${names} names are new, in ${changed.size} files; ${game.count.known} animals`);
 }

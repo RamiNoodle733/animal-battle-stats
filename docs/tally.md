@@ -128,7 +128,7 @@ Paid plans (`vip_paid_*`) are only in the answer to whoever sends the stream's k
     day_savannah_start, day_savannah_finish, day_savannah_send, day_savannah_join   the same four for its seven daily fights
     tier_feral_people                       first rating on this game’s list, once per device
     tier_feral_cheetah_b                    one B for Cheetah, once per device and animal across all six tiers
-    sign_up                                  a new account, however it was made
+    sign_up                                  one per accepted browser signal after signup
     quick_made                               a new one tap account, also in sign_up
     quick_password                           first password or linked sign-in
     quick_back                               first counted finish on a later local game day
@@ -240,18 +240,29 @@ With `start`, what its tutorial gives, the page also says what they buy. `reward
 
 ## What it costs
 
-Nothing, on Cloudflare's free plan. Every event is one row written, out of 100,000 a day that the whole site and the
-rooms share. After 500 events in an hour most events are sampled, one in ten written as ten.
+Nothing, on Cloudflare's free plan. Each event kept costs one row write out of 100,000 a day shared by the site and the
+rooms. When the running hourly sum reaches 500, most steps such as `share` become estimates. Each has a 1 in 10 chance
+of adding ten. Each accepted `sign_up` or `quick_made` signal still adds one to its own counter.
+A browser can miss a signal or send one twice. One Tap is part of sign-ups, so never add those totals together.
+Owner Events records sign-ups separately on the server.
 Ratings, player totals and the `came_`, `fight_`, `day_`, `codes_`, `sent_` and `got_` steps always count exactly, as do shared rounds, team picks and completed purchases.
+
+## How many requests we use
+
+The free plan takes 100,000 requests a day for all our Workers together. Its day begins at midnight UTC, and above it the API answers 429
+while the pages stay up. So the site's Worker (`edge/worker.mjs`) counts what it takes and sends the number along with the next count
+that goes out (`X-Taken`, which nobody else can send). It stands here as `asked_2027-01-02`, by the UTC day, in the days and hours
+of the counter's own calendar: a day's total is the sum of that name over two days of ours. A copy of the Worker that Cloudflare puts to sleep
+takes up to twenty requests with it, so the real number is a little higher. The pictures' Worker isn't in it.
 
 ## Quiet guests
 
 On the Japanese pages a guest asks our server nothing: `astro/src/scripts/quiet-guest.js` answers `me`, `providers` and the suggested
 name in the browser. Cloudflare's free plan has 100,000 requests a day for everything we have, and one film can bring sixty guests a minute.
 
-On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in ten is counted, drawn once for each browser. That guest sends
-`came_ja_rare*10`, `rare_start_ja*10`, `rare_finish_ja*10`, `ja_km3*10` and `offer_seen*10` and the counter adds ten. Their visit, their signs of still being
-here and their leaving go to the events list as one visitor, so that list and "online now" show a tenth of those guests. Every other step
-(`share`, `ja_shelf`, `sign_up` and everything around an account or VIP) is said by everybody and counts one. Nobody with an account is
+On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in twenty is counted (one in ten on the smaller games), drawn once for each browser. That guest sends
+`came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` and the counter adds twenty. Their visit, their signs of still being
+here and their leaving go to the events list as one visitor, so that list and "online now" show a twentieth of those guests. Other steps
+such as `share`, `ja_shelf` and `sign_up` are sent individually. The busy-hour rule above still applies at the counter. Nobody with an account is
 drawn. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
 `/api/auth?action=providers` says.

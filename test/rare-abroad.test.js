@@ -421,9 +421,10 @@ test('Japanese readings, nicknames and voiced compounds reach the same files and
         ['dog', 'ゴールデン・レトリバー', 'ゴールデンレトリバー'], ['shark', 'トラザメ', 'トラサメ'],
         ['shark', 'ジンベエザメ', 'じんべえざめ', 'ジンベエサメ']
     ]) {
-        const answer = ask(id, name);
-        assert.equal(answer.is, 'yes', name);
-        for (const typed of others) assert.deepEqual(ask(id, typed), answer, typed);
+        // ("said" is the other name of the same animal that was typed, and changes nothing else)
+        const same = (typed) => { const { said, ...rest } = ask(id, typed); return rest; };
+        assert.equal(ask(id, name).is, 'yes', name);
+        for (const typed of others) assert.deepEqual(same(typed), same(name), typed);
     }
     for (const pair of ['サメ ザメ', 'カエル ガエル', 'クモ グモ', 'サル ザル', 'トリ ドリ', 'キツネ ギツネ', 'カメ ガメ', 'カニ ガニ', 'ハチ バチ', 'ハト バト', 'シカ ジカ', 'タヌキ ダヌキ']) {
         const [a, b] = pair.split(' ');

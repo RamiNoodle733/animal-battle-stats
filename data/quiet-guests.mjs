@@ -1,7 +1,7 @@
 // Guests on the Japanese pages ask our server nothing (astro/src/scripts/quiet-guest.js). docs/tally.md
 
 // On these pages one guest in so many is counted, for all of them. 1 or no line: everybody is. Never more than a hundred.
-export const SPEAKS_FOR = { '/ja/rare-spawn': 10, '/ja/rare-spawn/unlimited': 10 };
+export const SPEAKS_FOR = { '/ja/rare-spawn': 20, '/ja/rare-spawn/unlimited': 20, '/ja/wrong-size': 10, '/ja/guess-the-animal': 10, '/ja/could-you-beat-it': 10 };
 
 // What GET /api/auth?action=providers says.
 export const WAYS = { google: true, roblox: true, github: true, email: true };

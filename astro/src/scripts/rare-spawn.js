@@ -12,7 +12,7 @@ import { count, say, speak, until } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 import { drawThree } from './daily-three.js';
 import { still } from './extreme-diff-show.js';
-import { again, climb, file, namesIn, photo, small, write } from './rare-card.js';
+import { again, climb, file, namesIn, photo, shown, small, write } from './rare-card.js';
 import { preparePrizes } from './load-effects.js';
 import { sfx } from './sfx.js';
 import { escapeHtml as esc, loadAnimalIndex, scoreVisitor, toast, translateDays } from './site.js';
@@ -217,7 +217,7 @@ function done(got, typed = null) {
     const card = $('card');
     card.classList.toggle('bare', !got?.photo);
     if (got?.photo) $('photo').src = photo(got.photo); else $('photo').removeAttribute('src');
-    write($('name'), got ? got.name : game.untimed ? say(untimed.skipped) : say('{s} seconds, zero animals.', { s: SECONDS }));
+    write($('name'), got ? shown(got) : game.untimed ? say(untimed.skipped) : say('{s} seconds, zero animals.', { s: SECONDS }));
     for (const part of ['line', 'looks', 'ladder', 'credit']) $(part).hidden = true;
     $('next').textContent = say(finished(game) ? 'See my score' : 'Next');
     $('next').closest('p').hidden = true;
@@ -321,7 +321,9 @@ function end(fresh = false) {
     offerMissing();
     if (drive && code === 'ja') {
         const [rarest] = game.picks.filter(Boolean).sort((a, b) => b.points - a.points || (a.looks || 0) - (b.looks || 0));
-        const result = { no: game.code ? null : numberOf(game.day, rules.plan), sum, max: SIZE * 100, signs: signsForGame(), verdict: rules.verdict(sum), rarest, top };
+        const result = { no: game.code ? null : numberOf(game.day, rules.plan), sum, max: SIZE * 100, signs: signsForGame(), verdict: rules.verdict(sum), rarest, top,
+            // Ordinary extra posts can name an answer. A daily round or a replay must not.
+            challenge: !game.code || dare?.code === game.code ? driveChallenge(sum) : '', untimed: game.untimed };
         import('./post-on-x.js').then(({ offerRarePost }) => {
             if (round === mine) offerRarePost($('share'), result);
         }).catch(() => { /* The regular share button works offline. */ });
@@ -379,6 +381,10 @@ function drawUntil() {
 setInterval(drawUntil, 20000);
 
 const SIGNS = { common: '⬜', uncommon: '🟩', rare: '🟦', epic: '🟪', legendary: '🟨' };
+// A completed drive keeps its own day or dealt code, even when replayed later.
+function driveChallenge(sum) {
+    return (game.code ? '/unlimited' : '') + '#beat-' + sum + '-' + (game.code || game.day);
+}
 function signsForGame() {
     return game.picks.map(pick => pick ? SIGNS[(miles() ? road.kindOf : kindOf)(pick.points).id] : '⬛').join('');
 }
@@ -394,7 +400,7 @@ $('share').addEventListener('click', async () => {
         const label = game.code ? roadSay(TITLE) : roadSay('{title} No. {no}', { title: roadSay(TITLE), no: numberOf(game.day, rules.plan) });
         const note = game.untimed ? roadSay(', no timer (doesn’t count for my best)') : '';
         whole.text = roadSay('{label}: {sum} of {max} {unit}', { label, sum, max: SIZE * 100, unit: unit() }) + note + '\n' + signs + '\n' + say('Can you beat it?');
-        if (!game.code) whole.url = location.origin + home + '#beat-' + sum + '-' + game.day;
+        whole.url = location.origin + home + driveChallenge(sum);
     }
     if (preview) Object.assign(whole, { text: road.share(sum, signs), url: `${location.origin}${location.pathname}#beat-${sum}-${game.code}` });
     measure('share', { content_type: day ? 'rare_spawn' : 'rare_spawn_more' });

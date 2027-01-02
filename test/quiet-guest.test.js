@@ -1,12 +1,12 @@
 'use strict';
 
-// Guests on the Japanese pages ask our server nothing, and one in ten is counted for ten (astro/src/scripts/quiet-guest.js, data/quiet-guests.mjs).
+// Guests on the Japanese pages ask our server nothing, and one in twenty is counted for twenty (astro/src/scripts/quiet-guest.js, data/quiet-guests.mjs).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { NUMBERS, SPEAKS_FOR, STYLES, WAYS, WORDS } = require('../data/quiet-guests.mjs');
 
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
-const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'];
+const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'], MANY = SPEAKS_FOR['/ja/rare-spawn'];
 let pages = 0;
 // The script in a page of its own, with what would have gone out.
 async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = {}, hostname = 'animalbattlestats.com', webdriver = false, daily = false, date = new Date().toUTCString() } = {}) {
@@ -34,16 +34,22 @@ async function visit({ get, post, beacon }) {
     return [me, await ways.json(), await name.json()];
 }
 
-test('nine guests in ten cost nothing, and the tenth is counted for all of them', async (t) => {
-    const quiet = await open(t, { lot: 0.1 });
+test('nineteen guests in twenty cost nothing, and the last one is counted for all of them', async (t) => {
+    assert.equal(MANY, 20);
+    const quiet = await open(t, { lot: 1 / MANY });
     const [me, ways, name] = await visit(quiet);
     assert.deepEqual(quiet.sent, []);
     assert.deepEqual([me, ways], [{ success: true, data: { user: null } }, { success: true, data: WAYS }]);
     assert.equal(name.ideas.length, 2);
 
-    const drawn = await open(t, { lot: 0.0999 });
+    const drawn = await open(t, { lot: 1 / MANY - 0.0001 });
     await visit(drawn);
-    assert.deepEqual(drawn.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => `/api/tally ${one}*10`), '/api/animals?action=notify blob']);
+    assert.deepEqual(drawn.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => `/api/tally ${one}*${MANY}`), '/api/animals?action=notify blob']);
+
+    // The smaller games draw one in ten, for their own steps.
+    const small = await open(t, { pathname: '/ja/wrong-size', lot: 0.0999 });
+    for (const name of ['came_ja_size', 'size_start_ja', 'size_finish_ja', 'share']) small.beacon('/api/tally', name);
+    assert.deepEqual(small.sent, ['came_ja_size*10', 'size_start_ja*10', 'size_finish_ja*10', 'share'].map((name) => '/api/tally ' + name));
 });
 
 test('what only a few do is counted from everybody, one by one', async (t) => {
@@ -70,7 +76,7 @@ test('an account is never skipped: not with one, not back from Google, and not f
     assert.deepEqual(joins.sent, ['POST /api/auth?action=signup', 'GET /api/auth?action=me', '/api/tally rare_start_ja']);
 });
 
-test('each browser is drawn once, and the other Japanese games count everybody', async (t) => {
+test('each browser is drawn once, and the pages without a crowd count everybody', async (t) => {
     const first = await open(t, {});
     const lot = first.kept['abs:lot'];
     assert.match(lot, /^[01]\.\d{4}$/);

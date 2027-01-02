@@ -117,7 +117,8 @@ export class Tally {
     add(what, n = 1, now = Date.now(), chance = Math.random(), drawn = false) {
         const hour = Math.floor(now / HOUR);
         this.open(hour);
-        const step = drawn || this.sum < BUSY || /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got|ja_beat)_/.test(what) ? 1 : 10;
+        const step = drawn || this.sum < BUSY || what === 'sign_up' || what === 'quick_made' ||
+            /^(vip_paid|review|career|extra_slot|dare|own|tier|came|fight|day|codes|miss|sent|got|ja_beat)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
         if (!drawn) this.sum += n * step;
@@ -241,7 +242,11 @@ export async function tally(request, env) {
         if (all.length > 24) return no(400);
         const good = all.map(spoken).filter(([name]) => name && name.length <= 60 && visible(name) && known(name));
         if (!good.length) return no(400);
-        await count(env, good.map(([name, n]) => (n > 1 ? [name, n, true] : [name, n])));
+        const list = good.map(([name, n]) => (n > 1 ? [name, n, true] : [name, n]));
+        // What our own Worker took since it last said so, under Cloudflare's day, which begins at midnight UTC.
+        const taken = Number(request.headers.get('X-Taken'));
+        if (Number.isInteger(taken) && taken > 0 && taken <= 100000) list.push(['asked_' + new Date().toISOString().slice(0, 10), taken, true]);
+        await count(env, list);
         return no(204);
     } catch (error) {
         // A number that is missing is no reason to disturb anybody.

@@ -108,7 +108,7 @@ const leave = async (page) => {
 };
 
 test('twenty guests and two players: eighteen guests cost nothing, and everybody is counted', async (t) => {
-    const sums = {}, left = Array.from({ length: 22 }, (_, i) => ({ member: i > 19, lot: [0.0312, 0.0777][i] ?? 0.1 + i * 0.04, sums })), done = [];
+    const sums = {}, left = Array.from({ length: 22 }, (_, i) => ({ member: i > 19, lot: [0.0312, 0.0444][i] ?? 0.1 + i * 0.04, sums })), done = [];
     const play = async () => {
         for (let who; (who = left.shift());) {
             const page = await visitor(t, who);

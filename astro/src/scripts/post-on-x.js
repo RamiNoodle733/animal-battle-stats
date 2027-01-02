@@ -23,10 +23,12 @@ function rarestLine({ looks, points } = {}) {
 const farthestLine = ({ name, points } = {}) => (name && points >= 75 ? `いちばん遠くまで行けたのは${name}（${points}km）` : '');
 
 // Only the score, among how many that is, its seven squares, the best answer as above and a fixed verdict. Never what somebody typed.
-export function rarePostFor({ no, sum, max, signs, verdict, rarest, top }) {
+export function rarePostFor({ no, sum, max, signs, verdict, rarest, top, challenge, untimed }) {
+    const note = untimed ? say(', no timer (doesn’t count for my best)') : '';
+
     const title = '#' + say('Never Heard Of It');
     const label = no == null ? title : say('{title} No. {no}', { title, no });
-    return [say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') }), signs, top ? `今のところ上位${top}%` : '', no == null ? farthestLine(rarest) : rarestLine(rarest), verdict].filter(Boolean).join('\n');
+    return [say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') }), signs, top ? `今のところ上位${top}%` : '', no == null && !challenge ? farthestLine(rarest) : rarestLine(rarest), verdict + note].filter(Boolean).join('\n');
 }
 const MARK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
 
@@ -37,14 +39,16 @@ export const postFor = ({ results, day, practice }) => [
     practice ? '#EXTREMEDIFF' : `#EXTREMEDIFF ${day + 1}日目`
 ].join('\n');
 
-export function linkFor(words, film = OURS.daily, which = 'daily') {
-    const text = film ? `${words}\n${GAME[which].slice('https://'.length)}` : words;
-    return `https://x.com/intent/tweet?text=${encodeURIComponent(text + '\n')}&url=${encodeURIComponent(film || GAME[which])}`;
+export function linkFor(words, film = OURS.daily, which = 'daily', challenge = '') {
+    const replay = which === 'rare' && /^(?:#beat-\d{1,3}-\d{1,4}|\/unlimited#beat-\d{1,3}-m?[a-z0-9]{5})$/.test(challenge);
+    const game = replay ? GAME.rare + challenge : GAME[which];
+    const text = film ? `${words}\n${replay ? game : game.slice('https://'.length)}` : words;
+    return `https://x.com/intent/tweet?text=${encodeURIComponent(text + '\n')}&url=${encodeURIComponent(film || game)}`;
 }
 
-export const intentFor = (which, words, ours = OURS[which]) => linkFor(words, ours, which);
+export const intentFor = (which, words, ours = OURS[which], challenge) => linkFor(words, ours, which, challenge);
 
-function offer(share, which, words, hidden, content) {
+function offer(share, which, words, hidden, content, challenge) {
     let link = share.parentNode.querySelector('.xd-x');
     if (!link) {
         link = Object.assign(document.createElement('a'), { className: `btn${which === 'rare' ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
@@ -55,7 +59,7 @@ function offer(share, which, words, hidden, content) {
     }
     link.dataset.content = content;
     link.hidden = share.hidden || hidden;
-    link.href = intentFor(which, words);
+    link.href = intentFor(which, words, OURS[which], challenge);
 }
 
 export function smallPostFor(which, scores, line) {
@@ -81,5 +85,5 @@ export function offerMenPost(share, words) {
 }
 
 export function offerRarePost(share, result) {
-    offer(share, 'rare', rarePostFor(result), false, result.no == null ? 'rare_spawn_more' : 'rare_spawn');
+    offer(share, 'rare', rarePostFor(result), false, result.no == null ? 'rare_spawn_more' : 'rare_spawn', result.challenge);
 }

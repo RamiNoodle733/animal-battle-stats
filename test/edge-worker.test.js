@@ -719,6 +719,21 @@ test('our own counter never reaches the backend, and without its Worker nothing 
     assert.equal(backend.seen.length, 0);
 });
 
+test('our Worker counts what it takes, and only it can say how much that was', async () => {
+    const { default: worker } = await edge();
+    const taken = [];
+    const env = { ABS_ORIGIN: 'http://127.0.0.1:1', ASSETS: builtSite(), PARTY: { fetch: async (request) => { taken.push(`${request.method} ${request.headers.get('X-Taken')}`); return new Response(null, { status: 204 }); } } };
+    const send = (init) => worker.fetch(visit('/api/tally', init), env);
+    const post = { method: 'POST', body: 'rare_start', headers: { 'X-Taken': '99999' } };
+    // Whatever the other tests in this file took goes out first.
+    for (let i = 0; i < 20; i += 1) await send();
+    await send(post);
+    taken.length = 0;
+    for (let i = 0; i < 24; i += 1) await send({ headers: { 'X-Taken': '99999' } });
+    for (let i = 0; i < 3; i += 1) await send(post);
+    assert.deepEqual(taken, [...Array(24).fill('GET null'), 'POST 25', 'POST null', 'POST null']);
+});
+
 test('a room for You vs. your chat never reaches the backend', async (t) => {
     const { handle } = await edge();
     const backend = await fakeBackend(t);

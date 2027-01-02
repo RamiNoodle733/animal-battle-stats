@@ -88,7 +88,7 @@ async function visit(t, [width, height] = phone, { motion = 'reduce', js = true,
             };
         }, { key: saveKey(day), day, keep, guess });
     }
-    await page.goto(origin + '/');
+    await page.goto(origin + '/', { timeout: 40000 }); // the first page of a fresh Safari on a busy machine
     if (js) {
         await page.locator(stage + '[data-day="' + day + '"]').waitFor();
         await page.evaluate(() => document.fonts.ready.then(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))));

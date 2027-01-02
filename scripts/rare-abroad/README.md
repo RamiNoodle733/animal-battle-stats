@@ -40,6 +40,14 @@ Where to correct a language:
   Without an id the English name is the local key. Look-ups start at null.
   `more` `{ "the name shown there": ["another name"] }` adds names to an animal that is there already.
   `without` `{ "an English name": ["a name that isn't its name"] }`.
+- Only in `fix/ja.json`: `kinds` `{ "a name that is there": "groups" }` (what Wikidata doesn't say or has wrong), `gone` (names that are taken out again),
+  `short` (what a question with two choices calls each of them: "サメか、恐竜でどうぞ。") and `quiet` (spellings that count and are never shown).
+- `more/ja.json` holds the long lists: animals people in Japan know and its Wikipedia has no page for. They count when somebody types them and are never
+  suggested. Sources: the GBIF Backbone Taxonomy, iNaturalist's taxonomy and the family pages of the Japanese Wikipedia.
+- `data/rare/abroad/ja/near.json`: what the game answers when a real animal doesn't fit the question ("ハイエナはハイエナ科。").
+- `node scripts/rare-abroad/add.mjs ja` puts all of that into the game's files without the raw data. It changes nothing that is there. A letter that would
+  pass 60 KB packed keeps its file, and what's new goes into pieces by the second letter: `k-a0.json`, `k-a1.json` (`count.split` in `game.json`). Pages that were
+  opened before the release go on reading the old file names, so a name file is never renamed or cut apart.
 - `words.wild` lists forms of "wild" to ignore when checking a longer name for a pig.
 - `words.nothing` in `said/<code>.json`: everyday words that are no animal and never a slip of one ("Tisch" isn't "Fisch").
 

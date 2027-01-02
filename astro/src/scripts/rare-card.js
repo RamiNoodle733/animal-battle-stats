@@ -22,6 +22,8 @@ export const namesIn = (folder) => (start) => {
 export const names = namesIn('names');
 export const photo = (id) => `/images/rare/${id}.webp`;
 export const small = (id) => `/images/rare/s/${id}.webp`;
+// What somebody sees of their answer: "アメフクラガエル（フクラガエル）" when they typed another of its names.
+export const shown = ({ name, said }) => (said ? `${said}（${name}）` : name);
 // The name on the card. A long word makes itself smaller before it runs into its points: "Metriacanthosaurus".
 export const write = (node, name) => {
     node.textContent = name;

@@ -229,6 +229,7 @@ export function makeTongue(code, said, count) {
 
     const humans = set(words.human);
     const nothing = set(words.nothing || []);
+    const quiet = set(words.quiet || []); // spellings that count and are never shown
     // "Wildschwein" is one, "Meerschweinchen" isn't
     const pigs = words.pig.map(normalized);
     const others = words.no_pig.map(normalized);
@@ -243,7 +244,8 @@ export function makeTongue(code, said, count) {
         if (others.some((word) => ` ${text} `.includes(` ${word} `) || (word.length > 4 && text.replace(/ /g, '').includes(word.replace(/ /g, ''))))) return false;
         return pigs.some((word) => ` ${text} `.includes(` ${word} `) || (compounds(code) && word.length > 4 && text.includes(word)));
     };
-    // { is: 'yes', name, looks, photo, points, as }, 'no' (a real animal that doesn't fit), 'pig', 'human' or 'unknown'
+    // { is: 'yes', name, looks, photo, points, as, said }, 'no' (a real animal that doesn't fit), 'pig', 'human' or 'unknown'
+    // said: another of its own names, when that was typed
     function judge(id, typed, book) {
         const text = clean(typed);
         const key = ja ? text : keyOf(text);
@@ -259,7 +261,9 @@ export function makeTongue(code, said, count) {
             const exact = book.get(key);
             if (exact) {
                 const first = best(rule, exact, key, text);
-                return first ? yes(first) : refused(exact);
+                if (!first) return refused(exact);
+                const said = !quiet.has(key) && keyOf(first.name) !== key && exact.find(({ text: own, animal }) => nice(animal[0]) === first.name && writtenKana(own))?.text;
+                return yes(said ? { ...first, said } : first);
             }
             if (nothing.has(key)) return { is: 'unknown' };
             // Only a compound may voice its second word. A sturgeon (チョウザメ)
@@ -273,11 +277,12 @@ export function makeTongue(code, said, count) {
                 }
             }
             if (!/^[ァ-ヺ]+$/.test(key) || writtenKana(typed).length < 5) return { is: 'unknown' };
-            // A single kana slip only. Don't guess between two equally close animals.
+            // A single kana slip only, and only to an animal people look up: among 40,000 little-known names nearly every slip would meet one.
+            // Don't guess between two equally close animals.
             let near;
             for (const [name, rows] of book) {
                 if (Math.abs(key.length - name.length) > 1 || !/^[ァ-ヺ]+$/.test(name) || slips(key, name, 1) > 1) continue;
-                if (!rows.some(row => writtenKana(row.text).length >= 5)) continue;
+                if (!rows.some(row => row.animal[1] !== null && writtenKana(row.text).length >= 5)) continue;
                 const got = best(rule, rows);
                 if (!got || (near && near.name !== got.name)) return { is: 'unknown' };
                 near = { ...yes(got), slip: { of: name, far: 1 } };

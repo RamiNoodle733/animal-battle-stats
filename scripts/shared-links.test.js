@@ -55,7 +55,7 @@ test('Share link on any fight lets a guest pick a winner and pass it on without 
         await sender.tap('[data-share-open]');
         await sender.tap('[data-ss-share]');
         const first = await sent(sender);
-        assert.equal(first.url, base + '/compare?' + query + '&challenge=1');
+        assert.equal(first.url, base + '/vs?' + query + '&challenge=1');
         assert.equal(first.title, names);
         assert.doesNotMatch(first.text, /%|won|winner|pick=/i);
         await sender.close();
@@ -225,7 +225,7 @@ test('After a fight a friend is one tap away, and their round goes on to the nex
         await foot(page, 'seen');
         assert.deepEqual(await reach(page, '[data-foot] .btn:visible'), [], width + ': cut off');
         await send.click();
-        assert.deepEqual(await sent(page), { title: 'Megalodon vs Mongoose', text: 'Megalodon vs Mongoose. Who wins?', url: `${base}/compare?a=megalodon&b=mongoose&challenge=1` });
+        assert.deepEqual(await sent(page), { title: 'Megalodon vs Mongoose', text: 'Megalodon vs Mongoose. Who wins?', url: `${base}/vs?a=megalodon&b=mongoose&challenge=1` });
         // A call goes with it. How the fight ended doesn't.
         await page.locator('[data-pick-next]').click();
         await foot(page, 'ask');

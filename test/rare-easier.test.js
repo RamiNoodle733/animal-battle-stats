@@ -9,7 +9,7 @@ const { questionsOn } = require('../astro/src/lib/rare-day.mjs');
 const { dateKey } = require('../lib/game-day.mjs');
 const { replay, bookFor } = require('../lib/rare');
 const { FROM } = require('../astro/src/lib/heard.mjs');
-const { CHANGE, edition, banks } = require('../scripts/rare-calendar.mjs');
+const { CHANGE, edition, banks, taken } = require('../scripts/rare-calendar.mjs');
 const samples = require('./fixtures/rare-traits.json');
 const plans = { en: require('../data/rare-days.json') };
 for (const code of ABROAD) plans[code] = require('../data/rare/abroad/' + code + '/game.json').plan;
@@ -67,7 +67,7 @@ for (const [code, plan] of Object.entries(plans)) test(code + ' daily questions,
             if (tried >= 60 && !fits) continue;
             const got = e.ask(id, row[0]);
             tried++;
-            if (fits && got.is === 'yes' && !got.slip && got.looks === row[1]) yes.add(got.as || got.name);
+            if (fits && taken(code, got, row[1])) yes.add(got.as || got.name);
             if (tried >= 60 && yes.size >= 15) break;
         }
         assert.ok(tried >= 60 && yes.size >= 15, code + ' ' + id + ' only ' + yes.size + ' familiar names');

@@ -98,3 +98,6 @@ render-bundle/
 # Cloudflare edge (edge/wrangler.jsonc): local dev state and local test secrets
 .wrangler/
 .dev.vars*
+
+# scripts/small.mjs
+astro/small/

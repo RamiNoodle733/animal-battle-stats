@@ -8,16 +8,21 @@ const list = JSON.parse(readFileSync(new URL('list.json', import.meta.url), 'utf
 export const languages = 'en de es fr it pt nl pl ru sv tr id ja ar'.split(' ');
 
 export function shardAnimals(shard) {
-    if (!Number.isInteger(shard) || shard < 1 || shard > 13 || list.length !== 650) {
-        throw new Error('Expected --shard 1..13 and 650 animals');
+    if (!Number.isInteger(shard) || shard < 1 || shard > Math.ceil(list.length / 50)) {
+        throw new Error('Expected a --shard of this list');
     }
     return list.slice((shard - 1) * 50, shard * 50);
 }
 
 export function options() {
-    const { values } = parseArgs({ options: { shard: { type: 'string' }, out: { type: 'string' } } });
+    const { values } = parseArgs({ options: { shard: { type: 'string' }, out: { type: 'string' }, again: { type: 'string' } } });
     const shard = Number(values.shard);
-    return { shard, animals: shardAnimals(shard), out: values.out || join('.cache', 'more-animals', String(shard)) };
+    const out = values.out || join('.cache', 'more-animals', String(shard));
+    if (!values.again) return { shard, animals: shardAnimals(shard), out };
+    // A second, deeper search for the animals nobody found a good photo of: { slug: [page numbers already looked at] }, 25 to a shard.
+    const again = JSON.parse(readFileSync(values.again, 'utf8'));
+    const all = Array.from({ length: 13 }, (_, i) => shardAnimals(i + 1)).flat().filter(({ slug }) => again[slug]);
+    return { shard, animals: all.slice((shard - 1) * 25, shard * 25), out, again };
 }
 
 export function checkpoint(file, data) {

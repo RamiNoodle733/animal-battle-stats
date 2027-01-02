@@ -81,7 +81,7 @@ function paintSound() {
     for (const button of soundButtons) {
         button.classList.toggle('muted', !isSoundOn());
         button.setAttribute(button.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(isSoundOn()));
-        button.title = button.dataset.soundLabel || (isSoundOn() ? 'Sound on (click to mute)' : 'Sound off (click to unmute)');
+        button.title = button.dataset.soundLabel ?? (isSoundOn() ? 'Sound on (click to mute)' : 'Sound off (click to unmute)');
         const text = button.querySelector('[data-sound-text]');
         if (text) text.textContent = isSoundOn() ? 'Sound effects: on' : 'Sound effects: off';
     }
@@ -105,31 +105,8 @@ document.addEventListener('click', (event) => {
 
 // ---------------------------------------------------------------- 3D card tilt
 
-const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (canHover) {
-    let active = null;
-    document.addEventListener('pointermove', (event) => {
-        // Cards on the home ring turn with the ring, not with the pointer.
-        const card = event.target.closest('.card:not([data-ring] .card)');
-        if (active && active !== card) {
-            active.style.removeProperty('--rx');
-            active.style.removeProperty('--ry');
-        }
-        active = card;
-        if (!card) return;
-        const box = card.getBoundingClientRect();
-        const x = (event.clientX - box.left) / box.width;
-        const y = (event.clientY - box.top) / box.height;
-        card.style.setProperty('--ry', `${((x - 0.5) * 18).toFixed(2)}deg`);
-        card.style.setProperty('--rx', `${((0.5 - y) * 14).toFixed(2)}deg`);
-        card.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-        card.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => {
-        active?.style.removeProperty('--rx');
-        active?.style.removeProperty('--ry');
-    });
-}
+// Only a mouse tilts a card, so a phone never loads it.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) import('./card-tilt.js').catch(() => {});
 
 // ---------------------------------------------------------------- more sheet
 
@@ -654,9 +631,10 @@ export async function joinedHere() {
 }
 
 if (chip) {
+    let perhaps; // nobody answers, and this browser was signed in last time: that's a player, not a guest
     chip.href = loginHere();
     if (chip.dataset.register && newHere()) chip.querySelector('.who').textContent = chip.dataset.register;
-    chip.addEventListener('click', () => { if (!window.ABS_USER) chip.href = loginHere(); });
+    chip.addEventListener('click', () => { if (!window.ABS_USER && !perhaps) chip.href = loginHere(); });
     // Pages that need to know either way read window.ABS_AUTH ('user' | 'guest')
     // or listen for abs:user / abs:guest. abs:ready is a signed-in player with no dialog in the way.
     askWho().then(async (who) => {
@@ -666,7 +644,12 @@ if (chip) {
             window.ABS_AUTH = 'guest';
             if (who) paintBell(0);
             window.ABS_UNSURE = !who; // nobody answered, so this may be a player after all
+            perhaps = !who && chip.classList.contains('signed-in');
             chip.classList.remove('signed-in', 'is-asking');
+            if (perhaps) {
+                chip.href = '/profile';
+                chip.querySelector('.who').textContent = chip.ariaLabel = 'Profile';
+            }
             if (who) keepAsking(false);
             paintGuestLevel();
             document.dispatchEvent(new CustomEvent('abs:guest'));

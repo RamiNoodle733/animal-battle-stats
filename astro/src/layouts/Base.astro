@@ -144,7 +144,7 @@ const year = new Date().getFullYear();
 ---
 
 <!doctype html>
-<html lang={lang} data-preview={preview ? '' : undefined} style={{
+<html lang={lang} dir={lang === 'ar' ? 'rtl' : undefined} data-preview={preview ? '' : undefined} style={{
     '--level-small': `url(${PRIZE.level.small})`,
     '--level-large': `url(${PRIZE.level.full})`,
     '--name-plate': import.meta.env.PUBLIC_ABS_VIP === 'on' ? `url(${PRIZE.plate.full})` : undefined,
@@ -167,7 +167,7 @@ const year = new Date().getFullYear();
             import '../scripts/together.js';
         </script>
         {/* A film can bring these pages thousands of guests in an hour. They ask the server as good as nothing. */}
-        {path.startsWith('/ja/') && <script>
+        {(path.startsWith('/ja/') || path.startsWith('/ar/')) && <script>
             import '../scripts/quiet-guest.js';
         </script>}
         {/* Pounds or kilograms first (styles/units.css), known before the first paint. */}
@@ -219,7 +219,7 @@ const year = new Date().getFullYear();
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content={imageAlt} />
-        <meta property="og:locale" content="en_US" />
+        <meta property="og:locale" content={lang === 'ar' ? 'ar_SA' : 'en_US'} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@AnimalBattStats" />
         <meta name="twitter:title" content={title} />
@@ -262,7 +262,7 @@ const year = new Date().getFullYear();
         </script>}
     </head>
     <body class={`game bio-${biome} ${bodyClass}`.trim()}>
-        <a class="skip-link" href="#main">{gameHeader ? 'ゲームへ' : 'Skip to content'}</a>
+        <a class="skip-link" href="#main">{lang === 'ar' ? title : gameHeader ? 'ゲームへ' : 'Skip to content'}</a>
         <div class="arena" aria-hidden="true"></div>
 
         {gameHeader ? <slot name="game-header" /> : <header class="hud" lang={english}>

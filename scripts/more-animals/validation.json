@@ -1,0 +1,234 @@
+{
+  "best": "relatives",
+  "results": [
+    {
+      "method": "relatives",
+      "mae": 5.974543707973101,
+      "subMae": 6.6554995196926034,
+      "perRating": {
+        "attack": 4.13,
+        "defense": 3.22,
+        "agility": 7.53,
+        "stamina": 7.21,
+        "intelligence": 6.36,
+        "special": 7.39,
+        "raw_power": 3,
+        "maneuverability": 7.77,
+        "endurance": 7.41,
+        "recovery": 6.49,
+        "tactics": 7.02,
+        "senses": 6.83,
+        "ferocity": 10.56,
+        "weaponry": 5.7,
+        "protection": 3.77,
+        "toughness": 3.3,
+        "speed": 10.59,
+        "abilities": 7.43
+      }
+    },
+    {
+      "method": "blend",
+      "mae": 6.0296829971181545,
+      "subMae": 6.640682036503363,
+      "perRating": {
+        "attack": 4.29,
+        "defense": 3.33,
+        "agility": 7.62,
+        "stamina": 7.12,
+        "intelligence": 6.43,
+        "special": 7.39,
+        "raw_power": 3.04,
+        "maneuverability": 7.83,
+        "endurance": 7.32,
+        "recovery": 6.37,
+        "tactics": 7.03,
+        "senses": 6.86,
+        "ferocity": 10.42,
+        "weaponry": 5.88,
+        "protection": 3.78,
+        "toughness": 3.35,
+        "speed": 10.44,
+        "abilities": 7.36
+      }
+    },
+    {
+      "method": "formula",
+      "mae": 6.29361191162344,
+      "subMae": 6.861383285302591,
+      "perRating": {
+        "attack": 4.66,
+        "defense": 3.56,
+        "agility": 8.01,
+        "stamina": 7.21,
+        "intelligence": 6.66,
+        "special": 7.67,
+        "raw_power": 3.26,
+        "maneuverability": 8.18,
+        "endurance": 7.42,
+        "recovery": 6.53,
+        "tactics": 7.27,
+        "senses": 7.07,
+        "ferocity": 10.67,
+        "weaponry": 6.32,
+        "protection": 3.95,
+        "toughness": 3.57,
+        "speed": 10.53,
+        "abilities": 7.58
+      }
+    }
+  ],
+  "slopes": {
+    "attack": -0.04,
+    "defense": -0.13,
+    "agility": 0.11,
+    "stamina": 0.13,
+    "intelligence": 0.21,
+    "special": 0.08
+  },
+  "bands": [
+    {
+      "power": -6,
+      "n": 1,
+      "bias": {
+        "attack": -0.6,
+        "defense": -0.5,
+        "agility": 3.8,
+        "stamina": 22,
+        "intelligence": -1.5,
+        "special": 5.1
+      }
+    },
+    {
+      "power": -5,
+      "n": 4,
+      "bias": {
+        "attack": 3.68,
+        "defense": 2.52,
+        "agility": -0.02,
+        "stamina": -0.5,
+        "intelligence": 1.42,
+        "special": 4.33
+      }
+    },
+    {
+      "power": -4,
+      "n": 3,
+      "bias": {
+        "attack": -0.63,
+        "defense": 2.03,
+        "agility": -1.73,
+        "stamina": -4.9,
+        "intelligence": -1.93,
+        "special": -3.07
+      }
+    },
+    {
+      "power": -3,
+      "n": 11,
+      "bias": {
+        "attack": -1.09,
+        "defense": -0.99,
+        "agility": -0.76,
+        "stamina": -2.55,
+        "intelligence": -2.44,
+        "special": -5.61
+      }
+    },
+    {
+      "power": -2,
+      "n": 19,
+      "bias": {
+        "attack": -0.01,
+        "defense": -0.05,
+        "agility": -1.98,
+        "stamina": -0.33,
+        "intelligence": -0.91,
+        "special": -2.11
+      }
+    },
+    {
+      "power": -1,
+      "n": 35,
+      "bias": {
+        "attack": 0.35,
+        "defense": 0.93,
+        "agility": -0.89,
+        "stamina": -1.18,
+        "intelligence": -1.44,
+        "special": -0.18
+      }
+    },
+    {
+      "power": 0,
+      "n": 90,
+      "bias": {
+        "attack": 0.31,
+        "defense": -0.59,
+        "agility": 1.01,
+        "stamina": 0.53,
+        "intelligence": 0.97,
+        "special": -0.41
+      }
+    },
+    {
+      "power": 1,
+      "n": 85,
+      "bias": {
+        "attack": 0.32,
+        "defense": 0.71,
+        "agility": 0.01,
+        "stamina": 0.29,
+        "intelligence": 0.44,
+        "special": -0.32
+      }
+    },
+    {
+      "power": 2,
+      "n": 76,
+      "bias": {
+        "attack": 0.45,
+        "defense": -0.49,
+        "agility": 0.03,
+        "stamina": -0.55,
+        "intelligence": -0.01,
+        "special": -0.43
+      }
+    },
+    {
+      "power": 3,
+      "n": 16,
+      "bias": {
+        "attack": -1.63,
+        "defense": -1.18,
+        "agility": 1.63,
+        "stamina": 2.48,
+        "intelligence": -0.11,
+        "special": -0.11
+      }
+    },
+    {
+      "power": 4,
+      "n": 6,
+      "bias": {
+        "attack": 1.82,
+        "defense": -1.43,
+        "agility": 1.83,
+        "stamina": -0.55,
+        "intelligence": 1.55,
+        "special": -2.37
+      }
+    },
+    {
+      "power": 5,
+      "n": 1,
+      "bias": {
+        "attack": -3.3,
+        "defense": 1.1,
+        "agility": -5.9,
+        "stamina": -2.4,
+        "intelligence": 0.2,
+        "special": 2
+      }
+    }
+  ]
+}

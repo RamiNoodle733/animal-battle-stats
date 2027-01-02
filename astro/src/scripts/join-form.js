@@ -18,6 +18,12 @@ let creating = false;
 function failure({ body, status }, say) {
     const error = body.error;
     if (error === TAKEN || error === "That name isn't allowed here. Please choose another one.") return say(error);
+    // Our own limit says so in words. Without any, the day's share at Cloudflare is used up, and a new one begins at midnight UTC.
+    if (status === 429 && !error) {
+        const again = new Date();
+        again.setUTCHours(24, 0, 0, 0);
+        return say('So many people are here today that signing up is paused until {time}. What you’ve played stays on this device.').replace('{time}', again.toLocaleTimeString(document.documentElement.lang || undefined, { hour: 'numeric', minute: '2-digit' }));
+    }
     return say(status === 429 ? 'Too many attempts. Wait a few minutes and try again.' : 'Something went wrong. Please try again.');
 }
 

@@ -5,10 +5,13 @@
 //
 //   node scripts/edge/prepare-assets.js [--dist dist]
 //
-// It writes two files into the built site:
+// It writes three files into the built site:
 //   _headers       the headers Cloudflare adds to the files it serves itself:
 //                  vercel.json's header rules, what server/standalone.js adds
 //                  on its own, and noindex on the workers.dev address
+//   _redirects     vercel.json's short addresses (/feral, /live in a video).
+//                  Cloudflare follows them itself, so they cost no request and
+//                  still work when the day's free requests are used up
 //   .assetsignore  built files that must not be uploaded. A file at an address
 //                  that vercel.json redirects would be served before the
 //                  redirect could run. Video and sound stay on the picture
@@ -188,6 +191,14 @@ function megabytes(bytes) {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+// Cloudflare's _redirects file. A rule with a pattern in it stays with worker.mjs, which knows every one of them (server/routes.js).
+function redirectsFile(vercelConfig) {
+    const plain = (vercelConfig.redirects || []).filter(({ source, destination, has, missing }) => !has && !missing
+        && /^\/[\w./-]+$/.test(source) && /^\/[^\s:*]*$/.test(destination));
+    return ['# Written by scripts/edge/prepare-assets.js from vercel.json. Do not edit here.',
+        ...plain.map(({ source, destination, permanent }) => `${source} ${destination} ${permanent ? 308 : 307}`)].join('\n') + '\n';
+}
+
 function prepare({ distDir, vercelConfig = require(path.join(ROOT, 'vercel.json')), limits = FREE_PLAN, log = console.log } = {}) {
     if (!isFile(path.join(distDir, 'index.html'))) throw new Error(`No built site at ${distDir} (run npm run build first)`);
     if (!isFile(path.join(distDir, '404.html'))) throw new Error(`${distDir} has no 404.html; the edge answers missing pages with it`);
@@ -205,6 +216,7 @@ function prepare({ distDir, vercelConfig = require(path.join(ROOT, 'vercel.json'
     }
 
     fs.writeFileSync(path.join(distDir, '_headers'), headersFile(vercelConfig));
+    fs.writeFileSync(path.join(distDir, '_redirects'), redirectsFile(vercelConfig));
     fs.writeFileSync(path.join(distDir, '.assetsignore'), ignore.text);
     log(`Edge assets ready in ${distDir}: ${size.files} files of ${limits.files} allowed, ${megabytes(size.bytes)} in all, `
         + `largest ${megabytes(size.largest.bytes)} (${size.largest.file}) of ${megabytes(limits.fileBytes)} allowed, `
@@ -224,5 +236,5 @@ if (require.main === module) {
     }
 }
 
-module.exports = { FREE_PLAN, RELEASE_LIMIT, headerPattern, headerRules, headersFile, redirectedFiles, streamedFiles, assetsIgnoreFile,
+module.exports = { FREE_PLAN, RELEASE_LIMIT, headerPattern, headerRules, headersFile, redirectsFile, redirectedFiles, streamedFiles, assetsIgnoreFile,
     walk, excluded, measure, prepare };

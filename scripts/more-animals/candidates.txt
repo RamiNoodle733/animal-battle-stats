@@ -1,0 +1,846 @@
+# A heading gives the kind, main arena and three comparison animals from the old roster.
+# Each line names a living representative. @ marks a narrower photo lookup for broad words.
+# Priority is assigned by list.mjs after checking the saved English names.
+[Mammal land German Shepherd, Belgian Malinois, Rottweiler]
+Dobermann=Canis familiaris
+Golden Retriever=Canis familiaris
+Dog=Canis familiaris@Labrador Retriever
+Cane Corso=Canis familiaris
+Bernese Mountain Dog=Canis familiaris
+Great Dane=Canis familiaris
+Akita=Canis familiaris
+Siberian Husky=Canis familiaris
+Border Collie=Canis familiaris
+[Mammal land Greyhound, German Shepherd, American Pit Bull Terrier]
+Dachshund=Canis familiaris
+Chihuahua=Canis familiaris
+Shiba Inu=Canis familiaris
+Poodle=Canis familiaris
+Beagle=Canis familiaris
+Pug=Canis familiaris
+Australian Cattle Dog=Canis familiaris
+Shih Tzu=Canis familiaris
+[Mammal land House Cat, Maine Coon, Sand Cat]
+Ragdoll=Felis catus
+Bengal cat=Felis catus
+Siamese cat=Felis catus
+Sphynx cat=Felis catus
+Persian cat=Felis catus
+British Shorthair=Felis catus
+Norwegian Forest cat=Felis catus
+Russian Blue=Felis catus
+Scottish Fold=Felis catus
+Siberian cat=Felis catus
+[Mammal land Wild Horse, Donkey, Zebra]
+Mule=Equus asinus x Equus caballus
+Horse=Equus caballus
+Onager=Equus hemionus
+Kiang=Equus kiang
+Grevy's zebra=Equus grevyi
+Mountain zebra=Equus zebra
+[Mammal land Fighting Bull, Water Buffalo, Bison]
+Cow=Bos taurus@Holstein Friesian cattle
+European bison=Bison bonasus
+Banteng=Bos javanicus
+Wild yak=Bos mutus
+Nilgai=Boselaphus tragocamelus
+Lowland anoa=Bubalus depressicornis
+Tamaraw=Bubalus mindorensis
+[Mammal land Bighorn Sheep, Ibex, Mountain Goat]
+Sheep=Ovis aries
+Goat=Capra hircus
+Mouflon=Ovis gmelini
+Argali=Ovis ammon
+Dall sheep=Ovis dalli
+Barbary sheep=Ammotragus lervia
+Himalayan tahr=Hemitragus jemlahicus
+Chamois=Rupicapra rupicapra
+Nubian ibex=Capra nubiana
+Japanese serow=Capricornis crispus
+[Mammal land Red Deer, Elk, Reindeer]
+Deer=Odocoileus virginianus@White-tailed deer
+Mule deer=Odocoileus hemionus
+Fallow deer=Dama dama
+Roe deer=Capreolus capreolus
+Sika deer=Cervus nippon
+Sambar deer=Rusa unicolor
+Chital=Axis axis
+Water deer=Hydropotes inermis
+Père David's deer=Elaphurus davidianus
+Tufted deer=Elaphodus cephalophus
+Reeves's muntjac=Muntiacus reevesi
+[Mammal land Gazelle, Impala, Pronghorn]
+Antelope=Antilope cervicapra@Blackbuck
+Springbok=Antidorcas marsupialis
+Thomson's gazelle=Eudorcas thomsonii
+Saiga antelope=Saiga tatarica
+Gerenuk=Litocranius walleri
+Klipspringer=Oreotragus oreotragus
+Dik-dik=Madoqua kirkii@Kirk's dik-dik
+Duiker=Sylvicapra grimmia@Common duiker
+Chinkara=Gazella bennettii
+[Mammal land Kudu, Oryx, Sable Antelope]
+Addax=Addax nasomaculatus
+Hartebeest=Alcelaphus buselaphus
+Waterbuck=Kobus ellipsiprymnus
+Roan antelope=Hippotragus equinus
+Nyala=Tragelaphus angasii
+Giant eland=Taurotragus derbianus
+Black wildebeest=Connochaetes gnou
+[Mammal land Camel, Llama, Guanaco]
+Vicuña=Vicugna vicugna
+Wild Bactrian camel=Camelus ferus
+[Mammal land Indian Rhinoceros, Black Rhinoceros, Tapir]
+Javan rhinoceros=Rhinoceros sondaicus
+Sumatran rhinoceros=Dicerorhinus sumatrensis
+Malayan tapir=Tapirus indicus
+Baird's tapir=Tapirus bairdii
+Mountain tapir=Tapirus pinchaque
+[Mammal land African Elephant, Asian Elephant, Gaur]
+African forest elephant=Loxodonta cyclotis
+[Mammal land Grizzly Bear, Black Bear, Sun Bear]
+Asiatic black bear=Ursus thibetanus
+[Mammal land Red Fox, Coyote, Arctic Fox]
+Raccoon dog=Nyctereutes procyonoides@Nyctereutes procyonoides
+Golden jackal=Canis aureus
+Bush dog=Speothos venaticus
+Bat-eared fox=Otocyon megalotis
+Gray fox=Urocyon cinereoargenteus
+Swift fox=Vulpes velox
+Kit fox=Vulpes macrotis
+Corsac fox=Vulpes corsac
+Tibetan fox=Vulpes ferrilata
+Island fox=Urocyon littoralis
+Crab-eating fox=Cerdocyon thous
+Culpeo=Lycalopex culpaeus
+[Mammal land Gray Wolf, Coyote, Dingo]
+Red wolf=Canis rufus
+African golden wolf=Canis lupaster
+[Mammal land House Cat, Sand Cat, Ocelot]
+Wildcat=Felis silvestris@European wildcat
+African wildcat=Felis lybica
+Leopard cat=Prionailurus bengalensis
+Fishing cat=Prionailurus viverrinus
+Rusty-spotted cat=Prionailurus rubiginosus
+Margay=Leopardus wiedii
+Jungle cat=Felis chaus
+Oncilla=Leopardus tigrinus
+Kodkod=Leopardus guigna
+Marbled cat=Pardofelis marmorata
+Geoffroy's cat=Leopardus geoffroyi
+[Mammal land Lynx, Bobcat, Caracal]
+Canada lynx=Lynx canadensis
+Iberian lynx=Lynx pardinus
+Asian golden cat=Catopuma temminckii
+African golden cat=Caracal aurata
+[Mammal land Stoat, Ferret, Fisher]
+Black-footed ferret=Mustela nigripes
+Weasel=Mustela nivalis@Least weasel
+Long-tailed weasel=Neogale frenata
+Sable=Martes zibellina
+Pine marten=Martes martes@European pine marten
+American marten=Martes americana
+Beech marten=Martes foina
+Mink=Neogale vison@American mink
+European mink=Mustela lutreola
+European polecat=Mustela putorius
+Yellow-throated marten=Martes flavigula
+[Mammal water Otter, Giant Otter, Sea Otter]
+Eurasian otter=Lutra lutra
+Asian small-clawed otter=Aonyx cinereus
+Smooth-coated otter=Lutrogale perspicillata
+African clawless otter=Aonyx capensis
+Marine otter=Lontra felina
+[Mammal land Raccoon, South American Coati, Red Panda]
+Olinguito=Bassaricyon neblina
+Kinkajou=Potos flavus
+Ringtail=Bassariscus astutus@Ringtail
+White-nosed coati=Nasua narica
+Cacomistle=Bassariscus sumichrasti
+Crab-eating raccoon=Procyon cancrivorus
+[Mammal land Binturong, Mongoose, Meerkat]
+Civet=Civettictis civetta@African civet
+Asian palm civet=Paradoxurus hermaphroditus
+Genet=Genetta genetta@Common genet
+Banded mongoose=Mungos mungo
+Yellow mongoose=Cynictis penicillata
+Dwarf mongoose=Helogale parvula@Common dwarf mongoose
+[Mammal land Badger, Skunk, Honey Badger]
+American badger=Taxidea taxus
+Eastern spotted skunk=Spilogale putorius
+Striped polecat=Ictonyx striatus
+[Mammal land Gorilla, Orangutan, Chimpanzee]
+Western gorilla=Gorilla gorilla
+Sumatran orangutan=Pongo abelii
+Tapanuli orangutan=Pongo tapanuliensis
+Siamang=Symphalangus syndactylus
+[Mammal land Japanese Macaque, Baboon, Mandrill]
+Monkey=Macaca mulatta@Rhesus macaque
+Crab-eating macaque=Macaca fascicularis
+Barbary macaque=Macaca sylvanus
+Gelada=Theropithecus gelada
+Hamadryas baboon=Papio hamadryas
+Drill=Mandrillus leucophaeus
+Vervet monkey=Chlorocebus pygerythrus
+Golden snub-nosed monkey=Rhinopithecus roxellana
+Patas monkey=Erythrocebus patas
+Golden langur=Trachypithecus geei
+[Mammal land Capuchin Monkey, Spider Monkey, Howler Monkey]
+Marmoset=Callithrix jacchus@Common marmoset
+Pygmy marmoset=Cebuella pygmaea
+Golden lion tamarin=Leontopithecus rosalia
+Emperor tamarin=Saguinus imperator
+Cotton-top tamarin=Saguinus oedipus
+Squirrel monkey=Saimiri sciureus@Common squirrel monkey
+Panamanian white-faced capuchin=Cebus imitator
+[Mammal land Ring-tailed Lemur, Sugar Glider, Capuchin Monkey]
+Lemur=Varecia variegata@Black-and-white ruffed lemur
+Aye-aye=Daubentonia madagascariensis
+Indri=Indri indri
+Tarsier=Carlito syrichta@Philippine tarsier
+Galago=Galago senegalensis@Senegal bushbaby
+Slow loris=Nycticebus coucang@Sunda slow loris
+Gray mouse lemur=Microcebus murinus
+Coquerel's sifaka=Propithecus coquereli
+[Mammal land Flying Squirrel, Chinchilla, Sugar Glider]
+Squirrel=Sciurus carolinensis@Eastern gray squirrel
+Red squirrel=Sciurus vulgaris
+Fox squirrel=Sciurus niger
+Indian giant squirrel=Ratufa indica
+Chipmunk=Tamias striatus@Eastern chipmunk
+Dormouse=Muscardinus avellanarius@Hazel dormouse
+[Mammal land Fancy Rat, Syrian Hamster, Naked Mole Rat]
+Mouse=Mus musculus@House mouse
+Rat=Rattus rattus@Black rat
+Wood mouse=Apodemus sylvaticus
+Deer mouse=Peromyscus maniculatus
+Vole=Microtus arvalis@Common vole
+Lemming=Lemmus lemmus@Norway lemming
+Gerbil=Meriones unguiculatus@Mongolian gerbil
+Jerboa=Jaculus jaculus@Lesser Egyptian jerboa
+Degu=Octodon degus
+Dwarf hamster=Phodopus sungorus@Winter white dwarf hamster
+Roborovski hamster=Phodopus roborovskii
+Kangaroo rat=Dipodomys deserti@Desert kangaroo rat
+Mole=Talpa europaea@European mole
+Star-nosed mole=Condylura cristata
+Shrew=Sorex araneus@Common shrew
+Etruscan shrew=Suncus etruscus
+Elephant shrew=Elephantulus myurus@Eastern rock elephant shrew
+[Mammal land Rabbit, Guinea Pig, Chinchilla]
+Hare=Lepus europaeus@European hare
+Arctic hare=Lepus arcticus
+Snowshoe hare=Lepus americanus
+Black-tailed jackrabbit=Lepus californicus
+Cottontail=Sylvilagus floridanus@Eastern cottontail
+Pika=Ochotona princeps@American pika
+Marmot=Marmota marmota@Alpine marmot
+Groundhog=Marmota monax
+Prairie dog=Cynomys ludovicianus@Black-tailed prairie dog
+Hyrax=Procavia capensis@Rock hyrax
+Patagonian mara=Dolichotis patagonum
+Agouti=Dasyprocta leporina@Red-rumped agouti
+[Mammal water Beaver, Capybara, Otter]
+Nutria=Myocastor coypus
+Muskrat=Ondatra zibethicus
+Eurasian beaver=Castor fiber
+[Mammal land Vampire Bat, Flying Fox, Flying Squirrel]
+Bat=Myotis lucifugus@Little brown bat
+Big brown bat=Eptesicus fuscus
+Common pipistrelle=Pipistrellus pipistrellus
+Mexican free-tailed bat=Tadarida brasiliensis
+Honduran white bat=Ectophylla alba
+Giant golden-crowned flying fox=Acerodon jubatus
+Bumblebee bat=Craseonycteris thonglongyai
+[Mammal land Hedgehog, Porcupine, Armadillo]
+Echidna=Tachyglossus aculeatus@Short-beaked echidna
+Indian crested porcupine=Hystrix indica
+Giant armadillo=Priodontes maximus
+Brazilian three-banded armadillo=Tolypeutes tricinctus
+[Mammal land Pangolin, Anteater, Sloth]
+Chinese pangolin=Manis pentadactyla
+Giant pangolin=Smutsia gigantea
+Tamandua=Tamandua tetradactyla@Southern tamandua
+Silky anteater=Cyclopes didactylus
+Two-toed sloth=Choloepus didactylus@Linnaeus's two-toed sloth
+Brown-throated sloth=Bradypus variegatus
+[Marsupial land Wallaby, Kangaroo, Quokka]
+Eastern grey kangaroo=Macropus giganteus
+Tree-kangaroo=Dendrolagus goodfellowi@Goodfellow's tree-kangaroo
+Red-necked wallaby=Notamacropus rufogriseus
+Pademelon=Thylogale billardierii@Tasmanian pademelon
+[Marsupial land Opossum, Sugar Glider, Quoll]
+Possum=Trichosurus vulpecula@Common brushtail possum
+Bandicoot=Isoodon macrourus@Northern brown bandicoot
+Bilby=Macrotis lagotis@Greater bilby
+Numbat=Myrmecobius fasciatus
+[Mammal water Manatee, Walrus, Seal]
+Dugong=Dugong dugon
+Amazonian manatee=Trichechus inunguis
+African manatee=Trichechus senegalensis
+[Mammal water Blue Whale, Fin Whale, Humpback Whale]
+Gray whale=Eschrichtius robustus
+Sei whale=Balaenoptera borealis
+Bryde's whale=Balaenoptera brydei
+Minke whale=Balaenoptera acutorostrata@Common minke whale
+Antarctic minke whale=Balaenoptera bonaerensis
+Omura's whale=Balaenoptera omurai
+[Mammal water Bowhead Whale, Humpback Whale, Fin Whale]
+North Atlantic right whale=Eubalaena glacialis
+North Pacific right whale=Eubalaena japonica
+Southern right whale=Eubalaena australis
+Pygmy right whale=Caperea marginata
+[Mammal water Sperm Whale, Narwhal, Beluga Whale]
+Pygmy sperm whale=Kogia breviceps
+Dwarf sperm whale=Kogia sima
+Cuvier's beaked whale=Ziphius cavirostris
+Northern bottlenose whale=Hyperoodon ampullatus
+Baird's beaked whale=Berardius bairdii
+Blainville's beaked whale=Mesoplodon densirostris
+[Mammal water False Killer Whale, Orca, Bottlenose Dolphin]
+Pilot whale=Globicephala melas@Long-finned pilot whale
+Short-finned pilot whale=Globicephala macrorhynchus
+Melon-headed whale=Peponocephala electra
+Risso's dolphin=Grampus griseus
+[Mammal water Bottlenose Dolphin, Beluga Whale, False Killer Whale]
+Vaquita=Phocoena sinus
+Porpoise=Phocoena phocoena@Harbour porpoise
+Dall's porpoise=Phocoenoides dalli
+Finless porpoise=Neophocaena phocaenoides@Indo-Pacific finless porpoise
+Common dolphin=Delphinus delphis
+Spinner dolphin=Stenella longirostris
+Striped dolphin=Stenella coeruleoalba
+Atlantic spotted dolphin=Stenella frontalis
+Pacific white-sided dolphin=Lagenorhynchus obliquidens
+White-beaked dolphin=Lagenorhynchus albirostris
+Dusky dolphin=Lagenorhynchus obscurus
+Amazon river dolphin=Inia geoffrensis
+Ganges river dolphin=Platanista gangetica
+Irrawaddy dolphin=Orcaella brevirostris
+Hector's dolphin=Cephalorhynchus hectori
+Commerson's dolphin=Cephalorhynchus commersonii
+Tucuxi=Sotalia fluviatilis
+[Mammal water Seal, Leopard Seal, Elephant Seal]
+Harp seal=Pagophilus groenlandicus
+Grey seal=Halichoerus grypus
+Hooded seal=Cystophora cristata
+Weddell seal=Leptonychotes weddellii
+Crabeater seal=Lobodon carcinophaga
+Ross seal=Ommatophoca rossii
+Baikal seal=Pusa sibirica
+Ringed seal=Pusa hispida
+Caspian seal=Pusa caspica
+Bearded seal=Erignathus barbatus
+Ribbon seal=Histriophoca fasciata
+Hawaiian monk seal=Neomonachus schauinslandi
+Mediterranean monk seal=Monachus monachus
+Northern elephant seal=Mirounga angustirostris
+[Mammal water Sea Lion, Seal, Walrus]
+Steller sea lion=Eumetopias jubatus
+Australian sea lion=Neophoca cinerea
+South American sea lion=Otaria flavescens
+Galápagos sea lion=Zalophus wollebaeki
+Northern fur seal=Callorhinus ursinus
+Antarctic fur seal=Arctocephalus gazella
+Brown fur seal=Arctocephalus pusillus
+[Fish water Basking Shark, Whale Shark, Manta Ray]
+Megamouth shark=Megachasma pelagios
+[Fish water Bull Shark, Tiger Shark, Great White Shark]
+Sand tiger shark=Carcharias taurus
+Sandbar shark=Carcharhinus plumbeus
+Lemon shark=Negaprion brevirostris
+Blue shark=Prionace glauca
+Blacktip shark=Carcharhinus limbatus
+Dusky shark=Carcharhinus obscurus
+Silky shark=Carcharhinus falciformis
+Copper shark=Carcharhinus brachyurus
+Galapagos shark=Carcharhinus galapagensis
+Caribbean reef shark=Carcharhinus perezi
+Grey reef shark=Carcharhinus amblyrhynchos
+Blacktip reef shark=Carcharhinus melanopterus
+Whitetip reef shark=Triaenodon obesus
+Silvertip shark=Carcharhinus albimarginatus
+[Fish water Mako Shark, Great White Shark, Thresher Shark]
+Porbeagle=Lamna nasus
+Salmon shark=Lamna ditropis
+Longfin mako shark=Isurus paucus
+Bigeye thresher=Alopias superciliosus
+Pelagic thresher=Alopias pelagicus
+[Fish water Hammerhead Shark, Bull Shark, Stingray]
+Scalloped hammerhead=Sphyrna lewini
+Smooth hammerhead=Sphyrna zygaena
+Bonnethead=Sphyrna tiburo
+[Fish water Greenland Shark, Goblin Shark, Wels Catfish]
+Frilled shark=Chlamydoselachus anguineus
+Bluntnose sixgill shark=Hexanchus griseus
+Broadnose sevengill shark=Notorynchus cepedianus
+Pacific sleeper shark=Somniosus pacificus
+Cookiecutter shark=Isistius brasiliensis
+Spiny dogfish=Squalus acanthias
+Viper dogfish=Trigonognathus kabeyai
+[Fish water Goliath Grouper, Wels Catfish, Stingray]
+Nurse shark=Ginglymostoma cirratum
+Tawny nurse shark=Nebrius ferrugineus
+Zebra shark=Stegostoma tigrinum
+Leopard shark=Triakis semifasciata
+Epaulette shark=Hemiscyllium ocellatum
+Port Jackson shark=Heterodontus portusjacksoni
+Horn shark=Heterodontus francisci
+Wobbegong=Orectolobus maculatus@Spotted wobbegong
+Swell shark=Cephaloscyllium ventriosum
+Brownbanded bamboo shark=Chiloscyllium punctatum
+[Fish water Stingray, Manta Ray, Sawfish]
+Ray=Raja clavata@Thornback ray
+Spotted eagle ray=Aetobatus narinari
+Cownose ray=Rhinoptera bonasus
+Bluespotted ribbontail ray=Taeniura lymma
+Giant freshwater stingray=Urogymnus polylepis
+Round stingray=Urobatis halleri
+Smooth stingray=Bathytoshia brevicaudata
+Reef manta ray=Mobula alfredi
+Smalltooth sawfish=Pristis pectinata
+Bowmouth guitarfish=Rhina ancylostoma
+Shovelnose guitarfish=Pseudobatos productus
+Skate=Dipturus batis@Common skate
+Electric ray=Tetronarce nobiliana@Atlantic torpedo
+[Fish water Tuna, Barracuda, Piranha]
+Salmon=Salmo salar@Atlantic salmon
+Chinook salmon=Oncorhynchus tshawytscha
+Sockeye salmon=Oncorhynchus nerka
+Coho salmon=Oncorhynchus kisutch
+Pink salmon=Oncorhynchus gorbuscha
+Chum salmon=Oncorhynchus keta
+Trout=Oncorhynchus mykiss@Rainbow trout
+Brown trout=Salmo trutta
+Brook trout=Salvelinus fontinalis
+Lake trout=Salvelinus namaycush
+Arctic char=Salvelinus alpinus
+[Fish water Tuna, Marlin, Sailfish]
+Mahi-mahi=Coryphaena hippurus
+Wahoo=Acanthocybium solandri
+Yellowfin tuna=Thunnus albacares
+Atlantic bluefin tuna=Thunnus thynnus
+Skipjack tuna=Katsuwonus pelamis
+Albacore=Thunnus alalunga
+Bigeye tuna=Thunnus obesus
+Black marlin=Istiompax indica
+Striped marlin=Kajikia audax
+Giant trevally=Caranx ignobilis
+Mackerel=Scomber scombrus@Atlantic mackerel
+King mackerel=Scomberomorus cavalla
+[Fish water Wels Catfish, Goliath Grouper, Arapaima]
+Toothfish=Dissostichus eleginoides@Patagonian toothfish
+Catfish=Ictalurus punctatus@Channel catfish
+Blue catfish=Ictalurus furcatus
+Flathead catfish=Pylodictis olivaris
+Redtail catfish=Phractocephalus hemioliopterus
+Mekong giant catfish=Pangasianodon gigas
+Electric catfish=Malapterurus electricus
+Coelacanth=Latimeria chalumnae@West Indian Ocean coelacanth
+Cod=Gadus morhua@Atlantic cod
+Haddock=Melanogrammus aeglefinus
+Alaska pollock=Gadus chalcogrammus
+Wrasse=Cheilinus undulatus@Humphead wrasse
+Giant grouper=Epinephelus lanceolatus
+Nile perch=Lates niloticus
+Sturgeon=Acipenser oxyrinchus@Atlantic sturgeon
+Beluga sturgeon=Huso huso
+White sturgeon=Acipenser transmontanus
+Paddlefish=Polyodon spathula@American paddlefish
+Halibut=Hippoglossus hippoglossus@Atlantic halibut
+Flounder=Platichthys flesus@European flounder
+Turbot=Scophthalmus maximus
+[Fish water Barracuda, Goliath Tigerfish, Piranha]
+Pike=Esox lucius@Northern pike
+Muskellunge=Esox masquinongy
+Alligator gar=Atractosteus spatula
+Longnose gar=Lepisosteus osseus
+Largemouth bass=Micropterus salmoides
+Smallmouth bass=Micropterus dolomieu
+Striped bass=Morone saxatilis
+Peacock bass=Cichla ocellaris@Butterfly peacock bass
+Perch=Perca fluviatilis@European perch
+Walleye=Sander vitreus
+Zander=Sander lucioperca
+Northern snakehead=Channa argus
+Giant snakehead=Channa micropeltes
+Bowfin=Amia calva
+Arowana=Osteoglossum bicirrhosum@Silver arowana
+Barramundi=Lates calcarifer
+Sheepshead=Archosargus probatocephalus
+Bluefish=Pomatomus saltatrix
+[Fish water Moray Eel, Electric Eel, Anglerfish]
+Eel=Anguilla anguilla@European eel
+American eel=Anguilla rostrata
+Japanese eel=Anguilla japonica
+Conger eel=Conger conger@European conger
+Ribbon eel=Rhinomuraena quaesita
+Gulper eel=Eurypharynx pelecanoides
+Wolf eel=Anarrhichthys ocellatus
+Oarfish=Regalecus glesne@Giant oarfish
+Atlantic wolffish=Anarhichas lupus
+Lamprey=Lampetra planeri@European brook lamprey
+[Fish water Goldfish, Piranha, Betta Fish]
+Carp=Cyprinus carpio@Common carp
+Grass carp=Ctenopharyngodon idella
+Silver carp=Hypophthalmichthys molitrix
+Tilapia=Oreochromis niloticus@Nile tilapia
+Bluegill=Lepomis macrochirus
+Pacu=Colossoma macropomum@Tambaqui
+Freshwater drum=Aplodinotus grunniens
+Herring=Clupea harengus@Atlantic herring
+Sardine=Sardina pilchardus@European pilchard
+Anchovy=Engraulis encrasicolus@European anchovy
+Milkfish=Chanos chanos
+Flying fish=Exocoetus volitans@Tropical two-wing flyingfish
+Mudskipper=Periophthalmus barbarus@Atlantic mudskipper
+[Fish water Betta Fish, Goldfish, Pufferfish]
+Clownfish=Amphiprion ocellaris@Ocellaris clownfish
+Maroon clownfish=Premnas biaculeatus
+Seahorse=Hippocampus hippocampus
+Pupfish=Cyprinodon variegatus@Sheepshead minnow
+Guppy=Poecilia reticulata
+Zebrafish=Danio rerio
+Neon tetra=Paracheirodon innesi
+Cardinal tetra=Paracheirodon axelrodi
+Angelfish=Pterophyllum scalare
+Oscar=Astronotus ocellatus
+Discus=Symphysodon discus
+Swordtail=Xiphophorus hellerii@Green swordtail
+Blue tang=Paracanthurus hepatus
+Yellow tang=Zebrasoma flavescens
+Parrotfish=Scarus coeruleus@Blue parrotfish
+Bluestreak cleaner wrasse=Labroides dimidiatus
+Triggerfish=Balistoides viridescens@Titan triggerfish
+Longhorn cowfish=Lactoria cornuta
+Porcupinefish=Diodon holocanthus@Long-spine porcupinefish
+[Fish water Anglerfish, Stonefish, Moray Eel]
+Blobfish=Psychrolutes marcidus
+Barreleye=Macropinna microstoma
+Viperfish=Chauliodus sloani@Sloane's viperfish
+Fangtooth=Anoplogaster cornuta@Common fangtooth
+Monkfish=Lophius piscatorius
+Flying gurnard=Dactylopterus volitans
+[Cephalopod water Humboldt Squid, Giant Squid, Cuttlefish]
+Squid=Loligo vulgaris@European squid
+Bigfin reef squid=Sepioteuthis lessoniana
+Caribbean reef squid=Sepioteuthis sepioidea
+Japanese flying squid=Todarodes pacificus
+Firefly squid=Watasenia scintillans
+Hawaiian bobtail squid=Euprymna scolopes
+Longfin inshore squid=Doryteuthis pealeii
+Market squid=Doryteuthis opalescens
+Giant cuttlefish=Sepia apama
+Flamboyant cuttlefish=Metasepia pfefferi
+[Cephalopod water Octopus, Blue-Ringed Octopus, Cuttlefish]
+Common octopus=Octopus vulgaris
+Mimic octopus=Thaumoctopus mimicus
+Coconut octopus=Amphioctopus marginatus
+Blanket octopus=Tremoctopus violaceus@Common blanket octopus
+Day octopus=Octopus cyanea
+California two-spot octopus=Octopus bimaculoides
+Caribbean reef octopus=Octopus briareus
+[Crustacean water King Crab, Japanese Spider Crab, Lobster]
+Crab=Callinectes sapidus@Blue crab
+Dungeness crab=Metacarcinus magister
+Snow crab=Chionoecetes opilio
+Stone crab=Menippe mercenaria@Florida stone crab
+Edible crab=Cancer pagurus
+Green crab=Carcinus maenas
+Mud crab=Scylla serrata
+Fiddler crab=Minuca pugnax@Atlantic marsh fiddler crab
+Hermit crab=Pagurus bernhardus@Common hermit crab
+Chinese mitten crab=Eriocheir sinensis
+Spider crab=Maja squinado@European spider crab
+Tasmanian giant crab=Pseudocarcinus gigas
+European lobster=Homarus gammarus
+Spiny lobster=Panulirus argus@Caribbean spiny lobster
+Crayfish=Procambarus clarkii@Red swamp crayfish
+[Crustacean water Mantis Shrimp, Lobster, King Crab]
+Harlequin shrimp=Hymenocera picta
+Shrimp=Crangon crangon@Brown shrimp
+Prawn=Penaeus monodon@Giant tiger prawn
+Pistol shrimp=Alpheus heterochaelis@Bigclaw snapping shrimp
+Krill=Euphausia superba@Antarctic krill
+Barnacle=Semibalanus balanoides@Acorn barnacle
+Giant isopod=Bathynomus giganteus
+[Invertebrate water Nautilus, King Crab, Cuttlefish]
+Clam=Mercenaria mercenaria@Hard clam
+Giant clam=Tridacna gigas
+Geoduck=Panopea generosa
+Oyster=Magallana gigas@Pacific oyster
+Mussel=Mytilus edulis@Blue mussel
+Scallop=Pecten maximus@Great scallop
+Abalone=Haliotis rufescens@Red abalone
+Sea snail=Littorina littorea@Common periwinkle
+Cone snail=Conus geographus@Geography cone
+[Invertebrate water Box Jellyfish, Cuttlefish, Nautilus]
+Starfish=Asterias rubens@Common starfish
+Sea urchin=Strongylocentrotus purpuratus@Purple sea urchin
+Sea cucumber=Holothuria edulis
+Sand dollar=Dendraster excentricus
+Sponge=Spongia officinalis@Bath sponge
+[Arthropod water King Crab, Japanese Spider Crab, Lobster]
+Horseshoe crab=Limulus polyphemus@Atlantic horseshoe crab
+[Cnidarian water Box Jellyfish, Portuguese Man o' War, Anglerfish]
+Jellyfish=Aurelia aurita@Moon jellyfish
+Lion's mane jellyfish=Cyanea capillata
+Sea nettle=Chrysaora quinquecirrha@Atlantic sea nettle
+Sea anemone=Actinia equina@Beadlet anemone
+Coral=Acropora cervicornis@Staghorn coral
+[Bird water Goose, Swan, Flamingo]
+Duck=Anas platyrhynchos@Mallard
+Mandarin duck=Aix galericulata
+Wood duck=Aix sponsa
+Muscovy duck=Cairina moschata
+Common eider=Somateria mollissima
+Canada goose=Branta canadensis
+Snow goose=Anser caerulescens
+Egyptian goose=Alopochen aegyptiaca
+Black swan=Cygnus atratus
+Trumpeter swan=Cygnus buccinator
+[Bird water Emperor Penguin, Puffin, Albatross]
+Penguin=Pygoscelis adeliae@Adélie penguin
+King penguin=Aptenodytes patagonicus
+Gentoo penguin=Pygoscelis papua
+African penguin=Spheniscus demersus
+Little penguin=Eudyptula minor
+Chinstrap penguin=Pygoscelis antarcticus
+Auk=Alca torda@Razorbill
+Loon=Gavia immer@Common loon
+[Bird land Stork, Shoebill, Flamingo]
+Crane=Grus grus@Common crane
+Sandhill crane=Antigone canadensis
+Whooping crane=Grus americana
+Red-crowned crane=Grus japonensis
+Heron=Ardea herodias@Great blue heron
+Grey heron=Ardea cinerea
+Egret=Ardea alba@Great egret
+Ibis=Eudocimus ruber@Scarlet ibis
+Roseate spoonbill=Platalea ajaja
+Marabou stork=Leptoptilos crumenifer
+[Bird water Pelican, Albatross, Puffin]
+Seagull=Larus argentatus@European herring gull
+Common tern=Sterna hirundo
+Arctic tern=Sterna paradisaea
+Cormorant=Phalacrocorax carbo@Great cormorant
+Brown pelican=Pelecanus occidentalis
+Northern gannet=Morus bassanus
+[Bird land Wild Turkey, Peacock, Goose]
+Chicken=Gallus gallus domesticus
+Quail=Coturnix coturnix@Common quail
+Pheasant=Phasianus colchicus@Common pheasant
+Partridge=Perdix perdix@Grey partridge
+Grouse=Bonasa umbellus@Ruffed grouse
+Capercaillie=Tetrao urogallus@Western capercaillie
+[Bird land Emu, Ostrich, Cassowary]
+Rhea=Rhea americana@Greater rhea
+[Bird land Barn Owl, Great Horned Owl, Snowy Owl]
+Short-eared owl=Asio flammeus
+Owl=Strix aluco@Tawny owl
+Barred owl=Strix varia
+Burrowing owl=Athene cunicularia
+Great grey owl=Strix nebulosa
+Long-eared owl=Asio otus
+Little owl=Athene noctua
+Eastern screech owl=Megascops asio
+[Bird land Peregrine Falcon, Red-tailed Hawk, Northern Goshawk]
+Hawk=Astur cooperii@Cooper's hawk
+Kestrel=Falco tinnunculus@Common kestrel
+American kestrel=Falco sparverius
+Eurasian sparrowhawk=Accipiter nisus
+Red kite=Milvus milvus
+Black kite=Milvus migrans
+Common buzzard=Buteo buteo
+[Bird land Golden Eagle, Bald Eagle, Harpy Eagle]
+White-tailed eagle=Haliaeetus albicilla
+White-bellied sea eagle=Haliaeetus leucogaster
+African fish eagle=Haliaeetus vocifer
+[Bird land Condor, Vulture, Bearded Vulture]
+Andean condor=Vultur gryphus
+Turkey vulture=Cathartes aura
+Black vulture=Coragyps atratus
+Cinereous vulture=Aegypius monachus
+[Bird land Kookaburra, Toucan, Crow]
+Groove-billed ani=Crotophaga sulcirostris
+Kingfisher=Alcedo atthis@Common kingfisher
+Belted kingfisher=Megaceryle alcyon
+Woodpecker=Dendrocopos major@Great spotted woodpecker
+Pileated woodpecker=Dryocopus pileatus
+Downy woodpecker=Dryobates pubescens
+Cuckoo=Cuculus canorus@Common cuckoo
+Roadrunner=Geococcyx californianus@Greater roadrunner
+Nightjar=Caprimulgus europaeus@European nightjar
+Hoopoe=Upupa epops@Eurasian hoopoe
+Hornbill=Buceros bicornis@Great hornbill
+Lyrebird=Menura novaehollandiae@Superb lyrebird
+[Bird land Crow, Magpie, Raven]
+Jay=Garrulus glandarius@Eurasian jay
+Blue jay=Cyanocitta cristata
+Jackdaw=Coloeus monedula@Western jackdaw
+Rook=Corvus frugilegus
+Australian magpie=Gymnorhina tibicen
+[Bird land African Grey Parrot, Macaw, Cockatoo]
+Parrot=Psittacula krameri@Rose-ringed parakeet
+Kākāpō=Strigops habroptilus
+Rainbow lorikeet=Trichoglossus moluccanus
+Blue-and-yellow macaw=Ara ararauna
+Galah=Eolophus roseicapilla
+Monk parakeet=Myiopsitta monachus
+[Bird land Canary, Budgerigar, Hummingbird]
+Dove=Zenaida macroura@Mourning dove
+Pigeon=Columba livia@Columba livia
+Blue tit=Cyanistes caeruleus@Eurasian blue tit
+Sparrow=Passer domesticus@House sparrow
+Robin=Erithacus rubecula@European robin
+American robin=Turdus migratorius
+Cardinal=Cardinalis cardinalis@Northern cardinal
+Finch=Fringilla coelebs@Common chaffinch
+Goldfinch=Spinus tristis@American goldfinch
+Zebra finch=Taeniopygia guttata
+Swallow=Hirundo rustica@Barn swallow
+Swift=Apus apus@Common swift
+Blackbird=Turdus merula@Common blackbird
+Starling=Sturnus vulgaris@Common starling
+Wren=Troglodytes troglodytes@Eurasian wren
+Nightingale=Luscinia megarhynchos@Common nightingale
+Skylark=Alauda arvensis@Eurasian skylark
+Chickadee=Poecile atricapillus@Black-capped chickadee
+Ortolan bunting=Emberiza hortulana
+[Reptile land Rattlesnake, Bushmaster, Gaboon Viper]
+Copperhead=Agkistrodon contortrix@Eastern copperhead
+Fer-de-lance=Bothrops asper@Bothrops asper
+Cottonmouth=Agkistrodon piscivorus
+Puff adder=Bitis arietans
+Adder=Vipera berus@Common European adder
+Eastern diamondback rattlesnake=Crotalus adamanteus
+Timber rattlesnake=Crotalus horridus
+Sidewinder=Crotalus cerastes
+Horned viper=Cerastes cerastes
+[Reptile land Indian Cobra, Black Mamba, Inland Taipan]
+Cape cobra=Naja nivea
+Egyptian cobra=Naja haje
+Monocled cobra=Naja kaouthia
+Eastern green mamba=Dendroaspis angusticeps
+Coastal taipan=Oxyuranus scutellatus
+Tiger snake=Notechis scutatus
+Common krait=Bungarus caeruleus
+Coral snake=Micrurus fulvius@Eastern coral snake
+[Reptile water Eastern Brown Snake, Indian Cobra, Black Mamba]
+Yellow-bellied sea snake=Hydrophis platurus
+Banded sea krait=Laticauda colubrina
+[Reptile land Corn Snake, Ball Python, Boa Constrictor]
+Snake=Thamnophis sirtalis@Common garter snake
+Grass snake=Natrix natrix
+Kingsnake=Lampropeltis californiae@California kingsnake
+Milk snake=Lampropeltis triangulum
+Indigo snake=Drymarchon couperi@Eastern indigo snake
+Hognose snake=Heterodon platirhinos@Eastern hognose snake
+[Reptile land Python, Boa Constrictor, Anaconda]
+Burmese python=Python bivittatus
+African rock python=Python sebae
+Green tree python=Morelia viridis
+Yellow anaconda=Eunectes notaeus
+[Reptile water Alligator, Nile Crocodile, Black Caiman]
+American crocodile=Crocodylus acutus
+Mugger crocodile=Crocodylus palustris
+Freshwater crocodile=Crocodylus johnstoni
+Spectacled caiman=Caiman crocodilus
+Dwarf crocodile=Osteolaemus tetraspis
+Chinese alligator=Alligator sinensis
+[Reptile land Iguana, Bearded Dragon, Gecko]
+Tuatara=Sphenodon punctatus
+Lizard=Zootoca vivipara@Viviparous lizard
+Green anole=Anolis carolinensis
+Skink=Tiliqua scincoides@Common blue-tongued skink
+Frilled lizard=Chlamydosaurus kingii
+Horned lizard=Phrynosoma cornutum@Texas horned lizard
+Slow worm=Anguis fragilis
+Savannah monitor=Varanus exanthematicus
+[Reptile water Red-eared Slider, Snapping Turtle, Leatherback Sea Turtle]
+Turtle=Chrysemys picta@Painted turtle
+Green sea turtle=Chelonia mydas
+Loggerhead sea turtle=Caretta caretta
+Hawksbill sea turtle=Eretmochelys imbricata
+Olive ridley sea turtle=Lepidochelys olivacea
+Spiny softshell turtle=Apalone spinifera
+Diamondback terrapin=Malaclemys terrapin
+[Reptile land Russian Tortoise, Galapagos Tortoise, Red-eared Slider]
+Tortoise=Testudo graeca@Greek tortoise
+Box turtle=Terrapene carolina@Common box turtle
+African spurred tortoise=Centrochelys sulcata
+Aldabra giant tortoise=Aldabrachelys gigantea
+Leopard tortoise=Stigmochelys pardalis
+[Amphibian land Bullfrog, Red-Eyed Tree Frog, Poison Dart Frog]
+Toad=Bufo bufo@Common toad
+Frog=Rana temporaria@Common frog
+Cane toad=Rhinella marina
+American toad=Anaxyrus americanus
+Goliath frog=Conraua goliath
+African bullfrog=Pyxicephalus adspersus
+Wood frog=Lithobates sylvaticus
+Glass frog=Hyalinobatrachium fleischmanni@Fleischmann's glass frog
+Australian green tree frog=Ranoidea caerulea
+[Amphibian water Axolotl, Hellbender, Salamander]
+Newt=Lissotriton vulgaris@Smooth newt
+Great crested newt=Triturus cristatus
+Japanese giant salamander=Andrias japonicus
+Chinese giant salamander=Andrias davidianus
+Olm=Proteus anguinus
+African clawed frog=Xenopus laevis
+[Insect land Monarch Butterfly, Dragonfly, Ladybug]
+Clouded yellow butterfly=Colias croceus@Clouded yellow
+Moth=Biston betularia@Peppered moth
+Butterfly=Pieris rapae@Small white
+Red admiral=Vanessa atalanta
+Swallowtail=Papilio machaon@Old World swallowtail
+Large white=Pieris brassicae
+Silkworm=Bombyx mori
+[Insect land Africanized Honey Bee, Hornet, Tarantula Hawk]
+Bee=Bombus terrestris@Buff-tailed bumblebee
+Wasp=Vespula vulgaris@Common wasp
+Asian giant hornet=Vespa mandarinia
+Carpenter bee=Xylocopa virginica@Eastern carpenter bee
+[Insect land Army Ant, Bullet Ant, Africanized Honey Bee]
+Ant=Lasius niger@Black garden ant
+Fire ant=Solenopsis invicta@Red imported fire ant
+Leafcutter ant=Atta cephalotes
+Carpenter ant=Camponotus pennsylvanicus@Black carpenter ant
+Termite=Reticulitermes flavipes@Eastern subterranean termite
+[Insect land Praying Mantis, Dragonfly, Stag Beetle]
+Stick insect=Carausius morosus@Indian stick insect
+Grasshopper=Locusta migratoria@Migratory locust
+Cricket=Gryllus campestris@Field cricket
+Katydid=Tettigonia viridissima@Great green bush-cricket
+Locust=Schistocerca gregaria@Desert locust
+Cicada=Neotibicen linnei@Linne's cicada
+Earwig=Forficula auricularia@European earwig
+Cockroach=Periplaneta americana@American cockroach
+Silverfish=Lepisma saccharinum
+Fly=Musca domestica@Housefly
+Fruit fly=Drosophila melanogaster
+[Insect land Stag Beetle, Bombardier Beetle, Hercules Beetle]
+Beetle=Carabus auratus@Golden ground beetle
+Cockchafer=Melolontha melolontha@Common cockchafer
+Dung beetle=Scarabaeus sacer
+Firefly=Photinus pyralis@Common eastern firefly
+Goliath beetle=Goliathus goliatus
+Rhinoceros beetle=Oryctes nasicornis@European rhinoceros beetle
+[Arachnid land Huntsman Spider, Black Widow, Mexican Red-knee Tarantula]
+Spider=Araneus diadematus@European garden spider
+Wolf spider=Hogna carolinensis@Carolina wolf spider
+Jumping spider=Phidippus audax@Bold jumping spider
+Brown recluse spider=Loxosceles reclusa
+Tarantula=Grammostola rosea@Chilean rose tarantula
+Harvestman=Phalangium opilio
+[Arachnid land Emperor Scorpion, Deathstalker Scorpion, Camel Spider]
+Scorpion=Heterometrus spinifer@Asian forest scorpion
+Whip scorpion=Mastigoproctus giganteus
+[Arthropod land Giant Centipede, Stag Beetle, Ladybug]
+Millipede=Archispirostreptus gigas@Giant African millipede
+Woodlouse=Armadillidium vulgare
+[Invertebrate land Nautilus, Ladybug, Monarch Butterfly]
+Snail=Cornu aspersum@Garden snail
+Slug=Limax maximus@Leopard slug
+Earthworm=Lumbricus terrestris
+Tardigrade=Hypsibius exemplaris

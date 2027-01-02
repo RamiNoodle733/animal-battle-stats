@@ -3,6 +3,7 @@
 // (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device. /de/rare-spawn is the same game in German: its questions,
 // its animals and its words come from data/rare/abroad/de (lib/rare-abroad.mjs), and what the game says goes through say().
 import { japaneseInput } from '../lib/japanese-input.mjs';
+import { keepGap } from '../lib/ja-gaps.mjs';
 import { saidWord } from '../lib/quiet-guest.mjs';
 import { gameLink } from './game-link.js';
 import { CODE } from '../lib/again.mjs';
@@ -191,7 +192,10 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     if (!got) no(say('No connection. Tap {go} again.', { go: say('Go') }));
     else if (got.is === 'clue') no(roadSay('Try the name of an animal.'));
     else if (got.is !== 'yes') {
-        if (got.is === 'unknown') unknown.push(typed);
+        if (got.is === 'unknown') {
+            unknown.push(typed);
+            if (code === 'ja' && game.kind !== 'past') keepGap(game, rules.writtenKana(typed));
+        }
         no((english && rules.james(id, typed, book)) || not(got.is) || why(id, got.of) || rules.askOf(id)[1]);
     }
     else if (game.picks.some((pick) => pick?.name === got.name)) no(say('You had that one already.'));

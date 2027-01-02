@@ -43,6 +43,7 @@
   "{name} sign-in failed. Please try again.": "Anmelden mit {name} hat nicht geklappt. Versuch es nochmal.",
   "Email verified. You can log in now.": "E-Mail bestätigt. Du kannst dich jetzt anmelden.",
   "This reset link is incomplete. Request a new one from the forgot password page.": "Dieser Link ist unvollständig. Lass dir unter „Passwort vergessen?“ einen neuen schicken.",
+  "So many people are here today that signing up is paused until {time}. What you’ve played stays on this device.": "Heute sind so viele hier, dass die Anmeldung bis {time} Pause macht. Was du gespielt hast, bleibt auf diesem Gerät.",
   "Too many attempts. Wait a few minutes and try again.": "Zu viele Versuche. Warte ein paar Minuten und versuch es nochmal.",
   "Something went wrong. Please try again.": "Da ist etwas schiefgelaufen. Versuch es nochmal.",
   "You appear to be offline.": "Du bist anscheinend offline.",

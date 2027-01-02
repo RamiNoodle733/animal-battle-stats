@@ -23,7 +23,7 @@ Wins are the unarmed adult's wins per 100 from `winsAgainst` in [beat-animals.js
 
 ## Other entrances and replies
 
-Each column gives the lines in [ja-beat.mjs](../astro/src/lib/ja-beat.mjs) in order.
+Each column gives the lines in [the Japanese copy](../data/tongues/small/ja-beat.json) in order.
 
 | Other entrances | Yes, unlikely | Yes, favored | No, unlikely | No, favored |
 |---|---|---|---|---|
@@ -63,12 +63,12 @@ Numbers and animal names in brackets vary by round. Names come from [the Japanes
 | 過信度 | Overconfidence score |
 | 勝てない[N]匹のうち、[M]匹に勝てる気がしていました。 | Of the [N] animals favored to beat you, you thought you could beat [M]. |
 | あなたより過信している人は、100人中[N]人。 | [N] out of 100 are more overconfident than you. |
-| アメリカ人の[P]%が「素手で[動物]に勝てる」と回答。（YouGov、2021年） | [P]% of Americans answer "I could beat [animal] bare-handed." (YouGov, 2021) |
-| ワシ / オオカミ / ワニ / ゾウ / ライオン | Eagle / wolf / crocodile / elephant / lion, using the poll's general animal names |
 | 過信 | Overconfident pick |
 | 100回戦って[N]勝 | [N] wins in 100 fights |
 | 0勝は1勝未満、100勝は99勝を超える場合です。 | 0 means fewer than one win, and 100 means more than 99 wins. |
-| もう一回 / ポスト / 友だちに送る | Play again / Post / Send to a friend |
+| もう一回 / 結果をポスト / 友だちに送る | Play again / Post my result / Send to a friend |
+| 新しいゲームはXでお知らせ | New games are announced on X |
+| 自分より過信している人は、100人中[N]人。 | [N] out of 100 are more overconfident than me. (in the post) |
 | 結果をコピー / コピーしました。 | Copy result / Copied. |
 | 勝てる気がする。 過信度[P]% | I think I can win. Overconfidence [P]%. |
 | 素手で勝てる気がした動物：[動物] | Animals I thought I could beat bare-handed [names] |
@@ -85,9 +85,16 @@ Numbers and animal names in brackets vary by round. Names come from [the Japanes
 - I used the English lists and photos, the 175 cm silhouette, kilograms throughout and the Japanese shelf's existing rule of omitting the current game. The fixed opener resets on reload. Replays use all 84 animals in seven rounds before reshuffling, with five or six favored picks and at least one zero-win opponent last. The first round keeps the requested order.
 - I excluded domestic cats and dogs, dingoes and African wild dogs, the existing pig exclusions, venomous species including monitors, the Tasmanian devil for the wording rule and the wolverine for its exact tie. Wild felines and wolves remain.
 - I used a 450 ms reply window and accept the next pick during the walk-in. Reduced motion skips movement and counting animation. Verdict lines apply to any roster. The result buttons come before the scrollable list.
-- The comparison is asked for once a visit, at the tenth answer (`/api/tally?beat`, `docs/tally.md`), and kept for the next rounds. With no answer, an error or fewer than 50 rounds the poll line stands there. It names the strongest picked animal with a poll number. Every number is on YouGov's page or its chart of May 14, 2021.
-- The displayed score rounds to the nearest percent, then rounds down to tens for counting. The higher-band comparison uses completed rounds across returned days, including replays, without identifying unique players. I kept these counters unsampled in busy hours. Below 50 rounds the poll only appears for a matching yes pick. With none, an error or a timeout, the space stays empty.
-- For the poll and the post I ranked yes picks by fewest human wins, then greatest weight. Shares total only the displayed names. Zero overconfidence still shows the actual picks and totals. No picks gets its own sentence. The X film slot stays empty.
+- The comparison comes with the page: `data/ja-beat.json`, written by `node scripts/build-ja-beat-counts.mjs` from `/api/tally?beat`. Until January 1, 2027 every visit asked the server for it, and when a film brought 45 visits a minute that was a good part of the 100,000 requests a day Cloudflare gives us for free. Run the script again now and then.
+- The displayed score rounds to the nearest percent, then rounds down to tens for counting. The higher-band comparison uses completed rounds across returned days, including replays, without identifying unique players. I kept these counters unsampled in busy hours.
+- For the post I ranked yes picks by fewest human wins, then greatest weight. Shares total only the displayed names. Zero overconfidence still shows the actual picks and totals. No picks gets its own sentence. The X film slot stays empty.
 - The Google hold follows the other Japanese page. It needs a later release change to lift it. Nothing was sent, posted or deployed.
 - Isolated Astro build and both sitemap exclusions passed. Compressed HTML 13.5 KB, JavaScript 32.2 KB, CSS 14.7 KB. Node client simulation passed four rounds with duplicate taps, one comparison read per round, a poll, 60 rounds, a server error and a timeout.
 - Seven new checks and 61 existing checks passed. There were 25 skips without a full production build. Lint and browser script syntax passed. Chrome and WebKit are registered in the workflow but were not launched. Phone fit, animation, audio, real shares and production image delivery still need a browser.
+
+## Who trusts themselves with which animal
+
+The first hand is the same twelve animals for everybody, and seven of them stand in YouGov's American poll of April 2021. So a finished first hand also says
+`ja_hand_b7c` (`ar_hand_…` in Arabic): twelve bits, the goose first and the elephant last, a set bit is "I'd win". Once for each browser, by lot like the
+other usual steps, and never the daily report's business: `GET /api/tally?hands` (`?hands=ar`) has the sums over all days, `trustIn` in `ja-beat.mjs`
+turns them into percent for each animal. It's an answer of players, never of a country: say how many played and that it's no representative survey.

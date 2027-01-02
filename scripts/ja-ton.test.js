@@ -32,6 +32,8 @@ async function fits(page, end = false) {
             : '[data-left], .hp, [data-lives], [data-stage], [data-foe] img, [data-name], [data-input], [type="submit"], [data-hint]';
         for (const selector of check.split(', ')) {
             const node = document.querySelector('.jt ' + selector);
+            // Only a smaller animal that beat a bigger one is a bargain. Without one the line stays away.
+            if (selector === '[data-buy]' && node.hidden) continue;
             const r = node.getBoundingClientRect();
             if (!r.width || !r.height || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1 ||
                 // The bar's steel rim stands four pixels outside on purpose.

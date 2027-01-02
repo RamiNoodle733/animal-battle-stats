@@ -44,6 +44,23 @@ test('while the counter takes nothing everything waits, can be read, and then go
     assert.deepEqual(relay.waiting(), { waiting: {} });
 });
 
+test('everybody\'s answers to the day\'s questions can be read here too, once that day is over in Japan', () => {
+    let now = at('2027-01-02T14:59:00Z');
+    const relay = createRelay({ now: () => now, log, post: async () => false });
+    relay.take('rare_finish_ja*20 said_11_コアラ|ラッコ|||||アカ~ガエル gap_アオイルカ', 'a');
+    relay.take('said_11_コアラ||||||', 'b');
+    relay.take('said_11_コアラ||||||', 'c');
+    relay.take('said_10_トラ||||||', 'd');
+    relay.take('said_11_トラ', 'e');
+    relay.take('said_12_トラ||||||', 'f');
+    assert.equal(relay.answers(11), null, 'a minute before midnight in Japan');
+    now += 60000;
+    assert.deepEqual(JSON.parse(JSON.stringify(relay.answers(11))), { day: 11, rounds: 3, said: [{ コアラ: 3 }, { ラッコ: 1 }, {}, {}, {}, {}, { 'アカ ガエル': 1 }] });
+    assert.equal(relay.answers(10).rounds, 1);
+    assert.equal(relay.answers(9).rounds, 0);
+    for (const day of [12, 99999, NaN]) assert.equal(relay.answers(day), null);
+});
+
 test('the last minute knows whether Cloudflare lets anybody through, otherwise one empty request asks', async () => {
     let now = at('2027-01-02T06:10:00Z'), open = true;
     const sent = [], relay = createRelay({ now: () => now, log, post: async (part) => { sent.push(part.rows.length); if (open === 'broken') throw new Error('no network'); return open; } });

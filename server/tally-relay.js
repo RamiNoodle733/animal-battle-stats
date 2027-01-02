@@ -5,6 +5,8 @@
 // on in one piece: one request a minute, however many are playing. While the day's share is used up they wait here, each in its own hour.
 // A restart loses what hadn't gone on yet. Nobody's address is kept longer than the running minute, and only to stop a flood. docs/tally.md
 
+const { dateAt } = require('../lib/game-day.mjs');
+
 const MINUTE = 60000, HOUR = 60 * MINUTE;
 const LONGEST = 1500; // letters in one message: 24 steps, or somebody's seven answers
 const MOST = 4000; // different messages in one hour
@@ -88,7 +90,21 @@ function createRelay({ post, now = Date.now, log = console }) {
         return { waiting: told };
     }
 
-    return { take, waiting, through, flush: () => (going ||= pass().finally(() => { going = null; })) };
+    // What everybody answered to one day's questions, out of the rounds that still wait here, in the counter's own form. Once that day is over in
+    // Japan, so nobody can read today's answers off it. null is not yet.
+    function answers(day) {
+        if (!(day < dateAt(now(), -540))) return null;
+        const start = `said_${day}_`, sums = { day, rounds: 0, said: Array.from({ length: 7 }, () => Object.create(null)) };
+        for (const texts of hours.values()) for (const [text, times] of texts) for (const word of text.split(' ')) {
+            const names = word.startsWith(start) ? word.slice(start.length).replaceAll('~', ' ').split('|') : [];
+            if (names.length !== 7) continue;
+            sums.rounds += times;
+            names.forEach((name, i) => { if (name) sums.said[i][name] = (sums.said[i][name] || 0) + times; });
+        }
+        return sums;
+    }
+
+    return { take, waiting, answers, through, flush: () => (going ||= pass().finally(() => { going = null; })) };
 }
 
 // The counter says how many lines it took. Anything else, an old version of it or Cloudflare's own page for a day that is used up, is no.

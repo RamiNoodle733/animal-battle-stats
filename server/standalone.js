@@ -765,7 +765,9 @@ async function respond(req, res) {
     }
     if (!edge && pathname === '/api/tally' && req.method === 'GET') {
         res.setHeader('Cache-Control', 'no-store');
-        return res.json(relay.waiting());
+        const [, day] = /(?:^|&)said=(\d{1,5})(?:&|$)/.exec(search) || [];
+        const told = day ? relay.answers(Number(day)) : relay.waiting();
+        return told ? res.json(told) : res.writeHead(404).end();
     }
     if (proto === 'https') res.setHeader('Strict-Transport-Security', 'max-age=63072000');
 

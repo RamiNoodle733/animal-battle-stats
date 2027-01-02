@@ -32,6 +32,7 @@ test('above the day’s ceiling nobody gets anything, the log says it once, and 
     const { spending, lines, later } = meter();
     for (let i = 0; i < 10; i++) spending.add(`1.1.1.${i}`, 4000);
     assert.equal(spending.megabytes(), 0);
+    assert.equal(spending.biggest(), 0);
     assert.equal(spending.over('9.9.9.9'), 503);
     assert.equal(spending.over('8.8.8.8'), 503);
     assert.equal(lines.length, 1);
@@ -52,6 +53,7 @@ test('the real numbers: a player is far below both, and the worst day costs abou
     for (let i = 0; i < 300; i++) spending.add('1.1.1.1', 2000);
     assert.equal(spending.over('1.1.1.1'), null);
     spending.add('2.2.2.2', 1e9);
+    assert.equal(spending.biggest(), 1000);
     assert.equal(spending.over('2.2.2.2'), 429);
     for (let i = 0; i < 9; i++) spending.add('3.3.3.' + i, 1e9);
     assert.equal(spending.over('1.1.1.1'), 503);

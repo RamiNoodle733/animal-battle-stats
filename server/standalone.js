@@ -688,7 +688,7 @@ function tellWhatWasSent() {
     sent.clear();
     if (!rows.length) return;
     const sum = (at) => rows.reduce((all, [, one]) => all + one[at], 0);
-    console.log(`[sent] ${sum(0)} answers, ${Math.round(sum(1) / 1024)} KB (${spending.megabytes()} MB with everything since the start): ` + rows.slice(0, 14).map(([kind, [n, bytes, ms]]) => `${kind} ${n}x ${Math.round(bytes / 1024)} KB ${Math.round(ms / n)} ms`).join(' | '));
+    console.log(`[sent] ${sum(0)} answers, ${Math.round(sum(1) / 1024)} KB (${spending.megabytes()} MB with everything since the start, ${spending.biggest()} of them for one address): ` + rows.slice(0, 14).map(([kind, [n, bytes, ms]]) => `${kind} ${n}x ${Math.round(bytes / 1024)} KB ${Math.round(ms / n)} ms`).join(' | '));
 }
 
 // A phone that asks here from one of our pages needs none of the lines that protect a page or answer a browser's question before the call.

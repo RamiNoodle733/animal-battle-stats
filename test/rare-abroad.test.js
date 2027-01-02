@@ -65,11 +65,8 @@ test('every line of the game is there in every language, with its gaps and its l
     const parts = (line) => (line.match(/\{\w+\}|<\/?\w+>/g) || []).sort();
     for (const code of CODES) {
         const { lines, kinds, jokes, verdicts, asks } = read(code, 'game');
-        const blank = code === 'ar' ? Object.keys(require('../scripts/rare-abroad/said/extra.json').ar) : [];
-        assert.deepEqual([...wanted].filter(line => !lines[line]).sort(), blank.filter(line => wanted.has(line)).sort(), code + ': missing');
-        for (const line of blank) assert.equal(lines[line], '');
+        assert.deepEqual([...wanted].filter((line) => !lines[line]), [], `${code}: missing`);
         for (const [line, said] of Object.entries(lines)) {
-            if (blank.includes(line)) continue;
             assert.deepEqual(parts(said), parts(line), `${code}: ${line} => ${said}`);
             assert.ok(said.trim() === said && said, `${code}: ${line}`);
         }

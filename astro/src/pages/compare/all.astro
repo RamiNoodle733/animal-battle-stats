@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import MatchupDirectory from '../../components/MatchupDirectory.astro';
+import { directoryTitle } from '../../lib/matchup-index.js';
+import { sectionPreview, sectionAlt } from '../../lib/previews.js';
+
+const description = 'Browse animal matchups from A to Z. Open a fight to see the stats, compare both animals and watch the result in our simulator.';
+---
+<Base google={false} title={directoryTitle} description={description} path="/compare/all" image={sectionPreview('versus')} imageAlt={sectionAlt('versus')} active="compare" biome="arena">
+    <MatchupDirectory standalone />
+</Base>

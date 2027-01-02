@@ -57,9 +57,17 @@ function researchDateFor(pathname) {
     return latestResearch;
 }
 
+// What players picked stands on the pages of its animals from the day after the last counted one.
+const picksFile = path.join(root, 'data', 'player-picks.json');
+const picks = fs.existsSync(picksFile) ? JSON.parse(fs.readFileSync(picksFile, 'utf8')) : null;
+const pickedOn = picks?.picks >= 2000 ? new Date(Date.parse(picks.to) + 86400000).toISOString().slice(0, 10) : null;
+const picked = new Set(pickedOn && pickedOn <= today
+    ? [...picks.animals.map(({ slug }) => slug), ...picks.compare.pairs.flatMap(({ a, b }) => [a, b])].map((slug) => `/stats/${slug}`) : []);
+
 function lastmodFor(pathname) {
-    if (cardDates.has(pathname)) return cardDates.get(pathname);
-    return sitemapDates.sitemapLastmod(pathname, researchDateFor(pathname), pageUpdates, today);
+    const date = cardDates.has(pathname) ? cardDates.get(pathname)
+        : sitemapDates.sitemapLastmod(pathname, researchDateFor(pathname), pageUpdates, today);
+    return picked.has(pathname) && !(date > pickedOn) ? pickedOn : date;
 }
 
 // Pages Google leaves out (astro/src/lib/google.mjs) get a sitemap of their own: Google learns it by reading each page again.

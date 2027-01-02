@@ -4,6 +4,7 @@ import VsScreen from '../components/VsScreen.astro';
 import MatchupIndex from '../components/MatchupIndex.astro';
 import { getAnimal, rosterSize } from '../lib/catalog.js';
 import { PAIRS } from '../lib/matchups.js';
+import { picks } from '../lib/player-picks.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 
@@ -23,8 +24,10 @@ const jsonLd = [
     },
     {
         '@type': 'ItemList',
-        name: 'Popular animal matchups',
-        itemListElement: PAIRS.filter((pair) => pair.classic).slice(0, 30).map((pair, index) => ({ '@type': 'ListItem', position: index + 1, name: `${pair.a.name} vs ${pair.b.name}`, url: absoluteUrl(`/compare/${pair.slug}`) }))
+        name: picks?.heading || 'Popular animal matchups',
+        itemListElement: (picks?.popular.filter(pair => pair.page) || PAIRS.filter(pair => pair.classic).slice(0, 30)).map((pair, index) => ({
+            '@type': 'ListItem', position: index + 1, name: `${pair.a.name} vs ${pair.b.name}`, url: absoluteUrl(pair.href || `/compare/${pair.slug}`)
+        }))
     }
 ];
 ---
@@ -81,7 +84,7 @@ const jsonLd = [
     </script>
     <h1 class="visually-hidden">Who would win in a fight? Compare any two animals</h1>
     <VsScreen a={a} b={b} pageLevel="h2" analysis={false} followed />
-    {/* Every matchup page, linked in plain sight under the simulator. */}
+    {/* The full directory has its own page so the simulator stays light. */}
     <MatchupIndex />
 </Base>
 <script>

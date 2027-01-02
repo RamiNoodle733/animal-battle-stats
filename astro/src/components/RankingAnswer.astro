@@ -147,10 +147,11 @@ const [before, after] = claims?.foot.split('Write to us') || [];
     <WhoBarely animal={getAnimal(ask)} namePhotos />
 
     <div class="ra-questions">
-        {questions.map(({ id, q, a, us, pictures, more, sources }) => (
+        {questions.map(({ id, q, a, us, pictures, more, sources, note }) => (
             <section>
                 <h2 id={id}>{q}</h2>
                 <p data-us={us}>{a}</p>
+                {note && <small class="ra-pick-note">{note}</small>}
                 {pictures.length > 0 && (
                     <div class="ra-pictures">
                         {pictures.map(({ animal, name, photo }) => {

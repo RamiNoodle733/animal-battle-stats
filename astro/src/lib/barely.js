@@ -32,7 +32,7 @@ export const famous = () => FAMOUS.filter((slug) => holdable().has(slug)).map((s
 
 // The answers of a day nobody has played yet stay secret: on the day an animal is an opponent, and on the day before,
 // its card shows the day's game instead. The site is built often, so the next hundred days travel with the pages.
-const AHEAD = 100;
+export const AHEAD = 100;
 export const built = dayNumber(Date.now());
 export const midnight = dayStart(built);
 const secrets = Array.from({ length: AHEAD + 2 }, (none, index) => secretOn(built + index - 1, pools));
@@ -45,7 +45,7 @@ export const offers = () => famous().map(({ s: slug }) => {
     return [slug, ...secrets.flatMap((secret, index) => (close.every(foe => secret.has(foe)) ? [built + index - 1] : []))].join('.');
 }).join(' ');
 
-const hiddenDays = (slug) => secrets.flatMap((secret, index) => (secret.has(slug) ? [index - 1] : []));
+export const hiddenDays = (slug) => secrets.flatMap((secret, index) => (secret.has(slug) ? [index - 1] : []));
 
 export function matchupBand(a, b) {
     const band = bandFor([a, b].map(({ slug, name }) => ({ s: slug, n: name })), pools);

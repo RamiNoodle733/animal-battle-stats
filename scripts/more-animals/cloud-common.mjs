@@ -8,8 +8,8 @@ const list = JSON.parse(readFileSync(new URL('list.json', import.meta.url), 'utf
 export const languages = 'en de es fr it pt nl pl ru sv tr id ja ar'.split(' ');
 
 export function shardAnimals(shard) {
-    if (!Number.isInteger(shard) || shard < 1 || shard > 13 || list.length !== 650) {
-        throw new Error('Expected --shard 1..13 and 650 animals');
+    if (!Number.isInteger(shard) || shard < 1 || shard > Math.ceil(list.length / 50)) {
+        throw new Error('Expected a --shard of this list');
     }
     return list.slice((shard - 1) * 50, shard * 50);
 }

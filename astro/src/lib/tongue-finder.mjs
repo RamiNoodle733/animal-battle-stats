@@ -154,7 +154,10 @@ export function makeTongue(roster, { names, general = {}, kinds = {}, never: ins
         const fits = ({ animal, ways: all }) => {
             if (meant.includes(animal.s)) return 200 - meant.indexOf(animal.s);
             // The name on the screen comes before another word for the same animal.
-            return Math.max(...all.map((way, at) => (at ? 0 : 5) + (way === typed ? 100 : way.startsWith(typed) ? 80 : way.split(' ').some((word) => word.startsWith(typed)) ? 60 : typed.length > 1 && way.includes(typed) ? 40 : 0)));
+            return Math.max(...all.map((way, at) => {
+                const fit = way === typed ? 100 : way.startsWith(typed) ? 80 : way.split(' ').some((word) => word.startsWith(typed)) ? 60 : typed.length > 1 && way.includes(typed) ? 40 : 0;
+                return fit && fit + (at ? 0 : 5);
+            }));
         };
         let found = ledger.map((entry) => ({ animal: entry.animal, fit: fits(entry) })).filter(({ fit }) => fit).sort((a, b) => b.fit - a.fit || a.animal.r - b.animal.r).map(({ animal }) => animal);
         if (!found.length && typed.length > 3) {

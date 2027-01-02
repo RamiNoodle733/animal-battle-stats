@@ -129,9 +129,9 @@ export function makeTongue(code, said, count) {
         };
     }
     if (ja) for (const [id, list] of Object.entries(words.no_words || {})) {
-        const exclude = set(list), match = inName[id];
+        const exclude = set(list), match = inName[id], sure = set(words.yes_words?.[id] || []); // a ウミウシ is no cow
         const fragments = words.no_parts?.[id] || [];
-        inName[id] = name => !exclude.has(japanese(name)) && match(fragments.reduce((s, part) => s.replaceAll(part, '〇'), kana(name)));
+        inName[id] = name => sure.has(japanese(name)) || !exclude.has(japanese(name)) && match(fragments.reduce((s, part) => s.replaceAll(part, '〇'), kana(name)));
     }
     const letters = ja ? writtenKana : whole;
     const rules = new Map();

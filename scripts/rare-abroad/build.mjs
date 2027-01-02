@@ -1,6 +1,6 @@
 // Step 2 per language: names files, game.json, page.json, ladders.json -> W/data/rare/abroad/<code>. node build.mjs [first day] [codes…] [--new-days]
 import fs from 'node:fs';
-import { baseFile, cache, here, ours, root } from './where.mjs';
+import { baseFile, cache, here, ours, root, fixOf } from './where.mjs';
 import { BAD, CLERGY, FAMILY_NAME, FRESH } from './shown.mjs';
 
 const read = (f, or) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (or !== undefined && e.code === 'ENOENT') return or; throw new Error(`${f}: ${e.message}`); } };
@@ -39,10 +39,10 @@ const THING = {
 const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 for (const code of codes) {
     const flat = code === 'ja' ? japanese : standard;
-    const raw = read(`${here}/said/${code}.json`), fix = read(`${here}/fix/${code}.json`, {}), wrong = [], leadsTo = new Map(), known = (who) => { const q = leadsTo.get(en.keyOf(who)) || idOf(who); if (!q) wrong.push(who); return q; }, tongues = read(baseFile(code)), daily = read(`${root}/data/tongues/daily/${code}.json`, {}).lines || EXTRA[code];
+    const raw = read(`${here}/said/${code}.json`), fix = fixOf(code), wrong = [], leadsTo = new Map(), known = (who) => { const q = leadsTo.get(en.keyOf(who)) || idOf(who); if (!q) wrong.push(who); return q; }, tongues = read(baseFile(code)), daily = read(`${root}/data/tongues/daily/${code}.json`, {}).lines || EXTRA[code];
     const fresh = FRESH.includes(code);
     const words = { ...raw.words }; for (const [id, more] of Object.entries(fix.words || {})) words[id] = [...new Set([...words[id], ...more])];
-    if (code === 'ja') Object.assign(words, { no_words: fix.no_words, no_parts: fix.no_parts });
+    if (code === 'ja') Object.assign(words, { no_words: fix.no_words, no_parts: fix.no_parts, yes_words: fix.yes_words });
     else for (const [id, less] of Object.entries(fix.no_words || {})) words[id] = words[id].filter((w) => !less.includes(w));
     words.job = [...new Set([...words.job, ...CLERGY[code]])];
     // ---- the animals, each with the name it goes by first

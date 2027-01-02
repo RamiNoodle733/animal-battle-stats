@@ -37,3 +37,15 @@ export const baseFile = (code) => {
     const site = `${root}/data/tongues/${code}.json`;
     return fs.existsSync(site) ? site : `${here}/base/${code}.json`;
 };
+
+// What we correct and add by hand, fix/<code>.json, with the long lists of more/<code>.json: { animals: [[Wikidata id or null, groups, look-ups
+// or null, name]], names: { "a name that is there": ["other spellings"] } }.
+export function fixOf(code) {
+    const read = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});
+    const fix = read(`${here}/fix/${code}.json`), { animals = [], names = {} } = read(`${here}/more/${code}.json`);
+    fix.rows = [...(fix.rows || []), ...animals.map(([q, groups, , name]) => [q, name, groups, name])];
+    fix.looks = { ...fix.looks, ...Object.fromEntries(animals.filter(([, , looks]) => looks !== null).map(([q, , looks, name]) => [q || name, looks])) };
+    fix.more = { ...fix.more };
+    for (const [name, others] of Object.entries(names)) fix.more[name] = [...new Set([...(fix.more[name] || []), ...others])];
+    return fix;
+}

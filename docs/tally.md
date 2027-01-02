@@ -12,6 +12,8 @@ from browsers that block it. It counts what happened and never who: no name, no 
 | `test/tally.test.js` | Its rules, without Cloudflare (part of `npm test`) |
 
 Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two weeks, `hours` today by the hour, both in Chicago's time.
+Paid plans (`vip_paid_*`) are only in the answer to whoever sends the stream's key, `Authorization: Bearer <key>`. Its sha256 stands in
+`data/own-rounds.json`.
 
     vs_band                                  taps into Extreme Diff from the matchup band, once per page view
     many_fight                               first How many fight in a visit

@@ -141,6 +141,41 @@ test('the Japanese game gets its eleven sums over all days and nothing else, and
     try { assert.equal((await ask()).status, 503); } finally { console.error = log; }
 });
 
+test('paid plans are only in the answer for whoever has the stream’s key', async t => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const settings = require('../data/own-rounds.json'), real = settings.stream, key = 'ab'.repeat(24);
+    t.after(() => { settings.stream = real; });
+    settings.stream = require('node:crypto').createHash('sha256').update('own:' + key).digest('hex');
+    const one = new Tally(storage());
+    const env = { PUBLIC_ABS_VIP: 'on', TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
+    for (const name of ['vip_paid_month', 'vip_open', 'share']) assert.equal((await send(name)).status, 204);
+    const ask = async (headers) => {
+        const { days, hours } = await (await tally(new Request('https://game.test/api/tally', { headers }), env)).json();
+        return [days, hours].map(group => Object.keys(Object.values(group)[0]).sort());
+    };
+    const open = ['share', 'vip_open'], all = [...open, 'vip_paid_month'];
+    assert.deepEqual(await ask({}), [open, open]);
+    for (const wrong of ['cd'.repeat(24), key + 'a', key.slice(1), 'Bearer', real]) assert.deepEqual(await ask({ Authorization: 'Bearer ' + wrong }), [open, open]);
+    assert.deepEqual(await ask({ Authorization: 'Bearer ' + key }), [all, all]);
+});
+
+test('sums that are too big for one row stay in memory', async () => {
+    const { Tally } = await import('../edge/tally.mjs');
+    const ctx = storage(), { sql } = ctx.storage, exec = sql.exec;
+    sql.exec = function (words, ...values) {
+        if (words.startsWith('INSERT INTO finished')) throw new Error('string or blob too big');
+        return exec.call(this, words, ...values);
+    };
+    const one = new Tally(ctx), log = console.error, now = Date.now();
+    one.add('share', 3, now - 7200000);
+    one.add('share', 2, now);
+    console.error = () => {};
+    try {
+        for (let i = 0; i < 2; i++) assert.equal(Object.values(one.read(now).days).reduce((sum, day) => sum + day.share, 0), 5);
+    } finally { console.error = log; }
+});
+
 test('dare, review and extra round counts are private to the enabled edition and never sampled', async () => {
     const { Tally, tally } = await import('../edge/tally.mjs');
     const one = new Tally(storage());

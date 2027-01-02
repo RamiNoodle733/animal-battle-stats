@@ -162,7 +162,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           # Everything it is made of. A deploy drops the lines of the parties that are playing, so it only happens when something changed.
-          build="$(cat edge/party.mjs edge/party-room.mjs edge/tally.mjs edge/party.wrangler.jsonc lib/game-day.mjs astro/src/lib/{contact,counted,five,held,lion,lion-questions,rare,room}.mjs data/{lion,roblox-animal-games}.json data/rare/names/*.json | sha256sum | cut -c1-12)"
+          build="$(cat edge/party.mjs edge/party-room.mjs edge/tally.mjs edge/party.wrangler.jsonc lib/game-day.mjs astro/src/lib/{contact,counted,five,held,lion,lion-questions,rare,room}.mjs data/{lion,own-rounds,roblox-animal-games}.json data/rare/names/*.json | sha256sum | cut -c1-12)"
           if curl -s -m 10 https://animalbattlestats.com/api/tally | grep -q "\"build\":\"$build\""; then
             echo "The parties and the counter didn't change, so they stay as they are ($build)." >> "$GITHUB_STEP_SUMMARY"
             exit 0

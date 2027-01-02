@@ -1,13 +1,15 @@
-/* global URL, Response, console */
+/* global URL, Response, TextEncoder, console, crypto */
 // How often each game is started and finished, hour by hour, and nothing about who: a page says "rare_start" and one number goes up
 // (astro/src/lib/counted.mjs has the names). Google's report knows the same, but only hours later and not from everybody. docs/tally.md
 //
 //   POST /api/tally   what happened, as plain text, or several things with a space between them
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
 //   GET  /api/tally?tiers=feral, ?missed and ?beat   sums over all days
+// Paid plans (vip_paid_*) are only in the answer to whoever sends the stream's key: Authorization: Bearer <key>.
 import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
 import { HELD, TAKE } from '../astro/src/lib/held.mjs';
 import { bookOf, filesForKey, keyOf } from '../astro/src/lib/rare.mjs';
+import own from '../data/own-rounds.json' with { type: 'json' };
 import data from '../data/roblox-animal-games.json' with { type: 'json' };
 
 const rosters = new Map(data.games.map(({ code, animals }) => [code, new Set(animals)]));
@@ -147,7 +149,12 @@ export class Tally {
         for (const old of Object.keys(past.hours)) if (old !== today) delete past.hours[old];
         past.hour = hour;
         const { days, hours, always } = past;
-        this.sql.exec('INSERT INTO finished (one, hour, sums) VALUES (1, ?, ?) ON CONFLICT (one) DO UPDATE SET hour = excluded.hour, sums = excluded.sums', hour, JSON.stringify({ days, hours, always }));
+        try {
+            this.sql.exec('INSERT INTO finished (one, hour, sums) VALUES (1, ?, ?) ON CONFLICT (one) DO UPDATE SET hour = excluded.hour, sums = excluded.sums', hour, JSON.stringify({ days, hours, always }));
+        } catch (error) {
+            // A row holds 2 MB. Above that the sums stay in memory, and only a new start adds everything up again.
+            console.error('[tally]', error?.message || error);
+        }
         return past;
     }
 
@@ -183,6 +190,14 @@ const theOne = (env) => env.TALLY.get(env.TALLY.idFromName('all'));
 // For our own Workers: count([["lion_party", 1], ["lion_people", 4]])
 export const count = (env, list) => theOne(env).fetch('https://tally/', { method: 'POST', body: JSON.stringify(list) });
 
+// The repository only has the key's sha256, the same one the live round goes by (lib/own-round.js).
+async function ours(request) {
+    const [, key] = /^Bearer ([0-9a-f]{48})$/.exec(request.headers.get('Authorization') || '') || [];
+    if (!key) return false;
+    const sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('own:' + key));
+    return [...new Uint8Array(sum)].map((byte) => byte.toString(16).padStart(2, '0')).join('') === own.stream;
+}
+
 export async function tally(request, env) {
     const url = new URL(request.url);
     const headers = { 'Cache-Control': 'no-store' };
@@ -206,8 +221,11 @@ export async function tally(request, env) {
                 return Response.json({ days: { all } }, { headers: { 'Cache-Control': 'public, max-age=300' } });
             }
             const data = await (await theOne(env).fetch('https://tally/')).json();
+            const paid = await ours(request);
             for (const group of [data.days, data.hours]) {
-                for (const counts of Object.values(group)) for (const name of Object.keys(counts)) if (!visible(name)) delete counts[name];
+                for (const counts of Object.values(group)) for (const name of Object.keys(counts)) {
+                    if (!visible(name) || (name.startsWith('vip_paid_') && !paid)) delete counts[name];
+                }
             }
             return Response.json({ build: env.BUILD || '', ...data }, { headers });
         }

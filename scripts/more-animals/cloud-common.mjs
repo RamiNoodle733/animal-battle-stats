@@ -15,9 +15,14 @@ export function shardAnimals(shard) {
 }
 
 export function options() {
-    const { values } = parseArgs({ options: { shard: { type: 'string' }, out: { type: 'string' } } });
+    const { values } = parseArgs({ options: { shard: { type: 'string' }, out: { type: 'string' }, again: { type: 'string' } } });
     const shard = Number(values.shard);
-    return { shard, animals: shardAnimals(shard), out: values.out || join('.cache', 'more-animals', String(shard)) };
+    const out = values.out || join('.cache', 'more-animals', String(shard));
+    if (!values.again) return { shard, animals: shardAnimals(shard), out };
+    // A second, deeper search for the animals nobody found a good photo of: { slug: [page numbers already looked at] }, 25 to a shard.
+    const again = JSON.parse(readFileSync(values.again, 'utf8'));
+    const all = Array.from({ length: 13 }, (_, i) => shardAnimals(i + 1)).flat().filter(({ slug }) => again[slug]);
+    return { shard, animals: all.slice((shard - 1) * 25, shard * 25), out, again };
 }
 
 export function checkpoint(file, data) {

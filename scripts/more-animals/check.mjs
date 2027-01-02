@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
+import console from 'node:console';
+import process from 'node:process';
 import engine from '../../js/battle-engine.js';
 import audit from '../audit/checks.js';
-import reference from '../audit/reference-matchups.js';
-import {canFight, deal, fight, NEVER_OURS} from '../../astro/src/lib/extreme-diff.mjs';
-import {arenaOf} from '../../astro/src/lib/barely.mjs';
-import {existing, local, old, read, save, slug, write} from './source.mjs';
+import {fight} from '../../astro/src/lib/extreme-diff.mjs';
+import {existing, local, old, read, save as store, slug, write as put} from './source.mjs';
 import {head, sub, points} from './traits.mjs';
-import {rate,validate} from './ruler.mjs';
+// Reproduce the archived 40 and the original fit. assemble.mjs replays the
+// same expectations on the repaired ruler and the new sourced profiles.
+import {originalRate,validate} from './ruler.mjs';
+import {allowed, controls, daily, firstBets} from './replay.mjs';
+
+const verify=process.argv.includes('--verify');
+const save=verify ? (file,value)=>assert.ok(JSON.stringify(read(file))===JSON.stringify(value),file) : store;
+const write=verify ? (file,value)=>assert.equal(local(file).replaceAll('\r','').trimEnd(),value.trimEnd(),file) : put;
 
 const list=read('list.json'), input=read('first-40.json');
 const validation=read('validation.json');
@@ -27,7 +33,7 @@ for (const slope of Object.values(current.slopes)) assert.ok(Math.abs(slope)<0.5
 const method=current.best;
 const candidates=input.map(a=>{
     const fighter={...a,traits:{...a.traits,...points.arenaByPlan[a.plan]}};
-    return {...fighter,...rate(fighter,method)};
+    return {...fighter,...originalRate(fighter,method)};
 });
 if(!process.argv.includes('--rate')) assert.deepEqual(candidates,input,'Stale scores. Review inputs and use --rate.');
 const before=audit.fighters(old,audit.loadHuman());
@@ -80,37 +86,8 @@ for (const [i,a] of candidates.entries()) {
     }
     byName.set(a.name,a);
 }
-const {ONE_V_ONE,GROUPS,ARENAS}=reference;
-function benchmarks(db) {
-    return [...ONE_V_ONE.map(([a,b])=>engine.compare(db.get(a),db.get(b)).probability),
-        ...GROUPS.map(([a,n,b,m])=>engine.compareGroups(db.get(a),db.get(b),n,m).probability),
-        ...ARENAS.map(([a,b,arena])=>engine.compare(db.get(a),db.get(b),{arena}).probability)];
-}
-const baseline=benchmarks(before);
-assert.deepEqual(benchmarks(byName),baseline);
-const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const pools=read('../../data/extreme-diff-fighters.json');
-const originalPools=structuredClone(pools);
-const opening=pool=>Array.from({length:16},(_,day)=>deal(day,pool));
-const locked={reference:hash(baseline),pools:hash(pools),days0to15:hash(opening(originalPools))};
-assert.deepEqual(locked,read('baseline.json'),'Existing reference results or day sequence changed');
-
-const fights=[];
-const fixtures=local('expectations.txt').trim().split(/\r?\n/).filter(s=>!s.startsWith('#'));
-assert.deepEqual(fixtures.map(s=>s.split('|')[0]),input.map(a=>a.name));
-for (const line of fixtures) {
-    const [name,beats,loses]=line.split('|');
-    const opponents=new Set();
-    for(const [expected,text] of [['win',beats],['loss',loses]]) {
-        for(const foe of text.split(',').filter(Boolean)) {
-            assert.ok(before.has(foe)&&foe!=='Human'&&!opponents.has(foe),name+' / '+foe);
-            opponents.add(foe);
-            const {end,percent}=fight(engine,byName.get(name),before.get(foe),'neutral');
-            fights.push({name,foe,expected,end,percent});
-        }
-    }
-    assert.equal(opponents.size,10,name);
-}
+const {baseline,pools}=controls(before,byName);
+const fights=firstBets(input,before,byName);
 const misses=fights.filter(f=>f.expected!==f.end);
 for (const f of misses) console.log(f.name,'vs',f.foe,'expected',f.expected,'got',f.end,f.percent+'%');
 console.log(fights.length,'expectations,',misses.length,'misses,',baseline.length,'references identical');
@@ -150,49 +127,7 @@ const flagged=board.filter(x=>x.added&&x.flag);
 console.log('Neutral pairs involving additions',pairs,'flagged',flagged.map(a=>[a.name,a.vsSimilar]));
 save('bands.json',bands);
 
-function allowed(a,arena) {
-    const s=slug(a.name);
-    const g=a.type==='Bird'?'birds':['Insect','Arachnid','Arthropod','Invertebrate'].includes(a.type)?'bugs':'';
-    return canFight({s,g,gr:a.traits.land*10+a.traits.water},arena);
-}
-const newSet=new Set(candidates.map(a=>a.name));
-const rows=[];
-const bySlug=new Map(all.map(a=>[slug(a.name),a]));
-function countAnswers(s,arena) {
-    const b=bySlug.get(s);
-    assert.ok(b&&allowed(b,arena),s);
-    const winners=roster=>roster.filter(a=>a!==b&&allowed(a,arena)&&!NEVER_OURS.includes(slug(a.name))).filter(a=>{
-        const result=fight(engine,a,b,arena);
-        return result.end==='win'&&result.hp<=15;
-    }).map(a=>a.name).sort();
-    const was=winners(all.slice(0,old.length)),now=winners(all);
-    assert.deepEqual(now.filter(n=>!newSet.has(n)),was);
-    return {arena,opponent:b.name,before:was.length,after:now.length,added:now.filter(n=>newSet.has(n))};
-}
-for (const [arena,opponents] of Object.entries(pools)) for(const s of opponents) rows.push(countAnswers(s,arena));
-assert.deepEqual(pools,originalPools); assert.deepEqual(opening(pools),opening(originalPools));
-// The pools contain 198 distinct opponents. Complete the 200 with playable
-// warm-ups selected from the old roster alone, before considering new answers.
-const seen=new Set();
-const unique=[],repeat=[];
-for(const r of rows) {
-    (seen.has(r.opponent)?repeat:unique).push(r);
-    seen.add(r.opponent);
-}
-const models=Object.fromEntries(Object.keys(pools).map(arena=>[arena,new Map(
-    all.slice(0,old.length).filter(a=>allowed(a,arena)).map(a=>[slug(a.name),a]))]));
-const practice=[];
-for (const s of [...models.water.keys()].sort()) {
-    if(unique.length+practice.length>=200) break;
-    if(!seen.has(bySlug.get(s).name)&&arenaOf(engine,models,s,pools)==='water') practice.push(countAnswers(s,'water'));
-}
-const ordered=[...unique,...practice,...repeat];
-assert.equal(new Set(ordered.slice(0,200).map(r=>r.opponent)).size,200);
-const summarize=group=>({count:group.length,before:group.reduce((s,x)=>s+x.before,0),after:group.reduce((s,x)=>s+x.after,0),
-    improved:group.filter(x=>x.after>x.before).length,lost:group.filter(x=>x.after<x.before).length});
-const summary={first200:summarize(ordered.slice(0,200)),unique:unique.length,all:summarize(rows),
-    land:summarize(rows.filter(r=>r.arena==='land')),water:summarize(rows.filter(r=>r.arena==='water'))};
-assert.equal(summary.first200.count,200);
+const {summary,practice,ordered,unique,rows}=daily(all,candidates,pools,true);
 if(process.argv.includes('--rate')) save('first-40.json',candidates);
 console.log(summary);
 save('close-wins.json',{summary,practice:practice.map(r=>r.opponent),opponents:ordered});

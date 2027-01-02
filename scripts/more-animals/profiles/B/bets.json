@@ -1,0 +1,302 @@
+[
+  {
+    "name": "Red wolf",
+    "foe": "Maned Wolf",
+    "expected": "win"
+  },
+  {
+    "name": "Asiatic black bear",
+    "foe": "Giant Panda",
+    "expected": "win"
+  },
+  {
+    "name": "Mule deer",
+    "foe": "Alpaca",
+    "expected": "win"
+  },
+  {
+    "name": "Green sea turtle",
+    "foe": "Emperor Penguin",
+    "expected": "win"
+  },
+  {
+    "name": "Beluga sturgeon",
+    "foe": "Pufferfish",
+    "expected": "win"
+  },
+  {
+    "name": "Pike",
+    "foe": "Goldfish",
+    "expected": "win"
+  },
+  {
+    "name": "Amazon river dolphin",
+    "foe": "Wels Catfish",
+    "expected": "win"
+  },
+  {
+    "name": "Atlantic bluefin tuna",
+    "foe": "Sailfish",
+    "expected": "win"
+  },
+  {
+    "name": "Common buzzard",
+    "foe": "Puffin",
+    "expected": "win"
+  },
+  {
+    "name": "Adder",
+    "foe": "Syrian Hamster",
+    "expected": "win"
+  },
+  {
+    "name": "Gray fox",
+    "foe": "Rabbit",
+    "expected": "win"
+  },
+  {
+    "name": "Javan rhinoceros",
+    "foe": "Giraffe",
+    "expected": "win"
+  },
+  {
+    "name": "Coral snake",
+    "foe": "Fancy Rat",
+    "expected": "win"
+  },
+  {
+    "name": "European polecat",
+    "foe": "Chinchilla",
+    "expected": "win"
+  },
+  {
+    "name": "American badger",
+    "foe": "Koala",
+    "expected": "win"
+  },
+  {
+    "name": "Tiger snake",
+    "foe": "Corn Snake",
+    "expected": "win"
+  },
+  {
+    "name": "Sumatran rhinoceros",
+    "foe": "Donkey",
+    "expected": "win"
+  },
+  {
+    "name": "White-tailed eagle",
+    "foe": "Goose",
+    "expected": "win"
+  },
+  {
+    "name": "Chinese alligator",
+    "foe": "Capybara",
+    "expected": "win"
+  },
+  {
+    "name": "Western gorilla",
+    "foe": "Llama",
+    "expected": "win"
+  },
+  {
+    "name": "American marten",
+    "foe": "Flying Squirrel",
+    "expected": "win"
+  },
+  {
+    "name": "African forest elephant",
+    "foe": "Hippopotamus",
+    "expected": "win"
+  },
+  {
+    "name": "Fishing cat",
+    "foe": "Sloth",
+    "expected": "win"
+  },
+  {
+    "name": "Mugger crocodile",
+    "foe": "Tapir",
+    "expected": "win"
+  },
+  {
+    "name": "Porbeagle",
+    "foe": "Goliath Grouper",
+    "expected": "win"
+  },
+  {
+    "name": "Lemon shark",
+    "foe": "Ocean Sunfish",
+    "expected": "win"
+  },
+  {
+    "name": "Iberian lynx",
+    "foe": "Quokka",
+    "expected": "win"
+  },
+  {
+    "name": "North Atlantic right whale",
+    "foe": "Basking Shark",
+    "expected": "win"
+  },
+  {
+    "name": "Salmon shark",
+    "foe": "Tuna",
+    "expected": "win"
+  },
+  {
+    "name": "Steller sea lion",
+    "foe": "Manatee",
+    "expected": "win"
+  },
+  {
+    "name": "Muskrat",
+    "foe": "Otter",
+    "expected": "loss"
+  },
+  {
+    "name": "Chipmunk",
+    "foe": "Stoat",
+    "expected": "loss"
+  },
+  {
+    "name": "Tarsier",
+    "foe": "Barn Owl",
+    "expected": "loss"
+  },
+  {
+    "name": "Earthworm",
+    "foe": "Ladybug",
+    "expected": "loss"
+  },
+  {
+    "name": "Turkey vulture",
+    "foe": "Golden Eagle",
+    "expected": "loss"
+  },
+  {
+    "name": "Vole",
+    "foe": "Black-footed Cat",
+    "expected": "loss"
+  },
+  {
+    "name": "Ringtail",
+    "foe": "Fisher",
+    "expected": "loss"
+  },
+  {
+    "name": "Fox squirrel",
+    "foe": "House Cat",
+    "expected": "loss"
+  },
+  {
+    "name": "Possum",
+    "foe": "Ocelot",
+    "expected": "loss"
+  },
+  {
+    "name": "Sardine",
+    "foe": "Lionfish",
+    "expected": "loss"
+  },
+  {
+    "name": "Mackerel",
+    "foe": "Piranha",
+    "expected": "loss"
+  },
+  {
+    "name": "Woodlouse",
+    "foe": "Giant Centipede",
+    "expected": "loss"
+  },
+  {
+    "name": "Pileated woodpecker",
+    "foe": "Peregrine Falcon",
+    "expected": "loss"
+  },
+  {
+    "name": "Blackbird",
+    "foe": "Kookaburra",
+    "expected": "loss"
+  },
+  {
+    "name": "Muscovy duck",
+    "foe": "Bald Eagle",
+    "expected": "loss"
+  },
+  {
+    "name": "Pheasant",
+    "foe": "Red Fox",
+    "expected": "loss"
+  },
+  {
+    "name": "Vicuña",
+    "foe": "Leopard",
+    "expected": "loss"
+  },
+  {
+    "name": "Sika deer",
+    "foe": "Cougar",
+    "expected": "loss"
+  },
+  {
+    "name": "Grouse",
+    "foe": "Northern Goshawk",
+    "expected": "loss"
+  },
+  {
+    "name": "Finch",
+    "foe": "Vampire Bat",
+    "expected": "loss"
+  },
+  {
+    "name": "Smooth stingray",
+    "foe": "Tiger Shark",
+    "expected": "loss"
+  },
+  {
+    "name": "Little penguin",
+    "foe": "Sea Otter",
+    "expected": "loss"
+  },
+  {
+    "name": "Dormouse",
+    "foe": "Saw-scaled Viper",
+    "expected": "loss"
+  },
+  {
+    "name": "Springbok",
+    "foe": "Cheetah",
+    "expected": "loss"
+  },
+  {
+    "name": "Trout",
+    "foe": "Barracuda",
+    "expected": "loss"
+  },
+  {
+    "name": "Mussel",
+    "foe": "Lobster",
+    "expected": "loss"
+  },
+  {
+    "name": "Fallow deer",
+    "foe": "Jaguar",
+    "expected": "loss"
+  },
+  {
+    "name": "Hornbill",
+    "foe": "Martial Eagle",
+    "expected": "loss"
+  },
+  {
+    "name": "Black swan",
+    "foe": "Alligator",
+    "expected": "loss"
+  },
+  {
+    "name": "Onager",
+    "foe": "Siberian Tiger",
+    "expected": "loss"
+  }
+]

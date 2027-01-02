@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import console from 'node:console';
+import process from 'node:process';
 import {pathToFileURL} from 'node:url';
 import {features, keys, head, sub, points} from './traits.mjs';
-import {old, save} from './source.mjs';
+import {old, read, save} from './source.mjs';
+import {capRatings, equipment, genus, locomotion, minds, passive, peakKmh, relatives, turning} from './scale.mjs';
 
 const round=n=>Math.round(n*100)/100;
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
@@ -113,10 +116,97 @@ export function validate() {
     return {best,results,slopes,bands,ranked};
 }
 const B=coefficients(rows);
-export function rate(animal,method) {
-    const scores=predictions(features(animal),rows,B)[method];
+function estimate(f,method) {
+    const scores=predictions(f,rows,B)[method];
     assert.ok(scores,'Choose a cross-validated method');
-    return {...Object.fromEntries(head.map((k,i)=>[k,scores[i]])),substats:Object.fromEntries(sub.map((k,i)=>[k,scores[6+i]]))};
+    return labelled(scores);
+}
+function ratings(scores) {
+    const take=cols=>Object.fromEntries(cols.map(k=>[k,scores[k]]));
+    return {...take(head),substats:take(sub)};
+}
+// Only for reproducing the frozen part-one packet. No new scores are
+// imported into the regression or its leave-one-out comparison.
+export const originalRate=(animal,method)=>ratings(estimate(features(animal),method));
+
+function prepare(input,method,record) {
+    const animal=reviewInput(input);
+    const f=features(animal);
+    const scores=estimate(f,method);
+    let last=record && animal!==input ? estimate(features(input),method) : {...scores};
+    function mark(rule) {
+        if(!record) return;
+        for(const k of keys) if(last[k]!==scores[k]) record(rule,animal.name,k,last[k],scores[k]);
+        last={...scores};
+    }
+    mark('Reviewed inputs');
+    const peak=peakKmh(animal);
+    if(f.speed!==null && peak===null) {
+        f.speed=null;
+        Object.assign(scores,estimate(f,method));
+    }
+    mark('Travel records');
+    if(['cruise','sprint'].includes(f.movement) || f.mechanism==='glide') {
+        // Remove both the table bonus and the learned movement effect from
+        // turns. The navigation allowance also applies to a sustained glide.
+        const glide=f.mechanism==='glide';
+        const neutral=features({...animal,speed_mps:peak===null?null:animal.speed_mps,
+            movement:['cruise','sprint'].includes(f.movement)?'ordinary':f.movement,
+            equipment:glide?f.weapon+' '+f.protection:animal.equipment});
+        const ordinary=estimate(neutral,method);
+        for(const k of ['agility','maneuverability']) scores[k]=ordinary[k];
+        if(f.movement==='cruise' || glide) {
+            for(const k of ['stamina','endurance']) scores[k]=Math.min(100,
+                Math.max(ordinary[k],scores[k])+(glide?points.mechanism.navigation[3]:0));
+        }
+    }
+    turning(animal,scores,f);
+    mark('Gait and turning');
+    locomotion(animal,scores,f);
+    mark(peak===null?'Build and weight':'Measured speed');
+    equipment(scores,f);
+    mark('Equipment');
+    passive(animal,scores,f);
+    mark('Passive bodies');
+    minds(animal,scores);
+    mark('Minds and waterfowl');
+    capRatings(animal,scores);
+    mark('Class ceilings');
+    return {animal,scores,f,mark};
+}
+
+export function rateAll(animals,method='relatives',record) {
+    const drafts=animals.map(a=>prepare(a,method,record));
+    for(const family of Object.values(Object.groupBy(drafts,d=>genus(d.animal)))) relatives(family);
+    return drafts.map(d=>{
+        d.mark('Relatives');
+        return ratings(d.scores);
+    });
+}
+
+// These are changes to observations, not scores. The two original block
+// files stay available for the before/after replay.
+export function reviewInput(a) {
+    if(a.scientific_name==='Inia geoffrensis' && a.movement==='slowSwim') return {...a,movement:'ordinary'};
+    if(a.scientific_name==='Berardius bairdii' && a.equipment==='bite blubber sonar') return {...a,equipment:'none blubber sonar'};
+    return a;
+}
+
+export function* profiles() {
+    for(const block of 'ABCD') yield* read('profiles/'+block+'/animals.json');
+}
+
+// Single-row callers use the same sibling inputs as the batch. Keep only
+// predictors, never the saved ratings, text or pictures.
+let siblings;
+export function rate(animal,method='relatives') {
+    siblings??=Object.groupBy(Array.from(profiles(),a=>{
+        const {name,scientific_name,type,plan,equipment,movement,traits,isSocial,isNocturnal,weight_kg,speed_mps,sources}=a;
+        return {name,scientific_name,type,plan,equipment,movement,traits,isSocial,isNocturnal,weight_kg,speed_mps,
+            sources:{speed_mps:sources.speed_mps}};
+    }),genus);
+    const peers=(siblings[genus(animal)]??[]).filter(a=>a.name!==animal.name);
+    return rateAll([animal,...peers],method)[0];
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
     const {ranked,...report}=validate();

@@ -223,9 +223,10 @@ for (const slug of pages) {
         const graph = JSON.parse(html.match(/<script[^>]*type="application\/ld\+json"[^>]*>([^]*?)<\/script>/)[1])['@graph'];
         const faq = graph.find((item) => item['@type'] === 'FAQPage').mainEntity;
         const clean = (s) => s.replace(/<!--[^]*?-->/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+        const expected = rankingPage(category(slug)).answer.sections;
         const visible = [...html.matchAll(/<h2\b[^>]*id="([^"]+)"[^>]*>([^]*?)<\/h2>\s*<p[^>]*>([^]*?)<\/p>/g)]
-            .filter(([, id]) => question(slug, id)).map(([, id, q, a]) => ({ id, q: clean(q), a: clean(a) }));
-        assert.deepEqual(visible, rankingPage(category(slug)).answer.sections.map(({ id, q, a }) => ({ id, q, a })));
+            .filter(([, id]) => expected.some(section => section.id === id)).map(([, id, q, a]) => ({ id, q: clean(q), a: clean(a) }));
+        assert.deepEqual(visible, expected.map(({ id, q, a }) => ({ id, q, a })));
         assert.deepEqual(faq.map((item) => [item.name, item.acceptedAnswer.text]), visible.map(({ q, a }) => [q, a]));
     });
 }

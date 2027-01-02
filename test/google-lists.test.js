@@ -75,7 +75,7 @@ test('Google leaves out these pages and nothing else, and they have a sitemap of
     const places = JSON.parse(execFileSync(process.execPath, ['--no-warnings', '--import', './scripts/json-hook.mjs', '--input-type=module', '-e', `
         const { RANK_PLACES } = await import('./astro/src/lib/rank-places.js');
         console.log(JSON.stringify(RANK_PLACES.map(one => one.path)));`], { cwd: root, encoding: 'utf8' }));
-    const all = new Set([...places, ...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...newcomers, ...CODES.map(pathIn), '/embed']);
+    const all = new Set([...places, ...(LISTS_ON_GOOGLE ? [] : lists()), ...fights().filter(one => !fightOnGoogle(one)), ...newcomers, ...CODES.map(pathIn), '/embed', '/compare/all']);
     const main = locs('sitemap.xml');
     assert.deepEqual(main.filter(left), [], 'the main sitemap only names pages for Google');
     assert.equal(fs.existsSync(path.join(dist, 'sitemap-lists.xml')), all.size > 0);

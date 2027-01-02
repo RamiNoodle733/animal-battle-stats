@@ -112,7 +112,7 @@ test('every animal and matchup page shows its drawn battle cards', { skip: !buil
                 assert.ok(exists(src), `${file}: ${src}`);
             }
             assert.match(html, /"@type":"ImageObject","@id":"[^"]+#card"/, `${file}: card ImageObject`);
-        } else if (file !== 'compare.html') {
+        } else if (!['compare.html', 'compare/all.html'].includes(file)) {
             const src = html.match(/<img class="verdict-cards" src="([^"]+)"/)?.[1];
             assert.equal(src, og, `${file}: face-off picture`);
         }

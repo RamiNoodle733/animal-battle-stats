@@ -1,0 +1,41 @@
+---
+import { directoryTitle, matchupIndex } from '../lib/matchup-index.js';
+
+const { standalone = false } = Astro.props;
+const { total, letters } = matchupIndex(!standalone);
+const Heading = standalone ? 'h1' : 'h2';
+const Letter = standalone ? 'h2' : 'h3';
+---
+<section class="mu-index panel" aria-labelledby="mu-index-title" data-matchup-index>
+    <Heading id="mu-index-title">{standalone ? directoryTitle : `All ${total.toLocaleString('en-US')} matchups`}</Heading>
+    {standalone ? <>
+        <p>Each fight appears once, under the first animal shown.</p>
+        <a class="btn btn-gold" href="/compare">Back to the simulator</a>
+    </> : <p>Every matchup that has a page of its own. Any other pair works in the simulator above.</p>}
+    <nav class="mu-jump plate-set" aria-label="Jump to a letter">
+        {letters.map(item => <a href={`#${item.id}`}>{item.letter}</a>)}
+    </nav>
+    {letters.map(item => (
+        <div class="mu-letter" id={item.id}>
+            <Letter>{item.letter}</Letter>
+            <dl set:html={item.html} />
+        </div>
+    ))}
+</section>
+
+<style>
+    .mu-index { display: block; max-width: 1560px; margin: 14px auto 0; padding: clamp(10px, 3vw, 24px); }
+    #mu-index-title { margin: 0; font: 900 clamp(1.6rem, 4vw, 2.35rem)/1.1 var(--font-display); text-wrap: balance; }
+    .mu-index p { margin: 6px 0 12px; color: var(--text-2); }
+    .mu-index .btn { min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+    .mu-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+    .mu-jump a { display: grid; place-items: center; width: 44px; font-weight: 800; }
+    .mu-letter { scroll-margin-top: calc(var(--hud-h) + 8px); }
+    .mu-letter :is(h2, h3) { margin: 10px 0; color: var(--gold-2); font: 900 1.65rem var(--font-display); }
+    .mu-letter dl { margin: 0; columns: 285px; column-gap: 22px; }
+    .mu-letter :global(dl > div) { break-inside: avoid; margin-bottom: 12px; }
+    .mu-letter :global(dt) { font-weight: 800; }
+    .mu-letter :global(dd) { margin: 0; font-size: .92rem; }
+    .mu-letter :global(dd a) { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding-right: 12px; color: var(--text-2); overflow-wrap: anywhere; }
+    .mu-letter :global(dd a:hover) { color: var(--gold-2); text-decoration: underline; }
+</style>

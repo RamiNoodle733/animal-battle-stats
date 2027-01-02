@@ -8,6 +8,7 @@ import { leaderboard } from './categories.js';
 import { SITE, absoluteUrl } from './site.js';
 import { fitTitle, fitDescription } from './seo.js';
 import { fmtRankingWeight } from './measurements.mjs';
+import { picks } from './player-picks.js';
 
 // "Strongest animals" -> "Strongest Animals"; the small words stay small.
 const titleCase = (text) => text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase()).replace(/(?<= )(With|The|In|Of|And)(?= )/g, (word) => word.toLowerCase());
@@ -31,6 +32,10 @@ const bites = Object.entries(measures.animals)
 export function rankingAnswer(slug) {
     if (!words[slug]?.answers) return null;
     const answer = JSON.parse(JSON.stringify(words[slug]).replaceAll('{all}', animals.length).replaceAll('{bites}', bites.length));
+    if (slug === 'strongest' && picks?.question) {
+        const fight = answer.sections.findIndex(section => section.id === 'fight');
+        answer.sections.splice(fight + 1, 0, picks.question);
+    }
     // Study weights belong to the study. A profile reference uses the same animal as the table.
     const write = (line, unit) => line.replace(/\{kg:([\w-]+)\}/g, (_, key) => {
         const pair = fmtRankingWeight(Number(key) || getAnimal(key).weight_kg);

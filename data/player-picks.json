@@ -1,0 +1,1580 @@
+{
+  "from": "2026-12-23",
+  "to": "2026-12-31",
+  "picks": 3716,
+  "players": 59,
+  "most": "siberian-tiger",
+  "animals": [
+    {
+      "slug": "african-elephant",
+      "sent": 26,
+      "won": 26,
+      "lost": 0,
+      "draw": 0,
+      "hp": 99
+    },
+    {
+      "slug": "african-lion",
+      "sent": 60,
+      "won": 44,
+      "lost": 16,
+      "draw": 0,
+      "hp": 83
+    },
+    {
+      "slug": "african-wild-dog",
+      "sent": 20,
+      "won": 11,
+      "lost": 9,
+      "draw": 0,
+      "hp": 81
+    },
+    {
+      "slug": "alligator",
+      "sent": 30,
+      "won": 22,
+      "lost": 8,
+      "draw": 0,
+      "hp": 73
+    },
+    {
+      "slug": "alligator-snapping-turtle",
+      "sent": 31,
+      "won": 22,
+      "lost": 9,
+      "draw": 0,
+      "hp": 64
+    },
+    {
+      "slug": "asian-elephant",
+      "sent": 23,
+      "won": 23,
+      "lost": 0,
+      "draw": 0,
+      "hp": 99
+    },
+    {
+      "slug": "beaver",
+      "sent": 21,
+      "won": 16,
+      "lost": 5,
+      "draw": 0,
+      "hp": 53
+    },
+    {
+      "slug": "bengal-tiger",
+      "sent": 36,
+      "won": 30,
+      "lost": 6,
+      "draw": 0,
+      "hp": 51
+    },
+    {
+      "slug": "black-caiman",
+      "sent": 27,
+      "won": 23,
+      "lost": 4,
+      "draw": 0,
+      "hp": 78
+    },
+    {
+      "slug": "black-panther",
+      "sent": 22,
+      "won": 12,
+      "lost": 10,
+      "draw": 0,
+      "hp": 76
+    },
+    {
+      "slug": "bull-shark",
+      "sent": 32,
+      "won": 20,
+      "lost": 12,
+      "draw": 0,
+      "hp": 64
+    },
+    {
+      "slug": "chimpanzee",
+      "sent": 37,
+      "won": 27,
+      "lost": 10,
+      "draw": 0,
+      "hp": 63
+    },
+    {
+      "slug": "cougar",
+      "sent": 34,
+      "won": 30,
+      "lost": 4,
+      "draw": 0,
+      "hp": 64
+    },
+    {
+      "slug": "elephant-seal",
+      "sent": 31,
+      "won": 31,
+      "lost": 0,
+      "draw": 0,
+      "hp": 91
+    },
+    {
+      "slug": "elk",
+      "sent": 21,
+      "won": 16,
+      "lost": 5,
+      "draw": 0,
+      "hp": 58
+    },
+    {
+      "slug": "gaur",
+      "sent": 22,
+      "won": 22,
+      "lost": 0,
+      "draw": 0,
+      "hp": 59
+    },
+    {
+      "slug": "gray-wolf",
+      "sent": 36,
+      "won": 28,
+      "lost": 8,
+      "draw": 0,
+      "hp": 58
+    },
+    {
+      "slug": "great-white-shark",
+      "sent": 49,
+      "won": 49,
+      "lost": 0,
+      "draw": 0,
+      "hp": 86
+    },
+    {
+      "slug": "grizzly-bear",
+      "sent": 26,
+      "won": 15,
+      "lost": 11,
+      "draw": 0,
+      "hp": 71
+    },
+    {
+      "slug": "harpy-eagle",
+      "sent": 23,
+      "won": 18,
+      "lost": 5,
+      "draw": 0,
+      "hp": 56
+    },
+    {
+      "slug": "hippopotamus",
+      "sent": 28,
+      "won": 28,
+      "lost": 0,
+      "draw": 0,
+      "hp": 98
+    },
+    {
+      "slug": "honey-badger",
+      "sent": 40,
+      "won": 26,
+      "lost": 14,
+      "draw": 0,
+      "hp": 70
+    },
+    {
+      "slug": "jaguar",
+      "sent": 30,
+      "won": 21,
+      "lost": 9,
+      "draw": 0,
+      "hp": 75
+    },
+    {
+      "slug": "kangal",
+      "sent": 21,
+      "won": 14,
+      "lost": 7,
+      "draw": 0,
+      "hp": 59
+    },
+    {
+      "slug": "leopard",
+      "sent": 41,
+      "won": 26,
+      "lost": 15,
+      "draw": 0,
+      "hp": 78
+    },
+    {
+      "slug": "lynx",
+      "sent": 25,
+      "won": 19,
+      "lost": 6,
+      "draw": 0,
+      "hp": 62
+    },
+    {
+      "slug": "mako-shark",
+      "sent": 48,
+      "won": 45,
+      "lost": 3,
+      "draw": 0,
+      "hp": 76
+    },
+    {
+      "slug": "marlin",
+      "sent": 28,
+      "won": 16,
+      "lost": 12,
+      "draw": 0,
+      "hp": 49
+    },
+    {
+      "slug": "monitor-lizard",
+      "sent": 35,
+      "won": 20,
+      "lost": 15,
+      "draw": 0,
+      "hp": 83
+    },
+    {
+      "slug": "moose",
+      "sent": 25,
+      "won": 22,
+      "lost": 3,
+      "draw": 0,
+      "hp": 82
+    },
+    {
+      "slug": "moray-eel",
+      "sent": 26,
+      "won": 23,
+      "lost": 3,
+      "draw": 0,
+      "hp": 58
+    },
+    {
+      "slug": "nile-crocodile",
+      "sent": 26,
+      "won": 26,
+      "lost": 0,
+      "draw": 0,
+      "hp": 86
+    },
+    {
+      "slug": "ocean-sunfish",
+      "sent": 21,
+      "won": 13,
+      "lost": 8,
+      "draw": 0,
+      "hp": 65
+    },
+    {
+      "slug": "ostrich",
+      "sent": 20,
+      "won": 18,
+      "lost": 2,
+      "draw": 0,
+      "hp": 69
+    },
+    {
+      "slug": "otter",
+      "sent": 21,
+      "won": 12,
+      "lost": 9,
+      "draw": 0,
+      "hp": 86
+    },
+    {
+      "slug": "pangolin",
+      "sent": 21,
+      "won": 19,
+      "lost": 2,
+      "draw": 0,
+      "hp": 85
+    },
+    {
+      "slug": "polar-bear",
+      "sent": 34,
+      "won": 29,
+      "lost": 3,
+      "draw": 2,
+      "hp": 88
+    },
+    {
+      "slug": "pygmy-hippopotamus",
+      "sent": 21,
+      "won": 10,
+      "lost": 11,
+      "draw": 0,
+      "hp": 79
+    },
+    {
+      "slug": "saltwater-crocodile",
+      "sent": 49,
+      "won": 46,
+      "lost": 3,
+      "draw": 0,
+      "hp": 72
+    },
+    {
+      "slug": "sawfish",
+      "sent": 23,
+      "won": 20,
+      "lost": 3,
+      "draw": 0,
+      "hp": 77
+    },
+    {
+      "slug": "sea-lion",
+      "sent": 26,
+      "won": 17,
+      "lost": 9,
+      "draw": 0,
+      "hp": 80
+    },
+    {
+      "slug": "secretary-bird",
+      "sent": 21,
+      "won": 19,
+      "lost": 2,
+      "draw": 0,
+      "hp": 71
+    },
+    {
+      "slug": "siberian-tiger",
+      "sent": 61,
+      "won": 36,
+      "lost": 25,
+      "draw": 0,
+      "hp": 73
+    },
+    {
+      "slug": "snapping-turtle",
+      "sent": 24,
+      "won": 12,
+      "lost": 12,
+      "draw": 0,
+      "hp": 81
+    },
+    {
+      "slug": "snow-leopard",
+      "sent": 24,
+      "won": 22,
+      "lost": 2,
+      "draw": 0,
+      "hp": 71
+    },
+    {
+      "slug": "swordfish",
+      "sent": 25,
+      "won": 10,
+      "lost": 15,
+      "draw": 0,
+      "hp": 92
+    },
+    {
+      "slug": "tiger-shark",
+      "sent": 23,
+      "won": 23,
+      "lost": 0,
+      "draw": 0,
+      "hp": 80
+    }
+  ],
+  "opponents": [
+    {
+      "slug": "giraffe",
+      "fights": 34,
+      "beaten": 9,
+      "top": [
+        "siberian-tiger"
+      ],
+      "times": 4
+    },
+    {
+      "slug": "mako-shark",
+      "fights": 33,
+      "beaten": 9,
+      "top": [
+        "tiger-shark"
+      ],
+      "times": 5
+    },
+    {
+      "slug": "jaguar",
+      "fights": 41,
+      "beaten": 14,
+      "top": [
+        "african-lion"
+      ],
+      "times": 6
+    },
+    {
+      "slug": "snow-leopard",
+      "fights": 26,
+      "beaten": 9,
+      "top": [
+        "leopard"
+      ],
+      "times": 6
+    },
+    {
+      "slug": "bengal-tiger",
+      "fights": 91,
+      "beaten": 35,
+      "top": [
+        "siberian-tiger"
+      ],
+      "times": 18
+    },
+    {
+      "slug": "hyena",
+      "fights": 25,
+      "beaten": 10,
+      "top": [
+        "cougar"
+      ],
+      "times": 4
+    },
+    {
+      "slug": "tiger-shark",
+      "fights": 24,
+      "beaten": 10,
+      "top": [
+        "great-white-shark"
+      ],
+      "times": 5
+    },
+    {
+      "slug": "honey-badger",
+      "fights": 26,
+      "beaten": 11
+    },
+    {
+      "slug": "leopard-seal",
+      "fights": 21,
+      "beaten": 9,
+      "top": [
+        "great-white-shark",
+        "ocean-sunfish",
+        "sea-lion"
+      ],
+      "times": 3
+    },
+    {
+      "slug": "hammerhead-shark",
+      "fights": 28,
+      "beaten": 13,
+      "top": [
+        "mako-shark"
+      ],
+      "times": 5
+    },
+    {
+      "slug": "wild-horse",
+      "fights": 34,
+      "beaten": 16
+    },
+    {
+      "slug": "ostrich",
+      "fights": 23,
+      "beaten": 11,
+      "top": [
+        "snow-leopard"
+      ],
+      "times": 2
+    },
+    {
+      "slug": "thresher-shark",
+      "fights": 23,
+      "beaten": 11,
+      "top": [
+        "bull-shark",
+        "marlin"
+      ],
+      "times": 4
+    },
+    {
+      "slug": "aardvark",
+      "fights": 38,
+      "beaten": 19
+    },
+    {
+      "slug": "sawfish",
+      "fights": 26,
+      "beaten": 13,
+      "top": [
+        "mako-shark",
+        "swordfish"
+      ],
+      "times": 3
+    },
+    {
+      "slug": "bottlenose-dolphin",
+      "fights": 46,
+      "beaten": 24,
+      "top": [
+        "marlin"
+      ],
+      "times": 5
+    },
+    {
+      "slug": "beaver",
+      "fights": 34,
+      "beaten": 18
+    },
+    {
+      "slug": "marlin",
+      "fights": 34,
+      "beaten": 18,
+      "top": [
+        "swordfish"
+      ],
+      "times": 7
+    },
+    {
+      "slug": "german-shepherd",
+      "fights": 45,
+      "beaten": 24,
+      "top": [
+        "kangal"
+      ],
+      "times": 5
+    },
+    {
+      "slug": "polar-bear",
+      "fights": 41,
+      "beaten": 22,
+      "top": [
+        "hippopotamus"
+      ],
+      "times": 6
+    },
+    {
+      "slug": "clouded-leopard",
+      "fights": 20,
+      "beaten": 11,
+      "top": [
+        "snow-leopard"
+      ],
+      "times": 4
+    },
+    {
+      "slug": "sea-otter",
+      "fights": 25,
+      "beaten": 14
+    },
+    {
+      "slug": "lynx",
+      "fights": 50,
+      "beaten": 29,
+      "top": [
+        "cougar"
+      ],
+      "times": 6
+    },
+    {
+      "slug": "moray-eel",
+      "fights": 31,
+      "beaten": 18
+    },
+    {
+      "slug": "colossal-squid",
+      "fights": 22,
+      "beaten": 13,
+      "top": [
+        "mako-shark"
+      ],
+      "times": 3
+    },
+    {
+      "slug": "siberian-tiger",
+      "fights": 30,
+      "beaten": 18,
+      "top": [
+        "bengal-tiger"
+      ],
+      "times": 11
+    },
+    {
+      "slug": "donkey",
+      "fights": 21,
+      "beaten": 13
+    },
+    {
+      "slug": "reindeer",
+      "fights": 29,
+      "beaten": 18,
+      "top": [
+        "elk"
+      ],
+      "times": 6
+    },
+    {
+      "slug": "kangaroo",
+      "fights": 38,
+      "beaten": 24,
+      "top": [
+        "ocean-sunfish"
+      ],
+      "times": 4
+    },
+    {
+      "slug": "american-pit-bull-terrier",
+      "fights": 20,
+      "beaten": 13
+    },
+    {
+      "slug": "llama",
+      "fights": 20,
+      "beaten": 13
+    },
+    {
+      "slug": "dingo",
+      "fights": 29,
+      "beaten": 19
+    },
+    {
+      "slug": "moose",
+      "fights": 37,
+      "beaten": 25,
+      "top": [
+        "elk",
+        "polar-bear"
+      ],
+      "times": 3
+    },
+    {
+      "slug": "whale-shark",
+      "fights": 44,
+      "beaten": 30,
+      "top": [
+        "great-white-shark"
+      ],
+      "times": 9
+    },
+    {
+      "slug": "alligator",
+      "fights": 36,
+      "beaten": 25,
+      "top": [
+        "saltwater-crocodile"
+      ],
+      "times": 5
+    },
+    {
+      "slug": "greyhound",
+      "fights": 23,
+      "beaten": 16
+    },
+    {
+      "slug": "snapping-turtle",
+      "fights": 27,
+      "beaten": 19,
+      "top": [
+        "alligator-snapping-turtle"
+      ],
+      "times": 6
+    },
+    {
+      "slug": "bonobo",
+      "fights": 31,
+      "beaten": 22,
+      "top": [
+        "chimpanzee"
+      ],
+      "times": 15
+    },
+    {
+      "slug": "ocean-sunfish",
+      "fights": 35,
+      "beaten": 25,
+      "top": [
+        "mako-shark"
+      ],
+      "times": 3
+    },
+    {
+      "slug": "baboon",
+      "fights": 25,
+      "beaten": 18
+    },
+    {
+      "slug": "barracuda",
+      "fights": 30,
+      "beaten": 22,
+      "top": [
+        "moray-eel"
+      ],
+      "times": 5
+    },
+    {
+      "slug": "red-deer",
+      "fights": 23,
+      "beaten": 17
+    },
+    {
+      "slug": "goose",
+      "fights": 54,
+      "beaten": 40
+    },
+    {
+      "slug": "cheetah",
+      "fights": 27,
+      "beaten": 20,
+      "top": [
+        "leopard"
+      ],
+      "times": 4
+    },
+    {
+      "slug": "platypus",
+      "fights": 27,
+      "beaten": 20,
+      "top": [
+        "otter"
+      ],
+      "times": 3
+    },
+    {
+      "slug": "japanese-macaque",
+      "fights": 20,
+      "beaten": 15,
+      "top": [
+        "leopard"
+      ],
+      "times": 2
+    },
+    {
+      "slug": "nile-crocodile",
+      "fights": 35,
+      "beaten": 27,
+      "top": [
+        "saltwater-crocodile"
+      ],
+      "times": 13
+    },
+    {
+      "slug": "bald-eagle",
+      "fights": 27,
+      "beaten": 21
+    },
+    {
+      "slug": "swordfish",
+      "fights": 23,
+      "beaten": 18,
+      "top": [
+        "marlin"
+      ],
+      "times": 8
+    },
+    {
+      "slug": "emperor-penguin",
+      "fights": 34,
+      "beaten": 27,
+      "top": [
+        "elephant-seal",
+        "harpy-eagle"
+      ],
+      "times": 3
+    },
+    {
+      "slug": "hedgehog",
+      "fights": 44,
+      "beaten": 35
+    },
+    {
+      "slug": "gila-monster",
+      "fights": 45,
+      "beaten": 36,
+      "top": [
+        "monitor-lizard"
+      ],
+      "times": 6
+    },
+    {
+      "slug": "bobcat",
+      "fights": 21,
+      "beaten": 17,
+      "top": [
+        "lynx"
+      ],
+      "times": 7
+    },
+    {
+      "slug": "peregrine-falcon",
+      "fights": 27,
+      "beaten": 22
+    },
+    {
+      "slug": "pygmy-hippopotamus",
+      "fights": 33,
+      "beaten": 27,
+      "top": [
+        "hippopotamus"
+      ],
+      "times": 4
+    },
+    {
+      "slug": "basking-shark",
+      "fights": 22,
+      "beaten": 18,
+      "top": [
+        "great-white-shark"
+      ],
+      "times": 5
+    },
+    {
+      "slug": "armadillo",
+      "fights": 30,
+      "beaten": 26,
+      "top": [
+        "pangolin"
+      ],
+      "times": 5
+    },
+    {
+      "slug": "sloth",
+      "fights": 34,
+      "beaten": 30,
+      "top": [
+        "pangolin"
+      ],
+      "times": 2
+    },
+    {
+      "slug": "wels-catfish",
+      "fights": 34,
+      "beaten": 30
+    },
+    {
+      "slug": "skunk",
+      "fights": 29,
+      "beaten": 26
+    },
+    {
+      "slug": "albatross",
+      "fights": 20,
+      "beaten": 18
+    },
+    {
+      "slug": "chimpanzee",
+      "fights": 20,
+      "beaten": 18
+    },
+    {
+      "slug": "coyote",
+      "fights": 23,
+      "beaten": 21
+    },
+    {
+      "slug": "red-panda",
+      "fights": 27,
+      "beaten": 25
+    },
+    {
+      "slug": "mantis-shrimp",
+      "fights": 21,
+      "beaten": 20
+    },
+    {
+      "slug": "portuguese-man-o-war",
+      "fights": 20,
+      "beaten": 20
+    }
+  ],
+  "compare": {
+    "from": "2025-12-04",
+    "to": "2026-12-31",
+    "fights": 6320,
+    "visitors": 546,
+    "pairs": [
+      {
+        "a": "african-lion",
+        "b": "siberian-tiger",
+        "fights": 108
+      },
+      {
+        "a": "african-elephant",
+        "b": "hippopotamus",
+        "fights": 85
+      },
+      {
+        "a": "megalodon",
+        "b": "orca",
+        "fights": 46
+      },
+      {
+        "a": "megalodon",
+        "b": "saltwater-crocodile",
+        "fights": 46
+      },
+      {
+        "a": "hippopotamus",
+        "b": "saltwater-crocodile",
+        "fights": 52
+      },
+      {
+        "a": "grizzly-bear",
+        "b": "polar-bear",
+        "fights": 29
+      },
+      {
+        "a": "alligator",
+        "b": "saltwater-crocodile",
+        "fights": 29
+      },
+      {
+        "a": "grizzly-bear",
+        "b": "siberian-tiger",
+        "fights": 27
+      },
+      {
+        "a": "great-white-shark",
+        "b": "saltwater-crocodile",
+        "fights": 25
+      },
+      {
+        "a": "black-rhinoceros",
+        "b": "rhinoceros",
+        "fights": 24
+      },
+      {
+        "a": "african-elephant",
+        "b": "orca",
+        "fights": 25
+      },
+      {
+        "a": "african-elephant",
+        "b": "saltwater-crocodile",
+        "fights": 23
+      },
+      {
+        "a": "black-rhinoceros",
+        "b": "hippopotamus",
+        "fights": 23
+      },
+      {
+        "a": "great-white-shark",
+        "b": "orca",
+        "fights": 22
+      },
+      {
+        "a": "hippopotamus",
+        "b": "rhinoceros",
+        "fights": 20
+      },
+      {
+        "a": "orca",
+        "b": "polar-bear",
+        "fights": 23
+      },
+      {
+        "a": "great-white-shark",
+        "b": "tiger-shark",
+        "fights": 22
+      },
+      {
+        "a": "saltwater-crocodile",
+        "b": "tiger-shark",
+        "fights": 21
+      },
+      {
+        "a": "blue-whale",
+        "b": "megalodon",
+        "fights": 18
+      },
+      {
+        "a": "bull-shark",
+        "b": "hammerhead-shark",
+        "fights": 17
+      },
+      {
+        "a": "african-elephant",
+        "b": "megalodon",
+        "fights": 28
+      },
+      {
+        "a": "gorilla",
+        "b": "grizzly-bear",
+        "fights": 20
+      },
+      {
+        "a": "hippopotamus",
+        "b": "megalodon",
+        "fights": 21
+      },
+      {
+        "a": "hippopotamus",
+        "b": "polar-bear",
+        "fights": 21
+      },
+      {
+        "a": "polar-bear",
+        "b": "siberian-tiger",
+        "fights": 16
+      },
+      {
+        "a": "sloth-bear",
+        "b": "spectacled-bear",
+        "fights": 16
+      },
+      {
+        "a": "orca",
+        "b": "saltwater-crocodile",
+        "fights": 17
+      },
+      {
+        "a": "megalodon",
+        "b": "tiger-shark",
+        "fights": 15
+      },
+      {
+        "a": "alligator",
+        "b": "orca",
+        "fights": 26
+      },
+      {
+        "a": "saltwater-crocodile",
+        "b": "siberian-tiger",
+        "fights": 15
+      },
+      {
+        "a": "bull-shark",
+        "b": "tiger-shark",
+        "fights": 14
+      },
+      {
+        "a": "polar-bear",
+        "b": "saltwater-crocodile",
+        "fights": 14
+      },
+      {
+        "a": "african-lion",
+        "b": "jaguar",
+        "fights": 15
+      },
+      {
+        "a": "alligator",
+        "b": "polar-bear",
+        "fights": 14
+      },
+      {
+        "a": "jaguar",
+        "b": "leopard",
+        "fights": 14
+      },
+      {
+        "a": "african-elephant",
+        "b": "rhinoceros",
+        "fights": 13
+      },
+      {
+        "a": "alligator",
+        "b": "tiger-shark",
+        "fights": 28
+      },
+      {
+        "a": "african-elephant",
+        "b": "alligator",
+        "fights": 14
+      },
+      {
+        "a": "african-lion",
+        "b": "saltwater-crocodile",
+        "fights": 13
+      },
+      {
+        "a": "arctic-wolf",
+        "b": "gray-wolf",
+        "fights": 13
+      },
+      {
+        "a": "black-mamba",
+        "b": "king-cobra",
+        "fights": 13
+      },
+      {
+        "a": "colossal-squid",
+        "b": "giant-squid",
+        "fights": 15
+      },
+      {
+        "a": "great-white-shark",
+        "b": "megalodon",
+        "fights": 13
+      },
+      {
+        "a": "african-elephant",
+        "b": "black-rhinoceros",
+        "fights": 12
+      },
+      {
+        "a": "chimpanzee",
+        "b": "orangutan",
+        "fights": 12
+      },
+      {
+        "a": "black-panther",
+        "b": "gorilla",
+        "fights": 11
+      },
+      {
+        "a": "black-panther",
+        "b": "jaguar",
+        "fights": 11
+      },
+      {
+        "a": "african-lion",
+        "b": "hippopotamus",
+        "fights": 10
+      },
+      {
+        "a": "betta-fish",
+        "b": "goldfish",
+        "fights": 15
+      },
+      {
+        "a": "african-lion",
+        "b": "grizzly-bear",
+        "fights": 14
+      },
+      {
+        "a": "deathstalker-scorpion",
+        "b": "emperor-scorpion",
+        "fights": 14
+      },
+      {
+        "a": "african-elephant",
+        "b": "polar-bear",
+        "fights": 13
+      },
+      {
+        "a": "cape-buffalo",
+        "b": "polar-bear",
+        "fights": 13
+      },
+      {
+        "a": "jaguar",
+        "b": "siberian-tiger",
+        "fights": 10
+      },
+      {
+        "a": "cape-buffalo",
+        "b": "saltwater-crocodile",
+        "fights": 9
+      },
+      {
+        "a": "cape-buffalo",
+        "b": "orca",
+        "fights": 13
+      },
+      {
+        "a": "african-lion",
+        "b": "gorilla",
+        "fights": 12
+      },
+      {
+        "a": "bactrian-camel",
+        "b": "camel",
+        "fights": 12
+      },
+      {
+        "a": "betta-fish",
+        "b": "mosquito",
+        "fights": 12
+      },
+      {
+        "a": "gorilla",
+        "b": "orangutan",
+        "fights": 11
+      },
+      {
+        "a": "african-elephant",
+        "b": "african-lion",
+        "fights": 10
+      },
+      {
+        "a": "gorilla",
+        "b": "siberian-tiger",
+        "fights": 10
+      },
+      {
+        "a": "gorilla",
+        "b": "polar-bear",
+        "fights": 8
+      },
+      {
+        "a": "hippopotamus",
+        "b": "orca",
+        "fights": 17
+      },
+      {
+        "a": "african-elephant",
+        "b": "great-white-shark",
+        "fights": 9
+      },
+      {
+        "a": "african-elephant",
+        "b": "grizzly-bear",
+        "fights": 9
+      },
+      {
+        "a": "blue-whale",
+        "b": "great-white-shark",
+        "fights": 9
+      },
+      {
+        "a": "african-wild-dog",
+        "b": "clouded-leopard",
+        "fights": 8
+      },
+      {
+        "a": "cassowary",
+        "b": "emu",
+        "fights": 8
+      },
+      {
+        "a": "gorilla",
+        "b": "saltwater-crocodile",
+        "fights": 8
+      },
+      {
+        "a": "bengal-tiger",
+        "b": "siberian-tiger",
+        "fights": 7
+      },
+      {
+        "a": "blue-whale",
+        "b": "orca",
+        "fights": 7
+      },
+      {
+        "a": "polar-bear",
+        "b": "walrus",
+        "fights": 7
+      },
+      {
+        "a": "alligator",
+        "b": "cape-buffalo",
+        "fights": 11
+      },
+      {
+        "a": "megalodon",
+        "b": "polar-bear",
+        "fights": 10
+      },
+      {
+        "a": "bison",
+        "b": "polar-bear",
+        "fights": 9
+      },
+      {
+        "a": "cape-buffalo",
+        "b": "tiger-shark",
+        "fights": 9
+      },
+      {
+        "a": "gorilla",
+        "b": "hippopotamus",
+        "fights": 9
+      },
+      {
+        "a": "green-anaconda",
+        "b": "reticulated-python",
+        "fights": 9
+      },
+      {
+        "a": "koala",
+        "b": "sloth",
+        "fights": 9
+      },
+      {
+        "a": "orca",
+        "b": "siberian-tiger",
+        "fights": 9
+      },
+      {
+        "a": "polar-bear",
+        "b": "sloth-bear",
+        "fights": 8
+      },
+      {
+        "a": "african-elephant",
+        "b": "gorilla",
+        "fights": 7
+      },
+      {
+        "a": "bison",
+        "b": "black-bear",
+        "fights": 7
+      },
+      {
+        "a": "black-rhinoceros",
+        "b": "saltwater-crocodile",
+        "fights": 7
+      },
+      {
+        "a": "blue-whale",
+        "b": "saltwater-crocodile",
+        "fights": 7
+      },
+      {
+        "a": "electric-eel",
+        "b": "moray-eel",
+        "fights": 7
+      },
+      {
+        "a": "sloth-bear",
+        "b": "sun-bear",
+        "fights": 7
+      },
+      {
+        "a": "african-elephant",
+        "b": "blue-whale",
+        "fights": 6
+      },
+      {
+        "a": "african-elephant",
+        "b": "cape-buffalo",
+        "fights": 6
+      },
+      {
+        "a": "african-lion",
+        "b": "bison",
+        "fights": 6
+      },
+      {
+        "a": "alligator",
+        "b": "great-white-shark",
+        "fights": 6
+      },
+      {
+        "a": "army-ant",
+        "b": "bullet-ant",
+        "fights": 6
+      },
+      {
+        "a": "bald-eagle",
+        "b": "condor",
+        "fights": 6
+      },
+      {
+        "a": "black-panther",
+        "b": "cheetah",
+        "fights": 6
+      },
+      {
+        "a": "honey-badger",
+        "b": "wolverine",
+        "fights": 6
+      },
+      {
+        "a": "poison-dart-frog",
+        "b": "red-eyed-tree-frog",
+        "fights": 6
+      },
+      {
+        "a": "dumbo-octopus",
+        "b": "vampire-squid",
+        "fights": 10
+      },
+      {
+        "a": "alligator",
+        "b": "rhinoceros",
+        "fights": 8
+      },
+      {
+        "a": "army-ant",
+        "b": "mosquito",
+        "fights": 7
+      },
+      {
+        "a": "black-rhinoceros",
+        "b": "cape-buffalo",
+        "fights": 7
+      },
+      {
+        "a": "gray-wolf",
+        "b": "hyena",
+        "fights": 7
+      },
+      {
+        "a": "african-wild-dog",
+        "b": "gray-wolf",
+        "fights": 6
+      },
+      {
+        "a": "bison",
+        "b": "gorilla",
+        "fights": 6
+      },
+      {
+        "a": "black-bear",
+        "b": "sloth-bear",
+        "fights": 6
+      },
+      {
+        "a": "blue-ringed-octopus",
+        "b": "box-jellyfish",
+        "fights": 6
+      },
+      {
+        "a": "cape-buffalo",
+        "b": "hippopotamus",
+        "fights": 6
+      },
+      {
+        "a": "gorilla",
+        "b": "gray-wolf",
+        "fights": 6
+      },
+      {
+        "a": "gorilla",
+        "b": "sloth-bear",
+        "fights": 6
+      },
+      {
+        "a": "hedgehog",
+        "b": "porcupine",
+        "fights": 6
+      },
+      {
+        "a": "hippopotamus",
+        "b": "siberian-tiger",
+        "fights": 6
+      },
+      {
+        "a": "komodo-dragon",
+        "b": "saltwater-crocodile",
+        "fights": 6
+      },
+      {
+        "a": "marlin",
+        "b": "swordfish",
+        "fights": 6
+      },
+      {
+        "a": "osprey",
+        "b": "peregrine-falcon",
+        "fights": 6
+      },
+      {
+        "a": "rhinoceros",
+        "b": "saltwater-crocodile",
+        "fights": 6
+      },
+      {
+        "a": "african-wild-dog",
+        "b": "hyena",
+        "fights": 5
+      },
+      {
+        "a": "alligator",
+        "b": "hippopotamus",
+        "fights": 5
+      },
+      {
+        "a": "alligator",
+        "b": "jaguar",
+        "fights": 5
+      },
+      {
+        "a": "bison",
+        "b": "musk-ox",
+        "fights": 5
+      },
+      {
+        "a": "black-bear",
+        "b": "grizzly-bear",
+        "fights": 5
+      },
+      {
+        "a": "black-bear",
+        "b": "polar-bear",
+        "fights": 5
+      },
+      {
+        "a": "black-bear",
+        "b": "siberian-tiger",
+        "fights": 5
+      },
+      {
+        "a": "black-panther",
+        "b": "siberian-tiger",
+        "fights": 5
+      },
+      {
+        "a": "black-panther",
+        "b": "sloth-bear",
+        "fights": 5
+      },
+      {
+        "a": "blue-whale",
+        "b": "humpback-whale",
+        "fights": 5
+      },
+      {
+        "a": "bottlenose-dolphin",
+        "b": "great-white-shark",
+        "fights": 5
+      },
+      {
+        "a": "chimpanzee",
+        "b": "gorilla",
+        "fights": 5
+      },
+      {
+        "a": "dragonfly",
+        "b": "monarch-butterfly",
+        "fights": 5
+      },
+      {
+        "a": "flying-squirrel",
+        "b": "sugar-glider",
+        "fights": 5
+      },
+      {
+        "a": "gorilla",
+        "b": "jaguar",
+        "fights": 5
+      },
+      {
+        "a": "gorilla",
+        "b": "leopard",
+        "fights": 5
+      },
+      {
+        "a": "gorilla",
+        "b": "moose",
+        "fights": 5
+      },
+      {
+        "a": "great-white-shark",
+        "b": "hippopotamus",
+        "fights": 5
+      },
+      {
+        "a": "hammerhead-shark",
+        "b": "tiger-shark",
+        "fights": 5
+      },
+      {
+        "a": "king-cobra",
+        "b": "komodo-dragon",
+        "fights": 5
+      },
+      {
+        "a": "siberian-tiger",
+        "b": "sloth-bear",
+        "fights": 5
+      },
+      {
+        "a": "spectacled-bear",
+        "b": "sun-bear",
+        "fights": 5
+      }
+    ]
+  }
+}

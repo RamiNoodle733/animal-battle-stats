@@ -8,8 +8,15 @@
 .ja-key img { object-fit: cover; border-radius: 50%; border: 2px solid var(--kind); }
 .ja-key ul b { font-size: clamp(.8rem, 4vw, .95rem); line-height: 1.35; overflow-wrap: anywhere; line-break: strict; text-wrap: balance; }
 .ja-key strong { font-size: 1rem; }
-.ja-key .ja-locked li { height: 66px; border-image: var(--plate-steel) 24 fill / 10px; filter: brightness(.57); }
+.ja-key .ja-locked { cursor: pointer; }
+.ja-key .ja-locked li { position: relative; display: grid; grid-template-rows: none; place-items: center; height: 66px; }
+.ja-key .ja-locked li::before { content: ''; position: absolute; inset: 0; border-image: var(--plate-steel) 24 fill / 10px; filter: brightness(.57); }
+.ja-key .ja-locked li::after { content: ''; position: relative; width: 40px; height: 35px; background: url(/images/ui/vip-sign-small.webp) center / contain no-repeat; }
 .ja-key-offer { display: grid; gap: 8px; text-align: center; font-weight: 700; }
 .ja-key-offer p { font-size: 1rem; line-height: 1.55; }
+/* With closed answers the offer stays in sight. It stood below seven questions, and nobody got that far. */
+.ja-key-offer.stays { position: sticky; z-index: 1; bottom: 0; gap: 6px; margin: 0 -4px; padding: 10px 4px; background: #16181d; box-shadow: 0 -14px 18px 4px #16181d, 0 14px 0 4px #16181d; }
+.ja-key-offer.stays p { margin: 0; line-height: 1.4; text-wrap: balance; }
+.ja-key-offer.stays p + p { font-size: .85rem; color: var(--text-2); }
 .ja-key-offer .btn { min-height: 54px; white-space: normal; padding: 8px; font: 800 1.08rem/1.4 system-ui, sans-serif; letter-spacing: normal; }
 .ja-key-offer .btn img { flex: none; }

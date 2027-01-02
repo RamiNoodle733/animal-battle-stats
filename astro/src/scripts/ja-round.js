@@ -39,7 +39,7 @@ function previous() {
 function offer(free, left, day) {
     const line = free ? words['That was your free look. With VIP you see them after every round.']
         : words['The other {n} are for VIP.'].replace('{n}', left);
-    return `<div class="ja-key-offer"><p>${line}</p>
+    return `<div class="ja-key-offer${free ? '' : ' stays'}"><p>${line}</p>
         ${day ? `<p>${words['Today’s answers come out at midnight, free.']}</p>` : ''}
         <a class="btn btn-gold" data-get href="/ja/vip?plan=month&back=answers">
             <img src="/images/ui/vip-sign-small.webp" width="32" height="28" alt=""><span>VIP</span>
@@ -70,6 +70,8 @@ export async function showRound(button, rules, current, stillHere) {
     count(free ? 'ja_ans_free' : 'ja_ans_lock');
     const link = dialog.querySelector('[data-get]');
     link.addEventListener('click', () => { remember(game); count('ja_vip_tap'); });
+    // A tap on a closed answer goes the same way as the button.
+    dialog.addEventListener('click', event => { if (event.target.closest('.ja-locked') && link.isConnected) link.click(); });
     // The 30-day price is independent of the sales tier. Never quote a guessed Forever price.
     const { vipMonth, closed } = await signIns();
     if (!dialog.open) return;

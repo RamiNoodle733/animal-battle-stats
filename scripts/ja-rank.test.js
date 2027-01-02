@@ -185,7 +185,14 @@ test('only the daily result promises a ranking, and the guest needs no API reque
     const chip = page.locator('[data-player-chip]'), box = page.locator('.ja-join[open]');
     for (const phase of ['start', 'day', 'extra']) {
         if (phase !== 'start') await round(page, phase === 'extra');
-        await chip.tap();
+        const plate = page.locator('.rr-rank');
+        assert.equal(await plate.isVisible(), phase === 'day');
+        if (phase === 'day') {
+            assert.equal(await text(plate), '今日のランキングに名前を載せる');
+            const { y, height } = await plate.boundingBox();
+            assert.ok(y + height <= 664, 'in sight without scrolling');
+            await plate.tap();
+        } else await chip.tap();
         await box.waitFor();
         assert.equal(await box.locator('[data-join-rank]').isVisible(), phase === 'day');
         if (phase === 'day') assert.equal(await text(box.locator('[data-join-rank]')), '今日のランキングにも名前が載ります。');

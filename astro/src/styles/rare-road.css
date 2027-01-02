@@ -181,6 +181,7 @@ body.public-road:lang(ja) { --dock-h: 0px; }
 .rr-rank:disabled { visibility: hidden; }
 .rr-rank strong { font-size: 1.65em; color: var(--gold-2); }
 .rr-rank small { font-size: .9em; }
+.rr-rank strong:empty { display: none; }
 .rr-rank small:empty { display: none; }
 .rr-rank strong:has(+ small:empty) { font-size: 1.12em; }
 /* How many came this far or farther. */

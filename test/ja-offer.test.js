@@ -21,6 +21,14 @@ test('a name the Japanese game doesn’t know gets the nearest animal it does kn
     assert.equal(offers('シロガネオオカミ')[0], 'オオカミ');
     assert.equal(offers('ナゾノアマガエル')[0], 'アマガエル');
     assert.equal(offers('ラティメリア・ナンデモナイ').at(-1), 'ラティメリア');
+    // Two letters forgotten, two too many, one wrong near the front, the right ones in another order.
+    for (const [typed, meant] of [['エダハラヤモリ', 'エダハヘラオヤモリ'], ['セイヨウマルハナバチ', 'セイヨウオオマルハナバチ'], ['ヒョウモンアザラシ', 'ヒョウアザラシ'],
+        ['エリマキオオトカゲ', 'エリマキトカゲ'], ['チキノサウルス', 'チラノサウルス'], ['カケタカフウチョウ', 'カタカケフウチョウ'], ['パキケロファサウルス', 'パキケファロサウルス']]) {
+        const [first] = offersFor(typed, rules, bookFor(typed), tails, never);
+        assert.deepEqual(first, [meant, true], typed);
+    }
+    // Another animal with the same front is no slip. The longest name it ends with comes first then.
+    for (const [typed, end] of [['ミナミハクチョウ', 'ハクチョウ'], ['アフリカドクガエル', 'ドクガエル'], ['フクロオオトカゲ', 'オオトカゲ']]) assert.equal(offers(typed)[0], end, typed);
     for (const nothing of ['ナイハズノドウブツ', 'ナゾナゾモドキ', 'アアア']) assert.deepEqual(offers(nothing), [], nothing);
     assert.ok(tails.size > 12000 && tails.size === lists.names.length);
     for (const name of lists.names) {

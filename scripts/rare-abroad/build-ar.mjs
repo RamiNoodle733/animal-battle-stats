@@ -92,7 +92,9 @@ export function buildArabic(first, reset) {
         }
     }
     count.known = rows.size;
-    words.beast = [...new Set(animals.filter(r => r[3] > 400).flatMap(r => r.slice(5)).map(cleanArabic).filter(w => w && !w.includes(' ')))];
+    // Names of a breed or a place. Standing next to an animal they aren't a second one.
+    const bare = new Set(read(cache + 'more-words.json').map(cleanArabic));
+    words.beast = [...new Set(animals.filter(r => r[3] > 400).flatMap(r => r.slice(5)).map(cleanArabic).filter(w => w && !w.includes(' ') && !bare.has(w)))];
     // Infer the kind from the first word of a multi-word name only.
     const groups = new Map(words.ends.map(w => [keyOf(w), []]));
     for (const [, , group, , name] of animals) {

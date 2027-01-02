@@ -117,3 +117,11 @@ test('farm aliases keep the breed, and shared words keep their earlier meanings'
         assert.equal(got.slip, undefined, word);
     }
 });
+
+test('pigs and peccaries don’t count under their Latin names either, a seal and a capybara with the same ending do', async () => {
+    const { judge } = await rules;
+    for (const word of ['pig', 'Sus scrofa vittatus', 'Phacochoerus africanus', 'Platygonus', 'Babyrousa celebensis', 'Pecari tajacu', 'Kubanochoerus gigas', 'Tayassuidae']) {
+        assert.equal(judge('mammal', word, await book(word)).is, 'pig', word);
+    }
+    for (const word of ['Halichoerus grypus', 'Neochoerus', 'Hydrochoerus hydrochaeris']) assert.notEqual(judge('mammal', word, await book(word)).is, 'pig', word);
+});

@@ -154,6 +154,7 @@ document.addEventListener('keydown', fast, true);
 function phrases(node, text) {
     inPhrases(node, text.replace(/ \([0-9,]+ kg(?:未満)?\)|[、。]/gu, part => (part.startsWith(' ') ? '|' : '') + part + '|').split('|').filter(Boolean));
 }
+let ended = 0;
 const roundHash = () => '#beat-' + run.n + '-' + key;
 function finish() {
     const { buy, post, tip } = game.result(run);
@@ -171,10 +172,13 @@ function finish() {
     posting.then(module => {
         if (module && run === finished) module.offerTonPost(share, post, say('Post'), roundHash());
     }).catch(() => { /* sharing still works */ });
+    ended = performance.now();
     $('[data-again]').focus({ preventScroll: true });
 }
 
 $('[data-again]').onclick = () => {
+    // The result comes by itself. A tap that was meant to skip the last fight would start the next round and take the score away.
+    if (performance.now() - ended < 400) return;
     history.replaceState(null, '', location.pathname);
     $('[data-goal]').hidden = true;
     share.parentNode.querySelector('.xd-x')?.remove();

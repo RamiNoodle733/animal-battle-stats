@@ -74,7 +74,7 @@ function draw(fresh = false) {
         const img = new Image();
         img.src = game.animals.get(s).i;
         img.alt = game.name(s);
-        item.append(img, game.price(s));
+        item.append(img, game.heft(s));
         return item;
     }));
     $('[data-used]').scrollLeft = 0;
@@ -152,7 +152,7 @@ document.addEventListener('keydown', fast, true);
 
 // Give Safari explicit break points around long animal names and their prices.
 function phrases(node, text) {
-    inPhrases(node, text.replace(/ \([0-9,]+ kg\)|[、。]/gu, part => (part.startsWith(' ') ? '|' : '') + part + '|').split('|').filter(Boolean));
+    inPhrases(node, text.replace(/ \([0-9,]+ kg(?:未満)?\)|[、。]/gu, part => (part.startsWith(' ') ? '|' : '') + part + '|').split('|').filter(Boolean));
 }
 function finish() {
     const { buy, post, tip } = game.result(run);
@@ -207,7 +207,7 @@ async function start() {
     }, {
         error: () => sfx.error(), shake: !still.matches, notHere: async () => say('No match'),
         label: (a, why) => '<img alt="" src="' + escapeHtml(a.i) + '"><span>' + escapeHtml(a.n) +
-            '<small>' + game.price(a.s) + (why ? ' · ' + why : '') + '</small></span>'
+            '<small>' + game.heft(a.s) + (why ? ' · ' + why : '') + '</small></span>'
     });
     picker.load(game.roster, makeTongue(game.roster, book, 'ja').lookUp);
     const saved = read();

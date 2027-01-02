@@ -185,6 +185,11 @@ Seven book names only, blanks for skips or unsupported names, `~` for spaces. No
 finished days can be read at `GET /api/tally?said=<day>` (day 0 is December 22, 2026). Run `node scripts/ja-said.mjs 11 [--from file.json]`
 to judge them again and save `.cache/ja-said-11.json`. Shares use each question's accepted answers. A post needs 100 sampled rounds.
 
+For the midnight post in Japan, run `node scripts/ja-said-picture.mjs 11 [--from file.json] [--out folder]` with the finished day
+or its raw `?said=11` response. Day 11 is 初耳アニマル 1日目. At 100 sampled rounds or more it writes `ja-said-11.png` (1080×1350)
+and `ja-said-11.txt` in `.cache` by default. If Chrome cannot start, the self-contained `.html` replaces the PNG. The post leads
+with the larger gap above the day's median, comparing winning share and the game's log-scaled popularity of names counted once.
+
 **What a reading costs.** Cloudflare counts every row that is looked at, 5 million a day for everything we have there, and above that no room
 starts until midnight UTC ([limits](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The table grows by about 650 rows a
 day, so the running hour stays in the object’s memory and every hour before it is added up once, in one row of its own (`finished`). `counts`

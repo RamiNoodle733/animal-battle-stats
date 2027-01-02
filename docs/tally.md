@@ -288,5 +288,11 @@ the next page.
 ## When the day's requests are used up
 
 Cloudflare then answers everything that needs the Worker with 429 until midnight UTC, and the pages stay up. A round plays to its end and waits
-on the device, a player who was signed in here last time reads their own name for it and not "Log in" (`perhapsIn` in `site.js`), and signing up
-says until when it's paused (`join-form.js`). `scripts/quiet-guest.test.js` plays all of that.
+on the device, a player who was signed in here last time reads "Profile" and not "Log in" (`perhaps` in `site.js`), and signing up says until
+when it's paused (`join-form.js`). `scripts/quiet-guest.test.js` plays all of that. Short addresses and /compare are answered by Cloudflare itself
+(`docs/cloudflare-edge.md`), so a link in a video never fails for this reason.
+
+A release gets out in that state too: the check of the pictures and the check of the Worker know the answer and say what they couldn't look at.
+
+January 1, 2027, 11:31 PM was the first time. Our own count (`asked_<UTC date>`) had begun at 10:12 PM and stood at 17,383, so about 82,600
+requests had gone by before it: 330 a minute from 6 PM on, and 220 a minute after most guests were quiet. For a whole day 69 a minute fit.

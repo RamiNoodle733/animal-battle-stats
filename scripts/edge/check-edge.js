@@ -34,7 +34,15 @@ if (!/^https?:\/\//.test(base) || (process.argv.includes('--commit') && !/^[0-9a
 }
 
 let failed = 0;
+// Once the day's free requests are used up, Cloudflare answers in place of the Worker: 429, with its error 1027 on the page. What only the
+// Worker can show is skipped then, and said so at the end. The built files are checked as always.
+let usedUp = false, refused = false, skipped = 0;
 function check(name, ok, detail = '') {
+    if (!ok && refused) {
+        skipped += 1;
+        console.log(`skip  ${name}`);
+        return;
+    }
     if (!ok) failed += 1;
     console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
@@ -47,6 +55,8 @@ async function get(pathname, init = {}) {
         signal: init.signal ?? AbortSignal.timeout(120 * 1000)
     });
     const body = init.method === 'HEAD' ? '' : await response.text();
+    if (response.status === 429 && /\b1027\b/.test(body)) usedUp = true;
+    refused = usedUp && response.status === 429;
     return { status: response.status, headers: response.headers, body };
 }
 
@@ -219,7 +229,8 @@ async function main() {
         check('stored data arrives', stats.status === 200 && stats.body.startsWith('{'), `http ${stats.status}`);
     }
 
-    console.log(failed ? `\n${failed} check(s) failed for ${base}` : `\nAll checks passed for ${base}`);
+    if (skipped) console.log(`\n${skipped} check(s) not made: the day's free requests are used up (docs/tally.md)`);
+    console.log(failed ? `\n${failed} check(s) failed for ${base}` : `\nAll ${skipped ? 'other ' : ''}checks passed for ${base}`);
     process.exit(failed ? 1 : 0);
 }
 

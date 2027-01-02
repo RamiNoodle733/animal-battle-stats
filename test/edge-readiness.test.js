@@ -9,7 +9,7 @@ const source = fs.readFileSync(require.resolve('../scripts/edge/check-edge.js'),
 const current = { version: '4.34.6', commit: '70256a3565f52e03d5db955593864375c9bee941', builtAt: '2026-12-21T15:33:45.633Z' };
 const stale = { ...current, version: '4.34.5', commit: '371cea55c384c41ca70b9f8422ff5bd267ea5bd5' };
 
-async function run(samples, { staging = true, broken, commit = current.commit, backendCommit, alone, marked } = {}) {
+async function run(samples, { staging = true, broken, commit = current.commit, backendCommit, alone, marked, usedUp } = {}) {
     const base = staging ? 'https://abs.example.workers.dev' : 'https://animalbattlestats.com';
     const argv = ['node', 'check-edge.js', '--url', base];
     if (commit !== null) argv.push('--commit', commit);
@@ -39,6 +39,10 @@ async function run(samples, { staging = true, broken, commit = current.commit, b
         '/api/community': reply('{}')
     };
     if (marked) routes['/images/favicon-32.png'].headers.set('x-abs-pictures', '1');
+    // What Cloudflare answers in place of the Worker once the day's free requests are used up. Built files stay.
+    if (usedUp) for (const path of Object.keys(routes)) {
+        if (!/^\/(?:$|embed|login|tier-list|robots|_astro)/.test(path)) routes[path] = reply('<html>Error 1027</html>', 429);
+    }
     await runInNewContext(source, {
         URL, performance: { now: () => now },
         process: { argv, exit: code => { exit = code; } },
@@ -72,6 +76,16 @@ async function run(samples, { staging = true, broken, commit = current.commit, b
 test('a split release requires the test address to reach the pictures Worker', async () => {
     assert.equal((await run([current], { alone: true })).exit, 1);
     assert.equal((await run([current], { alone: true, marked: true })).exit, 0);
+});
+
+test('above the day\'s free requests only the built files are checked, and a broken one still counts', async () => {
+    const result = await run([current], { usedUp: true, alone: true, backendCommit: current.commit });
+    assert.equal(result.exit, 0, result.log);
+    assert.match(result.log, /^skip {2}API answers through the edge$/m);
+    assert.match(result.log, /^ok {4}pages are built from /m);
+    assert.match(result.log, /\n\d\d check\(s\) not made: the day's free requests are used up/);
+    for (const broken of ['/', '/robots.txt', '/embed/feral']) assert.equal((await run([current], { usedUp: true, broken })).exit, 1, broken);
+    assert.equal((await run([stale], { usedUp: true })).exit, 1);
 });
 
 test('backend and page checks require their own exact commits', async () => {

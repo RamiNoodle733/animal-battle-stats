@@ -1,0 +1,81 @@
+name: More animals
+on:
+  push:
+    branches:
+      - claude/more-animals-run-facts
+      - claude/more-animals-run-photos
+      - claude/more-animals-run-final
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    env:
+      SHARD: ${{ matrix.shard }}
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set a deadline with time left to upload partial results
+        run: |
+          echo "DEADLINE=$(($(date +%s) + 45 * 60))" >> "$GITHUB_ENV"
+          mkdir results
+          echo "$GITHUB_REF_NAME shard $SHARD" > results/run.txt
+      - uses: actions/setup-node@v4
+        if: github.ref_name != 'claude/more-animals-run-final'
+        with:
+          node-version: '24.19.0'
+      - uses: actions/setup-python@v5
+        if: github.ref_name != 'claude/more-animals-run-facts'
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: scripts/more-animals/requirements-cpu.txt
+      - uses: actions/cache@v4
+        if: github.ref_name != 'claude/more-animals-run-facts'
+        with:
+          path: ~/.u2net
+          key: more-animals-${{ runner.os }}-${{ github.ref_name }}-${{ hashFiles('scripts/more-animals/requirements-cpu.txt') }}
+      - name: Collect evidence or prepare cutouts
+        run: |
+          remaining=$((DEADLINE - $(date +%s)))
+          test "$remaining" -gt 0
+          timeout --kill-after=10s "${remaining}s" bash -eu <<'RUN'
+          dir=scripts/more-animals
+          case "$GITHUB_REF_NAME" in
+            claude/more-animals-run-facts)
+              node "$dir/cloud-facts.mjs" --shard "$SHARD" --out results
+              ;;
+            claude/more-animals-run-photos)
+              npm install --prefix "$dir" --no-save --package-lock=false --no-audit --no-fund sharp@0.34.5
+              node "$dir/cloud-photos.mjs" --shard "$SHARD" --out results
+              python -m pip install -r "$dir/requirements-cpu.txt"
+              python "$dir/cloud-cut.py" --shard "$SHARD" --out results
+              ;;
+            claude/more-animals-run-final)
+              python -m pip install -r "$dir/requirements-cpu.txt"
+              python "$dir/cloud-cut.py" --shard "$SHARD" --out results --final "$dir/picks.json"
+              ;;
+            *) exit 1 ;;
+          esac
+          RUN
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: more-animals-${{ matrix.shard }}
+          retention-days: 30
+          path: |
+            results/
+            !results/thumbs/
+            !results/*.tmp
+            !results/facts/*.tmp

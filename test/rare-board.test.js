@@ -31,6 +31,7 @@ test('the player’s midnight, including the last millisecond of grace, and the 
 test('ten in distance and finish order, moderated names, and cached shared rows with personal places', async t => {
     const day = 29, tongue = 'ja', now = dayStart(day);
     const users = Array.from({ length: 12 }, (_, i) => ({ _id: new mongoose.Types.ObjectId(), username: 'Player' + i, requiresUsernameChange: i === 1 }));
+    t.mock.method(require('../lib/vip'), 'sign', user => users.indexOf(user) < 2 ? { vip: true, vipNumber: 42 } : {});
     const rows = users.map(({ _id: userId }, i) => ({
         _id: `${day}:ja:${userId}`, userId, day, tongue, points: 555 - Math.floor(i / 2), at: new Date(now + i * 1000)
     }));
@@ -44,7 +45,7 @@ test('ten in distance and finish order, moderated names, and cached shared rows 
     });
     t.mock.method(User, 'find', filter => {
         assert.deepEqual(filter._id.$in, users.slice(0, 10).map(u => u._id));
-        return { select: () => ({ lean: () => users.slice(0, 10) }) };
+        return { select: fields => { assert.match(fields, /\bvip\b/); return { lean: () => users.slice(0, 10) }; } };
     });
     const count = t.mock.method(Finish, 'countDocuments', ({ $or }) => {
         if (!$or) return rows.length;
@@ -56,6 +57,8 @@ test('ten in distance and finish order, moderated names, and cached shared rows 
         assert.deepEqual(result.top[1], { name: null, points: 555, mine: i === 1 });
         assert.equal(result.top.findIndex(row => row.mine), i < 10 ? i : -1);
         assert.equal(result.top[0].name, users[0].username);
+        assert.equal(result.top[0].vipNumber, 42);
+        assert.equal(result.top[2].vipNumber, undefined);
     }
     assert.equal(await board.read(new mongoose.Types.ObjectId(), day, tongue, now), null);
     assert.equal(top.mock.callCount(), 1);

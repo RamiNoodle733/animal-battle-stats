@@ -18,6 +18,9 @@
     display: grid; grid-template-columns: minmax(42px, auto) minmax(0, 1fr) auto; align-items: center; gap: 6px;
     min-height: 40px; padding: 3px 12px 3px 6px; border-image: var(--plate-steel) 24 fill / 8px; color: white;
 }
-.ja-places span { display: grid; place-items: center; font-size: .88rem; font-weight: 800; }
+.ja-places li > span:first-child { display: grid; place-items: center; font-size: .88rem; font-weight: 800; }
 .ja-places li[aria-current] { border-image-source: var(--plate-gold); color: #211704; font-weight: 900; }
 .ja-places bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ja-records .prize-name { display: inline-grid; justify-items: center; padding: 6px 10px; font-weight: 800; white-space: normal; }
+.ja-records .prize-name bdi { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.ja-records .prize-number { font-size: .85em; }

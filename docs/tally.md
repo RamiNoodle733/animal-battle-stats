@@ -12,8 +12,17 @@ from browsers that block it. It counts what happened and never who: no name, no 
 | `test/tally.test.js` | Its rules, without Cloudflare (part of `npm test`) |
 
 Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two weeks, `hours` today by the hour, both in Chicago's time.
-Paid plans (`vip_paid_*`) are only in the answer to whoever sends the stream's key, `Authorization: Bearer <key>`. Its sha256 stands in
+All `vip_*` counts, including paid plans, are only in the answer to whoever sends the stream's key, `Authorization: Bearer <key>`. Its sha256 stands in
 `data/own-rounds.json`.
+
+The five Japanese steps below are public. Each counts once per device per game day across both roads, even in a crowded hour.
+The browser and the counter never sample them. The steps carry no player, answer, price or payment details.
+
+    ja_ans_seen                              this round's answers button entered the viewport
+    ja_ans_free                              the device used its one free immediate look
+    ja_ans_lock                              the window showed one full row and locked the rest
+    ja_vip_tap                               the gold link to /ja/vip?back=answers was tapped
+    ja_vip_open                              /ja/vip opened, including other ways into the shop
 
     vs_band                                  taps into Extreme Diff from the matchup band, once per page view
     many_fight                               first How many fight in a visit

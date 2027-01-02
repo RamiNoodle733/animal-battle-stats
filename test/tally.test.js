@@ -396,7 +396,7 @@ test('the Japanese game gets its eleven sums over all days and nothing else, and
     try { assert.equal((await ask()).status, 503); } finally { console.error = log; }
 });
 
-test('paid plans are only in the answer for whoever has the stream’s key', async t => {
+test('all vip_ events are private and the five Japanese steps stay public', async t => {
     const { Tally, tally } = await import('../edge/tally.mjs');
     const settings = require('../data/own-rounds.json'), real = settings.stream, key = 'ab'.repeat(24);
     t.after(() => { settings.stream = real; });
@@ -404,15 +404,23 @@ test('paid plans are only in the answer for whoever has the stream’s key', asy
     const one = new Tally(storage());
     const env = { PUBLIC_ABS_VIP: 'on', TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    for (const name of ['vip_paid_month', 'vip_open', 'share']) assert.equal((await send(name)).status, 204);
+    const open = ['ja_ans_free', 'ja_ans_lock', 'ja_ans_seen', 'ja_vip_open', 'ja_vip_tap', 'share'];
+    const all = [...open, 'vip_open', 'vip_paid_month'];
+    for (const name of all) assert.equal((await send(name)).status, 204);
     const ask = async (headers) => {
         const { days, hours } = await (await tally(new Request('https://game.test/api/tally', { headers }), env)).json();
         return [days, hours].map(group => Object.keys(Object.values(group)[0]).sort());
     };
-    const open = ['share', 'vip_open'], all = [...open, 'vip_paid_month'];
     assert.deepEqual(await ask({}), [open, open]);
     for (const wrong of ['cd'.repeat(24), key + 'a', key.slice(1), 'Bearer', real]) assert.deepEqual(await ask({ Authorization: 'Bearer ' + wrong }), [open, open]);
     assert.deepEqual(await ask({ Authorization: 'Bearer ' + key }), [all, all]);
+    const now = Date.now();
+    one.add('share', 600, now);
+    for (const name of open.filter(name => name.startsWith('ja_'))) {
+        assert.equal((await send(name + '*20')).status, 400);
+        one.add(name, 1, now, .99);
+        assert.equal(Object.values(one.read(now).days).reduce((n, day) => n + (day[name] || 0), 0), 2);
+    }
 });
 
 test('sums that are too big for one row stay in memory', async () => {

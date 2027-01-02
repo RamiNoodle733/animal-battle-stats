@@ -6,7 +6,7 @@ export const FILMS = {
     daily: 'https://x.com/A2_OZOLL/status/2139268168313118925',
     rare: 'https://x.com/A2_OZOLL/status/2139131773850366395',
     size: 'https://x.com/A2_OZOLL/status/2139149359610802489',
-    mid: '',
+    mid: 'https://x.com/A2_OZOLL/status/2139309460728504482',
     zoom: '',
     ton: '',
     men: 'https://x.com/A2_OZOLL/status/2139203986863648827',

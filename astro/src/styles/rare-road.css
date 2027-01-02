@@ -178,6 +178,12 @@ body.public-road:is(:lang(ja), :lang(ar)) { --dock-h: 0px; }
    In Japan X stands beside the next round. Its half stays free until it is there, so nothing jumps. */
 .public-road .rs:is(:lang(ja), :lang(ar)) .rr-end :is(.xd-x, [data-more]) { flex: 0 0 calc(50% - 4px); min-width: 0; padding-inline: 5px; font-size: clamp(.94rem, 4.3vw, 1.08rem); gap: 6px; }
 .public-road .rs:is(:lang(ja), :lang(ar)) .rr-end > div:last-child { justify-content: flex-start; }
+.public-road .rr-end .rr-answers {
+    flex: 0 0 100%; min-width: 0; min-height: 48px; height: auto; padding: 5px 8px;
+    gap: 5px; flex-wrap: wrap; white-space: normal; font: 800 clamp(.9rem, 4vw, 1.04rem)/1.4 system-ui, sans-serif;
+}
+.rr-answers::before { content: ""; width: 32px; height: 28px; background: var(--answer-key) center / contain no-repeat; }
+.rr-answers small { padding: 5px 9px; color: #211704; text-shadow: none; border-image: var(--plate-gold) 24 fill / 8px; }
 .public-road .rr-end .rr-rank {
     --plate: var(--plate-steel); flex: 0 0 100%; height: 54px; gap: 8px; padding: 2px 8px;
     font-size: clamp(.8rem, 3.7vw, .96rem); color: #fff;

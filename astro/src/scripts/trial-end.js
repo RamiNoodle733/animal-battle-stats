@@ -38,7 +38,7 @@ export function showTrial(again, id, { ends, now, left }, received, back, dismis
     line.style.cssText = 'margin:4px 0;font:600 .9rem/1.4 var(--font-body);overflow-wrap:anywhere;text-align:center';
     const link = document.createElement('a');
     link.style.cssText = 'color:var(--gold-2);text-decoration:underline';
-    link.href = '/vip?plan=forever&back=' + encodeURIComponent(back);
+    link.href = (tongue() === 'ja' ? '/ja' : '') + '/vip?plan=forever&back=' + encodeURIComponent(back);
     link.textContent = say('No limit forever');
     link.addEventListener('click', () => {
         try { localStorage.setItem(key, '1'); } catch { /* Still dismiss for this page. */ }

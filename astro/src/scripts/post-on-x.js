@@ -71,7 +71,7 @@ function offer(share, which, words, hidden, content, challenge, tongue = 'ja', l
         link.querySelector('span').textContent = label || (GOLD.has(which) ? '結果をポスト' : 'ポスト');
         link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat', 'mid', 'ton'].includes(which) && { tongue }) }));
         // (an animal we don't have and the day's ranking stand under the two buttons, not between them)
-        (share.parentNode.querySelector('[data-missing], .rr-rank') || share).before(link);
+        (share.parentNode.querySelector('[data-answers], [data-missing], .rr-rank') || share).before(link);
     }
     link.dataset.content = content;
     link.hidden = share.hidden || hidden;

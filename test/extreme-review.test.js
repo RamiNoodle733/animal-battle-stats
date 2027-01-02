@@ -161,7 +161,7 @@ test('the dialog waits for a paint before spending a guest or account review, in
             hasAttribute() { return this.open; }, showModal() { this.open = true; }, close() { this.open = false; this.isConnected = false; } };
     }
     const openReview = require('node:vm').runInNewContext(source + '\nopenReview', {
-        document, window, rowKey, say: String, esc: String, whenSeen: () => () => {},
+        document, window, rowKey, say: String, tongue: () => 'en', esc: String, whenSeen: () => () => {},
         visitor: Promise.resolve(null), pendingKeys: () => new Set(), matchMedia: () => ({ matches: true }),
         requestAnimationFrame: fn => frames.push(fn), NEVER_OURS: [], reviewFocus: require('../astro/src/lib/fight-review.mjs').reviewFocus,
         honours: () => [], reason: () => '',

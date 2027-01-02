@@ -35,7 +35,7 @@ const afterSignup = returnTo === '/' ? '/collection' : returnTo;
 function purchase() {
     const panel = root.querySelector('.auth-offer');
     const tap = panel && readTap(returnTo);
-    if (!tap) return;
+    if (!tap || tap.language) return;
     const title = root.querySelector('#auth-title');
     title.lang = 'en';
     title.textContent = mode === 'signup' ? 'Your VIP name' : 'Log in for VIP';

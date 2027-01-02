@@ -88,8 +88,8 @@ function createRelay({ post, now = Date.now, log = console }) {
 
     // Does Cloudflare let anybody through to the site right now? Signing in with Google or Roblox comes back that way, so it's only offered
     // then. The minute's own request knows it. When nothing had to go on, an empty one asks.
-    async function through() {
-        if (now() - last.at > FRESH) await (asking ||= send({ hour: Math.floor(now() / HOUR), rows: [] }).finally(() => { asking = null; }));
+    async function through(refresh = false) {
+        if (refresh || now() - last.at > FRESH) await (asking ||= send({ hour: Math.floor(now() / HOUR), rows: [] }).finally(() => { asking = null; }));
         return last.taken;
     }
 

@@ -8,3 +8,8 @@
 .ja-key img { object-fit: cover; border-radius: 50%; border: 2px solid var(--kind); }
 .ja-key ul b { font-size: clamp(.8rem, 4vw, .95rem); line-height: 1.35; overflow-wrap: anywhere; line-break: strict; text-wrap: balance; }
 .ja-key strong { font-size: 1rem; }
+.ja-key .ja-locked li { height: 66px; border-image: var(--plate-steel) 24 fill / 10px; filter: brightness(.57); }
+.ja-key-offer { display: grid; gap: 8px; text-align: center; font-weight: 700; }
+.ja-key-offer p { font-size: 1rem; line-height: 1.55; }
+.ja-key-offer .btn { min-height: 54px; white-space: normal; padding: 8px; font: 800 1.08rem/1.4 system-ui, sans-serif; letter-spacing: normal; }
+.ja-key-offer .btn img { flex: none; }

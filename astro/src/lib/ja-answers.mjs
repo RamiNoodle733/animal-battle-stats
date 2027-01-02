@@ -1,7 +1,8 @@
 import { milesOf, stepOf } from './rare-scale.mjs';
 
 export function answerRows(ids, save, rules, best) {
-    return ids.map((id, i) => {
+    return ids.flatMap((id, i) => {
+        if (!Array.isArray(best[id]) || !best[id].length) return [];
         const typed = save.typed[i], pick = save.picks[i];
         const points = typeof typed === 'string' && Number.isInteger(pick?.points) && pick.points > 0 && pick.points <= 100 ? pick.points : 0;
         const name = points ? (rules.isQuiet(typed) ? pick.name : typed) : '';

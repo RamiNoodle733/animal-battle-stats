@@ -115,7 +115,7 @@ export function openTalk(host, day, prefix = 'ja-rare') {
         }
         try {
             const { joinHere } = await import('./ja-join.js');
-            await joinHere(message);
+            await joinHere(undefined, message);
         } catch { status.textContent = failed; }
     }
 

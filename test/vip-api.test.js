@@ -134,7 +134,7 @@ test('the counter hides past membership activity and rejects new membership even
     assert.deepEqual(data.hours.hour, {});
     env.PUBLIC_ABS_VIP = 'on';
     for (const name of ['vip_open', 'trial_seen', 'trial_tap']) assert.equal((await ask(name)).status, 204);
-    assert.equal((await (await ask()).json()).days.today.vip_open, 1);
+    assert.deepEqual((await (await ask()).json()).days.today, { guest_limit: 1, trial_seen: 1 });
 });
 
 test('a disabled purchase endpoint is an invalid action, without a database or offer lookup', async t => {

@@ -107,6 +107,16 @@ test('the last minute knows whether Cloudflare lets anybody through, otherwise o
     assert.deepEqual(relay.waiting(), { waiting: {} });
 });
 
+test('a payment tap checks through again even within the last good minute', async () => {
+    let open = true;
+    const relay = createRelay({ log, post: async () => open });
+    assert.equal(await relay.through(), true);
+    open = false;
+    assert.equal(await relay.through(), true);
+    assert.equal(await relay.through(true), false);
+    assert.equal(await relay.through(), false);
+});
+
 test('no nonsense, no flood, and never more than fits', async () => {
     let now = at('2027-01-02T06:10:00Z');
     const relay = createRelay({ now: () => now, log, post: async () => false });

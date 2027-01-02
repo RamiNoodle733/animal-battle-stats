@@ -3,7 +3,9 @@ import { DUEL, ROBLOX_IDS } from './astro/src/lib/five.mjs';
 
 const vip = { name: 'abs-vip', hooks: {
     'astro:config:setup': ({ injectRoute }) => {
-        if (process.env.PUBLIC_ABS_VIP === 'on') injectRoute({ pattern: '/vip', entrypoint: './astro/src/vip/page.astro' });
+        if (process.env.PUBLIC_ABS_VIP !== 'on') return;
+        injectRoute({ pattern: '/vip', entrypoint: './astro/src/vip/page.astro' });
+        injectRoute({ pattern: '/[tongue]/vip', entrypoint: './astro/src/vip/local.astro' });
     }
 } };
 

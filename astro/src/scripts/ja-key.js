@@ -6,18 +6,22 @@ import { file, small } from './rare-card.js';
 import { open } from './ja-records.js';
 
 let best;
-function row({ question, name, points, kind, animals }) {
+function row({ question, name, points, kind, animals }, locked) {
     const full = animals.length === 3 && animals.every(a => a.km === 100);
     const label = full ? say('Answers that drove {n} km', { n: 100 }) : say('Answers that drove the farthest');
     return `<li>
         <h3>${esc(question)}</h3>
         <p>${say('Your answer')} <b class="rs-${kind}">${name ? esc(name) : say('No answer')} ${points}${say('miles')}</b></p>
-        <small>${label}</small>
+        ${locked ? '<ul class="ja-locked" aria-hidden="true"><li></li><li></li><li></li></ul>' : `<small>${label}</small>
         <ul>${animals.map(a => `<li class="rs-${a.kind}">
             <img src="${small(a.photo)}" width="48" height="48" alt="">
             <b>${esc(a.name)}</b><strong>${a.km}${say('miles')}</strong>
-        </li>`).join('')}</ul>
+        </li>`).join('')}</ul>`}
     </li>`;
+}
+
+export function answerWindow(title, rows, footer, locked = false) {
+    return open(title, `<ol class="ja-key">${rows.map((item, i) => row(item, locked && i > 0)).join('')}</ol>${footer}`);
 }
 
 export async function showKey(box, $, read) {
@@ -26,7 +30,7 @@ export async function showKey(box, $, read) {
     if (!past || !box.isConnected || box.dataset.phase !== 'start' || document.querySelector('dialog[open]')) return;
     const rows = answerRows(ids, past.save, rules, answers);
     const play = done ? '' : `<button type="button" class="btn btn-gold btn-lg" data-key-play>${say('Play today’s 7')}</button>`;
-    const dialog = open(say(past.title), `<ol class="ja-key">${rows.map(row).join('')}</ol>${play}`);
+    const dialog = answerWindow(say(past.title), rows, play);
     dialog.addEventListener('close', () => $('key').focus({ preventScroll: true }), { once: true });
     dialog.querySelector('[data-key-play]')?.addEventListener('click', () => {
         dialog.close();

@@ -18,7 +18,7 @@ function start(code) {
     const { promise, resolve, reject } = Promise.withResolvers();
     const box = { isConnected: true, dataset: { phase: 'start', failed: 'offline' } };
     const state = {
-        code, box, fields: [], left: false, english: false, roadLook: true, endless: false,
+        code, box, answers: null, fields: [], left: false, english: false, roadLook: true, endless: false,
         taps: 0, reloads: 0, now: 0, messages: [], performance: { now: () => state.now },
         document: { querySelector: () => state.dialog, querySelectorAll: () => state.fields },
         location: { reload: () => state.reloads++ }, toast: text => state.messages.push(text),

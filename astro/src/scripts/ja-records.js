@@ -6,12 +6,14 @@ import { badgeAttrs, medal, PRIZE } from '../lib/prize.mjs';
 import { escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
 import { todayBoard } from './ja-board.js';
+import { rankedName } from './player-link.js';
 
 const lang = document.documentElement.lang;
 const lines = lang === 'ar' ? arabic : japanese;
 const words = (key, values) => lines[key].replace(/\{(\w+)\}/g, (_, field) => values[field]);
 const km = n => lang === 'ar' ? '<bdi dir="rtl">' + n + ' ' + lines.miles + '</bdi>' : n + lines.miles;
 const nameOf = user => user.displayName || user.username;
+const label = (name, player) => rankedName(name && lang === 'ja' ? player : {}, `<bdi>${esc(name || lines.Player)}</bdi>`);
 
 export function open(title, content) {
     const box = document.createElement('dialog');
@@ -34,8 +36,8 @@ export function open(title, content) {
 
 function table({ top, place }) {
     const user = window.ABS_USER;
-    const row = ({ name, points, mine }, n) => `<li${mine ? ' aria-current="true"' : ''}>
-        <span>${medal(n, words('Place {n}', { n }))}</span><bdi>${esc(name || lines.Player)}</bdi><b>${km(points)}</b></li>`;
+    const row = (entry, n) => `<li${entry.mine ? ' aria-current="true"' : ''}>
+        <span>${medal(n, words('Place {n}', { n }))}</span>${label(entry.name, entry.mine ? user : entry)}<b>${km(entry.points)}</b></li>`;
     const own = top.some(entry => entry.mine) ? '' : row({ name: nameOf(user), points: user.economy.rare.game.points, mine: true }, place);
     return `<ol class="ja-places">${top.map((entry, i) => row(entry, i + 1)).join('')}${own}</ol>`;
 }
@@ -67,7 +69,7 @@ export function records() {
     const box = open(lines['My records'], `
         <div class="ja-level">
             <b ${badgeAttrs(level, prestige, words)}>${level}</b>
-            <div><strong><bdi>${esc(nameOf(user))}</bdi></strong>
+            <div><strong>${label(nameOf(user), user)}</strong>
                 <div class="ja-xp"><i style="width:${full}%"></i></div>
                 <small>${xp}${xpToNext ? ' / ' + xpToNext : ''} XP</small>
             </div>

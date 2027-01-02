@@ -193,6 +193,58 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
     assert.deepEqual(errors, []);
 });
 
+test('a name it doesn’t have may be an animal by its sound: in Latin, in English or spelled another way', async t => {
+    const context = await browser.newContext({
+        viewport: { width: 320, height: 568 }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', hasTouch: true,
+        isMobile: !safari, reducedMotion: 'reduce', serviceWorkers: 'block'
+    });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [], sounds = [];
+    page.on('pageerror', e => { if (!LEFT.test(e.message)) errors.push(e.message); });
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.pathname.includes('/ja/sound/')) sounds.push(url.pathname);
+        if (url.origin !== origin) return route.abort();
+        if (!url.pathname.startsWith('/api/')) return route.continue();
+        return route.fulfill({ json: { success: true, data: { user: null } } });
+    });
+    await page.clock.setFixedTime(new Date(dayStart(plan.first) + 12 * 3600000));
+    await page.goto(origin + '/ja/rare-spawn');
+    await page.locator('[data-number]:not(:empty)').waitFor();
+    await page.locator('[data-play]').click();
+    const input = page.locator('[data-text]'), says = page.locator('[data-says]'), name = page.locator('[data-name]');
+    const send = async typed => { await input.fill(typed); await input.press('Enter'); };
+    const ids = questionsOn(plan.first, plan);
+    assert.deepEqual([ids[2], ids[4]], ['frog', 'squid+crab']);
+    for (const id of [0, 1]) { await send(ladders[ids[id]][0][0]); await page.locator('[data-next]').click(); }
+    assert.deepEqual(sounds, [], 'a name the book has needs no other list');
+    // A genus nobody put into the book counts, with its Latin name below. Something that only sounds odd doesn't.
+    await send('ナゾナゾモドキ');
+    await page.waitForFunction(() => /見つからない/.test(document.querySelector('[data-says]').textContent));
+    await send('マンティダクティルス');
+    await page.locator('[data-result]').waitFor({ state: 'visible' });
+    assert.equal(await name.textContent(), 'マンティダクティルス\n（Mantidactylus）');
+    assert.match(await page.locator('[data-points]').textContent(), /100/);
+    await fits(page, '[data-name]');
+    await page.locator('[data-next]').click();
+    await send(ladders[ids[3]][0][0]);
+    await page.locator('[data-next]').click();
+    // The Latin name of an animal it has is that animal, with its own distance.
+    await send('パラリトデス');
+    await page.locator('[data-result]').waitFor({ state: 'visible' });
+    assert.equal(await name.textContent(), 'パラリトデス\n（タラバガニ）');
+    const saved = await page.evaluate(day => JSON.parse(localStorage.getItem('abs-rare-ja-' + day)), plan.first);
+    assert.deepEqual(saved.picks.slice(2).map(pick => pick && [pick.name, pick.hiddenId || '']).filter((pick, i) => i !== 1), [['マンティダクティルス', 'Mantidactylus'], ['タラバガニ', '']]);
+    assert.ok(saved.picks[4].points < 100);
+    // Nobody rides the same animal twice under two names.
+    await page.locator('[data-next]').click();
+    assert.equal(await says.count(), 1);
+    assert.ok(sounds.length >= 2 && sounds.length <= 3, sounds.join());
+    assert.deepEqual(errors, []);
+});
+
 test('a name it doesn’t know gets the nearest animal it does know, one tap away', async t => {
     const context = await browser.newContext({
         viewport: { width: 390, height: 664 }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', hasTouch: true,

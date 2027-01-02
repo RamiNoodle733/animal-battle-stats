@@ -186,8 +186,9 @@ test('built page has only Japanese controls, real ranks, no certificate on entry
     assert.match(html, /<meta name="googlebot" content="noindex, follow"/);
     assert.match(html, /data-arrival="ja_mid"/);
     assert.match(html, /data-result hidden/);
-    assert.match(html, /172<small>勝<\/small> − 172<small>敗/);
-    assert.ok(html.replace(/<[^>]+>/g, '').includes(copy.intro) && html.includes(copy.headline));
+    assert.match(html, /172<small>勝<\/small><\/span>\s*<span>172<small>敗/);
+    const plain = html.replace(/<[^>]+>/g, '');
+    assert.ok(plain.includes(copy.intro) && plain.includes(copy.headline));
     assert.match(html, /property="og:image" content="[^"]+\/ja-mid\/preview-ja.jpg/);
     assert.doesNotMatch(html, /hreflang=/);
     const buttons = [...html.matchAll(/data-pick="([^"]+)"[^>]*>(.*?)<\/button>/g)];

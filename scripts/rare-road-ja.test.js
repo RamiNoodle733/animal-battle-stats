@@ -10,6 +10,7 @@ const { questionsOn, roundOf } = require('../astro/src/lib/rare-day.mjs');
 const { milesOf, stepOf } = require('../astro/src/lib/rare-road.mjs');
 const { plan, verdicts } = require('../data/rare/abroad/ja/game.json');
 const ladders = require('../data/rare/abroad/ja/ladders.json');
+const near = require('../data/rare/abroad/ja/near.json');
 const { LEFT } = require('./page-errors');
 
 const safari = process.env.BROWSER === 'webkit';
@@ -95,7 +96,7 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
         const path = '/ja/rare-spawn' + (more ? '/unlimited#beat-123-' + challenge : '');
         const ids = more ? roundOf(challenge, plan) : questionsOn(plan.first, plan);
         const used = new Set();
-        let sum = 0, signs = '';
+        let sum = 0, signs = '', told = null;
         await page.goto(origin + path);
         await page.locator(more ? '[data-dare]:visible' : '[data-number]:not(:empty)').waitFor();
         assert.equal(await button('play').textContent(), '出発');
@@ -114,6 +115,15 @@ for (const [width, height] of sizes) test('初耳アニマル ' + width + '×' +
                 await input.fill('ナイハズノドウブツ');
                 await input.press('Enter');
                 await page.waitForFunction(() => document.querySelector('[data-says]').textContent);
+            }
+            // An animal we know and the question doesn't want: it hears what that animal is, in one line.
+            const part = id.split('+').find(one => near[one]);
+            if (part && !told) {
+                told = Object.entries(near[part]).sort((a, b) => b[1].length - a[1].length)[0];
+                await input.fill(told[0]);
+                await input.press('Enter');
+                await page.waitForFunction(line => document.querySelector('[data-says]').textContent === line, told[1]);
+                await fits(page, '[data-text], .rs-box button, .rs-ask h2, [data-says]', true);
             }
             if (!i) await compose(input, name);
             else await input.fill(name);

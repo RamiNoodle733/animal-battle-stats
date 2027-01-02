@@ -565,11 +565,42 @@ test('no animal name that everybody in Japan knows is unknown there', async () =
 test('the Japanese game knows the animals on the long list, by every spelling, and none of them is a pig', async () => {
     const { ask, rules } = await speak('ja');
     const { animals, names } = require('../scripts/rare-abroad/more/ja.json');
-    assert.ok(animals.length > 3100 && Object.values(names).flat().length > 1200);
+    assert.ok(animals.length > 5900 && Object.values(names).flat().length > 1290);
     const unknown = [...animals.map(([, , , name]) => name), ...Object.values(names).flat()].filter((name) => rules.isPig(name) || ask('four', name).is === 'unknown');
     assert.deepEqual(unknown, []);
     // What players wrote under our film, and what phones in Japan turn a name into.
-    for (const name of ['フォーゲルコップカタカケフウチョウ', 'フライシュマンアマガエルモドキ', 'セーシェルガエル', 'フタバスズキリュウ', 'ミジンコ', '鈴虫', '栄螺', '翡翠', '青大将', '女郎蜘蛛']) assert.notEqual(ask('four', name).is, 'unknown', name);
+    for (const name of ['スライゴオオサンショウウオ', 'パラオオウムガイ', 'ミナミヌマエビ', 'ランチュウ', '琉金', 'らんちゅう', '名古屋コーチン', '和牛', '茶トラ', 'トマトガエル', 'ラティメリア・メナドエンシス', 'フォーゲルコップカタカケフウチョウ', 'フライシュマンアマガエルモドキ', 'セーシェルガエル', 'フタバスズキリュウ', 'ミジンコ', '鈴虫', '栄螺', '翡翠', '青大将', '女郎蜘蛛']) assert.notEqual(ask('four', name).is, 'unknown', name);
+});
+
+test('a real animal that doesn\'t fit hears why, and a question with two choices never just says "again"', async () => {
+    const { ask, rules } = await speak('ja');
+    const near = require('../data/rare/abroad/ja/near.json');
+    const game = require('../data/rare/abroad/ja/game.json');
+    const all = Object.entries(near).flatMap(([id, lines]) => Object.entries(lines).map(([name, why]) => ({ id, name, why })));
+    assert.ok(all.length > 330, String(all.length));
+    for (const { id, name, why } of all) {
+        assert.ok(game.asks[id], id);
+        assert.match(why, /。$/);
+        assert.ok(why.length <= 24 && !rules.isPig(name), why);
+        const got = ask(id, name);
+        assert.ok(got.is === 'no' && got.of.includes(name), `${id} ${name} ${JSON.stringify(got)}`);
+    }
+    // What players typed for "a shark or a dinosaur" and took for a hole in our list.
+    for (const [id, typed, why] of [['dino', 'ケツァルコアトルス', 'ケツァルコアトルスは翼竜。'], ['dino', 'フタバスズキリュウ', 'フタバスズキリュウは首長竜。'], ['shark', 'サカタザメ', 'サカタザメはエイの仲間。'], ['shark', 'ヘリコプリオン', 'ヘリコプリオンはギンザメの仲間。']]) {
+        const { is, of } = ask('shark+dino', typed);
+        assert.equal(is, 'no', typed);
+        assert.equal(of.map(name => near[id][name]).find(Boolean), why);
+    }
+    for (const [id, [asked, line]] of Object.entries(game.asks)) {
+        if (!id.includes('+')) continue;
+        assert.match(line, /でどうぞ。$/, id);
+        assert.ok(line.length <= 24, line);
+        for (const part of id.split('+')) if (part.length === 1) assert.ok(line.includes(`「${part}」`) && asked.includes(`「${part}」`), line);
+    }
+    assert.equal(rules.askOf('shark+dino')[1], 'サメか、恐竜でどうぞ。');
+    // and jumping spiders are spiders, although their names end like birds'
+    for (const name of ['チャスジハエトリ', 'ネコハエトリ', 'カラスハエトリ']) assert.equal(ask('spider', name).is, 'yes', name);
+    assert.equal(ask('spider', 'ルリオーストラリアムシクイ').is, 'no');
 });
 
 test('a name with another animal in it: the cat in a cat shark and the cow in a sea slug count, the cat in a mountain cat doesn\'t', async () => {

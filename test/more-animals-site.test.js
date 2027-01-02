@@ -390,10 +390,10 @@ test('650 rows with distinct photo hashes fit the wire budget in every language'
 });
 
 test('the rules under the game say how many animals can be sent, in every language', () => {
-    const pages = require('../animal_stats.json').length, more = json('data/more-animals.json'), all = pages + more.length;
+    const more = require('../data/more-animals.json'), all = require('../animal_stats.json').length + more.length;
     const answer = `Any of ${all}, from the ant to the blue whale. Each one once a day, and it has to suit the arena: a whale can’t fight on land.`;
     for (const { params: { code } } of getStaticPaths()) {
-        const names = json('data/tongues/more/' + code + '.json'), lines = json('data/tongues/daily/' + code + '.json');
+        const names = require('../data/tongues/more/' + code + '.json'), { lines } = require('../data/tongues/daily/' + code + '.json');
         assert.equal(more.filter(({ s }) => names[s]?.name).length, more.length, code);
         assert.ok(lines['Which animals can I send?'] && lines[answer]?.includes(String(all)), code);
     }

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), src = path.join(root, 'astro', 'src'), small = path.join(root, 'astro', 'small');
 const dist = path.join(root, 'dist'), mark = path.join(dist, '.small'), started = Date.now();
-const keep = [/^(data\/rare\/|ja\/|\[tongue\]\/rare-spawn\/|\[tongue\]\/extreme-diff\.astro$|(signup|login|404)\.astro$)/, ...(process.env.PAGES ? [new RegExp(process.env.PAGES)] : [])];
+const keep = [/^(data\/(rare\/|animals-lite\.json\.js$|animals-more)|ja\/|\[tongue\]\/rare-spawn\/|\[tongue\]\/extreme-diff\.astro$|(signup|login|404)\.astro$)/, ...(process.env.PAGES ? [new RegExp(process.env.PAGES)] : [])];
 if (fs.existsSync(dist) && !fs.existsSync(mark)) throw new Error('dist/ holds a real build. It stays as it is.');
 for (const old of [small, dist]) fs.rmSync(old, { recursive: true, force: true });
 fs.cpSync(src, small, {

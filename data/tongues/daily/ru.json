@@ -150,6 +150,7 @@
 "That’s who you’re fighting":"Это твой соперник",
 "Already fought today":"Этот боец сегодня уже был",
 "Any animal you haven’t used today.":"Любое животное, которого сегодня ещё не было.",
+"{a} is in. So are {b}, {c} and {n} more animals.":"Новые: {a}, {b}, {c} и ещё {n} животных.",
 "Too strong scores almost nothing. Too weak gets cooked.":"Слишком сильный: почти без очков. Слишком слабый: проиграет.",
 "Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.":"Слишком сильный: почти без очков. Слишком слабый: проиграет. Смотри на вес.",
 "You ran out of time":"Время вышло",

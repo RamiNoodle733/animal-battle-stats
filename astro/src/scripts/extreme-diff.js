@@ -19,7 +19,7 @@ import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { extraRounds } from './extra-rounds.js';
 import { preparePrizes } from './load-effects.js';
 import { counts, startId } from '../../../lib/allowance.mjs';
-import { fightersOf, forDay, mirrorPhoto, withMore } from '../../../lib/extreme-roster.mjs';
+import { MORE_SINCE, fightersOf, forDay, mirrorPhoto, withMore } from '../../../lib/extreme-roster.mjs';
 import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
 import { blockedBy, fightPicker, refuse } from './fight-picker.js';
@@ -367,8 +367,17 @@ function suggest() {
     } else showMatches();
 }
 
+// For a week the second fight says who else can be sent now, with three names that fit the arena.
+function newcomers() {
+    if (game.picks.length !== 1 || !expanded || !withMore(game.d) || game.d >= MORE_SINCE + 7) return '';
+    const [a, b, c] = (root.dataset.arena === 'water' ? ['salmon', 'clownfish', 'seahorse'] : ['duck', 'cow', 'chicken']).map(s => animals.get(s)?.n);
+    if (!a || !b || !c) return '';
+    const low = name => tongue() === 'en' ? name.toLowerCase() : name;
+    return say('{a} is in. So are {b}, {c} and {n} more animals.', { a, b: low(b), c: low(c), n: expanded.roster.length - original.roster.length - 3 });
+}
+
 function showMatches() {
-    picker.suggest(roster, search, talk, game.picks.length ? say('Any animal you haven’t used today.')
+    picker.suggest(roster, search, talk, game.picks.length ? newcomers() || say('Any animal you haven’t used today.')
         : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.'));
 }
 

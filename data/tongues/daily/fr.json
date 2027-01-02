@@ -150,6 +150,7 @@
 "That’s who you’re fighting":"C'est ton adversaire",
 "Already fought today":"A déjà combattu aujourd'hui",
 "Any animal you haven’t used today.":"N'importe quel animal pas encore utilisé aujourd'hui.",
+"{a} is in. So are {b}, {c} and {n} more animals.":"Nouveau : {a}, {b}, {c} et {n} autres animaux.",
 "Too strong scores almost nothing. Too weak gets cooked.":"Trop fort, presque aucun point. Trop faible, c'est perdu.",
 "Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.":"Trop fort, presque aucun point. Trop faible, c'est perdu. Le poids est un bon indice.",
 "You ran out of time":"Le temps est écoulé",

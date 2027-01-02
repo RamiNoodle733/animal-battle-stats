@@ -129,6 +129,18 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
     assert.ok(score >= 70 && score <= 700, String(score));
     assert.match(await text(page, 'until'), /^The next 7 come in 9h/);
     await photo(page, 'end');
+    // Whoever is proud of it can send it on without scrolling: both buttons stand above the menu at the bottom, also on a small phone.
+    if (OPEN) {
+        const before = page.viewportSize();
+        await page.setViewportSize({ width: 390, height: 664 });
+        const room = await page.evaluate(() => {
+            scrollTo(0, 0);
+            const floor = document.querySelector('.dock')?.getBoundingClientRect().top || innerHeight;
+            return ['more', 'share'].map((name) => floor - document.querySelector(`[data-${name}]`).getBoundingClientRect().bottom);
+        });
+        assert.ok(room.every((pixels) => pixels >= 0), 'room under the two buttons: ' + room);
+        await page.setViewportSize(before);
+    }
     await press(page, 'share');
     await page.waitForFunction(() => window.copied.length === 1);
     const [words] = await page.evaluate(() => window.copied);

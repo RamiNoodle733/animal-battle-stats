@@ -170,8 +170,8 @@ body.public-road:lang(ja) { --dock-h: 0px; }
 .public-road .rs:lang(ja) .rr-trip li img { width: 32px; height: 32px; }
 .public-road .rs:lang(ja) .rr-end > div:last-child { flex-flow: row wrap; max-width: 360px; margin: auto; width: 100%; }
 .public-road .rs:lang(ja) .rr-end :is(p, [data-share]) { flex-basis: 100%; }
-/* In Japan the buttons stand right under the result, above the road, so every phone shows them without scrolling.
-   X stands beside the next round. Its half stays free until it is there, so nothing jumps. */
+/* The buttons stand right under the result, above the road, so every phone shows them without scrolling.
+   In Japan X stands beside the next round. Its half stays free until it is there, so nothing jumps. */
 .public-road .rs:lang(ja) .rr-end :is(.xd-x, [data-more]) { flex: 0 0 calc(50% - 4px); min-width: 0; padding-inline: 5px; font-size: clamp(.94rem, 4.3vw, 1.08rem); gap: 6px; }
 .public-road .rs:lang(ja) .rr-end > div:last-child { justify-content: flex-start; }
 /* Whoever liked it finds the next seven questions here tomorrow: our own account on X says so every day. */
@@ -286,9 +286,9 @@ body.public-road:lang(ja) { --dock-h: 0px; }
     grid-template-columns: minmax(0, 1fr); padding-inline: var(--gutter);
 }
 .public-road .rr-end .rr-trip { grid-area: auto; }
-.public-road [data-drive]:lang(ja):not([data-split]) .rr-end { grid-template-rows: auto auto clamp(290px, 46vh, 510px); }
-.public-road [data-drive]:lang(ja):not([data-split]) .rr-end > div:last-child { grid-row: 2; }
-.public-road [data-drive]:lang(ja):not([data-split]) .rr-end .rr-trip { grid-row: 3; }
+.public-road [data-drive]:not([data-split]) .rr-end { grid-template-rows: auto auto clamp(290px, 46vh, 510px); }
+.public-road [data-drive]:not([data-split]) .rr-end > div:last-child { grid-row: 2; }
+.public-road [data-drive]:not([data-split]) .rr-end .rr-trip { grid-row: 3; }
 .public-road .rs-end { width: min(100%, 560px); margin: auto; padding: 0 12px 24px; text-shadow: none; }
 .public-road .rs-end > * { margin-block: 12px; }
 .public-road .rs-end .rs-pay { padding: 0; background: none; }

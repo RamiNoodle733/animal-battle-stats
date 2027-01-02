@@ -71,6 +71,8 @@ for (const code of process.argv.slice(2)) {
     }
     let animals = 0, names = 0;
     for (const [id, english, groups, name, ...others] of fix.rows || []) {
+        // (one that came in by its Latin name has a Japanese one since then)
+        if (!had.has(name) && !/[ぁ-んァ-ヺ一-龠]/.test(name) && find(name)) had.set(name, find(name));
         if (!had.has(name)) { had.set(name, [name, fix.looks?.[id || english] ?? null, 0, groups]); animals += 1; }
         for (const text of [name, ...others]) names += put(text, had.get(name));
     }
@@ -116,6 +118,12 @@ for (const code of process.argv.slice(2)) {
         }
         fs.writeFileSync(`${out}/ladders.json`, JSON.stringify(ladders));
         console.log(`${code}: ${Object.keys(known).length} names are better known than their animal's number`);
+    }
+    // (near.json says why an animal doesn't fit, by its name)
+    if (fix.instead) {
+        let whys = fs.readFileSync(`${out}/near.json`, 'utf8');
+        for (const [was, name] of Object.entries(fix.instead)) whys = whys.replaceAll(JSON.stringify(was) + ':', () => JSON.stringify(name) + ':');
+        fs.writeFileSync(`${out}/near.json`, whys);
     }
     game.count.known += animals;
     for (const letter of changed) fs.writeFileSync(`${out}/names/${letter}.json`, JSON.stringify(files.get(letter)));

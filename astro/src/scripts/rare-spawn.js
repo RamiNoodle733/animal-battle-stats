@@ -5,7 +5,6 @@
 import { smallRoad } from '../lib/rare-editions.mjs';
 import { countOnce, previousDrive } from '../lib/ja-key.mjs';
 import { japaneseInput } from '../lib/japanese-input.mjs';
-import { keepGap } from '../lib/ja-gaps.mjs';
 import { saidWord } from '../lib/quiet-guest.mjs';
 import { gameLink } from './game-link.js';
 import { CODE } from '../lib/again.mjs';
@@ -202,7 +201,10 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     else if (got.is !== 'yes') {
         if (got.is === 'unknown') {
             unknown.push(typed);
-            if (compact && game.kind !== 'past') keepGap(game, code === 'ar' ? rules.clean(typed) : rules.writtenKana(typed), code);
+            if (compact && game.kind !== 'past') {
+                const now = game;
+                import('../lib/ja-gaps.mjs').then(({ keepGap }) => keepGap(now, code === 'ar' ? rules.clean(typed) : rules.writtenKana(typed), code)).catch(() => { /* no connection: one missed name less to read */ });
+            }
             if (code === 'ja' && attempt !== tries) return;
         }
         no((english && rules.james(id, typed, book)) || not(got.is) || why(id, got.of) || rules.askOf(id)[1]);

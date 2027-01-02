@@ -15,7 +15,7 @@ const SITE = 'https://animalbattlestats.com', PAGE = '/ja/rare-spawn';
 const safari = process.env.BROWSER === 'webkit';
 let browser, server, local, together;
 // Every question by the words on the page: an extra round may draw any of them, "bear or deer" too.
-const asked = new Map();
+const idOf = new Map();
 before(async () => {
     ({ together } = await import('../edge/together.mjs'));
     const { askOf } = (await import('../astro/src/lib/rare-abroad.mjs')).makeTongue('ja', game, game.count);

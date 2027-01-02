@@ -177,7 +177,7 @@ const japanese = tongue === 'ja';
             </div>
             <div>
                 <p data-onward></p>
-                <button class="btn btn-gold btn-lg" type="button" data-more>{roadSay('Play {n} more', { n: SIZE })}</button>
+                <button class:list={['btn', !japanese && 'btn-gold', 'btn-lg']} type="button" data-more>{roadSay('Play {n} more', { n: SIZE })}</button>
                 <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />{roadSay('Challenge a friend')}</button>
                 <p data-same>{roadSay('Your friend gets the same {n} questions.', { n: SIZE })}</p>
             </div>

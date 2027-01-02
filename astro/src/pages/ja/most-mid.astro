@@ -32,7 +32,7 @@ const phrases = text => text.match(/[^、。？！]+[、。？！]*/g);
                 <img class="jm-land" src={stamped('/images/games/extreme-diff/land-800.webp')} alt="" fetchpriority="high" />
                 <img class="jm-winner" src={photo(winner.slug).m} alt={names[winner.slug].name} fetchpriority="high" />
                 <div>
-                    <strong><span>{winner.won}<small>{copy.won}</small></span><span>−</span><span>{winner.lost}<small>{copy.lost}</small></span></strong>
+                    <strong><span>{winner.won}<small>{copy.won}</small></span><span>{winner.lost}<small>{copy.lost}</small></span></strong>
                     <b>{copy.middle}</b>
                 </div>
             </div>

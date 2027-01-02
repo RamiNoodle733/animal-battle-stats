@@ -24,6 +24,9 @@ const featured = new Map([...root.querySelectorAll('[data-portrait]')].map(({ da
 const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const details = { tongue: 'ja', content_type: 'ja_mid' };
 let pending, ticket = 0, started = false, frame, current;
+// A certificate only goes to the animal somebody meant. People try themselves too, and "ヒト" is no camel and no starfish.
+const PEOPLE = new Set(['人', '人間', '人類', 'ヒト', 'ニンゲン']);
+const kana = text => text.trim().replace(/[ぁ-ゖ]/g, letter => String.fromCharCode(letter.charCodeAt(0) + 96));
 
 async function load() {
     const [first, more, { default: book }, { makeTongue }] = await Promise.all([
@@ -133,9 +136,11 @@ async function suggest(submit) {
     try {
         const { lookUp } = await ready();
         if (id !== ticket) return;
-        const { found, sure } = lookUp(input.value, true);
-        status.textContent = found.length ? '' : copy.empty;
-        if (submit && found.length) return pick((sure || found[0]).s);
+        const typed = kana(input.value);
+        const { found, sure } = PEOPLE.has(typed) ? { found: [] } : lookUp(input.value, true);
+        const meant = sure || found.find(animal => kana(animal.n).includes(typed));
+        status.textContent = found.length && (meant || !submit) ? '' : copy.empty;
+        if (submit && meant) return pick(meant.s);
         for (const animal of found.slice(0, 8)) {
             const button = document.createElement('button');
             button.type = 'button';

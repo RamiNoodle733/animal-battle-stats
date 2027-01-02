@@ -152,8 +152,7 @@ test('each shelf contains the other games, and the photo is outside the opening 
     for (const here of process.env.JA_SMALL_DIST ? Object.values(paths) : ['', ...games, 'one-ton', 'rare-spawn/unlimited']) {
         const html = read(out + '/ja' + (here ? '/' + here : '') + '.html');
         const shelf = html.match(/<nav[^>]*data-ja-shelf[^>]*>([\s\S]*?)<\/nav>/)[1];
-        const expected = games.filter(slug => slug !== here.split('/')[0]);
-        if (here !== 'one-ton') expected.splice(1, 0, 'one-ton');
+        const expected = games.flatMap(slug => slug === 'most-mid' ? [slug, 'one-ton'] : [slug]).filter(slug => slug !== here.split('/')[0]);
         assert.deepEqual([...shelf.matchAll(/href="\/ja\/([\w-]+)"/g)].map(match => match[1]), expected);
         if (here !== paths.zoom) assert.ok(!opening.includes(shelf.match(/images\/zoom\/([^/]+)\//)[1]));
     }

@@ -24,7 +24,7 @@ const scene = await sharp('images/games/extreme-diff/land.webp').resize(1200, 63
     .composite([{ input: alpaca, left: 32, top: 142 },
         ...await label(copy.headline, '#ffcf38', 1030, 90, 35),
         ...await label(copy.intro, '#fff5de', 545, 536, 218),
-        ...await label(winner.won + copy.won + ' − ' + winner.lost + copy.lost, '#ffcf38', 630, 496, 314),
+        ...await label(winner.won + copy.won + winner.lost + copy.lost, '#ffcf38', 600, 510, 318),
         ...await label(copy.middle, '#fff5de', 308, 654, 464)])
     .png().toBuffer();
 await sharp(scene).jpeg({ quality: 90 }).toFile(dir + '/preview-ja.jpg');

@@ -122,8 +122,24 @@ export function deviceGames() {
     return addGames(games.flatMap(game => pending(game)), { best: bestFor(), economy: { ton: readTon().stats, call, lifetime } });
 }
 
+// Where a film brings a crowd every request counts: an account's rounds go up together, every three minutes and when the page is left. What
+// doesn't make it stays on this device and goes up with the next page (uploadRecords in site.js).
+const EVERY = 3 * 60 * 1000;
+let waiting = 0, left = false;
+export function syncLater(...all) {
+    const go = (keepalive) => {
+        if (!waiting) return;
+        globalThis.clearTimeout(waiting);
+        waiting = 0;
+        syncGames(...all, keepalive);
+    };
+    waiting ||= globalThis.setTimeout(go, EVERY);
+    if (!left) globalThis.addEventListener('pagehide', () => go(true));
+    left = true;
+}
+
 let sending = Promise.resolve();
-export function syncGames(user, ask, loadAnimals) {
+export function syncGames(user, ask, loadAnimals, keepalive) {
     sending = sending.then(async () => {
         await prepareGames(loadAnimals);
         const owner = user.id;
@@ -136,7 +152,7 @@ export function syncGames(user, ask, loadAnimals) {
         }
         while (queue.length || Object.keys(best).length) {
             const batch = queue.splice(0, 60);
-            const result = await ask('game-record', { method: 'POST', body: { rounds: batch.map(row => row.answer), best } });
+            const result = await ask('game-record', { method: 'POST', body: { rounds: batch.map(row => row.answer), best }, keepalive });
             const data = result.body?.data;
             if (!result.ok || !Array.isArray(data?.kept) || !Array.isArray(data.refused)) return;
             for (const game of Object.keys(best)) write(game, read(prefix + game), null);

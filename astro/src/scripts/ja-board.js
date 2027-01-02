@@ -27,7 +27,7 @@ export function watchRanking() {
         if (!plate) return;
         const day = Number(root.dataset.rankDay);
         // A guest gets the way onto it. Nothing is asked: the place comes with the account.
-        const guest = window.ABS_AUTH === 'guest';
+        const guest = window.ABS_AUTH === 'guest' && !window.ABS_UNSURE;
         plate.hidden = !(window.ABS_USER || guest) || day !== dayNumber();
         plate.disabled = !guest;
         plate.querySelector('span').textContent = guest ? plate.dataset.guest : plate.dataset.title;

@@ -43,6 +43,7 @@
   "{name} sign-in failed. Please try again.": "Не получилось войти через {name}. Попробуй ещё раз.",
   "Email verified. You can log in now.": "Почта подтверждена. Теперь можно войти.",
   "This reset link is incomplete. Request a new one from the forgot password page.": "Ссылка неполная. Запроси новую в разделе «Не помнишь пароль?».",
+  "So many people are here today that signing up is paused until {time}. What you’ve played stays on this device.": "Сегодня здесь так много людей, что регистрация приостановлена до {time}. Всё, что ты сыграл, останется на этом устройстве.",
   "Too many attempts. Wait a few minutes and try again.": "Слишком много попыток. Подожди несколько минут и попробуй снова.",
   "Something went wrong. Please try again.": "Что-то пошло не так. Попробуй ещё раз.",
   "You appear to be offline.": "Похоже, нет интернета.",

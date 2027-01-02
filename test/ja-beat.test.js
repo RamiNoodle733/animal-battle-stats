@@ -176,7 +176,7 @@ test('built Japanese page, no English controls or alternate search links', { ski
     const body = html.split(/<body[^>]*>/)[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '');
     assert.match(body, /新しいゲームはXでお知らせ/);
     for (const text of [body.replace(/<[^>]*>/g, ''), ...Array.from(body.matchAll(/(?:aria-label|alt|placeholder)="([^"]*)"/g), m => m[1])]) {
-        assert.doesNotMatch(text.replace(/EXTREME DIFF|HP|kg|Animal Battle Stats|新しいゲームはXでお知らせ/g, ''), /[a-z]/i);
+        assert.doesNotMatch(text.replace(/EXTREME DIFF|HP|kg|Animal Battle Stats|X(?=でお知らせ)/g, ''), /[a-z]/i);
     }
     assert.match(body, /素手で、勝てる？/);
     assert.match(body, /ガチョウ/);

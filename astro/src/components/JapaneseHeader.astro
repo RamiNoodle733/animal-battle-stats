@@ -46,6 +46,12 @@ import labels from '../../../data/rare/abroad/road/ja.json';
             import('../scripts/ja-records.js').then(({ records }) => records()).catch(() => location.assign(chip.href));
             return;
         }
+        // An account the server couldn't look up: asking once more is all there is to do.
+        if ((window as any).ABS_UNSURE && localStorage.getItem('abs:in')) {
+            event.preventDefault();
+            location.reload();
+            return;
+        }
         if ((window as any).ABS_USER || !canQuick()) return;
         event.preventDefault();
         import('../scripts/ja-join.js').then(({ joinHere }) => joinHere()).catch(() => location.assign(chip.href));

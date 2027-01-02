@@ -273,9 +273,20 @@ name in the browser. Cloudflare's free plan has 100,000 requests a day for every
 
 On the Arabic page one guest in ten reports `came_ar_beat`, `ar_beat_start`, `ar_beat_finish` and a score bucket such as `ar_beat_p40`, each weighted by ten. Both share buttons send `share` with `tongue=ar` and `content_type=ar_beat` individually.
 
-On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in twenty is counted (one in ten on the smaller games), drawn once for each browser. That guest sends
+On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one player in twenty is counted (one in ten on the smaller games and on the list of them, `/ja`), with an account or without, drawn once for each browser. That player sends
 `came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` (`ja_beat_start*10`, `ja_beat_p40*10` and so on in 勝てる気がする。) and the counter adds twenty or ten. Their visit, their signs of still being
 here and their leaving go to the events list as one visitor, so that list and "online now" show a twentieth of those guests. Other steps
-such as `share`, `ja_shelf` and `sign_up` are sent individually. The busy-hour rule above still applies at the counter. Only the separate `said` sample,
-one browser in ten, includes accounts in its draw. A guest drawn for that one alone makes a single request, at the end of the round. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
+such as `share` and `sign_up` are sent individually. The busy-hour rule above still applies at the counter. The separate `said` sample is
+one browser in ten. A guest drawn for that one alone makes a single request, at the end of the round. On these pages everybody says only once a page that they are here, so "online now" forgets them after two minutes. To count everybody again, or one in fifty, change the number in `data/quiet-guests.mjs`. `WAYS` there has to say what
 `/api/auth?action=providers` says.
+
+An account costs about four requests a visit there, however many rounds it plays: who it is, the day's round at once (the ranking needs it),
+and everything else together. Its rounds for the record wait three minutes or until the page is left (`syncLater` in `game-record.mjs`), and what
+nobody waits for goes out with the next question or on leaving (`together.js`). Whatever doesn't make it stays on the device and goes up with
+the next page.
+
+## When the day's requests are used up
+
+Cloudflare then answers everything that needs the Worker with 429 until midnight UTC, and the pages stay up. A round plays to its end and waits
+on the device, a player who was signed in here last time reads their own name for it and not "Log in" (`perhapsIn` in `site.js`), and signing up
+says until when it's paused (`join-form.js`). `scripts/quiet-guest.test.js` plays all of that.

@@ -663,9 +663,47 @@ async function runApi(req, res, match, query) {
     }
 }
 
+// What this server has sent, by kind: answers, bytes, milliseconds. The free plan sends five gigabytes a month, so the log says every ten
+// minutes what most of them went to ("[sent] ..."). Only kinds, never an address somebody typed.
+const sent = new Map();
+function weigh(req, res, pathname, search, started) {
+    const before = req.socket?.bytesWritten || 0;
+    res.once('close', () => {
+        const action = pathname.startsWith('/api/') ? /(?:^|&)action=([a-z-]{1,24})(?:&|$)/.exec(search || '')?.[1] : null;
+        const place = pathname.startsWith('/api/') ? pathname.split('/')[2].replace(/[^a-z-].*$/, '') : pathname === '/healthz' ? 'healthz' : 'a page';
+        const kind = [req.method, place, action, res.statusCode].filter(Boolean).join(' ');
+        const all = sent.get(kind) || (sent.size < 300 && [0, 0, 0]);
+        if (!all) return;
+        all[0] += 1;
+        all[1] += Math.max(0, (req.socket?.bytesWritten || 0) - before);
+        all[2] += Date.now() - started;
+        sent.set(kind, all);
+    });
+}
+function tellWhatWasSent() {
+    const rows = [...sent].sort((a, b) => b[1][1] - a[1][1]);
+    sent.clear();
+    if (!rows.length) return;
+    const sum = (at) => rows.reduce((all, [, one]) => all + one[at], 0);
+    console.log(`[sent] ${sum(0)} answers, ${Math.round(sum(1) / 1024)} KB: ` + rows.slice(0, 14).map(([kind, [n, bytes, ms]]) => `${kind} ${n}x ${Math.round(bytes / 1024)} KB ${Math.round(ms / n)} ms`).join(' | '));
+}
+
+// A phone that asks here from one of our pages needs none of the lines that protect a page or answer a browser's question before the call.
+// They were more than half of most answers.
+const NOT_NEEDED = ['Access-Control-Allow-Credentials', 'Access-Control-Allow-Headers', 'Access-Control-Allow-Methods', 'Strict-Transport-Security',
+    'Referrer-Policy', 'Permissions-Policy', 'X-Frame-Options', 'X-Robots-Tag', 'X-XSS-Protection'];
+function shorten(res) {
+    const { writeHead } = res;
+    res.writeHead = function (...all) {
+        for (const name of NOT_NEEDED) res.removeHeader(name);
+        return writeHead.apply(this, all);
+    };
+}
+
 async function respond(req, res) {
     const started = Date.now();
     const [pathname, search] = splitUrl(req.url || '/');
+    weigh(req, res, pathname, search, started);
     decorateResponse(req, res);
     // takeEdgeClaims strips every x-abs-* header. This endpoint has its own
     // signature and must never pass through ordinary API error/request logging.
@@ -695,7 +733,14 @@ async function respond(req, res) {
         redirect(res, 308, `https://${CANONICAL_HOST}${req.url}`);
         return;
     }
-    if (host.endsWith('.onrender.com')) res.setHeader('X-Robots-Tag', 'noindex');
+    if (host.endsWith('.onrender.com')) {
+        res.setHeader('X-Robots-Tag', 'noindex');
+        // This address stands in our pages' code, so crawlers find it. A page costs a part of the five gigabytes here and nothing at the real one.
+        if (!edge && CANONICAL_HOST && EDGE_SECRET_DIGEST && ['GET', 'HEAD'].includes(req.method) && pathname !== '/healthz' && !pathname.startsWith('/api/')) {
+            redirect(res, 308, `https://${CANONICAL_HOST}${localPath(pathname)}${search ? `?${search}` : ''}`);
+            return;
+        }
+    }
     // Our own pages ask here themselves while Cloudflare's share of the day is used up (astro/src/scripts/together.js). They read the time
     // and the game's day from every answer, and the browser asks first whether it may send what they send.
     if (!edge && CANONICAL_HOST && pathname.startsWith('/api/') && req.headers.origin === `https://${CANONICAL_HOST}`) {
@@ -710,6 +755,7 @@ async function respond(req, res) {
             });
             return res.end();
         }
+        shorten(res);
         // What the Japanese pages count goes on to our counter once a minute (tally-relay.js).
         if (pathname === '/api/tally' && req.method === 'POST') {
             const text = (await readBody(req)).toString('utf8');
@@ -981,6 +1027,7 @@ function start() {
         warmActivity();
         keepRecords();
         if (CANONICAL_HOST && EDGE_SECRET_DIGEST) setInterval(relay.flush, EVERY).unref();
+        setInterval(tellWhatWasSent, 600000).unref();
         if (process.env.MONGODB_URI) {
             const startScan = () => require('../lib/mongodb').connectToDatabase().then(
                 () => require('../lib/reports').startContactScan(),

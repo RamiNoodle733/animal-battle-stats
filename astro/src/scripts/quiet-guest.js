@@ -45,6 +45,39 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
         return Number.isInteger(day) ? { Date: date, 'X-Game-Day': String(day) } : {};
     }).catch(() => ({}));
 
+    // Every round's end asks whether Google and Roblox can be offered. That hardly ever changes, so one answer does for half an hour, and it is
+    // asked for without the headers that make a browser ask first whether it may.
+    const WAYS = '/api/auth?action=providers';
+    const ways = ([, { signal } = {}]) => {
+        try {
+            const [at, data] = JSON.parse(localStorage['abs:ways']), age = Date.now() - at;
+            if (age >= 0 && age < 1800000) return Promise.resolve(said(data));
+        } catch { /* not asked yet */ }
+        return straight([WAYS, { signal, headers: { Accept: 'application/json' } }]).then(async (answer) => {
+            try { if (answer.ok) localStorage['abs:ways'] = JSON.stringify([Date.now(), await answer.clone().json()]); } catch { /* then the next round asks again */ }
+            return answer;
+        });
+    };
+
+    // A round counts five or six things. They go out together: after five seconds, or at once when somebody leaves.
+    const bag = [];
+    let leaving = false, timer;
+    const empty = () => {
+        clearTimeout(timer);
+        const words = bag.splice(0).join(' ');
+        return !words || beacon(closed ? '/api/tally' : names.SERVER + '/api/tally', words);
+    };
+    const count = (words) => {
+        bag.push(...words);
+        if (leaving || document.visibilityState === 'hidden' || bag.length > 14 || words.some((name) => /^(?:said|gap)_/.test(name))) return empty();
+        clearTimeout(timer);
+        timer = setTimeout(empty, 5000);
+        return true;
+    };
+    window.addEventListener('pagehide', () => { leaving = true; empty(); });
+    window.addEventListener('pageshow', () => { leaving = false; });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') empty(); });
+
     const put = (where, name, value) => { try { Object.defineProperty(where, name, { value, configurable: true, writable: true }); } catch { /* as before */ } };
     put(window, 'fetch', (...all) => {
         const [u, { method = 'GET', headers } = {}] = all;
@@ -63,6 +96,7 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
         // In the daily game the answer also says what last week's best player picked.
         if (u === '/api/auth?action=me' && !document.querySelector('[data-extreme]')) return now().then((date) => said({ success: true, data: { user: null } }, date));
         if (u === '/api/auth?action=name&name=') return Promise.resolve(said({ free: false, ideas: [nameIdea(names), nameIdea(names)] }));
+        if (u === WAYS) return ways(all);
         // Our stream is in English.
         if (u === '/api/live') return Promise.resolve(said({}));
         return OWN.test(u) || GUESTS.test(u) ? straight(all) : ask(...all);
@@ -77,6 +111,6 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
         // (a name Extreme Diff doesn't have is looked up by the counter itself)
         if (u !== '/api/tally' || typeof data !== 'string' || data.startsWith('miss_')) return beacon(u, data);
         const words = data.split(' ').map((name) => (many === 1 || !usual(name) ? name : speaks ? `${name}*${many}` : '')).filter(Boolean);
-        return !words.length || beacon(closed ? u : names.SERVER + u, words.join(' '));
+        return !words.length || count(words);
     });
 }

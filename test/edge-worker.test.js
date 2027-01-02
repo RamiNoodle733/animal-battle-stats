@@ -673,6 +673,14 @@ test('the standalone host takes the visitor from the edge only with the secret',
     assert.equal((await get(port, '/healthz', { headers: { Host: 'www.animalbattlestats.com' } })).status, 308);
     assert.equal((await get(port, '/healthz', { headers: { Host: 'www.animalbattlestats.com', 'X-ABS-Edge-Secret': SECRET } })).status, 200);
 
+    // Crawlers find that address in our pages' code. A page is at the real one, and only the Worker gets it from here.
+    for (const [at, to] of [['/stats/orca?x=1', '/stats/orca?x=1'], ['/', '/'], ['//example.com/a', '/example.com/a']]) {
+        const page = await get(port, at, { headers: { Host: 'abs.onrender.com' } });
+        assert.deepEqual([page.status, page.headers.location], [308, 'https://animalbattlestats.com' + to], at);
+    }
+    assert.notEqual((await get(port, '/stats/orca', { headers: { Host: 'abs.onrender.com', 'X-ABS-Edge-Secret': SECRET } })).status, 308);
+    assert.equal((await get(port, '/healthz', { headers: { Host: 'abs.onrender.com' } })).body, 'ok');
+
     // A real API call through the edge.
     const animal = await handle(visit('/api/animals/orca', { headers: { 'CF-Connecting-IP': '203.0.113.9' }, cf }), env);
     assert.equal(animal.status, 200);

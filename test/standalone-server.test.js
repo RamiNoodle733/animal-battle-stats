@@ -304,7 +304,11 @@ test('standalone server routes a built site', async (t) => {
     const may = await get(port, '/api/auth?action=signup', { method: 'OPTIONS', headers: { ...ours, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type,x-clock,x-zone' } });
     assert.deepEqual([may.status, may.headers['access-control-allow-origin'], may.headers['access-control-max-age']], [204, 'https://animalbattlestats.com', '86400']);
     for (const name of ['Authorization', 'Content-Type', 'X-Clock', 'X-Extreme', 'X-Zone']) assert.ok(may.headers['access-control-allow-headers'].split(', ').includes(name), name);
-    assert.equal((await get(port, '/api/animals/orca', { headers: ours })).headers['access-control-expose-headers'], 'Date, X-Game-Day');
+    const short = await get(port, '/api/animals/orca', { headers: ours });
+    assert.equal(short.headers['access-control-expose-headers'], 'Date, X-Game-Day');
+    assert.equal(short.headers['access-control-allow-origin'], 'https://animalbattlestats.com');
+    for (const name of ['access-control-allow-credentials', 'access-control-allow-methods', 'access-control-allow-headers', 'x-frame-options', 'x-robots-tag', 'strict-transport-security']) assert.equal(short.headers[name], undefined, name);
+    assert.ok((await get(port, '/api/animals/orca')).headers['x-frame-options'], 'everybody else gets them as before');
     const stranger = await get(port, '/api/auth?action=me', { headers: { Host: 'abs.onrender.com', Origin: 'https://example.com' } });
     assert.deepEqual([stranger.headers['access-control-expose-headers'], stranger.headers['access-control-allow-origin']], [undefined, 'https://animalbattlestats.com']);
 

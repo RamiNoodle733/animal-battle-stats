@@ -10,27 +10,33 @@ const { NUMBERS, SERVER, SPEAKS_FOR, STYLES, WORDS } = require('../data/quiet-gu
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
 const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'], MANY = SPEAKS_FOR['/ja/rare-spawn'];
 const show = (u) => String(u).replace(SERVER, 'server ');
+// What is counted goes out in one message.
+const told = (...names) => (names.length ? ['server /api/tally ' + names.join(' ')] : []);
 let pages = 0;
 // The script in a page of its own, with what would have gone out.
-async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = {}, hostname = 'animalbattlestats.com', webdriver = false, daily = false, together = false, blocked = false, date = new Date().toUTCString() } = {}) {
+async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = {}, hostname = 'animalbattlestats.com', webdriver = false, daily = false, together = false, blocked = false, answer, date = new Date().toUTCString() } = {}) {
     const saved = GLOBALS.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     t.after(() => { for (const [name, was] of saved) if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; });
     const sent = [], kept = { ...marks, ...(lot !== undefined && { 'abs:lot': String(lot) }) };
     Object.defineProperty(kept, 'getItem', { value: (key) => kept[key] ?? null });
+    const heard = {}, on = (name, f) => { (heard[name] ||= []).push(f); };
     const values = {
-        location: { hostname, pathname, search }, localStorage: kept, document: { querySelector: () => (daily ? {} : null) },
-        window: { fetch: async (u, { method = 'GET' } = {}) => { if (method === 'HEAD') return { headers: new Headers({ Date: date }) }; sent.push(`${method} ${show(u)}`); if (blocked && u.startsWith(SERVER)) throw new TypeError('Failed to fetch'); return new Response('"server"'); } },
+        location: { hostname, pathname, search }, localStorage: kept, document: { querySelector: () => (daily ? {} : null), visibilityState: 'visible', addEventListener: on },
+        window: { addEventListener: on, fetch: async (u, options = {}) => { const { method = 'GET' } = options;  if (method === 'HEAD') return { headers: new Headers({ Date: date }) }; if (answer) return answer(u, options); sent.push(`${method} ${show(u)}`); if (blocked && u.startsWith(SERVER)) throw new TypeError('Failed to fetch'); return new Response('"server"'); } },
         navigator: { webdriver, sendBeacon: (u, data) => { sent.push(`${show(u)} ${typeof data === 'string' ? data : 'blob'}`); return true; } }
     };
     for (const [name, value] of Object.entries(values)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     if (together) {
+        document.visibilityState = 'hidden';
         document.hidden = true; // flush immediately, even when the last question timed out in the background
         document.addEventListener = window.addEventListener = () => {};
         await import(`../astro/src/scripts/together.js?${pages}`);
     }
     await import(`../astro/src/scripts/quiet-guest.js?${pages += 1}`);
     const post = { method: 'POST', body: '{}' };
-    return { sent, kept, get: (u, o) => globalThis.window.fetch(u, o), post: (u) => globalThis.window.fetch(u, post), beacon: (u, d) => globalThis.navigator.sendBeacon(u, d) };
+    // Whoever looks at what went out looks when somebody leaves and comes back.
+    const leave = () => { for (const name of ['pagehide', 'pageshow']) for (const f of heard[name] || []) f(); };
+    return { get sent() { leave(); return sent; }, now: sent, kept, get: (u, o) => globalThis.window.fetch(u, o), post: (u) => globalThis.window.fetch(u, post), beacon: (u, d) => globalThis.navigator.sendBeacon(u, d) };
 }
 // Only our own server knows which sign-ins work right now.
 const WAYS_IN = 'GET server /api/auth?action=providers';
@@ -53,7 +59,7 @@ test('both Arabic roads keep ordinary guest play local and sample one in twenty'
         await page.get('/api/auth?action=providers');
         await page.get('/api/auth?action=name&name=');
         for (const name of events) page.beacon('/api/tally', name);
-        assert.deepEqual(page.sent, [WAYS_IN, ...(lot < 0.05 ? events.map(name => 'server /api/tally ' + name + '*20') : [])]);
+        assert.deepEqual(page.sent, [WAYS_IN, ...told(...(lot < 0.05 ? events.map(name => name + '*20') : []))]);
     }
 });
 
@@ -65,7 +71,7 @@ for (const lang of require('../astro/src/lib/beat-editions.mjs').BEAT_LANGS) tes
         const me = await (await page.get('/api/auth?action=me')).json();
         assert.equal(me.data.user, null);
         for (const name of events) page.beacon('/api/tally', name);
-        assert.deepEqual(page.sent, lot < 0.1 ? events.map(name => 'server /api/tally ' + name + '*10') : []);
+        assert.deepEqual(page.sent, told(...(lot < 0.1 ? events.map(name => name + '*10') : [])));
     }
 });
 
@@ -79,16 +85,16 @@ test('nineteen guests in twenty cost nothing, and the last one is counted for al
 
     const drawn = await open(t, { lot: 1 / MANY - 0.0001 });
     await visit(drawn);
-    assert.deepEqual(drawn.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => `server /api/tally ${one}*${MANY}`), WAYS_IN, '/api/animals?action=notify blob']);
+    assert.deepEqual(drawn.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', WAYS_IN, '/api/animals?action=notify blob', ...told(...USUAL.map((one) => `${one}*${MANY}`))]);
 
     // The smaller games draw one in ten, for their own steps.
     const small = await open(t, { pathname: '/ja/wrong-size', lot: 0.0999 });
     for (const name of ['came_ja_size', 'size_start_ja', 'size_finish_ja', 'share']) small.beacon('/api/tally', name);
-    assert.deepEqual(small.sent, ['came_ja_size*10', 'size_start_ja*10', 'size_finish_ja*10', 'share'].map((name) => 'server /api/tally ' + name));
+    assert.deepEqual(small.sent, told('came_ja_size*10', 'size_start_ja*10', 'size_finish_ja*10', 'share'));
     for (const [lot, said] of [[0.0999, ['came_ja_men*10', 'ja_men_start*10', 'ja_men_finish*10', 'ja_shelf*10']], [0.1, []]]) {
         const men = await open(t, { pathname: '/ja/how-many-men', lot });
         for (const name of ['came_ja_men', 'ja_men_start', 'ja_men_finish', 'ja_shelf']) men.beacon('/api/tally', name);
-        assert.deepEqual(men.sent, said.map((name) => 'server /api/tally ' + name));
+        assert.deepEqual(men.sent, told(...said));
     }
 });
 
@@ -168,7 +174,7 @@ test('a guest\'s counts and the seven names go to our own server, and never into
 test('what only a few do is counted from everybody, one by one', async (t) => {
     const page = await open(t, { lot: 0.9 });
     for (const name of ['share', 'sign_up', 'vip_open', 'quick_made', 'offer_name', 'rare_start_ja share']) page.beacon('/api/tally', name);
-    assert.deepEqual(page.sent, ['share', 'sign_up', 'vip_open', 'quick_made', 'offer_name', 'share'].map((name) => 'server /api/tally ' + name));
+    assert.deepEqual(page.sent, told('share', 'sign_up', 'vip_open', 'quick_made', 'offer_name', 'share'));
 });
 
 test('the server always knows an account: with one, back from Google, and from the moment somebody makes one here', async (t) => {
@@ -179,8 +185,8 @@ test('the server always knows an account: with one, back from Google, and from t
     assert.deepEqual(player.sent, own);
     const drawn = await open(t, { lot: 0.01, marks });
     await visit(drawn);
-    assert.deepEqual(drawn.sent.filter((one) => one.startsWith('server /api/tally')), USUAL.map((one) => `server /api/tally ${one}*${MANY}`));
-    assert.equal(drawn.sent.length, own.length + USUAL.length);
+    assert.deepEqual(drawn.sent.filter((one) => one.startsWith('server /api/tally')), told(...USUAL.map((one) => `${one}*${MANY}`)));
+    assert.equal(drawn.sent.length, own.length + 1);
 
     const back = await open(t, { lot: 0.9, search: '?auth_event=sign_up&auth_method=google' });
     assert.equal(await (await back.get('/api/auth?action=me')).json(), 'server');
@@ -204,7 +210,7 @@ test('each browser is drawn once, and the pages without a crowd count everybody'
 
     const other = await open(t, { pathname: '/ja/quiet-page', lot: 0.9 });
     await visit(other);
-    assert.deepEqual(other.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', ...USUAL.map((one) => 'server /api/tally ' + one), WAYS_IN, '/api/animals?action=notify blob']);
+    assert.deepEqual(other.sent, ['POST /api/animals?action=notify', 'POST /api/community?action=visit', 'POST /api/community?action=ping', WAYS_IN, '/api/animals?action=notify blob', ...told(...USUAL)]);
     const daily = await open(t, { pathname: '/ja/extreme-diff', lot: 0.9, daily: true });
     await daily.get('/api/auth?action=me');
     assert.deepEqual(daily.sent, ['GET server /api/auth?action=me']);
@@ -239,6 +245,28 @@ test('what has to be asked goes straight to our own server: everything from a gu
     for (let i = 0; i < 2; i += 1) assert.equal(await (await office.get('/api/auth?action=world')).json(), 'server');
     office.beacon('/api/tally', 'share');
     assert.deepEqual(office.sent, ['GET server /api/auth?action=world', 'GET /api/auth?action=world', 'GET /api/auth?action=world', '/api/tally share']);
+});
+
+test('a guest costs our own server little: one message a round, and one question in half an hour that no browser has to ask about first', async (t) => {
+    const asked = [], page = await open(t, { lot: 0.01, answer: (u, options) => { asked.push([u, options]); return Response.json({ success: true, data: { google: true } }); } });
+    for (const name of ['rare_start_ja', 'rare_finish_ja', 'ja_km3']) page.beacon('/api/tally', name);
+    assert.deepEqual(page.now, [], 'they wait for each other');
+    page.beacon('/api/tally', 'offer_seen said_11_コアラ||||||');
+    assert.deepEqual(page.now.splice(0), told('rare_start_ja*20', 'rare_finish_ja*20', 'ja_km3*20', 'offer_seen*20', 'said_11_コアラ||||||'), 'the seven names take them along at once');
+    page.beacon('/api/tally', 'share');
+    assert.deepEqual(page.sent, told('share'), 'and nothing stays behind when somebody leaves');
+    for (let i = 0; i < 15; i += 1) page.beacon('/api/tally', 'ja_shelf_' + i);
+    assert.equal(page.now.length, 2, 'a message has room for 24 names, so a full one goes out');
+
+    const ask = () => page.get('/api/auth?action=providers', { headers: { Accept: 'application/json', 'X-Clock': '-540', 'X-Zone': 'Asia/Tokyo' } }).then((answer) => answer.json());
+    for (let round = 0; round < 3; round += 1) assert.deepEqual(await ask(), { success: true, data: { google: true } });
+    assert.equal(asked.length, 1);
+    assert.equal(asked[0][0], SERVER + '/api/auth?action=providers');
+    assert.deepEqual(asked[0][1].headers, { Accept: 'application/json' });
+    const [, data] = JSON.parse(page.kept['abs:ways']);
+    page.kept['abs:ways'] = JSON.stringify([Date.now() - 1800000, data]);
+    await ask();
+    assert.equal(asked.length, 2, 'after half an hour it is asked again');
 });
 
 test('the first script of the head stands in the page itself: it shares no file with any other script, not even by a detour', () => {

@@ -304,7 +304,8 @@ function end(fresh = false) {
     view('end');
     if (road) road.end(game.picks, sum);
     if (drive && code === 'ja') {
-        const result = { no: game.code ? null : numberOf(game.day, rules.plan), sum, max: SIZE * 100, signs: signsForGame(), verdict: rules.verdict(sum) };
+        const [rarest] = game.picks.filter(Boolean).sort((a, b) => b.points - a.points || (a.looks || 0) - (b.looks || 0));
+        const result = { no: game.code ? null : numberOf(game.day, rules.plan), sum, max: SIZE * 100, signs: signsForGame(), verdict: rules.verdict(sum), rarest };
         import('./post-on-x.js').then(({ offerRarePost }) => {
             if (round === mine) offerRarePost($('share'), result);
         }).catch(() => { /* The regular share button works offline. */ });

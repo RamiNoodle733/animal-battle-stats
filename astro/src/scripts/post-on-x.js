@@ -12,11 +12,19 @@ const GAME = { daily: 'https://animalbattlestats.com' + pathIn('ja'), rare: 'htt
     size: 'https://animalbattlestats.com/ja/wrong-size', zoom: 'https://animalbattlestats.com/ja/guess-the-animal',
     men: 'https://animalbattlestats.com/ja/how-many-men', beat: 'https://animalbattlestats.com/ja/could-you-beat-it' };
 
-// Only the score, its seven squares and a fixed verdict. No names or typed answers.
-export function rarePostFor({ no, sum, max, signs, verdict }) {
+// How little known somebody's best answer is, from 90 km on, but never which animal it was: whoever reads that wonders, and nobody's round
+// is spoiled.
+function rarestLine({ looks, points } = {}) {
+    if (!(points >= 90)) return '';
+    const few = looks === null ? 'ウィキペディアに記事もない' : looks ? `11月にウィキペディアで${looks.toLocaleString('ja-JP')}回しか読まれてない` : '11月にウィキペディアで一度も読まれてない';
+    return few + '動物の名前、知ってた。';
+}
+
+// Only the score, its seven squares, how rare the best answer was and a fixed verdict. No names or typed answers.
+export function rarePostFor({ no, sum, max, signs, verdict, rarest }) {
     const title = '#' + say('Never Heard Of It');
     const label = no == null ? title : say('{title} No. {no}', { title, no });
-    return [say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') }), signs, verdict].join('\n');
+    return [say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') }), signs, rarestLine(rarest), verdict].filter(Boolean).join('\n');
 }
 const MARK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
 

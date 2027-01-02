@@ -2,12 +2,10 @@ import { calendarDay, latestDay } from '../../../lib/game-day.mjs';
 import { newCode } from '../lib/again.mjs';
 import { COUNTED } from '../lib/counted.mjs';
 import { challenge, LIMIT, tonFor } from '../lib/one-ton.mjs';
-import { makeTongue } from '../lib/tongue-finder.mjs';
 import { remark, say, tonGame } from '../lib/ja-ton.mjs';
 import { animalPicker } from './animal-picker.js';
 import { inPhrases } from './ja-phrases.js';
 import { lungeAt } from './load-effects.js';
-import { offerTonPost } from './post-on-x.js';
 import { measure } from './analytics.js';
 import { escapeHtml, loadAnimalIndex, loadMoreAnimals } from './site.js';
 import { sfx, shake } from './sfx.js';
@@ -21,7 +19,7 @@ const store = 'abs:ja-ton';
 const today = Math.max(0, calendarDay(Date.now()));
 const link = challenge(location.hash, latestDay(Date.now()));
 let key = link?.key ?? today;
-let game, picker, run, skip;
+let game, picker, run, skip, posting;
 let best = 0;
 function read() {
     try { return JSON.parse(localStorage.getItem(store)) || {}; } catch { return {}; }
@@ -168,7 +166,7 @@ function finish() {
     $('[data-best]').textContent = say('Best on this device, {n} wins', { n: best });
     $('[data-end] [role="status"]').textContent = '';
     $('textarea').hidden = true;
-    offerTonPost(share, post, say('Post'));
+    posting.then(({ offerTonPost }) => offerTonPost(share, post, say('Post'))).catch(() => { /* no connection: sharing still works */ });
     $('[data-again]').focus({ preventScroll: true });
 }
 
@@ -196,7 +194,9 @@ share.onclick = async () => {
 };
 
 async function start() {
-    const [base, more] = await Promise.all([loadAnimalIndex(), loadMoreAnimals('ja')]);
+    // The search comes with the animals, after the first screen: together they'd be more than a page may load at once.
+    const [base, more, { makeTongue }] = await Promise.all([loadAnimalIndex(), loadMoreAnimals('ja'), import('../lib/tongue-finder.mjs')]);
+    posting = import('./post-on-x.js'); // the button at the end, ready long before somebody gets there
     const book = JSON.parse(root.dataset.book);
     if (!base.length || !more.length) throw Error('Missing roster');
     game = tonGame(base, more, book);

@@ -5,6 +5,11 @@ export const allowed = slug => !NEVER_OURS.includes(slug);
 export const quick = ['capybara', 'koala', 'house-cat'];
 export const fill = (text, fields) => text.replace(/\{(\w+)\}/g, (_, key) => fields[key]);
 
+export function shareMessage({ words, slug }, origin) {
+    const url = origin + '/ja/most-mid?animal=' + slug;
+    return { url, text: words + '\n' + url };
+}
+
 export function standings(table) {
     return table.map(([slug, won, lost, drawn], i) => ({
         slug, won, lost, drawn, place: i + 1, total: table.length

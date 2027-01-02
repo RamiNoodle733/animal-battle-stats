@@ -1,5 +1,5 @@
 import { COUNTED } from '../lib/counted.mjs';
-import { allowed, certificate, standings } from '../lib/ja-mid.mjs';
+import { allowed, certificate, shareMessage, standings } from '../lib/ja-mid.mjs';
 import { loadAnimalIndex, loadMoreAnimals } from './site.js';
 import { measure } from './analytics.js';
 import { inPhrases } from './ja-phrases.js';
@@ -23,7 +23,7 @@ const featured = new Map([...root.querySelectorAll('[data-portrait]')].map(({ da
     [dataset.pick, { n: dataset.name, m: dataset.portrait }]));
 const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const details = { tongue: 'ja', content_type: 'ja_mid' };
-let pending, ticket = 0, started = false, frame, current;
+let pending, ticket = 0, started = false, frame, current, picture;
 // A certificate only goes to the animal somebody meant. People try themselves too, and "ヒト" is no camel and no starfish.
 const PEOPLE = new Set(['人', '人間', '人類', 'ヒト', 'ニンゲン']);
 const kana = text => text.trim().replace(/[ぁ-ゖ]/g, letter => String.fromCharCode(letter.charCodeAt(0) + 96));
@@ -68,10 +68,20 @@ function reset() {
     $('textarea').hidden = true;
 }
 
+async function preparePicture(result, photoUrl) {
+    try {
+        const { pictureOf } = await import('./ja-mid-picture.js');
+        if (current !== result) return;
+        const file = await pictureOf(result, photoUrl);
+        if (current === result) picture = file;
+    } catch { /* The original text share works even if a photo or JPEG fails. */ }
+}
+
 function show(row, animal, linked) {
     reset();
     const result = certificate(row, animal.n, copy);
     current = result;
+    picture = null;
     $('article').dataset.animal = result.slug;
     if (!linked) {
         measure(started ? 'ja_mid_more' : 'ja_mid_start', details);
@@ -95,6 +105,7 @@ function show(row, animal, linked) {
     screen.scrollTop = 0;
     $('article').focus({ preventScroll: true });
     reveal(result);
+    preparePicture(result, photo.src);
 }
 
 async function pick(slug, linked = false) {
@@ -166,6 +177,7 @@ root.addEventListener('click', event => {
 });
 $('[data-again]').addEventListener('click', () => {
     ++ticket;
+    current = picture = null;
     cancelAnimationFrame(frame);
     reset();
     $('[data-result]').hidden = true;
@@ -174,11 +186,13 @@ $('[data-again]').addEventListener('click', () => {
     input.focus();
 });
 share.addEventListener('click', async () => {
-    const { words, slug } = current;
-    const url = location.origin + '/ja/most-mid?animal=' + slug;
+    const { url, text } = shareMessage(current, location.origin);
     measure('share', details);
-    try { await navigator.share({ text: words, url }); return; } catch (error) { if (error?.name === 'AbortError') return; }
-    const text = words + '\n' + url;
+    let message = { text: current.words, url };
+    try {
+        if (picture && navigator.canShare?.({ files: [picture] })) message = { files: [picture], text };
+    } catch { /* Some in-app browsers cannot check file support. */ }
+    try { await navigator.share(message); return; } catch (error) { if (error?.name === 'AbortError') return; }
     try {
         await navigator.clipboard.writeText(text);
         $('[data-sent]').textContent = copy.copied;

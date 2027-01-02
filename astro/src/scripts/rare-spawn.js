@@ -2,6 +2,7 @@
 // as somebody wants on /rare-spawn/unlimited, with an optional timer in English. You type an animal, its photo comes, and the points climb from common to legendary
 // (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device. /de/rare-spawn is the same game in German: its questions,
 // its animals and its words come from data/rare/abroad/de (lib/rare-abroad.mjs), and what the game says goes through say().
+import { smallRoad } from '../lib/rare-editions.mjs';
 import { japaneseInput } from '../lib/japanese-input.mjs';
 import { keepGap } from '../lib/ja-gaps.mjs';
 import { saidWord } from '../lib/quiet-guest.mjs';
@@ -51,6 +52,7 @@ function renameNotice(done = false) {
 const text = $('text');
 const code = box.dataset.tongue || 'en';
 const english = code === 'en';
+const compact = smallRoad(code);
 const home = english ? '/rare-spawn' : `/${code}/rare-spawn`;
 const words = namesIn(english ? 'names' : `${code}/names`);
 const traits = namesIn('traits');
@@ -194,11 +196,11 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     else if (got.is !== 'yes') {
         if (got.is === 'unknown') {
             unknown.push(typed);
-            if (code === 'ja' && game.kind !== 'past') keepGap(game, rules.writtenKana(typed));
+            if (compact && game.kind !== 'past') keepGap(game, code === 'ar' ? rules.clean(typed) : rules.writtenKana(typed), code);
         }
         no((english && rules.james(id, typed, book)) || not(got.is) || why(id, got.of) || rules.askOf(id)[1]);
     }
-    else if (game.picks.some((pick) => pick?.name === got.name)) no(say('You had that one already.'));
+    else if (game.picks.some(pick => (pick?.hiddenId || pick?.name) === (got.hiddenId || got.name))) no(say('You had that one already.'));
     else done(got, typed);
 });
 
@@ -211,7 +213,7 @@ function done(got, typed = null) {
     const points = got ? got.points : 0;
     if (!game.typed.length && game.kind !== 'past') measure('rare_start', { game: game.kind, ...(!english && { tongue: code }) });
     game.typed.push(typed);
-    game.picks.push(got && { name: got.name, looks: got.looks, photo: got.photo, points });
+    game.picks.push(got && { name: got.name, looks: got.looks, photo: got.photo, points, ...(got.hiddenId && { hiddenId: got.hiddenId }) });
     if (game.kind === 'day') keepGame(today, game);
     text.blur();
     if (road) {
@@ -298,7 +300,7 @@ function end(fresh = false) {
     const sum = total();
     const day = game.kind === 'day';
     box.dataset.sum = sum;
-    if (code === 'ja') {
+    if (compact) {
         if (day && today === dayNumber(Date.now()) && finishedOn(today)) box.dataset.rankDay = today;
         else delete box.dataset.rankDay;
     }
@@ -308,7 +310,7 @@ function end(fresh = false) {
     box.querySelector('.rs-end').classList.toggle('rs-round', !day);
     if (!endless) $('today').hidden = day;
     $('dared').hidden = !dare || (game.code ? dare.code !== game.code : dare.day !== game.day);
-    const showBest = (Boolean(game.code) || (code === 'ja' && day)) && !game.untimed;
+    const showBest = (Boolean(game.code) || (compact && day)) && !game.untimed;
     $('best').hidden = !showBest;
     if (showBest) {
         const { best, before } = keepBest(sum);
@@ -328,13 +330,13 @@ function end(fresh = false) {
     const top = code === 'ja' && !game.untimed ? topOf(sum, JA_KM) : 0;
     if ($('top')) { $('top').hidden = !top; $('top').textContent = `今のところ上位${top}%`; }
     offerMissing();
-    if (drive && code === 'ja') {
+    if (drive && compact) {
         const [rarest] = game.picks.filter(Boolean).sort((a, b) => b.points - a.points || (a.looks || 0) - (b.looks || 0));
         const result = { no: game.code ? null : numberOf(game.day, rules.plan), sum, max: SIZE * 100, signs: signsForGame(), verdict: rules.verdict(sum), rarest, top,
             // Ordinary extra posts can name an answer. A daily round or a replay must not.
             challenge: !game.code || dare?.code === game.code ? driveChallenge(sum) : '', untimed: game.untimed };
         import('./post-on-x.js').then(({ offerRarePost }) => {
-            if (round === mine) offerRarePost($('share'), result);
+            if (round === mine) offerRarePost($('share'), result, code);
         }).catch(() => { /* The regular share button works offline. */ });
     }
     $('total').textContent = sum;
@@ -347,8 +349,8 @@ function end(fresh = false) {
     league.over(day);
     if (!fresh) return;
     if (game.kind !== 'past') measure('rare_finish', { points: sum, game: game.kind, ...(!english && { tongue: code }) },
-        code === 'ja' && saidWord(game, location.pathname));
-    if (code === 'ja' && game.kind !== 'past' && !game.untimed) measure('ja_km' + stepOfKm(sum));
+        compact && saidWord(game, location.pathname));
+    if (compact && game.kind !== 'past' && !game.untimed) measure(code + '_km' + stepOfKm(sum));
     sfx.win();
     if (sum >= 420) sfx.roar();
     if (still || road) return;
@@ -362,24 +364,24 @@ function end(fresh = false) {
     };
     requestAnimationFrame(step);
 }
-box.querySelector('[data-follow]')?.addEventListener('click', () => measure('ja_follow', { tongue: code }));
+box.querySelector('[data-follow]')?.addEventListener('click', () => measure(code + '_follow', { tongue: code }));
 // What makes players write to us is an animal we don't have. So the end of the round offers the reply under our film on X, with the name in
 // it. The longest one: a short one is mostly a slip of the finger.
 function offerMissing() {
     const place = $('missing');
     if (!place) return;
-    const [name] = unknown.filter((one) => one.length > 2 && one.length <= 20).sort((a, b) => b.length - a.length);
+    const [name] = (code === 'ar' ? game.gaps || [] : unknown).filter((one) => one.length > 2 && one.length <= 20).sort((a, b) => b.length - a.length);
     place.hidden = !name;
     if (!name) return;
     const link = place.querySelector('a');
-    const words = `「${name}」がいない！`;
+    const words = code === 'ar' ? name : `「${name}」がいない！`;
     link.style.setProperty('--long', words.length + 1);
     link.querySelector('span').textContent = words;
-    link.href = `https://x.com/intent/tweet?in_reply_to=${place.dataset.missing}&text=${encodeURIComponent(words + ' #初耳アニマル')}`;
+    link.href = `https://x.com/intent/tweet?in_reply_to=${place.dataset.missing}&text=${encodeURIComponent(code === 'ar' ? words : words + ' #初耳アニマル')}`;
 }
-if (code === 'ja') {
-    for (const name of ['ja_missing', ...Array.from({ length: STEPS }, (_, i) => 'ja_km' + i)]) COUNTED.add(name);
-    $('missing')?.querySelector('a').addEventListener('click', () => measure('ja_missing'));
+if (compact) {
+    for (const name of [code + '_missing', ...Array.from({ length: STEPS }, (_, i) => code + '_km' + i)]) COUNTED.add(name);
+    $('missing')?.querySelector('a').addEventListener('click', () => measure(code + '_missing'));
 }
 function drawUntil() {
     if (!game || preview) return;
@@ -511,7 +513,7 @@ if (!english) {
         translateDays(say);
         // A link can reach someone before this language's first daily set. Only unlimited rounds are playable then.
         if (!endless && dayNumber(Date.now()) < own.plan.first) {
-            if (scene) scene.makeRoad(box, $, getCredits).view('start', 0);
+            if (scene) scene.makeRoad(box, $, getCredits, makeTongue(code, own, own.count)).view('start', 0);
             $('play').textContent = say('Unlimited');
             $('play').addEventListener('click', () => location.assign(`${home}/unlimited`));
             if (early) $('play').click();

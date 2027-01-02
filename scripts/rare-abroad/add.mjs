@@ -14,7 +14,7 @@ const weigh = (file) => gzipSync(JSON.stringify(file), { level: 9 }).length;
 for (const code of process.argv.slice(2)) {
     const out = `${root}/data/rare/abroad/${code}`, fix = fixOf(code), game = read(`${out}/game.json`);
     if (code !== 'ja' && Object.keys(game.count.split || {}).length) throw new Error(`${code}: its letters come in pieces, use build.mjs`);
-    for (const [id, more] of Object.entries(fix.words || {})) game.words[id] = [...new Set([...game.words[id], ...more])];
+    for (const [id, more] of Object.entries(fix.words || {})) game.words[id] = [...new Set([...(game.words[id] || []), ...more])];
     for (const key of ['no_words', 'no_parts', 'yes_words', 'quiet']) if (fix[key]) game.words[key] = fix[key];
     if (code === 'ja') for (const [id, ask] of Object.entries(game.asks)) if (id.includes('+')) ask[1] = eitherJa(id);
     const rules = makeTongue(code, game, game.count), files = new Map(), changed = new Set(), had = new Map();

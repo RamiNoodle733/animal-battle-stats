@@ -1,3 +1,4 @@
+@import './changa.css';
 body.ja-small { --dock-h: 0px; --font-display: system-ui, sans-serif; --font-body: system-ui, sans-serif; }
 .ja-small .screen { background: var(--tex-bg) center / var(--tex-bg-size); }
 /* A Japanese line breaks after 、 and 。 (scripts/ja-phrases.js), and where the browser knows words, between them. */
@@ -47,27 +48,6 @@ body.ja-small { --dock-h: 0px; --font-display: system-ui, sans-serif; --font-bod
     .ja-small .ws-end ul { order: 1; margin-top: 10px; }
 }
 
-/* Both files contain only Arabic glyphs. Inter keeps the digits and X. */
-@font-face {
-    font-family: Changa;
-    src: url('/changa/changa-600.woff2') format('woff2');
-    font-weight: 600;
-    font-display: swap;
-    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF;
-}
-@font-face {
-    font-family: Changa;
-    src: url('/changa/changa-800.woff2') format('woff2');
-    font-weight: 800;
-    font-display: swap;
-    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF;
-}
-body.ja-small:lang(ar) {
-    --font-body: Inter, Changa, system-ui, sans-serif;
-    --font-display: var(--font-body);
-    font-weight: 600;
-}
-.ja-small:lang(ar) .hud-right { margin-inline: 0; margin-inline-start: auto; }
 .ja-small:lang(ar) :is(.btn, h1, h2, [data-stamp]) {
     font-weight: 800;
     letter-spacing: normal;

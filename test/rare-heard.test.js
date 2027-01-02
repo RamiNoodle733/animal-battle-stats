@@ -9,6 +9,7 @@ const { newRules, milesOf, stepOf } = require('../astro/src/lib/rare-scale.mjs')
 const { questionsOn, roundOf, newRound, payFor, FINISH, keepGame, finishedOn, playIn } = require('../astro/src/lib/rare-day.mjs');
 const { pointsOf, kindOf } = require('../astro/src/lib/rare.mjs');
 const { ABROAD } = require('../astro/src/lib/rare-abroad.mjs');
+const { smallRoad } = require('../astro/src/lib/rare-editions.mjs');
 const { replay, checkRares } = require('../lib/rare');
 const { addGames } = require('../lib/game-record.mjs');
 const { verify } = require('../lib/game-rounds');
@@ -110,7 +111,7 @@ test('only the English boundary moves, with no retroactive changes even in UTC+1
     assert.deepEqual(roundOf('mk7m2x', updated), roundOf('mk7m2x', plan));
     assert.deepEqual(updated.dealt, plan.dealt);
     assert.match(fs.readFileSync(path.join(root, 'astro/src/lib/heard.mjs'), 'utf8'), /FROM = 11;/);
-    const rows = [['en', updated], ...ABROAD.filter(code => code !== 'ja').map(code => [code, require(path.join(root, 'data/rare/abroad', code, 'game.json')).plan])];
+    const rows = [['en', updated], ...ABROAD.filter(code => !smallRoad(code)).map(code => [code, require(path.join(root, 'data/rare/abroad', code, 'game.json')).plan])];
     for (const [, p] of rows.slice(1)) assert.equal(p.repeatFrom, 15);
     const prefix = rows.map(([code, p]) => [code, p.first, p.days.slice(0, p.repeatFrom - p.first)]);
     const pin = require('node:crypto').createHash('sha256').update(JSON.stringify(prefix)).digest('hex');
@@ -131,9 +132,9 @@ test('all daily and unlimited pages use the correct name, units, links and metad
     for (const code of ['en', ...ABROAD]) for (const more of [false, true]) {
         const drive = OPEN && code === 'en';
         const html = fs.readFileSync('dist/' + (code === 'en' ? '' : code + '/') + 'rare-spawn' + (more ? '/unlimited' : '') + '.html', 'utf8');
-        if (code === 'ja') {
+        if (smallRoad(code)) {
             assert.match(html, /data-look="road"[^>]*data-drive=/);
-            assert.match(html, /初耳アニマル/);
+            assert.match(html, code === 'ja' ? /初耳アニマル/ : /أول مرة أسمع عنه/);
             assert.doesNotMatch(html, /Rare Spawn|Never Heard Of It/);
             continue;
         }

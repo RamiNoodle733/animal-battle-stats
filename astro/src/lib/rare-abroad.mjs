@@ -4,23 +4,42 @@
 // data/rare/abroad/<language>/: game.json (every word, count: { top, low, known, heads }, the days), page.json, ladders.json, letters.json and names/<letter>.json.
 import { GROUPS, KINDS, slips, belongs } from './rare.mjs';
 
-export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id', 'ja'];
+export { ABROAD } from './rare-editions.mjs';
 
 // Permanent ASCII spellings for both URLs and names files. In the game ё folds to е.
 const RUSSIAN = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+const ARABIC = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+const arabicFiles = 'a b t th j h kh d dh r z s sh ss dd tt zz aa gh f q k l m n hh w y'.split(' ');
 const spellings = 'a b v g d e yo zh z i y k l m n o p r s t u f kh ts ch sh shch hard-sign yery soft-sign eh yu ya'.split(' ');
 const KANA = 'ァアィイゥウェエォオカガキギクグケゲコゴサザシジスズセゼソゾタダチヂッツヅテデトドナニヌネノハバパヒビピフブプヘベペホボポマミムメモャヤュユョヨラリルレロヮワヰヱヲンヴヵヶヷヸヹヺ';
 const kanaFiles = 'xa a xi i xu u xe e xo o ka ga ki gi ku gu ke ge ko go sa za shi ji su zu se ze so zo ta da chi di xtsu tsu du te de to do na ni nu ne no ha ba pa hi bi pi fu bu pu he be pe ho bo po ma mi mu me mo xya ya xyu yu xyo yo ra ri ru re ro xwa wa wi we wo n vu xka xke va vi ve vo'.split(' ');
 const SPELLINGS = {
+    ...Object.fromEntries([...ARABIC].map((letter, i) => [letter, 'ar-' + arabicFiles[i]])),
     ...Object.fromEntries([...KANA].map((letter, i) => [letter, 'k-' + kanaFiles[i]])),
     ...Object.fromEntries([...RUSSIAN].map((letter, index) => [letter, spellings[index]])),
     ñ: 'enie', ł: 'l-przekreslone', ś: 's-z-kreska', ż: 'z-z-kropka',
     å: 'aa', ä: 'ae', ö: 'oe', ç: 'c-cedilla', ş: 's-cedilla', ü: 'ue', ı: 'i-noktasiz', ğ: 'g-yumusak'
 };
 export const spell = (letter) => SPELLINGS[letter] || letter;
-export const alphabet = (code) => (code === 'ja' ? KANA : code === 'ru' ? RUSSIAN.replace('ё', '') : 'abcdefghijklmnopqrstuvwxyz');
-export const fileLetter = (key) => (/^[a-zа-я]/.test(key) || KANA.includes(key[0]) ? spell(key[0]) : /^\p{Script=Han}/u.test(key) ? 'kanji' : '0');
+export const alphabet = (code) => (code === 'ja' ? KANA : code === 'ar' ? ARABIC : code === 'ru' ? RUSSIAN.replace('ё', '') : 'abcdefghijklmnopqrstuvwxyz');
+export const fileLetter = (key) => (/^[a-zа-я]/.test(key) || KANA.includes(key[0]) || ARABIC.includes(key[0]) ? spell(key[0]) : /^\p{Script=Han}/u.test(key) ? 'kanji' : '0');
 export const compounds = (code) => ['de', 'nl', 'sv', 'ja'].includes(code);
+
+// Preserve the spelling for letter questions. The book also folds singular and plural endings.
+const FOLD = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ى': 'ي', 'ی': 'ي', 'ې': 'ي', 'ئ': 'ي', 'ؤ': 'و', 'ک': 'ك', 'گ': 'ك', 'ڭ': 'ك', 'چ': 'ج', 'پ': 'ب', 'ڤ': 'ف', 'ڥ': 'ف', 'ڨ': 'ق', 'ژ': 'ز', 'ہ': 'ه', 'ھ': 'ه', 'ۀ': 'ه' };
+export const arabic = (text) => text.normalize('NFKC').replace(/\([^)]*\)/g, ' ').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/[أإآٱىیېئؤکگڭچپڤڥڨژہھۀ]/g, (one) => FOLD[one]).replace(/ء/g, '').replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[^\u0621-\u064a0-9]+/g, ' ').replace(/ة(?= |$)/g, 'ه').trim();
+const KEEP = new Set(['الكه', 'الباكا', 'الباتروس', 'الياك', 'الفيس', 'الاسكا', 'الان', 'الاند', 'الازوري', 'الدر', 'اللاما'].map(arabic));
+const article = (word) => (KEEP.has(word) ? word : word.replace(/^ال(?=.{2,})/, ''));
+const ending = (word) => { const cut = (end, least) => { const short = word.replace(end, ''); return short !== word && short.length >= least ? short : null; }; return cut(/(يات|ات)$/, 3) ?? cut(/ه$/, 2) ?? word; };
+
+export const cleanArabic = (text) => arabic(text).split(' ').map(article).join(' ');
+const arabicLetters = text => cleanArabic(text).replace(/[^\p{L}]/gu, '');
+const ARABIC_RULES = {
+    ...Object.fromEntries(['four', 'five', 'six'].map((id, i) => [id, name => arabicLetters(name).length === i + 4])),
+    long: name => /^\p{L}{8,}$/u.test(cleanArabic(name)),
+    same: name => { const letters = arabicLetters(name); return letters.length > 2 && letters[0] === letters.at(-1); }
+};
 
 // Count the written kana before folding sounds. Small letters and ー each take one space.
 const kana = (text) => text.normalize('NFKC').replace(/\([^)]*\)/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96))
@@ -93,24 +112,26 @@ const SPELLED = {
 // said and count: the two files of the language. What comes back has the names and the ways of lib/rare.mjs.
 export function makeTongue(code, said, count) {
     const ja = code === 'ja';
-    const stem = ja ? word => word : STEM[code];
-    const spoken = ja ? kana : spokenIn(code);
+    const ar = code === 'ar';
+    const stem = ja ? word => word : ar ? ending : STEM[code];
+    const spoken = ja ? kana : ar ? cleanArabic : spokenIn(code);
     // A Turkish compound can be written together or apart. Fold dotted and dotless i only after local casing.
-    const plain = ja ? japanese : code === 'tr' ? (text) => flat(text.toLocaleLowerCase(code)) : flat;
-    const keyOf = (text) => plain(text).split(' ').map(stem).join('');
+    const plain = ja ? japanese : ar ? cleanArabic : code === 'tr' ? (text) => flat(text.toLocaleLowerCase(code)) : flat;
+    const joined = text => text.split(' ').map(stem).join('');
+    const keyOf = text => joined(plain(text));
     const { words } = said;
-    const normalized = ja ? japanese : flat;
+    const normalized = ja ? japanese : ar ? cleanArabic : flat;
     const set = (list) => new Set(list.map(normalized));
     const articles = set(words.articles);
     // what somebody typed, without "der" or "mi" in front
-    const clean = (typed) => { const parts = plain(typed).split(' '); while (parts.length > 1 && articles.has(parts[0])) parts.shift(); return parts.join(' '); };
+    const clean = ar ? cleanArabic : (typed) => { const parts = plain(typed).split(' '); while (parts.length > 1 && articles.has(parts[0])) parts.shift(); return parts.join(' '); };
     const heads = new Map(Object.entries(count.heads)); // "hai": "s", the word that says what kind of animal it is, by its stem
     const headsOf = (group) => [...heads].filter(([, of]) => group.includes(of)).map(([word]) => word);
 
     /* ---------------------------------------------------------------- the questions */
 
     // In German, Dutch and Swedish a word stands inside another one ("Rotfuchs"). Elsewhere it is a word of its own, or the start or the end of one ("petirrojo").
-    const within = ja ? (token, word) => token.includes(word) : compounds(code)
+    const within = ar ? (token, word) => token === word : ja ? (token, word) => token.includes(word) : compounds(code)
         ? (token, word) => (word.length > 3 ? token.includes(word) : token.startsWith(word) || token.endsWith(word))
         : (token, word) => token === word || (code === 'ru' && stem(token) === stem(word)) || (word.length > 3 && (token.startsWith(word) || token.endsWith(word)));
     const holds = (list) => {
@@ -121,11 +142,19 @@ export function makeTongue(code, said, count) {
     const animal = holds(words.beast || words.ends);
     const alone = set(words.beast || words.ends);
     inName.beast = (name) => !alone.has(normalized(name)) && animal(name);
+    if (ar) {
+        const heads = set(words.ends);
+        inName.beast = name => {
+            const [first, ...rest] = spoken(name).split(' ');
+            return rest.some(word => alone.has(word)) || (heads.has(first) && !/سمك|طاير/.test(first) && /بحر|نهر|ماء|ارض|رمل/.test(rest.join(' ')));
+        };
+    }
     if (ja) {
-        // A cat in ネコザメ names another animal. The cat at the end of ヤマネコ doesn't.
+        // Whatever animal stands in the letters counts, like the cow in ウシガエル. At the very end of a name it's what the animal is,
+        // like the cat in ヤマネコ, unless that's really another kind: カワセミ is no cicada (beast_end).
         inName.beast = name => {
             const text = kana(name).replace(/(?:亜科|亜目|科|属|目|綱|類|族)$/, '');
-            return !alone.has(japanese(text)) && words.beast.some(word => text.includes(word) && !text.endsWith(word));
+            return words.beast.some(word => { const at = text.indexOf(word); return at >= 0 && at < text.length - word.length; }) || words.beast_end.some(word => text.endsWith(word));
         };
     }
     if (ja) for (const [id, list] of Object.entries(words.no_words || {})) {
@@ -133,7 +162,7 @@ export function makeTongue(code, said, count) {
         const fragments = words.no_parts?.[id] || [];
         inName[id] = name => sure.has(japanese(name)) || !exclude.has(japanese(name)) && match(fragments.reduce((s, part) => s.replaceAll(part, '〇'), kana(name)));
     }
-    const letters = ja ? writtenKana : whole;
+    const letters = ja ? writtenKana : ar ? arabicLetters : whole;
     const rules = new Map();
     // [the question, what it says to a real animal that doesn't fit, who fits]
     function askOf(id) {
@@ -149,7 +178,7 @@ export function makeTongue(code, said, count) {
         const [, way, letter] = /^(has)?(\p{L})$/u.exec(id) || [];
         const fill = (lines) => lines.map((line) => line.replace('{letter}', ja ? letter : letter.toLocaleUpperCase(code)));
         const ask = letter ? [...fill(said.asks[way || 'starts']), { fits: way ? (name) => letters(name).includes(letter) : (name) => letters(name)[0] === letter }]
-            : [...said.asks[id], KIND[id] ? { group: KIND[id] } : { fits: (ja ? JAPANESE : SPELLED)[id] || inName[id] }];
+            : [...said.asks[id], KIND[id] ? { group: KIND[id] } : { fits: (ja ? JAPANESE : ar ? ARABIC_RULES : SPELLED)[id] || inName[id] }];
         rules.set(id, ask);
         return ask;
     }
@@ -165,9 +194,14 @@ export function makeTongue(code, said, count) {
     // The files somebody's word needs. "blanco" can be a "tiburón blanco", and "pez koi" is a "koi".
     function filesFor(typed, id) {
         const text = clean(typed);
-        const key = ja ? text : keyOf(text);
+        const key = ja ? text : ar ? joined(text) : keyOf(text);
         if (!key) return [];
         const parts = text.split(' ');
+        if (ar) {
+            const keys = [key];
+            if (parts.length > 1 && heads.has(stem(parts[0]))) keys.push(joined(parts.slice(1).join(' ')));
+            return [...new Set(keys.flatMap(k => [letterOf(k), letterOf(k) + partOf(k)]))];
+        }
         const group = !ja && id && askOf(id)[2].group;
         const needed = [...new Set([key, ...(parts.length > 1 ? parts.map(stem) : []), ...(group ? headsOf(group).slice(0, 3) : [])].filter(Boolean).map((one) => letterOf(one) + partOf(one)))].slice(0, 6);
         if (ja && partOf(key)) return [letterOf(key), ...needed];
@@ -235,12 +269,17 @@ export function makeTongue(code, said, count) {
 
     const humans = set(words.human);
     const nothing = set(words.nothing || []);
+    const respectful = set(said.quiet?.words || []);
     const quiet = set(words.quiet || []); // spellings that count and are never shown
     // "Wildschwein" is one, "Meerschweinchen" isn't
     const pigs = words.pig.map(normalized);
     const others = words.no_pig.map(normalized);
     const wild = set(words.wild || []);
     const isPig = (text) => {
+        if (ar) {
+            const key = joined(text);
+            return !others.some(word => joined(word) === key) && pigs.some(word => word === 'رتيت' ? text.split(' ').includes(word) : key.includes(joined(word)));
+        }
         if (ja) {
             for (const other of others) text = text.replaceAll(other, ' ');
             return pigs.some(word => /^[a-z]/.test(word) ? text === word : text.includes(word));
@@ -254,15 +293,32 @@ export function makeTongue(code, said, count) {
     // said: another of its own names, when that was typed
     function judge(id, typed, book) {
         const text = clean(typed);
-        const key = ja ? text : keyOf(text);
+        const key = ja ? text : ar ? joined(text) : keyOf(text);
         if (humans.has(text)) return { is: 'human' };
         if (key.length < (ja ? 1 : 2)) return { is: 'unknown' };
         // (a wild horse is a "dziki koń", and "dzik" alone is the pig)
-        if (isPig(text) && (ja || pigs.includes(text) || !book.get(key))) return { is: 'pig' };
+        if (isPig(text) && (ja || ar || pigs.includes(text) || !book.get(key))) return { is: 'pig' };
         const rule = askOf(id)[2];
         const yes = (found) => ({ is: 'yes', ...found });
         // (which animals it could have been, so the page can say why not: data/rare/abroad/ja/near.json)
         const refused = (rows) => ({ is: 'no', of: [...new Set(rows.map(({ animal }) => animal[0]))] });
+        if (ar) {
+            if (nothing.has(text)) return { is: 'unknown' };
+            let rows = book.get(key);
+            // The first noun gives the kind. Only remove it for a known animal
+            // of that kind, and never reinterpret a complete name in the book.
+            const [head, ...tail] = text.split(' ');
+            const group = heads.get(stem(head));
+            if (!rows && group && tail.length) rows = book.get(tail.map(stem).join(''))?.filter(row => belongs(row.animal[3], group));
+            if (!rows?.length) return { is: 'unknown' };
+            // Judge the letters actually typed, even when the safe display name
+            // is different. Every reading of one name pays the same distance.
+            const match = rows.find(row => right(rule, typed, row.animal[3]));
+            if (!match) return refused(rows);
+            const [name, looks, photo, , hiddenId] = match.animal;
+            const quietLine = !name || text.split(' ').some(w => respectful.has(w));
+            return yes({ name, looks, photo, points: pointsOf(looks), ...(quietLine && { line: said.quiet?.line || '' }), ...(hiddenId && { hiddenId }) });
+        }
         if (ja) {
             const found = book.get(key);
             // A spelling we don't show counts as if the animal's own name stood there.

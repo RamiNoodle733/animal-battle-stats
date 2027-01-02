@@ -23,7 +23,8 @@ for (const [code, one] of Object.entries(out)) fs.writeFileSync(`${cache}/${code
 if (!codes.length) {
     const file = `${root}/test/fixtures/rare-answers-abroad.json`;
     const previous = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-    const rows = ABROAD.map(code => {
+    // Arabic has a separate fixture from its supplied everyday names and distances.
+    const rows = ABROAD.filter(code => code !== 'ar').map(code => {
         const part = `${cache}/${code}/fixture.json`;
         const data = fs.existsSync(part) ? JSON.parse(fs.readFileSync(part, 'utf8')) : previous[code];
         if (!data) throw new Error('Run fixture.mjs ' + code + ' first');

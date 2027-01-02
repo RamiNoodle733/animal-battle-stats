@@ -723,15 +723,17 @@ test('our Worker counts what it takes, and only it can say how much that was', a
     const { default: worker } = await edge();
     const taken = [];
     const env = { ABS_ORIGIN: 'http://127.0.0.1:1', ASSETS: builtSite(), PARTY: { fetch: async (request) => { taken.push(`${request.method} ${request.headers.get('X-Taken')}`); return new Response(null, { status: 204 }); } } };
-    const send = (init) => worker.fetch(visit('/api/tally', init), env);
-    const post = { method: 'POST', body: 'rare_start', headers: { 'X-Taken': '99999' } };
+    const send = (path, init) => worker.fetch(visit(path, init), env, { waitUntil() {} });
     // Whatever the other tests in this file took goes out first.
-    for (let i = 0; i < 20; i += 1) await send();
-    await send(post);
+    while (!taken.length) await send('/no-such-page');
     taken.length = 0;
-    for (let i = 0; i < 24; i += 1) await send({ headers: { 'X-Taken': '99999' } });
-    for (let i = 0; i < 3; i += 1) await send(post);
-    assert.deepEqual(taken, [...Array(24).fill('GET null'), 'POST 25', 'POST null', 'POST null']);
+    for (let i = 0; i < 12; i += 1) await send('/api/auth?action=me');
+    for (let i = 0; i < 5; i += 1) await send('/no-such-page');
+    await send('/api/auth?action=' + 'x'.repeat(300));
+    await send('/api/tally', { method: 'POST', body: 'rare_start', headers: { 'X-Taken': 'me=99999' } });
+    assert.deepEqual(taken, ['POST null'], 'a visitor can\'t say it');
+    await send('/matchup-card/v5/lion/1/tiger/1/neutral.jpg');
+    assert.deepEqual(taken, ['POST null', 'POST me=12&page=5&api=1&tally=1&card=1']);
 });
 
 test('a room for You vs. your chat never reaches the backend', async (t) => {

@@ -3,7 +3,8 @@
 import { MAX_SCORE, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
 import { verdict as zoomVerdict } from '../lib/zoom.mjs';
 import { pathIn } from '../lib/daily-abroad.mjs';
-import { say } from '../lib/tongue.mjs';
+import { say, tongue as spokenTongue } from '../lib/tongue.mjs';
+import { stepOf } from '../lib/rare-scale.mjs';
 import { FILMS as OURS } from '../../../data/films-on-x.mjs';
 import { measure } from './analytics.js';
 
@@ -23,12 +24,17 @@ function rarestLine({ looks, points } = {}) {
 const farthestLine = ({ name, points } = {}) => (name && points >= 75 ? `いちばん遠くまで行けたのは${name}（${points}km）` : '');
 
 // Only the score, among how many that is, its seven squares, the best answer as above and a fixed verdict. Never what somebody typed.
-export function rarePostFor({ no, sum, max, signs, verdict, rarest, top, challenge, untimed }) {
+export function rarePostFor({ no, sum, max, signs, verdict, rarest, top, challenge, untimed }, lang = spokenTongue()) {
     const note = untimed ? say(', no timer (doesn’t count for my best)') : '';
 
-    const title = '#' + say('Never Heard Of It');
+    const title = '#' + (lang === 'ar' ? say('Never Heard Of It').replace(/ /g, '_') : say('Never Heard Of It'));
     const label = no == null ? title : say('{title} No. {no}', { title, no });
-    return [say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') }), signs, top ? `今のところ上位${top}%` : '', no == null && !challenge ? farthestLine(rarest) : rarestLine(rarest), verdict + note].filter(Boolean).join('\n');
+    const distance = say('{label}: {sum} of {max} {unit}', { label, sum, max, unit: say('miles') });
+    if (lang === 'ar') {
+        const best = rarest && [say('Rarest animal'), say(stepOf(rarest.points).name), say('{n} {unit}', { n: rarest.points, unit: say('miles') })].join(' · ');
+        return [distance, signs, best, verdict + note].filter(Boolean).join('\n');
+    }
+    return [distance, signs, top ? `今のところ上位${top}%` : '', no == null && !challenge ? farthestLine(rarest) : rarestLine(rarest), verdict + note].filter(Boolean).join('\n');
 }
 const MARK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
 
@@ -41,7 +47,7 @@ export const postFor = ({ results, day, practice }) => [
 
 export function linkFor(words, film = OURS.daily, which = 'daily', challenge = '', tongue = 'ja') {
     const replay = which === 'rare' && /^(?:#beat-\d{1,3}-\d{1,4}|\/unlimited#beat-\d{1,3}-m?[a-z0-9]{5})$/.test(challenge);
-    const game = replay ? GAME.rare + challenge : GAME[which].replace('/ja/', '/' + tongue + '/');
+    const game = GAME[which].replace('/ja/', '/' + tongue + '/') + (replay ? challenge : '');
     const text = film ? `${words}\n${replay ? game : game.slice('https://'.length)}` : words;
     return `https://x.com/intent/tweet?text=${encodeURIComponent(text + '\n')}&url=${encodeURIComponent(film || game)}`;
 }
@@ -58,8 +64,8 @@ function offer(share, which, words, hidden, content, challenge, tongue = 'ja', l
         link = Object.assign(document.createElement('a'), { className: `btn${GOLD.has(which) ? ' btn-gold' : ''} btn-lg xd-x`, target: '_blank', rel: 'noopener', innerHTML: MARK + '<span></span>' });
         link.querySelector('span').textContent = label || (GOLD.has(which) ? '結果をポスト' : 'ポスト');
         link.addEventListener('click', () => measure('share', { method: 'x', content_type: link.dataset.content, ...(['size', 'zoom', 'men', 'beat'].includes(which) && { tongue }) }));
-        // (an animal we don't have stands under the two buttons, not between them)
-        (share.parentNode.querySelector('[data-missing]') || share).before(link);
+        // (an animal we don't have and the day's ranking stand under the two buttons, not between them)
+        (share.parentNode.querySelector('[data-missing], .rr-rank') || share).before(link);
     }
     link.dataset.content = content;
     link.hidden = share.hidden || hidden;
@@ -88,6 +94,6 @@ export function offerMenPost(share, words) {
     offer(share, 'men', words, false, 'ja_men');
 }
 
-export function offerRarePost(share, result) {
-    offer(share, 'rare', rarePostFor(result), false, result.no == null ? 'rare_spawn_more' : 'rare_spawn', result.challenge);
+export function offerRarePost(share, result, tongue = 'ja') {
+    offer(share, 'rare', rarePostFor(result, tongue), false, result.no == null ? 'rare_spawn_more' : 'rare_spawn', result.challenge, tongue, tongue === 'ar' ? say('Post') : undefined);
 }

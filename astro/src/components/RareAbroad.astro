@@ -7,6 +7,8 @@ import JapaneseShelf from './JapaneseShelf.astro';
 import Base from '../layouts/Base.astro';
 import RareSpawn from './RareSpawn.astro';
 import RareTongues from './RareTongues.astro';
+import '../styles/changa.css';
+import { SMALL } from '../lib/rare-editions.mjs';
 import { stamped } from '../lib/games.js';
 import { fightIn, pathIn, rareIn, roadIn, versions } from '../lib/rare-tongues.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
@@ -16,8 +18,9 @@ const road = roadIn(code);
 const say = line => road.lines[line];
 const { game, page, example, text } = road ? {} : rareIn(code);
 const here = pathIn(code, endless);
-// In Japan people hear this name on X and then search for it, or for the sentence under which they saw it.
-const title = road ? say(endless ? 'Never Heard Of It Unlimited' : 'Never Heard Of It') + (endless ? '' : '｜誰も知らない動物の名前を言うほど、遠くまで走れるゲーム') : text(endless ? page.title_endless : page.title);
+// In Japan people hear this name on X and then search for it, or for the sentence under which they saw it. In Arabic the title is what X shows.
+const AFTER = { ja: '｜誰も知らない動物の名前を言うほど、遠くまで走れるゲーム', ar: ': لعبة أسماء الحيوانات' };
+const title = road ? say(endless ? 'Never Heard Of It Unlimited' : 'Never Heard Of It') + (endless ? '' : AFTER[code] || '') : text(endless ? page.title_endless : page.title);
 const description = road ? say(endless ? 'Unlimited description' : 'Daily description') : text(endless ? page.description_endless : page.description);
 const [how, points, high, which, often, krillion] = road ? [] : page.faq.map(({ q, a }) => [text(q), text(a)]);
 const questions = endless ? [often, how, points, krillion] : [how, points, high, which, often, krillion];
@@ -46,11 +49,11 @@ const jsonLd = road ? [app] : [
 ];
 ---
 {road ? (
-<Base title={title} description={description} path={here} lang={code} google={!endless} jsonLd={jsonLd} bodyClass="road-page public-road"
-    image={stamped('/images/road/preview-ja.jpg')} imageAlt={say('A jeep on a dirt road')} biome="arena">
-    <JapaneseHeader slot="game-header" />
+<Base title={title} description={description} path={here} lang={code} google={code === 'ja' && !endless} jsonLd={jsonLd} bodyClass="road-page public-road"
+    image={stamped(SMALL[code].image)} imageAlt={say('A jeep on a dirt road')} biome="arena">
+    <JapaneseHeader slot="game-header" lang={code} labels={road.lines} />
     <RareSpawn tongue={code} look="road" roadName={say('Never Heard Of It')} signs={road.signs} lines={road.lines} endless={endless} />
-    <JapaneseShelf here="rare-spawn" />
+    {code === 'ja' && <JapaneseShelf here="rare-spawn" />}
     <div class="rs-more" lang={code}><RareTongues here={code} endless={endless} label={say('Language')} /></div>
 </Base>
 ) : (

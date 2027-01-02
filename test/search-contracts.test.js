@@ -123,7 +123,7 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
             assert.equal(canonicalFrom(page), link.href);
             return;
         }
-        if (/^\/ja\/rare-spawn(?:\/unlimited)?$/.test(link.pathname)) {
+        if (/^\/(?:ja|ar)\/rare-spawn(?:\/unlimited)?$/.test(link.pathname)) {
             // The daily game is the one Japanese small game Google may show (generate-sitemap.mjs).
             const open = link.pathname === '/ja/rare-spawn';
             assert.match(new URL(url).pathname, open ? /^(?:\/[a-z]{2})?\/rare-spawn(?:\/unlimited)?$|^\/ja(?:\/extreme-diff)?$/ : /^(?:\/[a-z]{2})?\/rare-spawn(?:\/unlimited)?$/);

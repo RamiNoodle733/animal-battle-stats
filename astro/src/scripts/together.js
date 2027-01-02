@@ -6,7 +6,7 @@ import { MOST, TOGETHER, toldOnly, WHERE } from '../lib/together.mjs';
 
 // A sign that somebody is still here counts for two minutes (api/community.js) and comes every 90 seconds, so it waits for 25 at most.
 // On the Japanese pages, where one film brings a crowd, whatever nobody waits for goes out with the next question or when somebody leaves.
-const CROWD = /^\/ja(?:\/|$)/.test(location.pathname);
+const CROWD = /^\/(?:ja|ar)(?:\/|$)/.test(location.pathname);
 const FIRST = 40, SOON = 150, SIGN = CROWD ? 600000 : 25000, LATER = CROWD ? SIGN : 90000;
 // Somebody's very first page here. In the daily game nothing on it waits for who they are, so its script gets this long to put its own
 // question along with the page's.
@@ -16,7 +16,7 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
     // Cloudflare's share of the day is used up: its own page with 429, while ours are JSON. Our backend still answers, but at its own address,
     // where it can't see this site's cookie. So whoever signs up then gets a key, and the first page after midnight UTC trades it for the
     // cookie (handleMe in api/auth.js). Until then an account from before keeps its rounds on the device, as on any day without an answer.
-    const BACKEND = 'https://animal-battle-stats.onrender.com';
+    const BACKEND = 'https://animal-battle-stats.onrender.com'; // also in data/quiet-guests.mjs: a file both scripts share would take this one out of the page
     const kept = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
     let key = kept('abs:key'), over = 0;
     const keep = (value) => {
@@ -39,7 +39,7 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
             over = midnight();
         }
         if (!key && !entry && kept('abs:in')) return answer || new Response(null, { status: 429 });
-        answer = await ask(BACKEND + u, { ...mine(), credentials: 'omit' });
+        answer = await ask(BACKEND + u, { ...mine(), credentials: 'omit' }).catch(() => answer || new Response(null, { status: 429 }));
         const given = entry && answer.ok && (await answer.clone().json().catch(() => ({}))).data?.token;
         if (given) keep(given);
         else if (answer.ok && /=logout$/.test(u)) keep(null);

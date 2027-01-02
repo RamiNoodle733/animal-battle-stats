@@ -258,16 +258,30 @@ async function nextPhoto(request, env, url) {
 }
 
 // The free plan takes 100,000 requests a day for all our Workers together, and how many there were only stands on Cloudflare's dashboard. So
-// every copy of this Worker counts what it takes and sends the number along with a count that goes out anyway (edge/tally.mjs: asked_<day>).
-let taken = 0;
+// every copy of this Worker counts what it takes, by what was asked, and tells our counter whenever it has twenty (edge/tally.mjs: asked_<day>
+// and asked_<day>_<kind>). From one Worker to another that costs nothing of the share.
+let taken = {}, sum = 0;
 const ENOUGH = 20;
-export function withTaken(request) {
+const OURS = /^\/api\/(tally|together|live|room|party|remind|next|fight|backup)(?:\/|$)/;
+const ACTIONS = /^(?:me|world|providers|name|signup|login|logout|google|roblox|rare|rare-board|game-record|daily-games|extreme|record|mystery|bracket|week|ping|visit|notify|health)$/;
+export function kindOf({ pathname, searchParams }) {
+    if (!pathname.startsWith('/api/')) return /^\/(?:matchup|player|score|league|round|take)-card\//.test(pathname) ? 'card' : pathname === '/vs' ? 'vs' : 'page';
+    const action = searchParams.get('action') || '';
+    return OURS.exec(pathname)?.[1] || (ACTIONS.test(action) ? action : 'api');
+}
+function note(request, env, ctx) {
+    const kind = kindOf(new URL(request.url));
+    taken[kind] = (taken[kind] || 0) + 1;
+    sum += 1;
+    if (sum < ENOUGH || !env.PARTY) return;
+    const told = new URLSearchParams(taken).toString();
+    [taken, sum] = [{}, 0];
+    ctx?.waitUntil?.(Promise.resolve(env.PARTY.fetch(new Request('https://animalbattlestats.com/api/tally', { method: 'POST', headers: { 'X-Taken': told } }))).catch(() => {}));
+}
+// Nobody else can say how much it was.
+function untold(request) {
     const headers = new Headers(request.headers);
     headers.delete('X-Taken');
-    if (request.method === 'POST' && taken >= ENOUGH) {
-        headers.set('X-Taken', String(taken));
-        taken = 0;
-    }
     return new Request(request, { headers });
 }
 
@@ -302,7 +316,7 @@ export async function handle(request, env, ctx) {
     // Parties of Don't Wake the Lion (party.mjs).
     if (/^\/api\/party(\/|$)/.test(pathname)) return env.PARTY ? env.PARTY.fetch(request) : unavailable(503, 'Parties aren’t open right now.');
     // Our own counter (tally.mjs).
-    if (pathname === '/api/tally') return env.PARTY ? env.PARTY.fetch(withTaken(request)) : unavailable(503, 'Nothing is counted right now.');
+    if (pathname === '/api/tally') return env.PARTY ? env.PARTY.fetch(untold(request)) : unavailable(503, 'Nothing is counted right now.');
     // !fight in a stream's chat (chat-fight.mjs). A bot waits a few seconds at most, so the backend, which may be asleep, isn't asked.
     if (pathname === '/api/fight' && read) return chatFight(request, env, url);
     // "Remind me every day" on an iPhone or a Mac (lib/reminder.mjs). A link that's broken or old leads to the game.
@@ -380,7 +394,7 @@ async function keepAwake(env) {
 
 export default {
     async fetch(request, env, ctx) {
-        taken += 1;
+        note(request, env, ctx);
         try {
             return await handle(request, env, ctx);
         } catch (error) {

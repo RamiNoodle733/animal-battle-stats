@@ -16,7 +16,8 @@ const road = roadIn(code);
 const say = line => road.lines[line];
 const { game, page, example, text } = road ? {} : rareIn(code);
 const here = pathIn(code, endless);
-const title = road ? say(endless ? 'Never Heard Of It Unlimited' : 'Never Heard Of It') : text(endless ? page.title_endless : page.title);
+// In Japan people hear this name on X and then search for it, or for the sentence under which they saw it.
+const title = road ? say(endless ? 'Never Heard Of It Unlimited' : 'Never Heard Of It') + (endless ? '' : '｜誰も知らない動物の名前を言うほど、遠くまで走れるゲーム') : text(endless ? page.title_endless : page.title);
 const description = road ? say(endless ? 'Unlimited description' : 'Daily description') : text(endless ? page.description_endless : page.description);
 const [how, points, high, which, often, krillion] = road ? [] : page.faq.map(({ q, a }) => [text(q), text(a)]);
 const questions = endless ? [often, how, points, krillion] : [how, points, high, which, often, krillion];
@@ -25,17 +26,18 @@ const links = road ? [] : [
     [fightIn(code), page.fights_link],
     [`/games-like-krillion/${code}`, page.krillion_link]
 ];
-const jsonLd = road ? [] : [
-    {
-        '@type': 'WebApplication',
-        name: 'Rare Spawn',
-        url: absoluteUrl(here),
-        applicationCategory: 'GameApplication',
-        operatingSystem: 'Any (web browser)',
-        inLanguage: code,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        description
-    },
+const app = {
+    '@type': 'WebApplication',
+    name: road ? say('Never Heard Of It') : 'Rare Spawn',
+    url: absoluteUrl(here),
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Any (web browser)',
+    inLanguage: code,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description
+};
+const jsonLd = road ? [app] : [
+    app,
     { '@type': 'FAQPage', inLanguage: code, mainEntity: questions.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
     {
         '@type': 'BreadcrumbList',
@@ -44,7 +46,7 @@ const jsonLd = road ? [] : [
 ];
 ---
 {road ? (
-<Base title={title} description={description} path={here} lang={code} google={false} bodyClass="road-page public-road"
+<Base title={title} description={description} path={here} lang={code} google={!endless} jsonLd={jsonLd} bodyClass="road-page public-road"
     image={stamped('/images/road/preview-ja.jpg')} imageAlt={say('A jeep on a dirt road')} biome="arena">
     <JapaneseHeader slot="game-header" />
     <RareSpawn tongue={code} look="road" roadName={say('Never Heard Of It')} signs={road.signs} lines={road.lines} endless={endless} />

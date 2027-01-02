@@ -115,7 +115,7 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
     const follow = (link, url) => {
         assert.ok(link, `invalid link on ${url}`);
         assert.equal(link.origin, SITE_ORIGIN);
-        if (/^\/ja(?:\/extreme-diff)?$/.test(new URL(url).pathname) && ['/ja/rare-spawn', '/ja/wrong-size', '/ja/guess-the-animal', '/ja/how-many-men', '/ja/could-you-beat-it'].includes(link.pathname)) {
+        if (/^\/ja(?:\/(?:extreme-diff|rare-spawn))?$/.test(new URL(url).pathname) && ['/ja/wrong-size', '/ja/guess-the-animal', '/ja/how-many-men', '/ja/could-you-beat-it'].includes(link.pathname)) {
             assert.equal(link.href, SITE_ORIGIN + link.pathname);
             assert.ok(!sitemapPaths.has(link.pathname) && !leftOut.has(link.pathname));
             const page = fs.readFileSync(fileFor(link.href), 'utf8');
@@ -124,10 +124,15 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
             return;
         }
         if (/^\/ja\/rare-spawn(?:\/unlimited)?$/.test(link.pathname)) {
-            assert.match(new URL(url).pathname, /^(?:\/[a-z]{2})?\/rare-spawn(?:\/unlimited)?$/);
+            // The daily game is the one Japanese small game Google may show (generate-sitemap.mjs).
+            const open = link.pathname === '/ja/rare-spawn';
+            assert.match(new URL(url).pathname, open ? /^(?:\/[a-z]{2})?\/rare-spawn(?:\/unlimited)?$|^\/ja(?:\/extreme-diff)?$/ : /^(?:\/[a-z]{2})?\/rare-spawn(?:\/unlimited)?$/);
             assert.equal(link.href, SITE_ORIGIN + link.pathname);
-            assert.ok(!sitemapPaths.has(link.pathname) && !leftOut.has(link.pathname));
-            assert.match(fs.readFileSync(fileFor(link.href), 'utf8'), /<meta name="googlebot" content="noindex, follow"/);
+            assert.equal(sitemapPaths.has(link.pathname), open);
+            assert.ok(!leftOut.has(link.pathname));
+            const page = fs.readFileSync(fileFor(link.href), 'utf8');
+            assert.equal(page.includes('<meta name="googlebot" content="noindex, follow"'), !open);
+            assert.equal(canonicalFrom(page), link.href);
             return;
         }
         if (link.pathname === '/clicks') {

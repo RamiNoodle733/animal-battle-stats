@@ -170,11 +170,13 @@ test('X gets only distance, seven squares, the best answer and the verdict, with
     assert.equal(new URL(intentFor('daily', '結果', '')).searchParams.get('url'), 'https://animalbattlestats.com/ja/extreme-diff');
 });
 
-test('the Japanese road is linked for players only, with a wordless social image', { skip: !built }, async () => {
+test('the Japanese road: Google finds the daily game and nothing else of it, with a wordless social image', { skip: !built }, async () => {
     const { versions, TONGUES_OF_RARE } = await import('../astro/src/lib/rare-tongues.js');
     const { width, height } = await require('sharp')('dist/images/road/preview-ja.jpg').metadata();
     assert.deepEqual([width, height], [1200, 630]);
-    for (const file of ['dist/sitemap.xml', 'dist/sitemap-lists.xml', 'dist/llms.txt', 'data/page-updates.json']) assert.doesNotMatch(read(file), /\/ja\/rare-spawn/);
+    for (const file of ['dist/sitemap-lists.xml', 'dist/llms.txt']) assert.doesNotMatch(read(file), /\/ja\/rare-spawn/);
+    assert.equal(read('dist/sitemap.xml').split('/ja/rare-spawn').length, 2);
+    assert.ok(read('dist/sitemap.xml').includes('/ja/rare-spawn</loc>'));
     for (const more of [false, true]) {
         const path = '/rare-spawn' + (more ? '/unlimited' : '');
         assert.ok(!versions(more).some(([lang]) => lang === 'ja'));
@@ -186,7 +188,7 @@ test('the Japanese road is linked for players only, with a wordless social image
         }
         const page = read('dist/ja' + path + '.html');
         assert.match(page, /<html lang="ja"/);
-        assert.match(page, /<meta name="googlebot" content="noindex, follow"/);
+        assert.equal(page.includes('<meta name="googlebot" content="noindex, follow"'), more);
         assert.match(page, /<meta property="og:image" content="[^"]+\/road\/preview-ja.jpg/);
         assert.match(page, /<title>初耳アニマル/);
         assert.match(page, /<h1>初耳アニマル/);

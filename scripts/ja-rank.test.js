@@ -101,7 +101,7 @@ async function round(page, more = false) {
     for (let i = 0; i < 7; ++i) {
         const input = page.locator('[data-text]');
         await input.waitFor();
-        const title = (await page.locator('.rs-ask h2').textContent()).trim();
+        const title = (await page.locator('.rs-ask [data-ask]').textContent()).trim();
         assert.ok(idOf.has(title), title);
         const [name] = ladders[idOf.get(title)].find(([one]) => !used.has(one));
         used.add(name);

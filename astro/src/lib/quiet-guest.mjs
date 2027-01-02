@@ -21,7 +21,8 @@ export function saidWord(game, path) {
     if (lang === 'ar') return (game.gaps || []).map(word => 'gap_ar_' + word.replace(/ /g, '~')).join(' ');
     const words = (game.gaps || []).map(word => 'gap_' + word);
     if (game.kind === 'day' && !game.untimed) {
-        const names = game.picks.map(pick => saidName(pick?.name) ? pick.name.replace(/ /g, '~') : '');
+        // (an animal we know by its sound goes by its name in our book, never by the letters somebody typed. A family is no such name)
+        const names = game.picks.map(pick => (/[綱目科属族類]$/.test(pick?.hiddenId) ? '' : pick?.hiddenId) || pick?.name).map(name => saidName(name) ? name.replace(/ /g, '~') : '');
         words.unshift(`said_${game.day}_${names.join('|')}`);
     }
     return words.join(' ');

@@ -1,5 +1,6 @@
 // 初耳アニマル: a name we don't know gets the nearest animal we do know, one tap away. Loaded at the first name that isn't in the book.
 import { offersFor } from '../lib/ja-offer.mjs';
+import { hear } from './ja-sound.js';
 
 let list;
 function lists() {
@@ -15,11 +16,14 @@ let tails;
 export async function offer({ typed, id, rules, book, names, says, fresh, used, take, seen }) {
     const all = await lists();
     tails ||= new Map(all.names.map((name) => [rules.keyOf(name), name]));
-    for (const [name, slip] of offersFor(typed, rules, book, tails, all.never)) {
-        const files = await Promise.all(rules.filesFor(name, id).map(names));
+    const offers = offersFor(typed, rules, book, tails, all.never);
+    // Only the first half may be an animal, and that by its sound.
+    const [front, ...rest] = typed.normalize('NFKC').trim().split(/[・\s]+/);
+    if (rest.length) offers.push([front, false, true]);
+    for (const [name, slip, sound] of offers) {
+        const got = sound ? await hear(name, id, rules, names) : rules.judge(id, name, rules.bookOf(...await Promise.all(rules.filesFor(name, id).map(names))), true);
         if (!fresh()) return;
-        const got = rules.judge(id, name, rules.bookOf(...files), true);
-        if (got.is !== 'yes' || used(got)) continue;
+        if (got?.is !== 'yes' || used(got)) continue;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn rs-offer';

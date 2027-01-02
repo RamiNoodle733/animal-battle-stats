@@ -190,6 +190,9 @@ box.querySelector('form').addEventListener('submit', async (event) => {
         if (go) await new Promise((resolve) => setTimeout(resolve, 700));
         try { book = rules.bookOf(...await Promise.all(starts.map(names))); got = rules.judge(id, typed, book, miles() || (english && !game.code && game.day >= rules.plan.repeatFrom)); } catch { /* no connection */ }
     }
+    if (got?.is === 'unknown' && code === 'ja') {
+        try { got = await (await import('./ja-sound.js')).hear(typed, id, rules, names) || got; } catch { /* no connection: then we don't know it */ }
+    }
     if (mine !== round || left || !box.isConnected) return;
     judging = false;
     if (!got) no(say('No connection. Tap {go} again.', { go: say('Go') }));

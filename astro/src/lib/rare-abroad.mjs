@@ -330,6 +330,9 @@ export function makeTongue(code, said, count) {
                 const first = meant ? best(rule, exact, keyOf(meant), clean(meant)) : best(rule, exact, key, text);
                 if (!first) return refused(exact);
                 const said = !meant && keyOf(first.name) !== key && exact.find(({ text: own, animal }) => nice(animal[0]) === first.name && writtenKana(own))?.text;
+                // Whoever types ダンゴムシ sees ダンゴムシ, not the family our number comes from (オカダンゴムシ科).
+                const family = /[綱目科属族類]$/;
+                if (said && /[綱目科属族類]$|[a-z]/i.test(first.name) && !family.test(said)) return yes({ ...first, name: said, hiddenId: first.name });
                 return yes(said ? { ...first, said } : first);
             }
             if (nothing.has(key)) return { is: 'unknown' };

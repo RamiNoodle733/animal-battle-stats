@@ -253,8 +253,12 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
     if (away && !window.ABS_AUTH && !['me', 'providers', 'name', 'world'].includes(action.split('&')[0])) {
         return scoreVisitor.then(() => authApi(action, { method, body, token: token || window.ABS_TOKEN }));
     }
-    const headers = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
-    headers['X-Zone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const headers = { Accept: 'application/json' };
+    // A name has no game day. Keep this a simple GET even on the direct fallback.
+    if (!action.startsWith('name&')) {
+        headers['X-Clock'] = String(new Date().getTimezoneOffset());
+        headers['X-Zone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    }
     if (action === 'me' && document.querySelector('[data-extreme]')) headers['X-Extreme'] = '1';
     if (body) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;

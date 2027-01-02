@@ -118,9 +118,6 @@ const ready = new Promise((resolve) => {
     if (window.ABS_USER && !window.ABS_USER.needsPublicName) resolve();
     document.addEventListener('abs:ready', resolve, { once: true });
 });
-signIns()
-    .then((providers) => { robloxAvailable = Boolean(providers.roblox); paintGame(); })
-    .catch(() => { robloxAvailable = false; paintGame(); });
 
 // ---------------------------------------------------------------- painting
 
@@ -478,6 +475,10 @@ async function loadMine() {
     $('[data-col-error]').hidden = true;
     mine = true;
     apply(result.body.data);
+    if (!game.linked && robloxAvailable === null) {
+        signIns().then(providers => { robloxAvailable = Boolean(providers.roblox); paintGame(); })
+            .catch(() => { robloxAvailable = false; paintGame(); });
+    }
     const picked = firstCard();
     const { starters = [] } = result.body.data;
     if (picked) ready.then(async () => {

@@ -448,3 +448,36 @@ test('finishing over midnight pays the original slot once and preserves the new 
         assert.equal((await rewards.claimExtreme('u1', [], noon(8), [prior])).coins, 0);
     } finally { at.restore(); }
 });
+
+test('a later day sends only the new history entry and keeps the other games untouched', async () => {
+    const h = harness({ economy: { cards: { otter: { at: 1 } } } });
+    try {
+        await rewards.claimExtreme(h.user._id, [game(1)], noon(1));
+        const previous = h.user.toObject();
+        const user = User.hydrate(previous);
+        User.findById = () => ({ session: async () => user });
+        const saved = {};
+        const result = await rewards.claimExtreme(user._id, [game(2)], noon(2), [], saved);
+        assert.equal(saved.user, user);
+        assert.equal(result.user, undefined);
+        const change = user.$getChanges();
+        const paths = Object.keys(change.$set);
+        assert.ok(!paths.includes('economy') && !paths.includes('economy.extreme'));
+        assert.ok(!paths.some(path => path.startsWith('economy.cards')));
+        assert.deepEqual(change.$set['economy.extreme.days.1'], user.economy.extreme.days[1]);
+        assert.deepEqual(user.economy.extreme.days[0], previous.economy.extreme.days[0]);
+        assert.equal(user.economy.extreme.streak, 2);
+        // Reapply the exact Mongo operations to the previous save, including removed fields.
+        for (const [op, values] of Object.entries(change)) for (const [path, value] of Object.entries(values)) {
+            if (!path.startsWith('economy.')) continue;
+            const parts = path.split('.');
+            const key = parts.pop();
+            const parent = parts.reduce((obj, part) => obj[part], previous);
+            if (op === '$unset') delete parent[key];
+            else { assert.equal(op, '$set'); parent[key] = value; }
+        }
+        assert.deepEqual(previous.economy, user.economy);
+    } finally {
+        h.restore();
+    }
+});

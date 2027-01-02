@@ -34,13 +34,14 @@ export const names = namesIn('names');
 export const photo = (id) => `/images/rare/${id}.webp`;
 export const small = (id) => `/images/rare/s/${id}.webp`;
 // What somebody sees of their answer: "アメフクラガエル" and under it "（フクラガエル）" when they typed another of its names.
-export const shown = ({ name, said }) => (said ? `${said}\n（${name}）` : name);
+// An animal our book doesn't have stands there as it was typed, with its Latin name below: "ウンボニア" and "（Umbonia）".
+export const shown = ({ name, said, latin }) => (said ? `${said}\n（${name}）` : latin ? `${name}\n（${latin}）` : name);
 // The name on the card. A long word makes itself smaller before it runs into its points: "Metriacanthosaurus".
 export const write = (node, name) => {
     node.textContent = name;
     // Kana can wrap between characters. Allow two full-width rows on the narrow signs. Two names keep a row each.
     const rows = name.split('\n');
-    const long = /[ا-ي]/.test(name) ? Math.max(...name.split(' ').map(word => word.length), Math.ceil(name.length / 2)) : rows[1] ? Math.max(...rows.map(row => row.length)) : /[ぁ-ヿ一-龯]/u.test(name) ? Math.ceil(name.length / 2) : Math.max(...name.split(/[ -]/).map(word => word.length));
+    const long = /[ا-ي]/.test(name) ? Math.max(...name.split(' ').map(word => word.length), Math.ceil(name.length / 2)) : rows[1] ? Math.max(...rows.map(row => row.length / (/[a-z]/.test(row) ? 1.7 : 1))) : /[ぁ-ヿ一-龯]/u.test(name) ? Math.ceil(name.length / 2) : Math.max(...name.split(/[ -]/).map(word => word.length));
     node.style.setProperty('--long', long);
 };
 export const again = (element, name) => { element.classList.remove(name); void element.offsetWidth; element.classList.add(name); };

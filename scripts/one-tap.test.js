@@ -85,7 +85,9 @@ async function phone(t, width, path, options = {}) {
         }
         if (!url.pathname.startsWith('/api/')) return route.continue();
         const q = url.searchParams;
-        if (['vip', 'password', 'signup', 'login', 'name', 'providers'].includes(q.get('action'))) assert.equal(req.headers()['x-clock'], '0');
+        if (['vip', 'password', 'signup', 'login', 'providers'].includes(q.get('action'))) assert.equal(req.headers()['x-clock'], '0');
+        // A name has no day, so asking for one stays a plain question.
+        if (q.get('action') === 'name') assert.equal(req.headers()['x-clock'], undefined);
         const send = (json, status = 200) => route.fulfill({ json, status });
         const ok = data => send({ success: true, data });
         switch (q.get('action')) {

@@ -180,7 +180,7 @@ async function paintTrainerLine() {
     line.hidden = false;
 }
 
-const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })
+const providers = () => fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })
     .then((response) => (response.ok ? response.json() : null))
     .then((body) => Boolean(body?.data?.roblox))
     .catch(() => false);
@@ -193,9 +193,9 @@ const who = new Promise((resolve) => {
     }
 });
 // The section stays hidden until Roblox sign-in is configured (or already linked).
-Promise.all([providers, who]).then(([enabled, user]) => {
+who.then(async user => {
     if (user?.robloxLinked && user.roblox) paintConnect('linked', user);
-    else if (enabled) paintConnect(user ? 'user' : 'guest', user);
+    else if (await providers()) paintConnect(user ? 'user' : 'guest', user);
 });
 
 // Codes: tap to copy.

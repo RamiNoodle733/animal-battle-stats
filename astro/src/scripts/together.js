@@ -140,9 +140,16 @@ if (TOGETHER && location.hostname === 'animalbattlestats.com' && !navigator.webd
     put(navigator, 'sendBeacon', (u, data) => {
         if (!on || !beacon) return beacon?.(u, data) || false;
         if (u === '/api/tally' && typeof data === 'string' && !data.startsWith('miss_')) {
-            names.push(data);
+            // A round may already carry several words. Do not join two
+            // full batches if the direct connection fell back to the Worker.
+            const words = data.split(' ');
+            if (names.length + words.length > MOST) send();
+            for (const word of words) {
+                if (names.length === MOST) send();
+                names.push(word);
+            }
             if (document.hidden) leave();
-            else if (names.length === MOST) send();
+            else if (names.length >= MOST) send();
             else within(LATER);
             return true;
         }

@@ -53,6 +53,17 @@ test('what is asked in the same moment goes out once, with everything that was w
     ] }]);
 });
 
+test('the Worker fallback keeps every word in packets of at most 24', async t => {
+    const page = await open(t, works);
+    page.beacon('/api/tally', 'home_seen');
+    const words = Array(52).fill('share');
+    page.beacon('/api/tally', words.join(' '));
+    page.hide();
+    const bodies = page.sent.flatMap(row => row.body.map(call => call.b));
+    assert.ok(bodies.every(body => body.split(' ').length <= 24));
+    assert.deepEqual(bodies.join(' ').split(' '), ['home_seen', ...words]);
+});
+
 test('a count waits for company a minute and a half at most, and whoever leaves takes everything along in one go', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
     const page = await open(t, works);

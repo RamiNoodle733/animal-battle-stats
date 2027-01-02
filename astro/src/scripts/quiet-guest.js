@@ -9,7 +9,7 @@ import { nameIdea, usual } from '../lib/quiet-guest.mjs';
 
 // Our server can't see the cookie at its own address. So it gets what a guest asks, and from an account whatever carries that account's token.
 // Who somebody is, signing up, logging in and out are about the cookie and go the usual way.
-const OWN = /^\/api\/auth\?action=(?:rare|rare-board|game-record|daily-games|extreme|record|world|name)(?:&|$)/;
+const OWN = /^\/api\/auth\?action=(?:rare|rare-board|game-record|daily-games|extreme|record|world)(?:&|$)/;
 const GUESTS = /^\/api\/(?:auth\?action=(?:me|providers)|community\?action=week)(?:&|$)/;
 
 if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
@@ -26,6 +26,12 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
 
     const told = (u) => /^\/api\/(?:animals\?action=notify|community\?action=(?:visit|ping))$/.test(u);
     const nothing = () => Promise.resolve(new Response(null, { status: 204 }));
+    // An account's visit to one of these pages goes into the log once a day. Every further one would cost our server two answers and several commands.
+    let again = false;
+    const seen = (u) => {
+        const key = 'abs:told' + u.slice(u.indexOf('=')) + location.pathname, day = String(Math.floor(Date.now() / 86400000));
+        try { const before = localStorage[key] === day; localStorage[key] = day; return before; } catch { return false; }
+    };
     // A network that lets nobody through to that address gets everything the usual way.
     let closed = false;
     const straight = (all) => {
@@ -59,19 +65,30 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
         });
     };
 
-    // A round counts five or six things. They go out together: after five seconds, or at once when somebody leaves.
-    const bag = [];
-    let leaving = false, timer;
+    // Send the first five seconds together. After that the oldest word sets the deadline, even if the player keeps
+    // starting new rounds. A finish, a tap or a sign-up waits five seconds at most: X's own browser may close without a word.
+    const early = Date.now() + 5000, bag = [], SOON = /finish|hand|sign|share|take|got_|_ans_|vip|missing/;
+    let leaving = false, timer, late;
     const empty = () => {
         clearTimeout(timer);
+        timer = null;
         const words = bag.splice(0).join(' ');
         return !words || beacon(closed ? '/api/tally' : names.SERVER + '/api/tally', words);
     };
     const count = (words) => {
-        bag.push(...words);
-        if (leaving || document.visibilityState === 'hidden' || bag.length > 14 || words.some((name) => /^(?:said|gap)_/.test(name))) return empty();
-        clearTimeout(timer);
-        timer = setTimeout(empty, 5000);
+        // Keep the finish with its names. The relay also caps a body at 1500 characters.
+        if (bag.length + words.length > 24) empty();
+        for (const word of words) {
+            if (bag.length === 24 || bag.join(' ').length + word.length >= 1500) empty();
+            bag.push(word);
+        }
+        if (leaving || document.visibilityState === 'hidden' || bag.length >= 20 || words.some((name) => /^(?:said|gap)_/.test(name))) return empty();
+        const wait = early - Date.now(), soon = words.some((name) => SOON.test(name));
+        if (soon && late) timer = clearTimeout(timer);
+        if (!timer) {
+            late = !soon && wait <= 0;
+            timer = setTimeout(empty, wait > 0 ? wait : soon ? 5000 : 180000);
+        }
         return true;
     };
     window.addEventListener('pagehide', () => { leaving = true; empty(); });
@@ -86,7 +103,10 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
             here = true;
         }
         if (typeof u !== 'string' || !u.startsWith('/api/')) return ask(...all);
-        if (!quiet()) return headers?.Authorization && (told(u) || OWN.test(u)) ? straight(all) : ask(...all);
+        if (!quiet()) {
+            if (/=(?:notify|visit)$/.test(u) && !JSON.parse(all[1]?.body || '{}').type && seen(u)) return again = true, nothing();
+            return headers?.Authorization && (told(u) || OWN.test(u)) ? straight(all) : ask(...all);
+        }
         if (told(u)) return speaks ? ask(...all) : nothing();
         if (method !== 'GET') {
             if (u === '/api/auth?action=world') return straight(all);
@@ -96,6 +116,9 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
         // In the daily game the answer also says what last week's best player picked.
         if (u === '/api/auth?action=me' && !document.querySelector('[data-extreme]')) return now().then((date) => said({ success: true, data: { user: null } }, date));
         if (u === '/api/auth?action=name&name=') return Promise.resolve(said({ free: false, ideas: [nameIdea(names), nameIdea(names)] }));
+        // Checking a guest name needs no clock. Signed-in checks above
+        // stay on our own site so they keep the account's credentials.
+        if (u.startsWith('/api/auth?action=name&')) return straight([u, { signal: all[1]?.signal }]);
         if (u === WAYS) return ways(all);
         // Our stream is in English.
         if (u === '/api/live') return Promise.resolve(said({}));
@@ -104,6 +127,7 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     if (beacon) put(navigator, 'sendBeacon', (u, data) => {
         if (told(u)) {
             if (quiet()) return !speaks || beacon(u, data);
+            if (again) return true;
             if (!window.ABS_TOKEN || !data?.words) return beacon(u, data);
             straight([u, { method: 'POST', keepalive: true, headers: { 'Content-Type': data.type, Authorization: 'Bearer ' + window.ABS_TOKEN }, body: data.words }]).catch(() => {});
             return true;

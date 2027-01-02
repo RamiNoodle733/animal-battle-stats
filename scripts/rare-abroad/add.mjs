@@ -21,6 +21,16 @@ for (const code of process.argv.slice(2)) {
     const rules = makeTongue(code, game, game.count), files = new Map(), changed = new Set(), had = new Map();
     for (const file of fs.readdirSync(`${out}/names`)) files.set(file.slice(0, -5), read(`${out}/names/${file}`));
     for (const { animals } of files.values()) for (const animal of animals) if (!animal[5]) had.set(animal[0], animal);
+    // An animal the lists call something strange ("siberian", or a name with an invisible sign in front) goes by a better name. The old one
+    // still leads to it, and where the better name has an animal already, it's that one.
+    for (const [letter, file] of files) for (const animal of file.animals) {
+        const name = fix.instead?.[animal[0]];
+        if (!name) continue;
+        animal.splice(0, animal.length, ...(had.get(name) || [name, animal[1], animal[2], animal[3]]));
+        changed.add(letter);
+    }
+    fix.rows = (fix.rows || []).filter(([, , , name]) => !fix.gone?.includes(name)).map(([id, english, groups, name, ...others]) => [id, english, groups, fix.instead?.[name] || name, ...others, ...(fix.instead?.[name] ? [name] : [])]);
+    for (const [was, name] of Object.entries(fix.instead || {})) if (had.has(was)) { if (!had.has(name)) had.set(name, had.get(was)); had.delete(was); }
     // by any of its names, and the best known one if there are two
     const find = (name) => had.get(name) || files.get(fileLetter(rules.keyOf(name)))?.names.filter((line) => line.slice(0, line.lastIndexOf('|')) === name).map((line) => files.get(fileLetter(rules.keyOf(name))).animals[line.slice(line.lastIndexOf('|') + 1)]).sort((x, y) => (y[1] || 0) - (x[1] || 0))[0];
     const split = () => (game.count.split ||= {});
@@ -61,18 +71,22 @@ for (const code of process.argv.slice(2)) {
     }
     let animals = 0, names = 0;
     for (const [id, english, groups, name, ...others] of fix.rows || []) {
+        // (one that came in by its Latin name has a Japanese one since then)
+        if (!had.has(name) && !/[ぁ-んァ-ヺ一-龠]/.test(name) && find(name)) had.set(name, find(name));
         if (!had.has(name)) { had.set(name, [name, fix.looks?.[id || english] ?? null, 0, groups]); animals += 1; }
         for (const text of [name, ...others]) names += put(text, had.get(name));
     }
+    for (const name of Object.values(fix.instead || {})) if (had.has(name)) names += put(name, had.get(name));
     for (const [name, more] of Object.entries(fix.more || {})) {
         const animal = find(name);
         if (!animal) throw new Error(`${code}: ${name} isn't an animal of this language`);
         for (const text of more) names += put(text, animal);
     }
-    // what an animal is, corrected, and names that turned out to be no animal: nobody can type them anymore (an animal's place in its file stays, the names count on it)
+    // what an animal is, corrected, and names that turned out to be no animal, one by one or an entry with all its names: nobody can type them
+    // anymore (an animal's place in its file stays, the names count on it)
     for (const [letter, file] of files) {
         for (const animal of file.animals) if (fix.kinds?.[animal[0]] !== undefined && animal[3] !== fix.kinds[animal[0]]) { animal[3] = fix.kinds[animal[0]]; changed.add(letter); }
-        const left = file.names.filter((line) => !fix.gone?.includes(file.animals[line.slice(line.lastIndexOf('|') + 1)][0]));
+        const left = file.names.filter((line) => !fix.gone?.includes(file.animals[line.slice(line.lastIndexOf('|') + 1)][0]) && !fix.gone?.includes(line.slice(0, line.lastIndexOf('|'))));
         if (left.length < file.names.length) { file.names = left; changed.add(letter); }
     }
     // An animal that only had a Latin or English name to show gets its first Japanese one (but none for a whole family, and none we don't show).
@@ -104,6 +118,12 @@ for (const code of process.argv.slice(2)) {
         }
         fs.writeFileSync(`${out}/ladders.json`, JSON.stringify(ladders));
         console.log(`${code}: ${Object.keys(known).length} names are better known than their animal's number`);
+    }
+    // (near.json says why an animal doesn't fit, by its name)
+    if (fix.instead) {
+        let whys = fs.readFileSync(`${out}/near.json`, 'utf8');
+        for (const [was, name] of Object.entries(fix.instead)) whys = whys.replaceAll(JSON.stringify(was) + ':', () => JSON.stringify(name) + ':');
+        fs.writeFileSync(`${out}/near.json`, whys);
     }
     game.count.known += animals;
     for (const letter of changed) fs.writeFileSync(`${out}/names/${letter}.json`, JSON.stringify(files.get(letter)));

@@ -9,6 +9,10 @@ const { HUMAN } = require('../astro/src/scripts/human.js');
 const { mark } = require('../data/brand.json');
 
 const site = 'https://animalbattlestats.com';
+// A fight somebody sends has an address of its own, because /compare is a plain file: it answers even when the day's requests at
+// Cloudflare are used up. Opened, the page goes on under /compare before anything on it reads the address.
+const SHARED = '/vs';
+const HOME = "<script>history.replaceState(history.state,'','/compare'+location.search+location.hash)</script>";
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 function previewRoster(animals) {
@@ -25,7 +29,7 @@ function compareRequest(search) {
     const fixed = search.replace(/&amp;(?=(?:a|animal|b|na|nb|arena|challenge|pick)=)/g, '&');
     const params = new URLSearchParams(fixed);
     if (!params.has('challenge') && !(params.has('b') && (params.has('a') || params.has('animal')))) return null;
-    if (fixed !== search) return { redirect: '/compare?' + params.toString() };
+    if (fixed !== search) return { redirect: SHARED + '?' + params.toString() };
     return { params };
 }
 
@@ -100,7 +104,7 @@ function challengePreview(html, params, roster) {
     const challenge = params.has('challenge');
     const round = readMatchup(params, roster);
     const place = round && { land: 'on land', water: 'in deep water', neutral: 'on neutral ground' }[round.arena];
-    const url = new URL('/compare', site);
+    const url = new URL(SHARED, site);
     let title = challenge ? 'Invalid challenge link' : 'Choose a matchup';
     let description = challenge ? 'Ask your friend for a new matchup link.' : 'Pick two animals to compare on Animal Battle Stats.';
     if (round) {
@@ -118,6 +122,7 @@ function challengePreview(html, params, roster) {
     const end = html.indexOf('</head>');
     if (end < 0) return html;
     const head = html.slice(0, end)
+        .replace(/<head\b[^>]*>/, tag => tag + HOME)
         .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)} | Animal Battle Stats</title>`)
         .replace(/<meta (?:property|name)="(?:og:|twitter:)?([\w:]+)" content="[^"]*">/g,
             (tag, key) => Object.hasOwn(content, key) ? tag.replace(/content="[^"]*"/, () => `content="${escape(content[key])}"`) : tag);

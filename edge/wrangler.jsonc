@@ -26,7 +26,7 @@
         // never a built file. An address ending in .html or in a slash is
         // redirected to the clean one with a permanent 308, as the site has
         // always done; left to Cloudflare the same redirect would be a 307.
-        "run_worker_first": ["/compare", "/clip-quiz", "/api/*", "/*.html", "/*/"]
+        "run_worker_first": ["/clip-quiz", "/api/*", "/*.html", "/*/"]
     },
 
     "vars": {

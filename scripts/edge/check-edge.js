@@ -141,6 +141,8 @@ async function main() {
     const battle = await get('/battle?a=lion&b=tiger');
     check('/battle redirect keeps the query', battle.status === 308 && battle.headers.get('location') === '/compare?a=lion&b=tiger',
         `http ${battle.status} ${battle.headers.get('location')}`);
+    const sent = await get('/vs?a=african-lion&b=gorilla');
+    check('a fight somebody sends brings its picture', sent.status === 200 && sent.body.includes('/matchup-card/v5/african-lion/1/gorilla/1/neutral.jpg'), `http ${sent.status}`);
     const model = await get('/methodology');
     check('/methodology redirect', model.status === 308 && model.headers.get('location') === '/about#model',
         `http ${model.status} ${model.headers.get('location')}`);

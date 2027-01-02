@@ -2,7 +2,7 @@
 //
 // Cloudflare serves the built site (dist/) by itself. A request reaches this
 // script only when no built file matches it (not_found_handling "none" in
-// wrangler.jsonc), or when its path is /compare, /clip-quiz, under /api/, ends in .html or ends in a
+// wrangler.jsonc), or when its path is /clip-quiz, under /api/, ends in .html or ends in a
 // slash (run_worker_first). The script then does what server/standalone.js
 // does for the same request, from the same vercel.json rules: redirect it,
 // hand it to the backend, serve a built page under another address, or answer
@@ -162,9 +162,10 @@ async function notFound(request, env, url) {
 // Keep the playable page on the edge even when the image renderer is cold.
 // Fetch complete assets, never a conditional 304 or a range from the visitor.
 const rosters = new WeakMap();
-async function compare(request, env, url) {
+// (A fight somebody sends: /vs?a=…&b=… shows both animals and their picture in a chat. /compare is a plain file and never comes here.)
+async function sharedFight(request, env, url) {
     const input = preview.compareRequest(url.search);
-    if (!input) return finish(await env.ASSETS.fetch(request), url);
+    if (!input) return redirect(url, 307, '/compare' + url.search);
     if (input.redirect) return redirect(url, 307, input.redirect);
     const asset = path => env.ASSETS.fetch(new Request(new URL(path, url)));
     const page = await asset('/compare');
@@ -312,7 +313,7 @@ export async function handle(request, env, ctx) {
         return finish(new Response(request.method === 'HEAD' ? null : file, { headers }), url, { cacheControl: 'private, no-store' });
     }
     if (/^\/(api|matchup-card|player-card|score-card|league-card|round-card|take-card)\//.test(pathname)) return toBackend(request, env, url);
-    if (pathname === '/compare' && read) return compare(request, env, url);
+    if (pathname === '/vs' && read) return sharedFight(request, env, url);
     const playerPage = players.pageFor(pathname);
     if (pathname.startsWith('/score/') && !playerPage) return notFound(request, env, url);
     // An animal nobody can hold still opens the game.

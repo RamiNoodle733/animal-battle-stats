@@ -461,7 +461,8 @@ function matchupRoster() {
     return roster;
 }
 
-async function serveCompare(req, res, file, search) {
+// A fight somebody sends (/vs?a=…&b=…), as in edge/worker.mjs.
+async function serveShared(req, res, file, search) {
     const input = compareRequest(search);
     if (!input) return false;
     if (input.redirect) {
@@ -774,6 +775,12 @@ async function respond(req, res) {
         return serveLeague(req, res, pathname, search);
     }
 
+    if (pathname === '/vs' && isRead) {
+        const page = resolveStatic('/compare');
+        if (!page || !await serveShared(req, res, page.file, search)) redirect(res, 307, '/compare' + (search ? '?' + search : ''), 'private, no-store');
+        return;
+    }
+
     let targetPath = playerPage || pathname;
     let query = parseQuery(search);
 
@@ -797,7 +804,6 @@ async function respond(req, res) {
                     res.end();
                     return;
                 }
-                if (targetPath === '/compare' && await serveCompare(req, res, found.file, search)) return;
                 const preview = targetPath === '/clip-quiz' ? clipPreview : playerPage ? (html, params) => linkPreview(html, pathname, params) : null;
                 if (preview) {
                     res.setHeader('Content-Type', 'text/html; charset=utf-8');

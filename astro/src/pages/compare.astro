@@ -61,7 +61,7 @@ const jsonLd = [
         /* Wide screens: the question stands right over its two answers. */
         @media (min-width:901px) { #main .friend-round .challenge-note { order:1; } #main .friend-round .c-foot { order:2; } }
     </style>
-    {/* server/challenge-preview.js fills this slot from the same validated pair as the card. */}
+    {/* For a fight somebody sent (/vs?a=…&b=…) server/challenge-preview.js fills this slot from the same validated pair as the card. */}
     <div id="matchup-start" hidden>
         <span role="status"></span>
         <noscript>Turn on JavaScript to play.</noscript>
@@ -69,12 +69,19 @@ const jsonLd = [
     </div>
     <script is:inline>
         // Run before the parser reaches the default fighters, even if the module is slow.
+        // No server reads this page's address, so it answers even when the day's requests are used up.
         (() => {
-            const query = new URLSearchParams(location.search);
+            // A copied HTML attribute sometimes contains literal "&amp;" separators.
+            const search = location.search.replace(/&amp;(?=(?:a|animal|b|na|nb|arena|challenge|pick)=)/g, '&');
+            if (search !== location.search) history.replaceState(history.state, '', location.pathname + search + location.hash);
+            const query = new URLSearchParams(search);
+            // One fight is this page with other animals on it. Only the page itself belongs in a search engine.
+            if (query.has('challenge') || (query.has('b') && (query.has('a') || query.has('animal')))) document.querySelector('meta[name="robots"]').content = 'noindex, follow';
             if (!['a', 'animal', 'b', 'na', 'nb', 'arena', 'challenge', 'random'].some(key => query.has(key))) return;
             const status = document.getElementById('matchup-start');
             status.hidden = false;
             status.querySelector('span').textContent = 'Loading matchup…';
+            if (!status.querySelector('.intro-pair')) status.prepend(Object.assign(new Image(96, 96), { src: '/images/ui/vs.svg', alt: '' }));
             const slow = setTimeout(() => { status.querySelector('a').hidden = false; }, 8000);
             document.addEventListener('abs:matchup', () => {
                 clearTimeout(slow);

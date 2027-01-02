@@ -129,7 +129,7 @@ line numbers refer to `server/standalone.js`.
 | `/compare/:matchup` without an edge file, `/api/search?matchup=…` | `data/matchup-pages.json` for redirects and `404.html` on a miss (`api/search.js:16`, `lib/matchup-redirect.js:128,141,167–171`). Server 744–761 checks for a built file before rewriting, so the fingerprint also covers `compare/*` and the retired activity path. |
 | `/api/auth` game scoring and records | `data/animals-lite.json` (`api/auth.js:57–61`, `lib/extreme.js:15–24`). |
 | `/matchup-card/*`, `/player-card/*`, `/score-card/*`, `/round-card/*`, `/league-card/*`, `/take-card/*` | `data/animals-lite.json`, roster cutouts and artwork from `images/` (server 456, 501–532, `scripts/render/package-render.js:124–129`, `server/matchup-card.js:27`, `server/player-card.js:85–86`, `server/league-card.js:26`). |
-| Direct Render host only, `/compare` and `/clip-quiz` | `compare.html` with the roster and `clip-quiz.html` (server 462–473, 752–758). The Worker uses its own files for these and the player links (`edge/worker.mjs:162–185,276–287`). |
+| Direct Render host only, `/vs` and `/clip-quiz` | `compare.html` with the roster and `clip-quiz.html` (server 462–473, 752–758). The Worker uses its own files for these and the player links (`edge/worker.mjs:162–185,276–287`). |
 | Direct `/profile/:name`, `/beat/:name`, `/score/:score`, `/take/:animal`, `/league/:code`, `/rare-spawn/:code`, `/community/:tab`, `/vip/for/:name` | `profile.html`, `extreme-diff.html` for beat, score, take and league, `rare-spawn.html`, `community.html`, `vip.html` (`vercel.json:9,31–48`, `server/player-links.js:25`, server 744–771). |
 | Direct `/`, clean URLs and static paths | `index.html`, `<path>.html`, `<path>/index.html` or the requested packaged asset, including `version.json`, `_astro/*` and compressed variants (server 428–444, 537–585, 740–761). Public `/images/*` redirects to the media host. |
 
@@ -273,6 +273,11 @@ Found by running it, not by reading: with `not_found_handling: "404-page"` Cloud
 answers every unknown address itself and the Worker never runs, so it must be `"none"`.
 Cloudflare's own `.html` and trailing-slash redirects are 307, so the Worker takes those
 addresses first (`run_worker_first`) and answers 308 as the site always has.
+
+A page people come to from Google never stands in `run_worker_first`: everything there, like `/api/*` and an address without a file, answers 429
+once the day's free requests are used up, while files go on being served. That's why `/compare` is a plain file since January 2027, whatever
+stands behind its question mark. The page reads the two animals itself. A fight somebody sends has an address of its own, `/vs?a=…&b=…`: there
+the Worker puts both names and their picture into the head, for the chat it lands in, and the page goes on under `/compare`.
 
 Not checked, because it needs the owner's Cloudflare account:
 

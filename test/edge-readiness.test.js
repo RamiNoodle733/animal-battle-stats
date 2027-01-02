@@ -27,6 +27,7 @@ async function run(samples, { staging = true, broken, commit = current.commit, b
         ...Object.fromEntries(['feral', 'savannah-life', 'pixel-savannah'].map(game => ['/embed/' + game, reply(html, 200, { 'content-security-policy': 'frame-ancestors *' })])),
         '/robots.txt': reply('User-agent: *\nAllow: /\nDisallow: /api/'),
         '/stats/': redirect('/stats?x=1'), '/stats.html': redirect('/stats?x=1'),
+        '/vs': reply('<meta property="og:image" content="https://animalbattlestats.com/matchup-card/v5/african-lion/1/gorilla/1/neutral.jpg">'),
         '/battle': redirect('/compare?a=lion&b=tiger'), '/methodology': redirect('/about#model'),
         '/_astro/app.js': reply('', 200, { 'cache-control': 'immutable' }),
         '/images/favicon-32.png': reply('', 200, { 'content-type': 'image/png', 'cache-control': 'max-age=31536000' }),

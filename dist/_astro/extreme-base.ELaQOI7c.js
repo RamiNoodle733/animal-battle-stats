@@ -1,0 +1,1 @@
+import{d as e}from"./extreme-diff.CB1ZgIKI.js";import{r as t}from"./fighter.BiMfsgFi.js";var n=e=>Number.isSafeInteger(e)&&e>=11,r=(e,t,n)=>e.f?e.f===(t?`left`:`right`):!!(n?n.includes(e.s):e.lf)===t;function i(n){let r={land:new Map,water:new Map};for(let i of n){let n=t(i);for(let t of[`land`,`water`])e(i,t)&&r[t].set(i.s,n)}return r}export{r as n,n as r,i as t};

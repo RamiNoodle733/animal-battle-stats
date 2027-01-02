@@ -1,0 +1,1 @@
+var e=Object.freeze({right:{coins:300,xp:60},tried:{coins:50,xp:10}});export{e as t};

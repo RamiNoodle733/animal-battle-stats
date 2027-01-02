@@ -1,0 +1,3449 @@
+{
+  "animals": {
+    "african-elephant": {
+      "contentHash": "b9d20b122f567fec",
+      "weapons": "A bull can shove or stab with its tusks. It pushes with its heavy head and shoulders, pulls with its trunk and can crush with its feet.",
+      "weaknesses": [
+        "exposed eyes and trunk",
+        "trouble making tight turns"
+      ]
+    },
+    "african-lion": {
+      "contentHash": "418b52df587e010a",
+      "weapons": "A lion hooks its front claws into large prey and pulls it off balance with its strong shoulders. Once its jaws close, it can hold on tight.",
+      "weaknesses": [
+        "no armor",
+        "tires on long chases"
+      ]
+    },
+    "african-wild-dog": {
+      "contentHash": "006e4b5f2f3c5a00",
+      "weapons": "Wild dogs can chase antelope in short bursts, one chase after another. Each dog can slice with its teeth, but its paws can't pin prey the way a lion's can.",
+      "weaknesses": [
+        "light build",
+        "no armor"
+      ]
+    },
+    "albatross": {
+      "contentHash": "f060e6013b10c411",
+      "weapons": "That hooked bill can snap at anything that gets too close. The sharp hook catches hold and lets the bird tear at soft spots.",
+      "weaknesses": [
+        "light build",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "narrative.4",
+          "from": "That should not be confused with the generalized manipulation/problem-solving abilities of great apes, corvids or cetaceans.",
+          "set": "That skill differs from the way apes, crows and whales solve other kinds of problems."
+        }
+      ]
+    },
+    "alligator": {
+      "contentHash": "5cbfe936b79f5339",
+      "weapons": "An alligator bites down hard enough to crush its prey. Its teeth are shaped like cones, so they punch in and keep a tight grip.",
+      "weaknesses": [
+        "tires during long fights",
+        "exposed belly and eyes"
+      ]
+    },
+    "alpaca": {
+      "contentHash": "daf964026ae593de",
+      "weapons": "Adult males can grow sharp fighting teeth over 3 cm (1.2 in) long. When males fight, they can cut each other with a bite.",
+      "weaknesses": [
+        "little armor",
+        "limited biting power"
+      ]
+    },
+    "anaconda": {
+      "contentHash": "b1cd4560c7ed69b4",
+      "weapons": "An anaconda strikes from hiding. Teeth that curve backward hold the prey while the snake quickly wraps its body around it and squeezes.",
+      "weaknesses": [
+        "no hard armor",
+        "exposed head and neck"
+      ]
+    },
+    "anglerfish": {
+      "contentHash": "90d9f6189e3fcf7b",
+      "weapons": "The jaws snap around prey that comes within reach. Once the prey is inside, teeth that point back into the mouth make it hard to slip out.",
+      "weaknesses": [
+        "small body",
+        "little armor"
+      ],
+      "changes": [
+        {
+          "field": "narrative.2",
+          "from": "That system is formidable as an ecological specialization but should not be confused with high absolute combat power.",
+          "set": "That helps it catch prey, but gives it little power against a big animal."
+        }
+      ]
+    },
+    "anteater": {
+      "contentHash": "3f9e0c22a3ff4bee",
+      "weapons": "Its front claws can rip open tough insect nests. The same powerful front legs drive those claws deep when it has to fight.",
+      "weaknesses": [
+        "no teeth",
+        "little armor"
+      ]
+    },
+    "arctic-fox": {
+      "contentHash": "cacb5620c857262a",
+      "weapons": "This fox uses its teeth to grab birds and rodents. It can turn that bite on an attacker, but it has little power against a big animal.",
+      "weaknesses": [
+        "light build",
+        "weak against large prey"
+      ]
+    },
+    "arctic-wolf": {
+      "contentHash": "cbfe97aea65f4e62",
+      "weapons": "A wolf moves in and bites where its prey is most exposed. It pulls with its whole body and keeps coming back for another bite.",
+      "weaknesses": [
+        "no armor",
+        "within reach when biting"
+      ]
+    },
+    "armadillo": {
+      "contentHash": "a468bcec6ed76f6b",
+      "weapons": "An armadillo's armor helps protect it while it digs for cover. It can brace itself on its strong front legs and scratch with its digging claws.",
+      "weaknesses": [
+        "weak bite",
+        "soft belly"
+      ]
+    },
+    "army-ant": {
+      "contentHash": "a27daad29ac073fe",
+      "weapons": "A soldier ant guards the colony with huge curved jaws. Workers can also use a sting to bring struggling prey under control.",
+      "weaknesses": [
+        "very little weight",
+        "short reach"
+      ]
+    },
+    "axolotl": {
+      "contentHash": "fca9cc2477e6a2a1",
+      "weapons": "It lies in wait for worms or small fish. A sudden gulp sucks the prey into its mouth, where tiny teeth help keep it from slipping out.",
+      "weaknesses": [
+        "soft body",
+        "very light"
+      ]
+    },
+    "baboon": {
+      "contentHash": "9e91e8de0eeb070f",
+      "weapons": "A male baboon's long upper fangs stay sharp by rubbing against other teeth. He can grab a rival with his hands and pull it close enough to bite.",
+      "weaknesses": [
+        "no armor",
+        "lighter than big cats"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "Grasping hands can help control position, but they should not be exaggerated into human-style punching power or felid-like claw damage.",
+          "set": "A baboon can grab and hold with its hands, but it lacks a cat's claws."
+        }
+      ]
+    },
+    "bactrian-camel": {
+      "contentHash": "343e723d201adda0",
+      "weapons": "A bull tries to scare off a rival first. If that fails, it can grab the rival with its teeth and use its long neck to pull. It can also kick.",
+      "weaknesses": [
+        "no horns or tusks",
+        "slow to turn"
+      ],
+      "changes": [
+        {
+          "field": "sections.habitat",
+          "from": "Domestic populations should not be conflated with the geographically restricted wild camel Camelus ferus.",
+          "set": "Domestic camels live across a wider area than their wild relatives."
+        },
+        {
+          "field": "narrative.1",
+          "from": "In combat, however, those survival features must not be mistaken for armor.",
+          "set": "None of those features acts as armor in a fight."
+        }
+      ]
+    },
+    "badger": {
+      "contentHash": "67960bb5636fc2b2",
+      "weapons": "A badger can push forward low to the ground and scratch with its long digging claws. Up close, its strong jaws and pointed canine teeth do the most damage.",
+      "weaknesses": [
+        "has to get close",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "They should not be portrayed as routine human attackers; defensive bites can be serious, but avoidance is typical when escape is available.",
+          "set": "Badgers usually avoid people if they can get away, though a defensive bite can be serious."
+        }
+      ]
+    },
+    "bald-eagle": {
+      "contentHash": "dd8eaaa7b9cce095",
+      "weapons": "The eagle grabs prey with its feet and digs in its curved claws. The back claw helps lock the grip while the wings keep the bird in place.",
+      "weaknesses": [
+        "light body",
+        "easily hurt if squeezed"
+      ]
+    },
+    "barn-owl": {
+      "contentHash": "f006de134dea52a2",
+      "weapons": "A barn owl drops onto small prey on the ground. Long toes close around it, curved claws dig in and the hooked beak tears at the catch.",
+      "weaknesses": [
+        "very light",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "A global Least Concern label must not be interpreted as absence of local conservation problems.",
+          "set": "Barn owls face problems in some places even though their global status is Least Concern."
+        }
+      ]
+    },
+    "barracuda": {
+      "contentHash": "97382bc67248a64c",
+      "weapons": "It rushes at prey with its jaws wide open. Sharp teeth fit between one another as the jaws shut, and the back teeth cut like scissors.",
+      "weaknesses": [
+        "no armor",
+        "must bring its head close"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "They should not be portrayed as routine human hunters.",
+          "set": "People are not a normal part of a barracuda's diet."
+        }
+      ]
+    },
+    "beaver": {
+      "contentHash": "c1dac2f6864014df",
+      "weapons": "A beaver can brace itself with its front feet as it bites. Its big front teeth keep growing and sharpen as they wear down.",
+      "weaknesses": [
+        "slow on land",
+        "no armor"
+      ]
+    },
+    "beluga-whale": {
+      "contentHash": "2d08238912dadfae",
+      "weapons": "A beluga can grip with its cone-shaped teeth, but its hardest hits come from ramming. It can put its whole weight behind a shove.",
+      "weaknesses": [
+        "no hard armor",
+        "needs to surface for air"
+      ]
+    },
+    "bighorn-sheep": {
+      "contentHash": "158f0968c2594238",
+      "weapons": "A ram takes a running start and slams its horns into a rival. The thick curls add weight to the hit and help soak up the shock.",
+      "weaknesses": [
+        "exposed sides and belly",
+        "straight charge is easier to dodge"
+      ]
+    },
+    "bison": {
+      "contentHash": "128288042203b34b",
+      "weapons": "A bull charges headfirst with all its weight behind the hit. Once it's close enough, its short, pointed horns can stab or hook a rival.",
+      "weaknesses": [
+        "no armor",
+        "less protection on back legs"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "Conservation status should not be confused with raw headcount of domestic/commercial herds.",
+          "set": "Large commercial herds tell us little about how wild herds are doing."
+        }
+      ]
+    },
+    "black-bear": {
+      "contentHash": "b41564ab5c8a099d",
+      "weapons": "It bites down with powerful jaws and large canine teeth. It can wrestle with its strong shoulders and hook or scratch with curved claws.",
+      "weaknesses": [
+        "no armor",
+        "smaller than a grizzly"
+      ]
+    },
+    "black-mamba": {
+      "contentHash": "10ad7ff63a93552a",
+      "weapons": "A bite drives powerful venom through the fangs at the front of its mouth. The venom attacks the nerves that carry signals through the body.",
+      "weaknesses": [
+        "light body",
+        "little protection"
+      ],
+      "changes": [
+        {
+          "field": "narrative.0",
+          "from": "A 1.6 kg snake cannot be scored like a lion, bison or elephant in Raw Power or Defense.",
+          "set": "A snake this light has far less strength and protection than a lion, bison or elephant."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "The species' reputation should not be converted into the claim that it routinely hunts people; avoidance is normal when an escape route exists.",
+          "set": "It usually avoids people when it has a way out."
+        }
+      ]
+    },
+    "black-panther": {
+      "contentHash": "71564766b61d933a",
+      "weapons": "This leopard creeps close before a short rush and a pounce. It hooks its claws into the prey and holds it with its front legs while it bites.",
+      "weaknesses": [
+        "no armor",
+        "needs to get close"
+      ]
+    },
+    "black-rhinoceros": {
+      "contentHash": "3217d3a0fbbf89e3",
+      "weapons": "The front horn takes the lead when a rhino strikes. A heavy head and strong neck drive it forward, and the smaller horn behind it can hit too.",
+      "weaknesses": [
+        "exposed eyes",
+        "no hard armor"
+      ]
+    },
+    "black-widow": {
+      "contentHash": "48625bd8d9f42f70",
+      "weapons": "A female feels the web shake when something gets caught. She can bind small prey in silk and bite it with fangs that deliver venom.",
+      "weaknesses": [
+        "tiny body",
+        "easily crushed"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Medical significance should not be exaggerated into routine lethality.",
+          "set": "A bite can be serious but is rarely fatal."
+        }
+      ]
+    },
+    "blue-whale": {
+      "contentHash": "4508af61f5cc49d8",
+      "weapons": "A blue whale can hit hard with its huge tail or the weight of its moving body. The plates in its mouth strain food out of water and can't bite like teeth.",
+      "weaknesses": [
+        "no teeth",
+        "slow to turn"
+      ],
+      "changes": [
+        {
+          "field": "sources.8.supports",
+          "from": "~7.5 m/s racing blue-whale speed as best available maximum estimate; higher breach speeds uncertain",
+          "set": "Racing and breaching speeds"
+        }
+      ]
+    },
+    "boa-constrictor": {
+      "contentHash": "3968ca9d2dc8a067",
+      "weapons": "A boa sinks its curved teeth into prey and wraps its body around it. Tests on rats showed that the squeeze can quickly put a strain on the heart.",
+      "weaknesses": [
+        "no armor",
+        "exposed head"
+      ]
+    },
+    "bobcat": {
+      "contentHash": "63088dc18b0bc7aa",
+      "weapons": "A bobcat hooks its claws into prey and holds it steady with its front legs. Then it aims a bite at the head, neck or throat.",
+      "weaknesses": [
+        "tires on long chases",
+        "no armor"
+      ]
+    },
+    "bongo": {
+      "contentHash": "b08006af7b7ed5f6",
+      "weapons": "A male can put his weight behind long, thick horns that twist as they grow. Males often show off to settle a dispute before their horns ever meet.",
+      "weaknesses": [
+        "no armor",
+        "usually flees"
+      ]
+    },
+    "bottlenose-dolphin": {
+      "contentHash": "d1fb808271045ac0",
+      "weapons": "Rows of pointed teeth line the dolphin's long jaws. They grip slippery fish well, but they lack the cutting edges of a shark's teeth.",
+      "weaknesses": [
+        "no armor",
+        "teeth grip better than they cut"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Their familiarity around people should not be mistaken for domestication or harmlessness.",
+          "set": "Even a dolphin used to people is still a wild animal that can hurt someone."
+        }
+      ]
+    },
+    "box-jellyfish": {
+      "contentHash": "42ce09150e4b5005",
+      "weapons": "A brush against a tentacle sets off tiny stingers. They deliver venom that can seriously hurt an animal much heavier than the jellyfish.",
+      "weaknesses": [
+        "fragile body",
+        "helpless out of water"
+      ]
+    },
+    "bull-shark": {
+      "contentHash": "ed963b766db57bd2",
+      "weapons": "Its lower jaw grips the prey while the upper teeth cut. The teeth have saw-like edges, and a broad head gives the shark a powerful bite.",
+      "weaknesses": [
+        "exposed gills and fins",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.reproduction",
+          "from": "These differences show why one locality should not be treated as universal.",
+          "set": "These patterns vary from place to place."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "Their size and bite mechanics make encounters potentially severe, but human-attack statistics should not be used as a substitute for ecological behavior or as evidence that individuals constantly seek fights.",
+          "set": "A bite from such a large shark can be serious, but bite counts alone tell us little about how the shark normally behaves."
+        }
+      ]
+    },
+    "bullet-ant": {
+      "contentHash": "64e5ddc0d01ca238",
+      "weapons": "A bullet ant can sting again and again. Its venom can stop insects from fighting back and causes intense pain in mammals.",
+      "weaknesses": [
+        "tiny body",
+        "thick skin can block the sting"
+      ]
+    },
+    "bullfrog": {
+      "contentHash": "ee26a6e06c9340f7",
+      "weapons": "It waits until prey comes close, then leaps forward with its mouth wide open. The frog uses its tongue and front legs to keep hold of the catch.",
+      "weaknesses": [
+        "light body",
+        "soft skin"
+      ]
+    },
+    "camel": {
+      "contentHash": "effa234552c83c3e",
+      "weapons": "A camel can hold on with its teeth and shake or even throw what it grabs. It can also shove with its chest and kick with its long legs.",
+      "weaknesses": [
+        "exposed neck and legs",
+        "no armor"
+      ]
+    },
+    "camel-spider": {
+      "contentHash": "265a90363a956904",
+      "weapons": "What look like extra legs are feelers that help a camel spider find and hold prey. They pull the catch toward a pair of huge jaws.",
+      "weaknesses": [
+        "no venom",
+        "short reach"
+      ],
+      "changes": [
+        {
+          "field": "sections.diet",
+          "from": "Popular claims that G. arabs routinely kills rodents or birds should be treated cautiously unless a primary observation identifies the species and prey.",
+          "set": "There is little clear evidence that this species regularly catches rodents or birds."
+        }
+      ]
+    },
+    "cape-buffalo": {
+      "contentHash": "84ece806f551471d",
+      "weapons": "A bull can drive the upturned tips of its horns into a rival or hook it from the side. Its neck and shoulders put power behind each shove.",
+      "weaknesses": [
+        "exposed sides",
+        "little protection on legs"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Human danger should be described from actual behavior and exposure rather than repeating sensational “Black Death” folklore as biology.",
+          "set": "The risk depends on how often people meet buffalo and how the animals react."
+        }
+      ]
+    },
+    "capuchin-monkey": {
+      "contentHash": "a930d536b003b360",
+      "weapons": "Quick hands grab and pull a rival within biting distance. The monkey can also wrestle with its strong arms, scratch with its nails and quickly change position.",
+      "weaknesses": [
+        "light build",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "A four-kilogram monkey cannot be treated like a miniature ape simply because it can move stones or solve tool tasks.",
+          "set": "It can move stones and solve problems with tools despite its small size."
+        },
+        {
+          "field": "sections.conservation",
+          "from": "Least Concern should therefore not be interpreted as absence of regional habitat pressure or wildlife-trade risk.",
+          "set": "Some populations still face habitat loss and the wildlife trade."
+        }
+      ]
+    },
+    "capybara": {
+      "contentHash": "96b52f8f3f56c04d",
+      "weapons": "The sharp front teeth can cut, but only up close. When adult males fight over who's in charge, they chase, shove and bite each other.",
+      "weaknesses": [
+        "short reach",
+        "harder to escape far from water"
+      ]
+    },
+    "caracal": {
+      "contentHash": "f3d6c8d40093cd2d",
+      "weapons": "The caracal stalks close and breaks into a quick sprint. It catches prey with its front paws, hooks in its claws and bites down with long canine teeth.",
+      "weaknesses": [
+        "light build",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.social",
+          "from": "A South African telemetry study found male home ranges around 26.9 km² versus 7.39 km² for females in the sampled arid shrub system, illustrating sex differences that should not be generalized as universal territory sizes.",
+          "set": "In one South African study, males ranged over about 26.9 km² and females over 7.39 km². Those figures apply to the area studied."
+        }
+      ]
+    },
+    "cassowary": {
+      "contentHash": "2d4e879af6db1224",
+      "weapons": "It can charge, leap and kick feet first. A claw about 12.7 cm (5 in) long on the inside toe can dig in as those powerful legs strike.",
+      "weaknesses": [
+        "exposed neck",
+        "needs room to kick"
+      ]
+    },
+    "chameleon": {
+      "contentHash": "964be34525994346",
+      "weapons": "Its tongue shoots out to catch insects before they get away. That fast strike has little force against a sturdy animal the chameleon's own size.",
+      "weaknesses": [
+        "slow in the open",
+        "sluggish in the cold"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "That specialization must not be confused with general battle power.",
+          "set": "The same trick does little against a larger animal."
+        }
+      ]
+    },
+    "cheetah": {
+      "contentHash": "da47988dc340e3b7",
+      "weapons": "A cheetah uses its front paws and the speed of the chase to knock prey off balance. Then it bites the throat or neck and holds on.",
+      "weaknesses": [
+        "light build",
+        "can only sprint briefly"
+      ]
+    },
+    "chimpanzee": {
+      "contentHash": "0e8238aed4f9c983",
+      "weapons": "Long arms let a chimp grab a rival and drag it close for a bite. It can also strike with its hands or pull with the weight of its whole body.",
+      "weaknesses": [
+        "no armor",
+        "little protection against bites"
+      ],
+      "changes": [
+        {
+          "field": "narrative.3",
+          "from": "Nor should a stick somehow appear in an empty arena.",
+          "set": "There are no sticks to pick up in an empty arena."
+        }
+      ]
+    },
+    "clouded-leopard": {
+      "contentHash": "0aeedc14bfd062a2",
+      "weapons": "Its upper canine teeth are so long they can sink deep into prey. Big paws and strong front legs keep a firm grip while the claws hook in.",
+      "weaknesses": [
+        "lighter than big cats",
+        "no armor"
+      ]
+    },
+    "cockatoo": {
+      "contentHash": "9d4f5a207c535838",
+      "weapons": "The hooked beak can grip hard and chew right through tough seeds. For such a light bird, a cockatoo packs a lot of force into a bite.",
+      "weaknesses": [
+        "light body",
+        "little armor"
+      ]
+    },
+    "coconut-crab": {
+      "contentHash": "6ed9bf9fb7401ea0",
+      "weapons": "A coconut crab's left claw is the bigger one. It can grip and crush prey, and bigger crabs pinch much harder than smaller ones.",
+      "weaknesses": [
+        "slow to strike",
+        "exposed joints"
+      ]
+    },
+    "colossal-squid": {
+      "contentHash": "567d4bf2c7a497fa",
+      "weapons": "A colossal squid strikes from hiding with its long tentacles. Suckers and hooks that twist help it hold slippery prey as its arms pull them toward its beak.",
+      "weaknesses": [
+        "helpless on land",
+        "can't handle warm water"
+      ]
+    },
+    "condor": {
+      "contentHash": "dda9b02cc5afb8ae",
+      "weapons": "The condor's hooked beak can tear through tough hide. It can peck or slash at exposed spots, but its feet lack the sharp claws of a hunting bird.",
+      "weaknesses": [
+        "needs space to take off",
+        "weak grip with feet"
+      ]
+    },
+    "cougar": {
+      "contentHash": "95b2aacf95c4d82b",
+      "weapons": "From cover, a cougar springs onto its prey. Its front legs wrap around the catch and its claws dig in as it bites the neck.",
+      "weaknesses": [
+        "outweighed by large bears"
+      ],
+      "changes": [
+        {
+          "field": "narrative.0",
+          "from": "This is a highly optimized predatory sequence, but it should not be confused with unlimited raw strength.",
+          "set": "This hunting technique works well even though a cougar has limits to its strength."
+        }
+      ]
+    },
+    "coyote": {
+      "contentHash": "bbfd536b4e0353df",
+      "weapons": "A coyote grabs prey with long canine teeth. Its jaws can work through both meat and bone, and its front paws help it brace for the bite.",
+      "weaknesses": [
+        "no armor",
+        "little power against large animals"
+      ]
+    },
+    "crow": {
+      "contentHash": "e7f3031d581bf0a0",
+      "weapons": "A crow uses its beak to attack insects and small animals. It can brace with its feet or hold small prey, but it lacks an eagle's powerful grip.",
+      "weaknesses": [
+        "light body",
+        "needs space to fly away"
+      ]
+    },
+    "cuttlefish": {
+      "contentHash": "518cafd4d101b593",
+      "weapons": "It eases forward on its fins, then shoots out a pair of tentacles. Their wide tips catch prey and pull it into waiting arms that hold it for the beak.",
+      "weaknesses": [
+        "soft body",
+        "little power against big prey"
+      ]
+    },
+    "deathstalker-scorpion": {
+      "contentHash": "e60ce8c00ef4542d",
+      "weapons": "The tail curls forward to drive a tiny stinger into prey. Thin pincers help the scorpion hold its catch in place while it delivers venom.",
+      "weaknesses": [
+        "small body",
+        "short reach"
+      ],
+      "changes": [
+        {
+          "field": "sections.habitat",
+          "from": "Exact modern range should be interpreted conservatively because several populations historically called L. quinquestriatus have been reassigned within Leiurus.",
+          "set": "Its exact range is uncertain because scientists now place some populations in other species."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "It should not be handled casually.",
+          "set": "Handling it can lead to a sting."
+        }
+      ]
+    },
+    "dhole": {
+      "contentHash": "4bfffda7426d4438",
+      "weapons": "Dholes chase large prey in packs, closing in from several sides. Each dog grips with its teeth and bites again and again.",
+      "weaknesses": [
+        "no armor",
+        "struggles alone against large prey"
+      ]
+    },
+    "dingo": {
+      "contentHash": "4f109affc2627b22",
+      "weapons": "A dingo grips and tears at prey with repeated bites. A lone dingo can catch rabbits, while a pack can bring down a kangaroo.",
+      "weaknesses": [
+        "no armor",
+        "exposed to kicks when biting"
+      ]
+    },
+    "donkey": {
+      "contentHash": "a2dd91cfb95375ab",
+      "weapons": "A fast backward kick can catch an attacker coming up behind it. Long legs give the hard hoof reach, and the donkey can also bite or stamp.",
+      "weaknesses": [
+        "exposed lower legs",
+        "short reach in front"
+      ]
+    },
+    "dragonfly": {
+      "contentHash": "3e9b1c46fd31cfc6",
+      "weapons": "It flies to where another insect is headed and catches it with its legs. The dragonfly can start biting in midair or land with its catch.",
+      "weaknesses": [
+        "tiny body",
+        "little protection"
+      ]
+    },
+    "electric-eel": {
+      "contentHash": "90287dfe9a225299",
+      "weapons": "A burst of electric shocks can make a fish's muscles tighten all at once. The eel can do this from a distance through the water.",
+      "weaknesses": [
+        "needs water for effective shocks"
+      ],
+      "changes": [
+        {
+          "field": "sections.habitat",
+          "from": "Older broad Amazon/Orinoco range statements should be treated cautiously because they often combine all three modern Electrophorus species.",
+          "set": "Older maps of the Amazon and Orinoco often combined the ranges of several kinds of electric eel."
+        }
+      ]
+    },
+    "elk": {
+      "contentHash": "fe201ee89ff7d470",
+      "weapons": "Bulls lock antlers and try to push each other back. Even after a bull sheds its antlers, it can still strike with its front hooves.",
+      "weaknesses": [
+        "exposed legs and belly",
+        "sheds antlers each year"
+      ]
+    },
+    "emperor-penguin": {
+      "contentHash": "22e1eaf77e115159",
+      "weapons": "A penguin jabs with its pointed beak and can slap with stiff flippers. In water those flippers also let it dodge much faster than it can on ice.",
+      "weaknesses": [
+        "slow on ice",
+        "short reach"
+      ],
+      "changes": [
+        {
+          "field": "sections.diet",
+          "from": "Chick diets vary regionally: a Mawson Coast study found major contributions from fish, squid and crustaceans, demonstrating that no single prey percentage should be generalized to the entire species.",
+          "set": "Chicks eat different foods in different places. On the Mawson Coast, fish, squid and crustaceans all made up a large share of their food."
+        }
+      ]
+    },
+    "emperor-scorpion": {
+      "contentHash": "bca94feecf4f6a70",
+      "weapons": "Huge pincers clamp down on prey and squeeze hard enough to hurt it. If needed, the scorpion can also curl its tail forward and sting.",
+      "weaknesses": [
+        "slow in the open",
+        "easy for birds to spot"
+      ],
+      "changes": [
+        {
+          "field": "sections.social",
+          "from": "This should be interpreted as unusual social tolerance, not pack hunting.",
+          "set": "They tolerate each other unusually well, but they do not hunt in packs."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "Its intimidating appearance should not be used as evidence for high human medical danger.",
+          "set": "It looks fierce, but its looks tell us little about the danger of a sting."
+        }
+      ]
+    },
+    "emu": {
+      "contentHash": "7775d87ed6e6d1c7",
+      "weapons": "An emu can kick from far enough away to keep its body out of reach. It holds itself high and strikes with long, powerful legs.",
+      "weaknesses": [
+        "needs space to kick",
+        "exposed neck and legs"
+      ],
+      "changes": [
+        {
+          "field": "sections.social",
+          "from": "These temporary mobs should not be interpreted as coordinated combat groups.",
+          "set": "These groups are temporary and do not fight as a team."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "The famous 1932 Western Australian military culling episode should not be confused with evidence of unusual combat intelligence or bullet resistance.",
+          "set": "The military's attempt to reduce emu numbers in Western Australia in 1932 tells us little about how emus fight."
+        }
+      ]
+    },
+    "fennec-fox": {
+      "contentHash": "a00a5fe0d56007c2",
+      "weapons": "Quick turns of the head help this little fox land a bite. Its front paws help hold prey and its blunt digging claws give it a firm footing.",
+      "weaknesses": [
+        "very light",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "Least Concern should not be interpreted as absence of local pressure.",
+          "set": "The species still faces local threats."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "Their appearance and small size should not be confused with domestication; they retain specialized nocturnal, digging, scent-marking and social behavior.",
+          "set": "Despite their small size, these wild foxes still dig, mark their territory with scent and stay active at night."
+        }
+      ]
+    },
+    "ferret": {
+      "contentHash": "dc56e24a6afafb49",
+      "weapons": "A ferret can brace itself with its claws and bite with its large canine teeth. In tests it tended to aim for the front of a moving target.",
+      "weaknesses": [
+        "short reach",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "This must not be confused with the endangered black-footed ferret, Mustela nigripes.",
+          "set": "The endangered black-footed ferret is a different species."
+        }
+      ]
+    },
+    "flamingo": {
+      "contentHash": "f6c584ca22f86858",
+      "weapons": "Flamingos can lock beaks when they fight. They can also jab each other in the neck or chest, though the beak is poor at tearing.",
+      "weaknesses": [
+        "thin exposed legs",
+        "light build"
+      ]
+    },
+    "flying-squirrel": {
+      "contentHash": "facb9fd88fea3548",
+      "weapons": "A flying squirrel can bite back if an attacker gets close. Its claws grip tree bark, but on flat ground it has nowhere high to glide from.",
+      "weaknesses": [
+        "needs height to glide",
+        "light bite"
+      ]
+    },
+    "gaboon-viper": {
+      "contentHash": "15a73d91373286fe",
+      "weapons": "The viper waits in hiding until prey comes close, then strikes. Its long fangs can deliver venom deep into the prey, and it often hangs on.",
+      "weaknesses": [
+        "easy to spot in the open",
+        "slows down in the cold"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Low encounter/bite frequency must not be confused with low venom hazard.",
+          "set": "Bites are rare, but the venom is dangerous."
+        }
+      ]
+    },
+    "galapagos-tortoise": {
+      "contentHash": "000c06126daa9d26",
+      "weapons": "A giant tortoise braces behind its hard shell and shoves with its whole weight. Up close it can bump a rival with the shell or nip with its beak.",
+      "weaknesses": [
+        "slow to move",
+        "exposed neck and legs"
+      ]
+    },
+    "gazelle": {
+      "contentHash": "7781847dd4c1ac08",
+      "weapons": "A male points his ridged horns at a rival over territory. He can hook or thrust with the tips, bump the rival with his body or strike with his hooves.",
+      "weaknesses": [
+        "little armor"
+      ]
+    },
+    "gecko": {
+      "contentHash": "0e4bfcffc81eed3b",
+      "weapons": "A tokay gecko lunges from close range and snaps its jaws shut. Once those jaws close, the gecko can be hard to shake off.",
+      "weaknesses": [
+        "tiny body",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "Global LC status therefore should not be interpreted as absence of local pressure.",
+          "set": "The species still faces local threats."
+        }
+      ]
+    },
+    "giant-centipede": {
+      "contentHash": "2de58a9843ed8c00",
+      "weapons": "A pair of sharp claws near the head grabs prey and pumps in venom. The centipede braces with its many legs and uses its jaws to eat the catch.",
+      "weaknesses": [
+        "dries out easily",
+        "light body"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Human risk should not be exaggerated into routine lethality, but handling is inappropriate because venom delivery is real and defensive strikes are possible.",
+          "set": "Bites are rarely fatal, but this centipede can bite in defense and inject venom."
+        }
+      ]
+    },
+    "giant-squid": {
+      "contentHash": "f2a78722fa4d4bd9",
+      "weapons": "A pair of long tentacles reaches out to snag prey. The wide ends are covered in suckers with tiny teeth that grip the catch as the squid pulls it in.",
+      "weaknesses": [
+        "soft body",
+        "helpless on land"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "That pattern may reflect population history or selective processes and should not be casually translated into either abundance or conservation security.",
+          "set": "That pattern may reflect the population's history. It tells us little about how many giant squid live today."
+        }
+      ]
+    },
+    "gibbon": {
+      "contentHash": "a7a9eff9b70b37c6",
+      "weapons": "Long arms let a gibbon pull a rival close enough to bite with its canine teeth. It can also grab with its feet and shove with its hands.",
+      "weaknesses": [
+        "light body",
+        "limited strength"
+      ],
+      "changes": [
+        {
+          "field": "funFacts.6",
+          "from": "Both light and dark pelage morphs occur, so coat color should not be used to infer sex.",
+          "set": "Both sexes can have light or dark fur."
+        }
+      ]
+    },
+    "gila-monster": {
+      "contentHash": "bcc0b9ddc6311d90",
+      "weapons": "It clamps down and keeps chewing. Each movement of the lower jaw helps venom travel along grooves in the teeth and into the bite.",
+      "weaknesses": [
+        "slow on short legs",
+        "poor at chasing prey"
+      ]
+    },
+    "giraffe": {
+      "contentHash": "222cead3725b8d75",
+      "weapons": "A giraffe can kick hard both forward and backward. Long legs give its hooves plenty of reach, and there's a lot of weight behind each kick.",
+      "weaknesses": [
+        "hard to turn up close",
+        "a fall can be deadly"
+      ]
+    },
+    "golden-eagle": {
+      "contentHash": "e4d084b6e4e26ac9",
+      "weapons": "A golden eagle strikes feet first. Its curved claws dig in and stay there, with the big claw at the back of each foot anchoring the grip.",
+      "weaknesses": [
+        "light build",
+        "no armor"
+      ]
+    },
+    "goliath-birdeater": {
+      "contentHash": "413ed2085f130f2d",
+      "weapons": "This spider rushes the last short distance to its prey. The front legs hold the catch while the fangs stab down and deliver venom.",
+      "weaknesses": [
+        "fragile belly",
+        "light body"
+      ]
+    },
+    "goose": {
+      "contentHash": "8dbe2bc64892c21a",
+      "weapons": "A goose can nip or grab skin and feathers with its bill. It can peck at close range, but it lacks the sharp hook and long claws of an eagle.",
+      "weaknesses": [
+        "needs space to take off",
+        "no large claws"
+      ]
+    },
+    "gorilla": {
+      "contentHash": "1ba711c8f87d0a48",
+      "weapons": "A silverback can grab and pull a rival with long, muscular arms. Up close it can shove with its whole weight or bite with large canine teeth.",
+      "weaknesses": [
+        "no armor",
+        "short reach with teeth"
+      ]
+    },
+    "gray-wolf": {
+      "contentHash": "c4675cf533af2d93",
+      "weapons": "A wolf darts in for a quick bite and can hang on or come back for more. The long front fangs anchor the grip while teeth farther back slice through meat.",
+      "weaknesses": [
+        "no armor",
+        "leads with its exposed head"
+      ],
+      "changes": [
+        {
+          "field": "sections.ecology",
+          "from": "Their predation can affect prey behavior, abundance and carcass distribution, but ecological effects vary by ecosystem and should not be reduced to simplistic universal trophic-cascade claims.",
+          "set": "Wolves can change how prey behave, how many survive and where other animals find carcasses. The effects vary by place."
+        },
+        {
+          "field": "sections.conservation",
+          "from": "The species' conservation story cannot be represented accurately by one local management label.",
+          "set": "The rules in one place tell only part of the story."
+        }
+      ]
+    },
+    "great-horned-owl": {
+      "contentHash": "e7a75e118ea74ad5",
+      "weapons": "From a perch, the owl watches for a chance to swoop in quietly. It stretches out its feet and drives curved claws into its prey before using its beak.",
+      "weaknesses": [
+        "easy to see in daylight",
+        "less nimble on the ground"
+      ]
+    },
+    "great-white-shark": {
+      "contentHash": "fc40a3a474bcd9f1",
+      "weapons": "Rows of triangular teeth have jagged edges that slice as the shark bites. A swing of the head and body adds power to the cut.",
+      "weaknesses": [
+        "exposed eyes and gills",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Human bites are biologically important but should not be used to infer routine aggression toward people.",
+          "set": "Great whites sometimes bite people, but that is far from their usual behavior."
+        }
+      ]
+    },
+    "green-anaconda": {
+      "contentHash": "af47d4efa254139c",
+      "weapons": "A bite hooks curved teeth into prey. The snake wraps its body around the catch, and a few tight coils can quickly make it hard for the prey to move.",
+      "weaknesses": [
+        "needs a firm first grip",
+        "no hard armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Large individuals are nevertheless powerful wild constrictors and should not be handled casually.",
+          "set": "Large wild anacondas can squeeze with great force."
+        },
+        {
+          "field": "narrative.1",
+          "from": "A 4.5 m snake looks enormous but the rated animal is only about 50 kg, so length must not be mistaken for megafaunal mass.",
+          "set": "This snake is long for its weight."
+        }
+      ]
+    },
+    "grizzly-bear": {
+      "contentHash": "ceea1896138deda2",
+      "weapons": "A grizzly bites hard up close. Its front legs can shove a rival, pull it in or pin it down. The long claws hook and tear instead of slicing like a cat's.",
+      "weaknesses": [
+        "no armor",
+        "too heavy to dodge well"
+      ]
+    },
+    "guanaco": {
+      "contentHash": "074a77ba06216097",
+      "weapons": "Male guanacos can slam their chests together and wrestle with their long necks. They also kick and bite at a rival's legs.",
+      "weaknesses": [
+        "no armor",
+        "hard to spot danger in brush"
+      ]
+    },
+    "hammerhead-shark": {
+      "contentHash": "38dbfee29904e12b",
+      "weapons": "A wide bite brings rows of saw-edged teeth down on prey. A hammerhead can also pin a stingray to the bottom with its head and turn tightly to move the ray.",
+      "weaknesses": [
+        "wide head adds drag"
+      ],
+      "changes": [
+        {
+          "field": "sections.diet",
+          "from": "The shark is a large upper-level predator but should not be reduced to a generic apex-predator label because its cephalofoil supports unusually specialized benthic-prey detection and handling.",
+          "set": "Its broad head helps it find and hold prey on the seabed."
+        }
+      ]
+    },
+    "harpy-eagle": {
+      "contentHash": "11bf08c0ae2d6287",
+      "weapons": "Huge feet close around prey before the eagle uses its beak. The claw at the back of each foot can reach about 13 cm (5 in) long.",
+      "weaknesses": [
+        "little armor",
+        "struggles on the ground"
+      ]
+    },
+    "hedgehog": {
+      "contentHash": "4aa4eec8e8d0e3a8",
+      "weapons": "A hedgehog curls up so its spines face an attacker. It can nip with its small teeth, but a bite does little to stop a big animal.",
+      "weaknesses": [
+        "slow in the open",
+        "soft belly when uncurled"
+      ]
+    },
+    "hellbender": {
+      "contentHash": "8449a8d71a263ac5",
+      "weapons": "It waits under a rock with just its head sticking out. When a crayfish comes within reach, the salamander sucks it into its wide mouth.",
+      "weaknesses": [
+        "soft skin",
+        "needs water rich in oxygen"
+      ]
+    },
+    "hercules-beetle": {
+      "contentHash": "dcbe2f846efc1ebe",
+      "weapons": "A male traps a rival between a horn above and another below. The horns close like a clamp, giving him a grip to pry the other beetle up.",
+      "weaknesses": [
+        "exposed legs and joints",
+        "tiny body"
+      ]
+    },
+    "hippopotamus": {
+      "contentHash": "1347fb1680a31c30",
+      "weapons": "A bull hippo opens its jaws wide to stab or slash with the long tusks in its lower jaw. Those tusks and its front teeth keep growing throughout its life.",
+      "weaknesses": [
+        "exposed eyes",
+        "other hippos can pierce its skin"
+      ]
+    },
+    "honey-badger": {
+      "contentHash": "edb7cffa557a8f19",
+      "weapons": "A short, strong neck backs up a powerful bite. The badger can dig prey out with its front claws, then use those claws to grab and rake.",
+      "weaknesses": [
+        "short reach",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "Its broad distribution should not obscure local declines or fragmented populations.",
+          "set": "Even across this wide range, some groups are shrinking or cut off from each other."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "Its broad distribution should not obscure local declines or fragmented populations.",
+          "set": "Even across this wide range, some groups are shrinking or cut off from each other."
+        }
+      ]
+    },
+    "hornet": {
+      "contentHash": "e67c80ff5fa91dd7",
+      "weapons": "A female can fly in from behind or above and sting. Once she delivers venom, she can pull away and fly back in for another attack.",
+      "weaknesses": [
+        "thin outer shell",
+        "slows down in the cold"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "Stings are medically important because venom can cause intense local effects and allergic reactions, but the species should not be represented as automatically lethal to humans.",
+          "set": "Stings can cause intense pain or an allergic reaction."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "Stings are medically important because venom can cause intense local effects and allergic reactions, but the species should not be represented as automatically lethal to humans.",
+          "set": "Stings can cause intense pain or an allergic reaction."
+        },
+        {
+          "field": "sources.5.supports",
+          "from": "ranges combine literature and should not be treated as queen-specific maxima.",
+          "set": "the ranges combine several studies and do not give upper limits for queens alone."
+        }
+      ]
+    },
+    "howler-monkey": {
+      "contentHash": "2ccaad71a64849d0",
+      "weapons": "A howler monkey grips with its hands and feet so it can bite up close. Its tail helps it stay in place as it shoves or pulls a rival.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ]
+    },
+    "hummingbird": {
+      "contentHash": "bce2729ae7ff1303",
+      "weapons": "Males chase other birds away from flowers, turning fast in midair. The bill can jab and the feet can grab, but neither hits hard.",
+      "weaknesses": [
+        "very little striking power"
+      ]
+    },
+    "huntsman-spider": {
+      "contentHash": "a1df2f0af840021e",
+      "weapons": "This fast spider can change direction in a hurry to close in on prey. It uses its legs to hold the catch while its fangs grip and deliver venom.",
+      "weaknesses": [
+        "few hiding spots in the open",
+        "dries out easily"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Clinical findings from Australian huntsman species must not be represented as H. maxima trials.",
+          "set": "Those studies looked at Australian huntsman spiders, a different species."
+        }
+      ]
+    },
+    "hyena": {
+      "contentHash": "4e099e5806b3d649",
+      "weapons": "A spotted hyena can crush small bones with the thick teeth behind its canines. A strong neck and shoulders hold its head steady as it bites again and again.",
+      "weaknesses": [
+        "no armor"
+      ]
+    },
+    "ibex": {
+      "contentHash": "4e40549980758145",
+      "weapons": "A male can rear up on his back legs and bring his horns down on a rival. Males also butt heads or meet tip to tip with their horns.",
+      "weaknesses": [
+        "has to face its rival",
+        "no cutting claws"
+      ]
+    },
+    "iguana": {
+      "contentHash": "3d2c114ffbc0f1ad",
+      "weapons": "A cornered iguana whips its long tail sideways. If an attacker gets past the tail, the lizard can bite with sharp teeth or scratch with its claws.",
+      "weaknesses": [
+        "slows down in the cold",
+        "little armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.diet",
+          "from": "Opportunistic animal material is reported occasionally, but it should not be used to portray the species as a routine predator.",
+          "set": "It sometimes eats animal matter but rarely hunts."
+        }
+      ]
+    },
+    "impala": {
+      "contentHash": "d360c60bb84b2d39",
+      "weapons": "When two males fight, each can shove with his long, ridged horns. He can drive the tips straight ahead or hook his rival.",
+      "weaknesses": [
+        "little protection once caught",
+        "horns work best straight ahead"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "A 65 kg ram cannot be scored as though horn length erases the mass gap to an ibex, large cat, hyena, buffalo or megafaunal opponent.",
+          "set": "Long horns help, but the ram still weighs far less than a buffalo."
+        },
+        {
+          "field": "sections.conservation",
+          "from": "The common form's secure status should not be generalized to every regional population.",
+          "set": "Some local populations are less secure than others."
+        }
+      ]
+    },
+    "jackal": {
+      "contentHash": "ae7402db96033c19",
+      "weapons": "A jackal snaps up small animals with a quick bite. Sharp canine teeth catch the prey and the cutting teeth farther back tear through meat.",
+      "weaknesses": [
+        "small body",
+        "short reach"
+      ]
+    },
+    "jaguar": {
+      "contentHash": "4259fa3bebf4c7d0",
+      "weapons": "A jaguar's strong jaw muscles give it a hard bite even for a big cat. It can hold prey with its front claws and aim its thick canine teeth at the back of the neck.",
+      "weaknesses": [
+        "no armor",
+        "tires on long chases"
+      ]
+    },
+    "japanese-macaque": {
+      "contentHash": "d78c424de2ff6e51",
+      "weapons": "On a branch, a male can grip with his feet while he pulls a rival close with his hands. His large canine teeth can bite deep.",
+      "weaknesses": [
+        "short reach",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.diet",
+          "from": "The species should therefore be treated as a dietary generalist, not a predator.",
+          "set": "These monkeys eat a wide variety of foods and rarely hunt."
+        }
+      ]
+    },
+    "kangaroo": {
+      "contentHash": "d2075711f3167739",
+      "weapons": "A male leans back on his thick tail and braces with his front paws. Both back legs kick forward together, and the claws on his feet can scratch a rival.",
+      "weaknesses": [
+        "needs firm footing",
+        "needs space to kick"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Large males should be treated as powerful wild animals rather than approached for novelty photographs or fights.",
+          "set": "A large male is powerful enough to hurt anyone who gets too close."
+        }
+      ]
+    },
+    "king-cobra": {
+      "contentHash": "b8ca3b824d14cb21",
+      "weapons": "A king cobra can reach out fast and bite with the fangs at the front of its mouth. Once they sink in, the venom attacks the nerves.",
+      "weaknesses": [
+        "long body is exposed",
+        "venom takes time to work"
+      ],
+      "changes": [
+        {
+          "field": "narrative.0",
+          "from": "Yet the display should not be mistaken for armor.",
+          "set": "The display can scare off a threat but offers no armor."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "King cobras are medically significant venomous snakes, but sensational descriptions should not be confused with normal behavior.",
+          "set": "A king cobra bite can be serious. Stories about attacks give a poor picture of its usual behavior."
+        }
+      ]
+    },
+    "king-crab": {
+      "contentHash": "0dd237bf6399ee08",
+      "weapons": "The bigger claw, usually the right one, can crush hard shells. A king crab uses its pair of pincers to handle prey such as clams and mussels.",
+      "weaknesses": [
+        "slow to change position"
+      ]
+    },
+    "kiwi": {
+      "contentHash": "bf40d9ada61479e8",
+      "weapons": "A kiwi fights other kiwis over territory with its feet. Strong leg muscles power the strikes, and sharp claws do more damage than the long bill.",
+      "weaknesses": [
+        "can't fly away",
+        "short reach"
+      ]
+    },
+    "koala": {
+      "contentHash": "b9a0ffc57c472a6d",
+      "weapons": "A koala grips tree bark with strong front legs and sharp claws. It can scratch an attacker with those claws or bite if the attacker gets close.",
+      "weaknesses": [
+        "exposed on the ground",
+        "tires during long fights"
+      ]
+    },
+    "komodo-dragon": {
+      "contentHash": "d4f0ad75400949b2",
+      "weapons": "Curved teeth with saw-like edges cut deep as the lizard pulls back. It braces with its claws and shakes its head from side to side. Venom can make the bite worse.",
+      "weaknesses": [
+        "slower in the cold",
+        "loses surprise in a long chase"
+      ],
+      "changes": [
+        {
+          "field": "narrative.2",
+          "from": "Defense is substantial but should not be romanticized.",
+          "set": "It has some protection against attacks."
+        }
+      ]
+    },
+    "kookaburra": {
+      "contentHash": "0d19aa202f9612bb",
+      "weapons": "It swoops down from a perch and grabs prey in its thick bill. A small catch goes down whole. A larger one gets knocked against a branch or the ground.",
+      "weaknesses": [
+        "light body",
+        "easily hurt"
+      ]
+    },
+    "kudu": {
+      "contentHash": "7e1a172a0643a54c",
+      "weapons": "When bulls fight, their long, twisting horns can lock together. Each bull then tries to push the other back with its head.",
+      "weaknesses": [
+        "no armor",
+        "horns can get stuck together"
+      ]
+    },
+    "leatherback-sea-turtle": {
+      "contentHash": "8932b71364d11e8a",
+      "weapons": "Sharp points along the edges of its jaws grip and cut soft prey like jellyfish. The turtle has a harder time crushing prey with tough shells.",
+      "weaknesses": [
+        "no hard shell",
+        "can't tuck its head away"
+      ]
+    },
+    "leopard": {
+      "contentHash": "d4afdbc6059e1ba5",
+      "weapons": "A leopard stays low and creeps close to its prey. Then it pounces, holding on with its front legs and claws while it bites the neck or throat.",
+      "weaknesses": [
+        "harder to hide in the open",
+        "tires on long chases"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "That flexibility should not be confused with heavyweight durability.",
+          "set": "It can move in many ways but cannot take the same hits as a much heavier cat."
+        }
+      ]
+    },
+    "lionfish": {
+      "contentHash": "2854a158cbc2a7c7",
+      "weapons": "Venomous spines stick out along its back and underneath its body. A hunter that tries to grab or swallow the fish risks a sting. The fish sucks in its own prey.",
+      "weaknesses": [
+        "little armor",
+        "spines only sting on contact"
+      ]
+    },
+    "llama": {
+      "contentHash": "1f024ef531c9de35",
+      "weapons": "A male llama can bite a rival's legs with sharp fighting teeth. He can also wrap his long neck around the rival to wrestle it down or strike with a kick.",
+      "weaknesses": [
+        "weaker jaws than large predators"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Poor socialization can produce dangerous human-directed aggression, particularly in males, so domestication should not be equated with zero combat risk.",
+          "set": "A llama raised with too little contact with other llamas can act aggressively toward people, especially if it is male."
+        }
+      ]
+    },
+    "lobster": {
+      "contentHash": "d73fa9b1c0cca284",
+      "weapons": "A lobster points both claws at its rival. The heavy claw can squeeze and stay shut, while the faster claw snaps closed to cut or grip softer parts.",
+      "weaknesses": [
+        "soft after shedding its shell"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "Management rules are not biological size limits: legal maxima should never be mistaken for species maxima.",
+          "set": "Lobsters can grow larger than the biggest size people may legally catch."
+        }
+      ]
+    },
+    "lynx": {
+      "contentHash": "ddc15edae9a87743",
+      "weapons": "Strong front legs let the lynx grab prey, and sharp claws hook in to hold it. The cat bites with pointed canine teeth and cuts with its back teeth.",
+      "weaknesses": [
+        "little cover on open ground",
+        "less agile in deep water"
+      ],
+      "changes": [
+        {
+          "field": "sections.habitat",
+          "from": "This breadth is why one local home-range or body-size value should not be treated as universal.",
+          "set": "Body size and the area a lynx uses can vary from place to place."
+        }
+      ]
+    },
+    "macaw": {
+      "contentHash": "9ea182af790f8d30",
+      "weapons": "A macaw grips with its feet while its hooked beak does the cutting. For such a light bird, it can put a lot of force into a pinch.",
+      "weaknesses": [
+        "light body",
+        "no large hunting claws"
+      ],
+      "changes": [
+        {
+          "field": "sections.habitat",
+          "from": "Clay-lick use is conspicuous in parts of Amazonia; mineral supplementation and dietary-toxin buffering are proposed functions, but the behavior should not be reduced to one universal explanation.",
+          "set": "In parts of the Amazon, macaws visit clay licks. The clay may add minerals to their diet or help protect them from toxins in food."
+        }
+      ]
+    },
+    "magpie": {
+      "contentHash": "b79bb61c0f8145bb",
+      "weapons": "The magpie's straight, sturdy beak can peck, pull things apart and probe for food. Its feet grip branches and can help it hold on in a scuffle.",
+      "weaknesses": [
+        "tiny body",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Their reputation for indiscriminately stealing shiny objects should not be treated as established biological fact.",
+          "set": "There is little evidence that magpies habitually steal shiny objects."
+        }
+      ]
+    },
+    "manatee": {
+      "contentHash": "37f02f017f5a11be",
+      "weapons": "A manatee can put a lot of weight behind a shove. Its broad, powerful tail drives it forward when males push against each other in the water.",
+      "weaknesses": [
+        "no armor",
+        "no sharp hunting teeth"
+      ]
+    },
+    "mandrill": {
+      "contentHash": "18afa2912e9b4348",
+      "weapons": "A male's canine teeth average about 45 mm (1.8 in) long. He can grab a rival with his arms and pull it close enough to use those teeth.",
+      "weaknesses": [
+        "no armor",
+        "short reach"
+      ]
+    },
+    "maned-wolf": {
+      "contentHash": "d5f5a3c121bdf2cd",
+      "weapons": "A maned wolf turns its ears to find hidden prey. It can tap the ground with a front paw to startle a rodent into the open, then pounce and bite.",
+      "weaknesses": [
+        "exposed slender legs",
+        "no armor"
+      ]
+    },
+    "manta-ray": {
+      "contentHash": "9653446308eac949",
+      "weapons": "A swimming manta ray is so heavy that a bump or a sweep of its wide fins could hurt a smaller animal. There's little evidence that it rams predators on purpose.",
+      "weaknesses": [
+        "no stinger",
+        "hard to turn in tight spaces"
+      ]
+    },
+    "mantis-shrimp": {
+      "contentHash": "1351aa89c89772dc",
+      "weapons": "The shrimp stores energy like a spring and releases it to swing its clubs. The hit makes a tiny bubble in the water that collapses and adds a second blow.",
+      "weaknesses": [
+        "short reach",
+        "soft after shedding its shell"
+      ],
+      "changes": [
+        {
+          "field": "sections.social",
+          "from": "Pair association can occur around reproduction, but the species should not be characterized as a permanently cooperative social hunter.",
+          "set": "Pairs may stay together around breeding time, but they do not form permanent hunting teams."
+        }
+      ]
+    },
+    "marlin": {
+      "contentHash": "b05aa5a5a2257d31",
+      "weapons": "The long bill sticks out well ahead of the marlin's jaws. A fast swim could put the weight of the whole fish behind a jab from that stiff point.",
+      "weaknesses": [
+        "little armor",
+        "has to aim forward"
+      ]
+    },
+    "meerkat": {
+      "contentHash": "5310ecff27daec53",
+      "weapons": "A meerkat can roll onto its back to protect its neck and still bite or scratch. Its long, curved front claws work best for digging.",
+      "weaknesses": [
+        "light body",
+        "little force behind a bite"
+      ]
+    },
+    "megalodon": {
+      "contentHash": "47261e8e60c50a78",
+      "weapons": "Its huge jaws held rows of broad teeth with edges like saws. A bite could cut deep across a wide area. There's no clear evidence it regularly rammed prey.",
+      "weaknesses": [
+        "hard to turn in shallow water",
+        "trouble catching small, quick prey"
+      ],
+      "changes": [
+        {
+          "field": "sections.diet",
+          "from": "Trophic position varied among populations and through time, so the species should not be reduced to a single prey item or universal whale-only diet.",
+          "set": "What megalodon ate varied over time and between populations. Its diet included more than whales."
+        }
+      ]
+    },
+    "monarch-butterfly": {
+      "contentHash": "c9ea980dbf8741d7",
+      "weapons": "Chemicals in its body put many predators off eating it. An adult can cling with its legs or fly away, but its long feeding tube is only good for sipping nectar.",
+      "weaknesses": [
+        "no biting weapon"
+      ]
+    },
+    "mongoose": {
+      "contentHash": "57327b03c67195fb",
+      "weapons": "A mongoose can catch small prey with a quick bite from its sharp canine teeth. It can grab with the same claws it uses to dig.",
+      "weaknesses": [
+        "no armor",
+        "little cover on open ground"
+      ]
+    },
+    "monitor-lizard": {
+      "contentHash": "2bca455df6cf20f1",
+      "weapons": "A long neck lets the lizard swing its head quickly into biting range. Once it grips with its jaws, backward-curving teeth make it hard to get away.",
+      "weaknesses": [
+        "slows down in the cold",
+        "tires quickly at high speed"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "That versatility should not be confused with unlimited endurance.",
+          "set": "It can move in many ways but still tires."
+        }
+      ]
+    },
+    "moose": {
+      "contentHash": "2d7e19d2a315b2db",
+      "weapons": "Bulls clash antlers and push hard against each other. Once the antlers catch, a bull can twist his neck to turn his rival's head.",
+      "weaknesses": [
+        "exposed sides",
+        "struggles in heat"
+      ]
+    },
+    "moray-eel": {
+      "contentHash": "de205cc8f8306b8b",
+      "weapons": "A moray catches prey with curved teeth. A second set of jaws reaches forward from its throat, grabs the catch and pulls it back.",
+      "weaknesses": [
+        "less cover in open water"
+      ]
+    },
+    "mountain-goat": {
+      "contentHash": "b061a4e332835741",
+      "weapons": "The horns stay on all year and end in sharp black points. Thick bases and a strong neck help the goat drive those points into a rival up close.",
+      "weaknesses": [
+        "short horns",
+        "little armor"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "In direct combat, however, the species should not be exaggerated.",
+          "set": "Its horns have limits in a close fight."
+        }
+      ]
+    },
+    "musk-ox": {
+      "contentHash": "eb2c271229c1949e",
+      "weapons": "When bulls charge headfirst, the broad bases of their horns spread the force of the crash. Up close the pointed tips can hook and toss an attacker.",
+      "weaknesses": [
+        "slow to get away",
+        "exposed sides"
+      ]
+    },
+    "naked-mole-rat": {
+      "contentHash": "080f7ce4fcd9b27b",
+      "weapons": "Powerful jaws drive big front teeth through packed dirt. Those teeth keep growing, and the mole rat also uses them in fights over rank.",
+      "weaknesses": [
+        "tiny body",
+        "loses cover outside tunnels"
+      ]
+    },
+    "narwhal": {
+      "contentHash": "4c06645c256c5ea7",
+      "weapons": "A male can show his tusk to size up a rival. He could jab or scrape with it from a distance, but there's little evidence that males often fight that way.",
+      "weaknesses": [
+        "little armor",
+        "at risk from orcas"
+      ]
+    },
+    "nautilus": {
+      "contentHash": "b635b45f2f8c82cf",
+      "weapons": "Sticky tentacles grab shrimp and crabs without using suckers. They move the catch toward a hard beak that can bite into it.",
+      "weaknesses": [
+        "slow to get moving",
+        "small body"
+      ],
+      "changes": [
+        {
+          "field": "narrative.0",
+          "from": "Its beak can dismantle crustaceans and its dense tentacle array can hold prey, but a roughly half-kilogram animal cannot be scored as though proportional cleverness creates large-animal force.",
+          "set": "Its beak can break up shellfish and its tentacles can hold prey, but a nautilus has little strength against a large animal."
+        }
+      ]
+    },
+    "ocelot": {
+      "contentHash": "b17e0e7bbfb5409a",
+      "weapons": "An ocelot sneaks up under cover and grabs prey with its front legs. Its claws hook in to keep the prey still for a bite.",
+      "weaknesses": [
+        "short reach",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "That versatility should not be mistaken for heavyweight power.",
+          "set": "Even a skilled hunter this small has limited strength."
+        }
+      ]
+    },
+    "octopus": {
+      "contentHash": "74f37b44ab081a93",
+      "weapons": "The octopus wraps its arms and the web between them around prey. Lots of suckers hold tight as the arms pull the catch toward its beak.",
+      "weaknesses": [
+        "soft body"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "NOAA repeatedly characterizes North Pacific octopus stock knowledge as limited and manages multiple octopus species as assemblages in Alaska, so apparent broad distribution should not be mistaken for precise population certainty.",
+          "set": "Several kinds of octopus are counted together in Alaska, so the size of this species' population remains uncertain."
+        }
+      ]
+    },
+    "okapi": {
+      "contentHash": "27e2ac07cf5c78bb",
+      "weapons": "A heavy shove or a kick from a long leg can keep a threat back. Males also bang heads, hitting with the short, hard bumps on top of the skull.",
+      "weaknesses": [
+        "short reach with head",
+        "little protection once caught"
+      ]
+    },
+    "opossum": {
+      "contentHash": "14fe27d7c1ffd7a0",
+      "weapons": "An opossum can cut with its front teeth and bite down with its pointed fangs. The claws on its front feet help it keep its footing and scratch back.",
+      "weaknesses": [
+        "limited bite power"
+      ]
+    },
+    "orangutan": {
+      "contentHash": "d358998d8a627679",
+      "weapons": "An orangutan can pull a rival in with long, powerful arms and bite with large canine teeth. Both hands and feet can grip at the same time.",
+      "weaknesses": [
+        "no armor",
+        "poor sprinter"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "In direct conflict, however, the biology should not be exaggerated.",
+          "set": "Its strength has limits in a fight."
+        }
+      ]
+    },
+    "orca": {
+      "contentHash": "44d6e8d89a3ce769",
+      "weapons": "An orca's pointed teeth fit together to grab and tear prey. It can shake or drag its catch, ram it with its body or work with other orcas to hold it still.",
+      "weaknesses": [
+        "teeth grip better than they chew"
+      ]
+    },
+    "oryx": {
+      "contentHash": "5a6920783539bcde",
+      "weapons": "An oryx can jab sideways with its long, narrow horns before a rival gets close. If the rival gets past the tips, the oryx can strike with its hooves.",
+      "weaknesses": [
+        "no armor",
+        "horns are awkward up close"
+      ]
+    },
+    "osprey": {
+      "contentHash": "2a0a0780ff5ffe78",
+      "weapons": "An osprey catches fish with curved claws on both feet. The outer toes can turn backward, and tiny spikes underfoot help hold a slippery catch.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ]
+    },
+    "ostrich": {
+      "contentHash": "ef1c0a09a3c56cee",
+      "weapons": "An ostrich kicks with long, powerful legs. A sharp claw on the biggest toe adds a cutting point to the kick, as long as the bird has room to swing.",
+      "weaknesses": [
+        "needs space to kick",
+        "slips on poor footing"
+      ]
+    },
+    "otter": {
+      "contentHash": "0fa3befa7b8bd4a6",
+      "weapons": "A river otter usually catches prey in its mouth. Pointed teeth grab, strong back teeth crush, and claws on the front paws can help hold the catch.",
+      "weaknesses": [
+        "short reach",
+        "no armor"
+      ]
+    },
+    "pangolin": {
+      "contentHash": "3fe74e585a621fdc",
+      "weapons": "A pangolin can't bite, but it can swing its tail at a close attacker. Its strong front legs let it scratch with the same claws it uses to dig.",
+      "weaknesses": [
+        "short reach",
+        "soft belly when uncurled"
+      ]
+    },
+    "peacock": {
+      "contentHash": "2218e8f916796c77",
+      "weapons": "A male peacock kicks and scratches with his long legs. He can jab a rival with a sharp spike on his leg about 2.5 cm (1 in) long.",
+      "weaknesses": [
+        "struggles if cornered",
+        "needs cover to escape"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "Experimental biomechanics show why the visual bulk should not automatically imply clumsiness: removing the train did not produce a detectable meaningful improvement in measured take-off power.",
+          "set": "In tests, removing the train made no clear difference to the power of a peacock's takeoff."
+        }
+      ]
+    },
+    "pelican": {
+      "contentHash": "e986fe1de64fce69",
+      "weapons": "A pelican jabs at other birds that crowd its nest. Its long bill can also clamp down, and it can push back with its webbed feet.",
+      "weaknesses": [
+        "awkward on land",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "narrative.2",
+          "from": "But the weapon should not be confused with a raptor's hooked beak and talons.",
+          "set": "The bill works differently from the hooked beak and sharp claws of a bird of prey."
+        }
+      ]
+    },
+    "peregrine-falcon": {
+      "contentHash": "9733ebce6105a000",
+      "weapons": "The falcon dives on other birds from high above. It builds speed on the way down and brings its feet forward to strike with sharp claws in midair.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "narrative.0",
+          "from": "close at speeds directly measured around 51 m/s in natural stoops",
+          "set": "close at about 320 km/h"
+        }
+      ]
+    },
+    "piranha": {
+      "contentHash": "6fea8a34814426b7",
+      "weapons": "A piranha's triangular teeth fit between each other when its jaws close. That lets it cut a bite out of food too big to swallow whole.",
+      "weaknesses": [
+        "helpless out of water",
+        "struggles with thick shells"
+      ],
+      "changes": [
+        {
+          "field": "sections.social",
+          "from": "Group living should not be confused with permanent coordinated pack hunting.",
+          "set": "Living in a group does not mean they always hunt as a team."
+        }
+      ]
+    },
+    "platypus": {
+      "contentHash": "dc0f992d01daa2e0",
+      "weapons": "A male platypus has a sharp spike called a spur on each back ankle. He has to press a back leg against an attacker to deliver venom through the spur.",
+      "weaknesses": [
+        "slow on dry land",
+        "must get a back leg close"
+      ]
+    },
+    "poison-dart-frog": {
+      "contentHash": "97f87c2a327992d2",
+      "weapons": "A predator that bites this frog can get a mouthful of poison from its skin. The frog can't spit the poison or inject it with a bite.",
+      "weaknesses": [
+        "dries out in heat",
+        "tiny jaws"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Captive-bred frogs on conventional diets lack the wild chemical arsenal and should not be used as the combat baseline.",
+          "set": "Frogs raised in captivity on a typical diet lack the poison of wild frogs."
+        }
+      ]
+    },
+    "polar-bear": {
+      "contentHash": "c5be7f361c338fcc",
+      "weapons": "It grabs seals with long canine teeth and hangs on. Huge front paws carry curved claws over 5 cm (2 in) long that hook into prey and hold it still.",
+      "weaknesses": [
+        "no armor",
+        "needs lots of fatty food"
+      ]
+    },
+    "porcupine": {
+      "contentHash": "0a35e3984e5e506c",
+      "weapons": "A porcupine turns its back to danger and raises its sharp quills. It can lash out with its thick tail to drive the barbed tips into an attacker.",
+      "weaknesses": [
+        "slow on open ground",
+        "exposed face and belly"
+      ]
+    },
+    "praying-mantis": {
+      "contentHash": "ca8f127e18b3a199",
+      "weapons": "It watches a moving insect to judge how far away it is. Then the front legs snap shut around the prey, trapping it against spines while the mantis chews.",
+      "weaknesses": [
+        "tiny body",
+        "little protection"
+      ]
+    },
+    "proboscis-monkey": {
+      "contentHash": "4d5e5461ec2ed3e9",
+      "weapons": "A male usually scares off an intruder or chases it away. If the animals do come to grips, the monkey can grab, shove and bite up close.",
+      "weaknesses": [
+        "less cover outside the trees",
+        "at risk from crocodiles"
+      ]
+    },
+    "pronghorn": {
+      "contentHash": "0c60a064d9071fc7",
+      "weapons": "Bucks meet horn to horn and twist and shove until one backs away. Their horns curve back, but a point on each horn sticks forward.",
+      "weaknesses": [
+        "needs open space to run",
+        "slower on rough ground"
+      ]
+    },
+    "pufferfish": {
+      "contentHash": "fb0c6bb382b1f4ec",
+      "weapons": "Hard plates in its beak scrape and crush tough food. The pufferfish can bite a soft target up close, but it can't inject its poison.",
+      "weaknesses": [
+        "light body",
+        "needs time to recover after puffing up"
+      ],
+      "changes": [
+        {
+          "field": "sections.reproduction",
+          "from": "A captive lifespan near 15 years is plausible but should remain low-confidence until a stronger longevity source is found.",
+          "set": "It may live around 15 years in captivity, but that estimate is uncertain."
+        },
+        {
+          "field": "sections.conservation",
+          "from": "A captive lifespan near 15 years is plausible but should remain low-confidence until a stronger longevity source is found.",
+          "set": "It may live around 15 years in captivity, but that estimate is uncertain."
+        }
+      ]
+    },
+    "puffin": {
+      "contentHash": "e835fe0b1118e5f3",
+      "weapons": "A puffin dives after fish and grips them in its bill. Males guard their nesting spots, and up close a puffin can use that bill to peck or grab.",
+      "weaknesses": [
+        "light body",
+        "no sharp talons"
+      ]
+    },
+    "python": {
+      "contentHash": "47ab740087cc9c12",
+      "weapons": "A python strikes from hiding and sinks its curved teeth into prey. The bite anchors the snake as it winds tight loops around the catch and squeezes.",
+      "weaknesses": [
+        "no hard armor",
+        "needs a close grip"
+      ],
+      "changes": [
+        {
+          "field": "sections.habitat",
+          "from": "Its island distribution and population structure are complex, so one mainland/Sumatran body-size template should not be treated as universal.",
+          "set": "Body size can vary among islands and across the mainland."
+        },
+        {
+          "field": "sections.range",
+          "from": "Its island distribution and population structure are complex, so one mainland/Sumatran body-size template should not be treated as universal.",
+          "set": "Body size can vary among islands and across the mainland."
+        },
+        {
+          "field": "sections.humanInteraction",
+          "from": "Very large wild individuals can be dangerous and rare fatal predation on humans is documented, but such incidents should not replace population-level ecology with sensationalism.",
+          "set": "Very large wild pythons can be dangerous. There are rare records of them killing people."
+        }
+      ]
+    },
+    "quokka": {
+      "contentHash": "60a3045c50919d92",
+      "weapons": "A quokka can kick hard with the back legs it uses to hop. If an attacker gets close, it can also bite or scratch with its front paws.",
+      "weaknesses": [
+        "little cover on open ground",
+        "poor footing on slick surfaces"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Familiarity with people should not be interpreted as domestication or lack of stress, and feeding wildlife can alter natural behavior and diet.",
+          "set": "Even quokkas used to people can feel stress. Feeding them can change their diet and behavior."
+        }
+      ]
+    },
+    "quoll": {
+      "contentHash": "edeb54e62ccd33c9",
+      "weapons": "A quoll rushes in close and bites down hard for its size. A sturdy skull helps it hold on to struggling prey such as rabbits and possums.",
+      "weaknesses": [
+        "small body",
+        "limited strength against larger animals"
+      ]
+    },
+    "raccoon": {
+      "contentHash": "29df74923381aa07",
+      "weapons": "A raccoon bites when a fight gets close. The claws on its front paws can grip or scratch, and those same paws help it climb away from trouble.",
+      "weaknesses": [
+        "no armor",
+        "harder to escape without trees"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Their resourcefulness should not be confused with tameness.",
+          "set": "A clever raccoon is still a wild animal."
+        },
+        {
+          "field": "funFacts.6",
+          "from": "The familiar “washing” behavior should not be interpreted as hygiene; tactile exploration is central to forepaw use.",
+          "set": "What looks like washing is often a raccoon feeling an object with its front paws."
+        }
+      ]
+    },
+    "rattlesnake": {
+      "contentHash": "af24b54837d9b18b",
+      "weapons": "Hollow fangs swing into place for a fast strike. Venom flows through them, and tests show that the amount can change from one bite to the next.",
+      "weaknesses": [
+        "short striking range",
+        "venom takes time to work"
+      ]
+    },
+    "raven": {
+      "contentHash": "282c7b7839c4802a",
+      "weapons": "A raven can jab with its big beak or grab and pull. Its feet and claws help it hold things steady as it uses that beak to tear food apart.",
+      "weaknesses": [
+        "short reach",
+        "needs room to fly"
+      ],
+      "changes": [
+        {
+          "field": "sources.3.supports",
+          "from": "up to 40 km/h movement, ",
+          "set": "Tracked travel distances, "
+        }
+      ]
+    },
+    "red-fox": {
+      "contentHash": "49f493d6ab81cb17",
+      "weapons": "A red fox grabs small animals with long canine teeth and gives them a shake. The teeth farther back in its mouth cut the meat into pieces.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "That sophistication should not be mistaken for heavyweight combat power.",
+          "set": "It is still a lightweight hunter."
+        }
+      ]
+    },
+    "red-panda": {
+      "contentHash": "549209ab2d9fcb69",
+      "weapons": "Curved claws help a red panda hang on in the trees. It can also grab and scratch with its front paws or bite when a threat gets close.",
+      "weaknesses": [
+        "light body",
+        "limited bite power"
+      ]
+    },
+    "red-eyed-tree-frog": {
+      "contentHash": "4fe103faca7f5670",
+      "weapons": "It watches for a small insect, then moves closer or waits for it to come within reach. A quick flick of the tongue brings the insect into its mouth.",
+      "weaknesses": [
+        "dries out in heat",
+        "little cover on flat ground"
+      ]
+    },
+    "red-tailed-hawk": {
+      "contentHash": "255b3ebfd3ce52e2",
+      "weapons": "The hawk drops toward prey with its legs stretched out. A big curved claw at the back of each foot closes against the front toes to trap the catch.",
+      "weaknesses": [
+        "light build",
+        "vulnerable on the ground"
+      ],
+      "changes": [
+        {
+          "field": "sections.features",
+          "from": "None should be converted into fictional bite pressure or falcon-level dive speed.",
+          "set": "These observations tell us little about its bite strength or top diving speed."
+        }
+      ]
+    },
+    "reindeer": {
+      "contentHash": "9197498651a820f9",
+      "weapons": "Bulls show off their antlers before a clash. The wide branches catch against a rival's antlers, letting each bull push and twist to move the other.",
+      "weaknesses": [
+        "exposed legs and sides",
+        "loses antlers each year"
+      ]
+    },
+    "reticulated-python": {
+      "contentHash": "3ad400d046295491",
+      "weapons": "Curved teeth catch prey in a fast bite. The snake wraps tight coils around the body or neck and squeezes. Tests found that thicker pythons squeeze harder.",
+      "weaknesses": [
+        "no hard armor",
+        "has to get close"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "Its extraordinary fasting tolerance also should not be confused with endless combat stamina.",
+          "set": "Going a long time without food is different from fighting for a long time."
+        },
+        {
+          "field": "sections.reproduction",
+          "from": "Reproductive state can change body condition enough that field samples should not be treated as a single uniform body-mass distribution.",
+          "set": "Breeding can change a python's weight, so even very similar snakes can weigh quite different amounts."
+        },
+        {
+          "field": "sections.conservation",
+          "from": "Conservation/trade management should therefore be kept separate from claims about a universal adult size.",
+          "set": "Adult size varies across the species."
+        }
+      ]
+    },
+    "rhinoceros": {
+      "contentHash": "7a20a423af10fb97",
+      "weapons": "A white rhino charges with its long front horn pointing at its target. It can hook, jab or shove, with a shorter horn just behind the first.",
+      "weaknesses": [
+        "exposed eyes",
+        "no hard shell"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "That scale should not be mistaken for clumsiness.",
+          "set": "Even at that size, a rhino can move well."
+        }
+      ]
+    },
+    "ring-tailed-lemur": {
+      "contentHash": "007765a449c56385",
+      "weapons": "A lemur hangs on with both hands and feet as it wrestles. In a serious fight its sharp upper canine teeth can slash at a rival.",
+      "weaknesses": [
+        "light body",
+        "little power against larger animals"
+      ]
+    },
+    "sable-antelope": {
+      "contentHash": "d88099a81281d9dd",
+      "weapons": "A bull's long horns curve back from his head. He can jab upward with the tips or swing his head to meet a rival horn to horn.",
+      "weaknesses": [
+        "no armor",
+        "needs room to swing its horns"
+      ],
+      "changes": [
+        {
+          "field": "sections.conservation",
+          "from": "A 2025 South African regional assessment lists sable as Vulnerable regionally, illustrating why global and regional status must not be conflated.",
+          "set": "A 2025 assessment in South Africa lists the sable antelope as Vulnerable in that region."
+        }
+      ]
+    },
+    "sailfish": {
+      "contentHash": "6a1b4a6c70a0550e",
+      "weapons": "A sailfish slips its thin bill into a school of fish with little warning. It can tap a single fish or whip the bill sideways through the group.",
+      "weaknesses": [
+        "needs space to approach",
+        "helpless out of water"
+      ]
+    },
+    "salamander": {
+      "contentHash": "e5be98ff9604278b",
+      "weapons": "On land it shoots its tongue out at worms and closes its jaws around them. In water an adult can suck prey straight into its mouth.",
+      "weaknesses": [
+        "soft skin",
+        "dries out easily"
+      ]
+    },
+    "saltwater-crocodile": {
+      "contentHash": "16fadb7139a853fb",
+      "weapons": "A saltwater crocodile bites down hard, sinking its pointed teeth into prey. Once it has a grip, it can drag the prey or roll with it.",
+      "weaknesses": [
+        "soft belly",
+        "slow in a long chase on land"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Risk should be described factually rather than anthropomorphizing the animal as malicious.",
+          "set": "The danger comes from the way a crocodile hunts and defends itself."
+        }
+      ]
+    },
+    "sawfish": {
+      "contentHash": "f45ae4e03dae52b0",
+      "weapons": "The flat snout has teeth down both edges. A sawfish swings it sideways through a school of fish. The swing may stir up so little water that the fish get almost no warning.",
+      "weaknesses": [
+        "needs space to swing",
+        "helpless if stranded"
+      ]
+    },
+    "sea-lion": {
+      "contentHash": "10b8b639a5e8672b",
+      "weapons": "A sea lion swings its head on a strong neck to grab prey with its front teeth. When bulls fight over space, they lunge, wrestle and shove.",
+      "weaknesses": [
+        "less agile on land"
+      ]
+    },
+    "sea-otter": {
+      "contentHash": "6049ce650f335403",
+      "weapons": "A sea otter can crush crabs and sea urchins between its teeth. Its front paws have tough pads and claws that help it grip and turn its catch.",
+      "weaknesses": [
+        "slower on land than river otters",
+        "no armor"
+      ]
+    },
+    "seal": {
+      "contentHash": "41cf5d59d8768361",
+      "weapons": "A harbor seal snaps its mouth open to grab slippery fish. It can switch from biting to sucking prey in, and its front flippers have claws that can scratch.",
+      "weaknesses": [
+        "slow on land",
+        "short reach"
+      ]
+    },
+    "secretary-bird": {
+      "contentHash": "7310249b08b01b5d",
+      "weapons": "This bird walks right up to a reptile and stamps down fast. It stands over the prey or just beside it and aims its feet at the head or body.",
+      "weaknesses": [
+        "hard to aim in thick grass",
+        "needs room to strike"
+      ]
+    },
+    "serval": {
+      "contentHash": "8157aa0332e40b2a",
+      "weapons": "A serval listens for prey and creeps closer to the sound. It springs high or forward, lands front paws first and holds the prey with its claws for a bite.",
+      "weaknesses": [
+        "wind makes prey harder to hear",
+        "needs room to spring"
+      ]
+    },
+    "shoebill": {
+      "contentHash": "1f7ff5014e732a24",
+      "weapons": "A quick thrust of the neck drives a huge beak toward a fish. The wide bill grips the catch while sharp edges and a hooked tip cut into it.",
+      "weaknesses": [
+        "no armor",
+        "deep water makes hunting harder"
+      ]
+    },
+    "siberian-tiger": {
+      "contentHash": "6c4935ad13c7ad21",
+      "weapons": "A tiger bursts out of hiding and hits prey with its whole weight. Its powerful front legs hook around the catch and its claws hold tight while it bites.",
+      "weaknesses": [
+        "no armor",
+        "has to get close"
+      ],
+      "changes": [
+        {
+          "field": "sections.diet",
+          "from": "Smaller mammals and occasional bears broaden the diet, but should not distract from the central fact that viable tiger populations require abundant medium-to-large prey.",
+          "set": "Tigers also eat smaller mammals and sometimes bears, but they need plenty of medium and large prey to survive."
+        }
+      ]
+    },
+    "skunk": {
+      "contentHash": "dde96c7a84577758",
+      "weapons": "A skunk aims its rear at a threat while keeping the attacker in sight. A spray to the eyes can leave the attacker unable to see for a while.",
+      "weaknesses": [
+        "wind can blow spray off course",
+        "little physical strength"
+      ]
+    },
+    "sloth": {
+      "contentHash": "2bdc461bdc76ae89",
+      "weapons": "A sloth can hang from a branch by several hooked claws and swing a free limb at a rival. In fights it usually strikes with claws and rarely bites.",
+      "weaknesses": [
+        "slow on open ground",
+        "little striking power"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Handling can still provoke clawing or biting, and wildlife should not be treated as harmless simply because it moves slowly.",
+          "set": "Even a slow-moving sloth can scratch or bite when handled."
+        }
+      ]
+    },
+    "sloth-bear": {
+      "contentHash": "34237abda59406ca",
+      "weapons": "Heavy front claws can break open hard termite nests and rake an attacker. The claws are blunter than a cat's, and the bear can also bite with large canine teeth.",
+      "weaknesses": [
+        "claws make quick climbs harder",
+        "exposed to faster predators in the open"
+      ]
+    },
+    "snapping-turtle": {
+      "contentHash": "55f3498ac35fd342",
+      "weapons": "A long neck shoots forward to land a quick, well-aimed bite. The sharp hook of the beak puts the force of that bite on a small spot.",
+      "weaknesses": [
+        "exposed neck and legs",
+        "slow on land"
+      ]
+    },
+    "snow-leopard": {
+      "contentHash": "5dd7d684ddc33fae",
+      "weapons": "It stalks wild sheep from cover or high ground, then makes a short dash across a steep slope. Its front legs hold prey for a bite to the neck or throat.",
+      "weaknesses": [
+        "no armor",
+        "relies on surprise"
+      ]
+    },
+    "snowy-owl": {
+      "contentHash": "046c9be76e557287",
+      "weapons": "A snowy owl can fly low or chase prey through the air. It strikes feet first and holds on with hooked claws so it can use its beak.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ]
+    },
+    "spectacled-bear": {
+      "contentHash": "18a8581e8d781162",
+      "weapons": "Strong front legs let this bear swat or wrestle with a rival. It can rake with curved claws and pull the rival close enough for a bite.",
+      "weaknesses": [
+        "no armor",
+        "bite is ordinary for a bear"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "Occasional livestock attacks should not be generalized into routine predatory behavior.",
+          "set": "Attacks on livestock are occasional."
+        }
+      ]
+    },
+    "spider-monkey": {
+      "contentHash": "70f236b899c5f533",
+      "weapons": "A spider monkey can grab and bite a rival at close range. Most fights are with other spider monkeys, and it normally eats fruit instead of hunting prey.",
+      "weaknesses": [
+        "light build",
+        "no armor"
+      ]
+    },
+    "stag-beetle": {
+      "contentHash": "fe0e63357a27f102",
+      "weapons": "A male beetle grabs a rival in his huge jaws. He lifts the other male off his feet and tosses him right off the log or branch.",
+      "weaknesses": [
+        "tiny body",
+        "adults can't eat solid food"
+      ]
+    },
+    "stingray": {
+      "contentHash": "4a861f59e39c09c2",
+      "weapons": "A stingray can swing its tail at an attacker above or behind it. The tail carries a sharp spine with jagged edges and a coating of venom.",
+      "weaknesses": [
+        "at risk from large sharks"
+      ]
+    },
+    "stoat": {
+      "contentHash": "c1e14ff72e82f0d3",
+      "weapons": "A stoat can catch a rabbit much heavier than itself. It darts in to bite the back of the neck and wraps its whole body around the rabbit to hold on.",
+      "weaknesses": [
+        "tiny body",
+        "no armor"
+      ]
+    },
+    "stork": {
+      "contentHash": "dd5cb3862bcd725f",
+      "weapons": "A long neck drives the stork's straight, pointed bill toward prey. Small catches go down whole, but the bird breaks up larger prey before swallowing.",
+      "weaknesses": [
+        "fragile bones",
+        "no sharp talons"
+      ]
+    },
+    "sugar-glider": {
+      "contentHash": "ba54e5460a373266",
+      "weapons": "Sharp front teeth and small claws are all this glider has to fight with. It hunts insects for much of its food in summer, but has little power against larger animals.",
+      "weaknesses": [
+        "very light",
+        "easily hurt"
+      ]
+    },
+    "sun-bear": {
+      "contentHash": "439c6be5e151b9a0",
+      "weapons": "A sun bear bites hard for its size. Its hooked claws are about 10 cm (4 in) long and can rip open tree trunks. In a fight it swipes and grabs with those same claws.",
+      "weaknesses": [
+        "small for a bear"
+      ]
+    },
+    "swan": {
+      "contentHash": "9847422cadffb7ab",
+      "weapons": "A swan hisses, bends its neck back and lifts its wings halfway to warn a rival. If that fails, it charges and strikes with wings and bill.",
+      "weaknesses": [
+        "no teeth",
+        "no sharp claws"
+      ]
+    },
+    "swordfish": {
+      "contentHash": "077c41988e9061ce",
+      "weapons": "A swordfish probably swings its flat bill to slash large prey more often than it spears them. Small fish go down whole. It can also use the bill against sharks.",
+      "weaknesses": [
+        "bill can snap",
+        "adults lack scales"
+      ]
+    },
+    "tapir": {
+      "contentHash": "ff244f692f7eeb23",
+      "weapons": "A cornered tapir can put its weight behind a strong bite. It needs to get right up to the threat because its teeth are its only way to strike.",
+      "weaknesses": [
+        "poor eyesight",
+        "short reach"
+      ]
+    },
+    "tarantula-hawk": {
+      "contentHash": "72e0c32a2be2e934",
+      "weapons": "A female wasp often aims her curved stinger at a soft spot near a tarantula's front leg. The venom can leave the spider unable to move for months.",
+      "weaknesses": [
+        "tiny body",
+        "venom mainly causes pain in mammals"
+      ]
+    },
+    "tasmanian-devil": {
+      "contentHash": "af36105d315f6961",
+      "weapons": "A big head leaves room for powerful jaw muscles and thick teeth. In a study of meat-eating mammals alive today, this animal had the strongest bite for its size.",
+      "weaknesses": [
+        "small body",
+        "slow in a chase"
+      ]
+    },
+    "tiger-shark": {
+      "contentHash": "124bb00d2598c862",
+      "weapons": "Hooked teeth with saw-like edges can cut through the shell of a large sea turtle. The shark can bite down and shake its head to tear off a piece.",
+      "weaknesses": [
+        "exposed gills and eyes",
+        "slow in long chases"
+      ]
+    },
+    "toucan": {
+      "contentHash": "27c76447e21e5562",
+      "weapons": "A toucan's long bill has jagged edges that help it grip. The same light bill that reaches fruit on thin branches can grab and shake small prey.",
+      "weaknesses": [
+        "bill can crack",
+        "little muscle power"
+      ]
+    },
+    "tuna": {
+      "contentHash": "60c2ed511eefbeac",
+      "weapons": "A bluefin races after schools of small fish and swallows its catch whole. Tiny teeth help hold the fish, but they can't slice like a shark's teeth.",
+      "weaknesses": [
+        "no armor",
+        "small gripping teeth"
+      ]
+    },
+    "vulture": {
+      "contentHash": "dd53d2625774f940",
+      "weapons": "A heavy hooked beak catches hold of meat on a dead animal. The vulture pulls back with strong neck muscles to tear off a piece.",
+      "weaknesses": [
+        "weak grip with feet",
+        "slow to take off"
+      ]
+    },
+    "wallaby": {
+      "contentHash": "7e333b88669d3a7a",
+      "weapons": "A wallaby usually hides or bolts. Its long back feet could deliver a kick, but there are no known reports of this wallaby attacking other animals.",
+      "weaknesses": [
+        "weak bite",
+        "no armor"
+      ]
+    },
+    "walrus": {
+      "contentHash": "9c400b0e3fe9c1a7",
+      "weapons": "A bull lifts and turns his head to show a rival his tusks. In a fight he can drive them downward with the weight of his thick neck and body.",
+      "weaknesses": [
+        "slow on land",
+        "short charges"
+      ]
+    },
+    "warthog": {
+      "contentHash": "cedc213e6b660982",
+      "weapons": "Males shove each other with their long, blunt upper tusks. The shorter tusks rub against the upper pair to stay sharp enough to slash at predators.",
+      "weaknesses": [
+        "poor eyesight",
+        "tires in a long chase"
+      ]
+    },
+    "wild-boar": {
+      "contentHash": "68395b5c8bb72649",
+      "weapons": "It charges headfirst with its tusks pointed at the threat. The tusks can catch an attacker in the legs, but only at close range.",
+      "weaknesses": [
+        "poor eyesight",
+        "deep snow slows it down"
+      ]
+    },
+    "wild-horse": {
+      "contentHash": "460da660c0d43915",
+      "weapons": "Stallions rear up and strike with their front feet. They bite at a rival's head, neck or legs, then can spin around and kick with both back feet.",
+      "weaknesses": [
+        "no armor",
+        "kicks need the right angle"
+      ]
+    },
+    "wildebeest": {
+      "contentHash": "8ea82eb5b4a809a4",
+      "weapons": "Bulls bend their knees and face off over territory. They jab and hook with their horns, driving each shove with the weight of their heavy shoulders.",
+      "weaknesses": [
+        "exposed neck and legs",
+        "no armor"
+      ]
+    },
+    "wolverine": {
+      "contentHash": "4a83e8bacb096468",
+      "weapons": "A wolverine's bite can crack bone and break up frozen meat. Its strong front legs and long, hooked claws help it hold on to prey.",
+      "weaknesses": [
+        "smaller than wolves and bears",
+        "slow on firm ground"
+      ]
+    },
+    "wombat": {
+      "contentHash": "b92aee59794556ad",
+      "weapons": "A wombat can bite hard with front teeth shaped like chisels. Those teeth never stop growing, and its long digging claws can also break through skin.",
+      "weaknesses": [
+        "slow over long distances",
+        "exposed belly if flipped"
+      ]
+    },
+    "yak": {
+      "contentHash": "d98e50ef2a85f7cf",
+      "weapons": "Bulls scrape the ground with their horns before a clash. A charging yak lowers its head and points its horns forward with its whole weight behind them.",
+      "weaknesses": [
+        "struggles in heat"
+      ]
+    },
+    "zebra": {
+      "contentHash": "7f93b196ed415969",
+      "weapons": "Stallions can bite and wrestle each other to the ground. When a predator hurts a zebra, others may surround the attacker and kick with their hooves.",
+      "weaknesses": [
+        "exposed legs and neck",
+        "needs just the right kicking distance"
+      ]
+    },
+    "aardvark": {
+      "contentHash": "6b2a3baf1642bfe9",
+      "weapons": "An aardvark defends itself with the same claws it uses to dig. Strong front legs drive the wide claws, and the back legs can kick at close range.",
+      "weaknesses": [
+        "no useful bite",
+        "short reach"
+      ]
+    },
+    "aardwolf": {
+      "contentHash": "f9de069bdb9a3a55",
+      "weapons": "An aardwolf saves its sharp canine teeth for defense and fights with other aardwolves. The small teeth behind them are shaped like pegs and its jaws are weak.",
+      "weaknesses": [
+        "light build",
+        "weak jaws"
+      ]
+    },
+    "african-grey-parrot": {
+      "contentHash": "c886fb7d15e3e1d4",
+      "weapons": "A thick black beak curls into a hook that can crack tough palm nuts. Estimates suggest its bite is about half as strong as a sulphur-crested cockatoo's.",
+      "weaknesses": [
+        "light body",
+        "only feathers for protection"
+      ]
+    },
+    "africanized-honey-bee": {
+      "contentHash": "29981f0978c6211c",
+      "weapons": "When a worker stings a mammal, the stinger stays in the skin and keeps pumping venom. It also gives off a smell that calls other bees to the spot.",
+      "weaknesses": [
+        "dies after stinging a mammal",
+        "little venom per bee"
+      ]
+    },
+    "alligator-snapping-turtle": {
+      "contentHash": "18c22914dceec1dd",
+      "weapons": "The turtle waits with its mouth open and wiggles a pink lure that looks like a worm. A fish that comes in for a bite gets caught in a huge hooked beak.",
+      "weaknesses": [
+        "slow to move",
+        "exposed head and legs"
+      ]
+    },
+    "american-pit-bull-terrier": {
+      "contentHash": "5102d333284948e6",
+      "weapons": "This dog takes a firm grip with its jaws and hangs on. It can shake its head or push and pull against a struggling animal without letting go.",
+      "weaknesses": [
+        "short coat leaves neck and legs exposed",
+        "hard to back away while biting"
+      ]
+    },
+    "arapaima": {
+      "contentHash": "0da1da2d10ceb80e",
+      "weapons": "An arapaima opens its mouth so fast that it sucks fish in. It crushes them between its tongue and the roof of its mouth, both lined with teeth.",
+      "weaknesses": [
+        "must surface for air",
+        "struggles with armored prey"
+      ]
+    },
+    "asian-elephant": {
+      "contentHash": "43d5cbc487ea278f",
+      "weapons": "A bull can shove, pin or trample with the weight of his body. If he has tusks, he can also drive the tips forward or use them to lift a rival.",
+      "weaknesses": [
+        "slow to turn at speed",
+        "can't jump"
+      ]
+    },
+    "ball-python": {
+      "contentHash": "f71cac4a06a6692a",
+      "weapons": "From hiding, the snake strikes at a mouse or other small prey. Its teeth curve back to hold the catch while the snake wraps around it and squeezes.",
+      "weaknesses": [
+        "small for a python",
+        "slow on the ground"
+      ]
+    },
+    "basking-shark": {
+      "contentHash": "0901924a544975f3",
+      "weapons": "This shark doesn't attack other animals or even use its tiny teeth to feed. Its weight alone can make a collision dangerous as it swims past.",
+      "weaknesses": [
+        "turns wide",
+        "no sharp spines"
+      ]
+    },
+    "bearded-dragon": {
+      "contentHash": "fd99e7bce28bc163",
+      "weapons": "It opens its mouth wide and puffs out a dark, spiky beard to warn a threat. A male bites harder than a female, but even his bite does little to big animals.",
+      "weaknesses": [
+        "soft spines",
+        "no armor"
+      ]
+    },
+    "bearded-vulture": {
+      "contentHash": "74d5c7764bcacdca",
+      "weapons": "This vulture carries bones high into the air and drops them onto rocks to break them. Its feet can even lift a tortoise nearly as heavy as the bird itself.",
+      "weaknesses": [
+        "weak grip for a hunting bird",
+        "clumsy on the ground"
+      ]
+    },
+    "belgian-malinois": {
+      "contentHash": "db893be5f9ef537f",
+      "weapons": "A Malinois takes a running leap and grips with its whole mouth. In tests with a padded sleeve, much of the force came from the running start.",
+      "weaknesses": [
+        "little padding",
+        "struggles to wrestle larger animals"
+      ]
+    },
+    "bengal-tiger": {
+      "contentHash": "b3071530ddd4564e",
+      "weapons": "A Bengal tiger rushes out of cover and grabs prey with broad front paws. Hooked claws dig in while the tiger holds a bite on the throat or back of the neck.",
+      "weaknesses": [
+        "tires in a long chase",
+        "no armor"
+      ]
+    },
+    "betta-fish": {
+      "contentHash": "43e4bff230a55d5d",
+      "weapons": "Males show off to each other before they start to ram and bite. They aim their small mouths at a rival's fins, sides and scales.",
+      "weaknesses": [
+        "tiny body",
+        "needs air at the surface"
+      ]
+    },
+    "binturong": {
+      "contentHash": "63b5bc5a861587c8",
+      "weapons": "A binturong eats mostly fruit, especially figs. It can also catch birds and small mammals with its long claws and sharp canine teeth.",
+      "weaknesses": [
+        "slow to move between trees",
+        "tires during hard exercise"
+      ]
+    },
+    "black-caiman": {
+      "contentHash": "2b60bcef35e2acb4",
+      "weapons": "At night it lies low in the water near the bank. A burst from its tail sends it forward to grab prey in pointed teeth and pull it into deeper water.",
+      "weaknesses": [
+        "soft belly",
+        "poor at chasing on land"
+      ]
+    },
+    "black-footed-cat": {
+      "contentHash": "f9910a9765e467a8",
+      "weapons": "This little cat rushes up from behind and pins prey with its front paws. Even the small claws higher up the paws help it hold on for a bite to the neck or head.",
+      "weaknesses": [
+        "tiny body",
+        "no armor"
+      ]
+    },
+    "black-necked-spitting-cobra": {
+      "contentHash": "39033bc50fde641b",
+      "weapons": "The cobra can spray venom from its fangs into an attacker's eyes, causing blinding pain. At close range it can also bite and inject venom that damages skin.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ]
+    },
+    "blue-ringed-octopus": {
+      "contentHash": "3b5ea11f8740de1c",
+      "weapons": "The octopus pulls prey toward its beak with its arms. A bite delivers venom that can stop nerves from telling muscles to move.",
+      "weaknesses": [
+        "tiny soft body",
+        "must bite to deliver venom"
+      ]
+    },
+    "bombardier-beetle": {
+      "contentHash": "c0adf10818ea925d",
+      "weapons": "The beetle fires bursts of hot spray from its rear end. It can turn the tip to aim in many directions, even forward over its own back.",
+      "weaknesses": [
+        "short range",
+        "limited spray supply"
+      ]
+    },
+    "bonobo": {
+      "contentHash": "df54799dea0432c3",
+      "weapons": "A bonobo grabs and pulls with its arms, then can hit or bite up close. Its canine teeth are smaller than a chimp's and it has less weight behind each blow.",
+      "weaknesses": [
+        "light build",
+        "no armor"
+      ]
+    },
+    "boomslang": {
+      "contentHash": "95c76d5175e2c15b",
+      "weapons": "Its mouth opens wide enough to get the fangs at the back of its upper jaw into prey. Grooves in those fangs carry a small dose of very powerful venom.",
+      "weaknesses": [
+        "fragile body",
+        "must hold its bite"
+      ]
+    },
+    "bowhead-whale": {
+      "contentHash": "fd359333970450c8",
+      "weapons": "A huge arched skull lets this whale break through sea ice at least 20 cm (8 in) thick. It can stand its ground against orcas with its weight and broad tail.",
+      "weaknesses": [
+        "slow swimmer",
+        "no teeth"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "cruising at walking pace and managing only about 10 km/h when fleeing, so they cannot outrun killer whales",
+          "set": "usually cruising at walking pace, though they can reach 21 km/h in short bursts"
+        }
+      ]
+    },
+    "brazilian-wandering-spider": {
+      "contentHash": "6f16255c6e47bbff",
+      "weapons": "This spider injects venom through a pair of fangs. The venom attacks nerves in several ways, though many bites cause pain only where the fangs went in.",
+      "weaknesses": [
+        "soft belly",
+        "thin outer shell"
+      ]
+    },
+    "brown-hyena": {
+      "contentHash": "8b308b81c41703eb",
+      "weapons": "A thick skull backs up jaws strong enough to crack bone. The brown hyena mostly uses that bite on the remains of animals it finds, and rarely catches its own prey.",
+      "weaknesses": [
+        "poor hunter",
+        "outmatched by lions"
+      ]
+    },
+    "budgerigar": {
+      "contentHash": "3f766a40e0e8f3a9",
+      "weapons": "A budgie can nip a flockmate with its little hooked beak. It uses the same beak to peel seeds, while its feet are much better at climbing than fighting.",
+      "weaknesses": [
+        "tiny body",
+        "no armor"
+      ]
+    },
+    "bushmaster": {
+      "contentHash": "dd3bf1490fed7c70",
+      "weapons": "A bushmaster can strike from a long way off for a snake. Its fangs swing into place to deliver an unusually large dose of venom that can damage skin and muscle.",
+      "weaknesses": [
+        "slow to escape",
+        "no armor"
+      ]
+    },
+    "canary": {
+      "contentHash": "623daa074ef0498d",
+      "weapons": "Males chase rivals away from their territory and sometimes fight beak to beak. The same short, pointed bill that pecks a rival also shells seeds.",
+      "weaknesses": [
+        "very light",
+        "no armor"
+      ]
+    },
+    "caucasian-shepherd-dog": {
+      "contentHash": "e7e484bbacc46042",
+      "weapons": "This big dog warns an intruder with its stance before it charges. If the dog bites, it has a broad head and plenty of weight behind its jaws.",
+      "weaknesses": [
+        "slow to turn",
+        "no armor"
+      ]
+    },
+    "chinchilla": {
+      "contentHash": "3902920f9389e07a",
+      "weapons": "A female may growl and chatter her teeth at another chinchilla. Even a weak bite can hurt a rival's ears, but against a predator the chinchilla can shed fur to slip free.",
+      "weaknesses": [
+        "weak bite",
+        "overheats easily"
+      ]
+    },
+    "cockatiel": {
+      "contentHash": "f657a6f43a3a10ee",
+      "weapons": "A cockatiel can nip with the small hooked bill it uses to open seeds. When a larger animal threatens it, it usually flies away.",
+      "weaknesses": [
+        "light build",
+        "little protection"
+      ]
+    },
+    "common-death-adder": {
+      "contentHash": "4ea99725df511ab1",
+      "weapons": "A death adder strikes fast with long fangs at the front of its mouth. The venom blocks nerve signals, but it can take hours to stop a large animal from moving.",
+      "weaknesses": [
+        "slow to move",
+        "no armor"
+      ]
+    },
+    "common-eland": {
+      "contentHash": "2d8a9cc3ed1f5b6f",
+      "weapons": "Bulls test each other's thick, twisted horns before pushing with all their strength. Once the horns meet, the fight turns into a wrestling match.",
+      "weaknesses": [
+        "tires quickly at full speed",
+        "soft sides and belly"
+      ]
+    },
+    "corn-snake": {
+      "contentHash": "818ad5651298cdb9",
+      "weapons": "A corn snake bites to get a grip and quickly loops its body around its prey. It tightens those loops until the animal stops struggling.",
+      "weaknesses": [
+        "slender body",
+        "no armor"
+      ]
+    },
+    "crowned-eagle": {
+      "contentHash": "db6879ed90f0b94b",
+      "weapons": "Thick legs and heavy toes give this eagle a crushing grip. It can catch monkeys and small antelope in its curved claws and hold them steady for its hooked beak.",
+      "weaknesses": [
+        "light bones",
+        "no armor"
+      ]
+    },
+    "dumbo-octopus": {
+      "contentHash": "9803b07ab27e6ea7",
+      "weapons": "The web between its arms closes around small prey. Suckers hold the catch while thin, fingerlike strands between them guide it toward the mouth.",
+      "weaknesses": [
+        "soft body",
+        "short reach"
+      ]
+    },
+    "eastern-brown-snake": {
+      "contentHash": "3bf9653a9520b392",
+      "weapons": "The snake raises its neck and strikes fast with its front fangs. Its venom can stop muscles from moving, though many bites in defense deliver very little.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ]
+    },
+    "eclectus-parrot": {
+      "contentHash": "0128db7cc4efe947",
+      "weapons": "A female can spend most of the year guarding a good nesting hole. She fights off rivals with the same hooked beak she uses to open nuts and seeds.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ]
+    },
+    "elephant-seal": {
+      "contentHash": "2e0188f8c2c79c5c",
+      "weapons": "Bulls rise up on their front flippers and slam into each other. They bite at the neck with long canine teeth and lean on a rival with their full weight.",
+      "weaknesses": [
+        "clumsy on land",
+        "few ways to strike"
+      ]
+    },
+    "ethiopian-wolf": {
+      "contentHash": "e520f57a3171d633",
+      "weapons": "A long, narrow snout helps this wolf snap up rodents. Its small teeth sit far apart and work much better for catching small prey than for holding a large animal.",
+      "weaknesses": [
+        "small teeth",
+        "little practice with large prey"
+      ]
+    },
+    "eurasian-eagle-owl": {
+      "contentHash": "38558f6720ff80c5",
+      "weapons": "An eagle owl catches voles and rats with its feet. Its sharp claws can hold larger prey too, including hares, while it uses its beak to feed.",
+      "weaknesses": [
+        "light bones",
+        "no armor"
+      ]
+    },
+    "false-killer-whale": {
+      "contentHash": "eeaba45ff52a6ee7",
+      "weapons": "Thick, pointed teeth help it catch fast fish like tuna. It sometimes leaps clear of the water during a hunt, and groups have attacked much larger whales.",
+      "weaknesses": [
+        "no armor",
+        "much smaller than an orca"
+      ]
+    },
+    "fancy-rat": {
+      "contentHash": "e7101fa8bc57dacc",
+      "weapons": "Rats can stand on their back legs and box with each other. Their small claws help them grip, and their sharp front teeth give them a strong bite for their size.",
+      "weaknesses": [
+        "tiny body",
+        "short reach"
+      ]
+    },
+    "fighting-bull": {
+      "contentHash": "f30d21a265be21ca",
+      "weapons": "The bull charges with its head down and hooks its target with a horn. A hard lift of the neck can take the target off the ground and swing it around.",
+      "weaknesses": [
+        "tires in a long fight",
+        "exposed sides and rear"
+      ]
+    },
+    "fin-whale": {
+      "contentHash": "e5045b48e24f4057",
+      "weapons": "A fin whale tries to outswim orcas. Its weight could make a collision dangerous, but if the orcas catch up, the whale usually puts up little fight.",
+      "weaknesses": [
+        "no teeth",
+        "little defense if caught"
+      ]
+    },
+    "fisher": {
+      "contentHash": "ac969c3c3760ff1f",
+      "weapons": "A fisher often hunts hares and porcupines. In snowstorms, fishers have even caught resting lynx by surprise with a quick bite to the neck.",
+      "weaknesses": [
+        "small body",
+        "no armor"
+      ]
+    },
+    "flying-fox": {
+      "contentHash": "1177fb8c6fc1a51b",
+      "weapons": "Its long canine teeth slice through fruit skins and can give a painful bite in defense. The claws on its thumbs and feet can scratch too.",
+      "weaknesses": [
+        "fragile wings",
+        "clumsy on the ground"
+      ]
+    },
+    "fossa": {
+      "contentHash": "4d4c656aee04ce1e",
+      "weapons": "A fossa grabs prey with its front legs and digs in its sharp claws. It can pin down a lemur about its own size and bite its head or neck.",
+      "weaknesses": [
+        "no armor",
+        "too light to overpower big hunters"
+      ]
+    },
+    "gaur": {
+      "contentHash": "1fbd2aae3b870edd",
+      "weapons": "A bull sweeps its thick horns sideways and hooks upward. A heavy ridge between the horns helps support the blow as the bull swings its head.",
+      "weaknesses": [
+        "soft sides and belly",
+        "tires in heat"
+      ]
+    },
+    "german-shepherd": {
+      "contentHash": "b3c871e28b5c9fe9",
+      "weapons": "A trained shepherd runs straight in, grips with its whole mouth and hangs on. Tests with padded sleeves found a moderate bite behind that running start.",
+      "weaknesses": [
+        "no armor",
+        "relies on a bite"
+      ]
+    },
+    "gharial": {
+      "contentHash": "27dbc33babb16b60",
+      "weapons": "A gharial sweeps its long, thin snout sideways through the water. Needle-like teeth fit between each other to trap fish as the jaws close.",
+      "weaknesses": [
+        "little crushing power",
+        "thin snout is easy to injure"
+      ]
+    },
+    "giant-forest-hog": {
+      "contentHash": "f37ea5a8568294ad",
+      "weapons": "Males take a running start and slam their foreheads together. After pushing head to head, they can slash at a rival with tusks that curve out to the sides.",
+      "weaknesses": [
+        "soft sides and belly",
+        "short reach"
+      ]
+    },
+    "giant-otter": {
+      "contentHash": "efd63fb104686294",
+      "weapons": "A giant otter twists through shallow water after fish. It can rush in from above or below and turn at the last moment to catch the fish in its jaws.",
+      "weaknesses": [
+        "relies on its bite",
+        "little padding"
+      ]
+    },
+    "giant-panda": {
+      "contentHash": "7d3138abb204d085",
+      "weapons": "A panda's jaws crush tough bamboo. Estimates based on its skull suggest its canine teeth could bite almost as hard as a lion's. It also has claws to grab with.",
+      "weaknesses": [
+        "tires quickly",
+        "slow in a chase"
+      ]
+    },
+    "goblin-shark": {
+      "contentHash": "5404281dc0872495",
+      "weapons": "Its jaws rest tucked under the head until it opens wide. Stretchy bands at the jaw joints then spring both jaws forward to snatch prey with long teeth.",
+      "weaknesses": [
+        "soft body",
+        "weak bite"
+      ]
+    },
+    "goldfish": {
+      "contentHash": "073644fe6878e42f",
+      "weapons": "A goldfish sucks small worms and insects into its mouth. It rarely fights other goldfish and has little chance of hurting a larger fish with a bite.",
+      "weaknesses": [
+        "soft body",
+        "weak bite"
+      ],
+      "changes": [
+        {
+          "field": "abilities.1.description",
+          "from": "launching the fish away at up to about 1.2 m/s in small individuals",
+          "set": "launching the fish away in a short burst"
+        }
+      ]
+    },
+    "goliath-grouper": {
+      "contentHash": "8db0c318c32c0c0b",
+      "weapons": "It waits by a cave or wreck, then rushes out and opens its huge mouth. Water pulls the prey inside and rows of small teeth keep it there.",
+      "weaknesses": [
+        "slow in a chase",
+        "no cutting teeth"
+      ]
+    },
+    "goliath-tigerfish": {
+      "contentHash": "3207807bd73f68da",
+      "weapons": "It can grab and slice fish in fast currents. Its pointed teeth fit together when the jaws close, and each tooth can grow to about 2.5 cm (1 in) long.",
+      "weaknesses": [
+        "only scales for protection"
+      ]
+    },
+    "greenland-shark": {
+      "contentHash": "0e00d5108ebd7958",
+      "weapons": "As the shark rolls its head, the upper teeth grip the catch. The broad teeth below fit together to form a single cutting edge.",
+      "weaknesses": [
+        "slow swimmer",
+        "no armor"
+      ]
+    },
+    "greyhound": {
+      "contentHash": "4cd9a9486a4716d6",
+      "weapons": "A greyhound spots a hare and races after it. At the end of the sprint it reaches forward with its long neck to catch the hare in its jaws.",
+      "weaknesses": [
+        "little padding",
+        "can't sprint for long"
+      ],
+      "changes": [
+        {
+          "field": "narrative.1",
+          "from": "just under 19.5 m/s",
+          "set": "top speed"
+        },
+        {
+          "field": "funFacts.0",
+          "from": "top speed, just under 19.5 m/s,",
+          "set": "top speed"
+        },
+        {
+          "field": "abilities.0.description",
+          "from": "about 19.5 m/s",
+          "set": "top speed"
+        }
+      ]
+    },
+    "guinea-pig": {
+      "contentHash": "9015710d3af4186b",
+      "weapons": "Males chatter their teeth and raise their fur to warn each other. They can thrust their heads forward, leap and bite at a rival's ears.",
+      "weaknesses": [
+        "weak bite",
+        "no armor"
+      ]
+    },
+    "gyrfalcon": {
+      "contentHash": "66f3d5160fad332c",
+      "weapons": "A gyrfalcon grabs another bird in its claws and often rides it down to the ground. A notch in the beak helps it bite the neck.",
+      "weaknesses": [
+        "light body",
+        "exposed on the ground"
+      ]
+    },
+    "house-cat": {
+      "contentHash": "622516ff358b0ddc",
+      "weapons": "A house cat stalks quietly, then makes a short, fast rush. It grabs small prey with claws that slide out of its paws and bites the back of the neck.",
+      "weaknesses": [
+        "small body",
+        "no armor"
+      ]
+    },
+    "humboldt-squid": {
+      "contentHash": "6746b50ca408d969",
+      "weapons": "A pair of stretchy tentacles shoots out and snaps back in a flash. Rings of hard teeth around the suckers grip the catch as the squid pulls it to its beak.",
+      "weaknesses": [
+        "soft body",
+        "no armor"
+      ]
+    },
+    "humpback-whale": {
+      "contentHash": "246f408b458b6f03",
+      "weapons": "A humpback can slap the water hard with its tail or long flippers. Humpbacks sometimes get in the way of orcas that are hunting other animals.",
+      "weaknesses": [
+        "no cutting teeth",
+        "must surface for air"
+      ]
+    },
+    "hyacinth-macaw": {
+      "contentHash": "5a78ac895d307a14",
+      "weapons": "A hyacinth macaw uses its bill like a chisel. It cracks a palm nut in one spot, then squeezes to break the shell cleanly in half.",
+      "weaknesses": [
+        "light bones",
+        "no armor"
+      ]
+    },
+    "indian-cobra": {
+      "contentHash": "4736ff4103e8ecf0",
+      "weapons": "A bite from its short front fangs delivers venom that blocks signals to the muscles. That can leave the animal it bites unable to move.",
+      "weaknesses": [
+        "no armor",
+        "venom takes time on big animals"
+      ]
+    },
+    "indian-rhinoceros": {
+      "contentHash": "d16d721d188a2f1c",
+      "weapons": "The sharp teeth in its lower jaw work like tusks, slashing as it bites. It can also charge or trample a rival, but it uses its horn less often in fights.",
+      "weaknesses": [
+        "poor eyesight",
+        "exposed sides and belly"
+      ]
+    },
+    "inland-taipan": {
+      "contentHash": "51ece61513c8557a",
+      "weapons": "It usually corners prey in a burrow or crack and bites several times in a row. Its front fangs inject one of the most powerful snake venoms tested on mice.",
+      "weaknesses": [
+        "light body",
+        "little protection"
+      ]
+    },
+    "jaguarundi": {
+      "contentHash": "641b909a8d282b9f",
+      "weapons": "This small cat hunts mostly on the ground during the day. It catches birds and rodents with its claws and teeth, but lacks the weight to pin much larger prey.",
+      "weaknesses": [
+        "light build",
+        "no armor"
+      ]
+    },
+    "japanese-spider-crab": {
+      "contentHash": "df4f8a191a294710",
+      "weapons": "A male's thin claws reach much farther than a female's. They can tear up sponges and pry shells open, but they have little power behind a pinch.",
+      "weaknesses": [
+        "weak claws",
+        "legs break off easily"
+      ]
+    },
+    "kangal": {
+      "contentHash": "3179280cad452d7c",
+      "weapons": "A Kangal steps between the flock and a threat, barks and charges. If the intruder stays, the dog can bite down and hold or shake it.",
+      "weaknesses": [
+        "exposed throat and legs",
+        "has to get close to bite"
+      ]
+    },
+    "kea": {
+      "contentHash": "d1eb4c62ccff2c7c",
+      "weapons": "The top of its beak curves down into a long hook for prying and tearing. Some of these parrots have been filmed using beak and claws to pull through sheep's wool.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ]
+    },
+    "kodiak-bear": {
+      "contentHash": "4be2c634b8f73ce2",
+      "weapons": "A big male can knock a rival down and pin it for a bite. The hump over its shoulders powers swipes of the front paws, which carry long digging claws.",
+      "weaknesses": [
+        "slow to turn",
+        "exposed face"
+      ]
+    },
+    "ladybug": {
+      "contentHash": "bf947aa5fc667f6f",
+      "weapons": "A ladybug chews tiny aphids with its jaws. Hard covers protect its wings, and a bad-tasting liquid from its leg joints can put a predator off eating it.",
+      "weaknesses": [
+        "tiny jaws",
+        "very little strength"
+      ]
+    },
+    "leopard-gecko": {
+      "contentHash": "352d16c420e81def",
+      "weapons": "A male can dash at another gecko and land a quick bite. Those small jaws can hurt a rival or catch an insect, but they do little to stop a larger hunter.",
+      "weaknesses": [
+        "tiny body",
+        "no toe pads for climbing walls"
+      ]
+    },
+    "leopard-seal": {
+      "contentHash": "95fed9981a74bd6b",
+      "weapons": "It grabs penguins near the ice with long, pointed teeth. A strong, flexible neck lets it shake the catch and smack it against the surface of the water.",
+      "weaknesses": [
+        "clumsy on ice",
+        "no armor"
+      ]
+    },
+    "maine-coon": {
+      "contentHash": "beb1f38c84c08ec4",
+      "weapons": "A Maine Coon creeps close and springs onto small prey. Its front claws hold on while its back claws rake, and it aims a bite at the back of the neck.",
+      "weaknesses": [
+        "tires on long chases",
+        "no armor"
+      ]
+    },
+    "mako-shark": {
+      "contentHash": "ff98d26aa1cb51d3",
+      "weapons": "A mako bites fast enough to grab a racing tuna. Its long, narrow teeth have smooth edges and sink into slippery fish to keep them from getting away.",
+      "weaknesses": [
+        "exposed gills",
+        "no armor"
+      ]
+    },
+    "markhor": {
+      "contentHash": "485340eba37b9d62",
+      "weapons": "Males lunge at each other and lock their long, twisting horns. Each pushes and turns his head to try to force the other off balance.",
+      "weaknesses": [
+        "horns better for pushing than stabbing"
+      ]
+    },
+    "martial-eagle": {
+      "contentHash": "66551f601589f22c",
+      "weapons": "Long legs help this eagle reach prey hiding in the grass. A large inner claw and a curved claw at the back of each foot help it hold on.",
+      "weaknesses": [
+        "hard to turn in thick forest",
+        "struggles on the ground"
+      ]
+    },
+    "mexican-red-knee-tarantula": {
+      "contentHash": "0d6ed81280d847df",
+      "weapons": "At night it rushes out of its burrow to catch passing prey. Its front legs hold the catch while the fangs inject venom. It carries the meal back inside.",
+      "weaknesses": [
+        "soft belly",
+        "short reach"
+      ]
+    },
+    "mosquito": {
+      "contentHash": "56c74d1129cebe5f",
+      "weapons": "A mosquito uses tiny, sharp mouthparts to feed through the skin. An infected mosquito can pass on malaria, but the illness takes time to appear.",
+      "weaknesses": [
+        "easily crushed",
+        "almost no physical strength"
+      ]
+    },
+    "nile-crocodile": {
+      "contentHash": "3a802a078b055493",
+      "weapons": "Only the eyes, ears and nostrils show above the water as it waits. A push of the tail launches it forward and its jaws close around prey with pointed teeth.",
+      "weaknesses": [
+        "soft belly",
+        "slow in a chase on land"
+      ]
+    },
+    "northern-goshawk": {
+      "contentHash": "65f64f22cb267d67",
+      "weapons": "The goshawk drives its claws into prey and squeezes again and again. It holds its head back so that kicking legs can't easily reach it.",
+      "weaknesses": [
+        "poor at long chases",
+        "sharp turns can throw it off"
+      ]
+    },
+    "ocean-sunfish": {
+      "contentHash": "e59630e1dbe0008b",
+      "weapons": "Its teeth join together to form a beak that grips soft prey like jellyfish and squid. It has more teeth in its throat, but its small mouth can't close all the way.",
+      "weaknesses": [
+        "slow swimmer",
+        "no tail fin"
+      ]
+    },
+    "oceanic-whitetip-shark": {
+      "contentHash": "de3b176960533f79",
+      "weapons": "The narrow teeth in its lower jaw pin a fish in place. The wide teeth above have jagged edges that saw through the catch as the shark bites.",
+      "weaknesses": [
+        "exposed eyes and gills",
+        "short bursts of speed"
+      ],
+      "changes": [
+        {
+          "field": "sections.humanInteraction",
+          "from": "It is bold around people and boats and should be treated with caution; it has been involved in fatal incidents with swimmers and shipwreck survivors.",
+          "set": "It is bold around people and boats and has been involved in fatal incidents with swimmers and shipwreck survivors."
+        }
+      ]
+    },
+    "pallas-s-cat": {
+      "contentHash": "9a98f1a585cf83ac",
+      "weapons": "This cat waits beside a burrow for a vole or pika to appear. If a rodent is close enough to the entrance, the cat can hook it out with a paw.",
+      "weaknesses": [
+        "poor runner",
+        "small body"
+      ]
+    },
+    "philippine-eagle": {
+      "contentHash": "3aef7ae05081f3a7",
+      "weapons": "The eagle grabs prey such as a flying lemur with its feet. Its claws dig in and hold tight before the bird tears at the catch with its deep, curved beak.",
+      "weaknesses": [
+        "depends on forests",
+        "exposed on the ground"
+      ]
+    },
+    "portuguese-man-o-war": {
+      "contentHash": "d4ab5b0cdc453fda",
+      "weapons": "Long tentacles hang below the float like a curtain. A touch sets off tiny stingers, then the tentacles shorten to lift the catch toward the float.",
+      "weaknesses": [
+        "drifts with the water",
+        "soft body"
+      ]
+    },
+    "pygmy-hippopotamus": {
+      "contentHash": "7e4a444c29452117",
+      "weapons": "A cornered pygmy hippo can shove a smaller animal over. It can also open wide and bite with its front teeth and long canine teeth that keep growing.",
+      "weaknesses": [
+        "slow to turn",
+        "skin dries out away from water"
+      ]
+    },
+    "rabbit": {
+      "contentHash": "00859900443d95e0",
+      "weapons": "A rabbit can kick hard with its back legs if a predator grabs it. Rival males also bite with their sharp front teeth and scratch with their back feet.",
+      "weaknesses": [
+        "fragile bones",
+        "little power against larger animals"
+      ]
+    },
+    "red-deer": {
+      "contentHash": "68ad9c7f8f4a0c98",
+      "weapons": "A stag locks his branching antlers against a rival's and pushes with his thick neck. They twist until one pulls away, and the points can stab as they wrestle.",
+      "weaknesses": [
+        "no armor",
+        "loses antlers each year"
+      ]
+    },
+    "red-eared-slider": {
+      "contentHash": "6cf2eb6094fe9b7e",
+      "weapons": "Its small beak can bite and grab food. Young turtles use it to catch insects, tadpoles and little fish, while adults eat mostly water plants.",
+      "weaknesses": [
+        "slow on land",
+        "small beak"
+      ]
+    },
+    "rosy-faced-lovebird": {
+      "contentHash": "08590db2eb3f3738",
+      "weapons": "Tests on live birds found a surprisingly strong bite for such a small parrot. A single bird can give a sharp pinch, and a flock can gang up on a predator.",
+      "weaknesses": [
+        "light body",
+        "needs to drink often"
+      ]
+    },
+    "rottweiler": {
+      "contentHash": "1b82f6a5d9692ba4",
+      "weapons": "Broad jaws give the dog a strong grip. When moving cattle, it can also put its shoulders and the weight of its muscular body behind a push.",
+      "weaknesses": [
+        "little padding",
+        "slow to turn"
+      ]
+    },
+    "russell-s-viper": {
+      "contentHash": "b046f98e5e9c689d",
+      "weapons": "The viper can strike hard and inject a large dose of venom through folding fangs. To warn a threat, it coils into S shapes, raises its head and hisses loudly.",
+      "weaknesses": [
+        "slow to escape",
+        "no armor"
+      ]
+    },
+    "russian-tortoise": {
+      "contentHash": "69fbd7b334a3e411",
+      "weapons": "A male rams a rival with the front of his shell to try to flip the other tortoise over. He uses his beak mainly to clip leaves and flowers.",
+      "weaknesses": [
+        "very slow",
+        "can overheat if flipped over"
+      ]
+    },
+    "sand-cat": {
+      "contentHash": "ca31bdf87dab8cf2",
+      "weapons": "Big ears pick up prey moving under the sand, and the cat digs fast to reach it. People in the Sahara have described it swatting a viper's head before biting its neck.",
+      "weaknesses": [
+        "tiny body",
+        "no armor"
+      ]
+    },
+    "saw-scaled-viper": {
+      "contentHash": "daada68b25d61dc7",
+      "weapons": "It strikes fast and injects venom through fangs that swing forward. Before a strike it can rub the rough scales on its sides together to make a loud sizzling sound.",
+      "weaknesses": [
+        "easily crushed",
+        "little venom per bite"
+      ]
+    },
+    "south-american-coati": {
+      "contentHash": "57c7b5fe50cbf05a",
+      "weapons": "Strong front claws dig small prey out from under fallen leaves. A coati can also bite with long, sharp canine teeth once it gets close enough.",
+      "weaknesses": [
+        "no armor",
+        "short reach"
+      ]
+    },
+    "southern-ground-hornbill": {
+      "contentHash": "979d7bc0ca045979",
+      "weapons": "A long, heavy bill lets this bird dig prey out of the ground. The same bill grabs and handles wriggling animals such as snakes and lizards.",
+      "weaknesses": [
+        "no gripping talons",
+        "light body"
+      ]
+    },
+    "sperm-whale": {
+      "contentHash": "a25a463897bbb389",
+      "weapons": "A bull may ram a rival with his forehead. A study suggests the tissue inside helps protect the skull on impact. His long lower jaw has pointed teeth for catching squid.",
+      "weaknesses": [
+        "must surface to breathe",
+        "needs room to turn"
+      ]
+    },
+    "steller-s-sea-eagle": {
+      "contentHash": "836dc718f0fc2bcb",
+      "weapons": "Powerful feet grab fish like salmon or catch other birds. Once the claws have a firm hold, the eagle uses its huge curved beak to tear up the catch.",
+      "weaknesses": [
+        "long wings need room to turn",
+        "no armor"
+      ]
+    },
+    "stonefish": {
+      "contentHash": "18a14dac5c7e4f7a",
+      "weapons": "A hunter pressing down on the spines along its back can get a painful dose of venom. To catch its own food the fish opens its mouth and sucks in shrimp or small fish.",
+      "weaknesses": [
+        "poor at chasing prey",
+        "can't aim its sting"
+      ]
+    },
+    "striped-hyena": {
+      "contentHash": "6beefaccaeb7d02b",
+      "weapons": "Big teeth behind the canines crack bones and hard shells. A tall ridge on the skull gives the strong jaw muscles a place to pull from as the hyena bites.",
+      "weaknesses": [
+        "slow runner",
+        "outweighed by lions"
+      ]
+    },
+    "sun-conure": {
+      "contentHash": "c33c4f6fdddcab38",
+      "weapons": "This parrot bites hard enough to hurt a hand with its hooked beak. It uses that bite to defend itself and eats mostly fruit, seeds and flowers.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ]
+    },
+    "sydney-funnel-web-spider": {
+      "contentHash": "d40dac34f0cf611f",
+      "weapons": "This spider strikes downward with large fangs. Its venom can make nerves send signals over and over when they would normally stop.",
+      "weaknesses": [
+        "poor eyesight",
+        "tiny body"
+      ]
+    },
+    "syrian-hamster": {
+      "contentHash": "8f31e36885c4f86f",
+      "weapons": "Sharp front teeth keep growing throughout a hamster's life. It can bite hard with those teeth and readily uses them in fights with other hamsters.",
+      "weaknesses": [
+        "short reach",
+        "no armor"
+      ]
+    },
+    "takin": {
+      "contentHash": "1aeb720fa5c4f353",
+      "weapons": "Bulls bellow as they clash head to head. Their thick horns curve outward and back, so a swing of the head can lift and toss a smaller animal.",
+      "weaknesses": [
+        "little protection beyond hair",
+        "short horns"
+      ]
+    },
+    "thresher-shark": {
+      "contentHash": "61eb973440ec9db7",
+      "weapons": "It circles a school of fish and splashes to bunch them together. Then it whips its long tail overhead or sideways to stun the fish and turns back to collect them.",
+      "weaknesses": [
+        "small mouth",
+        "small teeth"
+      ]
+    },
+    "tibetan-mastiff": {
+      "contentHash": "5944001e351b24fc",
+      "weapons": "A deep bark and a charge can warn an intruder away. If the threat keeps coming, the dog can bite with the weight of a broad head and thick neck behind its jaws.",
+      "weaknesses": [
+        "slow to turn",
+        "poor in a chase"
+      ]
+    },
+    "titan-beetle": {
+      "contentHash": "f70f5e4bbbabcb51",
+      "weapons": "A loud hiss warns a predator to back off. If it comes closer, the beetle can defend itself with short, curved jaws reportedly sharp enough to cut skin.",
+      "weaknesses": [
+        "clumsy on the ground",
+        "adults can't eat to regain energy"
+      ]
+    },
+    "vampire-bat": {
+      "contentHash": "72396a5368cb89e1",
+      "weapons": "It lands near a sleeping animal and hops closer. Its nose finds a warm patch of skin, and sharp front teeth make a tiny cut so the bat can feed without waking its host.",
+      "weaknesses": [
+        "fragile wings",
+        "tiny body"
+      ]
+    },
+    "vampire-squid": {
+      "contentHash": "b19f2dd7f606bdae",
+      "weapons": "Long, thin threads collect bits of food and tiny drifting animals. A small beak handles the food once it reaches the mouth. The threads can't grab a rival.",
+      "weaknesses": [
+        "soft body",
+        "little defense against a grab"
+      ]
+    },
+    "water-buffalo": {
+      "contentHash": "cd3e2f2eefb7b9dc",
+      "weapons": "A buffalo lowers its head and charges. Its horns curve out to the sides and back, so a swing of the head can hook a rival and toss it.",
+      "weaknesses": [
+        "exposed sides and belly",
+        "horns point away from the front"
+      ]
+    },
+    "wedge-tailed-eagle": {
+      "contentHash": "892395079fbe4852",
+      "weapons": "A wedge-tailed eagle grabs rabbits and hares with its sharp claws. Eagles hunting together have even been seen taking turns chasing kangaroos.",
+      "weaknesses": [
+        "light body",
+        "harder to take off after big meals"
+      ]
+    },
+    "wels-catfish": {
+      "contentHash": "7b39d9b2ae680c4a",
+      "weapons": "Its huge mouth sucks prey inside in a sudden gulp. Pads of tiny teeth point inward to stop the catch slipping out before the fish crushes it farther back.",
+      "weaknesses": [
+        "no scales",
+        "teeth can't cut large prey"
+      ]
+    },
+    "whale-shark": {
+      "contentHash": "2b7220802d6b5ddc",
+      "weapons": "A sweep of this huge shark's tail could hit hard by accident. It isn't known to attack that way, and it doesn't use its tiny teeth to feed.",
+      "weaknesses": [
+        "slow swimmer",
+        "no cutting teeth"
+      ]
+    },
+    "wild-turkey": {
+      "contentHash": "925175d2ad7ff019",
+      "weapons": "A male turkey has a sharp spike called a spur on each leg. It can kick a rival with those spurs or drive off an attacker by biting and ramming.",
+      "weaknesses": [
+        "no armor",
+        "can only fly in short bursts"
+      ]
+    },
+    "yellow-naped-amazon": {
+      "contentHash": "a6b1242b0bcb9c11",
+      "weapons": "A male can give a sharp bite to protect a nest. A stressed parrot may spread its tail and make the dark centers of its eyes quickly shrink and widen.",
+      "weaknesses": [
+        "light body",
+        "no armor"
+      ]
+    }
+  }
+}

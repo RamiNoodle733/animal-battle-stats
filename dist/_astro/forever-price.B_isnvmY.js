@@ -1,0 +1,1 @@
+import{n as e}from"./site.DpLm4qQg.js";var t;function n(){return t||=e(`vip`).then(({ok:e,body:t})=>{let n=e&&t?.data?.offers,r=Array.isArray(n)&&n.find(e=>e?.plan===`forever`)?.price;return typeof r==`string`?r.trim():``}).catch(()=>``)}export{n as t};

@@ -1,0 +1,16 @@
+[
+  {"slug": "savanna", "name": "Savanna", "level": 2},
+  {"slug": "forest", "name": "Forest", "level": 4},
+  {"slug": "desert", "name": "Desert", "level": 6},
+  {"slug": "ice", "name": "Ice", "level": 8},
+  {"slug": "jungle", "name": "Jungle", "level": 10},
+  {"slug": "beach", "name": "Beach", "level": 13},
+  {"slug": "swamp", "name": "Swamp", "level": 16},
+  {"slug": "mountains", "name": "Mountains", "level": 20},
+  {"slug": "canyon", "name": "Canyon", "level": 24},
+  {"slug": "cave", "name": "Cave", "level": 28},
+  {"slug": "lava-field", "name": "Lava field", "level": 32},
+  {"slug": "storm", "name": "Storm", "level": 36},
+  {"slug": "autumn", "name": "Autumn", "level": 40},
+  {"slug": "northern-lights", "name": "Northern lights", "level": 50}
+]

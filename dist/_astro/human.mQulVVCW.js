@@ -1,0 +1,1 @@
+var e=Object.freeze({n:`Human`,s:`human`,h:1,sci:`Homo sapiens`,t:`Human`,c:`Human`,cls:`Human`,b:`arena`,tier:`H`,p:41.3,r:null,i:`/images/human/human.svg`,m:`/images/human/human.svg`,ar:.417,k:.82,atk:36,def:30,agi:50,sta:85,int:100,spl:36,gr:31,tm:1,cw:.55,cm:20,w:80,v:7.5,len:null,ht:175,bf:847,ls:73,ab:[`Haymaker punch`,`Tackle and grapple`],res:0});export{e as t};

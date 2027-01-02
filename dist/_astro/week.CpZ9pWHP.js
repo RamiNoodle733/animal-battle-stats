@@ -1,0 +1,1 @@
+var e=Date.UTC(2026,11,28),t=6048e5,n=288e5,r=e=>Math.floor((e+1)/7),i=r=>Math.floor((r-e-(r>=e+6048e5?n:0))/t)+1,a=r=>e+(r-1)*t+(r>1?n:0),o=e=>a(e+1),s=e=>i(e)>=1;export{r as a,i,s as n,o as r,e as t};

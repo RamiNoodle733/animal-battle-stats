@@ -1,0 +1,1 @@
+function e(e){function t(){if(e.closest(`.is-coming`))return;let t=e.querySelector(`[data-ground]:not([data-gone])`),n=t?.querySelector(`img`);n?.complete&&n.naturalWidth?e.style.setProperty(`--ground`,`url("/images/grounds/${t.dataset.ground}-800.webp")`):e.style.removeProperty(`--ground`)}return e.addEventListener(`load`,t,!0),t}export{e as t};

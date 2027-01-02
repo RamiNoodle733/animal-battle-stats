@@ -1,0 +1,291 @@
+{
+  "african-lion": {
+    "fact": "A male African lion can measure nearly 10 feet from nose to tail tip.",
+    "source": "https://nationalzoo.si.edu/animals/lion"
+  },
+  "african-wild-dog": {
+    "fact": "Count the toes on an African wild dog's front paw and you'll find just four.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7482643/"
+  },
+  "alligator": {
+    "fact": "An American alligator can have 80 teeth in its mouth at once.",
+    "source": "https://nationalzoo.si.edu/animals/american-alligator"
+  },
+  "alpaca": {
+    "fact": "An alpaca's blood grips oxygen especially tightly, helping it live high in the Andes where the air is thin.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/1126888/"
+  },
+  "anteater": {
+    "fact": "A giant anteater has a long, fast-moving tongue and no teeth at all.",
+    "source": "https://academic.oup.com/mspecies/article/50/956/1/4968042"
+  },
+  "arapaima": {
+    "fact": "Even though it lives underwater, an arapaima has to come up for air.",
+    "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3918709/"
+  },
+  "arctic-fox": {
+    "fact": "An Arctic fox's fur insulates it so well that even at 40 degrees below zero it can stay warm without making extra heat.",
+    "source": "https://journalhosting.ucalgary.ca/index.php/arctic/article/view/64583"
+  },
+  "axolotl": {
+    "fact": "An axolotl can grow back a whole leg and even parts of its heart.",
+    "source": "https://www.mbl.edu/research/research-organisms/axolotl"
+  },
+  "bactrian-camel": {
+    "fact": "A camel can close its nostrils to keep the sand out of its nose.",
+    "source": "https://animals.sandiegozoo.org/animals/camel"
+  },
+  "bald-eagle": {
+    "fact": "A bald eagle can stretch its wings 8 feet from tip to tip.",
+    "source": "https://www.fws.gov/eagle-fun-facts-for-educators"
+  },
+  "barn-owl": {
+    "fact": "The feathers around a barn owl's face help it hear whether a sound comes from above or below.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/19890389/"
+  },
+  "bighorn-sheep": {
+    "fact": "A bighorn ram's horn can grow to 45 inches along the curve, almost 4 feet.",
+    "source": "https://www.nps.gov/jeca/learn/nature/bighorn-sheep-ovis-canadensis.htm"
+  },
+  "black-rhinoceros": {
+    "fact": "A black rhino uses its hooked upper lip like a finger to grab leaves from twigs.",
+    "source": "https://www.sanparks.org/conservation/parks/marakele-national-park/primary-consumers-herbivores/black-rhino"
+  },
+  "boa-constrictor": {
+    "fact": "Baby boa constrictors are born live instead of hatching from eggs laid in a nest.",
+    "source": "https://nationalzoo.si.edu/animals/boa-constrictor"
+  },
+  "bobcat": {
+    "fact": "A bobcat can put its back feet right into the tracks left by its front feet.",
+    "source": "https://nationalzoo.si.edu/animals/bobcat"
+  },
+  "budgerigar": {
+    "fact": "A single flock of wild budgerigars can have tens of thousands of birds.",
+    "source": "https://australian.museum/learn/animals/birds/budgerigar/"
+  },
+  "bullfrog": {
+    "fact": "Researchers measured a bullfrog jumping more than 7 feet in one hop.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/24133149/"
+  },
+  "camel": {
+    "fact": "When water is scarce, a camel can let its body warm up during the day to save water it would lose by sweating.",
+    "source": "https://physoc.onlinelibrary.wiley.com/doi/10.14814/phy2.12151"
+  },
+  "capybara": {
+    "fact": "A capybara has four toes on each front foot and only three on each back foot.",
+    "source": "https://sib.gob.ar/especies/hydrochoerus-hydrochaeris"
+  },
+  "cassowary": {
+    "fact": "The helmet on a cassowary's head helps it cool down by letting heat escape.",
+    "source": "https://www.nature.com/articles/s41598-019-38780-8"
+  },
+  "cheetah": {
+    "fact": "Cheetahs can purr like house cats and chirp like birds.",
+    "source": "https://nationalzoo.si.edu/animals/cheetah"
+  },
+  "chimpanzee": {
+    "fact": "Some wild chimpanzees travel up to 6 miles in a single day.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12858012/"
+  },
+  "chinchilla": {
+    "fact": "A chinchilla can jump across a gap six feet wide.",
+    "source": "https://animals.sandiegozoo.org/animals/chinchilla"
+  },
+  "clouded-leopard": {
+    "fact": "A clouded leopard can turn its ankles so far that it can climb down a tree headfirst.",
+    "source": "https://animaldiversity.org/accounts/Neofelis_nebulosa/"
+  },
+  "cougar": {
+    "fact": "A cougar can leap as high as 18 feet straight up.",
+    "source": "https://www.nps.gov/romo/learn/nature/mountain-lion.htm"
+  },
+  "coyote": {
+    "fact": "An adult coyote has 42 teeth.",
+    "source": "https://animaldiversity.org/accounts/Canis_latrans/"
+  },
+  "emperor-scorpion": {
+    "fact": "Tiny hairs on an emperor scorpion help it sense movement in the dark.",
+    "source": "https://www.londonzoo.org/whats-here/animals/emperor-scorpion"
+  },
+  "emu": {
+    "fact": "An emu can travel 15 miles in a day without ever leaving the ground.",
+    "source": "https://australian.museum/learn/animals/birds/emu/"
+  },
+  "eurasian-eagle-owl": {
+    "fact": "A large female Eurasian eagle-owl can spread her wings about 6 feet wide.",
+    "source": "https://www.guinnessworldrecords.com/world-records/76265-largest-owl"
+  },
+  "ferret": {
+    "fact": "A ferret's little mouth holds 34 teeth.",
+    "source": "https://animaldiversity.org/accounts/Mustela_putorius_furo/"
+  },
+  "flamingo": {
+    "fact": "In a study of 41 greater flamingos, birds of similar ages formed the closest bonds.",
+    "source": "https://onlinelibrary.wiley.com/doi/full/10.1002/zoo.21791"
+  },
+  "galapagos-tortoise": {
+    "fact": "Some giant tortoises in the Galápagos migrate up and down mountains.",
+    "source": "https://besjournals.onlinelibrary.wiley.com/doi/10.1111/1365-2656.12020"
+  },
+  "gibbon": {
+    "fact": "A gibbon can swing through the trees and sail across a gap more than 30 feet wide.",
+    "source": "https://www.amnh.org/explore/ology/ology-cards/308-white-handed-gibbon"
+  },
+  "gila-monster": {
+    "fact": "Researchers can tell Gila monsters apart in photos by the patterns on their backs.",
+    "source": "https://www.usgs.gov/publications/gila-monster-heloderma-suspectum"
+  },
+  "giraffe": {
+    "fact": "A giraffe's neck has only seven bones, like yours, but each one can be over 10 inches long.",
+    "source": "https://animals.sandiegozoo.org/animals/giraffe",
+    "read": "2026-12-27"
+  },
+  "gorilla": {
+    "fact": "In mountain gorillas, bigger males make deeper sounds when they drum on their chests.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/33833252/"
+  },
+  "green-anaconda": {
+    "fact": "A green anaconda has eyes and nostrils on top of its head so it can see and breathe while almost entirely underwater.",
+    "source": "https://animaldiversity.org/accounts/Eunectes_murinus"
+  },
+  "hippopotamus": {
+    "fact": "A hippo can trot so fast that all four feet leave the ground at once.",
+    "source": "https://doi.org/10.7717/peerj.17675"
+  },
+  "hyacinth-macaw": {
+    "fact": "A hyacinth macaw is more than three feet long, and half of that is tail.",
+    "source": "https://animaldiversity.org/accounts/Anodorhynchus_hyacinthinus/"
+  },
+  "hyena": {
+    "fact": "In a teamwork experiment, spotted hyenas changed how they worked depending on how much practice their partner had.",
+    "source": "https://today.duke.edu/2009/09/hyenas.html"
+  },
+  "iguana": {
+    "fact": "A green iguana can grow a new tail if it loses its old one.",
+    "source": "https://www.nationalgeographic.com/animals/reptiles/facts/green-iguana"
+  },
+  "jaguar": {
+    "fact": "A jaguar's tail alone can be nearly 3 feet long.",
+    "source": "https://animaldiversity.org/accounts/Panthera_onca/"
+  },
+  "japanese-macaque": {
+    "fact": "No other monkey in the wild lives as far north as the Japanese macaque.",
+    "source": "https://primate.wisc.edu/primate-info-net/pin-factsheets/pin-factsheet-japanese-macaque/"
+  },
+  "kea": {
+    "fact": "Scientists watched a kea choose just the right size of pebble to tidy its feathers.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/34508110/"
+  },
+  "komodo-dragon": {
+    "fact": "A Komodo dragon flicks its forked tongue to pick up scents in the air.",
+    "source": "https://nationalzoo.si.edu/animals/komodo-dragon"
+  },
+  "kookaburra": {
+    "fact": "Young kookaburras can stay with their parents and help raise their younger siblings.",
+    "source": "https://besjournals.onlinelibrary.wiley.com/doi/10.1046/j.1365-2656.2000.00429.x"
+  },
+  "lionfish": {
+    "fact": "A lionfish can live for more than 15 years.",
+    "source": "https://coastalscience.noaa.gov/project/management-strategies-lionfish-atlantic/"
+  },
+  "macaw": {
+    "fact": "A scarlet macaw uses its beak like an extra foot when climbing.",
+    "source": "https://www.thealexandriazoo.com/ScarletMacaw.html"
+  },
+  "maned-wolf": {
+    "fact": "Fruit can make up about half of a maned wolf's diet.",
+    "source": "https://nationalzoo.si.edu/animals/maned-wolf"
+  },
+  "okapi": {
+    "fact": "An okapi's oily coat helps rain roll right off its fur.",
+    "source": "https://animaldiversity.org/accounts/Okapia_johnstoni/"
+  },
+  "orangutan": {
+    "fact": "Orangutans choose different kinds of branches for different parts of their sleeping nests.",
+    "source": "https://doi.org/10.1073/pnas.1200902109"
+  },
+  "pallas-s-cat": {
+    "fact": "A Pallas's cat can yelp like a little dog.",
+    "source": "https://nationalzoo.si.edu/animals/pallas-cat"
+  },
+  "peacock": {
+    "fact": "A peacock's train of feathers can be longer than the whole rest of its body.",
+    "source": "https://perthzoo.wa.gov.au/animal/indian-peafowl"
+  },
+  "pelican": {
+    "fact": "American white pelicans can find food at night by feeling for it with their bills.",
+    "source": "https://www.audubon.org/field-guide/bird/american-white-pelican"
+  },
+  "piranha": {
+    "fact": "Researchers recorded red-bellied piranhas making three different sounds, each linked to a different activity.",
+    "source": "https://orbi.uliege.be/handle/2268/126899"
+  },
+  "polar-bear": {
+    "fact": "A polar bear's paw can measure 12 inches across, about the length of a school ruler.",
+    "source": "https://polarbearsinternational.org/polar-bears/polar-bear-facts/adaptations-characteristics/"
+  },
+  "porcupine": {
+    "fact": "A North American porcupine can carry around 30,000 quills.",
+    "source": "https://animaldiversity.org/accounts/Erethizon_dorsatum/"
+  },
+  "python": {
+    "fact": "Pythons have special pits on their faces that can sense heat from a distance.",
+    "source": "https://www.nature.com/articles/nature08943"
+  },
+  "raccoon": {
+    "fact": "In a puzzle test, raccoons that tried more ways to open the box tended to solve it faster.",
+    "source": "https://doi.org/10.1016/j.anbehav.2024.06.015"
+  },
+  "raven": {
+    "fact": "In an experiment, ravens picked out a tool now so they could use it later.",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/28706072/"
+  },
+  "red-panda": {
+    "fact": "A red panda has a wrist bone that works like an extra thumb to grip thin branches.",
+    "source": "https://onlinelibrary.wiley.com/doi/full/10.1111/j.1469-7580.2006.00649.x"
+  },
+  "ring-tailed-lemur": {
+    "fact": "A group of ring-tailed lemurs can travel more than 3 miles in a day.",
+    "source": "https://www.nationalzoo.si.edu/animals/ring-tailed-lemur"
+  },
+  "seal": {
+    "fact": "A harbor seal can feel tiny movements in the water with its whiskers.",
+    "source": "https://www.nature.com/articles/28303"
+  },
+  "serval": {
+    "fact": "A serval can jump nearly 10 feet into the air.",
+    "source": "https://www.catsg.org/living-species-serval"
+  },
+  "skunk": {
+    "fact": "In a North Dakota study, male striped skunks traveled about 2 miles a night on average.",
+    "source": "https://www.usgs.gov/publications/evaluation-marked-recapture-estimating-striped-skunk-abundance"
+  },
+  "snow-leopard": {
+    "fact": "A snow leopard's tail can be 3 feet long, almost as long as its head and body together.",
+    "source": "https://animaldiversity.org/accounts/uncia/u._uncia"
+  },
+  "snowy-owl": {
+    "fact": "Scientists tracked a snowy owl traveling over 2,400 miles in a single spring, searching for a nesting spot.",
+    "source": "https://nsojournals.onlinelibrary.wiley.com/doi/abs/10.1111/jav.00426"
+  },
+  "stingray": {
+    "fact": "Southern stingrays can hear low sounds even though they have no ears sticking out.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7029913/"
+  },
+  "sun-conure": {
+    "fact": "A young sun conure has duller colors and more green feathers than a grown-up one.",
+    "source": "https://animaldiversity.org/accounts/Aratinga_solstitialis/"
+  },
+  "tasmanian-devil": {
+    "fact": "A Tasmanian devil can roam up to 10 miles in one night.",
+    "source": "https://nre.tas.gov.au/conservation/threatened-species-and-communities/lists-of-threatened-species/threatened-species-vertebrates/save-the-tasmanian-devil-program/about-the-tasmanian-devil"
+  },
+  "wildebeest": {
+    "fact": "Researchers tracked wildebeest walking nearly 50 miles over five days without a drink.",
+    "source": "https://doi.org/10.1038/s41586-018-0602-4"
+  },
+  "zebra": {
+    "fact": "Scientists tracked plains zebras on a round trip of about 300 miles between two parts of southern Africa.",
+    "source": "https://doi.org/10.1017/s0030605314000222"
+  }
+}

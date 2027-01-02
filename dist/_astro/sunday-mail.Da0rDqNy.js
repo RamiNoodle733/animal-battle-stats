@@ -1,0 +1,1 @@
+var e=`Email me my place each week (13 and older)`;export{e as t};

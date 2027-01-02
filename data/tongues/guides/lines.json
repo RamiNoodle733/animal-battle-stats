@@ -1,0 +1,101 @@
+{
+  "en": {
+    "heading": "Roblox animal games: who wins?",
+    "tile": "{n} animals",
+    "note": "These games aren’t ours.",
+    "guide": "Roblox animal rankings and fights",
+    "diff": "Win by the smallest margin",
+    "ton": "Build a team by weight",
+    "rare": "Name an animal few people pick",
+    "mystery": "Use fights to guess the animal",
+    "krillion": "Find other games to play"
+  },
+  "de": {
+    "heading": "Roblox-Tierspiele: Wer gewinnt?",
+    "tile": "{n} Tiere",
+    "note": "Diese Spiele sind nicht von uns.",
+    "guide": "Tierranglisten und Kämpfe in Roblox",
+    "diff": "Gewinne so knapp wie möglich",
+    "ton": "Stell ein Team nach Gewicht zusammen",
+    "rare": "Nenne ein Tier, das kaum jemand wählt",
+    "mystery": "Errate das Tier anhand der Kämpfe",
+    "krillion": "Entdecke weitere ähnliche Spiele"
+  },
+  "es": {
+    "heading": "Juegos de animales de Roblox: ¿quién gana?",
+    "tile": "{n} animales",
+    "note": "Estos juegos no son nuestros.",
+    "guide": "Clasificación y combates de animales en Roblox",
+    "diff": "Gana por la mínima",
+    "ton": "Forma un equipo por peso",
+    "rare": "Nombra un animal que pocos elijan",
+    "mystery": "Adivina el animal por sus combates",
+    "krillion": "Descubre otros juegos parecidos"
+  },
+  "fr": {
+    "heading": "Jeux d’animaux Roblox : qui gagne ?",
+    "tile": "{n} animaux",
+    "note": "Ces jeux ne sont pas les nôtres.",
+    "guide": "Classement et combats d’animaux sur Roblox",
+    "diff": "Gagne de justesse",
+    "ton": "Compose ton équipe selon le poids",
+    "rare": "Cite un animal que peu choisissent",
+    "mystery": "Devine l’animal grâce aux combats",
+    "krillion": "Découvre d’autres jeux similaires"
+  },
+  "it": {
+    "heading": "Giochi di animali su Roblox: chi vince?",
+    "tile": "{n} animali",
+    "note": "Questi giochi non sono nostri.",
+    "guide": "Classifica e scontri tra animali su Roblox",
+    "diff": "Vinci per un soffio",
+    "ton": "Crea una squadra in base al peso",
+    "rare": "Nomina un animale che pochi scelgono",
+    "mystery": "Indovina l’animale dagli scontri",
+    "krillion": "Scopri altri giochi simili"
+  },
+  "pl": {
+    "heading": "Gry o zwierzętach na Robloxie: kto wygra?",
+    "tile": "Zwierzęta: {n}",
+    "note": "To nie są nasze gry.",
+    "guide": "Ranking i walki zwierząt na Robloxie",
+    "diff": "Wygraj jak najmniejszą przewagą",
+    "ton": "Dobierz drużynę według wagi",
+    "rare": "Podaj zwierzę, które mało kto wybiera",
+    "mystery": "Odgadnij zwierzę na podstawie walk",
+    "krillion": "Znajdź inne podobne gry"
+  },
+  "pt": {
+    "heading": "Jogos de animais do Roblox: quem ganha?",
+    "tile": "{n} animais",
+    "note": "Esses jogos não são nossos.",
+    "guide": "Classificação e lutas de animais no Roblox",
+    "diff": "Ganhe pela menor diferença possível",
+    "ton": "Monte uma equipe por peso",
+    "rare": "Diga um animal que poucos escolhem",
+    "mystery": "Adivinhe o animal pelas lutas",
+    "krillion": "Descubra outros jogos parecidos"
+  },
+  "ru": {
+    "heading": "Игры про животных в Roblox: кто победит?",
+    "tile": "Животных: {n}",
+    "note": "Эти игры создали не мы.",
+    "guide": "Рейтинг и бои животных в Roblox",
+    "diff": "Победи с минимальным отрывом",
+    "ton": "Собери команду по весу",
+    "rare": "Назови животное, которое редко выбирают",
+    "mystery": "Угадай животное по боям",
+    "krillion": "Найди другие похожие игры"
+  },
+  "ja": {
+    "heading": "Robloxの動物ゲーム：勝つのはどっち？",
+    "tile": "{n}種の動物",
+    "note": "どれも私たちが作ったゲームではありません。",
+    "guide": "Robloxの動物ランキングと対戦",
+    "diff": "ぎりぎりで勝とう",
+    "ton": "体重でチームを組もう",
+    "rare": "ほかの人があまり選ばない動物を答えよう",
+    "mystery": "対戦結果から動物を当てよう",
+    "krillion": "似ているゲームを探そう"
+  }
+}

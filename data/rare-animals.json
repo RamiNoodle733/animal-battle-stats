@@ -1,0 +1,411 @@
+{
+ "title": "Rare Animals: {count} Names Hardly Anybody Looks Up, With Photos",
+ "description": [
+  "Kowari, hirola, gundi, tucuxi: rare answers with photos and points, for every letter and question.",
+  "Plus the animals with the fewest left in the world."
+ ],
+ "h1": "Rare animals",
+ "lead": "{count} animals hardly anybody looks up, the rarest first, and which questions each one answers.",
+ "means": "The number shows how many points the animal gives you in our game",
+ "meaning": "It doesn’t mean nearly gone.",
+ "meansLink": [
+  "The animals with the fewest left",
+  "#fewest-left"
+ ],
+ "jump": [
+  [
+   "By letter",
+   "#letters"
+  ],
+  [
+   "By question",
+   "#questions"
+  ],
+  [
+   "Fewest left",
+   "#fewest-left"
+  ]
+ ],
+ "first": "{looks} look-ups in a month. The lion had {lion}.",
+ "try": {
+  "h2": "Think you know a rarer one?",
+  "says": "Type any animal and see how rare it is as an answer.",
+  "all": "Rarer than all {count} here.",
+  "some": "Rarer than {n} of the {count} here.",
+  "none": "All {count} here are rarer.",
+  "play": "Play today’s {size} questions"
+ },
+ "more": "{rest} more to remember",
+ "letters": {
+  "h2": "A rare animal for every letter",
+  "note": "Five for each letter, the best answers first. The letter leads to all its names."
+ },
+ "questions": {
+  "h2": "Rare animals by question",
+  "note": "Webbed feet, stripes, hibernates: five good answers each, and the whole list behind it.",
+  "ids": [
+   "webbed",
+   "stripes",
+   "horns",
+   "hibernate",
+   "australia",
+   "ocean",
+   "spots",
+   "africa",
+   "desert",
+   "nocturnal",
+   "bugeaters",
+   "colour"
+  ]
+ },
+ "left": {
+  "h2": "The rarest animals in the world: how many are left",
+  "note": "This is the other kind of rare. Ten animals with a fresh number, each from the people who count them.",
+  "rows": [
+   {
+    "name": "Northern white rhinoceros",
+    "left": "2",
+    "year": 2026,
+    "says": "Both are females, in a guarded park in Kenya.",
+    "sources": [
+     [
+      "International Rhino Foundation, State of the Rhino 2026",
+      "https://rhinos.org/wp-content/uploads/2026/09/State-of-the-Rhino-2026_FINAL.pdf"
+     ]
+    ]
+   },
+   {
+    "name": "Vaquita",
+    "left": "7 to 10",
+    "year": 2025,
+    "says": "That many were seen in the last survey, off Mexico. Nobody knows the exact number.",
+    "sources": [
+     [
+      "Sea Shepherd, Vaquita Monitoring Effort 2025",
+      "https://seashepherd.org/2025/10/28/results-of-the-2025-vaquita-monitoring-effort/"
+     ]
+    ]
+   },
+   {
+    "name": "Red wolf",
+    "left": "22 to 23",
+    "year": 2026,
+    "says": "Grown ones in the wild, all in North Carolina, plus 14 to 15 pups.",
+    "sources": [
+     [
+      "US Fish and Wildlife Service, Red Wolf Recovery Program",
+      "https://www.fws.gov/project/red-wolf-recovery-program"
+     ]
+    ]
+   },
+   {
+    "name": "Sumatran rhinoceros",
+    "left": "34 to 47",
+    "year": 2025,
+    "says": "The estimate for Indonesia.",
+    "sources": [
+     [
+      "International Rhino Foundation, State of the Rhino 2026",
+      "https://rhinos.org/wp-content/uploads/2026/09/State-of-the-Rhino-2026_FINAL.pdf"
+     ]
+    ]
+   },
+   {
+    "name": "Javan rhinoceros",
+    "left": "About 50",
+    "year": 2025,
+    "says": "All of them live in one national park on Java.",
+    "sources": [
+     [
+      "International Rhino Foundation, State of the Rhino 2026",
+      "https://rhinos.org/wp-content/uploads/2026/09/State-of-the-Rhino-2026_FINAL.pdf"
+     ]
+    ]
+   },
+   {
+    "name": "Devils Hole pupfish",
+    "left": "137",
+    "year": 2026,
+    "says": "Counted by divers in October, in one single pool in the desert of Nevada.",
+    "sources": [
+     [
+      "National Park Service, Death Valley",
+      "https://www.nps.gov/deva/learn/news/rare-devils-hole-pupfish-count-doubles-since-fall-2025.htm"
+     ]
+    ]
+   },
+   {
+    "name": "Amur leopard",
+    "left": "About 220",
+    "year": 2026,
+    "says": "193 grown ones and 30 young, in the parks on both sides of the border between Russia and China.",
+    "sources": [
+     [
+      "Wildlife Conservation Society, report 2026",
+      "https://conservewildcats.org/wp-content/uploads/sites/5/2026/09/WCSRussiaLeopardsInterimReport2026.pdf"
+     ]
+    ]
+   },
+   {
+    "name": "Kākāpō",
+    "left": "325",
+    "year": 2026,
+    "says": "New Zealand’s parrot that can’t fly. Every living bird is known, and 90 chicks joined them in 2026.",
+    "sources": [
+     [
+      "New Zealand Department of Conservation, Kākāpō Recovery",
+      "https://www.doc.govt.nz/our-work/kakapo-recovery/"
+     ]
+    ]
+   },
+   {
+    "name": "Philippine eagle",
+    "left": "About 400 pairs",
+    "year": 2023,
+    "says": "An estimate. The bird is hard to count.",
+    "sources": [
+     [
+      "Philippine Eagle Foundation",
+      "https://www.philippineeaglefoundation.org/philippine-eagle"
+     ]
+    ]
+   },
+   {
+    "name": "Iberian lynx",
+    "left": "2,663",
+    "year": 2025,
+    "says": "The good news. In 2001 there were only 62 grown ones.",
+    "sources": [
+     [
+      "Spain’s Ministry for the Ecological Transition, lynx census 2025",
+      "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/temas/inventarios-nacionales/lince/censolinceiberico2025.pdf"
+     ],
+     [
+      "IUCN, June 2024",
+      "https://iucn.org/press-release/202406/iberian-lynx-rebounding-thanks-conservation-action-iucn-red-list"
+     ]
+    ]
+   }
+  ]
+ },
+ "faq": [
+  [
+   "What is the rarest animal in the world?",
+   "Of the animals somebody keeps count of, the Yangtze giant softshell turtle, with two or three known, and the northern white rhino, a subspecies with two females left. At sea it’s the vaquita: 7 to 10 were seen in 2025. The saola from Vietnam and Laos may be rarer still. Nobody has a confirmed record since 2013.",
+   [
+    [
+     "Mongabay, February 2025",
+     "https://news.mongabay.com/2025/02/can-a-new-dna-test-un-extinct-the-worlds-rarest-turtle/"
+    ],
+    [
+     "International Rhino Foundation, State of the Rhino 2026",
+     "https://rhinos.org/wp-content/uploads/2026/09/State-of-the-Rhino-2026_FINAL.pdf"
+    ],
+    [
+     "Mongabay, October 2026",
+     "https://news.mongabay.com/2026/10/search-for-the-asian-unicorn-faces-an-uncertain-future-amid-funding-losses/"
+    ]
+   ]
+  ],
+  [
+   "Is a rare animal the same as an endangered one?",
+   "No. The tiger is endangered, and everybody knows it: its page was opened {tiger} times in November 2026. The oribi isn’t endangered, and hardly anybody looks it up: {oribi} times."
+  ]
+ ],
+ "resultLink": "{count} rare animals worth remembering",
+ "matchupLink": "Rare animals: {count} names hardly anybody looks up",
+ "animals": [
+  {
+   "name": "Kowari",
+   "says": "A small marsupial hunter with a black brush on its tail."
+  },
+  {
+   "name": "Hirola",
+   "says": "An antelope with white rings round its eyes, from Kenya and Somalia."
+  },
+  {
+   "name": "Gundi",
+   "says": "A round desert rodent that sunbathes on the rocks."
+  },
+  {
+   "name": "Oribi",
+   "says": "A small antelope that whistles when something scares it."
+  },
+  {
+   "name": "Lowland anoa",
+   "says": "A dwarf buffalo from the island of Sulawesi."
+  },
+  {
+   "name": "Spotted-necked otter",
+   "says": "An otter from Africa’s lakes with pale spots on its throat."
+  },
+  {
+   "name": "Tucuxi",
+   "says": "A small dolphin that lives in the rivers of the Amazon."
+  },
+  {
+   "name": "Peacock spider",
+   "says": "A tiny jumping spider. The male fans out his colors and dances."
+  },
+  {
+   "name": "Tufted deer",
+   "says": "A small deer with a tuft on its head. The male has fangs."
+  },
+  {
+   "name": "Pyrenean desman",
+   "says": "A swimming mole with webbed feet and a nose like a trunk."
+  },
+  {
+   "name": "Lechwe",
+   "says": "An antelope of the flood plains that escapes into the water."
+  },
+  {
+   "name": "Uakari",
+   "says": "A monkey with a short tail. One kind has a bright red face."
+  },
+  {
+   "name": "Sitatunga",
+   "says": "A swamp antelope with long hooves that hides in the water."
+  },
+  {
+   "name": "Four-horned antelope",
+   "says": "An antelope from India and Nepal. The male grows four horns."
+  },
+  {
+   "name": "Potto",
+   "says": "A slow climber from Africa’s rainforests, awake at night."
+  },
+  {
+   "name": "Commerson's dolphin",
+   "says": "A small dolphin in black and white, often seen off Patagonia."
+  },
+  {
+   "name": "Ribbon seal",
+   "says": "A dark seal with wide white bands round its body."
+  },
+  {
+   "name": "Olinguito",
+   "says": "It belongs to the raccoon family and got its name only in 2013."
+  },
+  {
+   "name": "Potoroo",
+   "says": "It looks like a tiny kangaroo and digs up mushrooms."
+  },
+  {
+   "name": "Epaulette shark",
+   "says": "A small shark that can walk over the reef on its fins."
+  },
+  {
+   "name": "Archerfish",
+   "says": "A fish that shoots insects off leaves with a jet of water."
+  },
+  {
+   "name": "Klipspringer",
+   "says": "An antelope that stands on the tips of its hooves."
+  },
+  {
+   "name": "Tiger quoll",
+   "says": "A spotted marsupial hunter that climbs trees."
+  },
+  {
+   "name": "Bilby",
+   "says": "A desert marsupial with the ears of a rabbit."
+  },
+  {
+   "name": "Turaco",
+   "says": "An African forest bird with copper in its colors."
+  },
+  {
+   "name": "Bay cat",
+   "says": "A wild cat that lives only on Borneo."
+  },
+  {
+   "name": "Kagu",
+   "says": "A bird from New Caledonia that barks and hardly flies."
+  },
+  {
+   "name": "Sawshark",
+   "says": "A shark with a long saw for a nose."
+  },
+  {
+   "name": "Kodkod",
+   "says": "The smallest wild cat of the Americas."
+  },
+  {
+   "name": "Star-nosed mole",
+   "says": "A mole that finds its food with a star of 22 feelers."
+  },
+  {
+   "name": "Hooded pitohui",
+   "says": "A bird from New Guinea with poison in its skin and feathers."
+  },
+  {
+   "name": "Pademelon",
+   "says": "A small, round wallaby that lives in forests."
+  },
+  {
+   "name": "Dumbo octopus",
+   "says": "A deep-sea octopus that swims with fins like ears."
+  },
+  {
+   "name": "Patagonian mara",
+   "says": "A rodent that looks like a hare on long legs."
+  },
+  {
+   "name": "Horned lizard",
+   "says": "A flat desert lizard. Some kinds squirt blood from their eyes."
+  },
+  {
+   "name": "Resplendent quetzal",
+   "says": "A green bird from Central America with a long train."
+  },
+  {
+   "name": "Striped polecat",
+   "says": "It looks like a skunk and smells like one, but lives in Africa."
+  },
+  {
+   "name": "Viscacha",
+   "says": "It looks like a rabbit, but belongs with the chinchillas."
+  },
+  {
+   "name": "Lyrebird",
+   "says": "An Australian bird that copies the songs of other birds."
+  },
+  {
+   "name": "Banteng",
+   "says": "Wild cattle from Southeast Asia with white stockings."
+  },
+  {
+   "name": "Frilled lizard",
+   "says": "A lizard that opens a big collar of skin to scare others off."
+  },
+  {
+   "name": "Takin",
+   "says": "A heavy animal of the mountains, the national animal of Bhutan."
+  },
+  {
+   "name": "Golden lancehead",
+   "says": "A venomous snake from one single island off Brazil."
+  },
+  {
+   "name": "Tenrec",
+   "says": "A small animal from Madagascar. Some kinds look just like hedgehogs."
+  },
+  {
+   "name": "Numbat",
+   "says": "A striped marsupial that lives on termites."
+  },
+  {
+   "name": "Hoatzin",
+   "says": "A bird whose chicks climb with claws on their wings."
+  },
+  {
+   "name": "Margay",
+   "says": "A spotted cat that climbs down trees head first."
+  },
+  {
+   "name": "Saiga",
+   "says": "An antelope of the steppe with a nose like a short trunk."
+  }
+ ]
+}

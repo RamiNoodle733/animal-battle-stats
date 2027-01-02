@@ -1,0 +1,1 @@
+var e=[`ja`,`ar`,`ko`],t=e.map(e=>`/`+e+`/could-you-beat-it`),n=RegExp(`^(?:`+e.join(`|`)+`)_hand_[0-9a-f]{3}$`),r=e=>[`start`,`finish`,...Array.from({length:11},(e,t)=>`p`+t*10)].map(t=>e+`_beat_`+t),i=()=>e.flatMap(e=>[`came_`+e+`_beat`,...r(e)]);export{r as i,i as n,n as r,t};

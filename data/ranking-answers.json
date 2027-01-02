@@ -1,0 +1,845 @@
+{
+  "about": "The words of /rankings/strongest and /rankings/strongest-bite, written by hand (December 27, 2026). Every number stands in the study or page named under `sources`, or comes from our own files: attack ratings from animal_stats.json, bites from data/animal-measures.json, the fights from data/most-mid.json. {all} and {bites} are counted at build time. Slugs are our animals, Q numbers are photos in images/rare with their credits in data/rare/credits.json.",
+  "strongest": {
+    "title": "Strongest Animals in the World: Top 10 With Real Numbers",
+    "description": [
+      "What is the strongest animal in the world?",
+      "On land, at sea, for its size and by bite: the top 10, what was really measured, and six famous claims to doubt."
+    ],
+    "h1": "The strongest animals in the world",
+    "lead": "On land it’s the African elephant, in the sea the orca, and for its size a dung beetle. It depends on what you count.",
+    "answers": [
+      {
+        "label": "On land",
+        "animal": "african-elephant",
+        "name": "African elephant",
+        "says": "About {kg:african-elephant}. No land animal is heavier.",
+        "href": "#land"
+      },
+      {
+        "label": "In the sea",
+        "animal": "orca",
+        "name": "Orca",
+        "says": "First in our ranking, ahead of the sperm whale.",
+        "href": "#ocean"
+      },
+      {
+        "label": "For its size",
+        "photo": "Q861966",
+        "name": "Dung beetle",
+        "says": "One kind pulled 1,141 times its own weight.",
+        "href": "#size"
+      },
+      {
+        "label": "Hardest bite",
+        "animal": "saltwater-crocodile",
+        "name": "Saltwater crocodile",
+        "says": "16,414 newtons, measured on a live one.",
+        "href": "/rankings/strongest-bite"
+      }
+    ],
+    "top": {
+      "heading": "Top 10 strongest animals in the world",
+      "note": "Living animals by our attack rating, 0 to 100: how much damage a healthy adult can do with its teeth, horns, tusks and weight. Tap one for all its numbers and where they come from.",
+      "says": {
+        "orca": "The largest dolphin. Groups of them make waves together to wash seals off the ice.",
+        "african-elephant": "The heaviest animal on land. In a test a female lifted a barbell weighing {kg:60} with nothing but her trunk, the heaviest one they tried.",
+        "sperm-whale": "Sperm whales have rammed and sunk wooden ships that weighed three to five times as much as they did.",
+        "hippopotamus": "Bulls weigh only a little more than cows, but their tusks weigh far more. That’s what they fight with.",
+        "asian-elephant": "Second in weight on land. Wild ones stand up to a growling leopard and walk away quietly from a growling tiger.",
+        "great-white-shark": "A computer model gives the biggest ones a bite of about 18,000 newtons. That’s the weight of a big car.",
+        "rhinoceros": "The white rhino. Only elephants are clearly heavier on land.",
+        "indian-rhinoceros": "It fights mainly with its sharp lower teeth, not with its horn.",
+        "tiger-shark": "In one study about a fifth of what was in their stomachs was grown sea turtle.",
+        "black-rhinoceros": "More than {kg:1000}, and it can still sprint as fast as a car in town for a short burst."
+      },
+      "extinct": "The megalodon would be first with 100, but it’s extinct."
+    },
+    "ask": "orca",
+    "sections": [
+      {
+        "id": "land",
+        "q": "What is the strongest animal on land?",
+        "a": "The African elephant, by weight and by our rating. After it come the hippopotamus, the Asian elephant and the rhinos. How much an elephant can really lift is less clear than you’d think: at Zoo Atlanta a female lifted barbells of up to {kg:60} with her trunk, and that was the heaviest one they tried. National Geographic says {kg:270}, without saying who measured it.",
+        "animals": [
+          "african-elephant",
+          "hippopotamus",
+          "asian-elephant",
+          "rhinoceros",
+          "indian-rhinoceros"
+        ],
+        "sources": [
+          "schulz",
+          "natgeo-records"
+        ]
+      },
+      {
+        "id": "ocean",
+        "q": "What is the strongest animal in the ocean?",
+        "a": "Among living animals it’s the orca in our ranking, ahead of the sperm whale and the great white shark. By sheer power it’s the big whales: researchers worked out that a humpback weighing {kg:46000} leaping out of the water puts out about 300 kilowatts for 8.5 seconds. They compare that with 25 draft horses.",
+        "animals": [
+          "orca",
+          "sperm-whale",
+          "great-white-shark",
+          "tiger-shark",
+          "humpback-whale"
+        ],
+        "sources": [
+          "segre",
+          "carrier"
+        ]
+      },
+      {
+        "id": "size",
+        "q": "Pound for pound, what is the strongest animal?",
+        "a": "The horned dung beetle. In a lab the strongest males pulled 1,141 times their own weight. A moss mite less than a millimeter long held on with 1,180 times its weight, but that’s grip, not lifting. Rhinoceros beetles walked on a treadmill with more than 30 times their weight on their backs.",
+        "photos": [
+          [
+            "Q861966",
+            "Dung beetle"
+          ],
+          [
+            "Q641142",
+            "Rhinoceros beetle"
+          ]
+        ],
+        "sources": [
+          "knell",
+          "heethoff",
+          "kram"
+        ]
+      },
+      {
+        "id": "fight",
+        "q": "If every animal fought, what animal would win every fight?",
+        "a": "Only the megalodon, and it’s extinct. We let 345 animals fight every other one in our simulator, 59,340 fights on neutral ground. Of the living animals the sperm whale did best: 343 wins and one loss, against the megalodon. The best land animal was the African elephant with 338 wins. It lost only to whales, the orca and the megalodon.",
+        "more": [
+          "/compare",
+          "Pick any two and watch them fight"
+        ],
+        "animals": [
+          "sperm-whale",
+          "blue-whale",
+          "orca",
+          "african-elephant"
+        ],
+        "sources": []
+      },
+      {
+        "id": "bite",
+        "q": "Which animal has the strongest bite?",
+        "a": "A saltwater crocodile bit a force meter with 16,414 newtons, about 3,690 pounds of force. The researchers who measured it call it the hardest bite measured on any animal.",
+        "more": [
+          "/rankings/strongest-bite",
+          "All {bites} bites, measured and estimated"
+        ],
+        "animals": [
+          "saltwater-crocodile",
+          "great-white-shark",
+          "bull-shark",
+          "alligator"
+        ],
+        "sources": [
+          "erickson"
+        ]
+      },
+      {
+        "id": "hit",
+        "q": "Which animal hits the hardest?",
+        "a": "For its size, the peacock mantis shrimp. Its club hits with up to 1,501 newtons, thousands of times its own weight. Then the bubbles that collapse behind it hit a second time, with up to 504 newtons.",
+        "photos": [
+          [
+            "Q43735",
+            "Peacock mantis shrimp"
+          ]
+        ],
+        "sources": [
+          "patek"
+        ]
+      },
+      {
+        "id": "jungle",
+        "q": "What is the strongest animal in the jungle?",
+        "a": "The Asian elephant, which lives in rainforests too. Next come the gaur, the largest wild cattle in the world, and the tiger. In the Amazon it’s the black caiman, ahead of the jaguar. And the gorilla? It’s the heaviest ape, but we found nobody who measured how strong it is. For chimpanzees somebody did: their muscle gives about 1.35 times the force of ours.",
+        "animals": [
+          "asian-elephant",
+          "gaur",
+          "bengal-tiger",
+          "black-caiman",
+          "jaguar",
+          "gorilla"
+        ],
+        "sources": [
+          "oneill"
+        ]
+      },
+      {
+        "id": "africa",
+        "q": "What is the strongest animal in Africa?",
+        "a": "The African elephant, then the hippopotamus, two rhinos and the Nile crocodile. The hardest bite measured on a cat, dog, bear or hyena is African too: a spotted hyena in captivity managed about 4,500 newtons.",
+        "animals": [
+          "african-elephant",
+          "hippopotamus",
+          "rhinoceros",
+          "black-rhinoceros",
+          "nile-crocodile",
+          "african-lion"
+        ],
+        "sources": [
+          "erickson"
+        ]
+      },
+      {
+        "id": "ever",
+        "q": "What is the strongest animal that ever lived?",
+        "a": "Nobody can know for sure, because everything is worked out from bones and teeth. In our ranking it’s the megalodon, a shark with a bite of more than 100,000 newtons if the computer models are right. For Tyrannosaurus rex two studies ended up far apart: one says 8,526 to 34,522 newtons, the other 35,000 to 57,000.",
+        "animals": [
+          "megalodon"
+        ],
+        "sources": [
+          "nhm",
+          "gignac",
+          "bates"
+        ]
+      },
+      {
+        "id": "powerful",
+        "q": "And what is the most powerful animal?",
+        "a": "Count everything, not only strength: attack, defense, speed, stamina and brains. Then the orca is the most powerful living animal in our ranking, ahead of the African elephant and the sperm whale.",
+        "more": [
+          "/stats",
+          "All {all} animals by power"
+        ],
+        "animals": [
+          "orca",
+          "african-elephant",
+          "sperm-whale"
+        ],
+        "sources": []
+      }
+    ],
+    "claims": {
+      "heading": "Six famous claims to doubt",
+      "note": "You’ll read these on many lists. We looked for the study behind each one.",
+      "list": [
+        [
+          "“A gorilla lifts {kg:2000}.”",
+          "No measurement found, only sites that repeat it."
+        ],
+        [
+          "“A tiger drags what 13 men can’t move.”",
+          "No source found at all."
+        ],
+        [
+          "“A harpy eagle grips harder than a rottweiler bites.”",
+          "Nobody we found has measured its grip."
+        ],
+        [
+          "“An ant lifts 5,000 times its weight.”",
+          "That study pulled on an ant’s neck until it gave way. It isn’t what an ant lifts.",
+          "nguyen"
+        ],
+        [
+          "“A rhinoceros beetle carries 850 times its weight.”",
+          "The Guinness Book once printed it. In a lab about 100 times was the most, and then the beetle hardly moved.",
+          "zimmer"
+        ],
+        [
+          "“A hippo bites with 1,800 psi.”",
+          "No published study found. And psi is pressure, not force."
+        ]
+      ],
+      "foot": "Know a study we missed? Write to us and we’ll add it."
+    },
+    "all": {
+      "heading": "Top 100 strongest animals",
+      "note": "By the same attack rating, extinct animals included.",
+      "more": [
+        "/stats?sort=attack",
+        "All {all} animals: sort, filter and vote"
+      ]
+    }
+  },
+  "strongest-bite": {
+    "title": "Strongest Bite Force in the World: {bites} Animals Compared",
+    "description": [
+      "Which animal has the strongest bite?",
+      "{bites} animals in newtons and pounds of force: who was measured alive, who was only estimated, and why psi is the wrong unit."
+    ],
+    "h1": "The strongest bite force in the world",
+    "lead": "Measured on a live animal it’s a saltwater crocodile, with 16,414 newtons. That’s about 3,690 pounds of force.",
+    "answers": [
+      {
+        "label": "Measured alive",
+        "animal": "saltwater-crocodile",
+        "name": "Saltwater crocodile",
+        "says": "16,414 N. All 23 kinds of crocodilians bit a force meter, and this was the hardest bite."
+      },
+      {
+        "label": "Alive, estimated",
+        "animal": "great-white-shark",
+        "name": "Great white shark",
+        "says": "About 18,000 N for the biggest ones, from a computer model."
+      },
+      {
+        "label": "Of all time",
+        "animal": "megalodon",
+        "name": "Megalodon",
+        "says": "108,514 to 182,201 N, from the great white’s model made bigger."
+      },
+      {
+        "label": "Meat-eating mammal, measured",
+        "animal": "hyena",
+        "name": "Spotted hyena",
+        "says": "About 4,500 N, one animal in captivity."
+      }
+    ],
+    "sections": [
+      {
+        "id": "psi",
+        "q": "Newtons, pounds or psi?",
+        "a": "Force is measured in newtons or pounds of force. Psi is pressure: the same bite has a huge psi at the tip of a sharp tooth and a small one on a flat tooth. So psi numbers can’t be compared. The “3,700 psi” you often read about crocodiles looks like this study’s 3,689 pounds of force with the wrong unit.",
+        "sources": [
+          "erickson"
+        ]
+      },
+      {
+        "id": "cats",
+        "q": "Which big cat has the strongest bite?",
+        "a": "The tiger, just ahead of the lion: 1,234 and 1,199 newtons at the canine teeth, worked out from skulls. The jaguar comes to 880, and it weighs far less than both.",
+        "animals": [
+          "siberian-tiger",
+          "african-lion",
+          "jaguar",
+          "leopard"
+        ],
+        "sources": [
+          "christiansen"
+        ]
+      },
+      {
+        "id": "hyena",
+        "q": "Why is the hyena so far down in the table?",
+        "a": "Its 773 newtons were worked out from skulls, at the canine teeth. A live hyena bit with about 4,500. That’s how far apart a number from a skull and a live bite can be, and why the table says which is which.",
+        "animals": [
+          "hyena"
+        ],
+        "sources": [
+          "wroe-2005",
+          "erickson"
+        ]
+      },
+      {
+        "id": "rex",
+        "q": "Did a T. rex bite harder than a megalodon?",
+        "a": "Not if the models are right. For Tyrannosaurus rex one study says 8,526 to 34,522 newtons and another 35,000 to 57,000. For the megalodon it’s at least 108,514. Nobody ever measured either of them.",
+        "animals": [
+          "megalodon"
+        ],
+        "sources": [
+          "gignac",
+          "bates",
+          "nhm"
+        ]
+      },
+      {
+        "id": "you",
+        "q": "How hard do you bite?",
+        "a": "In one study men managed about 847 newtons with their back teeth. A crocodile’s best bite is 19 times that.",
+        "sources": [
+          "waltimo",
+          "erickson"
+        ]
+      }
+    ],
+    "table": {
+      "heading": "{bites} animals by bite force",
+      "note": "One number per animal, for most a typical adult and not the record. “Measured” means a live animal bit a force meter. Only the rabbit’s jaw muscles were made to bite with electricity. “Estimated” means it was worked out from a skull, the jaw muscles, the teeth or a computer model. Front teeth give lower numbers than back teeth."
+    },
+    "ask": "saltwater-crocodile"
+  },
+  "fastest": {
+    "title": "Fastest Animals in the World: Top 10 With Measured Speeds",
+    "description": [
+      "What is the fastest animal in the world?",
+      "In the air, on land and in the water, in km/h and mph: who was really timed, and which famous speeds have no proof."
+    ],
+    "h1": "The fastest animals in the world",
+    "lead": "In a dive it’s the peregrine falcon, on land the cheetah. In the water everything is slower than most lists say.",
+    "answers": [
+      {
+        "label": "In the air",
+        "animal": "peregrine-falcon",
+        "name": "Peregrine falcon",
+        "says": "More than 320 km/h (200 mph) in a dive.",
+        "href": "#bird"
+      },
+      {
+        "label": "On land",
+        "animal": "cheetah",
+        "name": "Cheetah",
+        "says": "104 km/h (65 mph), the average of three runs.",
+        "href": "#land"
+      },
+      {
+        "label": "In level flight",
+        "photo": "Q913930",
+        "name": "Free-tailed bat",
+        "says": "160 km/h (100 mph), followed by a small plane.",
+        "href": "#level"
+      },
+      {
+        "label": "Slower than you think",
+        "animal": "sailfish",
+        "name": "Sailfish",
+        "says": "Famous for 110 km/h. Filmed, it did 36 (22 mph) at most.",
+        "href": "#fish"
+      }
+    ],
+    "top": {
+      "heading": "Top 10 fastest animals, by measured speed",
+      "note": "The fastest speeds we found a study or a record for. Others may belong in between: most animals have never been timed well.",
+      "rows": [
+        {
+          "animal": "peregrine-falcon",
+          "name": "Peregrine falcon",
+          "value": "320 km/h",
+          "also": "200 mph",
+          "says": "In a dive. A trained one was reportedly clocked at 389 km/h (242 mph) in 1999, after it was let go from a plane almost five kilometers up.",
+          "sources": [
+            "ponitz",
+            "guinness-falcon"
+          ]
+        },
+        {
+          "animal": "gyrfalcon",
+          "name": "Gyrfalcon",
+          "value": "209 km/h",
+          "also": "130 mph",
+          "says": "In a dive, followed by an optical tracker. In 1998 no animal had ever been measured faster with a method that exact.",
+          "sources": [
+            "tucker"
+          ]
+        },
+        {
+          "photo": "Q913930",
+          "name": "Mexican free-tailed bat",
+          "value": "160 km/h",
+          "also": "100 mph",
+          "says": "Flying level, followed by a small plane. It’s the speed over the ground, and the wind was only worked out with a model.",
+          "sources": [
+            "mccracken"
+          ]
+        },
+        {
+          "photo": "Q26617",
+          "name": "Common swift",
+          "value": "112 km/h",
+          "also": "69 mph",
+          "says": "The fastest bird ever measured in level flight, in short bursts.",
+          "sources": [
+            "guinness-swift"
+          ]
+        },
+        {
+          "animal": "northern-goshawk",
+          "name": "Northern goshawk",
+          "value": "108 km/h",
+          "also": "67 mph",
+          "says": "In a dive, followed by radar: close to 30 meters a second.",
+          "sources": [
+            "alerstam"
+          ]
+        },
+        {
+          "animal": "cheetah",
+          "name": "Cheetah",
+          "value": "104 km/h",
+          "also": "65 mph",
+          "says": "The average of three runs over 201 meters, with a running start. No animal has been reliably timed faster on the ground.",
+          "sources": [
+            "sharp"
+          ]
+        },
+        {
+          "photo": "Q564265",
+          "name": "Anna’s hummingbird",
+          "value": "98 km/h",
+          "also": "61 mph",
+          "says": "In a dive with folded wings. That’s 385 times its own length every second.",
+          "sources": [
+            "clark"
+          ]
+        },
+        {
+          "photo": "Q614252",
+          "name": "Wahoo",
+          "value": "77 km/h",
+          "also": "48 mph",
+          "says": "For less than a second, worked out in 1964 from how fast it pulled out a fishing line. A yellowfin tuna got to 75.",
+          "sources": [
+            "walters"
+          ]
+        },
+        {
+          "animal": "greyhound",
+          "name": "Greyhound",
+          "value": "72 km/h",
+          "also": "45 mph",
+          "says": "Almost 20 meters a second on the track. The fastest dog there is.",
+          "sources": [
+            "eager"
+          ]
+        },
+        {
+          "photo": "Q210826",
+          "name": "Racehorse",
+          "value": "70 km/h",
+          "also": "44 mph",
+          "says": "On average over 402 meters, with a rider on its back.",
+          "sources": [
+            "guinness-horse"
+          ]
+        }
+      ]
+    },
+    "ask": "cheetah",
+    "sections": [
+      {
+        "id": "bird",
+        "q": "What is the fastest bird?",
+        "a": "In a dive it’s the peregrine falcon, with more than 320 km/h (200 mph). The famous 389 km/h (242 mph) belongs to a trained bird with a skydiver’s altimeter on its tail, and even Guinness writes “reportedly”. Wild ones followed by radar reached 184 km/h (114 mph).",
+        "animals": [
+          "peregrine-falcon",
+          "gyrfalcon"
+        ],
+        "sources": [
+          "ponitz",
+          "guinness-falcon",
+          "peter"
+        ]
+      },
+      {
+        "id": "level",
+        "q": "What is the fastest animal in level flight?",
+        "a": "Of the birds the common swift, with 111.6 km/h (69 mph) in short bursts. A bat may beat it: one free-tailed bat reached 160 km/h (100 mph) over the ground while a plane followed it. How much of that was wind, only a model could say.",
+        "photos": [
+          [
+            "Q26617",
+            "Common swift"
+          ],
+          [
+            "Q913930",
+            "Mexican free-tailed bat"
+          ]
+        ],
+        "sources": [
+          "guinness-swift",
+          "mccracken"
+        ]
+      },
+      {
+        "id": "land",
+        "q": "What is the fastest land animal?",
+        "a": "The cheetah. One was timed at 104 km/h (65 mph), the average of three runs. Wild ones with collars reached 93 km/h (58 mph), and most of their hunts were far slower. Over a long way the pronghorn wins, with 65 km/h (40 mph) for 11 kilometers.",
+        "animals": [
+          "cheetah",
+          "pronghorn"
+        ],
+        "sources": [
+          "sharp",
+          "wilson",
+          "lindstedt"
+        ]
+      },
+      {
+        "id": "fish",
+        "q": "What is the fastest fish?",
+        "a": "Nobody knows for sure. On paper it’s the wahoo with 77 km/h (48 mph), for less than a second on a fishing line. The sailfish’s famous 110 km/h (68 mph) goes back to fishermen’s records of hooked fish too. Filmed while hunting, sailfish stayed under 36 km/h (22 mph), and tests of their muscles give about 30. Much faster than 54 (34 mph) shouldn’t work at all: bubbles in the water would damage their fins.",
+        "animals": [
+          "sailfish"
+        ],
+        "photos": [
+          [
+            "Q614252",
+            "Wahoo"
+          ]
+        ],
+        "sources": [
+          "svendsen",
+          "marras",
+          "walters"
+        ]
+      },
+      {
+        "id": "sea",
+        "q": "What is the fastest sea mammal?",
+        "a": "Of those somebody timed, the bottlenose dolphin: 30 km/h (18 mph) swimming level, and up to 40 km/h (25 mph) straight up before a leap. The researchers looked at almost 2,000 measurements and say that most older numbers for dolphins were too high.",
+        "animals": [
+          "bottlenose-dolphin"
+        ],
+        "sources": [
+          "rohr"
+        ]
+      },
+      {
+        "id": "size",
+        "q": "What is the fastest animal for its size?",
+        "a": "Anna’s hummingbird: in a dive it covers 385 times its own length every second. On the ground it’s a mite that ran 192 of its own lengths a second over hot stone. An earlier report even gave it 322.",
+        "photos": [
+          [
+            "Q564265",
+            "Anna’s hummingbird"
+          ]
+        ],
+        "sources": [
+          "clark",
+          "rubin",
+          "physorg"
+        ]
+      },
+      {
+        "id": "strike",
+        "q": "What is the fastest movement in the animal world?",
+        "a": "A bite. The jaws of a snap-jaw ant close at 90 meters a second, about 324 km/h (200 mph), and it’s over in 23 millionths of a second. The club of the peacock mantis shrimp does 83 km/h (51 mph), and that’s under water.",
+        "photos": [
+          [
+            "Q43735",
+            "Peacock mantis shrimp"
+          ]
+        ],
+        "sources": [
+          "larabee",
+          "patek-2004"
+        ]
+      },
+      {
+        "id": "snake",
+        "q": "What is the fastest snake?",
+        "a": "The black mamba, with up to about 20 km/h (12 mph). That’s what zoologists write, but we couldn’t find out who timed it.",
+        "animals": [
+          "black-mamba"
+        ],
+        "sources": [
+          "adw"
+        ]
+      },
+      {
+        "id": "dog",
+        "q": "What is the fastest dog?",
+        "a": "The greyhound. On the track it gallops at almost 20 meters a second, about 72 km/h (45 mph).",
+        "animals": [
+          "greyhound"
+        ],
+        "sources": [
+          "eager"
+        ]
+      }
+    ],
+    "claims": {
+      "heading": "Five famous speeds to doubt",
+      "note": "You’ll read these on many lists. We looked for the study behind each one.",
+      "list": [
+        [
+          "“A sailfish swims 110 km/h (68 mph).”",
+          "From fishermen’s records of hooked fish. Filmed: 36 at most.",
+          "marras"
+        ],
+        [
+          "“A black marlin swims 129 km/h (80 mph).”",
+          "No measurement found. A study from 2016 calls speeds like that unlikely.",
+          "svendsen"
+        ],
+        [
+          "“A white-throated needletail flies 169 km/h (105 mph).”",
+          "No published measurement found."
+        ],
+        [
+          "“A pronghorn runs 98 km/h (61 mph).”",
+          "Researchers call a top speed like that “alleged”.",
+          "lindstedt"
+        ],
+        [
+          "“A mako shark swims 74 km/h (46 mph).”",
+          "The fastest one we found measured did 18, with a tag on it. That doesn’t have to be its limit.",
+          "waller"
+        ]
+      ],
+      "foot": "Know a study we missed? Write to us and we’ll add it."
+    },
+    "all": {
+      "heading": "Our 100 fastest animals",
+      "note": "Here every animal has the speed from its own page, often only reported by a zoo or an agency. The peregrine and the gyrfalcon reach theirs in a dive.",
+      "more": [
+        "/stats?sort=speed",
+        "All {all} animals: sort, filter and vote"
+      ]
+    }
+  },
+  "sources": {
+    "schulz": [
+      "Schulz and others 2023, Bioinspiration & Biomimetics: Elephant trunks use an adaptable prehensile grip",
+      "https://doi.org/10.1088/1748-3190/acb477"
+    ],
+    "natgeo-records": [
+      "National Geographic: animal records",
+      "https://www.nationalgeographic.com/animals/article/animal-records-gallery"
+    ],
+    "segre": [
+      "Segre and others 2020, eLife: Energetic and physical limitations on the breaching performance of large whales",
+      "https://doi.org/10.7554/eLife.51760"
+    ],
+    "carrier": [
+      "Carrier, Deban and Otterstrom 2002, Journal of Experimental Biology: The face that sank the Essex",
+      "https://doi.org/10.1242/jeb.205.12.1755"
+    ],
+    "knell": [
+      "Queen Mary University of London on Knell and Simmons 2010, Proceedings of the Royal Society B",
+      "https://doi.org/10.1098/rspb.2010.0257"
+    ],
+    "heethoff": [
+      "Heethoff and Koerner 2007, Journal of Experimental Biology: Small but powerful",
+      "https://doi.org/10.1242/jeb.008276"
+    ],
+    "kram": [
+      "Kram 1996, Journal of Experimental Biology: Inexpensive load carrying by rhinoceros beetles",
+      "https://europepmc.org/article/MED/9318326"
+    ],
+    "patek": [
+      "Patek and Caldwell 2005, Journal of Experimental Biology: Extreme impact and cavitation forces of a biological hammer",
+      "https://doi.org/10.1242/jeb.01831"
+    ],
+    "erickson": [
+      "Erickson and others 2012, PLoS ONE: bite force and tooth pressure of all living crocodilians",
+      "https://doi.org/10.1371/journal.pone.0031781"
+    ],
+    "oneill": [
+      "O’Neill and others 2017, PNAS: Chimpanzee super strength",
+      "https://doi.org/10.1073/pnas.1619071114"
+    ],
+    "nhm": [
+      "Natural History Museum, London: Megalodon",
+      "https://www.nhm.ac.uk/discover/megalodon--the-truth-about-the-largest-shark-that-ever-lived.html"
+    ],
+    "gignac": [
+      "Gignac and Erickson 2017, Scientific Reports: bite forces of Tyrannosaurus rex",
+      "https://europepmc.org/article/MED/28515439"
+    ],
+    "bates": [
+      "Bates and Falkingham 2012, Biology Letters: bite performance of Tyrannosaurus rex",
+      "https://europepmc.org/article/MED/22378742"
+    ],
+    "nguyen": [
+      "Nguyen and others 2014, Journal of Biomechanics: the neck joint of the Allegheny mound ant",
+      "https://europepmc.org/article/MED/24287400"
+    ],
+    "zimmer": [
+      "Carl Zimmer in Discover, 1996, on Rodger Kram’s treadmill test",
+      "https://carlzimmer.com/?p=9049"
+    ],
+    "christiansen": [
+      "Christiansen 2007, Zoological Journal of the Linnean Society: bite forces of cats",
+      "https://doi.org/10.1111/j.1096-3642.2007.00321.x"
+    ],
+    "wroe-2005": [
+      "Wroe, McHenry and Thomason 2005, Proceedings of the Royal Society B: Bite club",
+      "https://doi.org/10.1098/rspb.2004.2986"
+    ],
+    "waltimo": [
+      "Waltimo and Könönen 1993, Scandinavian Journal of Dental Research: maximal bite force of healthy young adults",
+      "https://doi.org/10.1111/j.1600-0722.1993.tb01658.x"
+    ],
+    "ponitz": [
+      "Ponitz and others 2014, PLoS ONE: Diving-flight aerodynamics of a peregrine falcon",
+      "https://doi.org/10.1371/journal.pone.0086506"
+    ],
+    "guinness-falcon": [
+      "Guinness World Records: fastest bird (diving)",
+      "https://www.guinnessworldrecords.com/world-records/70929-fastest-bird-diving"
+    ],
+    "peter": [
+      "Peter and Kestenholz 1998, Der Ornithologische Beobachter: dives of peregrine and Barbary falcons",
+      "https://www.ala-schweiz.ch/images/stories/pdf/ob/1998_95/OrnitholBeob_1998_95_107_Peter.pdf"
+    ],
+    "tucker": [
+      "Tucker and others 1998, Journal of Experimental Biology: Diving speeds and angles of a gyrfalcon",
+      "https://doi.org/10.1242/jeb.201.13.2061"
+    ],
+    "mccracken": [
+      "McCracken and others 2016, Royal Society Open Science: Airplane tracking documents the fastest flight speeds recorded for bats",
+      "https://doi.org/10.1098/rsos.160398"
+    ],
+    "guinness-swift": [
+      "Guinness World Records on Henningsson and others 2010: fastest bird in level flight",
+      "https://www.guinnessworldrecords.com/world-records/fastest-bird-level-flight"
+    ],
+    "sharp": [
+      "Sharp 1997, Journal of Zoology: Timed running speed of a cheetah",
+      "https://doi.org/10.1111/j.1469-7998.1997.tb04840.x"
+    ],
+    "wilson": [
+      "Wilson and others 2013, Nature: Locomotion dynamics of hunting in wild cheetahs",
+      "https://doi.org/10.1038/nature12295"
+    ],
+    "clark": [
+      "Clark 2009, Proceedings of the Royal Society B: Courtship dives of Anna’s hummingbird",
+      "https://doi.org/10.1098/rspb.2009.0508"
+    ],
+    "walters": [
+      "Walters and Fierstine 1964, Nature: Measurements of swimming speeds of yellowfin tuna and wahoo",
+      "https://doi.org/10.1038/202208b0"
+    ],
+    "eager": [
+      "Eager and others 2021, Animals: racing greyhounds followed by a tracking system",
+      "https://doi.org/10.3390/ani11092687"
+    ],
+    "guinness-horse": [
+      "Guinness World Records: fastest speed for a race horse",
+      "https://www.guinnessworldrecords.com/world-records/fastest-speed-for-a-race-horse"
+    ],
+    "lindstedt": [
+      "Lindstedt and others 1991, Nature: Running energetics in the pronghorn antelope",
+      "https://doi.org/10.1038/353748a0"
+    ],
+    "svendsen": [
+      "Svendsen and others 2016, Biology Open: Maximum swimming speeds of sailfish and three other large marine predatory fish",
+      "https://doi.org/10.1242/bio.019919"
+    ],
+    "marras": [
+      "Marras and others 2015, Integrative and Comparative Biology: Not so fast",
+      "https://doi.org/10.1093/icb/icv017"
+    ],
+    "rohr": [
+      "Rohr and others 2002, Marine Mammal Science: Maximum swim speeds of captive and free-ranging delphinids",
+      "https://doi.org/10.1111/j.1748-7692.2002.tb01014.x"
+    ],
+    "rubin": [
+      "Rubin and others 2016, Journal of Experimental Biology: Exceptional running and turning performance in a mite",
+      "https://doi.org/10.1242/jeb.128652"
+    ],
+    "physorg": [
+      "Phys.org 2014: the mite reported as the fastest animal for its size",
+      "https://phys.org/news/2014-04-mite-world-fastest-animal.html"
+    ],
+    "larabee": [
+      "Larabee and others 2018, Royal Society Open Science: Snap-jaw morphology of Mystrium camillae",
+      "https://doi.org/10.1098/rsos.181447"
+    ],
+    "patek-2004": [
+      "UC Berkeley 2004 on Patek and others, Nature: the punch of the mantis shrimp",
+      "https://www.berkeley.edu/news/media/releases/2004/04/21_shrimp.shtml"
+    ],
+    "adw": [
+      "Animal Diversity Web: black mamba",
+      "https://animaldiversity.org/accounts/Dendroaspis_polylepis/"
+    ],
+    "waller": [
+      "Waller and others 2023, Journal of Fish Biology: cruising and burst speeds of the shortfin mako",
+      "https://europepmc.org/article/MED/37395550"
+    ],
+    "alerstam": [
+      "Alerstam 1987, Ibis: Radar observations of the stoop of the Peregrine Falcon and the Goshawk",
+      "https://doi.org/10.1111/j.1474-919X.1987.tb03207.x"
+    ]
+  }
+}

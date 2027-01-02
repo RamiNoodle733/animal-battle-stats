@@ -1,0 +1,1 @@
+import{i as e,n as t}from"./analytics.MeV8Pe9G.js";e.add(`ja_shelf`),document.querySelector(`[data-ja-shelf]`)?.addEventListener(`click`,e=>{let n=e.target.closest(`a`);n&&t(`ja_shelf`,{tongue:`ja`,game:n.pathname.split(`/`).pop()})});

@@ -1,0 +1,1 @@
+import{c as e,d as t,n}from"./tongue.ESzjwiMF.js";function r(e){return e+(!(e%100>=11&&e%100<=13)&&[`th`,`st`,`nd`,`rd`][e%10]||`th`)}var i=e=>t()===`en`?r(e):n(e),a=(t,n)=>e(n?`You’re {n} this week`:`You’d be {n} this week`,{n:i(t)}),o=(t,r)=>e(`{n} XP more and you pass {name}`,{n:n(t),name:r}),s=({rows:e,place:t})=>e.find(e=>e.rank===t+1);export{i as a,o as i,a as n,r,s as t};

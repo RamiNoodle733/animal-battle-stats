@@ -1,0 +1,232 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build",
+  "ignoreCommand": "node scripts/vercel-ignore-research.js",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/vip/for/:username",
+      "destination": "/vip"
+    },
+    {
+      "source": "/site-activity_xV4PFzoF89",
+      "destination": "/api/community?action=gone"
+    },
+    {
+      "source": "/site-activity_xV4PFzoF89/:path*",
+      "destination": "/api/community?action=gone"
+    },
+    {
+      "source": "/api/admin/analytics",
+      "destination": "/api/community?action=admin-analytics"
+    },
+    {
+      "source": "/api/cron/geolocation-repair",
+      "destination": "/api/community?action=geolocation-repair-cron"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/:path*"
+    },
+    {
+      "source": "/profile/:username",
+      "destination": "/profile"
+    },
+    {
+      "source": "/beat/:username",
+      "destination": "/extreme-diff"
+    },
+    {
+      "source": "/round/:code",
+      "destination": "/round"
+    },
+    {
+      "source": "/league/:code",
+      "destination": "/extreme-diff"
+    },
+    {
+      "source": "/rare-spawn/:code",
+      "destination": "/rare-spawn"
+    },
+    {
+      "source": "/community/:tab",
+      "destination": "/community"
+    },
+    {
+      "source": "/compare/:matchup",
+      "destination": "/api/search?matchup=:matchup"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/beat",
+      "destination": "/animals-i-could-beat-in-a-fight",
+      "permanent": false
+    },
+    {
+      "source": "/try/rare-spawn",
+      "destination": "/rare-spawn",
+      "permanent": false
+    },
+    {
+      "source": "/could-you-beat",
+      "destination": "/animals-i-could-beat-in-a-fight",
+      "permanent": false
+    },
+    {
+      "source": "/guess",
+      "destination": "/extreme-diff?utm_source=video&utm_medium=short-address&utm_campaign=guess#guess",
+      "permanent": false
+    },
+    {
+      "source": "/lion",
+      "destination": "/dont-wake-the-lion?utm_source=video&utm_medium=short-address&utm_campaign=lion",
+      "permanent": false
+    },
+    {
+      "source": "/feral",
+      "destination": "/tier-list/feral-animal-survival?utm_source=video&utm_medium=short-address&utm_campaign=feral",
+      "permanent": false
+    },
+    {
+      "source": "/savannahlife",
+      "destination": "/tier-list/savannah-life?utm_source=video&utm_medium=short-address&utm_campaign=savannahlife",
+      "permanent": false
+    },
+    {
+      "source": "/pixelsavannah",
+      "destination": "/tier-list/pixel-savannah?utm_source=video&utm_medium=short-address&utm_campaign=pixelsavannah",
+      "permanent": false
+    },
+    {
+      "source": "/100men",
+      "destination": "/compare/human-vs-gorilla?na=100&utm_source=video&utm_medium=short-address&utm_campaign=100men",
+      "permanent": false
+    },
+    {
+      "source": "/nfl-mascots",
+      "destination": "/animal-bracket",
+      "permanent": true
+    },
+    {
+      "source": "/nfl-mascots/bracket",
+      "destination": "/animal-bracket",
+      "permanent": true
+    },
+    {
+      "source": "/battle",
+      "destination": "/compare",
+      "permanent": true
+    },
+    {
+      "source": "/methodology",
+      "destination": "/about#model",
+      "permanent": true
+    },
+    {
+      "source": "/battlepoints",
+      "destination": "/profile",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/compare/bald-eagle-vs-pelican",
+      "destination": "/compare?a=bald-eagle&b=pelican",
+      "permanent": true
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/images/favicon-32.png",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/manifest-extreme-diff.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/version.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        }
+      ]
+    },
+    {
+      "source": "/((?!embed/).*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/embed/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors *"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/geolocation-repair",
+      "schedule": "17 8 * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
+}

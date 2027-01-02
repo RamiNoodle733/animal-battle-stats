@@ -1,0 +1,1 @@
+import{c as e,n as t}from"./tongue.ESzjwiMF.js";var n=(n,r)=>e(`{bp} BattlePoints and {xp} XP are waiting for you.`,{bp:t(n),xp:t(r)});export{n as t};

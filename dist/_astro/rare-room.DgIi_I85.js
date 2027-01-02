@@ -1,0 +1,1 @@
+var e=`rare-lobby`,t=e=>`rare-${e}`,n=e=>/^rare-/.test(e||``);export{n,t as r,e as t};

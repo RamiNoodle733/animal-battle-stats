@@ -1,0 +1,1 @@
+import{t as e}from"./loops.mYJStMz9.js";for(let t of document.querySelectorAll(`[data-five]`))e([...t.querySelectorAll(`[data-film]`)]);

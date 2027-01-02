@@ -1,0 +1,1 @@
+import{r as e}from"./join.D73tlmgT.js";var t=new Map;function n(n,r,i){if(window.ABS_USER||window.ABS_UNSURE||t.get(r)===i)return;let a=`abs:offer:`+r;try{if(localStorage.getItem(a)===String(i))return}catch{}t.set(r,i);try{localStorage.setItem(a,String(i))}catch{}n.hidden=!1,e(n,encodeURIComponent(location.pathname+location.search+location.hash))}export{n as offer};

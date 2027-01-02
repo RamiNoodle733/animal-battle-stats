@@ -1,0 +1,1 @@
+var e=`Never Heard Of It`,t=e,n=e=>e>=15;export{t as n,n as r,e as t};

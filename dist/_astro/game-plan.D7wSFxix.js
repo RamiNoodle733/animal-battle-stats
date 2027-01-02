@@ -1,0 +1,1 @@
+function e(e,t){if(!e||!Number.isSafeInteger(t)||t<e.first)return null;let n=(t-e.first)%e.days.length;return{fights:e.days[n],best:e.best[n]}}export{e as t};

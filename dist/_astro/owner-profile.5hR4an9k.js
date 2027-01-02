@@ -1,0 +1,33 @@
+import{n as e}from"./site.DpLm4qQg.js";import{t}from"./animal-search.DAMYfNei.js";import{t as n}from"./person.bubCssx0.js";import{t as r}from"./sunday-mail.Da0rDqNy.js";var i={newFeatures:`Feature and game updates`,sundayPlace:r,tournamentUpdates:`Tournament updates`},a={google:`with Google`,roblox:`with Roblox`,github:`with GitHub`,password:`with a name and password`,"one tap":`with one tap`},o={video:`one of our videos`},s=e=>new Date(e).toLocaleString(`en-US`,{dateStyle:`medium`,timeStyle:`short`}),c=e=>new Date(e).toLocaleDateString(`en-US`,{month:`long`,day:`numeric`}),l=e=>Number(e||0).toLocaleString(`en-US`),u={give:`Give VIP forever`,back:`Take the VIP back`},d=(e,t)=>`${l(e)} ${t}${Number(e)===1?``:`s`}`,f=(e,t,n=``)=>`<div><dt>${e}</dt><dd>${t}${n?`<small>${n}</small>`:``}</dd></div>`;function p(e){let t=Math.floor((Date.now()-new Date(e))/6e4),n=[[1440,`day`],[60,`hour`],[1,`minute`]].find(([e])=>t>=e);return n?`${d(Math.floor(t/n[0]),n[1])} ago`:`Just now`}function m(r,h,g=null){let _=h.private,v=!h.deletedAt&&_.emailConfigured&&_.verified&&_.topics.includes(`newFeatures`),y=_.recent[0],b=_.first&&(_.first.from?`From `+t(o[_.first.from]||_.first.from):`Came straight`)+(_.first.page?` to `+t(_.first.page):_.first.from?``:` here`),x=h.startedAs&&h.startedAs!==h.username?`Signed up as ${t(h.startedAs)}. ${t(h.username)} since ${c(h.since)}.`:``,S=_.seen&&Date.now()-new Date(_.seen)<864e5,C=_.extreme;r.className=`owner-card`,r.innerHTML=`${g?`<header>
+        <span class="oc-face" aria-hidden="true"></span>
+        <div><h3>${t(h.username)}</h3>
+        <p class="oc-marks"><b>Level ${l(h.level)}</b>${h.vip?`<b class="oc-vip">VIP #${l(h.vipNumber)}</b>`:``}${h.role===`user`?``:`<b>${h.owner?`Owner`:t(h.role)}</b>`}${h.shownAs&&h.shownAs!==h.username?`<span>Shown as ${t(h.shownAs)}</span>`:``}</p></div>
+    </header>`:``}
+    <p class="oc-mail"><b>${t(_.email||`No email on file`)}</b>
+        ${_.email?`<small>${_.verified?`Verified · `:``}${t(_.status)}${_.unsubscribedAt?` · ${s(_.unsubscribedAt)}`:``}</small><button class="btn btn-sm" type="button" data-copy>Copy</button>`:``}</p>
+    ${g?.html||``}
+    <dl>
+        ${f(`Signed up`,`${h.createdAt?c(h.createdAt):`Not recorded`} ${a[_.method]||``}`,[b,x,_.needsPassword?`No password yet, so only that device can get in.`:``].filter(Boolean).join(`<br />`))}
+        ${f(`Last seen`,_.seen?p(_.seen):`No visit recorded`,_.seen?`${S?`Came on`:s(_.seen)+` · came on`} ${d(_.daysHere,`day`)}`:``)}
+        ${f(`Where`,t(_.located?.place||`Place unknown`),t(y?.device||_.located?.device||``))}
+        ${f(`Points`,`${l(_.xp)} XP · ${l(_.bp)} BP`,`${d(_.days,`day`)} in a row, best ${l(_.bestDays)}`)}
+        ${f(`Extreme Diff`,C.rounds?d(C.rounds,`round`):`Not played yet`,C.days?`Average ${l(C.average)}, best ${l(C.best)}`:C.rounds?`Best ${l(C.best)}`:``)}
+    </dl>
+    ${g?`<div class="oc-go">${h.deletedAt?``:`<a class="btn btn-gold" href="/profile/${encodeURIComponent(h.username)}">Open profile</a>`}<button class="btn" type="button" data-everybody>Everybody</button></div>`:``}
+    <details class="oc-more"><summary>More about the account</summary>
+        ${u&&u[_.gift]&&!h.deletedAt?`<div class="oc-gift"><button class="btn btn-sm" type="button" data-gift>${u[_.gift]}</button><output role="status">${_.gift===`give`?`Free, and not a sale.`:`VIP #${l(h.vipNumber)}, a gift from you.`}</output></div>`:``}
+        <small>ID · ${t(h.id)}</small>
+        <small>Linked accounts · ${t(_.linked.join(`, `)||`None`)}${_.needsPublicName?` · Name pending`:``}</small>
+        <small>${l(_.lifetimeXp)} lifetime XP · Prestige ${l(_.prestige)} · Best streak of right calls ${l(_.bestCalls)}</small>
+        <small>${_.topics.length?`Selected topics · ${_.topics.map(e=>i[e]).join(`, `)}`:`No notification topics enabled`}</small>
+        ${v?`<form>
+            <b>Write a game update</b>
+            <label>Subject<input class="field" required name="subject" maxlength="120" /></label>
+            <label>Message<textarea class="field" required name="message" maxlength="3000" rows="6"></textarea></label>
+            <small>Only this player will receive it. We add preference and unsubscribe links. One attempt per player per UTC day.</small>
+            <button type="submit" class="btn btn-gold btn-sm">Review and send</button>
+            <output role="status"></output>
+        </form>`:``}
+    </details>
+    ${g?``:`<ol>${_.recent.map(e=>`<li>${e.username&&e.username!==h.username?`<b>${t(e.username)}</b> · `:``}${t([e.type.replaceAll(`_`,` `),e.page].filter(Boolean).join(` · `))}
+        <small>${t([s(e.at),e.place,e.device].filter(Boolean).join(` · `))}</small></li>`).join(``)||`<li>No activity recorded yet.</li>`}</ol>`}`,g&&h.animal&&Promise.resolve(n({profileAnimal:h.animal},`table`)).then(({avatar:e})=>{let t=r.querySelector(`.oc-face`);t&&(t.innerHTML=e)}),r.querySelector(`[data-everybody]`)?.addEventListener(`click`,g?.everybody),u&&r.querySelector(`[data-gift]`)?.addEventListener(`click`,async t=>{let n=t.currentTarget;n.disabled=!0;let{ok:i,body:a}=await e(`admin`,{method:`POST`,body:{op:`vip`,userId:h.id,on:_.gift===`give`}});if(!r.contains(n))return;if(!i){r.querySelector(`.oc-gift output`).textContent=a.error||`Please try again.`,n.disabled=!1;return}let{vip:o,vipNumber:s,gift:c}=a.data.user;m(r,{...h,vip:o,vipNumber:s,private:{..._,gift:c}},g),r.querySelector(`.oc-more`).open=!0}),r.querySelector(`[data-copy]`)?.addEventListener(`click`,async e=>{let t=e.currentTarget;try{await navigator.clipboard.writeText(_.email),t.textContent=`Copied`}catch{t.textContent=`Select the address to copy`}}),r.querySelector(`form`)?.addEventListener(`submit`,async t=>{t.preventDefault();let n=t.currentTarget,r=n.querySelector(`button`);if(r.disabled)return;let i=n.elements.subject.value.trim(),a=n.elements.message.value.trim();if(!i||!a){n.querySelector(`output`).textContent=`Add a subject and a message.`;return}if(!window.confirm(`Send this game update to ${h.username} (${_.email})?\n\n${i}\n\n${a}\n\nPreference and unsubscribe links will be included.`))return;r.disabled=!0;let o=await e(`admin`,{method:`POST`,body:{op:`send-update`,userId:h.id,username:h.username,confirm:!0,subject:i,message:a}});n.querySelector(`output`).textContent=o.ok?`Accepted by the email provider. Delivery unconfirmed.`:o.body.error||`No confirmation. Check delivery before retrying.`,o.ok?n.reset():r.disabled=!1})}export{m as showOwnerDetails};

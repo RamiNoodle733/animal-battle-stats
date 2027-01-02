@@ -1,0 +1,1 @@
+function e(e,t){let n=Array.isArray(t)?t:t.match(/[^、。？！]+[、。？！]*/g);e.replaceChildren(...n.map(e=>Object.assign(document.createElement(`span`),{className:`phrase`,textContent:e})))}export{e as t};

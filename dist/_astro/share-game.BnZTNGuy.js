@@ -1,0 +1,2 @@
+import{n as e}from"./analytics.MeV8Pe9G.js";async function t(t,n,r,i,a=`Copied.`){let o=e=>{i.textContent=e};if(navigator.share&&matchMedia(`(pointer: coarse)`).matches)try{await navigator.share({text:t,url:n}),e(`share`,{method:`native`,content_type:r});return}catch(e){if(e?.name===`AbortError`)return}try{await navigator.clipboard.writeText([t,n].filter(Boolean).join(`
+`)),e(`share`,{method:`copy`,content_type:r}),o(a)}catch{o(n)}}export{t};

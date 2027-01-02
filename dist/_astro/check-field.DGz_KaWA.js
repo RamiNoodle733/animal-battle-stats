@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["_astro/contact-field.Cerhw2-h.js","_astro/contact.RVN8D9Dt.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper.CxFQXtKk.js";var t,n=async()=>t||=await e(()=>import(`./contact-field.Cerhw2-h.js`),__vite__mapDeps([0,1])).catch(()=>null);function r(e){e.addEventListener(`input`,async()=>(await n())?.blocked(e,e.value,!1))}async function i(e,t=e.value){return!!(t&&(await n())?.blocked(e,t,!0))}export{r as n,i as t};

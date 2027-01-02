@@ -1,0 +1,1 @@
+function e(e){let t=e.querySelector(`.is-waiting`);return t?.classList.remove(`is-waiting`),t}function t(t){let n=e(t);for(let e of t.querySelectorAll(`[data-early]`))delete e.dataset.early;n?.getClientRects().length&&n.tappedAs===(n.querySelector(`b`)||n.firstElementChild||n).textContent&&n.click()}export{e as n,t};

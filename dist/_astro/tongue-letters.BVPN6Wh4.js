@@ -1,0 +1,1 @@
+var e={ß:`ss`,æ:`ae`,œ:`oe`,ø:`o`,ł:`l`,đ:`d`,ı:`i`},t=t=>String(t??``).normalize(`NFKC`).toLowerCase().replace(/https?:\/\/\S+|@\w+/g,` `).normalize(`NFD`).replace(/[\u0300-\u036f]/g,``).normalize(`NFC`).replace(/[ßæœøłđı]/g,t=>e[t]).replace(/[^\p{L}]+/gu,` `).trim(),n=e=>e.replace(/[ぁ-ゖ]/g,e=>String.fromCharCode(e.charCodeAt(0)+96));export{n,t};

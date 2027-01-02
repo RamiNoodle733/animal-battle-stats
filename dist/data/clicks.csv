@@ -1,0 +1,392 @@
+animal,left,clicks,per_animal,wikipedia
+Vaquita,10,19704,1970.4,https://en.wikipedia.org/wiki/Vaquita
+Red wolf,38,17218,453.10526315789474,https://en.wikipedia.org/wiki/Red_wolf
+Javan rhinoceros,74,13056,176.43243243243242,https://en.wikipedia.org/wiki/Javan_rhinoceros
+Sumatran rhinoceros,80,12482,156.025,https://en.wikipedia.org/wiki/Sumatran_rhinoceros
+Amur leopard,130,16250,125,https://en.wikipedia.org/wiki/Amur_leopard
+Przewalski's horse,387,37620,97.20930232558139,https://en.wikipedia.org/wiki/Przewalski's_horse
+Hainan black crested gibbon,25,1642,65.68,https://en.wikipedia.org/wiki/Hainan_black_crested_gibbon
+Siberian tiger,756,40078,53.01322751322751,https://en.wikipedia.org/wiki/Siberian_tiger
+Giant panda,1864,82559,44.29130901287554,https://en.wikipedia.org/wiki/Giant_panda
+Rice's whale,100,3320,33.2,https://en.wikipedia.org/wiki/Rice's_whale
+Cat Ba langur,70,1980,28.285714285714285,https://en.wikipedia.org/wiki/Cat_Ba_langur
+Asiatic lion,891,24485,27.480359147025812,https://en.wikipedia.org/wiki/Asiatic_lion
+North Atlantic right whale,380,9997,26.307894736842105,https://en.wikipedia.org/wiki/North_Atlantic_right_whale
+Black-footed ferret,496,11651,23.489919354838708,https://en.wikipedia.org/wiki/Black-footed_ferret
+African wild dog,1676,32250,19.242243436754176,https://en.wikipedia.org/wiki/African_wild_dog
+Iriomote cat,250,4487,17.948,https://en.wikipedia.org/wiki/Iriomote_cat
+Ethiopian wolf,440,7118,16.177272727272726,https://en.wikipedia.org/wiki/Ethiopian_wolf
+Saola,750,11834,15.778666666666666,https://en.wikipedia.org/wiki/Saola
+Tiger,5578,87241,15.640193617784153,https://en.wikipedia.org/wiki/Tiger
+Tamaraw,430,6593,15.332558139534884,https://en.wikipedia.org/wiki/Tamaraw
+African wild ass,600,8047,13.411666666666667,https://en.wikipedia.org/wiki/African_wild_ass
+Addax,500,4553,9.106,https://en.wikipedia.org/wiki/Addax
+Pygmy hippopotamus,2499,22366,8.949979991996798,https://en.wikipedia.org/wiki/Pygmy_hippopotamus
+Cheetah,7100,57227,8.060140845070423,https://en.wikipedia.org/wiki/Cheetah
+European bison,2518,19930,7.915011914217633,https://en.wikipedia.org/wiki/European_bison
+Dama gazelle,250,1851,7.404,https://en.wikipedia.org/wiki/Dama_gazelle
+Saimaa ringed seal,500,3477,6.954,https://en.wikipedia.org/wiki/Saimaa_ringed_seal
+Persian leopard,1100,7167,6.515454545454546,https://en.wikipedia.org/wiki/Panthera_pardus_tulliana
+Eastern black crested gibbon,129,792,6.1395348837209305,https://en.wikipedia.org/wiki/Eastern_black_crested_gibbon
+Arabian oryx,1220,7462,6.116393442622951,https://en.wikipedia.org/wiki/Arabian_oryx
+Malabar large-spotted civet,250,1478,5.912,https://en.wikipedia.org/wiki/Malabar_large-spotted_civet
+Mediterranean monk seal,1000,5364,5.364,https://en.wikipedia.org/wiki/Mediterranean_monk_seal
+Snow leopard,10000,52674,5.2674,https://en.wikipedia.org/wiki/Snow_leopard
+Wild Bactrian camel,1840,7843,4.2625,https://en.wikipedia.org/wiki/Wild_Bactrian_camel
+Iberian lynx,2401,10120,4.2149104539775095,https://en.wikipedia.org/wiki/Iberian_lynx
+Scimitar oryx,1452,5448,3.7520661157024793,https://en.wikipedia.org/wiki/Scimitar_oryx
+Indian rhinoceros,4075,14836,3.6407361963190183,https://en.wikipedia.org/wiki/Indian_rhinoceros
+Lion,25670,91102,3.5489676665368135,https://en.wikipedia.org/wiki/Lion
+Hawaiian monk seal,1607,5336,3.3204729309271936,https://en.wikipedia.org/wiki/Hawaiian_monk_seal
+Malayan tapir,2500,8097,3.2388,https://en.wikipedia.org/wiki/Malayan_tapir
+Eld's deer,700,2233,3.19,https://en.wikipedia.org/wiki/Eld's_deer
+Cozumel raccoon,955,2996,3.13717277486911,https://en.wikipedia.org/wiki/Cozumel_raccoon
+Delacour's langur,275,840,3.0545454545454547,https://en.wikipedia.org/wiki/Delacour's_langur
+Fossa,8626,25866,2.9986088569441223,https://en.wikipedia.org/wiki/Fossa_(animal)
+Black rhinoceros,5630,15799,2.806216696269982,https://en.wikipedia.org/wiki/Black_rhinoceros
+Clouded leopard,5580,15620,2.7992831541218637,https://en.wikipedia.org/wiki/Clouded_leopard
+Hirola,466,1286,2.759656652360515,https://en.wikipedia.org/wiki/Hirola
+Blue whale,25000,68259,2.73036,https://en.wikipedia.org/wiki/Blue_whale
+Tonkin snub-nosed monkey,250,665,2.66,https://en.wikipedia.org/wiki/Tonkin_snub-nosed_monkey
+Polar bear,31000,79204,2.5549677419354837,https://en.wikipedia.org/wiki/Polar_bear
+Yangtze finless porpoise,1426,3631,2.546283309957924,https://en.wikipedia.org/wiki/Yangtze_finless_porpoise
+Visayan spotted deer,1100,2611,2.3736363636363635,https://en.wikipedia.org/wiki/Visayan_spotted_deer
+Persian fallow deer,1100,2496,2.269090909090909,https://en.wikipedia.org/wiki/Persian_fallow_deer
+Dhole,10500,23790,2.2657142857142856,https://en.wikipedia.org/wiki/Dhole
+Darwin's fox,2499,5646,2.2593037214885956,https://en.wikipedia.org/wiki/Darwin's_fox
+North Pacific right whale,2108,4623,2.1930740037950662,https://en.wikipedia.org/wiki/North_Pacific_right_whale
+Giant otter,6450,13528,2.0973643410852714,https://en.wikipedia.org/wiki/Giant_otter
+Grévy's zebra,2680,5614,2.0947761194029852,https://en.wikipedia.org/wiki/Gr%C3%A9vy's_zebra
+Wild water buffalo,4000,7443,1.86075,https://en.wikipedia.org/wiki/Wild_water_buffalo
+Bay cat,2500,4526,1.8104,https://en.wikipedia.org/wiki/Bay_cat
+Walia ibex,975,1731,1.7753846153846153,https://en.wikipedia.org/wiki/Walia_ibex
+Baird's tapir,2300,4066,1.7678260869565217,https://en.wikipedia.org/wiki/Baird's_tapir
+Indus river dolphin,1800,3125,1.7361111111111112,https://en.wikipedia.org/wiki/Indus_river_dolphin
+Raffles' banded langur,400,684,1.71,https://en.wikipedia.org/wiki/Raffles'_banded_langur
+Bawean deer,500,826,1.652,https://en.wikipedia.org/wiki/Bawean_deer
+Maned wolf,17000,27619,1.6246470588235293,https://en.wikipedia.org/wiki/Maned_wolf
+Nilgiri tahr,2655,4078,1.535969868173258,https://en.wikipedia.org/wiki/Nilgiri_tahr
+Eastern gorilla,6000,9205,1.5341666666666667,https://en.wikipedia.org/wiki/Eastern_gorilla
+Flat-headed cat,2499,3813,1.525810324129652,https://en.wikipedia.org/wiki/Flat-headed_cat
+American bison,31000,43858,1.414774193548387,https://en.wikipedia.org/wiki/American_bison
+Golden bamboo lemur,1000,1391,1.391,https://en.wikipedia.org/wiki/Golden_bamboo_lemur
+Sloth bear,20000,26429,1.32145,https://en.wikipedia.org/wiki/Sloth_bear
+Markhor,9700,12665,1.3056701030927835,https://en.wikipedia.org/wiki/Markhor
+White rhinoceros,18064,23446,1.2979406554472985,https://en.wikipedia.org/wiki/White_rhinoceros
+South Andean deer,1500,1929,1.286,https://en.wikipedia.org/wiki/South_Andean_deer
+Jaguar,64000,74302,1.16096875,https://en.wikipedia.org/wiki/Jaguar
+Ganges river dolphin,6324,7107,1.1238140417457305,https://en.wikipedia.org/wiki/Ganges_river_dolphin
+Orca,100000,111212,1.11212,https://en.wikipedia.org/wiki/Orca
+Barasingha,5050,5529,1.094851485148515,https://en.wikipedia.org/wiki/Barasingha
+Striped hyena,14000,15311,1.0936428571428571,https://en.wikipedia.org/wiki/Striped_hyena
+Spectacled bear,18000,18892,1.0495555555555556,https://en.wikipedia.org/wiki/Spectacled_bear
+Golden lion tamarin,4800,5032,1.0483333333333333,https://en.wikipedia.org/wiki/Golden_lion_tamarin
+Mountain tapir,2500,2592,1.0368,https://en.wikipedia.org/wiki/Mountain_tapir
+Island fox,5500,5629,1.0234545454545454,https://en.wikipedia.org/wiki/Island_fox
+Silky sifaka,1000,1014,1.014,https://en.wikipedia.org/wiki/Silky_sifaka
+Black-footed cat,13867,14052,1.0133410254561188,https://en.wikipedia.org/wiki/Black-footed_cat
+Popa langur,250,243,0.972,https://en.wikipedia.org/wiki/Popa_langur
+Banteng,8000,7676,0.9595,https://en.wikipedia.org/wiki/Banteng
+Père David's deer,10205,9666,0.9471827535521803,https://en.wikipedia.org/wiki/P%C3%A8re_David's_deer
+Black crested gibbon,2000,1885,0.9425,https://en.wikipedia.org/wiki/Black_crested_gibbon
+Greater bamboo lemur,1000,912,0.912,https://en.wikipedia.org/wiki/Greater_bamboo_lemur
+Bonobo,50000,45522,0.91044,https://en.wikipedia.org/wiki/Bonobo
+Blond capuchin,500,449,0.898,https://en.wikipedia.org/wiki/Blond_capuchin
+Nubian ibex,4500,3982,0.8848888888888888,https://en.wikipedia.org/wiki/Nubian_ibex
+Hippopotamus,130000,113726,0.8748153846153847,https://en.wikipedia.org/wiki/Hippopotamus
+Sarawak surili,500,427,0.854,https://en.wikipedia.org/wiki/Sarawak_surili
+Andean mountain cat,4354,3590,0.8245291685806155,https://en.wikipedia.org/wiki/Andean_mountain_cat
+White-headed langur,600,489,0.815,https://en.wikipedia.org/wiki/White-headed_langur
+Perrier's sifaka,500,403,0.806,https://en.wikipedia.org/wiki/Perrier's_sifaka
+Lion-tailed macaque,4000,3188,0.797,https://en.wikipedia.org/wiki/Lion-tailed_macaque
+Arunachal macaque,569,453,0.7961335676625659,https://en.wikipedia.org/wiki/Arunachal_macaque
+Okapi,50000,38595,0.7719,https://en.wikipedia.org/wiki/Okapi
+Superagüi lion tamarin,400,305,0.7625,https://en.wikipedia.org/wiki/Superag%C3%BCi_lion_tamarin
+Anhui musk deer,800,588,0.735,https://en.wikipedia.org/wiki/Anhui_musk_deer
+Oncilla,10208,7468,0.7315830721003135,https://en.wikipedia.org/wiki/Oncilla
+Gee's golden langur,6500,4663,0.7173846153846154,https://en.wikipedia.org/wiki/Gee's_golden_langur
+Gaur,35000,24662,0.7046285714285714,https://en.wikipedia.org/wiki/Gaur
+Wild yak,10000,6972,0.6972,https://en.wikipedia.org/wiki/Wild_yak
+Southern muriqui,1200,779,0.6491666666666667,https://en.wikipedia.org/wiki/Southern_muriqui
+Calamian deer,1359,869,0.6394407652685798,https://en.wikipedia.org/wiki/Calamian_deer
+Gray snub-nosed monkey,750,478,0.6373333333333333,https://en.wikipedia.org/wiki/Gray_snub-nosed_monkey
+Northern muriqui,1000,634,0.634,https://en.wikipedia.org/wiki/Northern_muriqui
+Southern right whale,13600,8549,0.6286029411764706,https://en.wikipedia.org/wiki/Southern_right_whale
+Bowhead whale,43000,26892,0.6253953488372093,https://en.wikipedia.org/wiki/Bowhead_whale
+Atlantic humpback dolphin,1500,929,0.6193333333333333,https://en.wikipedia.org/wiki/Atlantic_humpback_dolphin
+Sumatran orangutan,14613,8971,0.6139054266748786,https://en.wikipedia.org/wiki/Sumatran_orangutan
+Myanmar snub-nosed monkey,950,575,0.6052631578947368,https://en.wikipedia.org/wiki/Myanmar_snub-nosed_monkey
+Central Asian red deer,2500,1440,0.576,https://en.wikipedia.org/wiki/Central_Asian_red_deer
+Brown hyena,10111,5790,0.5726436554247849,https://en.wikipedia.org/wiki/Brown_hyena
+Red slender loris,2650,1487,0.5611320754716981,https://en.wikipedia.org/wiki/Red_slender_loris
+Asian golden cat,12000,6689,0.5574166666666667,https://en.wikipedia.org/wiki/Asian_golden_cat
+Barbary sheep,10000,5568,0.5568,https://en.wikipedia.org/wiki/Barbary_sheep
+Perrin's beaked whale,1164,631,0.5420962199312714,https://en.wikipedia.org/wiki/Perrin's_beaked_whale
+Arabian tahr,2450,1288,0.5257142857142857,https://en.wikipedia.org/wiki/Arabian_tahr
+Black snub-nosed monkey,2000,1032,0.516,https://en.wikipedia.org/wiki/Black_snub-nosed_monkey
+Gray-shanked douc,700,361,0.5157142857142857,https://en.wikipedia.org/wiki/Gray-shanked_douc
+Otter civet,2490,1247,0.5008032128514056,https://en.wikipedia.org/wiki/Otter_civet
+Giraffe,97562,46540,0.47702999118509254,https://en.wikipedia.org/wiki/Giraffe
+Kipunji,1800,842,0.4677777777777778,https://en.wikipedia.org/wiki/Kipunji
+La Plata dolphin,4500,2093,0.4651111111111111,https://en.wikipedia.org/wiki/La_Plata_dolphin
+Spotted hyena,47000,21403,0.4553829787234043,https://en.wikipedia.org/wiki/Spotted_hyena
+Rhim gazelle,2500,1120,0.448,https://en.wikipedia.org/wiki/Rhim_gazelle
+Hector's dolphin,7381,3306,0.4479067876981439,https://en.wikipedia.org/wiki/Hector's_dolphin
+Gray whale,21000,9393,0.4472857142857143,https://en.wikipedia.org/wiki/Gray_whale
+Narwhal,123000,54734,0.4449918699186992,https://en.wikipedia.org/wiki/Narwhal
+Mouflon,26500,11571,0.43664150943396224,https://en.wikipedia.org/wiki/Mouflon
+Mountain anoa,2500,1063,0.4252,https://en.wikipedia.org/wiki/Mountain_anoa
+Golden snub-nosed monkey,20000,8162,0.4081,https://en.wikipedia.org/wiki/Golden_snub-nosed_monkey
+Barbary macaque,21000,8403,0.40014285714285713,https://en.wikipedia.org/wiki/Barbary_macaque
+François' langur,2500,983,0.3932,https://en.wikipedia.org/wiki/Fran%C3%A7ois'_langur
+Przewalski's gazelle,1635,633,0.3871559633027523,https://en.wikipedia.org/wiki/Przewalski's_gazelle
+Kashmir gray langur,1500,557,0.37133333333333335,https://en.wikipedia.org/wiki/Kashmir_gray_langur
+Pallas's cat,98000,36271,0.3701122448979592,https://en.wikipedia.org/wiki/Pallas's_cat
+South American tapir,15992,5796,0.3624312156078039,https://en.wikipedia.org/wiki/South_American_tapir
+Cotton-top tamarin,7400,2583,0.34905405405405404,https://en.wikipedia.org/wiki/Cotton-top_tamarin
+Barbara Brown's titi monkey,1000,346,0.346,https://en.wikipedia.org/wiki/Barbara_Brown's_titi_monkey
+Marbled cat,10000,3368,0.3368,https://en.wikipedia.org/wiki/Marbled_cat
+Leopard seal,102600,33987,0.3312573099415205,https://en.wikipedia.org/wiki/Leopard_seal
+Sunda clouded leopard,10000,3181,0.3181,https://en.wikipedia.org/wiki/Sunda_clouded_leopard
+Black lion tamarin,1600,502,0.31375,https://en.wikipedia.org/wiki/Black_lion_tamarin
+Lowland anoa,5000,1568,0.3136,https://en.wikipedia.org/wiki/Lowland_anoa
+Bongo,25000,7525,0.301,https://en.wikipedia.org/wiki/Bongo_(antelope)
+Southern tigrina,6047,1788,0.29568381015379525,https://en.wikipedia.org/wiki/Leopardus_guttulus
+New Zealand sea lion,10000,2943,0.2943,https://en.wikipedia.org/wiki/New_Zealand_sea_lion
+Tana River mangabey,1000,293,0.293,https://en.wikipedia.org/wiki/Tana_River_mangabey
+Humpback whale,135000,38827,0.2876074074074074,https://en.wikipedia.org/wiki/Humpback_whale
+Golden-headed lion tamarin,2500,710,0.284,https://en.wikipedia.org/wiki/Golden-headed_lion_tamarin
+Mountain nyala,4000,1127,0.28175,https://en.wikipedia.org/wiki/Mountain_nyala
+Asian black bear,61000,16952,0.2779016393442623,https://en.wikipedia.org/wiki/Asian_black_bear
+Silvery gibbon,4500,1211,0.26911111111111113,https://en.wikipedia.org/wiki/Silvery_gibbon
+Eurasian lynx,69510,18700,0.26902603941878867,https://en.wikipedia.org/wiki/Eurasian_lynx
+Four-horned antelope,10000,2645,0.2645,https://en.wikipedia.org/wiki/Four-horned_antelope
+Javan rusa,20000,5251,0.26255,https://en.wikipedia.org/wiki/Javan_rusa
+Blackbuck,50000,12920,0.2584,https://en.wikipedia.org/wiki/Blackbuck
+Brown bear,200000,50658,0.25329,https://en.wikipedia.org/wiki/Brown_bear
+Giant eland,14200,3531,0.24866197183098593,https://en.wikipedia.org/wiki/Giant_eland
+Thorold's deer,7000,1697,0.24242857142857144,https://en.wikipedia.org/wiki/Thorold's_deer
+Jentink's duiker,2000,484,0.242,https://en.wikipedia.org/wiki/Jentink's_duiker
+Nilgai,100000,23553,0.23553,https://en.wikipedia.org/wiki/Nilgai
+Madame Berthe's mouse lemur,8000,1825,0.228125,https://en.wikipedia.org/wiki/Madame_Berthe's_mouse_lemur
+Alpine ibex,53000,11582,0.21852830188679245,https://en.wikipedia.org/wiki/Alpine_ibex
+Tibetan fox,37000,7975,0.21554054054054053,https://en.wikipedia.org/wiki/Tibetan_fox
+Lac Alaotra bamboo lemur,2500,529,0.2116,https://en.wikipedia.org/wiki/Lac_Alaotra_bamboo_lemur
+Abbott's duiker,1500,309,0.206,https://en.wikipedia.org/wiki/Abbott's_duiker
+Sea otter,128902,26355,0.20445764999767266,https://en.wikipedia.org/wiki/Sea_otter
+Beluga whale,136000,27728,0.20388235294117646,https://en.wikipedia.org/wiki/Beluga_whale
+West Caucasian tur,5000,993,0.1986,https://en.wikipedia.org/wiki/West_Caucasian_tur
+Mountain gazelle,10000,1951,0.1951,https://en.wikipedia.org/wiki/Mountain_gazelle
+Dibatag,4000,778,0.1945,https://en.wikipedia.org/wiki/Dibatag
+Galápagos sea lion,16000,3104,0.194,https://en.wikipedia.org/wiki/Gal%C3%A1pagos_sea_lion
+Zanzibar red colobus,5862,1126,0.19208461276015013,https://en.wikipedia.org/wiki/Zanzibar_red_colobus
+Muskox,127102,24188,0.19030385045081902,https://en.wikipedia.org/wiki/Muskox
+Nile lechwe,4291,796,0.18550454439524586,https://en.wikipedia.org/wiki/Nile_lechwe
+Bighorn sheep,84000,15248,0.18152380952380953,https://en.wikipedia.org/wiki/Bighorn_sheep
+Australian sea lion,12690,2275,0.17927501970055162,https://en.wikipedia.org/wiki/Australian_sea_lion
+Northern bottlenose whale,10000,1744,0.1744,https://en.wikipedia.org/wiki/Northern_bottlenose_whale
+Mountain goat,117200,19978,0.17046075085324233,https://en.wikipedia.org/wiki/Mountain_goat
+Fin whale,100000,16909,0.16909,https://en.wikipedia.org/wiki/Fin_whale
+Cuvier's gazelle,4560,767,0.1682017543859649,https://en.wikipedia.org/wiki/Cuvier's_gazelle
+Chinese mountain cat,47081,6972,0.14808521484250547,https://en.wikipedia.org/wiki/Chinese_mountain_cat
+Black wildebeest,18000,2599,0.1443888888888889,https://en.wikipedia.org/wiki/Black_wildebeest
+Mentawai langur,1200,172,0.14333333333333334,https://en.wikipedia.org/wiki/Mentawai_langur
+Japanese macaque,114431,15427,0.1348148666008337,https://en.wikipedia.org/wiki/Japanese_macaque
+Southern pudú,10000,1330,0.133,https://en.wikipedia.org/wiki/Southern_pud%C3%BA
+Commerson's dolphin,22000,2803,0.12740909090909092,https://en.wikipedia.org/wiki/Commerson's_dolphin
+East African oryx,13000,1617,0.12438461538461539,https://en.wikipedia.org/wiki/East_African_oryx
+Nyala,36500,4494,0.12312328767123287,https://en.wikipedia.org/wiki/Nyala
+Bornean orangutan,104700,12646,0.12078319006685768,https://en.wikipedia.org/wiki/Bornean_orangutan
+Walrus,295000,35241,0.11946101694915254,https://en.wikipedia.org/wiki/Walrus
+Bryde's whale,100000,11648,0.11648,https://en.wikipedia.org/wiki/Bryde's_whale
+Leopard,461512,52719,0.11423104924682348,https://en.wikipedia.org/wiki/Leopard
+Mountain zebra,34979,3879,0.11089510849366763,https://en.wikipedia.org/wiki/Mountain_zebra
+Bush dog,110000,12156,0.1105090909090909,https://en.wikipedia.org/wiki/Bush_dog
+Urial,30000,3291,0.1097,https://en.wikipedia.org/wiki/Urial
+Arabian gazelle,12000,1308,0.109,https://en.wikipedia.org/wiki/Arabian_gazelle
+Long-tailed goral,10000,1054,0.1054,https://en.wikipedia.org/wiki/Long-tailed_goral
+Grandidier's mongoose,3540,371,0.10480225988700564,https://en.wikipedia.org/wiki/Grandidier's_mongoose
+Ross seal,40000,4012,0.1003,https://en.wikipedia.org/wiki/Ross_seal
+Baikal seal,108200,10683,0.09873382624768946,https://en.wikipedia.org/wiki/Baikal_seal
+Cuvier's beaked whale,100000,9856,0.09856,https://en.wikipedia.org/wiki/Cuvier's_beaked_whale
+Chimpanzee,470000,44696,0.09509787234042553,https://en.wikipedia.org/wiki/Chimpanzee
+Klipspringer,42000,3916,0.09323809523809524,https://en.wikipedia.org/wiki/Klipspringer
+Sangihe tarsier,2795,252,0.09016100178890876,https://en.wikipedia.org/wiki/Sangihe_tarsier
+Australian snubfin dolphin,10000,887,0.0887,https://en.wikipedia.org/wiki/Australian_snubfin_dolphin
+Onager,108300,9247,0.08538319482917821,https://en.wikipedia.org/wiki/Onager
+Soemmerring's gazelle,7500,638,0.08506666666666667,https://en.wikipedia.org/wiki/Soemmerring's_gazelle
+Pale fox,19999,1677,0.08385419270963548,https://en.wikipedia.org/wiki/Pale_fox
+Grey rhebok,18000,1473,0.08183333333333333,https://en.wikipedia.org/wiki/Grey_rhebok
+Pagai Island macaque,3700,287,0.07756756756756757,https://en.wikipedia.org/wiki/Pagai_Island_macaque
+Sei whale,80000,6065,0.0758125,https://en.wikipedia.org/wiki/Sei_whale
+Aquatic genet,10000,755,0.0755,https://en.wikipedia.org/wiki/Aquatic_genet
+Heuglin's gazelle,3500,263,0.07514285714285714,https://en.wikipedia.org/wiki/Heuglin's_gazelle
+Hairy-fronted muntjac,8500,635,0.07470588235294118,https://en.wikipedia.org/wiki/Hairy-fronted_muntjac
+Galápagos fur seal,15000,1057,0.07046666666666666,https://en.wikipedia.org/wiki/Gal%C3%A1pagos_fur_seal
+Indochinese grey langur,2500,176,0.0704,https://en.wikipedia.org/wiki/Indochinese_grey_langur
+Beira,7000,492,0.07028571428571428,https://en.wikipedia.org/wiki/Beira_(antelope)
+Sulawesi palm civet,9000,628,0.06977777777777777,https://en.wikipedia.org/wiki/Sulawesi_palm_civet
+Hose's palm civet,9500,633,0.06663157894736842,https://en.wikipedia.org/wiki/Hose's_palm_civet
+Sechuran fox,15000,979,0.06526666666666667,https://en.wikipedia.org/wiki/Sechuran_fox
+Japanese serow,100000,6322,0.06322,https://en.wikipedia.org/wiki/Japanese_serow
+Sable antelope,75000,4626,0.06168,https://en.wikipedia.org/wiki/Sable_antelope
+Common eland,136000,8302,0.061044117647058825,https://en.wikipedia.org/wiki/Common_eland
+Nilgiri langur,20000,1217,0.06085,https://en.wikipedia.org/wiki/Nilgiri_langur
+Taruca,21000,1245,0.05928571428571429,https://en.wikipedia.org/wiki/Taruca
+Steller sea lion,160867,9401,0.058439580523040775,https://en.wikipedia.org/wiki/Steller_sea_lion
+Red-fronted gazelle,12000,695,0.057916666666666665,https://en.wikipedia.org/wiki/Red-fronted_gazelle
+West African oyan,10000,546,0.0546,https://en.wikipedia.org/wiki/West_African_oyan
+Caspian seal,68000,3679,0.05410294117647059,https://en.wikipedia.org/wiki/Caspian_seal
+Kiang,70000,3749,0.05355714285714286,https://en.wikipedia.org/wiki/Kiang
+Wild goat,110000,5858,0.05325454545454546,https://en.wikipedia.org/wiki/Wild_goat
+Sanje mangabey,3500,178,0.05085714285714286,https://en.wikipedia.org/wiki/Sanje_mangabey
+Australian humpback dolphin,10000,502,0.0502,https://en.wikipedia.org/wiki/Australian_humpback_dolphin
+Argali,107000,5309,0.04961682242990654,https://en.wikipedia.org/wiki/Argali
+Kodkod,101294,4984,0.04920330917922088,https://en.wikipedia.org/wiki/Kodkod
+Juan Fernández fur seal,16000,779,0.0486875,https://en.wikipedia.org/wiki/Juan_Fern%C3%A1ndez_fur_seal
+Red goral,10000,472,0.0472,https://en.wikipedia.org/wiki/Red_goral
+Simakobu,17300,756,0.04369942196531792,https://en.wikipedia.org/wiki/Pig-tailed_langur
+Chamois,300000,13033,0.043443333333333334,https://en.wikipedia.org/wiki/Chamois
+Moose,1440000,59538,0.04134583333333333,https://en.wikipedia.org/wiki/Moose
+Guadalupe fur seal,20084,821,0.040878311093407685,https://en.wikipedia.org/wiki/Guadalupe_fur_seal
+Sperm whale,2000000,78970,0.039485,https://en.wikipedia.org/wiki/Sperm_whale
+American black bear,950000,36852,0.03879157894736842,https://en.wikipedia.org/wiki/American_black_bear
+Gerenuk,95000,3675,0.038684210526315786,https://en.wikipedia.org/wiki/Gerenuk
+Gray-headed lemur,7265,276,0.03799036476256022,https://en.wikipedia.org/wiki/Gray-headed_lemur
+Zebra duiker,15000,565,0.03766666666666667,https://en.wikipedia.org/wiki/Zebra_duiker
+Western gorilla,316000,11890,0.037626582278481015,https://en.wikipedia.org/wiki/Western_gorilla
+Iberian ibex,100000,3586,0.03586,https://en.wikipedia.org/wiki/Iberian_ibex
+Kloss's gibbon,17500,627,0.03582857142857143,https://en.wikipedia.org/wiki/Kloss's_gibbon
+Dall sheep,126000,4442,0.03525396825396825,https://en.wikipedia.org/wiki/Dall_sheep
+Moor macaque,10000,342,0.0342,https://en.wikipedia.org/wiki/Moor_macaque
+African buffalo,573000,18919,0.0330174520069808,https://en.wikipedia.org/wiki/African_buffalo
+Small red brocket,8500,275,0.03235294117647059,https://en.wikipedia.org/wiki/Small_red_brocket
+Chinkara,100000,3213,0.03213,https://en.wikipedia.org/wiki/Chinkara
+Capped langur,18600,596,0.03204301075268817,https://en.wikipedia.org/wiki/Capped_langur
+Siau Island tarsier,12470,396,0.031756214915797915,https://en.wikipedia.org/wiki/Siau_Island_tarsier
+Coimbra Filho's titi,4500,142,0.03155555555555556,https://en.wikipedia.org/wiki/Coimbra_Filho's_titi
+Crested servaline genet,7000,218,0.031142857142857142,https://en.wikipedia.org/wiki/Crested_servaline_genet
+Arctic fox,999999,30902,0.030902030902030902,https://en.wikipedia.org/wiki/Arctic_fox
+Roan antelope,76000,2254,0.029657894736842105,https://en.wikipedia.org/wiki/Roan_antelope
+Vicuña,527691,15182,0.028770625233327837,https://en.wikipedia.org/wiki/Vicu%C3%B1a
+Southern elephant seal,650000,18654,0.028698461538461537,https://en.wikipedia.org/wiki/Southern_elephant_seal
+Dorcas gazelle,99999,2860,0.028600286002860027,https://en.wikipedia.org/wiki/Dorcas_gazelle
+Javan surili,12000,337,0.02808333333333333,https://en.wikipedia.org/wiki/Javan_surili
+Thomson's gazelle,207361,5309,0.02560269288824803,https://en.wikipedia.org/wiki/Thomson's_gazelle
+Bourlon's genet,9850,238,0.02416243654822335,https://en.wikipedia.org/wiki/Bourlon's_genet
+Pronghorn,1000000,23870,0.02387,https://en.wikipedia.org/wiki/Pronghorn
+East Caucasian tur,32000,737,0.02303125,https://en.wikipedia.org/wiki/East_Caucasian_tur
+Tibetan antelope,150000,3446,0.02297333333333333,https://en.wikipedia.org/wiki/Tibetan_antelope
+Northern elephant seal,239000,5201,0.021761506276150627,https://en.wikipedia.org/wiki/Northern_elephant_seal
+Bontebok,79369,1727,0.021759125099220098,https://en.wikipedia.org/wiki/Bontebok
+Rough-toothed dolphin,150000,3183,0.02122,https://en.wikipedia.org/wiki/Rough-toothed_dolphin
+Common minke whale,200000,4235,0.021175,https://en.wikipedia.org/wiki/Common_minke_whale
+Plains zebra,500000,10499,0.020998,https://en.wikipedia.org/wiki/Plains_zebra
+Mountain reedbuck,36000,698,0.01938888888888889,https://en.wikipedia.org/wiki/Mountain_reedbuck
+Red forest duiker,42000,811,0.01930952380952381,https://en.wikipedia.org/wiki/Red_forest_duiker
+Siberut macaque,18438,351,0.019036771884152294,https://en.wikipedia.org/wiki/Siberut_macaque
+Gemsbok,373000,7019,0.01881769436997319,https://en.wikipedia.org/wiki/Gemsbok
+Harbor seal,640000,12035,0.0188046875,https://en.wikipedia.org/wiki/Harbor_seal
+Waterbuck,200000,3750,0.01875,https://en.wikipedia.org/wiki/Waterbuck
+Pyrenean chamois,50000,933,0.01866,https://en.wikipedia.org/wiki/Pyrenean_chamois
+Royal antelope,62000,1149,0.018532258064516128,https://en.wikipedia.org/wiki/Royal_antelope
+California sea lion,387646,7056,0.01820217414857886,https://en.wikipedia.org/wiki/California_sea_lion
+Reindeer,2890400,51966,0.017978826460005537,https://en.wikipedia.org/wiki/Reindeer
+Pampas deer,80000,1430,0.017875,https://en.wikipedia.org/wiki/Pampas_deer
+Snow sheep,95000,1670,0.01757894736842105,https://en.wikipedia.org/wiki/Snow_sheep
+Goitered gazelle,140000,2420,0.017285714285714286,https://en.wikipedia.org/wiki/Goitered_gazelle
+Golden-crowned sifaka,26000,432,0.016615384615384615,https://en.wikipedia.org/wiki/Golden-crowned_sifaka
+Lesser kudu,118000,1954,0.016559322033898306,https://en.wikipedia.org/wiki/Lesser_kudu
+Natuna Island surili,10000,157,0.0157,https://en.wikipedia.org/wiki/Natuna_Island_surili
+Aders's duiker,20000,309,0.01545,https://en.wikipedia.org/wiki/Aders's_duiker
+Silver dik-dik,30000,456,0.0152,https://en.wikipedia.org/wiki/Silver_dik-dik
+Sitatunga,170000,2570,0.015117647058823529,https://en.wikipedia.org/wiki/Sitatunga
+Roosmalens' dwarf marmoset,30000,450,0.015,https://en.wikipedia.org/wiki/Roosmalens'_dwarf_marmoset
+Lechwe,158750,2350,0.014803149606299212,https://en.wikipedia.org/wiki/Lechwe
+Greater kudu,482000,6990,0.014502074688796681,https://en.wikipedia.org/wiki/Greater_kudu
+Bobcat,3571681,51256,0.01435066569494868,https://en.wikipedia.org/wiki/Bobcat
+New Zealand fur seal,200000,2795,0.013975,https://en.wikipedia.org/wiki/New_Zealand_fur_seal
+Red-eared guenon,20000,274,0.0137,https://en.wikipedia.org/wiki/Red-eared_guenon
+Hoary fox,96000,1303,0.013572916666666667,https://en.wikipedia.org/wiki/Hoary_fox
+Siberian ibex,250000,3264,0.013056,https://en.wikipedia.org/wiki/Siberian_ibex
+Hooded seal,316832,4128,0.01302898697101303,https://en.wikipedia.org/wiki/Hooded_seal
+Grey seal,632000,7811,0.012359177215189874,https://en.wikipedia.org/wiki/Grey_seal
+Puku,130000,1558,0.011984615384615385,https://en.wikipedia.org/wiki/Puku
+Hartebeest,362000,4152,0.011469613259668509,https://en.wikipedia.org/wiki/Hartebeest
+White-beaked dolphin,100000,1125,0.01125,https://en.wikipedia.org/wiki/White-beaked_dolphin
+Crab-eating macaque,904638,10106,0.01117131935647187,https://en.wikipedia.org/wiki/Crab-eating_macaque
+Harvey's duiker,20000,222,0.0111,https://en.wikipedia.org/wiki/Harvey's_duiker
+Bharal,414000,4525,0.010929951690821256,https://en.wikipedia.org/wiki/Bharal
+Hourglass dolphin,140000,1527,0.010907142857142857,https://en.wikipedia.org/wiki/Hourglass_dolphin
+Common bottlenose dolphin,600000,6513,0.010855,https://en.wikipedia.org/wiki/Common_bottlenose_dolphin
+Red deer,2400000,25898,0.010790833333333333,https://en.wikipedia.org/wiki/Red_deer
+Red-flanked duiker,170000,1760,0.010352941176470589,https://en.wikipedia.org/wiki/Red-flanked_duiker
+Atlantic spotted dolphin,100000,1003,0.01003,https://en.wikipedia.org/wiki/Atlantic_spotted_dolphin
+Muna-Buton macaque,18435,182,0.009872525088147545,https://en.wikipedia.org/wiki/Muna-Buton_macaque
+Goa,100000,968,0.00968,https://en.wikipedia.org/wiki/Goa_(antelope)
+Müller's gibbon,100000,951,0.00951,https://en.wikipedia.org/wiki/M%C3%BCller's_gibbon
+Grant's gazelle,140000,1325,0.009464285714285715,https://en.wikipedia.org/wiki/Grant's_gazelle
+Kirk's dik-dik,971000,8865,0.009129763130792997,https://en.wikipedia.org/wiki/Kirk's_dik-dik
+Saiga antelope,1344275,11739,0.008732588198099347,https://en.wikipedia.org/wiki/Saiga_antelope
+Harbour porpoise,700000,5798,0.008282857142857142,https://en.wikipedia.org/wiki/Harbour_porpoise
+South American sea lion,445000,3629,0.00815505617977528,https://en.wikipedia.org/wiki/South_American_sea_lion
+Ribbon seal,365000,2805,0.007684931506849315,https://en.wikipedia.org/wiki/Ribbon_seal
+Southern reedbuck,73000,550,0.007534246575342466,https://en.wikipedia.org/wiki/Southern_reedbuck
+Bohor reedbuck,101000,745,0.007376237623762376,https://en.wikipedia.org/wiki/Bohor_reedbuck
+Guanaco,2192300,15516,0.007077498517538658,https://en.wikipedia.org/wiki/Guanaco
+Ogilby's duiker,35000,242,0.006914285714285714,https://en.wikipedia.org/wiki/Ogilby's_duiker
+Impala,2000000,13514,0.006757,https://en.wikipedia.org/wiki/Impala
+Spotted seal,640000,3890,0.006078125,https://en.wikipedia.org/wiki/Spotted_seal
+Yellow-backed duiker,160000,930,0.0058125,https://en.wikipedia.org/wiki/Yellow-backed_duiker
+Atlantic white-sided dolphin,300000,1738,0.0057933333333333335,https://en.wikipedia.org/wiki/Atlantic_white-sided_dolphin
+South American fur seal,219000,1258,0.005744292237442923,https://en.wikipedia.org/wiki/South_American_fur_seal
+Water chevrotain,278000,1529,0.0055,https://en.wikipedia.org/wiki/Water_chevrotain
+Weddell seal,1000000,5391,0.005391,https://en.wikipedia.org/wiki/Weddell_seal
+Springbok,2500000,12891,0.0051564,https://en.wikipedia.org/wiki/Springbok
+Northern right whale dolphin,400000,2032,0.00508,https://en.wikipedia.org/wiki/Northern_right_whale_dolphin
+Udzungwa red colobus,40000,191,0.004775,https://en.wikipedia.org/wiki/Udzungwa_red_colobus
+Ringed seal,1500000,7000,0.004666666666666667,https://en.wikipedia.org/wiki/Ringed_seal
+Siberut langur,27439,125,0.004555559604941871,https://en.wikipedia.org/wiki/Siberut_langur
+Sharpe's grysbok,95000,430,0.004526315789473684,https://en.wikipedia.org/wiki/Sharpe's_grysbok
+Tufted deer,500000,2047,0.004094,https://en.wikipedia.org/wiki/Tufted_deer
+Brown fur seal,1060000,4184,0.003947169811320755,https://en.wikipedia.org/wiki/Brown_fur_seal
+Antarctic minke whale,515000,2001,0.0038854368932038836,https://en.wikipedia.org/wiki/Antarctic_minke_whale
+Blue wildebeest,1550000,5904,0.0038090322580645163,https://en.wikipedia.org/wiki/Blue_wildebeest
+Suni,365000,1225,0.003356164383561644,https://en.wikipedia.org/wiki/Suni
+Heck's macaque,100000,322,0.00322,https://en.wikipedia.org/wiki/Heck's_macaque
+White-tailed deer,11500000,35033,0.0030463478260869567,https://en.wikipedia.org/wiki/White-tailed_deer
+Antarctic fur seal,1000000,2963,0.002963,https://en.wikipedia.org/wiki/Antarctic_fur_seal
+Topi,405000,1123,0.0027728395061728394,https://en.wikipedia.org/wiki/Damaliscus_lunatus
+Subantarctic fur seal,400000,1101,0.0027525,https://en.wikipedia.org/wiki/Subantarctic_fur_seal
+Black duiker,100000,242,0.00242,https://en.wikipedia.org/wiki/Black_duiker
+Northern fur seal,1290000,2887,0.002237984496124031,https://en.wikipedia.org/wiki/Northern_fur_seal
+Siberian roe deer,1000000,2163,0.002163,https://en.wikipedia.org/wiki/Siberian_roe_deer
+Tonkean macaque,150000,322,0.0021466666666666665,https://en.wikipedia.org/wiki/Tonkean_macaque
+Oribi,750000,1546,0.0020613333333333334,https://en.wikipedia.org/wiki/Oribi
+Steenbok,600000,1218,0.00203,https://en.wikipedia.org/wiki/Steenbok
+Dall's porpoise,1100000,2084,0.0018945454545454545,https://en.wikipedia.org/wiki/Dall's_porpoise
+Bates's pygmy antelope,219000,414,0.0018904109589041097,https://en.wikipedia.org/wiki/Bates's_pygmy_antelope
+Booted macaque,180000,325,0.0018055555555555555,https://en.wikipedia.org/wiki/Booted_macaque
+Southern bottlenose whale,500000,864,0.001728,https://en.wikipedia.org/wiki/Southern_bottlenose_whale
+Kob,1000000,1715,0.001715,https://en.wikipedia.org/wiki/Kob
+Pacific white-sided dolphin,1000000,1682,0.001682,https://en.wikipedia.org/wiki/Pacific_white-sided_dolphin
+Mongalla gazelle,278000,453,0.0016294964028776978,https://en.wikipedia.org/wiki/Mongalla_gazelle
+Bay duiker,725000,995,0.0013724137931034482,https://en.wikipedia.org/wiki/Bay_duiker
+Salt's dik-dik,485600,626,0.0012891268533772652,https://en.wikipedia.org/wiki/Salt's_dik-dik
+Günther's dik-dik,511000,644,0.0012602739726027398,https://en.wikipedia.org/wiki/G%C3%BCnther's_dik-dik
+Roe deer,15000000,18036,0.0012024,https://en.wikipedia.org/wiki/Roe_deer
+Harp seal,7000000,8315,0.0011878571428571428,https://en.wikipedia.org/wiki/Harp_seal
+Northern giant mouse lemur,177500,202,0.0011380281690140845,https://en.wikipedia.org/wiki/Northern_giant_mouse_lemur
+Harnessed bushbuck,1500000,1373,0.0009153333333333333,https://en.wikipedia.org/wiki/Harnessed_bushbuck
+Weyns's duiker,188000,167,0.0008882978723404255,https://en.wikipedia.org/wiki/Weyns's_duiker
+Black-fronted duiker,300000,257,0.0008566666666666667,https://en.wikipedia.org/wiki/Black-fronted_duiker
+Striped dolphin,2000000,1503,0.0007515,https://en.wikipedia.org/wiki/Striped_dolphin
+Mongolian gazelle,1500000,1043,0.0006953333333333333,https://en.wikipedia.org/wiki/Mongolian_gazelle
+White-bellied duiker,287000,181,0.0006306620209059233,https://en.wikipedia.org/wiki/White-bellied_duiker
+Crabeater seal,9500000,5356,0.0005637894736842105,https://en.wikipedia.org/wiki/Crabeater_seal
+Peters's duiker,382000,213,0.0005575916230366493,https://en.wikipedia.org/wiki/Peters's_duiker
+Pantropical spotted dolphin,3000000,1176,0.000392,https://en.wikipedia.org/wiki/Pantropical_spotted_dolphin
+Common duiker,10000000,1652,0.0001652,https://en.wikipedia.org/wiki/Common_duiker
+Blue duiker,7000000,1150,0.00016428571428571428,https://en.wikipedia.org/wiki/Blue_duiker
+Maxwell's duiker,2137000,329,0.00015395414131960693,https://en.wikipedia.org/wiki/Maxwell's_duiker
+Senegal bushbaby,107000000,2609,0.00002438317757009346,https://en.wikipedia.org/wiki/Senegal_bushbaby

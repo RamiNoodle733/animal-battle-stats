@@ -327,9 +327,9 @@ test('an upright tablet keeps its tabs, and the whole page scrolls', async (t) =
     }
 });
 
-test('the result says nothing untrue: a warthog gets closer to a chimpanzee than anybody we name, and one point is no "points"', async (t) => {
-    for (const [fight, title, points] of [['chimpanzee/sun-bear', 'These barely win:', '+97 points'], ['african-lion/grizzly-bear', 'Nobody gets closer. Next best:', '+100 points'], ['bison/african-elephant', 'Closest wins you missed:', '+1']]) {
-        const page = await open(t, `/extreme-diff#${fight}`, { now: noon('chimpanzee', 'african-lion', 'bison') });
+test('the result says nothing untrue: a wild pig gets closer to a pygmy hippo than anybody we name, and one point is no "points"', async (t) => {
+    for (const [fight, title, points] of [['pygmy-hippopotamus/ostrich', 'These barely win:', '+94 points'], ['african-lion/grizzly-bear', 'Nobody gets closer. Next best:', '+100 points'], ['bison/african-elephant', 'Closest wins you missed:', '+1']]) {
+        const page = await open(t, `/extreme-diff#${fight}`, { now: noon('pygmy-hippopotamus', 'african-lion', 'bison') });
         await phase(page, 'verdict');
         assert.equal(await page.locator('[data-missed-title]').textContent(), title, fight);
         assert.equal(await page.locator('[data-line] > b').textContent(), points, fight);

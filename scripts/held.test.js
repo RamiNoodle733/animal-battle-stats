@@ -201,6 +201,9 @@ for (const member of [true, false]) test('a close daily finish for a ' + (member
     assert.ok(await fits(page));
 });
 
+// How many animals can carry a name: the first 347 and, since January 2, 2027, the ones that came later.
+const everybody = async box => Number(await box.getAttribute('data-total')) + Number(await box.getAttribute('data-extra'));
+
 for (const width of [320, 390, 768, 1366]) test('six well-known animals nobody holds, under the list and in an empty month, at ' + width, enabled, async t => {
     const rows = [{ username: LONG, profileUrl: '/profile/' + LONG, count: 2, animals: ['bengal-tiger', 'gorilla'], rank: 1 }];
     let table = { month, rows, count: 2, taken: ['bengal-tiger', 'gorilla'] };
@@ -209,7 +212,7 @@ for (const width of [320, 390, 768, 1366]) test('six well-known animals nobody h
     const box = page.locator('[data-mid="held"]');
     const free = box.locator('.still-free');
     await free.waitFor();
-    const total = Number(await box.getAttribute('data-total'));
+    const total = await everybody(box);
     const look = () => free.evaluate(el => ({
         title: el.querySelector('h3').textContent,
         links: [...el.querySelectorAll('a')].map(a => a.getAttribute('href')),
@@ -247,7 +250,7 @@ test('ten leaders, the player below them, the profile link and the empty month',
     assert.match(await box.innerText(), /Held in January/);
     assert.equal(await box.locator('li').count(), 11);
     assert.equal(await box.locator('li').first().locator('img').count(), 5);
-    assert.ok((await box.innerText()).includes((Number(await box.getAttribute('data-total')) - table.count) + ' animals are still free'));
+    assert.ok((await box.innerText()).includes((await everybody(box) - table.count) + ' animals are still free'));
     assert.ok(await fits(page));
     await photo(page, 'list');
     await box.locator('.is-me').click();

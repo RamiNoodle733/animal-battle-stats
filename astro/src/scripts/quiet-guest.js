@@ -6,7 +6,6 @@
 import * as names from '../../../data/quiet-guests.mjs';
 import { calendarDay } from '../../../lib/game-day.mjs';
 import { nameIdea, usual } from '../lib/quiet-guest.mjs';
-import { BACKEND } from '../lib/together.mjs';
 
 // Our server can't see the cookie at its own address. So it gets what a guest asks, and from an account whatever carries that account's token.
 // Who somebody is, signing up, logging in and out are about the cookie and go the usual way.
@@ -31,7 +30,7 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
     let closed = false;
     const straight = (all) => {
         const [u, options] = all;
-        return closed ? ask(...all) : ask(BACKEND + u, { ...options, credentials: 'omit' }).catch((error) => {
+        return closed ? ask(...all) : ask(names.SERVER + u, { ...options, credentials: 'omit' }).catch((error) => {
             if (options?.signal?.aborted) throw error;
             closed = true;
             return ask(...all);
@@ -79,6 +78,6 @@ if (location.hostname === 'animalbattlestats.com' && !navigator.webdriver) {
         // (a name Extreme Diff doesn't have is looked up by the counter itself)
         if (u !== '/api/tally' || typeof data !== 'string' || data.startsWith('miss_')) return beacon(u, data);
         const words = data.split(' ').map((name) => (many === 1 || !usual(name) ? name : speaks ? `${name}*${many}` : '')).filter(Boolean);
-        return !words.length || beacon(closed ? u : BACKEND + u, words.join(' '));
+        return !words.length || beacon(closed ? u : names.SERVER + u, words.join(' '));
     });
 }

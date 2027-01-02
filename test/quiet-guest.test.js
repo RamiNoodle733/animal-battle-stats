@@ -4,11 +4,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
-const { NUMBERS, SPEAKS_FOR, STYLES, WAYS, WORDS } = require('../data/quiet-guests.mjs');
+const { NUMBERS, SERVER, SPEAKS_FOR, STYLES, WAYS, WORDS } = require('../data/quiet-guests.mjs');
 
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
 const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'], MANY = SPEAKS_FOR['/ja/rare-spawn'];
-const SERVER = 'https://animal-battle-stats.onrender.com', show = (u) => String(u).replace(SERVER, 'server ');
+const show = (u) => String(u).replace(SERVER, 'server ');
 let pages = 0;
 // The script in a page of its own, with what would have gone out.
 async function open(t, { pathname = '/ja/rare-spawn', search = '', lot, marks = {}, hostname = 'animalbattlestats.com', webdriver = false, daily = false, together = false, blocked = false, date = new Date().toUTCString() } = {}) {
@@ -236,6 +236,13 @@ test('what has to be asked goes straight to our own server: everything from a gu
     for (let i = 0; i < 2; i += 1) assert.equal(await (await office.get('/api/auth?action=world')).json(), 'server');
     office.beacon('/api/tally', 'share');
     assert.deepEqual(office.sent, ['GET server /api/auth?action=world', 'GET /api/auth?action=world', 'GET /api/auth?action=world', '/api/tally share']);
+});
+
+test('both scripts in the head know the same server, and share no file: the first one has to stand in the page itself', () => {
+    const source = (name) => readFileSync(require.resolve('../astro/src/' + name), 'utf8');
+    assert.ok(source('scripts/together.js').includes(`'${SERVER}'`));
+    const files = (name) => [...source(name).matchAll(/ from '([^']+)'/g)].map(([, file]) => file);
+    assert.deepEqual(files('scripts/together.js').filter((file) => files('scripts/quiet-guest.js').includes(file)), []);
 });
 
 test('the day comes from our own clock, as it did from the server', async (t) => {

@@ -11,9 +11,8 @@ const http = require('node:http');
 const playwright = require('playwright');
 const pages = require('./pages-only');
 const { LEFT } = require('./page-errors');
-const { SPEAKS_FOR } = require('../data/quiet-guests.mjs');
+const { SERVER, SPEAKS_FOR } = require('../data/quiet-guests.mjs');
 const { createRelay, toCounter } = require('../server/tally-relay');
-const { BACKEND } = require('../astro/src/lib/together.mjs');
 const game = require('../data/rare/abroad/ja/game.json');
 const ladders = require('../data/rare/abroad/ja/ladders.json');
 
@@ -74,7 +73,7 @@ async function visitor(t, { lot = 0.5, member = false, used = false, down = fals
     }, { lot, member });
     await context.route('**/*', async (route) => {
         const request = route.request(), url = new URL(request.url());
-        if (url.origin === BACKEND) {
+        if (url.origin === SERVER) {
             const body = request.postData() || undefined, cors = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Clock, X-Extreme, X-Zone', 'Access-Control-Expose-Headers': 'Date, X-Game-Day' };
             if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
             own.push(`${request.method()} ${url.pathname}${url.search}${url.pathname === '/api/tally' ? ' ' + body : ''}`);
@@ -126,7 +125,8 @@ async function round(page, odd) {
         if (odd && !question) {
             await input.fill(odd);
             await input.press('Enter');
-            await page.waitForFunction(() => document.querySelector('[data-says]').textContent);
+            // (on the first question another line can stand there)
+            await page.waitForFunction(() => document.querySelector('[data-says]').textContent.includes('見つからない'));
         }
         await input.fill(name);
         await input.press('Enter');

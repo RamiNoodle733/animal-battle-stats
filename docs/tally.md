@@ -179,6 +179,8 @@ tap on "「…」がいない！", the reply under our film on X with the name o
 `GET /api/tally?beat` has the eleven sums of `ja_beat_p0` to `ja_beat_p100` across all days, as `{"days":{"all":{…}}}`, and nothing else. The
 Japanese game comes with them in `data/ja-beat.json` (`node scripts/build-ja-beat-counts.mjs`), so no guest asks for them.
 
+The same aggregate answers `GET /api/tally?beat=ar` for `ar_beat_p0` through `ar_beat_p100` without another storage row. Run `node scripts/build-ja-beat-counts.mjs ar` to write `data/ar-beat.json` after 1,000 counted rounds. Until then the Arabic page names Japan as the comparison group and omits the comparison from shared posts.
+
 On `/ja/rare-spawn` browsers with `abs:lot < 0.1`, including accounts, append `said_<day>_<name|…|name>` to a fresh timed daily finish.
 Seven book names only, blanks for skips or unsupported names, `~` for spaces. No multiplier, typed text or Google event. The separate
 `said` row is saved every ten rounds or on the first answer after 15 seconds. Today and yesterday may add rounds in Japan, but only
@@ -266,8 +268,10 @@ takes up to twenty requests with it, so the real number is a little higher. The 
 
 ## Quiet guests
 
-On the Japanese pages a guest asks our server nothing: `astro/src/scripts/quiet-guest.js` answers `me`, `providers` and the suggested
+On the Japanese pages and `/ar/could-you-beat-it` a guest asks our server nothing: `astro/src/scripts/quiet-guest.js` answers `me`, `providers` and the suggested
 name in the browser. Cloudflare's free plan has 100,000 requests a day for everything we have, and one film can bring sixty guests a minute.
+
+On the Arabic page one guest in ten reports `came_ar_beat`, `ar_beat_start`, `ar_beat_finish` and a score bucket such as `ar_beat_p40`, each weighted by ten. Both share buttons send `share` with `tongue=ar` and `content_type=ar_beat` individually.
 
 On the pages named in `data/quiet-guests.mjs` (`SPEAKS_FOR`) one guest in twenty is counted (one in ten on the smaller games), drawn once for each browser. That guest sends
 `came_ja_rare*20`, `rare_start_ja*20`, `rare_finish_ja*20`, `ja_km3*20` and `offer_seen*20` (`ja_beat_start*10`, `ja_beat_p40*10` and so on in 勝てる気がする。) and the counter adds twenty or ten. Their visit, their signs of still being

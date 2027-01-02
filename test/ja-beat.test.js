@@ -158,8 +158,9 @@ test('both artwork sizes, the Google hold and the sitemap exclusion are in sourc
         assert.deepEqual([width, height], [w, h]);
     }
     const source = read('astro/src/components/CouldYouBeatIt.astro');
-    assert.match(source, /lang="ja" google=\{false\}/);
-    assert.match(source, /data-arrival="ja_beat"/);
+    assert.match(source, /lang = 'ja'/);
+    assert.match(source, /lang=\{lang\} google=\{false\}/);
+    assert.match(source, /data-arrival=\{lang \+ '_beat'\}/);
     assert.match(read('scripts/generate-sitemap.mjs'), /could-you-beat-it.*continue;/);
     assert.ok(!read('data/page-updates.json').includes(path));
 });
@@ -167,13 +168,15 @@ test('both artwork sizes, the Google hold and the sitemap exclusion are in sourc
 test('built Japanese page, no English controls or alternate search links', { skip: !process.env.JA_BEAT_DIST && !fs.existsSync('dist/sitemap.xml') }, () => {
     const html = read(out + path + '.html');
     assert.match(html, /<html lang="ja"/);
+    assert.deepEqual(html.match(/data-arrival="[^"]*"/g), ['data-arrival="ja_beat"']);
     assert.match(html, /<title>勝てる気がする。<\/title>/);
     assert.match(html, /<meta name="googlebot" content="noindex, follow"/);
     assert.match(html, /<meta property="og:image" content="[^"]+\/ja-beat\/preview-ja.jpg/);
     assert.doesNotMatch(html, /hreflang=/);
     const body = html.split(/<body[^>]*>/)[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '');
+    assert.match(body, /新しいゲームはXでお知らせ/);
     for (const text of [body.replace(/<[^>]*>/g, ''), ...Array.from(body.matchAll(/(?:aria-label|alt|placeholder)="([^"]*)"/g), m => m[1])]) {
-        assert.doesNotMatch(text.replace(/EXTREME DIFF|HP|kg|Animal Battle Stats/g, ''), /[a-z]/i);
+        assert.doesNotMatch(text.replace(/EXTREME DIFF|HP|kg|Animal Battle Stats|新しいゲームはXでお知らせ/g, ''), /[a-z]/i);
     }
     assert.match(body, /素手で、勝てる？/);
     assert.match(body, /ガチョウ/);
@@ -181,4 +184,19 @@ test('built Japanese page, no English controls or alternate search links', { ski
         for (const file of [...fs.readdirSync(out).filter(name => /^sitemap.*\.xml$/.test(name)), 'llms.txt']) assert.ok(!read(out + '/' + file).includes(path));
         for (const file of ['preview-ja.jpg', 'tile.webp']) assert.ok(fs.existsSync(out + '/images/ja-beat/' + file));
     }
+});
+
+test('the first hand counts as twelve bits, the goose first, and every other hand not at all', async () => {
+    const { FIRST, handOf, trustIn } = await import('../astro/src/lib/ja-beat.mjs');
+    const hand = (...yes) => FIRST.map((s) => ({ animal: { s }, yes: yes.includes(s) }));
+    assert.equal(handOf(hand()), '000');
+    assert.equal(handOf(hand('goose')), '800');
+    assert.equal(handOf(hand('african-elephant')), '001');
+    assert.equal(handOf(hand(...FIRST)), 'fff');
+    assert.equal(handOf(hand('goose').slice(1)), '');
+    assert.equal(handOf([...hand()].reverse()), '');
+    for (const s of FIRST) assert.deepEqual(Object.entries(trustIn({ [handOf(hand(s))]: 7 }).yes).filter(([, n]) => n), [[s, 100]]);
+    assert.deepEqual(trustIn({ '800': 30, '001': 10, '000': 60 }).people, 100);
+    assert.equal(trustIn({ '800': 30, '001': 10, '000': 60 }).yes.goose, 30);
+    for (const broken of [{ b7: 1 }, { b7c: -1 }, { b7c: 1.5 }, { xyz: 1 }]) assert.throws(() => trustIn(broken));
 });

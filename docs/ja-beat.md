@@ -23,7 +23,7 @@ Wins are the unarmed adult's wins per 100 from `winsAgainst` in [beat-animals.js
 
 ## Other entrances and replies
 
-Each column gives the lines in [ja-beat.mjs](../astro/src/lib/ja-beat.mjs) in order.
+Each column gives the lines in [the Japanese copy](../data/tongues/small/ja-beat.json) in order.
 
 | Other entrances | Yes, unlikely | Yes, favored | No, unlikely | No, favored |
 |---|---|---|---|---|
@@ -91,3 +91,10 @@ Numbers and animal names in brackets vary by round. Names come from [the Japanes
 - The Google hold follows the other Japanese page. It needs a later release change to lift it. Nothing was sent, posted or deployed.
 - Isolated Astro build and both sitemap exclusions passed. Compressed HTML 13.5 KB, JavaScript 32.2 KB, CSS 14.7 KB. Node client simulation passed four rounds with duplicate taps, one comparison read per round, a poll, 60 rounds, a server error and a timeout.
 - Seven new checks and 61 existing checks passed. There were 25 skips without a full production build. Lint and browser script syntax passed. Chrome and WebKit are registered in the workflow but were not launched. Phone fit, animation, audio, real shares and production image delivery still need a browser.
+
+## Who trusts themselves with which animal
+
+The first hand is the same twelve animals for everybody, and seven of them stand in YouGov's American poll of April 2021. So a finished first hand also says
+`ja_hand_b7c` (`ar_hand_…` in Arabic): twelve bits, the goose first and the elephant last, a set bit is "I'd win". Once for each browser, by lot like the
+other usual steps, and never the daily report's business: `GET /api/tally?hands` (`?hands=ar`) has the sums over all days, `trustIn` in `ja-beat.mjs`
+turns them into percent for each animal. It's an answer of players, never of a country: say how many played and that it's no representative survey.

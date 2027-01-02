@@ -40,6 +40,18 @@ async function visit({ get, post, beacon }) {
     return [me, await ways.json(), await name.json()];
 }
 
+test('Arabic game arrivals and completed rounds travel together by lot', async t => {
+    const pathname = '/ar/could-you-beat-it';
+    const events = ['came_ar_beat', 'ar_beat_start', 'ar_beat_finish', 'ar_beat_p40'];
+    for (const lot of [0.1, 0.0999]) {
+        const page = await open(t, { pathname, lot });
+        const me = await (await page.get('/api/auth?action=me')).json();
+        assert.equal(me.data.user, null);
+        for (const name of events) page.beacon('/api/tally', name);
+        assert.deepEqual(page.sent, lot < 0.1 ? events.map(name => '/api/tally ' + name + '*10') : []);
+    }
+});
+
 test('nineteen guests in twenty cost nothing, and the last one is counted for all of them', async (t) => {
     assert.equal(MANY, 20);
     const quiet = await open(t, { lot: 1 / MANY });

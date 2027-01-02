@@ -1,15 +1,17 @@
-// How sure of themselves everybody else was, as our counter knew it when the page was built (scripts/build-ja-beat-counts.mjs).
-import counted from '../../../data/ja-beat.json';
 import { COUNTED } from '../lib/counted.mjs';
-import { bravest, bucket, comparison, greeting, post, reply, rounds, score, tooBrave } from '../lib/ja-beat.mjs';
+import { beatGame, bucket, comparison, fill, handOf, rounds, tooBrave } from '../lib/ja-beat.mjs';
 import { measure } from './analytics.js';
 import { inPhrases } from './ja-phrases.js';
 import { offerBeatPost } from './post-on-x.js';
 import { sfx } from './sfx.js';
 
-for (const step of ['start', 'finish', ...Array.from({ length: 11 }, (_, i) => 'p' + i * 10)]) COUNTED.add('ja_beat_' + step);
-
 const root = document.querySelector('[data-ja-beat]');
+const tongue = document.documentElement.lang;
+const content_type = root.dataset.arrival;
+const copy = JSON.parse(root.dataset.words);
+const counted = JSON.parse(root.dataset.counts);
+const { greeting, reply, score, post } = beatGame(copy);
+for (const step of ['start', 'finish', ...Array.from({ length: 11 }, (_, i) => 'p' + i * 10)]) COUNTED.add(content_type + '_' + step);
 const $ = selector => root.querySelector(selector);
 const deck = rounds(JSON.parse(root.dataset.pool));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,6 +37,13 @@ function pictureOf(a) {
     return pictures.get(a.s);
 }
 
+// Keep the digits and trailing percent sign together even at the start of a right-to-left line.
+function mixed(node, text) {
+    if (tongue !== 'ar') { node.textContent = text; return; }
+    node.replaceChildren(...text.split(/(\d[\d,.]*%?)/).map((part, i) => i % 2
+        ? Object.assign(document.createElement('bdi'), { dir: 'ltr', textContent: part }) : part));
+}
+
 function stand() {
     const index = results.length;
     const a = hand[index];
@@ -44,7 +53,7 @@ function stand() {
     const img = pictureOf(a);
     if (photo.firstElementChild !== img) photo.replaceChildren(img);
     $('[data-name]').textContent = a.n;
-    $('[data-kg]').textContent = a.kg.toLocaleString('ja-JP') + ' kg';
+    mixed($('[data-kg]'), fill(copy.kg, { n: a.kg.toLocaleString('en-US') }));
     $('[data-progress]').textContent = index + 1 + '/' + hand.length;
     speech.textContent = greeting(a.s);
     root.dataset.phase = 'ask';
@@ -70,7 +79,7 @@ function start() {
 function choose(yes) {
     if (root.dataset.phase !== 'ask') return;
     root.dataset.phase = 'reply';
-    if (!results.length) measure('ja_beat_start', { tongue: 'ja' });
+    if (!results.length) measure(content_type + '_start', { tongue });
     const answer = { animal: hand[results.length], yes };
     results.push(answer);
     speech.textContent = reply(answer);
@@ -108,35 +117,49 @@ function row({ animal, yes }) {
     const name = document.createElement('b');
     name.textContent = animal.n;
     const answer = document.createElement('span');
-    answer.textContent = yes ? '勝てる気がする' : '無理';
+    answer.textContent = yes ? copy.row_yes : copy.row_no;
     const wins = document.createElement('strong');
-    wins.textContent = '100回戦って' + animal.wins + '勝';
+    mixed(wins, fill(copy.row_wins, animal));
     entry.append(img, name, answer, wins);
     if (tooBrave({ animal, yes })) {
         const mark = document.createElement('small');
-        mark.textContent = '過信';
+        mark.textContent = copy.row_mark;
         entry.append(mark);
     }
     return entry;
 }
 
+// Who trusts themselves with which of the first twelve. Once for each browser, and nothing about who (docs/ja-beat.md).
+function firstHand() {
+    const bits = handOf(results);
+    try {
+        if (!bits || localStorage.getItem('abs:hand')) return '';
+        localStorage.setItem('abs:hand', '1');
+    } catch { return ''; }
+    return tongue + '_hand_' + bits;
+}
+
 function finish() {
     root.dataset.phase = 'end';
     const result = score(results);
-    measure('ja_beat_finish', { tongue: 'ja', score: result.percent });
-    measure('ja_beat_p' + bucket(result.percent), { tongue: 'ja' });
+    measure(content_type + '_finish', { tongue, score: result.percent }, firstHand());
+    measure(content_type + '_p' + bucket(result.percent), { tongue });
     $('[data-play]').hidden = true;
     $('[data-end]').hidden = false;
-    inPhrases($('[data-count]'), '勝てない' + result.hard + '匹のうち、' + result.over + '匹に勝てる気がしていました。');
+    inPhrases($('[data-count]'), copy.count.map(line => fill(line, result)));
     inPhrases($('[data-line]'), result.line);
     $('[data-rows]').replaceChildren(...[...results].sort((a, b) => tooBrave(b) - tooBrave(a)).map(row));
     $('[role="status"]').textContent = '';
     $('textarea').hidden = true;
-    const above = comparison(counted.days, result.percent);
+    const above = comparison(counted.days, result.percent, counted.lang);
     compare.hidden = above === null;
-    if (above !== null) inPhrases(compare, 'あなたより過信している人は、100人中' + above + '人。');
+    if (above !== null) {
+        const line = fill(copy.compare, { n: above });
+        if (tongue === 'ja') inPhrases(compare, line);
+        else mixed(compare, line);
+    }
     words = post(results, above);
-    offerBeatPost(share, words);
+    offerBeatPost(share, words, tongue, copy.post);
     top();
     reveal(result);
     $('[data-again]').focus({ preventScroll: true });
@@ -147,15 +170,15 @@ for (const button of root.querySelectorAll('[data-pick]')) {
     button.addEventListener('click', () => choose(button.dataset.pick === 'yes'));
 }
 $('[data-again]').addEventListener('click', start);
-$('[data-follow]').addEventListener('click', () => measure('ja_follow', { tongue: 'ja', content_type: 'ja_beat' }));
+$('[data-follow]').addEventListener('click', () => measure(tongue + '_follow', { tongue, content_type }));
 share.addEventListener('click', async () => {
     const url = location.origin + location.pathname;
-    measure('share', { tongue: 'ja', content_type: 'ja_beat' });
+    measure('share', { tongue, content_type });
     try { await navigator.share({ text: words, url }); return; } catch (error) { if (error?.name === 'AbortError') return; }
     const text = words + '\n' + url;
     try {
         await navigator.clipboard.writeText(text);
-        $('[role="status"]').textContent = 'コピーしました。';
+        $('[role="status"]').textContent = copy.copied;
     } catch {
         const area = $('textarea');
         area.hidden = false;

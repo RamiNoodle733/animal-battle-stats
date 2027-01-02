@@ -70,6 +70,8 @@ function createRelay({ post, now = Date.now, log = console }) {
     }
 
     async function pass() {
+        // After a no, an empty request asks first. All the waiting lines for another no would be megabytes an hour, and this server may only send so many.
+        if (hours.size && silent && !(await send({ hour: Math.floor(now() / HOUR), rows: [] }))) return false;
         for (let i = 0; i < AT_ONCE && hours.size; i += 1) {
             const hour = Math.min(...hours.keys()), texts = hours.get(hour), rows = [...texts].slice(0, ROWS);
             for (const [text] of rows) {

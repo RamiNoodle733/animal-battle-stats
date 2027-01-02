@@ -25,7 +25,8 @@ test('a crowd becomes one line for each message, and an hour of its own', async 
 
 test('while the counter takes nothing everything waits, can be read, and then goes on once', async () => {
     let now = at('2027-01-02T06:10:00Z'), open = false;
-    const sent = [], relay = createRelay({ now: () => now, log, post: async (part) => {
+    const sent = [], tried = [], relay = createRelay({ now: () => now, log, post: async (part) => {
+        tried.push(part.rows.length);
         if (open === 'broken') throw new Error('no network');
         return open && sent.push(part);
     } });
@@ -40,7 +41,7 @@ test('while the counter takes nothing everything waits, can be read, and then go
     assert.deepEqual(sent, []);
     open = true;
     await Promise.all([relay.flush(), relay.flush()]);
-    assert.equal(sent.length, 2);
+    assert.deepEqual(tried, [2, 0, 0, 2, 1], 'after a no an empty request asks first, because this server may only send so many gigabytes a month');
     assert.deepEqual(relay.waiting(), { waiting: {} });
 });
 

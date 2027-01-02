@@ -18,7 +18,7 @@ import { still } from './extreme-diff-show.js';
 import { again, climb, file, namesIn, photo, shown, small, write } from './rare-card.js';
 import { preparePrizes } from './load-effects.js';
 import { sfx } from './sfx.js';
-import { escapeHtml as esc, loadAnimalIndex, scoreVisitor, toast, translateDays } from './site.js';
+import { escapeHtml as esc, freshPage, loadAnimalIndex, scoreVisitor, toast, translateDays } from './site.js';
 import { TITLE } from '../lib/heard.mjs';
 import { COUNTED } from '../lib/counted.mjs';
 import { stepOfKm, STEPS, topOf } from '../lib/ja-km.mjs';
@@ -168,7 +168,7 @@ const why = (id, names = []) => id.split('+').flatMap((part) => names.map((name)
 const not = (is) => (is === 'pig' ? say('No pigs in this one. Try another.') : is === 'human' ? say('nice try.') : is === 'unknown' ? say('We don’t know that one. Try another.') : '');
 // (in the other languages a file holds a whole letter: it's read while somebody still types)
 const whenIdle = window.requestIdleCallback || ((work) => setTimeout(work, 200));
-const editing = code === 'ja' && japaneseInput(text);
+const editing = code === 'ja' && japaneseInput(text, text.form.querySelector('button[type="submit"]'));
 text.addEventListener('input', event => {
     if (editing && editing(event)) return;
     for (const start of rules.filesFor(text.value, game.questions[game.typed.length])) names(start).then((file) => { if (!english) whenIdle(() => rules.bookOf(file)); }).catch(() => {});
@@ -181,7 +181,7 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     const starts = rules.filesFor(typed, id);
     const mine = round;
     if (!starts.length || judging) return;
-    tries += 1;
+    const attempt = ++tries;
     let got = null;
     let book;
     judging = true; // what is sent before the time is up counts, also on a slow connection
@@ -198,6 +198,7 @@ box.querySelector('form').addEventListener('submit', async (event) => {
         if (got.is === 'unknown') {
             unknown.push(typed);
             if (compact && game.kind !== 'past') keepGap(game, code === 'ar' ? rules.clean(typed) : rules.writtenKana(typed), code);
+            if (code === 'ja' && attempt !== tries) return;
         }
         no((english && rules.james(id, typed, book)) || not(got.is) || why(id, got.of) || rules.askOf(id)[1]);
         if (got.is === 'unknown' && code === 'ja') offerNear(typed, id, book);
@@ -208,14 +209,25 @@ box.querySelector('form').addEventListener('submit', async (event) => {
 
 // The nearest animal we do know, in Japanese: one tap sends it like a typed name.
 let tries = 0;
+// An edit, including kana composition, retires both visible and in-flight suggestions.
+if (code === 'ja') text.addEventListener('input', () => {
+    tries++;
+    if ($('says').querySelector('.rs-offer')) $('says').replaceChildren();
+});
 function offerNear(typed, id, book) {
-    const mine = round, now = ++tries;
+    const mine = round, now = tries;
+    const fresh = () => mine === round && now === tries && !judging && !left && text.value.trim() === typed;
     const had = (one) => game.picks.some(pick => (pick?.hiddenId || pick?.name) === (one.hiddenId || one.name));
     import('./ja-offer.js').then(({ offer }) => offer({
         typed, id, rules, book, names, says: $('says'), used: had,
-        fresh: () => mine === round && now === tries && !judging && !left,
+        fresh,
         seen: () => measure('ja_offer'),
-        take(name) { measure('ja_offer_take'); text.value = name; box.querySelector('form').requestSubmit(); }
+        take(name) {
+            if (!fresh()) return;
+            measure('ja_offer_take');
+            text.value = name;
+            box.querySelector('form').requestSubmit();
+        }
     })).catch(() => { /* no connection: the line above says it already */ });
 }
 
@@ -487,7 +499,16 @@ function open() {
 // In another language the game waits for its words. Somebody who is quicker starts as soon as they are here.
 let ready = english && !roadLook;
 let early = false;
-$('play').addEventListener('click', () => { if (ready) ask(); else early = true; });
+let retryAfter = null;
+$('play').addEventListener('click', () => {
+    if (ready) ask();
+    else if (retryAfter === null) early = true;
+    else if (!left && box.isConnected && performance.now() >= retryAfter) {
+        // A tap rules out automatic recovery. Let the player retry once per tap burst, keeping the URL and form guards.
+        retryAfter = performance.now() + 1000;
+        freshPage();
+    }
+});
 $('next').addEventListener('click', () => { if (finished(game)) end(true); else ask(); });
 $('more').addEventListener('click', () => { deal(); ask(); });
 if (!endless) $('today').addEventListener('click', () => {
@@ -544,7 +565,16 @@ if (!english) {
         open();
         if (early && box.dataset.phase === 'start') ask();
         NEAR[`../../../data/rare/abroad/${code}/near.json`]?.().then((file) => { near = file.default; }).catch(() => {});
-    }).catch(() => { if (!left && box.isConnected) toast(box.dataset.failed); });
+    }).catch(() => {
+        if (left || !box.isConnected) return;
+        // The translation file itself may have failed.
+        const retry = code === 'ar' ? 'حاول مرة أخرى' : code === 'ja' ? 'もう一度' : '';
+        if (!ready && retry) {
+            retryAfter = 0;
+            $('play').textContent = retry;
+        }
+        toast(box.dataset.failed);
+    });
     if (code === 'ru') import('./tongue-ru.js').catch(() => {});
     if (code === 'pl' || code === 'tr') import('./tongue-pl.js').catch(() => {}); // letters the site's fonts don't bring along
 }

@@ -13,7 +13,7 @@ import { authApi, escapeHtml as esc, loadAnimalIndex, paintStreak, showReward, t
 import { pendingKeys, prepareRecord, syncRecord } from './extreme-record.js';
 import { comeAlong } from './extreme-keeps.js';
 import { sfx } from './sfx.js';
-import { offerJoin, signIns } from './join.js';
+import { offerJoin } from './join.js';
 import { waitingLine } from './waiting-line.js';
 
 const linked = (line, href) => line.replace('<a>', `<a class="link" href="${esc(href)}">`);
@@ -359,7 +359,6 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         if (user?.economy?.extreme) return arrive(user);
         if (user) return; // an answer without the streak in it: nothing here to show
         player = null;
-        signIns();
         draw();
     });
 

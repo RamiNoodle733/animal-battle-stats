@@ -149,6 +149,9 @@ for (const [width, height] of [[390, 664], [390, 844], [320, 568], [360, 560]]) 
     await find('[data-share]').tap();
     const url = await page.evaluate(() => window.sent.url);
     assert.equal(url, address + '#beat-6-12');
+    // A configured film owns the URL field. The challenge then travels in the text.
+    const target = 'https://animalbattlestats.com/ja/one-ton' + new URL(url).hash;
+    assert.ok(intent.searchParams.get('url') === target || intent.searchParams.get('text').split('\n').includes(target));
     await find('[data-again]').tap();
     await ask();
     assert.equal(await find('[data-left]').textContent(), '1,000');

@@ -159,7 +159,8 @@ test('a slow list retries once, shares one request and sends only the current an
         original: { roster: old, models: fightersOf(old) }, animals: new Map(), tongue: () => 'en',
         fightersOf, forDay, withMore: require('../lib/extreme-roster.mjs').withMore,
         later: async () => ({ expand: context.expand, newcomers: () => '' }),
-        say: line => line, weighed: false, talk: null, setTimeout: resolve => resolve(),
+        say: line => line, weighed: false, talk: null, AbortController, clearTimeout,
+        setTimeout: (resolve, delay) => delay === 1000 ? resolve() : setTimeout(resolve, delay),
         fetch: async url => {
             assert.equal(url, '/data/animals-more.json');
             if (++calls === 1) throw new Error('offline');

@@ -4,12 +4,13 @@ import { say, tongue } from '../lib/tongue.mjs';
 import { loadMoreAnimals } from './site.js';
 
 // The answers from that day on: everybody from before, and the new ones behind them.
-export async function expand(original, animals, readNames) {
-    const rows = await loadMoreAnimals(tongue());
-    if (!rows.length) return;
-    for (const row of rows) animals.set(row.s, row);
+export async function expand(original, animals, readNames, signal) {
+    const rows = await loadMoreAnimals(tongue(), signal);
+    if (!rows.length || signal?.aborted) return;
     const roster = original.roster.concat(rows);
-    return { roster, search: readNames?.(roster).lookUp, models: fightersOf(original.roster, rows).more, added: rows.length };
+    const result = { roster, search: readNames?.(roster).lookUp, models: fightersOf(original.roster, rows).more, added: rows.length };
+    for (const row of rows) animals.set(row.s, row);
+    return result;
 }
 
 // For a week the second fight says who else can be sent now, with three names that fit the arena.

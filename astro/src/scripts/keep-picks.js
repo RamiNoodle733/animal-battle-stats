@@ -4,7 +4,7 @@ import { keepReason, readCalls } from '../lib/call-streak.mjs';
 // player makes (savePicks in site.js), where each one pays like any other, right or wrong. Once a visit, when a few have added up, the
 // offer to make that account stands in the place of the next question. Loaded with the first pick.
 import { measure } from './analytics.js';
-import { asked, offerJoin, signIns } from './join.js';
+import { asked, offerJoin } from './join.js';
 import { loginHere, rewardPill, wayIn } from './site.js';
 import { keptPicks, rememberVote, samePair } from './votes.js';
 
@@ -38,7 +38,6 @@ export function makeKeep({ box, onOffer }) {
     }
     $('[data-keep-close]').addEventListener('click', close);
     $('[data-keep-next]')?.addEventListener('click', close);
-    signIns();
 
     return {
         // BattlePoints that wait on this device.

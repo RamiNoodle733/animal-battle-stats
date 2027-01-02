@@ -100,12 +100,26 @@ function selectAnswers(d) {
 }
 function moreAnswers(d) {
     if (!withMore(d) || expanded) return;
-    return loadingMore ||= import('./extreme-more.js').then(async more => {
-        expanded = await more.expand(original, animals, readNames);
-        if (!expanded) return;
+    if (loadingMore) return loadingMore;
+    // One deadline for the module, the response and its body. A late module must not start a stale request.
+    const attempt = new AbortController();
+    let timer;
+    const limit = new Promise(resolve => {
+        timer = setTimeout(() => { attempt.abort(); resolve(); }, 2200);
+    });
+    const load = import('./extreme-more.js').then(async more => {
+        if (attempt.signal.aborted) return;
+        const result = await more.expand(original, animals, readNames, attempt.signal);
+        if (!result || attempt.signal.aborted) return;
+        expanded = result;
         newcomers = more.newcomers;
         selectAnswers(game?.d ?? today);
-    }).catch(() => {}).finally(() => { loadingMore = null; });
+    });
+    loadingMore = Promise.race([load, limit]).catch(() => {}).finally(() => {
+        clearTimeout(timer);
+        loadingMore = null;
+    });
+    return loadingMore;
 }
 let game = null; // { day, practice, rounds, picks, startedAt, results, said, crowd, warm }
 const picker = fightPicker({
@@ -353,44 +367,51 @@ function suggest() {
     pending = null;
     const loading = input.value.trim() && moreAnswers(game.d);
     if (loading) {
-        const query = input.value;
-        const wait = loading.then(() => {
-            if (pending !== wait || input.value !== query || root.dataset.phase !== 'pick') return;
+        const wait = pending = { query: input.value, game, at: game.picks.length };
+        loading.then(() => {
+            if (pending !== wait) return;
             pending = null;
+            if (game !== wait.game || game.picks.length !== wait.at || input.value !== wait.query || root.dataset.phase !== 'pick') return;
             showMatches();
+            if (wait.submit) picker.submit();
         });
-        pending = wait;
     } else showMatches();
 }
 
 function showMatches() {
+    if (withMore(game.d) && !expanded && input.value.trim()) {
+        // With an incomplete list a fuzzy match could send the wrong animal.
+        return picker.exact(roster);
+    }
     picker.suggest(roster, search, talk, game.picks.length ? (game.picks.length === 1 && withMore(game.d) && newcomers?.(game.d, root.dataset.arena === 'water', animals, expanded.added)) || say('Any animal you haven’t used today.')
         : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.'));
 }
 
+function retryName() {
+    return !expanded && withMore(game.d) && input.value.trim() && !picker.selected;
+}
 function submitPick() {
-    if (!pending) return picker.submit();
-    const query = input.value, current = game, at = game.picks.length;
-    pending.then(() => {
-        if (!pending && current === game && at === game.picks.length && input.value === query && root.dataset.phase === 'pick') picker.submit();
-    });
+    if (!pending && retryName()) suggest();
+    if (pending) pending.submit = true;
+    else picker.submit();
 }
 
 function preview(ready) {
     const them = animals.get(game.rounds[game.picks.length].slug);
+    const retry = !ready && retryName();
     panic.classList.toggle('btn-gold', Boolean(ready));
     panic.classList.toggle('btn-danger', !ready);
-    panic.textContent = ready ? say('Send') : say('Panic!');
-    panic.title = ready ? panic.textContent + ' ' + ready.n : say('Send in a random animal');
+    panic.textContent = ready ? say('Send') : retry ? say('Try again') : say('Panic!');
+    panic.title = ready ? panic.textContent + ' ' + ready.n : retry ? panic.textContent : say('Send in a random animal');
     panic.setAttribute('aria-label', ready ? panic.title : panic.textContent);
-    tip.style.visibility = ready ? 'hidden' : '';
+    tip.style.visibility = ready || retry ? 'hidden' : '';
     setFighter('you', ready, { maybe: Boolean(ready) });
     setSizes(ready, them);
 }
 
 function choose(slug, item, automatic = false) {
     const animal = animals.get(slug);
-    if (!animal || root.dataset.phase !== 'pick') return;
+    if (pending || !animal || root.dataset.phase !== 'pick') return;
     if (blocked(animal)) return refuse(item);
     // A page that was held up hears of a tap long after the time ran out. Up to a second late still counts.
     if (game.startedAt && Date.now() - game.startedAt > (SECONDS + 1) * 1000) return tick();
@@ -486,7 +507,11 @@ async function send(slug, automatic = false) {
     if (sending || root.dataset.phase !== 'pick') return;
     sending = true;
     clearInterval(ticking);
-    if (loadingMore && withMore(game.d)) await loadingMore;
+    if (loadingMore && withMore(game.d)) {
+        const current = game;
+        await loadingMore;
+        if (game !== current || root.dataset.phase !== 'pick') { sending = false; return; }
+    }
     const at = game.picks.length;
     // Let this fight play out, but only the tab that made the first pick can earn it.
     const behind = !game.practice && passed(savedGame(game.day));
@@ -765,7 +790,17 @@ function running() {
     note.hidden = !game.startedAt;
     note.textContent = seconds > 0 ? say('Its clock is still running: {n} seconds left', { n: seconds }) : say('Time ran out on fight {n} while you were away', { n: game.picks.length + 1 });
 }
+// Another tab can save a new animal after boot. Never validate it against the smaller roster.
+function needsMore() {
+    return withMore(today) && !expanded && savedGame(today)?.picks.some(s => s && !animals.has(s));
+}
 function start(guess = false) {
+    if (needsMore()) {
+        clearInterval(ticking);
+        screen('intro');
+        retry();
+        return false;
+    }
     begin(today, false);
     const done = game.picks.length === ROUNDS && !wanted;
     if (guess && !opponent.pending(animals)) {
@@ -778,11 +813,9 @@ function start(guess = false) {
 // next() looks again.
 async function restart() {
     if (!roster.length || game?.practice || root.dataset.phase === 'fight') return;
-    const missing = () => savedGame(today)?.picks.some(s => s && !animals.has(s));
-    if (withMore(today) && missing()) {
+    if (needsMore()) {
         await moreAnswers(today);
         if (game?.practice || root.dataset.phase === 'fight') return;
-        if (missing()) return retry();
     }
     const played = !['intro', 'guess'].includes(root.dataset.phase);
     start(root.dataset.phase === 'guess');
@@ -904,7 +937,7 @@ $('[data-guess-play]').addEventListener('click', async () => {
 
 // Today's game, from the fight it has got to.
 function goOn() {
-    start(); // another tab may have played on
+    if (start() === false) return; // another tab may have played on
     if (game.picks.length >= ROUNDS) return toast(say('You already finished today.')); // the score may still be loading
     sfx.go();
     startRound();
@@ -913,7 +946,7 @@ function goOn() {
 // Read today's save inside the lock. A daily send writes its pick synchronously, before the first animation.
 function fightFromHome() {
     if (newDay()) return location.reload();
-    start();
+    if (start() === false) return;
     try {
         if (sessionStorage.getItem('abs:home-fight') !== opener[0]) return;
         sessionStorage.removeItem('abs:home-fight');
@@ -1047,7 +1080,7 @@ input.addEventListener('blur', () => root.classList.remove('typing'));
 panic.addEventListener('mousedown', (event) => event.preventDefault());
 panic.addEventListener('click', () => {
     if (root.dataset.phase !== 'pick' || sending) return;
-    if (pending || picker.selected && !blocked(picker.selected)) {
+    if (pending || retryName() || picker.selected && !blocked(picker.selected)) {
         measure('xd_send');
         return submitPick();
     }
@@ -1192,7 +1225,7 @@ function checkDay() {
     if (root.dataset.phase === 'pick' && !game.practice && passed(savedGame(today))) return restart();
     if (root.dataset.phase !== 'intro') return;
     if (newDay()) freshPage();
-    else if (!game.sent && (savedGame(today)?.picks.length || 0) > game.picks.length) start();
+    else if (!stuck && !game.sent && (savedGame(today)?.picks.length || 0) > game.picks.length) restart();
 }
 document.addEventListener('visibilitychange', () => {
     checkDay();

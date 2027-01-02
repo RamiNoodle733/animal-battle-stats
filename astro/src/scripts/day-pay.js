@@ -10,7 +10,7 @@ import { preview } from '../lib/device-run.mjs';
 import { onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { still } from './extreme-diff-show.js';
 import { count, say } from '../lib/tongue.mjs';
-import { offerJoin, signIns } from './join.js';
+import { offerJoin } from './join.js';
 import { waitingLine } from './waiting-line.js';
 import { authApi, escapeHtml as esc, showReward, paintStreak, scoreVisitor } from './site.js';
 import { sfx } from './sfx.js';
@@ -170,7 +170,6 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) { week.wait(); draw(); } });
     scoreVisitor.then((user) => {
         player = user?.economy ? user : null;
-        if (!player) signIns();
         // Finished on another device already: that is the game that counts today.
         const game = player?.economy[action]?.game;
         if (game && ours(game) && !finishedOn(today())) return take(game);

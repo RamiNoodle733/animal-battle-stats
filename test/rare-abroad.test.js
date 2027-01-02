@@ -609,6 +609,11 @@ test('a fossil by both its names is the one the Japanese game has by the first, 
     assert.equal(ask('shark', 'ブラキオサウルス・アルティトラクス').is, 'no', 'and it stays a dinosaur');
     // The letters are those of the name the game has, whatever stands behind it.
     assert.equal(ask('endsn', 'ブラキオサウルス・アルティトラクスン').is, 'unknown');
+    for (const typed of ['コアラ・ゴリラ', 'ゴリラ・コアラ', 'ゴリラ アメリカ', 'オオカミ・ゴリラ'])
+        assert.equal(ask('mammal', typed).is, 'unknown', typed);
+    assert.equal(ask('dino', 'ステゴサウルス・ゴリラ').is, 'unknown');
+    assert.equal(ask('mammal', 'ゴリラ・ゴリラ').is, 'yes', 'a repeated genus can be a real species name');
+    assert.equal(ask('mammal', 'コアラ').is, 'yes');
     for (const typed of ['ライオン・キング', 'タイガー・ウッズ', 'ミッキー・マウス', 'モモ・スケ']) assert.equal(ask('dino', typed).is, 'unknown', typed);
 });
 

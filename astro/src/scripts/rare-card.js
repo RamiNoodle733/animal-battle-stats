@@ -11,11 +11,22 @@ const files = new Map();
 export const namesIn = (folder) => (start) => {
     const at = `${folder}/${start}`;
     if (!files.has(at)) {
-        files.set(at, fetch(`/data/rare/${at}.json`).then((response) => {
+        const controller = new AbortController();
+        const load = fetch(`/data/rare/${at}.json`, { signal: controller.signal }).then((response) => {
             if (response.status === 404) return { animals: [], names: [] };
             if (!response.ok) throw new Error(response.status);
             return response.json();
-        }).catch((error) => { files.delete(at); throw error; }));
+        });
+        // Bound the whole read, including a body that stalls after the headers. The caller owns retries.
+        let timer;
+        const timeout = new Promise((_, reject) => {
+            timer = setTimeout(() => {
+                reject(new Error('Name lookup timed out'));
+                controller.abort();
+            }, 4000);
+        });
+        files.set(at, Promise.race([load, timeout]).finally(() => clearTimeout(timer))
+            .catch((error) => { files.delete(at); throw error; }));
     }
     return files.get(at);
 };

@@ -43,11 +43,12 @@ export function showHistory(root, person, post, follow, clear) {
     });
 }
 
-export async function oldEvents(row, get, post) {
+export async function oldEvents(row, get, post, current, latest) {
     const url = '/api/community?action=admin-old-events';
     const message = data => count(data.open, 'event') + (data.open === 1 ? ' stays open.' : ' stay open.');
     try {
         const { data } = await get(url);
+        if (!current() || !latest()) return;
         row.textContent = message(data);
         if (!data.joinable) return;
         row.textContent = `${count(data.joinable, 'event')} can join ${count(data.accounts, 'account')}. ${message(data)} ${count(data.unknownEvents, 'event')} under ${count(data.unknownNames, 'name')} with no account. `;
@@ -56,19 +57,21 @@ export async function oldEvents(row, get, post) {
         button.textContent = 'Join them';
         row.append(button);
         button.addEventListener('click', async () => {
+            if (!current()) return;
             button.disabled = true;
             try {
                 let total = 0;
                 for (;;) {
                     const result = await post(url, {});
+                    if (!current()) return;
                     if (!result.ok) throw new Error();
                     const batch = result.body.data;
                     total += batch.joined;
-                    if (!batch.more) { row.textContent = message(batch); break; }
+                    if (!batch.more) { if (latest()) row.textContent = message(batch); break; }
                     if (!batch.joined) throw new Error();
                     button.textContent = count(total, 'event') + ' joined';
                 }
             } catch { button.disabled = false; button.textContent = 'Try again'; }
         });
-    } catch { row.textContent = 'Could not count old events. Reopen settings to retry.'; }
+    } catch { if (current() && latest()) row.textContent = 'Could not count old events. Reopen settings to retry.'; }
 }

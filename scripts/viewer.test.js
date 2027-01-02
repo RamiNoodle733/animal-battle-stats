@@ -77,7 +77,9 @@ test('Events · signup method, current email and stacked location shortcuts on a
     const long = { ...item, id: '4', accountId: '4'.repeat(24), username: 'Maple',
         ownerAccount: { oneTap: true, email: 'one.really.long.email.address.that.wraps+<b>@example.test' } };
     const { page, errors, asked } = await openAsOwner(t, { width: 390, height: 844, hash: '#events', answers: {
-        'admin-analytics': p => ({
+        'admin-analytics': p => p.get('account') === long.username ? {
+            person: { ...details, id: long.accountId, username: long.username, others: [] }, events: [long], total: 1
+        } : ({
             events: p.get('cursor') ? [long] : [item, regular, unknown],
             nextCursor: p.get('cursor') ? null : 'more', total: 4, filters: { area: p.get('area') }
         })
@@ -109,10 +111,25 @@ test('Events · signup method, current email and stacked location shortcuts on a
         assert.equal(p.get('from'), today.get('from'));
         assert.equal(p.get('audience'), 'accounts');
     }
-    await page.locator('[data-ev-mode="people"]').tap();
+    const timeline = page.locator('[data-ev-mode="time"]');
+    const people = page.locator('[data-ev-mode="people"]');
+    const beforeMode = asked.length;
+    await tap.locator('.ev-badge').tap();
+    await timeline.tap();
+    const expanded = list.locator('details[open] > .ev-more');
+    assert.equal(await expanded.count(), 1);
+    await people.tap();
     await list.locator('.ev-group summary.ev-tap').first().waitFor();
+    await people.tap();
+    assert.equal(asked.length, beforeMode);
+    assert.equal(await expanded.count(), 1);
+    await press('[data-ev-more]');
+    assert.equal(await list.locator('.ev-group > details[open]').count(), 1);
+    assert.equal(await expanded.count(), 1);
+    assert.match(await expanded.innerText(), /iOS/);
     assert.equal(await list.locator('.ev-group .ev-address').first().innerText(), item.ownerAccount.email);
-    await page.locator('[data-ev-mode="time"]').tap();
+    await timeline.tap();
+    assert.equal(await expanded.count(), 1);
     const week = await press('[data-ev-preset="week"]');
     const next = await press('[data-ev-more]');
     assert.equal(next.get('cursor'), 'more');
@@ -126,8 +143,92 @@ test('Events · signup method, current email and stacked location shortcuts on a
     assert.equal(anywhere.get('eventType'), 'signup');
     const off = await press('[data-ev-preset="week"]');
     assert.equal(off.has('from'), false);
+
+    await press('[data-ev-place="houston"]');
+    const cutoff = await press('[data-ev-preset="week"]');
+    await press('[data-ev-more]');
+    const secondPage = list.locator('details').filter({ hasText: long.username });
+    await secondPage.locator('.ev-badge').tap();
+    await secondPage.locator('.ev-more').waitFor();
+    // The options request can race the feed. Interrupt just the feed.
+    const busy = route => {
+        const p = new URL(route.request().url()).searchParams;
+        if (p.get('action') !== 'admin-analytics' || p.has('options')) return route.fallback();
+        return route.fulfill({ status: 429, contentType: 'text/html', body: '<h1>Busy</h1>' });
+    };
+    await page.route('**/api/community?*', busy);
+    await page.locator('[data-ev-refresh]').tap();
+    await page.locator('[data-ev-summary]').filter({ hasText: /retry/i }).waitFor();
+    await page.unroute('**/api/community?*', busy);
+    assert.ok(await secondPage.locator('.ev-more').isVisible());
+    assert.equal(await list.locator(':scope > li').count(), 4);
+    assert.equal(await page.locator('[data-ev-filters]').getAttribute('data-since'), cutoff.get('from'));
+    for (const via of ['Back', 'Everybody']) {
+        const before = asked.length;
+        await secondPage.locator('summary').getByRole('link', { name: long.username, exact: true }).tap();
+        const everybody = page.locator('[data-everybody]');
+        await everybody.waitFor();
+        assert.equal(asked.at(-1).get('accountId'), long.accountId);
+        if (via === 'Back') await page.goBack();
+        else await everybody.tap();
+        await page.locator('[data-ev-visitor]').waitFor({ state: 'hidden' });
+        await page.locator('[data-ev-refresh]:enabled').waitFor();
+        assert.equal(asked.length, before + 1, via + ' must not refetch the feed');
+        assert.equal(await list.locator(':scope > li').count(), 4);
+        assert.ok(await secondPage.locator('.ev-more').isVisible());
+        assert.equal(await list.locator('.ev-address').count(), 2);
+        assert.equal(await page.locator('[data-ev-filters]').getAttribute('data-since'), cutoff.get('from'));
+        for (const control of ['[data-ev-place="houston"]', '[data-ev-preset="week"]', '[data-ev-preset="signup"]'])
+            assert.equal(await page.locator(control).getAttribute('aria-pressed'), 'true', control);
+    }
     await page.evaluate(() => { window.ABS_USER = null; document.dispatchEvent(new CustomEvent('abs:user')); });
     assert.equal(await list.locator('.ev-address').count(), 0);
+    assert.deepEqual(errors, []);
+});
+
+for (const denied of [401, 403]) test(`Events · Live outages and access loss (${denied})`, async t => {
+    const signup = { id: '1', eventType: 'signup', accountId: id, username: 'Brook', occurredAt: at,
+        ownerAccount: { oneTap: true, email: 'brook@example.test' } };
+    let sources = [];
+    const { page, errors } = await openAsOwner(t, { width: 350, hash: '#events', answers: {
+        globe: () => ({ points: [{ key: 'sample', label: 'Sample', lat: 1, lng: 1, totalEvents: 1 }], summary: {} }),
+        'globe-point': () => ({ summary: { label: 'Sample', totalEvents: 1 } }),
+        'admin-analytics': () => ({ events: [signup], total: 1 }),
+        'admin-overview': () => ({
+            online: [{ who: 'Brook', lastSeen: at }], today: { visits: 831 }, referrers: sources,
+            players: [{ ...signup, events: 3, last: at }], topPages: [{ url: '/games', label: 'Games', views: 5, visitors: 2 }]
+        })
+    } });
+    const live = page.locator('[data-ev-view="live"]');
+    const address = page.locator('[data-ev-list] .ev-address');
+    const summary = page.locator('[data-ev-today], [data-ev-pages], [data-ev-refs], [data-ev-players]');
+    const route = '**/api/community?action=admin-overview*';
+    await address.waitFor();
+    if (denied === 403) {
+        await page.locator('[data-ip-tab="places"]').tap();
+        await page.locator('[data-places] [data-key="sample"]').tap();
+        await page.waitForFunction(() => document.querySelector('[data-place-events]')?.textContent.includes('Loading') === false);
+        assert.equal(await page.locator('[data-place-events] .ev-address').count(), 1);
+        await page.locator('[data-ip-tab="events"]').tap();
+        await address.waitFor();
+    }
+    await live.tap();
+    await page.locator('[data-ev-today]').getByText('831', { exact: true }).waitFor();
+    assert.match(await page.locator('[data-ev-refs]').innerText(), /no referring sites recorded/i);
+    await page.route(route, r => denied === 401 ? r.abort('failed') : r.fulfill({ status: 429, contentType: 'text/html', body: 'Busy' }), { times: 1 });
+    await live.tap();
+    await page.locator('[data-ev-online]').getByText(/unavailable/i).waitFor();
+    assert.ok((await summary.allTextContents()).every(text => !text.trim()));
+    assert.equal(await address.count(), 1);
+    sources = [{ host: 'source.test', count: 1 }];
+    await live.tap();
+    await page.locator('[data-ev-refs]').getByText('source.test', { exact: true }).waitFor();
+    await page.route(route, r => r.fulfill({ status: denied, contentType: 'text/html', body: 'Denied' }));
+    await live.tap();
+    await page.locator('[data-owner-only]').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.ev-address, [data-place-events]').count(), 0);
+    assert.ok((await summary.allTextContents()).every(text => !text.trim()));
+    assert.equal(await page.locator('[data-ev-online]').textContent(), '');
     assert.deepEqual(errors, []);
 });
 

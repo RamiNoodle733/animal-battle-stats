@@ -6,8 +6,8 @@ body.game.jt-page { height: 100svh; min-height: 0; overflow: hidden; grid-templa
 .jt :is(ul, ol, h2, p) { margin: 0; padding: 0; list-style: none; }
 .jt .btn { padding-inline: 6px; letter-spacing: normal; touch-action: manipulation; }
 .jt [data-goal] { color: var(--gold-2); font-weight: 800; }
-.jt-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: clamp(.85rem, 4vw, 1.12rem); }
-.jt-top > span:first-child { position: relative; }
+.jt-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; font-weight: 800; font-size: clamp(.85rem, 4vw, 1.12rem); }
+.jt-top > span:first-child { position: relative; white-space: nowrap; }
 .jt [data-left] { font-size: clamp(38px, 12vw, 60px); line-height: 1.15; letter-spacing: -.04em; color: var(--gold-2); }
 .jt [data-spent] { position: absolute; top: 85%; right: 0; z-index: 2; color: white; font-size: 1.6rem; text-shadow: 0 2px 3px black; white-space: nowrap; }
 .jt [data-lives] { display: flex; }
@@ -32,7 +32,7 @@ body.game.jt-page { height: 100svh; min-height: 0; overflow: hidden; grid-templa
 .jt form { display: grid; grid-template-columns: minmax(0, 1fr) 26%; gap: 6px; margin: 10px 0 6px; }
 .jt :is(input, textarea) { min-width: 0; width: 100%; font: inherit; font-weight: 600; font-size: 16px; color: white; background: var(--hex-strong) center / var(--hex-card-size); border: 1px solid transparent; border-image: url("/images/ui/made/hp-steel.webp") 30 / 7px; padding: 8px 12px; }
 .jt input::placeholder { color: var(--text-2); }
-.jt [data-hint] { color: var(--text-2); font-size: clamp(13px, 3.7vw, 16px); white-space: nowrap; }
+.jt [data-hint] { color: var(--text-2); font-size: clamp(13px, 3.7vw, 16px); text-wrap: balance; }
 .jt [data-list] { display: grid; gap: 3px; }
 .jt [data-list] li { display: flex; align-items: center; gap: 7px; text-align: left; padding: 6px 9px; border-image: var(--plate-steel) 24 fill / 9px; cursor: pointer; font-size: clamp(12px, 3.85vw, 16px); font-weight: 800; }
 .jt [data-list] img { width: 40px; height: 38px; object-fit: contain; flex: none; }

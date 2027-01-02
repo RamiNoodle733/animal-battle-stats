@@ -59,7 +59,7 @@ export const intentFor = (which, words, ours, challenge, tongue = 'ja') =>
     linkFor(words, ours ?? (tongue === 'ja' ? OURS[which] : OURS[tongue]?.[which] || ''), which, challenge, tongue);
 
 // Where a result is worth showing, this is the button that shines.
-const GOLD = new Set(['rare', 'beat']);
+const GOLD = new Set(['rare', 'beat', 'mid']);
 
 function offer(share, which, words, hidden, content, challenge, tongue = 'ja', label) {
     let link = share.parentNode.querySelector('.xd-x');

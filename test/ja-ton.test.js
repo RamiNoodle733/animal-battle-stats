@@ -156,11 +156,15 @@ test('best weight ratio only among wins, and even two longest names plus two lin
     assert.equal(best.end, 'win');
     const ratio = f => game.weight(f.foe) / game.weight(f.slug);
     assert.equal(ratio(best), Math.max(...run.fights.filter(f => f.end === 'win').map(ratio)));
-    assert.ok(buy.includes(game.describe(best.slug)) && buy.includes(game.describe(best.foe)));
+    // each of these weighed more than the animal it beat, so nothing was a bargain
+    assert.ok(ratio(best) <= 1);
+    assert.equal(buy, '');
     assert.equal(remark(run.fights.at(-1), game), '');
     assert.equal(game.result(game.replay(12, ['mosquito', 'ladybug', 'syrian-hamster'])).buy, '');
-    const [slug, foe] = [...light].sort((a, b) => game.name(b).length - game.name(a).length);
-    const { post } = game.result({ n: 30, left: 0, fights: [{ slug, foe, end: 'win' }] });
+    const long = [...light].sort((a, b) => game.name(b).length - game.name(a).length);
+    const slug = long[0], foe = long.find(s => game.weight(s) > game.weight(slug));
+    const { post, buy: bargain } = game.result({ n: 30, left: 0, fights: [{ slug, foe, end: 'win' }] });
+    assert.ok(bargain.includes(game.describe(slug)) && bargain.includes(game.describe(foe)) && post.includes(bargain));
     for (const film of ['', 'https://x.com/example/status/123']) {
         const params = new URL(intentFor('ton', post, film)).searchParams;
         assert.equal(params.get('url'), film || 'https://animalbattlestats.com' + path);

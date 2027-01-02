@@ -34,7 +34,8 @@ export function tonGame(base, more, book) {
     function result(run) {
         const ratio = f => game.weight(f.foe) / game.weight(f.slug);
         const best = run.fights.filter(f => f.end === 'win').sort((a, b) => ratio(b) - ratio(a))[0];
-        const buy = best ? say('{mine} beat {foe}.', { mine: describe(best.slug), foe: describe(best.foe) }) : '';
+        // only a smaller animal that beat a bigger one is a bargain
+        const buy = best && ratio(best) > 1 ? say('{mine} beat {foe}.', { mine: describe(best.slug), foe: describe(best.foe) }) : '';
         const post = [words['One Ton of Animals'], say('{n} wins with one ton.', run), buy].filter(Boolean).join('\n');
         return { best, buy, post, tip: tip(run) };
     }

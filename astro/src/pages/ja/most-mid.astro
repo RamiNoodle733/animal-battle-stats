@@ -27,12 +27,12 @@ const phrases = text => text.match(/[^、。？！]+[、。？！]*/g);
     <Fragment slot="game-header"><JapaneseHeader /></Fragment>
     <section class="jm" data-arrival="ja_mid" data-chances={JSON.stringify(chances(award.table, roster))}>
         <div data-intro>
-            <h1><small>{phrases(copy.intro).map(text => <span class="phrase">{text}</span>)}</small>{copy.headline}</h1>
+            <h1><small>{phrases(copy.intro).map(text => <span class="phrase">{text}</span>)}</small>{copy.headline.split(/(?<=は)/).map(text => <span class="phrase">{text}</span>)}</h1>
             <div class="jm-stage">
                 <img class="jm-land" src={stamped('/images/games/extreme-diff/land-800.webp')} alt="" fetchpriority="high" />
                 <img class="jm-winner" src={photo(winner.slug).m} alt={names[winner.slug].name} fetchpriority="high" />
                 <div>
-                    <strong>{winner.won}<small>{copy.won}</small> − {winner.lost}<small>{copy.lost}</small></strong>
+                    <strong><span>{winner.won}<small>{copy.won}</small></span><span>−</span><span>{winner.lost}<small>{copy.lost}</small></span></strong>
                     <b>{copy.middle}</b>
                 </div>
             </div>
@@ -52,8 +52,8 @@ const phrases = text => text.match(/[^、。？！]+[、。？！]*/g);
                 <p data-line></p>
                 <footer>animalbattlestats.com</footer>
             </article>
-            <button class="btn btn-lg btn-gold" type="button" data-again>{copy.again}</button>
             <div class="ja-share"><button type="button" class="btn btn-lg" data-share><UiIcon name="share" />{copy.send}</button></div>
+            <button class="btn btn-lg" type="button" data-again>{copy.again}</button>
             <p data-sent role="status"></p>
             <textarea aria-label={copy.copy} readonly hidden></textarea>
         </div>

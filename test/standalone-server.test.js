@@ -299,6 +299,15 @@ test('standalone server routes a built site', async (t) => {
     assert.equal(www.status, 308);
     assert.equal(www.headers.location, 'https://animalbattlestats.com/stats?x=1');
 
+    // Our own pages come straight here once Cloudflare's share of the day is used up. Nobody else's may.
+    const ours = { Host: 'abs.onrender.com', Origin: 'https://animalbattlestats.com' };
+    const may = await get(port, '/api/auth?action=signup', { method: 'OPTIONS', headers: { ...ours, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type,x-clock,x-zone' } });
+    assert.deepEqual([may.status, may.headers['access-control-allow-origin'], may.headers['access-control-max-age']], [204, 'https://animalbattlestats.com', '86400']);
+    for (const name of ['Authorization', 'Content-Type', 'X-Clock', 'X-Extreme', 'X-Zone']) assert.ok(may.headers['access-control-allow-headers'].split(', ').includes(name), name);
+    assert.equal((await get(port, '/api/animals/orca', { headers: ours })).headers['access-control-expose-headers'], 'Date, X-Game-Day');
+    const stranger = await get(port, '/api/auth?action=me', { headers: { Host: 'abs.onrender.com', Origin: 'https://example.com' } });
+    assert.deepEqual([stranger.headers['access-control-expose-headers'], stranger.headers['access-control-allow-origin']], [undefined, 'https://animalbattlestats.com']);
+
     const echoed = JSON.parse((await get(port, '/healthz?headers=1', {
         headers: {
             Host: 'abs.onrender.com',

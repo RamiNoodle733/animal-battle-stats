@@ -550,3 +550,14 @@ test('the five new editions have real examples, distinct letter addresses and wo
         for (const l of { tr: 'çşıiöü', sv: 'åäö', ru: 'ейжщ' }[code] || '') assert.ok(lettersOf(code).includes(l), l);
     }
 });
+
+test('no animal name that everybody in Japan knows is unknown there', async () => {
+    const { ask } = await speak('ja');
+    const names = fs.readFileSync(path.join(__dirname, 'fixtures', 'famous-names-ja.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
+    assert.ok(names.length > 480, String(names.length));
+    assert.deepEqual(names.filter((name) => ask('mammal', name).is === 'unknown'), []);
+    const spiny = ask('insect', 'トゲアリトゲナシトゲトゲ');
+    assert.deepEqual([spiny.is, spiny.name, spiny.looks], ['yes', 'トゲアリトゲナシトゲトゲ', 1378]);
+    assert.equal(ask('food', 'スベスベマンジュウガニ').is, 'yes');
+    for (const [id, name] of [['number', 'スベスベマンジュウガニ'], ['beast', 'サルパ'], ['beast', 'スカシカシパン']]) assert.equal(ask(id, name).is, 'no', `${id} ${name}`);
+});

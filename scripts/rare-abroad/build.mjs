@@ -80,6 +80,7 @@ for (const code of codes) {
     for (const [word, { name, also = [] }] of Object.entries(tongues.general)) { const q = leadsTo.get(en.keyOf(word)) || qOf(word); if (q) put(q, [name, ...also], !plainOf(word) && !by.get(q)?.sure); }
     for (const [who, names] of Object.entries(fix.names || {})) { const q = known(who); if (q && !put(q, names, true)) wrong.push(who); for (const one of own.filter((o) => o.n === who && o.q !== q && by.has(o.q))) put(one.q, names, true); for (const a of all) if (a.q === q || a.n === who) a.hand = 1; }
     for (const [who, names] of Object.entries(fix.also || {})) { const q = known(who); if (q && !put(q, names)) wrong.push(who); }
+    for (const [name, names] of Object.entries(fix.more || {})) { const a = all.find((one) => one.names[0] === name); if (!a || !put(a.q, names)) wrong.push(name); }
     // Apply the same count before deriving short names, points and examples.
     for (const [id, looks] of Object.entries(fix.looks || {})) {
         const a = by.get(id);

@@ -258,6 +258,7 @@ test('a name it doesn’t know gets the nearest animal it does know, one tap awa
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.pathname.endsWith('/tails.json')) lists.push(url.pathname);
+        if (url.pathname.endsWith('/names/y.json')) return route.fulfill({ status: 429, contentType: 'text/html', body: 'Error 1027' });
         if (url.origin !== origin) return route.abort();
         if (!url.pathname.startsWith('/api/')) return route.continue();
         return route.fulfill({ json: { success: true, data: { user: null } } });
@@ -284,6 +285,11 @@ test('a name it doesn’t know gets the nearest animal it does know, one tap awa
     await page.waitForFunction(() => !document.querySelector('.rs-offer') && document.querySelector('[data-says]').textContent);
     await page.waitForTimeout(300);
     assert.equal(await offer.count(), 0);
+    // No file begins like this, and the host has had too many questions today: an unknown name, not a lost connection.
+    await says.evaluate(node => node.replaceChildren());
+    await send('yqq');
+    await page.waitForFunction(() => document.querySelector('[data-says]').textContent);
+    assert.match(await says.textContent(), /^その名前、見つからない。/);
     // A name one question doesn't want isn't offered there: this dog is no wild one.
     await send('ナゾノチベタンマスティフ');
     await page.waitForTimeout(300);

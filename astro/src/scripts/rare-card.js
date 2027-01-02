@@ -13,7 +13,8 @@ export const namesIn = (folder) => (start) => {
     if (!files.has(at)) {
         const controller = new AbortController();
         const load = fetch(`/data/rare/${at}.json`, { signal: controller.signal }).then((response) => {
-            if (response.status === 404) return { animals: [], names: [] };
+            // Without a file it's 429 on a day with too many questions. A file that is there never answers that.
+            if (response.status === 404 || response.status === 429) return { animals: [], names: [] };
             if (!response.ok) throw new Error(response.status);
             return response.json();
         });

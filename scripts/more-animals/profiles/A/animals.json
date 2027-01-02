@@ -3186,7 +3186,12 @@
       "puppy",
       "Labradors",
       "Labs",
-      "Labrador retrievers"
+      "Labrador retrievers",
+      "bulldog",
+      "French bulldog",
+      "corgi",
+      "dalmatian",
+      "pomeranian"
     ],
     "biome": "FOREST",
     "class": "Retrieving dog",

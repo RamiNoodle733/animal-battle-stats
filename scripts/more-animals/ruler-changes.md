@@ -48,7 +48,7 @@ The old data store m/s. For each medium fit 100 × (1 − exp(−k × km/h)) usi
 
 The fixed dogs already range from 55 to 70 intelligence across breeds, and Goose has 67 against the new bird limit of 60. The new relatives must agree with one another. Slow worm is a lizard and Silkworm represents an adult moth. Neither uses the passive worm limits.
 
-The shortlist supplied the order. All 997 titles were reserved first. Existing aliases were retained, then new aliases were assigned in list order. 2263 new aliases remain. 0 claims dropped.
+The shortlist supplied the order. All 997 titles were reserved first. Existing aliases were retained, then new aliases were assigned in list order. 2268 new aliases remain. 0 claims dropped.
 
 ## Fight replay
 

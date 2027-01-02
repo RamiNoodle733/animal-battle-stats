@@ -8,7 +8,7 @@ const path = require('node:path');
 const { NUMBERS, SERVER, SPEAKS_FOR, STYLES, WORDS } = require('../data/quiet-guests.mjs');
 
 const GLOBALS = ['location', 'navigator', 'window', 'document', 'localStorage'];
-const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'offer_seen'], MANY = SPEAKS_FOR['/ja/rare-spawn'];
+const USUAL = ['came_ja_rare', 'rare_start_ja', 'rare_finish_ja', 'ja_km3', 'ja_key', 'ja_back', 'offer_seen'], MANY = SPEAKS_FOR['/ja/rare-spawn'];
 const show = (u) => String(u).replace(SERVER, 'server ');
 // What is counted goes out in one message.
 const told = (...names) => (names.length ? ['server /api/tally ' + names.join(' ')] : []);

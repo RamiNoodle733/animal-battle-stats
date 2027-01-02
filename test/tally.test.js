@@ -518,7 +518,7 @@ test('Japanese confidence buckets count every round, even in a crowded hour', as
     const one = new Tally(storage());
     const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
     const send = body => tally(new Request('https://game.test/api/tally', { method: 'POST', body }), env);
-    const events = ['came_ja_mid', 'ja_mid_start', 'ja_mid_more', 'came_ja_ton', 'ja_ton_start', 'ja_ton_finish', 'came_ja_beat', 'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)];
+    const events = ['ja_key', 'ja_back', 'came_ja_mid', 'ja_mid_start', 'ja_mid_more', 'came_ja_ton', 'ja_ton_start', 'ja_ton_finish', 'came_ja_beat', 'ja_beat_start', 'ja_beat_finish', ...Array.from({ length: 11 }, (_, i) => 'ja_beat_p' + i * 10)];
     const now = Date.now();
     one.add('share', 600, now);
     for (const name of events) {
@@ -527,7 +527,8 @@ test('Japanese confidence buckets count every round, even in a crowded hour', as
         one.add(name, 1, now, .99);
         assert.equal(Object.values(one.read(now).days)[0][name], 2);
     }
-    for (const name of ['came_ja_mid_play', 'ja_mid_finish', 'came_ja_ton_play', 'ja_ton_play', 'came_ja_beat_play', 'ja_beat_p01', 'ja_beat_p5', 'ja_beat_p110', 'ja_beat_p00']) assert.equal((await send(name)).status, 400);
+    assert.equal((await send('ja_key*10 ja_back*10 rare_start_ja*10')).status, 204);
+    for (const name of ['ja_keys', 'ja_back_more', 'came_ja_mid_play', 'ja_mid_finish', 'came_ja_ton_play', 'ja_ton_play', 'came_ja_beat_play', 'ja_beat_p01', 'ja_beat_p5', 'ja_beat_p110', 'ja_beat_p00']) assert.equal((await send(name)).status, 400);
 });
 
 test('a visit from /100men counts once per device and day, before the fight can start', async () => {

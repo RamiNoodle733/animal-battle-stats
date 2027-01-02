@@ -1,5 +1,5 @@
 import { COUNTED } from '../lib/counted.mjs';
-import { allowed, certificate, shareMessage, standings } from '../lib/ja-mid.mjs';
+import { allowed, certificate, isPerson, meant, shareMessage, standings } from '../lib/ja-mid.mjs';
 import { loadAnimalIndex, loadMoreAnimals } from './site.js';
 import { measure } from './analytics.js';
 import { inPhrases } from './ja-phrases.js';
@@ -24,9 +24,6 @@ const featured = new Map([...root.querySelectorAll('[data-portrait]')].map(({ da
 const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const details = { tongue: 'ja', content_type: 'ja_mid' };
 let pending, ticket = 0, started = false, frame, current, picture;
-// A certificate only goes to the animal somebody meant. People try themselves too, and "ヒト" is no camel and no starfish.
-const PEOPLE = new Set(['人', '人間', '人類', 'ヒト', 'ニンゲン']);
-const kana = text => text.trim().replace(/[ぁ-ゖ]/g, letter => String.fromCharCode(letter.charCodeAt(0) + 96));
 
 async function load() {
     const [first, more, { default: book }, { makeTongue }] = await Promise.all([
@@ -147,11 +144,10 @@ async function suggest(submit) {
     try {
         const { lookUp } = await ready();
         if (id !== ticket) return;
-        const typed = kana(input.value);
-        const { found, sure } = PEOPLE.has(typed) ? { found: [] } : lookUp(input.value, true);
-        const meant = sure || found.find(animal => kana(animal.n).includes(typed));
-        status.textContent = found.length && (meant || !submit) ? '' : copy.empty;
-        if (submit && meant) return pick(meant.s);
+        const hits = isPerson(input.value) ? { found: [] } : lookUp(input.value, true);
+        const { found } = hits, hit = meant(input.value, hits);
+        status.textContent = found.length && (hit || !submit) ? '' : copy.empty;
+        if (submit && hit) return pick(hit.s);
         for (const animal of found.slice(0, 8)) {
             const button = document.createElement('button');
             button.type = 'button';

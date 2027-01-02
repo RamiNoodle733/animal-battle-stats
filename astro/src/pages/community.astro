@@ -263,7 +263,8 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
 
                     <div class="ev-pane scroll" data-ev-pane="live">
                         <section>
-                            <h3 class="sub-h">On the site now <small data-ev-online-n></small></h3>
+                            <h3 class="sub-h">Seen in last 2 min <small data-ev-online-n></small></h3>
+                            <small class="muted" data-ev-sample="live" hidden></small>
                             <ol class="ev-online" data-ev-online><li class="muted small">Loading…</li></ol>
                         </section>
                         <section>
@@ -345,7 +346,13 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                         <p class="small muted">Filters only change this view. Location is approximate. Houston area includes Houston and nearby Texas cities. For Houston alone, choose the city. Choices show up to 500 values with the most events. Type a player name to find another account.</p>
                         <p class="small muted" role="status" data-ev-options-status></p>
                         </details>
-                        <div class="ev-line"><p class="small" data-ev-summary role="status"></p><button type="button" class="link-btn" data-ev-order hidden>Oldest first</button></div>
+                        <div class="ev-line">
+                            <div>
+                                <p class="small" data-ev-summary role="status"></p>
+                                <small class="muted" data-ev-sample="stream" hidden></small>
+                            </div>
+                            <button type="button" class="link-btn" data-ev-order hidden>Oldest first</button>
+                        </div>
                         <div class="ev-visitor" data-ev-visitor hidden><div data-ev-visitor-name></div><button type="button" class="link-btn" data-ev-visitor-clear>Everybody</button></div>
                         <ol class="ev-list scroll" data-ev-list></ol>
                         <div class="ev-foot"><button class="btn btn-sm" type="button" data-ev-more hidden>Load more</button><button class="btn btn-sm" type="button" data-ev-export>Export loaded events CSV</button></div>

@@ -173,7 +173,7 @@ test('built Japanese page, no English controls or alternate search links', { ski
     assert.doesNotMatch(html, /hreflang=/);
     const body = html.split(/<body[^>]*>/)[1].replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '');
     for (const text of [body.replace(/<[^>]*>/g, ''), ...Array.from(body.matchAll(/(?:aria-label|alt|placeholder)="([^"]*)"/g), m => m[1])]) {
-        assert.doesNotMatch(text.replace(/EXTREME DIFF|HP|kg|Animal Battle Stats/g, ''), /[a-z]/i);
+        assert.doesNotMatch(text.replace(/EXTREME DIFF|HP|kg|Animal Battle Stats|X(?=でお知らせ)/g, ''), /[a-z]/i);
     }
     assert.match(body, /素手で、勝てる？/);
     assert.match(body, /ガチョウ/);

@@ -1,0 +1,77 @@
+---
+import AllRankings from './AllRankings.astro';
+import AnimalImage from './AnimalImage.astro';
+import PlaceLinks from './PlaceLinks.astro';
+import WhoBarely from './WhoBarely.astro';
+import { barely } from '../lib/barely.js';
+import { article, getAnimal } from '../lib/catalog.js';
+import { placeChallenge, reverseFoes } from '../lib/rank-places.js';
+import '../styles/ranking-answer.css';
+
+const { page } = Astro.props;
+const leader = page.rows[0].animal;
+const challenge = placeChallenge(barely(leader.slug));
+---
+<article class="ranking-answer place-ranking">
+    <header>
+        <h1>{page.heading}</h1>
+        <p class="ra-lead">{page.lead}</p>
+    </header>
+    {challenge ? <WhoBarely animal={leader} card={challenge} namePhotos /> : (
+        <div class="wb" style="--arena:url(/images/games/extreme-diff/land-800.webp)">
+            <div class="wb-ask">
+                <p class="wb-q">Which of these comes closest to beating {article(leader.name)} {leader.name}?</p>
+                <div class="wb-three">
+                    {reverseFoes.map(getAnimal).map((foe) => (
+                        <a href={`/extreme-diff#${foe.slug}/${leader.slug}`} data-sfx>
+                            <span class="wb-art"><AnimalImage animal={foe} sizes="112px" alt={foe.name} class="animal-art" /></span>
+                            <b>{foe.name}</b>
+                        </a>
+                    ))}
+                </div>
+            </div>
+        </div>
+    )}
+    <a class="verdict metal" href={page.href}>{page.fight}</a>
+    <section>
+        <h2>Top {page.rows.length}</h2>
+        <p>{page.note}</p>
+        <ol class="finish">
+            {page.rows.map(({ animal, text, tag, position }) => (
+                <li>
+                    <a href={`/stats/${animal.slug}`}>
+                        <strong>{position}</strong>
+                        <AnimalImage animal={animal} sizes="(max-width: 560px) 82px, 116px" alt={animal.name} priority={position === 1} />
+                        <span><b>{animal.name}</b><span>{text}</span>{tag && <small>{tag}</small>}</span>
+                    </a>
+                </li>
+            ))}
+        </ol>
+    </section>
+    <div class="ra-questions">
+        {page.faq.map(({ q, a, sources }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}</p>
+                {sources && <div class="ra-sources">Sources: {sources.map(({ name, href }) => <a href={href} rel="noopener">{name}</a>)}</div>}
+            </section>
+        ))}
+    </div>
+    <PlaceLinks word={page.word} current={page.slug} />
+    <AllRankings />
+</article>
+<style>
+    .place-ranking { max-width: 920px; gap: 14px; }
+    .place-ranking header .ra-lead { margin-bottom: 0; }
+    .place-ranking .verdict { display: flex; align-items: center; padding: 10px 16px; font-weight: 700; line-height: 1.35; }
+    .finish { display: grid; gap: 6px; }
+    .finish a { display: grid; grid-template-columns: 2rem min(25%, 116px) 1fr; align-items: center; gap: clamp(6px, 2vw, 18px); background: var(--hex-strong) center/cover; padding: 6px 10px; border-radius: 10px; }
+    .finish a:hover { filter: brightness(1.14); }
+    .finish strong { display: grid; place-items: center; border-image: var(--plate-steel) 24 fill / 8px; height: 36px; font: 900 1.35rem/1 var(--font-display); }
+    .finish li:first-child strong { border-image-source: var(--plate-gold); color: #17110a; }
+    .finish :global(img) { width: 100%; height: clamp(68px, 20vw, 94px); object-fit: contain; }
+    .finish b { display: block; color: white; font: 900 clamp(1.2rem, 4vw, 1.65rem)/1.1 var(--font-display); }
+    .finish span span { color: var(--gold); font-weight: 750; font-variant-numeric: tabular-nums; }
+    .finish small { display: block; color: var(--text-2); }
+    @media (min-width: 680px) { .finish a > span { display: grid; grid-template-columns: 1fr auto; align-items: center; } .finish small { grid-column: 2; text-align: right; } }
+</style>

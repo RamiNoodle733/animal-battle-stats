@@ -1,14 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import VsScreen from '../../components/VsScreen.astro';
-import { PAIRS, verdict, notesFor, howManyFaq } from '../../lib/matchups.js';
+import { MATCHUP_PAGES, rankedSlugs } from '../../lib/rank-places.js';
+import { verdict, notesFor, howManyFaq } from '../../lib/matchups.js';
 import { fightOnGoogle } from '../../lib/google.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { matchupPreview, PREVIEW_FILE } from '../../lib/card.js';
 import { matchupSeo } from '../../lib/seo.js';
 
 export function getStaticPaths() {
-    return PAIRS.map((pair) => ({ params: { matchup: pair.slug }, props: { pair } }));
+    return MATCHUP_PAGES.map((pair) => ({ params: { matchup: pair.slug }, props: { pair } }));
 }
 
 const { pair } = Astro.props;
@@ -59,7 +60,7 @@ const jsonLd = [
 ];
 ---
 <Base title={title} description={description} path={path} image={preview} imageAlt={previewAlt} jsonLd={jsonLd} active="compare" biome={result.winner.biome} google={fightOnGoogle(path)}>
-    <VsScreen a={a} b={b} extraFaq={extraFaq} cardImage={{ src: preview, alt: previewAlt }} />
+    <VsScreen a={a} b={b} rankedSlugs={pair.fromRanking ? rankedSlugs : null} extraFaq={extraFaq} cardImage={{ src: preview, alt: previewAlt }} />
 </Base>
 <script>
     import '../../scripts/versus.js';

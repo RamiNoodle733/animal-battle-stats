@@ -31,6 +31,9 @@ const { coins } = economy.ACTIONS.matchup_call;
 
 // followed: the page puts a section of its own under the fight screen (the list of all matchups on /compare).
 const { a, b, pageLevel = 'h1', analysis = true, firstFaq, extraFaq = [], men = [], cardImage = null, followed = false } = Astro.props;
+// New ranking matchups keep their suggested fights within the same wild roster.
+const { rankedSlugs } = Astro.props;
+const eligiblePair = (slug) => !rankedSlugs || slug.split('-vs-').every((s) => rankedSlugs.has(s));
 const band = matchupBand(a, b);
 // Behind the way into Extreme Diff, like the card on the home page.
 const arena = `--arena:url(${stamped('/images/games/extreme-diff/land-800.webp')})`;
@@ -93,6 +96,7 @@ const humanLink = (animal) => (HUMAN_OPPONENTS.some((item) => item.slug === anim
 const more = analysis ? [a, b].filter((animal) => !animal.human).map((animal) => ({
     animal,
     links: [...(a.human ? [] : humanLink(animal)), ...otherPairs(animal, thisSlug, a.human ? 8 : 6)]
+        .filter(({ href }) => eligiblePair(href.slice('/compare/'.length)))
 })).filter((group) => group.links.length) : [];
 // On the Human's pages: the other animals a man is matched against.
 const humanMore = analysis && a.human
@@ -104,7 +108,7 @@ const showMore = analysis && (fighters.some((item) => item.weapons) || more.leng
 // Something sits under the fight screen, so it must not size itself from the frame around both (see .has-more).
 const hasMore = followed || showMore;
 const metaLine = (animal) => (animal.human ? 'Human · not ranked with animals' : `${animal.class} · ${BIOMES[animal.biome]?.label}`);
-const classics = PAIRS.filter((pair) => pair.classic).slice(0, 30);
+const classics = PAIRS.filter((pair) => pair.classic && eligiblePair(pair.slug)).slice(0, 30);
 const SEG = Array.from({ length: 10 }, (_, index) => index);
 ---
 
@@ -310,7 +314,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <button class="chip chip-cyan" type="button" data-pk-shuffle title="Mix the animals again"><UiIcon name="random" size={15} />Shuffle</button>
             <button class="chip" type="button" data-pk-alpha aria-pressed="false">A–Z</button>
             {classics.map((pair) => <a class="chip" href={`/compare/${pair.slug}`}>{pair.a.name} vs {pair.b.name}</a>)}
-            <a class="chip" href="/compare/human-vs-gorilla">Human vs Gorilla</a>
+            {!rankedSlugs && <a class="chip" href="/compare/human-vs-gorilla">Human vs Gorilla</a>}
         </div>
         <div class="pk-grid" data-pk-grid aria-busy="true"></div>
     </dialog>

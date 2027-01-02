@@ -9,7 +9,7 @@ import '../styles/barely.css';
 
 // `words` are another language's (pages/[tongue]/tier-list.astro).
 const { animal, class: className, words = null, namePhotos = false } = Astro.props;
-const card = barely(animal.slug);
+const card = Astro.props.card ?? barely(animal.slug);
 const ask = card && (words ? words.ask(animal, card.arena) : card.ask);
 const nameOf = (one) => words?.onTile(one).name || one.name;
 const [day, often, play] = words?.day || ['Name an animal that barely wins', '7 new fights every day, 30 seconds each', 'Play'];

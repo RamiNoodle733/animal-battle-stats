@@ -4,7 +4,7 @@
 //
 // The rows are built as an HTML string. As Astro elements each of the 3,300 links would
 // carry the scoped-style attribute, about 80 KB more on the page.
-import { PAIRS } from './matchups.js';
+import { MATCHUP_PAGES } from './rank-places.js';
 import { HUMAN_OPPONENTS, humanPairSlug } from './human.js';
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
@@ -18,7 +18,7 @@ export function matchupIndex() {
         if (!groups.has(slug)) groups.set(slug, { name, links: [] });
         groups.get(slug).links.push({ href, rival });
     };
-    for (const pair of PAIRS) {
+    for (const pair of MATCHUP_PAGES) {
         add(pair.a.slug, pair.a.name, `/compare/${pair.slug}`, pair.b.name);
         add(pair.b.slug, pair.b.name, `/compare/${pair.slug}`, pair.a.name);
     }
@@ -41,7 +41,7 @@ export function matchupIndex() {
         return `<div><dt>${escapeText(group.name)}</dt><dd>${links.join(' ')}</dd></div>`;
     };
     return {
-        total: PAIRS.length + HUMAN_OPPONENTS.length,
+        total: MATCHUP_PAGES.length + HUMAN_OPPONENTS.length,
         animals: groups.size,
         letters: [...byLetter].map(([letter, list]) => ({ letter, id: `matchups-${letter.toLowerCase()}`, html: list.map(row).join('') }))
     };

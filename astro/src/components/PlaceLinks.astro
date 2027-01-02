@@ -1,0 +1,29 @@
+---
+import { RANK_PLACES } from '../lib/rank-places.js';
+import { CATEGORIES } from '../lib/categories.js';
+
+const { word: category, current } = Astro.props;
+const word = category === 'heaviest' ? 'biggest' : category;
+const parent = (key) => key === 'biggest' ? 'heaviest' : key;
+const groups = [...new Set(RANK_PLACES.map((item) => item.word))].filter((key) => !word || word === key);
+---
+{groups.length > 0 && (
+    <nav class="places" aria-label="Rankings by place">
+        {groups.map((key) => (
+            <div class="plate-set">
+                {CATEGORIES.some((category) => category.slug === parent(key)) && current
+                    ? <a class="main-plate" href={`/rankings/${parent(key)}`}>{key[0].toUpperCase() + key.slice(1)} overall</a>
+                    : <b>{key}</b>}
+                {RANK_PLACES.filter((item) => item.word === key && item.slug !== current).map(({ path, where }) =>
+                    <a href={path}>{where.replace(/^in (the )?/, '').replace(/^on /, 'On ')}</a>)}
+            </div>
+        ))}
+    </nav>
+)}
+<style>
+    .places { display: grid; gap: 10px; padding: 10px; background: var(--hex); }
+    .places div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .places b { color: var(--gold); min-width: 6rem; font: 800 1.2rem/1 var(--font-display); text-transform: capitalize; }
+    .places a { display: inline-flex; align-items: center; padding: 6px 12px; font-weight: 750; font-size: .9rem; }
+    @media (max-width: 580px) { .places b { flex-basis: 100%; } }
+</style>

@@ -74,6 +74,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         </div>
 
         <div class="db-body scroll" data-scroll>
+            <slot name="places" />
             <table class="db-table" data-table>
                 <caption class="visually-hidden">Battle stats for all {animals.length} animals: power index and six ratings from 0 to 100, with typical adult weight and top speed. {researchedCount} animals have full research profiles.</caption>
                 <thead>

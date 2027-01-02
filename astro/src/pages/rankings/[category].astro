@@ -1,5 +1,8 @@
 ---
 // A written answer when there is one, otherwise the sorted Animal Database.
+import PlaceRanking from '../../components/PlaceRanking.astro';
+import PlaceLinks from '../../components/PlaceLinks.astro';
+import { RANK_PLACES, placePage } from '../../lib/rank-places.js';
 import Base from '../../layouts/Base.astro';
 import AnimalDatabase from '../../components/AnimalDatabase.astro';
 import RankingAnswer from '../../components/RankingAnswer.astro';
@@ -8,14 +11,23 @@ import { rankingPage } from '../../lib/ranking-meta.js';
 import { sectionPreview, sectionAlt } from '../../lib/previews.js';
 
 export function getStaticPaths() {
-    return CATEGORIES.map((category) => ({ params: { category: category.slug }, props: { category } }));
+    return [
+        ...CATEGORIES.map((category) => ({ params: { category: category.slug }, props: { category } })),
+        ...RANK_PLACES.map((entry) => ({ params: { category: entry.slug }, props: { entry } }))
+    ];
 }
 
-const { category } = Astro.props;
-const page = rankingPage(category);
+const { category, entry } = Astro.props;
+const page = entry ? placePage(entry) : rankingPage(category);
 ---
+{entry ? (
+    <Base google={false} title={page.title} description={page.description} path={page.path} image={sectionPreview('rankings')} imageAlt={sectionAlt('rankings')} jsonLd={page.jsonLd} active="animals">
+        <PlaceRanking page={page} />
+    </Base>
+) : (
 <Base title={page.title} description={page.description} path={page.path} image={sectionPreview(`rankings-${category.slug}`)} imageAlt={sectionAlt(`rankings-${category.slug}`)} jsonLd={page.jsonLd} active="animals">
     {page.answer
-        ? <RankingAnswer answer={page.answer} list={page.list} category={category} />
-        : <AnimalDatabase sort={page.sort} heading={page.heading} list={page.list} about={page.about} />}
+        ? <RankingAnswer answer={page.answer} list={page.list} category={category}><PlaceLinks slot="places" word={category.slug} /></RankingAnswer>
+        : <AnimalDatabase sort={page.sort} heading={page.heading} list={page.list} about={page.about}><PlaceLinks slot="places" word={category.slug} /></AnimalDatabase>}
 </Base>
+)}

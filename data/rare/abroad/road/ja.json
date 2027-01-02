@@ -116,5 +116,13 @@
   "{title} No. {no}": "{title} {no}日目",
   ", no timer (doesn’t count for my best)": "（時間制限なし、最高記録には含めず）",
   "{label}: {sum} of {max} {unit}": "{label}：車が{sum}{unit}走った（最長{max}km）",
-  "Post": "ポスト"
+  "Post": "ポスト",
+  "Today’s answers come out at midnight. We post them on X.": "答え合わせは今夜0時。Xでお知らせ",
+  "Yesterday’s answers": "昨日の答え合わせ",
+  "Last time’s answers": "前回の答え合わせ",
+  "Your answer": "君の答え",
+  "No answer": "回答なし",
+  "Answers that drove {n} km": "{n}km行けた答え",
+  "Answers that drove the farthest": "遠くまで行けた答え",
+  "Play today’s 7": "今日の7問に挑戦"
 }

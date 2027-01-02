@@ -13,7 +13,7 @@ const words = (key, values) => lines[key].replace(/\{(\w+)\}/g, (_, field) => va
 const km = n => lang === 'ar' ? '<bdi dir="rtl">' + n + ' ' + lines.miles + '</bdi>' : n + lines.miles;
 const nameOf = user => user.displayName || user.username;
 
-function open(title, content) {
+export function open(title, content) {
     const box = document.createElement('dialog');
     box.className = 'ja-join ja-records';
     box.setAttribute('aria-labelledby', 'ja-record-title');

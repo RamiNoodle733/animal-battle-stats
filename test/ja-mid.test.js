@@ -10,7 +10,7 @@ const { toModel } = require('../astro/src/scripts/fighter.js');
 const { makeTongue } = require('../astro/src/lib/tongue-finder.mjs');
 const { NEVER_OURS } = require('../astro/src/lib/extreme-diff.mjs');
 const { midness } = require('../astro/src/lib/most-mid.mjs');
-const { allowed, certificate, closest, quick, shareMessage, standings } = require('../astro/src/lib/ja-mid.mjs');
+const { allowed, certificate, closest, isPerson, meant, quick, shareMessage, standings } = require('../astro/src/lib/ja-mid.mjs');
 const { chances, enter } = require('../astro/src/lib/ja-mid-count.mjs');
 const award = require('../data/most-mid.json');
 const book = require('../data/tongues/ja.json');
@@ -110,6 +110,16 @@ test('names, aliases, kana and breeds work, unknown and excluded animals cannot 
     for (const query of ['該当なし', ...NEVER_OURS.map(s => book.names[s].name)]) assert.deepEqual(lookUp(query, true).found, []);
     for (const slug of [...quick, ...closest(rows).map(r => r.slug), rows[0].slug, rows.at(-1).slug]) assert.ok(allowed(slug));
     assert.match(read('astro/src/scripts/ja-mid.js'), /if \(!allowed\(slug\)\) return/);
+});
+
+test('a certificate only goes to the animal somebody meant', () => {
+    const { lookUp } = makeTongue([...animals.values()].filter(a => allowed(a.s)), book, 'ja');
+    const got = text => meant(text, lookUp(text, true))?.s;
+    for (const [text, slug] of [['カピバラ', 'capybara'], ['かぴばら', 'capybara'], ['柴犬', 'shiba-inu']]) assert.equal(got(text), slug);
+    // A little bird, four fish and a bird again. None of them is the shark, the wolf, the elephant or the cat that has the word in its name.
+    for (const text of ['メジロ', 'タイ', 'アジ', 'カツオ', 'ブリ', 'ヤマガラ', 'オニ']) assert.equal(got(text), undefined, text);
+    for (const text of ['人間', 'ヒト', 'にんげん']) assert.ok(isPerson(text), text);
+    assert.ok(!isPerson('ヒトコブラクダ'));
 });
 
 test('numbers in the headline, instructions and individual lines are true', () => {

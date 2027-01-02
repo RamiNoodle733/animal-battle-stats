@@ -53,7 +53,7 @@ const JAPANESE = {
     endsn: name => writtenKana(name).endsWith('ン')
 };
 // How the second half of a Latin name ends in kana: レックス, クルリヴァスタトル, エンシス, エレガンス, アメリカヌム.
-const LATIN = /^[ァ-ヺー]+(?:[スイニリミビシキギジチアラナタカマサダガパバヤムエ]|トル)$/;
+export const LATIN = /^[ァ-ヺー]+(?:[スイニリミビシキギジチアラナタカマサダガパバヤムエ]|トル)$/;
 const RENDAKU = ['サメ', 'カエル', 'クモ', 'サル', 'トリ', 'キツネ', 'カメ', 'カニ', 'ハチ', 'ハト', 'シカ', 'タヌキ', 'クマ']
     .map(word => [word, (word[0] + '\u3099').normalize('NFC') + word.slice(1)]);
 

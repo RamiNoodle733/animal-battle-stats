@@ -11,7 +11,8 @@ import UiIcon from './UiIcon.astro';
 import RareAnimalsLink from './RareAnimalsLink.astro';
 import DailyThree from './DailyThree.astro';
 import { LONG } from '../lib/league.mjs';
-import { PLAYABLE, pathIn } from '../lib/rare-tongues.js';
+import { FIRST_DAY } from '../../../lib/game-day.mjs';
+import { PLAYABLE, pathIn, rareIn } from '../lib/rare-tongues.js';
 import { SECONDS, SIZE } from '../lib/rare.mjs';
 import { atMile } from '../lib/rare-road.mjs';
 import { stamped } from '../lib/games.js';
@@ -45,6 +46,7 @@ const say = (line, values = {}) => (lines[line] ?? line).replace(/\{(\w+)\}/g, (
 const roadSay = say;
 const japanese = tongue === 'ja';
 const small = smallRoad(tongue);
+const key = japanese && !endless && { first: rareIn('ja').game.plan.first, epoch: FIRST_DAY };
 const film = japanese ? FILMS.rare : FILMS[tongue]?.rare;
 const follow = small && SMALL[tongue].account;
 ---
@@ -81,6 +83,7 @@ const follow = small && SMALL[tongue].account;
                 </>}
                 <p data-farthest hidden></p>{drive && <>
                     <nav>
+                        {key && <button type="button" class="rs-link" data-key hidden aria-haspopup="dialog" data-yesterday={lines['Yesterday’s answers']} data-older={lines['Last time’s answers']}></button>}
                         <a href={pathIn(tongue, !endless)}>{roadSay(endless ? 'Today’s 7' : 'Unlimited')}</a>
                         {english && <button class="rs-link" type="button" data-league-new hidden>{roadSay('Play with friends')}</button>}
                         <a href="#languages">{roadSay('Languages')}</a>
@@ -91,8 +94,28 @@ const follow = small && SMALL[tongue].account;
             </div>
         </div>
         {/* The first paint already has the road, the jeep and the right layout. */}
-        <script is:inline define:vars={{ begin }}>
+        <script is:inline define:vars={{ begin, key }}>
             var box = document.querySelector('[data-rare]'), seen = window.visualViewport, body = document.body.style;
+            // Reserve the place before paint. The game rechecks with its synced clock on open and on each day change.
+            if (key) {
+                var now = Date.now(), utc = Math.floor(now / 86400000) - key.epoch;
+                var localDay = Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / 86400000) - key.epoch;
+                try {
+                    var saved = Number(localStorage.getItem('abs:day'));
+                    if (Number.isSafeInteger(saved)) localDay = Math.min(utc + 1, Math.max(utc - 2, localDay, saved));
+                } catch {}
+                for (var back = 1; back <= 7 && localDay - back >= key.first; back++) {
+                    try {
+                        var prior = JSON.parse(localStorage.getItem('abs-rare-ja-' + (localDay - back)));
+                        if (prior && Array.isArray(prior.typed) && prior.typed.length === 7 && Array.isArray(prior.picks) && prior.picks.length === 7) {
+                            var link = box.querySelector('[data-key]');
+                            link.textContent = back === 1 ? link.dataset.yesterday : link.dataset.older;
+                            link.hidden = false;
+                            break;
+                        }
+                    } catch {}
+                }
+            }
             body.setProperty('--road-height', (seen && seen.height || innerHeight) + 'px');
             body.setProperty('--road-top', (seen && seen.offsetTop || 0) + 'px');
             // Room for what a friend got, so the button doesn't move when it comes.
@@ -194,7 +217,7 @@ const follow = small && SMALL[tongue].account;
                 </button>}
                 <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />{roadSay('Challenge a friend')}</button>
                 <p data-same>{roadSay('Your friend gets the same {n} questions.', { n: SIZE })}</p>
-                {small && <a class="rr-follow" href={'https://x.com/intent/follow?screen_name=' + follow} target="_blank" rel="noopener" data-follow><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg><span>{japanese ? '新しい7問は毎日0時。Xでお知らせ' : arabicQuiz.news}</span></a>}
+                {small && <a class="rr-follow" href={'https://x.com/intent/follow?screen_name=' + follow} target="_blank" rel="noopener" data-follow><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg><span data-midnight={key ? lines['Today’s answers come out at midnight. We post them on X.'] : undefined}>{japanese ? '新しい7問は毎日0時。Xでお知らせ' : arabicQuiz.news}</span></a>}
             </div>
         </div>
     </> : <>

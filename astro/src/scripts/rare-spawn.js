@@ -3,6 +3,7 @@
 // (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device. /de/rare-spawn is the same game in German: its questions,
 // its animals and its words come from data/rare/abroad/de (lib/rare-abroad.mjs), and what the game says goes through say().
 import { smallRoad } from '../lib/rare-editions.mjs';
+import { countOnce, previousDrive } from '../lib/ja-key.mjs';
 import { japaneseInput } from '../lib/japanese-input.mjs';
 import { keepGap } from '../lib/ja-gaps.mjs';
 import { saidWord } from '../lib/quiet-guest.mjs';
@@ -117,6 +118,7 @@ function view(name) {
 const tile = (pick) => `<li class="rs-${kindOf(pick?.points || 0).id}">${pick?.photo ? `<img src="${small(pick.photo)}" width="60" height="46" alt="" />` : ''}</li>`;
 function ask() {
     const turn = game.typed.length;
+    if (!turn && key && game.kind === 'day' && today === dayNumber() && previous(today)) countOnce('ja_back', today, measure);
     getCredits();
     if (game.kind === 'day' && turn === SIZE - 1) {
         preparePrizes();
@@ -330,6 +332,7 @@ function end(fresh = false) {
     const sum = total();
     const day = game.kind === 'day';
     box.dataset.sum = sum;
+    if (key) news.textContent = day && today === dayNumber() ? news.dataset.midnight : original;
     if (compact) {
         if (day && today === dayNumber(Date.now()) && finishedOn(today)) box.dataset.rankDay = today;
         else delete box.dataset.rankDay;
@@ -410,9 +413,24 @@ function offerMissing() {
     link.href = `https://x.com/intent/tweet?in_reply_to=${place.dataset.missing}&text=${encodeURIComponent(code === 'ar' ? words : words + ' #初耳アニマル')}`;
 }
 if (compact) {
-    for (const name of [code + '_missing', ...(code === 'ja' ? ['ja_offer', 'ja_offer_take'] : []), ...Array.from({ length: STEPS }, (_, i) => code + '_km' + i)]) COUNTED.add(name);
+    for (const name of [code + '_missing', ...(code === 'ja' ? ['ja_offer', 'ja_offer_take', 'ja_key', 'ja_back'] : []), ...Array.from({ length: STEPS }, (_, i) => code + '_km' + i)]) COUNTED.add(name);
     $('missing')?.querySelector('a').addEventListener('click', () => measure(code + '_missing'));
 }
+const key = $('key'), news = $('midnight'), original = news?.textContent;
+const previous = day => previousDrive(day, rules.plan.first, savedGame);
+// Recheck after both downloads, even if the date, URL or the device's save changed while they were loading.
+function review() {
+    const day = dayNumber(), past = previous(day);
+    if (past) return { past, rules, ids: questionsOn(past.day, rules.plan), done: finished(savedGame(day)) };
+}
+let earlyKey = false;
+key?.addEventListener('click', async () => {
+    if (!rules) { earlyKey = true; return; }
+    try {
+        const { showKey } = await import('./ja-key.js');
+        if (await showKey(box, $, review)) countOnce('ja_key', dayNumber(), measure);
+    } catch { toast(box.dataset.failed); }
+});
 function drawUntil() {
     if (!game || preview) return;
     $('until').hidden = game.kind !== 'day';
@@ -478,6 +496,13 @@ function open() {
     clearInterval(clock);
     drain?.cancel();
     round++;
+    if (key) {
+        const past = previous(today);
+        key.hidden = !past;
+        if (past) key.textContent = say(past.title);
+        if (earlyKey && past) key.click();
+        earlyKey = false;
+    }
     const kept = savedGame(today);
     game = { kind: 'day', day: today, questions: questionsOn(today, rules.plan), typed: [...kept.typed], picks: [...kept.picks] };
     const [, points, day] = /^#beat-(\d{1,3})-(\d{1,4})$/.exec(location.hash) || [];

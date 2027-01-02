@@ -1,0 +1,23 @@
+.ja-records {
+    padding: 18px 14px 12px;
+    grid-template-columns: minmax(0, 1fr); font-family: system-ui, sans-serif; overflow-wrap: anywhere;
+}
+.ja-records h2 { font: 900 clamp(1.22rem, 5.7vw, 1.55rem)/1.4 system-ui, sans-serif; }
+.ja-records h3 { font-size: 1.1rem; color: var(--gold-2); }
+.ja-records > a { display: grid; place-items: center; min-height: 44px; font-size: .88rem; text-decoration: underline; }
+.ja-level { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; }
+.ja-level > b { display: grid; place-items: center; height: 56px; background: var(--level-small) center / contain no-repeat; font: 900 1.6rem var(--font-display); text-shadow: 0 1px 3px #000; }
+.ja-xp { margin-top: 4px; padding: 3px; height: 14px; background: #101217; border-image: url("/images/ui/made/hp-steel.webp") 30 / 5px; }
+.ja-xp i { display: block; height: 100%; background: var(--shine) var(--extreme); }
+.ja-bp { display: flex; align-items: center; gap: 6px; }
+.ja-bp b { color: var(--gold-2); margin-left: auto; }
+.ja-records dl, .ja-places { display: grid; gap: 3px; padding: 0; margin: 0; font-variant-numeric: tabular-nums; }
+.ja-records dl > div { display: flex; gap: 4px 12px; justify-content: space-between; flex-wrap: wrap; }
+.ja-records dd { margin-left: auto; font-weight: 800; }
+.ja-places li {
+    display: grid; grid-template-columns: minmax(42px, auto) minmax(0, 1fr) auto; align-items: center; gap: 6px;
+    min-height: 40px; padding: 3px 12px 3px 6px; border-image: var(--plate-steel) 24 fill / 8px; color: white;
+}
+.ja-places span { display: grid; place-items: center; font-size: .88rem; font-weight: 800; }
+.ja-places li[aria-current] { border-image-source: var(--plate-gold); color: #211704; font-weight: 900; }
+.ja-places bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

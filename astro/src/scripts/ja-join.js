@@ -35,6 +35,7 @@ export async function joinHere() {
     const title = box.querySelector('h2');
     title.dataset.plain ||= title.textContent;
     title.textContent = sum > 0 ? box.dataset.keep.replace('*', sum) : title.dataset.plain;
+    box.querySelector('[data-join-rank]').hidden = !document.querySelector('[data-rare][data-phase="end"][data-rank-day]');
     box.showModal();
     measure('ja_join', { after: sum > 0 ? 'round' : 'start' });
 }

@@ -293,6 +293,10 @@ function end(fresh = false) {
     const sum = total();
     const day = game.kind === 'day';
     box.dataset.sum = sum;
+    if (code === 'ja') {
+        if (day && today === dayNumber(Date.now()) && finishedOn(today)) box.dataset.rankDay = today;
+        else delete box.dataset.rankDay;
+    }
     $('verdict').textContent = rules.verdict(sum);
     if (preview) { view('end'); return road.end(game.picks, sum, dare?.code === game.code && dare.points); }
     if (!road) $('tiles').innerHTML = game.picks.map((pick, place) => `<li class="rs-${kindOf(pick?.points || 0).id}" style="--i:${place}">${pick?.photo ? `<img src="${photo(pick.photo)}" width="160" height="145" alt="" />` : '<i></i>'}<b>${esc(pick?.name || say('Nothing'))}</b><strong>+${pick?.points || 0}</strong></li>`).join('');

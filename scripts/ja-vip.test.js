@@ -123,11 +123,14 @@ for (const [width, height] of [[320, 568], [390, 664]]) test('answers to Japanes
     assert.equal(titles.length, 7);
     assert.equal(await rows.locator('img').count(), 3);
     assert.equal(await rows.locator('.ja-locked > li').count(), 18);
+    // The way to VIP is in sight before anybody scrolls, and a closed answer leads there too.
+    const seen = await dialog.evaluate(el => { const box = el.getBoundingClientRect(), link = el.querySelector('[data-get]').getBoundingClientRect(); return el.scrollTop === 0 && link.top > box.top && link.bottom <= box.bottom + 1; });
+    assert.ok(seen);
     assert.equal(await rows.locator('.ja-locked').evaluateAll(items => items.every(el => !el.textContent.trim() && !el.querySelector('[title], [alt], img, b'))), true);
     assert.ok(!(await dialog.textContent()).includes(words['Today’s answers come out at midnight, free.']));
     assert.deepEqual(shop, []);
     await fits(page);
-    await dialog.locator('[data-get]').tap();
+    await rows.locator('.ja-locked').first().tap();
     await page.waitForURL(origin + '/ja/vip?plan=month&back=answers');
     const buy = page.locator('[data-checkout]');
     await buy.waitFor();
